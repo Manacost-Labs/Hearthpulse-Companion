@@ -92,7 +92,7 @@ with the motif), `Motif<Name>` geometries.
 
 ## Type and icons
 
-- Fonts: `UiFont` (text), `DisplayFont` = Montserrat Bold/ExtraBold (headings, numbers), `IconFont` = Material Design
+- Fonts: `UiFont` (text), `DisplayFont` = Rubik Medium/SemiBold (headings, numbers), `IconFont` = Material Design
   Icons. Glyphs are written as entities `&#xF0xxx;` (e.g. `&#xF02DC;` home). Use the `Icon` style / `icon` class;
   do not add other icon fonts or image icons for UI chrome.
 - Ramp (WPF style / Avalonia class): `Display` / `display` 32 page titles; `H1` 32 (WPF only); `H2` / `h2` 16

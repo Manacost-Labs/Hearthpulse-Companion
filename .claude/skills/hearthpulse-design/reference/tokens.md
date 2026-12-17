@@ -122,7 +122,6 @@ same gold/wood palette.
 
 Font files (both projects, `Assets/Fonts/`): `Manrope-{Regular,Medium,SemiBold,Bold}.ttf`, `Rubik-{Medium,SemiBold}.ttf`
 (OFL, static instances of the Google Fonts variable fonts; WPF cannot pick a variable font's weights),
-`Montserrat-Bold.ttf`, `Montserrat-ExtraBold.ttf` (kept, no longer referenced by a key),
 `MaterialDesignIcons.ttf`. Icons are MDI code points written as XML entities, e.g. `&#xF02DC;` (Home nav),
 `&#xF0787;` (Battlegrounds), `&#xF063A;` (Constructed), `&#xF02DA;` (History), `&#xF08BB;` (Settings),
 `&#xF012A;` (Rating ornament), `&#xF01BE;` (arrange overlay), `&#xF0EB7;` (live bar).

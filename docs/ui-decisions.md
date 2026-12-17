@@ -215,5 +215,6 @@ design.md пакета P1).
   исправление — отдельная задача (`hearthpulse-agent-ready`). (TASK-2026-11-26-release-cleanup, P8)
 - **Шрифты Graphite:** текст — Manrope, заголовки, KPI-числа и шапки панелей — Rubik SemiBold (оба OFL, кириллица,
   tnum), в обоих UI одинаково, без подмены на Segoe UI. Статические начертания вырезаны из вариативных (WPF не
-  выбирает вес вариативного шрифта). installer/windows/notice.txt ещё называет Montserrat и Inter — дополнить при
-  выпуске (installer/ в этой ветке не трогается). (Graphite step 5)
+  выбирает вес вариативного шрифта). Прежний шрифт заголовков удалён из обоих приложений (решение владельца,
+  раунд 12); installer/windows/notice.txt ещё называет его и Inter — дополнить при выпуске
+  (installer/ в этой ветке не трогается). (Graphite step 5)

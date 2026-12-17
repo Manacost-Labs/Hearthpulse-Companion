@@ -113,7 +113,7 @@ public sealed partial class LocBindingTests
             var lobby = StreamScene.Lobby(CardDb.Empty);
             var game = LiveSnapshot.Empty with { Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_BATTLEGROUNDS" };
             var view = new StreamView { Spec = StreamWindowSpec.Lobby, DataContext = model };
-            // The headless run has neither Inter nor Montserrat: the default font, so the shown window can measure its text.
+            // The headless run has neither Inter nor Manrope and Rubik: the default font, so the shown window can measure its text.
             view.Resources["UiFont"] = FontFamily.Default;
             view.Resources["DisplayFont"] = FontFamily.Default;
             window.Content = view;

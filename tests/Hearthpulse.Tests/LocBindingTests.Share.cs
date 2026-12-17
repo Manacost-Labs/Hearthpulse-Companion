@@ -106,7 +106,7 @@ public sealed partial class LocBindingTests
         }
     }
 
-    /// <summary>Shows a window with the default font: the headless run has neither Inter nor Montserrat.</summary>
+    /// <summary>Shows a window with the default font: the headless run has neither Inter nor Manrope and Rubik.</summary>
     private static void Show(Window window)
     {
         window.Resources["UiFont"] = FontFamily.Default;

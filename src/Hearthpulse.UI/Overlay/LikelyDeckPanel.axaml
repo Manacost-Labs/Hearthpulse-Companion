@@ -18,22 +18,24 @@
             <Grid Classes="tileRow cardRow short" Classes.empty="{Binding Done}" Margin="0,0,0,1" Background="Transparent"
                   o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
                 <Border Classes="capsule">
-                    <!-- [gem][name running over the art][art at its own shape] [chip]: the art ends before the chip -->
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                        <Rectangle Classes="tileFade" Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                        <Border Classes="countBadge" Grid.Column="1" Height="16" Margin="4,0,4,0" IsVisible="{Binding Mark, Converter={StaticResource Truthy}}">
-                            <TextBlock Text="{Binding Mark}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                    <!-- The deck tracker's row (DeckPanel): [gem][outlined name running over the art] 4 [chip column, 24 wide,
+                         kept even with no chip]; the tile at its own shape (113 wide at 26 high) ends before the chip column -->
+                    <Grid ColumnDefinitions="*,24">
+                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                        <Rectangle Classes="tileFade" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                        <Border Classes="countBadge" Grid.Column="1" MinWidth="16" Height="16" Padding="3,0" Margin="0" HorizontalAlignment="Center"
+                                IsVisible="{Binding Mark, Converter={StaticResource Truthy}}">
+                            <TextBlock Classes="countText tabular" Text="{Binding Mark}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
-                        <DockPanel Margin="1,0,4,0">
-                            <c:ManaCost Classes="cost short" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                            <Panel VerticalAlignment="Center" TextElement.FontSize="11.5">
-                                <TextBlock Classes="tileShadow" Text="{Binding Name}" />
-                                <TextBlock Classes="tileShadow nw" Text="{Binding Name}" />
-                                <TextBlock Classes="tileShadow ne" Text="{Binding Name}" />
-                                <TextBlock Classes="tileShadow sw" Text="{Binding Name}" />
-                                <TextBlock Classes="tileName" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <DockPanel Margin="1,0,3,0">
+                            <c:ManaCost Classes="cost" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
+                            <Panel Margin="0,0,4,0" VerticalAlignment="Center">
+                                <TextBlock Classes="tileShadow" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileShadow nw" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileShadow ne" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileShadow sw" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileName" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                             </Panel>
                         </DockPanel>
                     </Grid>

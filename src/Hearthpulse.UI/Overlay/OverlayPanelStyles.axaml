@@ -276,7 +276,7 @@
                     <LayoutTransformControl Name="PART_Scaler" ClipToBounds="False">
                         <Panel>
                             <!-- Placeholder: its own dashed frame, so a wide pick row frames only its label, not the whole card row -->
-                            <Panel Name="Placeholder" IsVisible="False" HorizontalAlignment="{TemplateBinding PlaceholderAlignment}">
+                            <Panel Name="Placeholder" IsVisible="False" HorizontalAlignment="{TemplateBinding PlaceholderAlignment}" Margin="{TemplateBinding PlaceholderMargin}">
                                 <Border MinWidth="200" MinHeight="36" Background="{StaticResource OverlayPlaceholder}" CornerRadius="{StaticResource RadiusMedium}"
                                         BorderBrush="{StaticResource OverlayBorder}" BorderThickness="1">
                                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,8">

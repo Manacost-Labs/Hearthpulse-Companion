@@ -52,6 +52,9 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
     public static readonly DependencyProperty PlaceholderAlignmentProperty = DependencyProperty.Register(
         nameof(PlaceholderAlignment), typeof(HorizontalAlignment), typeof(MovablePanel), new PropertyMetadata(HorizontalAlignment.Stretch));
 
+    public static readonly DependencyProperty PlaceholderMarginProperty = DependencyProperty.Register(
+        nameof(PlaceholderMargin), typeof(Thickness), typeof(MovablePanel), new PropertyMetadata(default(Thickness)));
+
     public static readonly DependencyProperty PanelOpacityProperty = DependencyProperty.Register(
         nameof(PanelOpacity), typeof(double), typeof(MovablePanel), new PropertyMetadata(1.0));
 
@@ -116,6 +119,16 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
     {
         get => (HorizontalAlignment)GetValue(PlaceholderAlignmentProperty);
         set => SetValue(PlaceholderAlignmentProperty, value);
+    }
+
+    /// <summary>
+    /// Room around the layout-mode placeholder. A panel flush with the screen's top edge (the tab strip "bg-hub") gives
+    /// its placeholder a top margin, so the dashed frame (4 outside it) stays on the screen; the panel's spot is unchanged.
+    /// </summary>
+    public Thickness PlaceholderMargin
+    {
+        get => (Thickness)GetValue(PlaceholderMarginProperty);
+        set => SetValue(PlaceholderMarginProperty, value);
     }
 
     public bool Shown { get => (bool)GetValue(ShownProperty); set => SetValue(ShownProperty, value); }

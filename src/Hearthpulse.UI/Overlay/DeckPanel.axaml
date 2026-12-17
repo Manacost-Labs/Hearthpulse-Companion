@@ -42,6 +42,9 @@
                                        VerticalAlignment="Center" IsVisible="{Binding Created}" />
                             <Panel Margin="0,0,4,0" VerticalAlignment="Center">
                                 <TextBlock Classes="tileShadow" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileShadow nw" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileShadow ne" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileShadow sw" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
                                 <TextBlock Classes="tileName" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                             </Panel>
                         </DockPanel>

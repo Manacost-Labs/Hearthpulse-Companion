@@ -35,6 +35,9 @@
                                 <c:ManaCost x:Name="Gem" Text="{Binding Cost}" Width="21" Height="21" VerticalAlignment="Center" DockPanel.Dock="Left" Margin="0,0,4,0" />
                                 <Grid VerticalAlignment="Center" TextElement.FontSize="11.5">
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowText}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNW}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNE}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextSW}" />
                                     <TextBlock x:Name="CardName" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                 </Grid>
                             </DockPanel>

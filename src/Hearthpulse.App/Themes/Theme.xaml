@@ -72,16 +72,18 @@
         <GradientStop Color="#142E1F13" Offset="1" />
     </LinearGradientBrush>
     <!-- Card rows (after HSReplay's deck lists): the deck tile at its own 256x59 shape at the row's right end, before the
-         count; this fade lies over the tile alone, from the row surface at its left edge to clear at 45 %, so the art shows
+         count; this fade lies over the tile alone, the row surface solid over its left 35 %, clear from 75 %, so the art shows
          whole and the name runs over it -->
     <LinearGradientBrush x:Key="TileArtFade" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#FF2E1F13" Offset="0" />
-        <GradientStop Color="#C72E1F13" Offset="0.15" />
-        <GradientStop Color="#592E1F13" Offset="0.32" />
-        <GradientStop Color="#002E1F13" Offset="0.45" />
+        <GradientStop Color="#FF2E1F13" Offset="0.35" />
+        <GradientStop Color="#B32E1F13" Offset="0.48" />
+        <GradientStop Color="#4D2E1F13" Offset="0.62" />
+        <GradientStop Color="#002E1F13" Offset="0.75" />
     </LinearGradientBrush>
-    <!-- The name's shadow where it runs over a card's art: a copy of the text one pixel down and right -->
-    <SolidColorBrush x:Key="TileNameShadow" Color="#C8000000" />
+    <!-- The name's outline where it runs over a card's art: four copies of the text one pixel off on the diagonals, in the
+         window's darkest colour -->
+    <SolidColorBrush x:Key="TileNameShadow" Color="#140D08" />
     <!-- That copy: under the name in the same cell, with the name's size, weight and trimming set on it (no bitmap effect) -->
     <Style x:Key="TileNameShadowText" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{StaticResource TileNameShadow}" />
@@ -89,6 +91,15 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style x:Key="TileNameShadowTextNW" TargetType="TextBlock" BasedOn="{StaticResource TileNameShadowText}">
+        <Setter Property="Margin" Value="-1,-1,1,1" />
+    </Style>
+    <Style x:Key="TileNameShadowTextNE" TargetType="TextBlock" BasedOn="{StaticResource TileNameShadowText}">
+        <Setter Property="Margin" Value="1,-1,-1,1" />
+    </Style>
+    <Style x:Key="TileNameShadowTextSW" TargetType="TextBlock" BasedOn="{StaticResource TileNameShadowText}">
+        <Setter Property="Margin" Value="-1,1,1,-1" />
     </Style>
     <SolidColorBrush x:Key="OverlayBadgeShade" Color="#CC140D08" />
     <SolidColorBrush x:Key="OverlayPlaceholder" Color="#E6201510" />

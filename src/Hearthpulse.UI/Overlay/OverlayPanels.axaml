@@ -53,6 +53,9 @@
                                    VerticalAlignment="Center" IsVisible="{Binding IsPart}" />
                         <Panel VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}">
                             <TextBlock Classes="tileShadow" Text="{Binding Name}" />
+                            <TextBlock Classes="tileShadow nw" Text="{Binding Name}" />
+                            <TextBlock Classes="tileShadow ne" Text="{Binding Name}" />
+                            <TextBlock Classes="tileShadow sw" Text="{Binding Name}" />
                             <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                         </Panel>
                     </DockPanel>

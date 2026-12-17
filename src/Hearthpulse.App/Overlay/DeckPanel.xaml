@@ -55,6 +55,9 @@
                                            VerticalAlignment="Center" Visibility="{Binding Created, Converter={StaticResource Vis}}" />
                                 <Grid Margin="0,0,4,0" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowText}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNW}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNE}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextSW}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
                                     <TextBlock x:Name="CardName" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                 </Grid>
                             </DockPanel>

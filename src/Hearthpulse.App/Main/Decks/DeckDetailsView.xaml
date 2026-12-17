@@ -85,6 +85,9 @@
                                 <Rectangle Width="121" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
                                 <Grid Margin="8,0,4,0" VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}" TextElement.FontWeight="Medium">
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowText}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNW}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNE}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextSW}" />
                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                 </Grid>
                             </Grid>
@@ -93,36 +96,40 @@
                 </Button>
             </DataTemplate>
 
-            <!-- A card of the main version as the tracker lists it (V3 "gold frame", as the overlay's deck rows): a capsule with
-                 the cost gem at its left end, the name over the art, the copies (or the legendary star) on a dark pill and a
-                 rarity-lit edge; legendary names in their rarity colour -->
+            <!-- A card of the main version as the tracker lists it, the same row as the overlay's deck list (Graphite, after
+                 HSReplay): a flat square row, the rarity bar at its left end, the cost gem, the name over the deck tile at its own
+                 shape (256x59: 130 wide at 30 high) and the copies (or the legendary star) on a flat chip after the art; legendary
+                 names and stars in their rarity colour -->
             <DataTemplate x:Key="DeckListTile" DataType="{x:Type d:DeckListRow}">
                 <Button Style="{StaticResource CardRowButton}" c:CardLink.CardId="{Binding CardId}" c:CardLink.CardName="{Binding Name}">
-                    <Grid Height="30" Margin="0,0,0,2" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
-                        <Border Background="{StaticResource Row}" CornerRadius="15" c:RoundClip.Radius="15">
-                            <!-- [gem][name running over the art][art at its own shape, 130 wide at 30 high] [count]: the art ends before the count -->
+                    <Grid Height="30" Margin="0,0,0,1" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
+                        <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusMedium}" Padding="4,0,0,0">
+                            <!-- [gem][name running over the art] 4 [count chip column, 20 wide, kept even with no chip] 6: the art ends before the chip -->
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="20" />
                                 </Grid.ColumnDefinitions>
-                                <Image i:CardArt.Tile="{Binding CardId}" Width="130" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                                <Rectangle Width="130" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                                <Border Grid.Column="1" MinWidth="24" Height="22" CornerRadius="11" Padding="8,0" Margin="4,0,4,0" VerticalAlignment="Center"
-                                        Background="{StaticResource OverlayBadgeShade}" Visibility="{Binding Count, Converter={StaticResource Vis}}">
-                                    <TextBlock x:Name="CountText" Text="{Binding Count}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}"
-                                               Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Image i:CardArt.Tile="{Binding CardId}" Width="130" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" ClipToBounds="True" />
+                                <Rectangle Width="130" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                                <Border Grid.Column="1" Width="20" Height="20" CornerRadius="{StaticResource RadiusSmall}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Background="{StaticResource Surface3}" Visibility="{Binding Count, Converter={StaticResource Vis}}">
+                                    <TextBlock x:Name="CountText" Text="{Binding Count}" FontWeight="Bold" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Text}"
+                                               Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <DockPanel Margin="1,0,4,0">
-                                    <c:ManaCost Width="28" Height="28" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <c:ManaCost Width="26" Height="26" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,6,0" VerticalAlignment="Center" />
                                     <Grid VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}" TextElement.FontWeight="SemiBold">
                                         <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowText}" />
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNW}" />
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNE}" />
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextSW}" />
                                         <TextBlock x:Name="CardName" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                     </Grid>
                                 </DockPanel>
                             </Grid>
                         </Border>
-                        <Border CornerRadius="15" BorderThickness="1" IsHitTestVisible="False" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
+                        <Border BorderThickness="3,0,0,0" IsHitTestVisible="False" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
                     </Grid>
                 </Button>
                 <DataTemplate.Triggers>

@@ -296,13 +296,26 @@ public partial class App
         }
     }
 
-    /// <summary><c>ctmatch</c>: the newest Constructed replay's table card two thirds in (the hero lines' health and armor).</summary>
+    /// <summary>
+    /// <c>ctmatch</c>: the newest Constructed replay's table card two thirds in (the hero lines' health and armor), then its
+    /// Decks tab (<c>main-match-decks</c>, <c>-full</c>: the deck rows). The newest game whose replay file is still there: a
+    /// game whose file the folder dropped opens without a table.
+    /// </summary>
     private async Task RenderConstructedTableOnlyAsync(string folder)
     {
-        if (_history.Recent(400).FirstOrDefault(g => g.Replay is not null && !g.IsBattlegrounds) is { } game
-            && await _mainViewModel.OpenMatchPageAsync(game.Key))
+        foreach (var game in _history.Recent(400).Where(g => g.Replay is not null && !g.IsBattlegrounds))
         {
+            if (!await _mainViewModel.OpenMatchPageAsync(game.Key))
+            {
+                continue;
+            }
+
             var page = _mainViewModel.MatchPage;
+            if (!page.IsConstructed)
+            {
+                continue;
+            }
+
             page.Frame = page.FrameMax * 2 / 3;
             await Task.Delay(2500);
             _main.UpdateLayout();
@@ -317,8 +330,14 @@ public partial class App
                 await File.WriteAllBytesAsync(Path.Combine(folder, "main-match-step-export.png"), Hearthpulse.App.Main.Match.MatchView.Encode(exported));
             }
 
+            page.ShowDecks = true;
+            await SaveMatchAsync(folder, "main-match-decks");
+            page.ShowReplay = true;
             page.Back.Execute(null);
+            return;
         }
+
+        Console.WriteLine("main-match-table, main-match-decks: skipped, no Constructed game with its replay file");
     }
 
     /// <summary>

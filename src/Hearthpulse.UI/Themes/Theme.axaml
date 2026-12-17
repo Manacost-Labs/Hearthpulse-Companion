@@ -899,8 +899,7 @@
          sidebar's sides, in line with the status and overlay cards. ===== -->
     <Style Selector="RadioButton.nav">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
-        <!-- The icon's colours (the template draws no fill or edge with these): BorderBrush at rest, Background when lit. A
-             mode item (class "mode") sets its NavMode*Soft / NavMode* pair; the library items stay muted and light in the accent. -->
+        <!-- A line icon's colours (the template draws no fill or edge with these): BorderBrush at rest, Background when lit -->
         <Setter Property="BorderBrush" Value="{StaticResource Muted}" />
         <Setter Property="Background" Value="{StaticResource Accent}" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -945,15 +944,24 @@
                                 <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
                             </Transitions>
                         </Grid.Transitions>
-                        <!-- The page's line icon (Graphite, Tag = a NavIcons geometry in Tabler's 24 box): 20 wide, a 1.75 stroke
-                             (2.1 in the box), in BorderBrush; brighter on hover (a mode's icon in its full colour). Same as the WPF
-                             NavItem. -->
+                        <!-- The page's icon (Graphite, owner's round 10; Tag = a NavIcons picture): the game's own mode icon, 22 px,
+                             untinted, at 75 % at rest and whole under the pointer or for the open page. Same as the WPF NavItem. -->
+                        <Image Name="Picture" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.75"
+                               RenderOptions.BitmapInterpolationMode="HighQuality" Source="{TemplateBinding Tag, Converter={x:Static c:NavIcons.Picture}}">
+                            <Image.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
+                                </Transitions>
+                            </Image.Transitions>
+                        </Image>
+                        <!-- Or a line icon (Tag = a NavIcons geometry in Tabler's 24 box: Settings): 20 wide, a 1.75 stroke (2.1 in
+                             the box), in BorderBrush; the text colour on hover -->
                         <Viewbox Name="Glyph" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Canvas Width="24" Height="24">
-                                <Path Name="GlyphPath" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.1" StrokeLineCap="Round" StrokeJoin="Round" />
+                                <Path Name="GlyphPath" Data="{TemplateBinding Tag, Converter={x:Static c:NavIcons.Line}}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.1" StrokeLineCap="Round" StrokeJoin="Round" />
                             </Canvas>
                         </Viewbox>
-                        <!-- The open page's icon in its full colour (Background: the accent, a mode's own) fades in over the plain one -->
+                        <!-- The open page's line icon in the accent (Background) fades in over the plain one -->
                         <Viewbox Name="GlyphLit" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0">
                             <Viewbox.Transitions>
                                 <Transitions>
@@ -961,7 +969,7 @@
                                 </Transitions>
                             </Viewbox.Transitions>
                             <Canvas Width="24" Height="24">
-                                <Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Background}" StrokeThickness="2.1" StrokeLineCap="Round" StrokeJoin="Round" />
+                                <Path Data="{TemplateBinding Tag, Converter={x:Static c:NavIcons.Line}}" Stroke="{TemplateBinding Background}" StrokeThickness="2.1" StrokeLineCap="Round" StrokeJoin="Round" />
                             </Canvas>
                         </Viewbox>
                         <ContentPresenter Name="Presenter" Grid.Column="1" Content="{TemplateBinding Content}" Margin="12,0,0,0" VerticalAlignment="Center" />
@@ -991,7 +999,7 @@
     <Style Selector="RadioButton.nav:checked /template/ Viewbox#GlyphLit">
         <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="RadioButton.nav.mode:pointerover /template/ Viewbox#GlyphLit">
+    <Style Selector="RadioButton.nav:pointerover /template/ Image#Picture, RadioButton.nav:checked /template/ Image#Picture">
         <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="RadioButton.nav:checked">
@@ -1057,7 +1065,8 @@
         <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
     </Style>
 
-    <!-- ===== Switch (the track stays rounded: it is a toggle) ===== -->
+    <!-- ===== Switch (the track stays rounded: it is a toggle). Graphite (owner, round 10): one switch everywhere, a 36x20
+         pill track, a 14 px round knob 3 in from the ends, the accent fill when on; never squared by RadiusLarge ===== -->
     <Style Selector="CheckBox.switch">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource Text}" />
@@ -1069,16 +1078,16 @@
                     <ContentPresenter Name="Presenter" Content="{TemplateBinding Content}" VerticalAlignment="Center" Margin="0,0,16,0" />
                     <!-- Same as the WPF switch: a slim pill track, gold with a dark knob when on, dark with a muted knob when off;
                          a round knob that slides, no tick -->
-                    <Panel Grid.Column="1" Width="42" Height="24">
-                        <Border Name="Track" CornerRadius="{StaticResource RadiusLarge}" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Muted}" BorderThickness="1" />
-                        <Border Name="OnFill" CornerRadius="{StaticResource RadiusLarge}" Background="{StaticResource PrimaryFill}" Opacity="0">
+                    <Panel Grid.Column="1" Width="36" Height="20" VerticalAlignment="Center">
+                        <Border Name="Track" CornerRadius="10" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Muted}" BorderThickness="1" />
+                        <Border Name="OnFill" CornerRadius="10" Background="{StaticResource PrimaryFill}" Opacity="0">
                             <Border.Transitions>
                                 <Transitions>
                                     <DoubleTransition Property="Opacity" Duration="{StaticResource MotionSettle}" Easing="CubicEaseOut" />
                                 </Transitions>
                             </Border.Transitions>
                         </Border>
-                        <Panel Name="Thumb" Width="18" Height="18" HorizontalAlignment="Left" Margin="4,0" RenderTransform="translate(0px,0px)">
+                        <Panel Name="Thumb" Width="14" Height="14" HorizontalAlignment="Left" Margin="3,0" RenderTransform="translate(0px,0px)">
                             <Panel.Transitions>
                                 <Transitions>
                                     <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource MotionSettle}" Easing="CubicEaseOut" />

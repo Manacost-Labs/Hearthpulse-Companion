@@ -46,6 +46,8 @@
     <Resource Include="Assets\BgKeywords\*.png" />
     <!-- Battlegrounds tribe and tavern tier pictures (c) Blizzard Entertainment, via hearthstone.wiki.gg, cut by tools/bgicons/cut_bg_icons.py -->
     <Resource Include="Assets\BgIcons\*.png" />
+    <!-- The sidebar's mode and library icons (c) Blizzard Entertainment, via hs-manacost.ru, supplied by the owner (Graphite round 10) -->
+    <Resource Include="Assets\Nav\*.png" />
     <!-- Manrope, Rubik, Montserrat: SIL Open Font License 1.1. Material Design Icons: Pictogrammers (Apache 2.0). -->
     <Resource Include="Assets\Fonts\*.ttf" />
     <!-- The theme source is also kept as text so other colour themes can be built from it at runtime. -->

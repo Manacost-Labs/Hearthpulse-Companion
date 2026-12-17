@@ -241,7 +241,7 @@ public partial class MainWindow : Window
     }
 
     private void SyncStatus() =>
-        StatusDot.Fill = (Brush)FindResource(_viewModel.MemoryAttached ? "Positive" : _viewModel.HearthstoneRunning ? "Accent" : "Faint");
+        StatusDot.Fill = (Brush)FindResource(_viewModel.MemoryAttached ? "Positive" : "Faint");
 
     /// <summary>True while the Standard or Wild page (or a deck page standing in for it) is open.</summary>
     private bool ConstructedShown => NavStandard.IsChecked == true || NavWild.IsChecked == true;

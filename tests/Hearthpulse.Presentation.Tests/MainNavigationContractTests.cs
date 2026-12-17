@@ -194,7 +194,7 @@ public sealed class MainNavigationContractTests
             var list = (System.Windows.Controls.ScrollViewer)window.FindName("NavScroll");
             double Top(string name) => ((FrameworkElement)window.FindName(name)).TranslatePoint(default, sidebar).Y;
             double Bottom(FrameworkElement element) => element.TranslatePoint(new Point(0, element.ActualHeight), sidebar).Y;
-            var foot = (System.Windows.Controls.StackPanel)((FrameworkElement)window.FindName("OverlayCard")).Parent;
+            var foot = (System.Windows.Controls.StackPanel)((FrameworkElement)window.FindName("OverlayFoot")).Parent;
 
             // The window's template laid out at 1260 x 840 and read before the next layout pass puts it back to the
             // window's real size. The pages' own height is what the list's content asks for (measured unbounded). The
@@ -209,8 +209,8 @@ public sealed class MainNavigationContractTests
             var lastPage = Bottom((FrameworkElement)window.FindName("NavWrapped"));
             var footEnd = Bottom((FrameworkElement)foot.Children[foot.Children.Count - 1]);
             Assert.True(sidebar.ActualHeight >= 800, $"the sidebar is {sidebar.ActualHeight:0} high");
-            Assert.True(pages <= list.ActualHeight && lastPage <= Top("OverlayCard") && footEnd <= sidebar.ActualHeight,
-                $"The pages need {pages:0} of {list.ActualHeight:0}; Recap ends at {lastPage:0}, the overlay card starts at {Top("OverlayCard"):0}, "
+            Assert.True(pages <= list.ActualHeight && lastPage <= Top("OverlayFoot") && footEnd <= sidebar.ActualHeight,
+                $"The pages need {pages:0} of {list.ActualHeight:0}; Recap ends at {lastPage:0}, the overlay foot starts at {Top("OverlayFoot"):0}, "
                 + $"the foot ends at {footEnd:0} of {sidebar.ActualHeight:0} ({language}).");
             // The shortest window: the pages scroll, the foot stays whole; Recap opened from the keyboard comes into view.
             window.Height = window.MinHeight;

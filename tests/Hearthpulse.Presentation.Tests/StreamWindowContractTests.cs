@@ -140,7 +140,8 @@ public sealed class StreamWindowContractTests
         Assert.Equal(Visibility.Collapsed, ((FrameworkElement)deck.FindName("IdleTile")).Visibility);
         deck.CloseForReal();
 
-        // Settings → Stream and the live bar's streamer button: one setting, both follow, the host told.
+        // Settings → Stream's switch: the setting, the model's tip, the host told. (Graphite round 10: the sidebar's streamer
+        // button is gone; Settings and the tray switch streamer mode.)
         var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
         var main = new WpfWindow(model);
         var told = 0;
@@ -152,13 +153,13 @@ public sealed class StreamWindowContractTests
         Layout(page, 1260, 840);
         Assert.Equal(Visibility.Visible, ((FrameworkElement)main.FindName("SettingsStream")).Visibility);
         var pageSwitch = (CheckBox)LogicalTreeHelper.FindLogicalNode(main, "StreamerModeSetting");
-        var button = (ToggleButton)main.FindName("StreamerModeButton");
-        Assert.True(button.ActualWidth > 0);
-        button.IsChecked = true;
+        Assert.Null(main.FindName("StreamerModeButton"));
+        Assert.True(pageSwitch.ActualWidth > 0);
+        pageSwitch.IsChecked = true;
         Assert.True(model.Settings.StreamerMode);
-        Assert.True(pageSwitch.IsChecked);
+        Assert.True(model.StreamerMode);
         Assert.Equal(1, told);
-        Assert.Equal(Loc.T("Stream.Mode.On"), button.ToolTip);
+        Assert.Equal(Loc.T("Stream.Mode.On"), model.StreamerModeTip);
         ((RadioButton)LogicalTreeHelper.FindLogicalNode(main, "StreamBackgroundGreenOption")).IsChecked = true;
         Assert.Equal(StreamBackgrounds.Green, model.Settings.StreamWindowBackground);
         Assert.Equal(2, told);

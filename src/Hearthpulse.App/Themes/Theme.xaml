@@ -942,8 +942,7 @@
          ring stand 12 in from the sidebar's sides, in line with the status and overlay cards. ===== -->
     <Style x:Key="NavItem" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
-        <!-- The icon's colours (the template draws no fill or edge with these): BorderBrush at rest, Background when lit. A
-             mode item sets its NavMode*Soft / NavMode* pair; the library items stay muted and light in the accent. -->
+        <!-- A line icon's colours (the template draws no fill or edge with these): BorderBrush at rest, Background when lit -->
         <Setter Property="BorderBrush" Value="{StaticResource Muted}" />
         <Setter Property="Background" Value="{StaticResource Accent}" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -968,18 +967,22 @@
                                 <ColumnDefinition Width="24" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <!-- The page's line icon (Graphite, Tag = a NavIcons geometry in Tabler's 24 box): 20 wide, a 1.75 stroke
-                                 (2.1 in the box), in BorderBrush; brighter on hover (a mode's icon in its full colour) -->
+                            <!-- The page's icon (Graphite, owner's round 10; Tag = a NavIcons picture): the game's own mode icon, 22 px,
+                                 untinted, at 75 % at rest and whole under the pointer or for the open page. Same as the Avalonia nav. -->
+                            <Image x:Name="Picture" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.75"
+                                   RenderOptions.BitmapScalingMode="HighQuality" Source="{TemplateBinding Tag, Converter={x:Static c:NavIcons.Picture}}" />
+                            <!-- Or a line icon (Tag = a NavIcons geometry in Tabler's 24 box: Settings): 20 wide, a 1.75 stroke (2.1 in
+                                 the box), in BorderBrush; the text colour on hover -->
                             <Viewbox x:Name="Glyph" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Canvas Width="24" Height="24">
-                                    <Path x:Name="GlyphPath" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.1" StrokeStartLineCap="Round"
+                                    <Path x:Name="GlyphPath" Data="{TemplateBinding Tag, Converter={x:Static c:NavIcons.Line}}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.1" StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                                 </Canvas>
                             </Viewbox>
-                            <!-- The open page's icon in its full colour (Background: the accent, a mode's own) fades in over the plain one -->
+                            <!-- The open page's line icon in the accent (Background) fades in over the plain one -->
                             <Viewbox x:Name="GlyphLit" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0">
                                 <Canvas Width="24" Height="24">
-                                    <Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Background}" StrokeThickness="2.1" StrokeStartLineCap="Round"
+                                    <Path Data="{TemplateBinding Tag, Converter={x:Static c:NavIcons.Line}}" Stroke="{TemplateBinding Background}" StrokeThickness="2.1" StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                                 </Canvas>
                             </Viewbox>
@@ -1039,18 +1042,13 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                             <Setter Property="Foreground" Value="{StaticResource Text}" />
+                            <Setter TargetName="Picture" Property="Opacity" Value="1" />
                         </Trigger>
-                        <!-- Hover: a mode's icon in its full colour, a library item's (BorderBrush still the muted default) in the text colour -->
+                        <!-- Hover: the picture whole, a line icon in the text colour -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="GlyphPath" Property="Stroke" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
-                        </Trigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="IsMouseOver" Value="True" />
-                                <Condition Property="BorderBrush" Value="{StaticResource Muted}" />
-                            </MultiTrigger.Conditions>
                             <Setter TargetName="GlyphPath" Property="Stroke" Value="{StaticResource Text}" />
-                        </MultiTrigger>
+                            <Setter TargetName="Picture" Property="Opacity" Value="1" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -1146,7 +1144,8 @@
     <Style x:Key="BannerSegmentBar" TargetType="Border" BasedOn="{StaticResource SegmentBar}" />
 
     <!-- ===== Switch: a slim pill track (radius half its height: WPF draws a larger one as an oval), a round knob that slides;
-         gold with a dark knob when on, dark with a muted knob when off. No tick: the side says it. ===== -->
+         the accent with a light knob when on, dark with a muted knob when off. No tick: the side says it. Graphite (owner,
+         round 10): one switch everywhere, a 36x20 track, a 14 px knob 3 in from the ends; never squared by RadiusLarge. ===== -->
     <Style x:Key="Switch" TargetType="CheckBox">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingSwitch}" />
@@ -1162,10 +1161,10 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <ContentPresenter VerticalAlignment="Center" Margin="0,0,16,0" />
-                        <Grid Grid.Column="1" Width="42" Height="24">
-                            <Border x:Name="Track" CornerRadius="{StaticResource RadiusLarge}" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Muted}" BorderThickness="1" />
-                            <Border x:Name="OnFill" CornerRadius="{StaticResource RadiusLarge}" Background="{StaticResource PrimaryFill}" Opacity="0" />
-                            <Grid x:Name="Thumb" Width="18" Height="18" HorizontalAlignment="Left" Margin="4,0,0,0" RenderTransformOrigin="0.5,0.5">
+                        <Grid Grid.Column="1" Width="36" Height="20" VerticalAlignment="Center">
+                            <Border x:Name="Track" CornerRadius="10" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Muted}" BorderThickness="1" />
+                            <Border x:Name="OnFill" CornerRadius="10" Background="{StaticResource PrimaryFill}" Opacity="0" />
+                            <Grid x:Name="Thumb" Width="14" Height="14" HorizontalAlignment="Left" Margin="3,0,0,0" RenderTransformOrigin="0.5,0.5">
                                 <Grid.RenderTransform>
                                     <TransformGroup>
                                         <ScaleTransform ScaleX="1" ScaleY="1" />

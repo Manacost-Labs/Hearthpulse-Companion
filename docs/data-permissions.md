@@ -25,3 +25,11 @@ Graphite round 5 (2026-12-17): at the owner's request the portrait crops are rep
 Battlegrounds minion-type emblems (Blizzard artwork as published by hs-manacost.ru, sourced from HSReplay.net),
 supplied by the owner, plus `tribe-all.png` for mixed/all types. Naga has no supplied emblem and keeps its portrait
 crop. Same acceptance as above; sources in `THIRD-PARTY-NOTICES.txt`.
+
+## Sidebar game mode icons (2026-12-17)
+
+Graphite round 10: at the owner's request the sidebar's pages show the game's own mode icons (Home, Battlegrounds,
+Standard, Wild, Arena, Brawl, History, Collection, Achievements, Recap; Blizzard artwork as published by hs-manacost.ru,
+sourced from HSReplay.net), supplied by the owner and scaled to 48 px into `Assets/Nav/nav-*.png` of both UIs. Same
+acceptance of Blizzard artwork as the tribe emblems above; Settings keeps its Tabler line icon. Sources in
+`THIRD-PARTY-NOTICES.txt`.

@@ -24,8 +24,7 @@ Rubik (font; the Graphite titles, KPI numbers and panel headers; static instance
   Licence: OFL-1.1
   https://github.com/google/fonts/tree/main/ofl/rubik
 
-Tabler Icons (the sidebar and overlay-tile line icons, path data in NavIconData.cs: home, mug, cards, leaf, swords,
-hand-grab, history, books, trophy, gift, settings, list-details, eye, target-arrow, hourglass-empty, calculator, stack-2)
+Tabler Icons (the sidebar's Settings line icon, path data in NavIconData.cs: settings)
   Copyright (c) 2020-2026 Pawel Kuna
   Licence: MIT
   https://github.com/tabler/tabler-icons
@@ -216,6 +215,23 @@ hearthstone.wiki.gg, downloaded 2026-12-03:
                         https://hearthstone.wiki.gg/wiki/File:BG21_004_Battlegrounds.png
 Used by the owner's decision of 2026-12-03 (task TASK-2026-12-03-bg-hub-icons-reconnect: the decision on the keyword
 effects, taken for the tier icon too).
+
+Game mode icons of the sidebar (Assets/Nav in both UIs), the pages' icons of the main window. They are the game's own
+mode, menu and reward icons, (c) Blizzard Entertainment, as published by hs-manacost.ru (its footer: "Графика
+Hearthstone (c) Blizzard Entertainment, источники HSReplay.net"), supplied by the owner on 2026-12-17 (round 10 of the
+Graphite beta design) as PNGs, cut to their visible edges, padded square and scaled to 48 px:
+  nav-home.png           home-logo (Home)
+  nav-battlegrounds.png  battlegrounds
+  nav-standard.png       standard
+  nav-wild.png           wild
+  nav-arena.png          arena
+  nav-brawl.png          brawl (Tavern Brawl)
+  nav-history.png        hourglass-item (History)
+  nav-collection.png     collection
+  nav-achievements.png   achievements
+  nav-wrapped.png        recap-reward (Recap)
+Used by the owner's request of 2026-12-17 (Graphite round 10), under the same acceptance of Blizzard artwork as the
+tribe emblems above (the owner's decisions of 2026-12-03 and 2026-12-05).
 
 ==============================================================================
 MIT License - Avalonia

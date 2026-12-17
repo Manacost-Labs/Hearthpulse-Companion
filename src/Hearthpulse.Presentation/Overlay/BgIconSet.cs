@@ -84,6 +84,15 @@ public static class BgIconSet
     /// <summary>The tier shield's picture (Assets/BgIcons): the stone frame and magenta plate of a Battlegrounds card, its stars removed.</summary>
     public const string TierPicture = "tier-shield";
 
+    /// <summary>MIXED and ALL: the game's "every minion type" emblem (Graphite, owner's round 5).</summary>
+    public const string AllPicture = "tribe-all";
+
+    /// <summary>
+    /// The opacity of a tribe guessed from the tavern and not confirmed yet (Graphite: the emblem is the whole icon, with no
+    /// rim to dash; the tooltip says it is a guess).
+    /// </summary>
+    public const double GuessedOpacity = 0.6;
+
     /// <summary><see cref="TierPicture"/>'s width over its height (111 x 120 px).</summary>
     public const double TierPictureAspect = 111.0 / 120;
 
@@ -112,8 +121,8 @@ public static class BgIconSet
         ["PIRATE"] = Pictured("Pirate", GameIconData.TribePirate),
         ["QUILBOAR"] = Pictured("Quilboar", GameIconData.TribeQuilboar),
         ["UNDEAD"] = Pictured("Undead", GameIconData.TribeUndead),
-        [Mixed] = new(null, MixedSymbol, "TribeNeutral"),
-        ["ALL"] = new(null, MixedSymbol, "TribeNeutral"),
+        [Mixed] = new(AllPicture, MixedSymbol, "TribeNeutral"),
+        ["ALL"] = new(AllPicture, MixedSymbol, "TribeNeutral"),
     };
 
     // The keyword marks, 24 x 24, after the game's effects as design section 1.4 draws them on a minion: a stone shield

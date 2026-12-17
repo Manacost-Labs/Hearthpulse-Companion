@@ -8,7 +8,7 @@ namespace Hearthpulse.App.Overlay;
 /// <summary>
 /// A tribe's emblem as the lobby shows it (design section 1.1): <see cref="Size"/> 32 in the lobby panel, 28 at the
 /// leaderboard; <see cref="Missing"/>: not in the lobby (the emblem faded under a red cross, <see cref="BgIconSet.AbsentCrossReach"/>);
-/// <see cref="Guessed"/>: seen in the tavern, not confirmed (dashed rim). Emblem and cross are drawn in one pass around
+/// <see cref="Guessed"/>: seen in the tavern, not confirmed (the emblem faded to <see cref="BgIconSet.GuessedOpacity"/>). Emblem and cross are drawn in one pass around
 /// one centre (<see cref="BgIcons.DrawEmblem"/>). An unknown tribe draws nothing. Same as the Avalonia TribeMedallion.
 /// </summary>
 public sealed class TribeMedallion : FrameworkElement
@@ -71,7 +71,7 @@ public sealed class TribeMedallion : FrameworkElement
         }
 
         var centre = new Point(ActualWidth / 2, ActualHeight / 2);
-        drawingContext.PushOpacity(Missing ? BgIconSet.AbsentOpacity : 1);
+        drawingContext.PushOpacity(Missing ? BgIconSet.AbsentOpacity : Guessed ? BgIconSet.GuessedOpacity : 1);
         BgIcons.DrawEmblem(this, drawingContext, shape, centre, Size, Guessed);
         drawingContext.Pop();
         if (Missing)

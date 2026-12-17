@@ -37,19 +37,23 @@ public static class BgIcons
 
     /// <summary>
     /// The one way a tribe's emblem is drawn (<see cref="TribeMedallion"/>, the child of a tribe's <see cref="BgIcon"/> too):
-    /// around <paramref name="centre"/>, <paramref name="size"/> across - the disc, the face (the picture filling the disc,
-    /// or the symbol fitted by its bounds), the rim over the picture's edge, dashed when <paramref name="dashed"/>.
+    /// around <paramref name="centre"/>, <paramref name="size"/> across - the game's emblem picture alone,
+    /// round and filling the size (Graphite, owner's round 5: no plate, no rim); without a picture the disc, the symbol fitted
+    /// by its bounds and the rim, dashed when <paramref name="dashed"/>.
     /// Same as the WPF BgIcons.DrawEmblem.
     /// </summary>
     internal static void DrawEmblem(DrawingContext context, TribeEmblemShape shape, Point centre, double size, bool dashed = false)
     {
         var emblem = BgIconSet.Emblem(size);
-        context.DrawEllipse(ThemeBrushes.Get(shape.Picture is null ? shape.DiscKey : BgIconSet.PlateKey), null, centre, emblem.Radius, emblem.Radius);
         if (shape.Picture is { } picture)
         {
-            context.DrawEllipse(Face(picture), null, centre, emblem.Radius, emblem.Radius);
+            // Graphite: the game's emblem is the whole icon, its own round edge; no plate, no rim
+            context.DrawEllipse(Face(picture), null, centre, size / 2, size / 2);
+            return;
         }
-        else
+
+        context.DrawEllipse(ThemeBrushes.Get(shape.DiscKey), null, centre, emblem.Radius, emblem.Radius);
+        if (shape.Symbol.Length > 0)
         {
             var symbol = Parse(shape.Symbol);
             var bounds = symbol.Bounds;

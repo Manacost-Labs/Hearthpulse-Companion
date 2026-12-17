@@ -91,7 +91,7 @@ public sealed class BgIconSetTests
     /// <summary>
     /// AC2 (instead of the old "Aberration keeps its vector"): every tribe the tracker knows has an emblem picture; its
     /// game-icons.net silhouette on the tribe's own colour stays the fallback symbol (credited in the notices, review m3).
-    /// MIXED and ALL draw the all-inclusive symbol on the neutral disc.
+    /// MIXED and ALL show the game's "all types" emblem (Graphite, owner's round 5), the symbol kept as the fallback.
     /// </summary>
     [Fact]
     public void Every_tribe_has_an_emblem_and_keywords_stay_in_their_24_unit_box()
@@ -103,7 +103,7 @@ public sealed class BgIconSetTests
             Assert.Contains(typeof(GameIconData).GetFields(BindingFlags.Public | BindingFlags.Static), f => Equals(f.GetValue(null), shape.Symbol));
         }
 
-        Assert.Equal(new TribeEmblemShape(null, BgIconSet.MixedSymbol, "TribeNeutral"), BgIconSet.Tribe(BgIconSet.Mixed));
+        Assert.Equal(new TribeEmblemShape(BgIconSet.AllPicture, BgIconSet.MixedSymbol, "TribeNeutral"), BgIconSet.Tribe(BgIconSet.Mixed));
         Assert.NotNull(BgIconSet.Tribe("ABERRATION")!.Picture);
 
         // Told apart: no two tribes show the same picture or symbol, no two keywords draw the same thing.
@@ -119,7 +119,7 @@ public sealed class BgIconSetTests
 
     /// <summary>
     /// AC2: every tribe of the game, Aberration included, has its emblem, the same file in both UIs: 128 px RGBA, the disc
-    /// the whole square (centred by fetch_tribe_emblems.py), transparent outside it. MIXED and ALL are the only vectors.
+    /// the whole square (centred by fetch_tribe_emblems.py), transparent outside it. MIXED and ALL share the "all types" emblem.
     /// The tier shield's aspect is the one the views lay it out with. The WPF app embeds the folder, and each picture is
     /// credited in the notices.
     /// </summary>
@@ -127,7 +127,7 @@ public sealed class BgIconSetTests
     public void Every_tribe_has_its_emblem_picture_and_the_tier_its_shield_in_both_uis()
     {
         var pictured = BgIconSet.Tribes.Where(t => BgIconSet.Tribe(t)!.Picture is not null).ToList();
-        Assert.Equal(Races.ById.Values.Where(r => r != "ALL").Order(StringComparer.Ordinal), pictured.Order(StringComparer.Ordinal));
+        Assert.Equal(Races.ById.Values.Where(r => r != "ALL").Append(BgIconSet.Mixed).Order(StringComparer.Ordinal), pictured.Order(StringComparer.Ordinal));
         Assert.Contains("ABERRATION", pictured);
         var notices = File.ReadAllText(System.IO.Path.Combine(RepoFiles.Root, "THIRD-PARTY-NOTICES.txt"));
         foreach (var picture in pictured.Select(t => BgIconSet.Tribe(t)!.Picture!).Append(BgIconSet.TierPicture))
@@ -153,7 +153,7 @@ public sealed class BgIconSetTests
             Assert.Contains(picture + ".png", notices, StringComparison.Ordinal);
         }
 
-        Assert.All(new[] { BgIconSet.Mixed, "ALL" }, t => Assert.Null(BgIconSet.Tribe(t)!.Picture));
+        Assert.All(new[] { BgIconSet.Mixed, "ALL" }, t => Assert.Equal(BgIconSet.AllPicture, BgIconSet.Tribe(t)!.Picture));
         Assert.Contains("Assets\\BgIcons\\*.png", File.ReadAllText(System.IO.Path.Combine(RepoFiles.Root, "src/Hearthpulse.App/Hearthpulse.App.csproj")), StringComparison.Ordinal);
     }
 
@@ -321,36 +321,14 @@ public sealed class BgIconSetTests
                         var inIcon = Drawn(icon, box, own => ((BgIcon)own).Child!);
                         var offset = icon.Child!.Bounds.Position;
                         Assert.Equal(marks.Select(m => (m.Kind, m.Bounds)), inIcon.Select(m => (m.Kind, m.Bounds.Translate(new Vector(offset.X, offset.Y)))));
-                        var disc = marks.Single(m => m.Kind == "ellipse" && m.Pen is null);
-                        var rim = marks.Single(m => m.Kind == "ellipse" && m.Pen is not null);
-                        Assert.Same(ThemeBrushes.Get(shape.Picture is null ? shape.DiscKey : BgIconSet.PlateKey), disc.Fill);
-                        Assert.Same(ThemeBrushes.Get(BgIconSet.RimKey), rim.Pen!.Brush);
-                        Assert.Equal(metrics.Rim, rim.Pen.Thickness);
-                        Assert.False(Dashed(rim.Pen));
-                        foreach (var round in new[] { disc, rim })
-                        {
-                            Near(centre, round.Bounds.Center, 0.5, $"{tribe} {size} {box}");
-                            Assert.Equal(size - metrics.Rim, round.Bounds.Width, 6);
-                        }
-
-                        if (shape.Picture is not null)
-                        {
-                            var face = marks.Single(m => m.Kind == "picture");
-                            var brush = Assert.IsType<ImageBrush>(face.Fill);
-                            Assert.Same(BgIcons.Picture(shape.Picture), brush.Source);
-                            Assert.Equal(Stretch.Fill, brush.Stretch);
-                            Near(centre, face.Bounds.Center, 0.5, $"{tribe} {size} picture");
-                            Assert.Equal(disc.Bounds, face.Bounds);
-                            Assert.DoesNotContain(marks, m => m.Kind == "symbol");
-                        }
-                        else
-                        {
-                            var symbol = marks.Single(m => m.Kind == "symbol");
-                            Assert.Same(ThemeBrushes.Get(BgIconSet.SymbolKey), symbol.Fill);
-                            Near(centre, symbol.Bounds.Center, 0.03 * size, $"{tribe} {size} symbol");
-                            Assert.Equal(metrics.SymbolSide, Math.Max(symbol.Bounds.Width, symbol.Bounds.Height), 3);
-                            Assert.DoesNotContain(marks, m => m.Kind == "picture");
-                        }
+                        // Graphite (owner's round 5): the game's emblem is the whole icon, the picture alone filling the size; no plate, no rim
+                        var face = marks.Single(m => m.Kind == "picture");
+                        var brush = Assert.IsType<ImageBrush>(face.Fill);
+                        Assert.Same(BgIcons.Picture(shape.Picture!), brush.Source);
+                        Assert.Equal(Stretch.Fill, brush.Stretch);
+                        Near(centre, face.Bounds.Center, 0.5, $"{tribe} {size} picture");
+                        Assert.Equal(size, face.Bounds.Width, 6);
+                        Assert.DoesNotContain(marks, m => m.Kind is "ellipse" or "symbol");
 
                         Assert.DoesNotContain(marks, m => m.Kind == "line");
                         Assert.All(marks, m => Assert.Equal(1, m.Opacity));
@@ -370,8 +348,8 @@ public sealed class BgIconSetTests
                             Assert.Equal(BgIconSet.AbsentCrossReach(size), Math.Abs(line.End.Y - centre.Y), 6);
                         }
 
-                        var dashed = Drawn(new TribeMedallion { Tribe = tribe, Size = size, Guessed = true }, box).Single(m => m.Kind == "ellipse" && m.Pen is not null);
-                        Assert.Equal(new[] { 2.0, 2.0 }, dashed.Pen!.DashStyle!.Dashes!);
+                        // Guessed, not confirmed: the emblem faded (no rim to dash any more)
+                        Assert.All(Drawn(new TribeMedallion { Tribe = tribe, Size = size, Guessed = true }, box), m => Assert.Equal(BgIconSet.GuessedOpacity, m.Opacity));
                     }
                 }
             }
@@ -551,8 +529,6 @@ public sealed class BgIconSetTests
     });
 
     private sealed record Mark(string Kind, Rect Bounds, IBrush? Fill, IPen? Pen, double Opacity, Point Start, Point End);
-
-    private static bool Dashed(IPen pen) => pen.DashStyle?.Dashes is { Count: > 0 };
 
     /// <summary>What <paramref name="control"/> draws laid out in <paramref name="box"/>, flattened into its box's units.</summary>
     private static List<Mark> Drawn(Control control, Size box, Func<Control, Control>? part = null)

@@ -20,3 +20,8 @@ each tribe, cut by `tools/bgicons/fetch_tribe_emblems.py` (card ids, frames and 
 TASK-2026-12-05-bg-overlay-polish-2) extends the acceptance of Blizzard artwork of 2026-12-03 (taken against legal finding LEGAL-2026-12-02 2a) to these pictures; they
 are not behind a subscription or a limit. Each tribe keeps a game-icons.net silhouette on its own colour (`Tribe<Key>`)
 as the fallback symbol.
+
+Graphite round 5 (2026-12-17): at the owner's request the portrait crops are replaced by the game's own
+Battlegrounds minion-type emblems (Blizzard artwork as published by hs-manacost.ru, sourced from HSReplay.net),
+supplied by the owner, plus `tribe-all.png` for mixed/all types. Naga has no supplied emblem and keeps its portrait
+crop. Same acceptance as above; sources in `THIRD-PARTY-NOTICES.txt`.

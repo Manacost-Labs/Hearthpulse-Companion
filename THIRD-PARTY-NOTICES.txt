@@ -169,22 +169,27 @@ numbers use Montserrat (below), not the game's licensed font. The way the portra
 owner's buildbgframe (technique only; no code, sprites or fonts of it are used).
 
 Battlegrounds tribe and tavern tier pictures (Assets/BgIcons), the tribe emblems and tier shields of the Battlegrounds
-overlay. The tribe emblems are round crops of card portraits, (c) Blizzard Entertainment, via HearthstoneJSON
-(https://art.hearthstonejson.com/v1/256x/<card id>.jpg), cut on 2026-12-05 by tools/bgicons/fetch_tribe_emblems.py
-(each portrait pinned by its SHA-256 there):
-  tribe-aberration.png  BG36_101
-  tribe-beast.png       BGS_018
-  tribe-demon.png       BGS_004
-  tribe-dragon.png      BGS_019
-  tribe-elemental.png   BGS_116
-  tribe-mechanical.png  BG26_147
-  tribe-murloc.png      EX1_506
-  tribe-naga.png        BG23_000
-  tribe-pirate.png      BG26_814
-  tribe-quilboar.png    BG36_333
-  tribe-undead.png      BG25_022
+overlay. The tribe emblems are the game's own Battlegrounds minion-type emblems, (c) Blizzard Entertainment, as
+published by hs-manacost.ru (its footer: "Графика Hearthstone (c) Blizzard Entertainment, источники HSReplay.net"),
+supplied by the owner on 2026-12-17 (round 5 of the Graphite beta design) as ~102 px PNGs and scaled to 128 px:
+  tribe-aberration.png  aberration
+  tribe-all.png         minion-type-all (MIXED and ALL: every type)
+  tribe-beast.png       beast
+  tribe-demon.png       demon
+  tribe-dragon.png      dragon
+  tribe-elemental.png   elemental
+  tribe-mechanical.png  mech
+  tribe-murloc.png      murloc
+  tribe-pirate.png      pirate
+  tribe-quilboar.png    quillboar
+  tribe-undead.png      undead
+No emblem was supplied for Naga; tribe-naga.png stays a round crop of the card portrait BG23_000, (c) Blizzard
+Entertainment, via HearthstoneJSON (https://art.hearthstonejson.com/v1/256x/BG23_000.jpg), cut on 2026-12-05 by
+tools/bgicons/fetch_tribe_emblems.py (pinned by its SHA-256 there). The other portrait crops that script made
+before are replaced by the emblems above.
 Used by the owner's decision of 2026-12-05 (task TASK-2026-12-05-bg-overlay-polish-2), which extends the decision of
-2026-12-03 on Blizzard artwork (above, LEGAL-2026-12-02 2a) to the tribe emblems.
+2026-12-03 on Blizzard artwork (above, LEGAL-2026-12-02 2a) to the tribe emblems, and by the owner's request of
+2026-12-17 (Graphite round 5) to show the official emblems.
 The tier shield is cut by tools/bgicons/cut_bg_icons.py from these files, (c) Blizzard Entertainment, via
 hearthstone.wiki.gg, downloaded 2026-12-03:
   tier-shield.png       the tier shield of these Battlegrounds card renders:

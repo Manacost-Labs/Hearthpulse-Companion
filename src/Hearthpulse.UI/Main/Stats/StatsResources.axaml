@@ -105,7 +105,7 @@
                 </StackPanel>
                 <!-- Rows without a record (everyone's win rates by class) give its 64 px to the caption -->
                 <Panel Grid.Column="2" VerticalAlignment="Center" IsVisible="{Binding Record, Converter={StaticResource Truthy}}">
-                    <TextBlock Text="{Binding Record}" Classes="caption wide" Width="64" TextAlignment="Right" ToolTip.Tip="{i:Loc Stats.RecordTip}" />
+                    <TextBlock Text="{Binding Record}" Classes="caption wide tabular" Width="64" TextAlignment="Right" ToolTip.Tip="{i:Loc Stats.RecordTip}" />
                 </Panel>
                 <!-- Its width and the compact layout: StatRowStyles.axaml -->
                 <StackPanel Grid.Column="3" Classes="groupWin" HorizontalAlignment="Right" VerticalAlignment="Center">

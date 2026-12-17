@@ -85,6 +85,15 @@ public sealed class ReplayRevealTests : IDisposable
     };
 
     [Fact]
+    public void The_match_page_writes_a_numbered_deck_name_as_the_other_pages_do()
+    {
+        // Hearthstone's "Priest2" is "Priest 2" on the deck and history pages; the match page's facts say the same.
+        var page = MatchPage.Load(Game(null) with { DeckName = "Priest2" }, _store, CardDb.Empty, null);
+        Assert.Contains(page.Header.Facts, f => f.Value == "Priest 2");
+        Assert.DoesNotContain(page.Header.Facts, f => f.Value == "Priest2");
+    }
+
+    [Fact]
     public void A_card_back_played_later_is_face_up_on_earlier_turns_after_the_game()
     {
         Play(out var recorder, [.. BeforeReveal, .. Reveal]);
@@ -110,7 +119,9 @@ public sealed class ReplayRevealTests : IDisposable
         var face = Assert.Single(hand, c => !c.CardBack);
         Assert.True(face.Revealed);
         Assert.Equal("CS2_182", face.CardId);
-        Assert.Equal("Revealed on turn 4", face.Note);
+        // The caption under the card stays short enough for its width; the tooltip carries the whole sentence.
+        Assert.Equal("Turn 4", face.Note);
+        Assert.Contains("Revealed on turn 4", face.Tooltip);
         var back = Assert.Single(hand, c => c.CardBack);
         Assert.Null(back.CardId);
 

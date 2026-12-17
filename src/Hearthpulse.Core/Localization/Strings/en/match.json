@@ -199,6 +199,7 @@
   "Match.View.ColManaTip": "Mana spent / mana available to the player whose turn it was",
   "Match.View.ColPlayedTip": "Cards played this turn",
   "Match.Reveal.OnTurn": "Revealed on turn {0}",
+  "Match.Reveal.Note": "Turn {0}",
   "Match.Reveal.played": "played",
   "Match.Reveal.summoned": "summoned",
   "Match.Reveal.burned": "burned or discarded",

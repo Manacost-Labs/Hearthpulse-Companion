@@ -28,7 +28,8 @@ internal static partial class OffscreenRenderer
             return;
         }
 
-        foreach (var game in ArenaRunsScene.Games().Concat(ArenaRunsScene.UndergroundGames()).Concat(VisualBaseline.Games))
+        ArenaRunsScene.AddTo(host.History);
+        foreach (var game in VisualBaseline.Games)
         {
             host.History.Add(game);
         }

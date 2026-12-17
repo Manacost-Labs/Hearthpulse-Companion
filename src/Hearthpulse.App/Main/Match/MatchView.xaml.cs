@@ -320,7 +320,11 @@ public partial class MatchView : UserControl
             : MatchFeedLayout.Offset(scroll.VerticalOffset, scroll.ViewportHeight, top, bottom);
         if (offset is { } to)
         {
-            scroll.ScrollToVerticalOffset(to);
+            // Onto a row's top edge: the first row under the feed's header is shown whole, not cut in half.
+            var scrolled = scroll.VerticalOffset;
+            var tops = Enumerable.Range(0, Feed.Items.Count).Select(FeedRow).OfType<FrameworkElement>()
+                .Select(c => c.TransformToAncestor(scroll).Transform(default).Y + scrolled);
+            scroll.ScrollToVerticalOffset(MatchFeedLayout.Snap(to, scroll.ViewportHeight, tops, top + scrolled, bottom + scrolled));
         }
 
         return true;

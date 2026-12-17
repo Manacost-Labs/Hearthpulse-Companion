@@ -26,6 +26,7 @@
   "Deck.Tile.OnCoin": "On the coin",
   "Deck.Tile.OnCoinDetail": "{0}–{1} going second",
   "Deck.Tile.VsMeta": "vs Meta",
+  "Deck.Tile.VsMetaDetail": "Archetype: {0}",
 
   "Deck.Chart.Title": "Win rate over time",
   "Deck.Chart.Caption": "After each game",

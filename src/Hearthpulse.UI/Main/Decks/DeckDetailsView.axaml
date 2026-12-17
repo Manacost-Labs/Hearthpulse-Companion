@@ -566,7 +566,7 @@
                     <TextBlock Text="{Binding DeckListNote}" Classes="caption" Margin="2,0,0,12" IsVisible="{Binding DeckListNote, Converter={StaticResource Truthy}}" />
                     <StackPanel IsVisible="{Binding Curve, Converter={StaticResource Truthy}}" Margin="0,0,0,16">
                         <TextBlock Text="{i:Loc Deck.List.Curve}" Classes="label" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,0,4" />
-                        <ItemsControl ItemsSource="{Binding Curve}" ItemTemplate="{StaticResource CurveBar}" MaxWidth="360" HorizontalAlignment="Left">
+                        <ItemsControl ItemsSource="{Binding Curve}" ItemTemplate="{StaticResource CurveBar}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Classes="fixed" Rows="1" />

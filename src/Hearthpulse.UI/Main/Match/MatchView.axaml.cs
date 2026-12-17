@@ -382,7 +382,12 @@ public partial class MatchView : UserControl
             : MatchFeedLayout.Offset(FeedScroll.Offset.Y, FeedScroll.Viewport.Height, top, at.Y + row.Bounds.Height);
         if (offset is { } to)
         {
-            FeedScroll.Offset = new Vector(0, to);
+            // Onto a row's top edge: the first row under the feed's header is shown whole, not cut in half.
+            var scrolled = FeedScroll.Offset.Y;
+            var tops = Feed.GetRealizedContainers().Where(c => c.IsVisible)
+                .Select(c => c.TranslatePoint(default, FeedScroll) is { } p ? p.Y + scrolled : double.NaN)
+                .Where(y => !double.IsNaN(y));
+            FeedScroll.Offset = new Vector(0, MatchFeedLayout.Snap(to, FeedScroll.Viewport.Height, tops, top + scrolled, at.Y + row.Bounds.Height + scrolled));
         }
 
         return true;

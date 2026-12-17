@@ -35,6 +35,18 @@ public sealed class ArenaRewardsTests : IDisposable
         Assert.Empty(history.ArenaRewards());
     }
 
+    /// <summary>The render scenes' made-up runs come with the finished run's rewards, whichever scene adds them first.</summary>
+    [Fact]
+    public void The_sample_runs_go_into_a_history_with_their_rewards()
+    {
+        var history = HistoryStore.InMemory();
+        ArenaRunsScene.AddTo(history, underground: false);
+        ArenaRunsScene.AddTo(history);
+
+        Assert.Equal(ArenaRunsScene.FinishedRewards, history.ArenaRewards()[ArenaRunsScene.FinishedKey]);
+        Assert.Equal(ArenaRunsScene.Games().Count + ArenaRunsScene.UndergroundGames().Count, history.Recent(1000).Count(g => g.Key.StartsWith("render-arena-", StringComparison.Ordinal)));
+    }
+
     /// <summary>
     /// The in-memory history tests use for a GameSession (no temp file, no "disk I/O error"): its data stays while pools
     /// are cleared by other tests, and two of them are separate.

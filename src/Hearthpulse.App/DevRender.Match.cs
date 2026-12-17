@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace Hearthpulse.App;
 
@@ -42,6 +43,7 @@ public partial class App
 
             await RenderMatchTableAsync(folder, page);
             await RenderMatchNavigationAsync(folder, page);
+            await RenderReplayModesAsync(folder, page);
         }
 
 
@@ -52,6 +54,34 @@ public partial class App
         }
 
         _mainViewModel.MatchPage.Back.Execute(null);
+    }
+
+    /// <summary>
+    /// The Replay tab in both modes at the same step: <c>main-match-replay-table.png</c> (the native board) and
+    /// <c>main-match-replay-3d.png</c> (the player's page in the tab). The page's WebView2 is a native window, which
+    /// <c>RenderTargetBitmap</c> does not draw, so its own picture (<c>CapturePreviewAsync</c>) is laid where it shows.
+    /// Without the player (or without the pack: the page's notice) the 3D frame is what the page shows.
+    /// </summary>
+    private async Task RenderReplayModesAsync(string folder, Main.Match.MatchViewModel page)
+    {
+        page.ShowReplay = true;
+        page.Frame = page.FrameMax * 2 / 3;
+        page.Replay3DInline = false;
+        await SaveMatchAsync(folder, "main-match-replay-table", full: false);
+        if (!page.ShowReplay3D)
+        {
+            Console.WriteLine("main-match-replay-3d: skipped, the app has no player or the game no file it serves");
+            return;
+        }
+
+        page.Replay3DInline = true;
+        _main.ShowPage("History");
+        await Task.Delay(TimeSpan.FromSeconds(15));
+        _main.UpdateLayout();
+        var shot = Path.Combine(folder, "main-match-replay-3d.png");
+        Save(_main, shot);
+        await CompositeInline3DAsync(shot);
+        page.Replay3DInline = false;
     }
 
     /// <summary>

@@ -160,7 +160,8 @@ public sealed class MatchPageLightTests
         Settle(window);
         var target = Cards(model.Table).Single(c => c.Targeted);
         var health = target.Health;
-        var lists = Descendants(table).OfType<ItemsControl>().Where(i => i.IsVisible && i.Items.Count > 0).ToList();
+        // The card lists only (the mana crystals are a list of lit flags, not cards).
+        var lists = Descendants(table).OfType<ItemsControl>().Where(i => i.IsVisible && i.Items.Count > 0 && i.Items[0] is not bool).ToList();
         Assert.True(lists.Count >= 2);
         var cards = lists.SelectMany(Containers).ToList();
         Assert.Equal(new[] { model.Table.Top, model.Table.Bottom }.Sum(s => s.Board.Count + s.Hand.Count + s.Secrets.Count), cards.Count);

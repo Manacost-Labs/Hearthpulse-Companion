@@ -65,7 +65,7 @@ public sealed partial class UxPolishContractTests
     private static readonly string[] CardNotes =
     [
         "Settings.Gallery.Hint", "Overlay.Move.Settings", "Settings.Leaderboard.Caption", "Twitch.Note",
-        "Stream.Windows.Note", "Source.Health.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+        "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
     ];
 
     [Fact]

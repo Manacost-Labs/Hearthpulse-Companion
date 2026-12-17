@@ -12,7 +12,9 @@ namespace Hearthpulse.UI.Main.Match;
 /// takes the pointer, so the card previews under it work. Geometry: <see cref="MatchArrowLayout"/>. The arrow is worked
 /// out once after the layout pass that follows a change of the step (<see cref="Version"/> and the ends), of the
 /// layer's size or of its visibility, and drawn from that: a layout pass anywhere else in the window (LayoutUpdated
-/// fires for all of them) costs it nothing. Before, every pass placed both ends and built the geometry again.
+/// fires for all of them) costs it nothing. Before, every pass placed both ends and built the geometry again. An arrow
+/// across the step bar ("Turn 5 · Opponent") goes under it: faint where it crosses, so the caption stays readable and
+/// the line still reads as one.
 /// </summary>
 public sealed class MatchArrowLayer : Control
 {
@@ -42,6 +44,7 @@ public sealed class MatchArrowLayer : Control
 
     // The arrow worked out after the last layout pass that followed a change, and what Render draws.
     private MatchArrow? _arrow;
+    private Rect? _caption;
 
     // A change is waiting for its layout pass (LayoutUpdated is listened to only meanwhile).
     private bool _pending;
@@ -125,9 +128,11 @@ public sealed class MatchArrowLayer : Control
         LayoutUpdated -= OnLayoutUpdated;
         _pending = false;
         var arrow = Compute();
-        if (!Equals(arrow, _arrow))
+        var caption = arrow is null || _middle is not { Bounds.Width: > 0 } bar || Place(bar) is not { } at ? (Rect?)null : new Rect(at, bar.Bounds.Size);
+        if (!Equals(arrow, _arrow) || caption != _caption)
         {
             _arrow = arrow;
+            _caption = caption;
             InvalidateVisual();
         }
     }
@@ -208,6 +213,29 @@ public sealed class MatchArrowLayer : Control
 
         var stroke = ThemeBrushes.Get(MatchArrowLayout.StrokeBrush(arrow.Local));
         var shade = ThemeBrushes.Get(MatchArrowLayout.ShadeBrush);
+        if (_caption is not { } caption)
+        {
+            Draw(context, arrow, stroke, shade);
+            return;
+        }
+
+        // Under the step bar: drawn around it in full, across it faint.
+        var all = new RectangleGeometry(new Rect(-Bounds.Width, -Bounds.Height, Bounds.Width * 3, Bounds.Height * 3));
+        var under = new RectangleGeometry(caption);
+        using (context.PushGeometryClip(new CombinedGeometry(GeometryCombineMode.Exclude, all, under)))
+        {
+            Draw(context, arrow, stroke, shade);
+        }
+
+        using (context.PushGeometryClip(under))
+        using (context.PushOpacity(MatchArrowLayout.UnderCaption))
+        {
+            Draw(context, arrow, stroke, shade);
+        }
+    }
+
+    private static void Draw(DrawingContext context, MatchArrow arrow, IBrush stroke, IBrush shade)
+    {
         var shaft = Shaft(arrow);
         var head = Head(arrow, closed: arrow.Attack);
         if (arrow.Attack)

@@ -193,6 +193,8 @@ public sealed partial class MainViewModel
         RaisePageHero();
         var (replay, card, built) = MatchReplayOf(key);
         MatchPage.SetReplay(replay, card, _history);
+        var (shelf3D, file3D) = Replay3DFileOf(key, replay);
+        MatchPage.SetReplay3D(shelf3D, file3D);
         RefreshMatchProfile();
         if (built && card is { FileName: { } file })
         {

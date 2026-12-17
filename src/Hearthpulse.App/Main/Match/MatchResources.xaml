@@ -49,6 +49,16 @@
     </DataTemplate>
 
     <!-- The "Bookmarks" menu: the theme's context menu with a scroll (a long game may hold many bookmarks) -->
+    <!-- A number on the native board's drawn gems: white with the game's dark outline, so it reads on the light top of a
+         gold or red gem -->
+    <Style x:Key="GemText" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource KeywordStatPlain}" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect ShadowDepth="0" BlurRadius="3" Opacity="1" Color="{StaticResource KeywordStatOutlineColor}" />
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="BookmarkMenu" TargetType="ContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}">
         <Setter Property="Template">
             <Setter.Value>
@@ -81,23 +91,40 @@
         <StackPanel Width="86" Margin="2,0" ToolTip="{Binding Tooltip}">
             <Grid Height="129" Background="Transparent" c:CardPreview.CardId="{Binding CardId}" mt:MatchArrowLayer.Ref="{Binding Ref}" mt:MatchArrowLayer.Anchor="Minion">
                 <Ellipse x:Name="Halo" Margin="-6,-2,-6,10" Fill="{StaticResource Glow}" Visibility="Collapsed" />
+                <!-- An original token drawn here (not the game's art): the card's portrait in an oval frame, Taunt as a
+                     shield behind it, Divine Shield as a ring around it, attack and health on round gems under it -->
                 <Grid x:Name="Body">
-                    <Border Margin="1,6,1,2" CornerRadius="{StaticResource RadiusMedium}" BorderBrush="{StaticResource Info}" BorderThickness="2.5" Opacity="0.85"
-                            Visibility="{Binding DivineShield, Converter={StaticResource Vis}}" />
-                    <ContentControl Template="{StaticResource CardPlaceholder}" Margin="6,10,6,6" />
-                    <Image i:CardArt.Card="{Binding CardId}" Stretch="Uniform" />
-                    <Border Width="24" Height="24" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1.5"
-                            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,103,0,0" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
-                        <TextBlock Text="{Binding Attack}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <Border Width="24" Height="24" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1.5"
-                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,103,0,0" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
-                        <TextBlock x:Name="Hp" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Path x:Name="TauntShield" Width="82" Height="114" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,2,0,0" Stretch="Fill"
+                          Data="M41,0 L82,13 L80,68 Q74,100 41,116 Q8,100 2,68 L0,13 Z" Fill="{StaticResource Surface4}" Stroke="{StaticResource KeywordTaunt}" StrokeThickness="2.5"
+                          Visibility="{Binding Taunt, Converter={StaticResource Vis}}" />
+                    <Ellipse Width="80" Height="104" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,5,0,0" Stroke="{StaticResource KeywordShield}" StrokeThickness="3.5"
+                             Fill="{StaticResource Decor}" Opacity="0.9" Visibility="{Binding DivineShield, Converter={StaticResource Vis}}" />
+                    <Grid Width="70" Height="94" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0">
+                        <Ellipse Fill="{StaticResource Surface4}" />
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource Caption}" FontSize="10.5" TextWrapping="Wrap" TextAlignment="Center" Margin="8"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Background="{StaticResource Surface4}" i:CardArt.Portrait="{Binding CardId}">
+                            <Border.Clip>
+                                <EllipseGeometry Center="35,47" RadiusX="35" RadiusY="47" />
+                            </Border.Clip>
+                        </Border>
+                        <Ellipse x:Name="Rim" Stroke="{StaticResource TribeRim}" StrokeThickness="3" />
+                        <Ellipse Margin="3" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="1" Opacity="0.6" />
+                    </Grid>
+                    <Grid Width="30" Height="30" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,90,0,0" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
+                        <Ellipse Fill="{StaticResource PoolStatAttackBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="2" />
+                        <TextBlock Text="{Binding Attack}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="15" Style="{StaticResource GemText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Width="30" Height="30" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,90,4,0" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
+                        <Ellipse x:Name="HpGem" Fill="{StaticResource PoolStatHealthBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="2" />
+                        <TextBlock x:Name="Hp" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="15" Style="{StaticResource GemText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
                 </Grid>
-                <Border x:Name="Frame" Margin="-2,3,-2,-1" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="2.5" BorderBrush="{StaticResource Accent2}"
+                <Border x:Name="Frame" Margin="-2,3,-2,-1" CornerRadius="40" BorderThickness="2.5" BorderBrush="{StaticResource Accent2}"
                         Visibility="Collapsed" ToolTip="{i:Loc Match.Mark.Actor}" />
-                <Rectangle x:Name="Aim" Margin="-2,3,-2,-1" RadiusX="11" RadiusY="11" StrokeThickness="2" StrokeDashArray="3,2" Stroke="{StaticResource Accent2}"
+                <Rectangle x:Name="Aim" Margin="-2,3,-2,-1" RadiusX="40" RadiusY="40" StrokeThickness="2" StrokeDashArray="3,2" Stroke="{StaticResource Accent2}"
                            Visibility="Collapsed" />
                 <TextBlock x:Name="Skull" Text="&#xF0BC8;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeHeadline}" Foreground="{StaticResource Negative}"
                            HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,11,0,0" Visibility="Collapsed" />
@@ -116,7 +143,14 @@
         </StackPanel>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding Damaged}" Value="True">
-                <Setter TargetName="Hp" Property="Foreground" Value="{StaticResource Negative}" />
+                <!-- The red number on a dark gem with a red ring (red on the red gem did not read) -->
+                <Setter TargetName="Hp" Property="Foreground" Value="{StaticResource KeywordStatDamaged}" />
+                <Setter TargetName="HpGem" Property="Fill" Value="{StaticResource KeywordStatOutline}" />
+                <Setter TargetName="HpGem" Property="Stroke" Value="{StaticResource KeywordStatDamaged}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Golden}" Value="True">
+                <Setter TargetName="Rim" Property="Stroke" Value="{StaticResource GlyphGoldLit}" />
+                <Setter TargetName="Rim" Property="StrokeThickness" Value="4" />
             </DataTrigger>
             <!-- The step's actor: the glow and the frame; your step in the accent -->
             <DataTrigger Binding="{Binding Acting}" Value="True">
@@ -179,13 +213,35 @@
     <!-- A card in hand: the full card render (cost and text as in the game), or a card back with how it got there.
          A card the log revealed later in the game is face up with an eye mark and the turn it was revealed. -->
     <DataTemplate x:Key="HandCard" DataType="{x:Type mt:MatchCardItem}">
-        <StackPanel Width="66" Margin="1,0" ToolTip="{Binding Tooltip}">
-            <Grid Height="100">
-                <Grid x:Name="Face" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
-                    <ContentControl Template="{StaticResource CardPlaceholder}" Margin="4,8,4,4" />
-                    <Image i:CardArt.Card="{Binding CardId}" Stretch="Uniform" />
+        <StackPanel Width="76" Margin="1,0" ToolTip="{Binding Tooltip}">
+            <Grid Height="106">
+                <!-- An original card face drawn here (not the game's frame): the cost on a mana gem, the card's art under
+                     an arch, its name on a banner, attack and health on gems; the full card shows on hover -->
+                <Grid x:Name="Face" Background="Transparent" Margin="4,6,2,0" c:CardPreview.CardId="{Binding CardId}">
+                    <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource TribeRim}" BorderThickness="2" />
+                    <Border Margin="7,7,7,34" CornerRadius="26,26,4,4" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
+                            i:CardArt.Portrait="{Binding CardId}" />
+                    <Border Height="22" Margin="2,0,2,14" VerticalAlignment="Bottom" CornerRadius="3" Background="{StaticResource TribePlate}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1">
+                        <TextBlock Text="{Binding Name}" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource StatText}" TextAlignment="Center" TextWrapping="Wrap"
+                                   TextTrimming="CharacterEllipsis" LineStackingStrategy="BlockLineHeight" LineHeight="10" MaxHeight="20" Margin="2,0" VerticalAlignment="Center" />
+                    </Border>
+                    <Grid Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-5,-5,0,0">
+                        <Ellipse Fill="{StaticResource ManaGem}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="1.5" />
+                        <TextBlock Text="{Binding Cost}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="13" Style="{StaticResource GemText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Width="22" Height="22" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-4,0,0,-4" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
+                        <Ellipse Fill="{StaticResource PoolStatAttackBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="1.5" />
+                        <TextBlock Text="{Binding Attack}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="12" Style="{StaticResource GemText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Width="22" Height="22" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
+                        <Ellipse Fill="{StaticResource PoolStatHealthBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="1.5" />
+                        <TextBlock Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="12" Style="{StaticResource GemText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
                 </Grid>
-                <ContentControl x:Name="Back" Template="{StaticResource CardBack}" Margin="4,8,4,4" Visibility="Collapsed" />
+                <ContentControl x:Name="Back" Template="{StaticResource CardBack}" Margin="4,6,2,0" Visibility="Collapsed" />
                 <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource Accent}" BorderThickness="1"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" Visibility="{Binding Revealed, Converter={StaticResource Vis}}">
                     <TextBlock Text="&#xF06D0;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource OnAccentContainer}" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -344,23 +400,29 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal">
                 <!-- Plan R2: the portrait glows and is ringed when the hero acts or is aimed at, with its health change -->
-                <Grid Width="62" Height="62" ToolTip="{Binding Hero}" mt:MatchArrowLayer.Ref="{Binding HeroRef}" mt:MatchArrowLayer.Anchor="Hero">
+                <!-- An original hero frame drawn here (not the game's): the portrait under an arch, health on a gem at its
+                     corner and armor on a shield above it, apart ("30 + 5" read as a sum) -->
+                <Grid Width="84" Height="100" ToolTip="{Binding Hero}" mt:MatchArrowLayer.Ref="{Binding HeroRef}" mt:MatchArrowLayer.Anchor="Hero">
                     <Ellipse x:Name="HeroHalo" Margin="-10" Fill="{StaticResource Glow}" Visibility="Collapsed" />
                     <Ellipse x:Name="HeroRing" Margin="-4" StrokeThickness="2.5" Stroke="{StaticResource Accent2}" Visibility="Collapsed" />
-                    <Border CornerRadius="31" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2" i:CardArt.Portrait="{Binding HeroCardId}" />
-                    <!-- Health by a heart and armor by a shield, apart (as on the Battlegrounds table): "30 + 5" read as a sum -->
-                    <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" Padding="5,1,6,1"
-                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="-40,0,-40,-8" ToolTip="{Binding HealthTip}"
-                            AutomationProperties.Name="{Binding HealthTip}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xF02D1;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" Margin="0,0,2,0" />
-                            <TextBlock Text="{Binding HealthText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
-                            <TextBlock Text="&#xF0498;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="6,0,2,0"
-                                       Visibility="{Binding ArmorText, Converter={StaticResource Vis}}" />
-                            <TextBlock Text="{Binding ArmorText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
-                                       Visibility="{Binding ArmorText, Converter={StaticResource Vis}}" />
-                        </StackPanel>
+                    <Border CornerRadius="42,42,10,10" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GlyphGold}" BorderThickness="3">
+                        <Border Margin="3" CornerRadius="38,38,7,7" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
+                                i:CardArt.Portrait="{Binding HeroCardId}" />
                     </Border>
+                    <Border Width="34" Height="34" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-12,-8" Background="Transparent"
+                            ToolTip="{Binding HealthTip}" AutomationProperties.Name="{Binding HealthTip}">
+                        <Grid>
+                            <Ellipse Fill="{StaticResource PoolStatHealthBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="2" />
+                            <TextBlock Text="{Binding HealthText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="15" Style="{StaticResource GemText}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Grid Width="30" Height="32" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,26" Background="Transparent"
+                          ToolTip="{Binding HealthTip}" Visibility="{Binding ArmorText, Converter={StaticResource Vis}}">
+                        <Path Stretch="Fill" Data="M15,0 L30,5 L29,19 Q26,28 15,32 Q4,28 1,19 L0,5 Z" Fill="{StaticResource Surface4}" Stroke="{StaticResource KeywordTaunt}" StrokeThickness="2" />
+                        <TextBlock Text="{Binding ArmorText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="13" Style="{StaticResource GemText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,2" />
+                    </Grid>
                     <Border x:Name="HeroBadge" Width="20" Height="20" CornerRadius="10" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Accent2}" BorderThickness="1"
                             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-8,-6,0,0" Visibility="Collapsed">
                         <TextBlock x:Name="HeroBadgeGlyph" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -386,6 +448,26 @@
                         </StackPanel>
                     </Border>
                 </WrapPanel>
+                <!-- The mana crystals: a lit gem for each to spend, an empty one for each spent -->
+                <ItemsControl ItemsSource="{Binding Crystals}" Margin="0,4,0,0" ToolTip="{i:Loc Match.View.ManaTip}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Path x:Name="Crystal" Width="12" Height="14" Margin="0,0,3,0" Stretch="Fill" Data="M6,0 L12,5 L9,14 L3,14 L0,5 Z"
+                                  Fill="{StaticResource ManaGem}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="1" />
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding}" Value="False">
+                                    <Setter TargetName="Crystal" Property="Fill" Value="{StaticResource Surface4}" />
+                                    <Setter TargetName="Crystal" Property="Stroke" Value="{StaticResource ManaGem}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
                 <!-- Plan R2: deck, hand and Secrets as counters (the Secrets at zero too: one width for both sides) -->
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                     <StackPanel Orientation="Horizontal" Background="Transparent" ToolTip="{Binding DeckTip}" AutomationProperties.Name="{Binding DeckTip}">

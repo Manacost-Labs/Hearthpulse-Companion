@@ -417,6 +417,7 @@ public sealed partial class MatchViewModel : Observable
         Analysis = null;
         LocalDeckNote = string.Empty;
         ClearPlayer();
+        SetReplay3D(default, null);
         Raise(nameof(IsConstructed));
         Raise(nameof(IsBattlegrounds));
         Raise(nameof(CanShareDeck));

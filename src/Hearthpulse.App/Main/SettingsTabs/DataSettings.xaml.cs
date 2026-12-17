@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using Hearthpulse.Core.Localization;
+using Microsoft.Win32;
 
 namespace Hearthpulse.App.Main.SettingsTabs;
 
@@ -31,6 +33,27 @@ public partial class DataSettings : UserControl
     public event Action? ImportSettingsClicked;
 
     private void RaiseImportSettingsClicked(object sender, RoutedEventArgs e) => ImportSettingsClicked?.Invoke();
+
+    /// <summary>"Choose folder…" of the 3D replay's asset pack: the folder with <c>current.json</c>.</summary>
+    private void OnChooseReplayAssets(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (DataContext is not MainViewModel model)
+        {
+            return;
+        }
+
+        var dialog = new OpenFolderDialog { Title = Loc.T("Settings.Replay3D.ChooseTitle") };
+        if (model.Settings.ReplayAssetsDir is { Length: > 0 } chosen)
+        {
+            dialog.InitialDirectory = chosen;
+        }
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) == true)
+        {
+            model.SetReplayAssetsDir(dialog.FolderName);
+        }
+    }
 
     /// <summary>Opening a notice is not a setting: the page's OnSettingChanged must not see it.</summary>
     private void OnDisclosure(object sender, RoutedEventArgs e) => e.Handled = true;

@@ -81,6 +81,7 @@ internal static partial class OffscreenRenderer
                 dataScroll.Offset = new Avalonia.Vector(0, 360);
             await Save(main, Path.Combine(folder, "main-source-data.png"));
         }
+        if (RenderOnly("replaytab")) await RenderReplayTabAsync(main, view, host, folder);
         if (RenderOnly("brawl"))
         {
             await RenderBrawlPageAsync(main, view, host, folder);

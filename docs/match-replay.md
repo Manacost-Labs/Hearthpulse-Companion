@@ -412,6 +412,9 @@ History row (or a recent game on the Overview) -> match page (replaces the Histo
    scrolled partly out of view, corners transparent; the status line says "Saved: <file>" or that it failed. The card
    holds no names, BattleTags or ranks, and only what the page may show after the game, so the picture carries no more
    than the Share copy. No video or GIF (estimate in the R4 task card).
+   After them, "3D replay" (cube icon; a Constructed game or a Battlegrounds game with a format 4+ file, its file in
+   Recent or Saved, in an app built with the player): the game on the Hearthstone board in a window of its own, from
+   the step on screen; pressing it again brings up that window. See [replay-3d.md](replay-3d.md).
 2. Tabs: **Replay** | **Decks** | **Analysis** (Battlegrounds: **Rounds** | **Lobby**).
 3. Replay (Constructed, and Battlegrounds games with a format 4 file, where it opens first): a player card - the
    whole-game timeline (`MatchPage.Timeline`: mulligan and turns, or tavern and combats coloured by the combat's

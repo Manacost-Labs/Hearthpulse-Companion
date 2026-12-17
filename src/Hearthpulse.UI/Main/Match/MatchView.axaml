@@ -261,6 +261,46 @@
 
             <!-- ===== Replay: the player (timeline over the bar), then the table of the mode ===== -->
             <StackPanel IsVisible="{Binding ShowReplay}" i:Motion.RevealOnShow="True">
+                <!-- Table of steps or the 3D board right here (docs/replay-3d.md); for a game the 3D player can play. The board's
+                     own window and the browser on the right of the switch (a native web view is drawn over everything in its
+                     place); a board that cannot load says so here, with "Retry", and the table stays. -->
+                <DockPanel Margin="0,0,0,12" IsVisible="{Binding ShowReplay3D}">
+                    <!-- The board's load as the player tells it (hp-replay-progress): a thin bar under the row, in the gap
+                         above the board (its height and top margin given back below), so the board does not move -->
+                    <ProgressBar Name="Inline3DLoad" DockPanel.Dock="Bottom" Classes="flat fill" Height="3" MinHeight="3" Margin="0,7,0,-10"
+                                 Value="{Binding Inline3DProgress}" ToolTip.Tip="{Binding Inline3DLoadTip}" IsVisible="{Binding Inline3DLoading}" />
+                    <Border Classes="segmentBar" DockPanel.Dock="Left" ToolTip.Tip="{i:Loc Replay3D.ViewTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Name="View2D" Classes="segment" Content="{i:Loc Replay3D.View2D}" GroupName="ReplayView" IsChecked="{Binding Replay2DInline}" />
+                            <RadioButton Name="View3D" Classes="segment" Content="{i:Loc Replay3D.View3D}" GroupName="ReplayView" IsChecked="{Binding Replay3DInline}" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" IsVisible="{Binding ShowInline3D}">
+                        <!-- The board's turns as the player tells them (hp-replay-ready); none with an older player -->
+                        <ComboBox Name="Inline3DTurns" Width="190" MinHeight="32" Margin="0,0,8,0" VerticalAlignment="Center"
+                                  ItemsSource="{Binding Inline3DTurns}" SelectedItem="{Binding Inline3DTurn, Mode=TwoWay}" DisplayMemberBinding="{Binding Label}"
+                                  ToolTip.Tip="{i:Loc Replay3D.TurnsTip}" AutomationProperties.Name="{i:Loc Replay3D.Turns}" IsVisible="{Binding ShowInline3DTurns}" />
+                        <Button Name="Inline3DWindow" Classes="icon" Content="&#xF05B2;" Click="OnInline3DWindowButton" Margin="0,0,4,0"
+                                ToolTip.Tip="{i:Loc Replay3D.OpenWindow}" AutomationProperties.Name="{i:Loc Replay3D.OpenWindow}" />
+                        <Button Name="Inline3DBrowser" Classes="icon" Content="&#xF03CC;" Command="{Binding Inline3D.OpenInBrowser}"
+                                ToolTip.Tip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenPageInBrowser}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,8,0">
+                        <TextBlock Name="Replay3DPendingLine" Text="{Binding Replay3DPendingText}" Classes="caption" VerticalAlignment="Center"
+                                   IsVisible="{Binding Replay3DPending}" />
+                        <TextBlock Name="Replay3DOfflineLine" Text="{Binding Replay3DOfflineText}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   IsVisible="{Binding Replay3DOffline}" />
+                        <Button Name="Replay3DRetry" Classes="ghost" Content="{i:Loc Replay3D.Retry}" Command="{Binding RetryReplay3D}" Margin="12,0,0,0"
+                                ToolTip.Tip="{i:Loc Replay3D.RetryTip}" AutomationProperties.Name="{i:Loc Replay3D.Retry}" IsVisible="{Binding Replay3DOffline}" />
+                    </StackPanel>
+                </DockPanel>
+                <!-- The 3D board: the page's width at the board's 16:9 with the player's own bar under it; on the page's own
+                     background, no frame of its own -->
+                <Border Margin="0,0,0,24" ClipToBounds="True" Background="{StaticResource Bg}" IsVisible="{Binding ShowInline3D}">
+                    <mt:ReplayPlayerView Name="Inline3D" Inline="True" DataContext="{Binding Inline3D}" WindowRequested="OnInline3DWindow" />
+                </Border>
+
+                <StackPanel IsVisible="{Binding ShowReplay2D}">
                 <Border Classes="card" Padding="16,12" Margin="0,0,0,24">
                     <StackPanel>
                         <!-- "Turn" (G) on the left; the bookmark, ‹ "Bookmarks" › on the right (two lines at phone width) -->
@@ -354,6 +394,16 @@
                             <Panel DataContext="{Binding Table}" x:DataType="mt:MatchTable">
                                 <StackPanel Classes="ctTable" Classes.attack="{Binding IsAttack}" Classes.mine="{Binding LocalActs}">
                                     <ItemsControl ItemsSource="{Binding Top.Hand}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
+                                    <!-- The board: a lit table under both heroes and both boards (an original design, theme colours) -->
+                                    <Border Name="BoardPlate" CornerRadius="{StaticResource RadiusLarge}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2" Padding="10,2" Margin="0,6">
+                                        <Border.Background>
+                                            <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="70%" RadiusY="60%">
+                                                <GradientStop Color="{StaticResource Surface3Color}" Offset="0" />
+                                                <GradientStop Color="{StaticResource Surface2Color}" Offset="0.6" />
+                                                <GradientStop Color="{StaticResource SurfaceColor}" Offset="1" />
+                                            </RadialGradientBrush>
+                                        </Border.Background>
+                                        <StackPanel>
                                     <ContentControl Content="{Binding Top}" ContentTemplate="{StaticResource HeroLine}" />
                                     <ItemsControl ItemsSource="{Binding Top.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
                                     <Border Classes="stepBar" Classes.mine="{Binding LocalActs}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0" mt:MatchArrowLayer.Middle="True">
@@ -368,6 +418,8 @@
                                                   IsVisible="{Binding Choices.Count}" />
                                     <ItemsControl ItemsSource="{Binding Bottom.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
                                     <ContentControl Content="{Binding Bottom}" ContentTemplate="{StaticResource HeroLine}" />
+                                        </StackPanel>
+                                    </Border>
                                     <ItemsControl ItemsSource="{Binding Bottom.Hand}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
                                 </StackPanel>
                                 <mt:MatchArrowLayer Name="Arrow" From="{Binding ActorRef}" To="{Binding TargetRef}" IsAttack="{Binding IsAttack}" Local="{Binding LocalActs}"
@@ -497,6 +549,7 @@
                     <TextBlock DockPanel.Dock="Left" Text="&#xF05D6;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Negative}" Margin="0,0,6,0" VerticalAlignment="Center" />
                     <TextBlock Text="{i:Loc Match.Player.Truncated}" Classes="caption" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </DockPanel>
+                </StackPanel>
             </StackPanel>
 
             <!-- ===== Decks ===== -->

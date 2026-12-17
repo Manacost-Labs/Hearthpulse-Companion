@@ -86,6 +86,37 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      # The 3D replay's player (docs/replay-3d.md "Build"): the Manacost-Labs/Prometeusz repository, read with the
+      # PROMETEUSZ_TOKEN secret when set (a fine-grained token with Contents: read, needed only if that repository is
+      # private), else the run's own token (enough while it is public). Its dist reaches src/ReplayPlayer.targets as
+      # HpReplayPlayerDist (an environment variable is an MSBuild property). When the repository cannot be read, the
+      # app is built as before, without the player, and the run says so.
+      - name: Replay player source
+        id: player
+        env:
+          GH_TOKEN: ${{ secrets.PROMETEUSZ_TOKEN || github.token }}
+        run: |
+          if gh api repos/Manacost-Labs/Prometeusz --silent 2>/dev/null; then echo "on=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Manacost-Labs/Prometeusz cannot be read (private without PROMETEUSZ_TOKEN?): this build has no 3D replay player"; fi
+      - uses: actions/checkout@v4
+        if: steps.player.outputs.on == 'true'
+        with:
+          repository: Manacost-Labs/Prometeusz
+          token: ${{ secrets.PROMETEUSZ_TOKEN || github.token }}
+          path: .replay-player
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.player.outputs.on == 'true'
+        with:
+          node-version: 22
+      - name: Build the replay player
+        if: steps.player.outputs.on == 'true'
+        working-directory: .replay-player
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build -w @hearthpulse/player
+          test -f packages/player/dist/app.html || { echo "::error::The replay player built no app.html"; exit 1; }
+          echo "HpReplayPlayerDist=$PWD/packages/player/dist/" >> "$GITHUB_ENV"
       - name: Version
         id: v
         env:

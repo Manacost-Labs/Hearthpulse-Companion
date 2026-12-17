@@ -37,6 +37,13 @@ internal static partial class Native
         public int X, Y;
     }
 
+    /// <summary>A window drawn only inside <paramref name="region"/> (the system owns it after; zero: the whole window).</summary>
+    [LibraryImport("user32.dll")]
+    public static partial int SetWindowRgn(IntPtr hWnd, IntPtr region, [MarshalAs(UnmanagedType.Bool)] bool redraw);
+
+    [LibraryImport("gdi32.dll")]
+    public static partial IntPtr CreateRectRgn(int left, int top, int right, int bottom);
+
     [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     public static partial IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
 
@@ -109,7 +116,7 @@ internal static partial class Native
 
     [LibraryImport("gdi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool DeleteObject(IntPtr gdiObject);
+    internal static partial bool DeleteObject(IntPtr gdiObject);
 
     [LibraryImport("gdi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

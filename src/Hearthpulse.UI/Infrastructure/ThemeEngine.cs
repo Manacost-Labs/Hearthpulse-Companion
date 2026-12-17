@@ -64,8 +64,15 @@ public static class ThemeEngine
             }
         }
 
+        Applied?.Invoke(null, EventArgs.Empty);
         return true;
     }
+
+    /// <summary>
+    /// The colours or the look changed in place: a page drawn by the web (the 3D replay's) is sent the new ones
+    /// (docs/replay-3d.md, "In the app's colours"), the brushes it cannot share.
+    /// </summary>
+    public static event EventHandler? Applied;
 
     /// <summary>Rewrites every colour of the theme dictionary for <paramref name="theme"/>.</summary>
     public static void Apply(IResourceDictionary resources, ThemeSpec theme)
@@ -137,6 +144,8 @@ public static class ThemeEngine
                 Dress(window);
             }
         }
+
+        Applied?.Invoke(null, EventArgs.Empty);
     }
 
     /// <summary>Gives a new window (or a render's root) the current <see cref="Look"/>.</summary>

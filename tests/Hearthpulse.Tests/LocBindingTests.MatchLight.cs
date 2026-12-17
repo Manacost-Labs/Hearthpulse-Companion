@@ -201,7 +201,9 @@ public sealed partial class LocBindingTests
             var sides = new[] { model.Table.Top, model.Table.Bottom };
             var target = sides.SelectMany(s => s.Board).Single(c => c.Targeted);
             var health = target.Health;
-            List<ItemsControl> Lists() => table.GetVisualDescendants().OfType<ItemsControl>().Where(i => i.IsEffectivelyVisible && i.ItemCount > 0 && i.ItemsPanelRoot is not null).ToList();
+            // The card lists only (the mana crystals are a list of lit flags, not cards).
+            List<ItemsControl> Lists() => table.GetVisualDescendants().OfType<ItemsControl>()
+                .Where(i => i.IsEffectivelyVisible && i.ItemCount > 0 && i.ItemsPanelRoot is not null && i.Items[0] is not bool).ToList();
             static IEnumerable<Control> Containers(ItemsControl list) => Enumerable.Range(0, list.ItemCount).Select(i => Assert.IsAssignableFrom<Control>(list.ContainerFromIndex(i)));
             var lists = Lists();
             var cards = lists.SelectMany(Containers).ToList();

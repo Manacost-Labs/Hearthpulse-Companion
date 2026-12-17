@@ -104,6 +104,7 @@
     </UserControl.Resources>
     <UserControl.Styles>
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsStyles.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/GraphitePages.axaml" />
         <!-- The rewards chip of a run (a copy of the deck page's diffChip) -->
         <Style Selector="Border.rewardsChip">
             <Setter Property="Background" Value="{StaticResource Surface4}" />
@@ -182,11 +183,14 @@
                                                            IsVisible="{Binding DeckScore, Converter={StaticResource Truthy}}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Stats.Arena.RecordTip}">
-                                                <Border Classes="wide" Width="90" Height="7" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                    <Border HorizontalAlignment="Left" Background="{StaticResource Accent}"
-                                                            Width="{Binding WinFraction, Converter={StaticResource Fraction}, ConverterParameter=90}" />
+                                                <!-- Graphite: a flat square bar, then the record as a pill in its result's colour (12 wins in gold, with the trophy) -->
+                                                <ProgressBar Classes="flat wide" Width="90" Value="{Binding WinFraction}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                <Image Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-arena-trophy.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                       Width="24" Height="24" Margin="0,0,4,0" IsVisible="{Binding Perfect}" />
+                                                <Border Classes="resultPill" MinWidth="56" Background="{Binding ResultKey, Converter={StaticResource KeyBrush}, ConverterParameter=soft}">
+                                                    <TextBlock Text="{Binding Record}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" TextAlignment="Center"
+                                                               Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
                                                 </Border>
-                                                <TextBlock Text="{Binding Record}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" MinWidth="44" TextAlignment="Right" />
                                             </StackPanel>
                                             <!-- The run's rewards (entered by the player), or "+ Add rewards"; hidden while its editor is open -->
                                             <Button Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,0,0" Classes="bare rewardsToggle" HorizontalAlignment="Left"
@@ -224,8 +228,10 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <ContentControl Classes="emptyState" Tag="&#xF0538;" Content="{i:Loc Stats.Arena.RunsEmpty}"
-                                        IsVisible="{Binding ArenaRuns, Converter={StaticResource Truthy}, ConverterParameter=!}" />
+                        <DockPanel IsVisible="{Binding ArenaRuns, Converter={StaticResource Truthy}, ConverterParameter=!}">
+                            <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-arena.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                            <ContentControl Classes="emptyState" Tag="&#xF0538;" Content="{i:Loc Stats.Arena.RunsEmpty}" />
+                        </DockPanel>
                     </StackPanel>
                 </Border>
                 <!-- The rest, closed until asked for: time played, rewards, your classes and the opponents' -->
@@ -260,8 +266,8 @@
                             <TextBlock Text="{Binding ArenaDeckTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                             <StackPanel Margin="0,8,0,0">
                                 <Grid ColumnDefinitions="Auto,*">
-                                    <Panel Width="46" Height="46" VerticalAlignment="Center">
-                                        <c:Scallop Fill="{Binding ArenaDeckTier, Converter={StaticResource KeyBrush}}" Lobes="9" Depth="0.1" />
+                                    <!-- Graphite: the tier as a flat square badge in its colour -->
+                                    <Panel Width="48" Height="48" VerticalAlignment="Center" Background="{Binding ArenaDeckTier, Converter={StaticResource KeyBrush}}">
                                         <TextBlock Text="{Binding ArenaDeckTier}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="Bold" Foreground="{StaticResource Ink}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Panel>
@@ -281,7 +287,7 @@
                                             <StackPanel Margin="2,0" VerticalAlignment="Bottom" ToolTip.Tip="{Binding Count}">
                                                 <TextBlock Text="{Binding Count}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" />
                                                 <Panel Height="46">
-                                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Accent}" />
+                                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" Background="{StaticResource Accent}" />
                                                 </Panel>
                                                 <Border Height="1" Background="{StaticResource Outline}" Margin="-2,0" />
                                                 <TextBlock Text="{Binding Label}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" Margin="0,2,0,0" />

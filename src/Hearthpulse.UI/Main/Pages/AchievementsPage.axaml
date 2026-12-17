@@ -39,7 +39,7 @@
                             <TextBlock Text="{Binding Detail}" Classes="caption" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                         </StackPanel>
                         <StackPanel Classes="trackedRight" VerticalAlignment="Center">
-                            <ProgressBar Classes="shareBar fill" Height="8" MinHeight="8" Value="{Binding Share}" Opacity="{Binding GraphicsOpacity}" IsVisible="{Binding ShowsBar}" />
+                            <ProgressBar Classes="flat fill" Height="8" MinHeight="8" Value="{Binding Share}" Opacity="{Binding GraphicsOpacity}" IsVisible="{Binding ShowsBar}" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsVisible="{Binding Done}">
                                 <TextBlock Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}" Opacity="{Binding GraphicsOpacity}"
                                            VerticalAlignment="Center" Margin="0,0,4,0" />
@@ -79,6 +79,7 @@
         <!-- LibraryLook after StatsStyles: its accent bar (shareBar.fill) overrides the stats' red one -->
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsStyles.axaml" />
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/LibraryLook.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/GraphitePages.axaml" />
         <!-- A chain's name: one line; the stand-in "Hidden achievement" is muted -->
         <Style Selector="TextBlock.chainName">
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -184,8 +185,11 @@
             <!-- Where the numbers come from and of what time; none without a book (the empty state says why) -->
             <ContentControl Name="StatusLine" Content="{Binding AchievementsStatusLine}" ContentTemplate="{StaticResource LibraryStatusLine}" Focusable="False"
                             IsVisible="{Binding AchievementsStatusLine, Converter={StaticResource Truthy}}" />
-            <ContentControl Name="AchievementsEmptyState" Classes="emptyState" Tag="{Binding AchievementsEmptyGlyph}" Content="{Binding AchievementsEmpty}"
-                            AutomationProperties.LiveSetting="Polite" IsVisible="{Binding AchievementsEmptyShown}" />
+            <DockPanel IsVisible="{Binding AchievementsEmptyShown}">
+                <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-achievements.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                <ContentControl Name="AchievementsEmptyState" Classes="emptyState" Tag="{Binding AchievementsEmptyGlyph}" Content="{Binding AchievementsEmpty}"
+                                AutomationProperties.LiveSetting="Polite" IsVisible="{Binding AchievementsEmptyShown}" />
+            </DockPanel>
             <!-- Working the book out failed: the empty state above says so, and this tries again -->
             <Button Name="RetryAchievementsButton" Classes="ghost" Content="{i:Loc Achievements.Retry}" Command="{Binding RetryAchievements}"
                     HorizontalAlignment="Center" Margin="0,8,0,0" IsVisible="{Binding AchievementsFailed}" />
@@ -201,10 +205,17 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Classes="statsLeft" VerticalAlignment="Top">
                             <TextBlock Text="{i:Loc Achievements.Points}" Classes="label" />
-                            <TextBlock Name="PointsEarned" Text="{Binding AchievementSummary.Points}" FontFamily="{DynamicResource DisplayFont}" FontWeight="ExtraBold"
-                                       FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource GildedText}" Margin="0,4,0,0" />
-                            <TextBlock Text="{Binding AchievementSummary.Of}" Foreground="{StaticResource Muted}" />
-                            <ProgressBar Classes="shareBar fill" Margin="0,12,0,8" Value="{Binding AchievementSummary.Share}" Opacity="{Binding AchievementSummary.GraphicsOpacity}" />
+                            <!-- Graphite: the achievements art beside the points, the number in the stat colour -->
+                            <DockPanel Margin="0,4,0,0">
+                                <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-achievements.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
+                                       Width="56" Height="56" Margin="0,0,12,0" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Name="PointsEarned" Text="{Binding AchievementSummary.Points}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold"
+                                               FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource StatText}" />
+                                    <TextBlock Text="{Binding AchievementSummary.Of}" Foreground="{StaticResource Muted}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <ProgressBar Classes="flat fill" Margin="0,12,0,8" Value="{Binding AchievementSummary.Share}" Opacity="{Binding AchievementSummary.GraphicsOpacity}" />
                             <TextBlock Text="{Binding AchievementSummary.Completed}" TextWrapping="Wrap" />
                         </StackPanel>
                         <ItemsControl Classes="statsRight" ItemsSource="{Binding AchievementSummary.Categories}">
@@ -215,8 +226,7 @@
                                             Click="OnCategory" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{i:Loc Achievements.Category.Tip}">
                                         <Border Classes="row" MinHeight="44">
                                             <Grid ColumnDefinitions="28,8,*,12,Auto,12,Auto">
-                                                <Panel Width="28" Height="28" Opacity="{Binding GraphicsOpacity}">
-                                                    <c:Scallop Fill="{StaticResource AccentContainer}" Lobes="9" Depth="0.12" />
+                                                <Panel Width="28" Height="28" Opacity="{Binding GraphicsOpacity}" Background="{StaticResource AccentContainer}">
                                                     <TextBlock Text="{Binding Glyph}" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Panel>
@@ -224,7 +234,7 @@
                                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                     <TextBlock Text="{Binding Line}" Classes="caption" TextWrapping="Wrap" />
                                                 </StackPanel>
-                                                <ProgressBar Grid.Column="4" Classes="shareBar fill wide" Width="96" Height="6" MinHeight="6" VerticalAlignment="Center"
+                                                <ProgressBar Grid.Column="4" Classes="flat fill wide" Width="96" Height="6" MinHeight="6" VerticalAlignment="Center"
                                                              Value="{Binding Share}" Opacity="{Binding GraphicsOpacity}" />
                                                 <TextBlock Grid.Column="6" Text="{Binding Fraction}" Classes="catFraction" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center" />
                                             </Grid>
@@ -310,7 +320,7 @@
                                                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Grid.Column="1" Text="{Binding Count}" Classes="caption" Margin="8,0,0,0" VerticalAlignment="Top" />
-                                                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Classes="shareBar fill" Height="3" MinHeight="3" Margin="0,4,0,0"
+                                                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Classes="flat fill" Height="3" MinHeight="3" Margin="0,4,0,0"
                                                                  Value="{Binding Share}" Opacity="{Binding GraphicsOpacity}" />
                                                 </Grid>
                                             </Border>
@@ -321,11 +331,11 @@
                             <StackPanel Classes="browseRows">
                                 <ItemsControl Name="BrowseRows" ItemsSource="{Binding AchievementBrowseRows}" ItemsPanel="{StaticResource PageRows}">
                                     <ItemsControl.DataTemplates>
-                                        <!-- A section's heading: its name and a gold rule to the edge, at the bottom of a row's height -->
+                                        <!-- A section's heading: its name and a 1px rule to the edge, at the bottom of a row's height -->
                                         <DataTemplate x:DataType="m:AchievementSectionRow">
                                             <Grid Height="56" ColumnDefinitions="Auto,*">
                                                 <TextBlock Text="{Binding Title}" Classes="h2" VerticalAlignment="Bottom" Margin="0,0,12,8" TextTrimming="CharacterEllipsis" />
-                                                <c:Wave Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,12" IsHitTestVisible="False" />
+                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Bottom" Margin="0,0,0,12" IsHitTestVisible="False" />
                                             </Grid>
                                         </DataTemplate>
                                         <!-- A chain: star, name and description, progress and level, points and date (compact: the description, points
@@ -342,7 +352,7 @@
                                                     <Grid Classes="browseProgress" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" VerticalAlignment="Center" IsVisible="{Binding !Secret}">
                                                         <StackPanel Classes="browseCount" Orientation="Horizontal">
                                                             <Panel Classes="wide" VerticalAlignment="Center">
-                                                                <ProgressBar Classes="shareBar fill" Width="56" Height="6" MinHeight="6" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                                <ProgressBar Classes="flat fill" Width="56" Height="6" MinHeight="6" Margin="0,0,8,0" VerticalAlignment="Center"
                                                                              Value="{Binding Share}" Opacity="{Binding GraphicsOpacity}" IsVisible="{Binding ShowsBar}" />
                                                             </Panel>
                                                             <TextBlock Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="0,0,4,0"

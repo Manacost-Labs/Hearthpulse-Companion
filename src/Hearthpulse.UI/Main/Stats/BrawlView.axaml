@@ -17,6 +17,7 @@
     </UserControl.Resources>
     <UserControl.Styles>
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatRowStyles.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/GraphitePages.axaml" />
     </UserControl.Styles>
     <Grid Classes="statsPair" i:Tight.Below="760" Margin="0,0,0,24" RowDefinitions="Auto,Auto">
         <Grid.ColumnDefinitions>
@@ -45,7 +46,7 @@
             <Border Classes="card" Margin="0,0,0,24" IsVisible="{Binding BrawlArticleShown}">
                 <StackPanel>
                     <c:Ornament Text="{i:Loc Brawl.Article.Title}" Icon="&#xF0219;" Size="13" Margin="0,0,0,8" />
-                    <Border CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Height="150" Margin="0,0,0,8" Background="{StaticResource Surface3}" IsVisible="{Binding BrawlArticleHasCover}">
+                    <Border ClipToBounds="True" Height="150" Margin="0,0,0,8" Background="{StaticResource Surface3}" IsVisible="{Binding BrawlArticleHasCover}">
                         <Image Source="{Binding BrawlArticleCover, Converter={StaticResource LocalImage}}" Stretch="UniformToFill" />
                     </Border>
                     <TextBlock Text="{Binding BrawlArticleTitle}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -71,8 +72,15 @@
                                 IsVisible="{Binding BrawlMine, Converter={StaticResource Truthy}}" />
                 <ItemsControl ItemsSource="{Binding BrawlMine}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
                 <!-- Empty for most players most weeks: one line, not a big empty card -->
-                <TextBlock Text="{i:Loc Brawl.Mine.Empty}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding BrawlMineEmpty}" />
-                <TextBlock Text="{i:Loc Brawl.Mine.EmptyOld}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding BrawlMineOld}" />
+                <!-- Graphite: the brawl's small art beside the line -->
+                <DockPanel IsVisible="{Binding BrawlMineEmpty}">
+                    <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                    <TextBlock Text="{i:Loc Brawl.Mine.Empty}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+                <DockPanel IsVisible="{Binding BrawlMineOld}">
+                    <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                    <TextBlock Text="{i:Loc Brawl.Mine.EmptyOld}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
             </StackPanel>
         </Border>
         </StackPanel>

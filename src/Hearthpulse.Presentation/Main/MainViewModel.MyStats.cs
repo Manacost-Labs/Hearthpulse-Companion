@@ -200,6 +200,16 @@ public sealed record ArenaRunRow(string ClassName, string HeroCardId, string Rec
     public ArenaRewardsEdit? Edit { get; init; }
 
     public bool Editing => Edit is not null;
+
+    /// <summary>A run that reached the most wins (12): its record is drawn in gold with the trophy.</summary>
+    public bool Perfect => WinFraction >= 1;
+
+    /// <summary>
+    /// The record's colour key for the KeyBrush converter (display only): a 12-win run "LEGENDARY" (gold), a finished run
+    /// of 7 wins or more "Win", of 2 or fewer "Loss", any other finished run "Even" (plain text); a run still going is muted.
+    /// </summary>
+    public string ResultKey => Perfect ? "LEGENDARY" : !Finished ? "Few"
+        : Math.Round(WinFraction * ArenaStats.MaxWins) switch { >= 7 => "Win", <= 2 => "Loss", _ => "Even" };
 }
 
 public sealed partial class MainViewModel

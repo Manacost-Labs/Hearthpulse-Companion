@@ -33,3 +33,8 @@ Standard, Wild, Arena, Brawl, History, Collection, Achievements, Recap; Blizzard
 sourced from HSReplay.net), supplied by the owner and scaled to 48 px into `Assets/Nav/nav-*.png` of both UIs. Same
 acceptance of Blizzard artwork as the tribe emblems above; Settings keeps its Tabler line icon. Sources in
 `THIRD-PARTY-NOTICES.txt`.
+
+Graphite pages (2026-12-17): the game's own mode icons (`Assets/ModeIcons`: collection, achievements, recap reward,
+arena, arena trophy, brawl; Blizzard artwork supplied by the owner, scaled to 128 px) are the small art of the library
+and mode pages (empty states, the Achievements summary, the Recap hero, a 12-win Arena run). Same acceptance as
+above; sources in `THIRD-PARTY-NOTICES.txt`.

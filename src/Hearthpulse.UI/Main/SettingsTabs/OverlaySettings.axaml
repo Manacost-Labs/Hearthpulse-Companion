@@ -71,17 +71,17 @@
                         <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" MinHeight="32" Margin="0,0,0,12">
                             <TextBlock Text="{i:Loc Settings.Overlay.Density}" Classes="settingLabel" TextWrapping="Wrap" ToolTip.Tip="{i:Loc Settings.Overlay.DensityTip}" />
                             <Border Name="DensityChoice" Classes="segmentBar choice" Width="264" ToolTip.Tip="{i:Loc Settings.Overlay.DensityTip}">
-                                <UniformGrid Rows="1">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
                                     <RadioButton Classes="segment" Content="{i:Loc Settings.Overlay.Density.Compact}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" GroupName="OverlayDensity" Tag="Compact" Click="OnDensity"
                                                  IsChecked="{Binding $parent[UserControl].((m:MainViewModel)DataContext).DensityCompact, Mode=OneWay}" />
-                                    <RadioButton Classes="segment" Content="{i:Loc Settings.Overlay.Density.Normal}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" GroupName="OverlayDensity" Tag="Normal" Click="OnDensity"
+                                    <RadioButton Classes="segment" Content="{i:Loc Settings.Overlay.Density.Normal}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" GroupName="OverlayDensity" Grid.Column="1" Tag="Normal" Click="OnDensity"
                                                  IsChecked="{Binding $parent[UserControl].((m:MainViewModel)DataContext).DensityNormal, Mode=OneWay}" />
-                                    <RadioButton Classes="segment" Content="{i:Loc Settings.Overlay.Density.Large}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" GroupName="OverlayDensity" Tag="Large" Click="OnDensity"
+                                    <RadioButton Classes="segment" Content="{i:Loc Settings.Overlay.Density.Large}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" GroupName="OverlayDensity" Grid.Column="2" Tag="Large" Click="OnDensity"
                                                  IsChecked="{Binding $parent[UserControl].((m:MainViewModel)DataContext).DensityLarge, Mode=OneWay}" />
-                                </UniformGrid>
+                                </Grid>
                             </Border>
                         </Grid>
-                        <Grid Height="32" Margin="0,0,0,12">
+                        <Grid MinHeight="32" Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
@@ -89,10 +89,10 @@
                                 <ColumnDefinition Width="44" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Name="SizeLabel" Text="{i:Loc Settings.Overlay.Size}" Classes="settingLabel lookLabel" TextWrapping="Wrap" ToolTip.Tip="{i:Loc Settings.Overlay.SizeTip}" />
-                            <Slider Name="SizeSlider" Grid.Column="2" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" />
+                            <Slider Name="SizeSlider" Grid.Column="2" VerticalAlignment="Center" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" />
                             <TextBlock Grid.Column="3" Text="{Binding #SizeSlider.Value, StringFormat='{}{0:P0}'}" HorizontalAlignment="Right" VerticalAlignment="Center" Classes="caption" />
                         </Grid>
-                        <Grid Height="32">
+                        <Grid MinHeight="32">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
@@ -100,7 +100,7 @@
                                 <ColumnDefinition Width="44" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Name="OpacityLabel" Text="{i:Loc Settings.Overlay.Opacity}" Classes="settingLabel lookLabel" TextWrapping="Wrap" ToolTip.Tip="{i:Loc Settings.Overlay.OpacityTip}" />
-                            <Slider Name="OpacitySlider" Grid.Column="2" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" />
+                            <Slider Name="OpacitySlider" Grid.Column="2" VerticalAlignment="Center" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" />
                             <TextBlock Grid.Column="3" Text="{Binding #OpacitySlider.Value, StringFormat='{}{0:P0}'}" HorizontalAlignment="Right" VerticalAlignment="Center" Classes="caption" />
                         </Grid>
                     </StackPanel>

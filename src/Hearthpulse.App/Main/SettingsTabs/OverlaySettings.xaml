@@ -70,14 +70,19 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{i:Loc Settings.Overlay.Density}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.DensityTip}" />
                             <Border Grid.Column="2" x:Name="DensityChoice" Style="{StaticResource SegmentBar}" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DensityTip}">
-                                <UniformGrid Rows="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
                                     <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Compact}" GroupName="OverlayDensity" Tag="Compact" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Normal}" GroupName="OverlayDensity" Tag="Normal" Click="OnDensity"
+                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Normal}" GroupName="OverlayDensity" Grid.Column="1" Tag="Normal" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityNormal, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Large}" GroupName="OverlayDensity" Tag="Large" Click="OnDensity"
+                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Large}" GroupName="OverlayDensity" Grid.Column="2" Tag="Large" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityLarge, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                </UniformGrid>
+                                </Grid>
                             </Border>
                         </Grid>
                         <Grid MinHeight="32" Margin="0,0,0,12">

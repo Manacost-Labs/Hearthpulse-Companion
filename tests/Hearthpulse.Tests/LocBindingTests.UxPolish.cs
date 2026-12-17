@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
@@ -20,25 +21,34 @@ namespace Hearthpulse.Tests;
 public sealed partial class LocBindingTests
 {
     [Fact]
-    public void Busy_line_tip_carries_the_whole_message() => Headless.Run(() => WithMainView((view, model) =>
+    public void Busy_line_sits_in_the_banner_and_its_tip_carries_the_whole_message() => Headless.Run(() => WithMainView((view, model) =>
     {
+        // Shown, so the banners take their template and join the view's grid that shares the line (PageBanner.Busy).
+        ((Window)view.Parent!).Show();
         model.Busy = Loc.T("Host.Busy.GameNotFound");
         Dispatcher.UIThread.RunJobs();
 
-        var line = view.FindControl<DockPanel>("BusyLine")!;
+        // Home has a hero banner: the line is the banner's muted line under its subtitle, the top bar's stays hidden.
+        Assert.False(view.FindControl<DockPanel>("BusyLine")!.IsVisible);
+        var banner = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>().First(b => b.IsEffectivelyVisible);
+        var line = banner.GetVisualDescendants().OfType<DockPanel>().Single(d => d.Name == "PART_Busy");
         Assert.True(line.IsVisible);
         var shown = line.Children.OfType<TextBlock>().Last();
         Assert.Equal(model.Busy, shown.Text);
         Assert.Equal(Avalonia.Media.TextTrimming.CharacterEllipsis, shown.TextTrimming);
 
         var tip = Assert.IsType<StackPanel>(ToolTip.GetTip(line));
-        // A tooltip takes its owner's data context when it opens; unopened it is handed over here.
-        tip.DataContext ??= model;
+        // A tooltip takes its owner's data context (the banner) when it opens; unopened it is handed over here.
+        tip.DataContext ??= line.DataContext;
         Dispatcher.UIThread.RunJobs();
         var texts = tip.Children.OfType<TextBlock>().ToList();
         Assert.Equal(model.Busy, texts[0].Text);
         Assert.Equal(Avalonia.Media.TextWrapping.Wrap, texts[0].TextWrapping);
         Assert.Equal(Loc.T("Main.Busy.Tip"), texts[1].Text);
+
+        model.Busy = string.Empty;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(line.IsVisible);
     }));
 
     [Fact]

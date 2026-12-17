@@ -27,12 +27,15 @@ public sealed partial class UxPolishContractTests
     public void Busy_line_ends_in_an_ellipsis_and_its_tip_carries_the_whole_message() => Sta(() =>
     {
         var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
-        // The narrowest window: the line has the least room left of the status chips.
+        // The narrowest window: the line has the least room in the banner's text column.
         var (window, root) = Open(model, "Home", width: 1040);
         model.Busy = Loc.T("Host.Busy.GameNotFound");
         Settle(root);
 
-        var line = Named<DockPanel>(window, "BusyLine");
+        // Home has a hero banner: the line is the banner's muted line under its subtitle, the top bar's stays hidden.
+        Assert.Equal(Visibility.Collapsed, Named<DockPanel>(window, "BusyLine").Visibility);
+        var banner = Descendants<Hearthpulse.App.Controls.PageBanner>(root).Single(b => b.ActualWidth > 0);
+        var line = Assert.IsType<DockPanel>(banner.Template.FindName("PART_Busy", banner));
         Assert.Equal(Visibility.Visible, line.Visibility);
         var shown = line.Children.OfType<TextBlock>().Last();
         Assert.Equal(model.Busy, shown.Text);
@@ -48,6 +51,10 @@ public sealed partial class UxPolishContractTests
         Assert.Equal(model.Busy, texts[0].Text);
         Assert.Equal(TextWrapping.Wrap, texts[0].TextWrapping);
         Assert.Equal(Loc.T("Main.Busy.Tip"), texts[1].Text);
+
+        model.Busy = string.Empty;
+        Settle(root);
+        Assert.Equal(Visibility.Collapsed, line.Visibility);
         window.Close();
     });
 

@@ -50,15 +50,7 @@
         </DataTemplate>
         <DataTemplate x:Key="BrawlPageContent">
             <StackPanel Margin="40,0,40,120">
-                <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24">
-                    <!-- The busy line ("Loading card data…") under the subtitle, not floating in the top bar over the banner's
-                         art (MainViewModel.BusyInBanner): keeps its room inside the banner, lit only while something runs -->
-                    <DockPanel x:Name="BrawlBusy" Height="20" i:ContentMotion.Lit="{Binding BusyInBanner}" AutomationProperties.LiveSetting="Polite"
-                               Background="Transparent" ToolTip="{Binding Busy}">
-                        <TextBlock Text="&#xF04E6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                        <TextBlock Text="{Binding Busy}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    </DockPanel>
-                </c:PageBanner>
+                <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24" />
                 <s:BrawlView />
             </StackPanel>
         </DataTemplate>
@@ -229,15 +221,15 @@
             <!-- ================= Content ================= -->
             <Border Grid.Column="1" Background="{StaticResource ContentFill}" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1,0,0,0" CornerRadius="{StaticResource RadiusLarge}"
                     Margin="-1,0,0,0" ClipToBounds="True">
-                <!-- The page's hero (MainViewModel.PageHero) and its strength reach every page's PageBanner from here: each
-                     banner finds this grid when loaded and follows it (not inherited: AC13). Same as the Avalonia MainView. -->
-                <Grid c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}">
+                <!-- The page's hero (MainViewModel.PageHero), its strength and the busy line reach every page's PageBanner from
+                     here: each banner finds this grid when loaded and follows it (not inherited: AC13). Same as the Avalonia MainView. -->
+                <Grid c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}" c:PageBanner.Busy="{Binding BannerBusy}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="52" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <!-- Top bar: what runs in the background on the left (only while something does), the update and the site link on the right -->
+                    <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
                     <!-- A dock, not a horizontal stack: the stack measures the line at infinite width, so the ellipsis never showed.
                          A long message (Hearthstone not found, startup problem) is read in full in the tip. -->
                     <DockPanel x:Name="BusyLine" Margin="40,0,450,0" VerticalAlignment="Center" Visibility="{Binding BusyInTopBar, Converter={StaticResource Vis}}">

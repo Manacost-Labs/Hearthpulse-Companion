@@ -61,6 +61,13 @@ public sealed class PageBanner : ContentControl
     public static readonly DependencyProperty HeroStrengthProperty = DependencyProperty.RegisterAttached(
         "HeroStrength", typeof(double), typeof(PageBanner), new FrameworkPropertyMetadata(1.0, OnStrengthChanged));
 
+    /// <summary>
+    /// What runs in the background ("Loading card data…"), shared like <see cref="HeroProperty"/>: the banner shows it as
+    /// a small muted line under its subtitle, so it does not float in the top bar over the banner's art. Empty: no line.
+    /// </summary>
+    public static readonly DependencyProperty BusyProperty = DependencyProperty.RegisterAttached(
+        "Busy", typeof(string), typeof(PageBanner), new FrameworkPropertyMetadata(string.Empty, OnBusyChanged));
+
     /// <summary>The banners loaded under each host, which a change on the host reaches.</summary>
     private static readonly ConditionalWeakTable<DependencyObject, List<PageBanner>> Banners = [];
 
@@ -142,6 +149,10 @@ public sealed class PageBanner : ContentControl
 
     public static void SetHeroStrength(DependencyObject element, double value) => element.SetValue(HeroStrengthProperty, value);
 
+    public static string GetBusy(DependencyObject element) => (string)element.GetValue(BusyProperty);
+
+    public static void SetBusy(DependencyObject element, string value) => element.SetValue(BusyProperty, value);
+
     /// <summary>
     /// The page's title is drawn inside the template, where a TextBlock is no control element: the banner itself is the
     /// page's level 1 heading for UI Automation, named by its title (as <see cref="Ornament"/> is a card's heading).
@@ -213,6 +224,14 @@ public sealed class PageBanner : ContentControl
         }
     }
 
+    private static void OnBusyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not PageBanner)
+        {
+            Share(d, BusyProperty, e.NewValue);
+        }
+    }
+
     /// <summary>A change on a host goes to the banners under it, hidden pages' too (they show it when they come into view).</summary>
     private static void Share(DependencyObject host, DependencyProperty property, object? value)
     {
@@ -245,6 +264,7 @@ public sealed class PageBanner : ContentControl
                 Banners.GetOrCreateValue(node).Add(this);
                 SetCurrentValue(HeroProperty, GetHero(node));
                 SetCurrentValue(HeroStrengthProperty, GetHeroStrength(node));
+                SetCurrentValue(BusyProperty, GetBusy(node));
                 return;
             }
         }

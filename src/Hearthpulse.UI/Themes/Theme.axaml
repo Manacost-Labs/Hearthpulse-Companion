@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:c="using:Hearthpulse.UI.Controls"
+        xmlns:i="using:Hearthpulse.UI.Infrastructure"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:sys="using:System">
 
@@ -537,6 +538,22 @@
                                             </DockPanel>
                                             <TextBlock Name="PART_Subtitle" TextWrapping="Wrap" Margin="0,4,0,0" />
                                             <ContentPresenter Name="PART_SubtitleContent" Margin="0,4,0,0" />
+                                            <!-- What runs in the background ("Loading card data…", MainViewModel.BannerBusy shared from the
+                                                 view's grid): a small muted line under the subtitle, not floating in the top bar over the art.
+                                                 The tip carries a long message whole. Hidden while nothing runs. -->
+                                            <!-- Its data is the banner itself: the tip, built apart from the tree, reads the line from it -->
+                                            <DockPanel Name="PART_Busy" Margin="0,8,0,0" Background="Transparent" AutomationProperties.LiveSetting="Polite"
+                                                       DataContext="{Binding $parent[c:PageBanner]}" x:DataType="c:PageBanner"
+                                                       IsVisible="{Binding (c:PageBanner.Busy), Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                <ToolTip.Tip>
+                                                    <StackPanel MaxWidth="420">
+                                                        <TextBlock Text="{Binding (c:PageBanner.Busy)}" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{i:Loc Main.Busy.Tip}" Classes="caption" Margin="0,4,0,0" />
+                                                    </StackPanel>
+                                                </ToolTip.Tip>
+                                                <TextBlock Text="&#xF04E6;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                <TextBlock Text="{Binding (c:PageBanner.Busy)}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DockPanel>
                                             <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Margin="0,12,0,0"
                                                               IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         </StackPanel>

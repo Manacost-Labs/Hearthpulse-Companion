@@ -99,7 +99,7 @@
             <!-- Graphite: inside the column (the button clips a plate that reaches out, and with it the accent bar) -->
             <Setter Property="Margin" Value="0,0,0,2" />
             <Setter Property="CornerRadius" Value="0" />
-            <Setter Property="BorderThickness" Value="3,0,0,0" />
+            <Setter Property="BorderThickness" Value="2,0,0,0" />
             <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
         <Style Selector="Border.row.selected">
@@ -336,10 +336,10 @@
                                         <!-- A section's heading: its name and a 1px rule to the edge, at the bottom of a row's height -->
                                         <DataTemplate x:DataType="m:AchievementSectionRow">
                                             <Grid Height="56" ColumnDefinitions="Auto,*">
-                                                <!-- Graphite: the heading starts at the rows' visible left edge (the list clips their plates at the column) and its rule
-                                                     runs to their right edge -->
-                                                <TextBlock Text="{Binding Title}" Classes="h2" VerticalAlignment="Bottom" Margin="0,0,12,8" TextTrimming="CharacterEllipsis" />
-                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Bottom" Margin="0,0,0,12" IsHitTestVisible="False" />
+                                                <!-- Graphite: the heading starts at the rows' text (past the 32 px star and its 12 px gap), centred in the row's
+                                                     height (no gap above it); its rule runs on to the rows' right edge -->
+                                                <TextBlock Text="{Binding Title}" Classes="h2" VerticalAlignment="Center" Margin="44,0,12,0" TextTrimming="CharacterEllipsis" />
+                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Center" IsHitTestVisible="False" />
                                             </Grid>
                                         </DataTemplate>
                                         <!-- A chain: star, name and description, progress and level, points and date (compact: the description, points

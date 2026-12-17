@@ -115,10 +115,11 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Grid Margin="-10,0,-10,3">
+                            <!-- Inside the column (no plate past the list): a surface highlight and a 2 px accent bar when chosen -->
+                            <Grid Margin="0,0,0,3">
                                 <Border x:Name="Bd" Background="Transparent" />
                                 <Border x:Name="State" Background="{StaticResource Hover}" Opacity="0" />
-                                <Border x:Name="Bar" Width="3" HorizontalAlignment="Left" Background="{StaticResource Accent}" Visibility="Collapsed" />
+                                <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" Background="{StaticResource Accent}" Visibility="Collapsed" />
                                 <ContentPresenter Margin="10,6" />
                             </Grid>
                             <ControlTemplate.Triggers>
@@ -290,11 +291,11 @@
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <!-- Graphite: the heading starts at the rows' left edge (their plates reach 10 px out of the column), its rule
-                                                     runs on to their right edge -->
-                                                <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" VerticalAlignment="Bottom" Margin="-10,0,12,8" TextTrimming="CharacterEllipsis"
+                                                <!-- Graphite: the heading starts at the rows' text (past the 32 px star and its 12 px gap), centred in the
+                                                     row's height (no gap above it); its rule runs on to the rows' right edge -->
+                                                <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" VerticalAlignment="Center" Margin="44,0,12,0" TextTrimming="CharacterEllipsis"
                                                            />
-                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Bottom" Margin="0,0,-10,12" IsHitTestVisible="False" />
+                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Center" Margin="0,0,-10,0" IsHitTestVisible="False" />
                                             </Grid>
                                         </DataTemplate>
                                         <!-- A chain: star, name and description, progress and level, points and date -->

@@ -2,7 +2,7 @@
 
 ### What's new
 - **New look: Graphite.** A clean, square design across both apps, with game icons, a compact match page (decks tab with drawn and played cards, a toolbar to take a screenshot, copy the deck code, favourite and share) and a theme gallery.
-- **Replays that look like the game.** The Replay tab can show your game on the real Hearthstone board, step by step, and stays on the same step when you switch back to the table.
+- **Replays that look like the game.** The Replay tab can show your game on the real Hearthstone board, step by step, and stays on the same step when you switch back to the table. The player takes the app's theme and has one compact control bar and keyboard shortcuts (arrows, Shift+arrows, Space, F; ? lists them).
 - **Sign-in that stays signed in.** Sign in with a code on hs-manacost.ru (mail, Telegram, Google, Discord or Yandex). The session renews while you use the app, a short network drop no longer signs you out, and Settings → Account shows until when you are signed in. Connected apps can be seen and turned off in your account on the site.
 - **Updates you can see.** Settings → About shows the version, "Check for updates", the download progress, "What's new" and "Install on exit". Updates still arrive when GitHub is busy, always checked against our signature, and a failed install rolls back.
 - **Your games in your profile.** Games go to your profile on hearthpulse.net reliably: they wait in a queue when you are offline and are sent later. Settings → Account shows how many were sent and has a switch to stop sending.

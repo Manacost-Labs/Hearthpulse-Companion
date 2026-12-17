@@ -84,6 +84,9 @@
                                             <Setter TargetName="Row" Property="Background" Value="{StaticResource SelectedFill}" />
                                             <Setter TargetName="PlayerName" Property="Foreground" Value="{StaticResource Accent}" />
                                         </DataTrigger>
+                                        <DataTrigger Binding="{Binding Exact}" Value="False">
+                                            <Setter TargetName="Value" Property="Foreground" Value="{StaticResource Muted}" />
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding HasTip}" Value="True">
                                             <Setter TargetName="Value" Property="ToolTip" Value="{Binding Tip}" />
                                         </DataTrigger>
@@ -108,13 +111,15 @@
                         </DockPanel>
                     </StackPanel>
 
-                    <!-- Minion types: the lobby's first, then the season's tribes it lacks under the red cross -->
+                    <!-- Minion types: the lobby's first, then under a muted caption the season's tribes it lacks (greyed, a red minus badge) -->
                     <ContentControl Style="{StaticResource OverlaySectionBand}" Content="{i:Loc Overlay.BgHub.Tribes}" />
                     <StackPanel Margin="8,4,8,8">
                         <ItemsControl ItemsSource="{Binding LobbyTribes}" ItemTemplate="{StaticResource LobbyTribeTemplate}" ItemsPanel="{StaticResource FiveColumns}"
                                       Visibility="{Binding LobbyTribes, Converter={StaticResource Vis}}" />
-                        <ItemsControl ItemsSource="{Binding LobbyMissingTribes}" ItemTemplate="{StaticResource LobbyTribeTemplate}" ItemsPanel="{StaticResource FiveColumns}"
-                                      Visibility="{Binding LobbyMissingTribes, Converter={StaticResource Vis}}" />
+                        <StackPanel Visibility="{Binding LobbyMissingTribes, Converter={StaticResource Vis}}">
+                            <TextBlock Text="{i:Loc Overlay.BgHub.NotInGame}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Margin="0,4,0,0" />
+                            <ItemsControl ItemsSource="{Binding LobbyMissingTribes}" ItemTemplate="{StaticResource LobbyTribeTemplate}" ItemsPanel="{StaticResource FiveColumns}" />
+                        </StackPanel>
                         <TextBlock Text="{Binding LobbyWaitText}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
                                    Visibility="{Binding LobbyTribes, Converter={StaticResource Vis}, ConverterParameter=!}" />
                         <TextBlock Text="{i:Loc Overlay.BgHub.Guessed}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
@@ -123,31 +128,28 @@
 
                     <!-- The session's MMR: start (Solo only) and now with the change -->
                     <ContentControl Style="{StaticResource OverlaySectionBand}" Content="{i:Loc Overlay.BgHub.Mmr}" />
-                    <!-- A stats strip at the panel's width (cells split by 1 px lines); none until a rating is known, one muted line then -->
-                    <Border Style="{StaticResource OverlayStatPlate}" Visibility="{Binding LobbyMmrKnown, Converter={StaticResource Vis}}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource OverlayStatCell}" Visibility="{Binding LobbyHasStart, Converter={StaticResource Vis}}">
-                                <StackPanel>
-                                    <TextBlock Text="{i:Loc Overlay.BgHub.Start}" Style="{StaticResource OverlayStatLabel}" FontSize="{StaticResource FontSizeSmall}" />
-                                    <TextBlock Text="{Binding LobbyMmrStart}" Style="{StaticResource OverlayStatValue}" FontSize="{StaticResource FontSizeTitle}" />
-                                </StackPanel>
-                            </Border>
-                            <Border Grid.Column="1" Style="{StaticResource OverlayStatCell}">
-                                <StackPanel>
-                                    <TextBlock Text="{i:Loc Overlay.BgHub.Now}" Style="{StaticResource OverlayStatLabel}" FontSize="{StaticResource FontSizeSmall}" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <TextBlock Text="{Binding LobbyMmrNow}" Style="{StaticResource OverlayStatValue}" FontSize="{StaticResource FontSizeTitle}" />
-                                        <TextBlock Text="{Binding LobbyMmrDelta}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0"
-                                                   Foreground="{Binding LobbyMmrDeltaValue, Converter={StaticResource SignBrush}}" Visibility="{Binding LobbyMmrDelta, Converter={StaticResource Vis}}" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-                    </Border>
+                    <!-- Two flat columns like the KPI tiles (Graphite, review 7): a muted label over the number, no box lines; none until a
+                         rating is known, one muted line then -->
+                    <Grid Margin="8,4,8,8" Visibility="{Binding LobbyMmrKnown, Converter={StaticResource Vis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Visibility="{Binding LobbyHasStart, Converter={StaticResource Vis}}">
+                            <TextBlock Text="{i:Loc Overlay.BgHub.Start}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" />
+                            <TextBlock Text="{Binding LobbyMmrStart}" Style="{StaticResource OverlayStatValue}" FontSize="{StaticResource FontSizeTitle}" HorizontalAlignment="Left"
+                                       Typography.NumeralAlignment="Tabular" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{i:Loc Overlay.BgHub.Now}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding LobbyMmrNow}" Style="{StaticResource OverlayStatValue}" FontSize="{StaticResource FontSizeTitle}" Typography.NumeralAlignment="Tabular" />
+                                <TextBlock Text="{Binding LobbyMmrDelta}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0"
+                                           Typography.NumeralAlignment="Tabular"
+                                           Foreground="{Binding LobbyMmrDeltaValue, Converter={StaticResource SignBrush}}" Visibility="{Binding LobbyMmrDelta, Converter={StaticResource Vis}}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
                     <TextBlock Text="{Binding LobbyMmrEmpty}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="8,0,8,0"
                                Visibility="{Binding LobbyMmrEmpty, Converter={StaticResource Vis}}" />
                     <TextBlock Text="{Binding SessionOffReason}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="8,4,8,0"

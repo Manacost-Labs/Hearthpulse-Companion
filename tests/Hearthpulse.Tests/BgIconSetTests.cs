@@ -333,20 +333,25 @@ public sealed class BgIconSetTests
                         Assert.DoesNotContain(marks, m => m.Kind == "line");
                         Assert.All(marks, m => Assert.Equal(1, m.Opacity));
 
-                        // Not in the lobby: the same emblem at AbsentOpacity, the cross over it at full strength.
+                        // Not in the lobby (Graphite, review 7): the emblem in greys at AbsentOpacity, a small red badge with a minus
+                        // in its bottom-right corner at full strength; no cross over the emblem any more.
                         var absent = Drawn(new TribeMedallion { Tribe = tribe, Size = size, Missing = true }, box);
-                        Assert.All(absent.Where(m => m.Kind != "line"), m => Assert.Equal(BgIconSet.AbsentOpacity, m.Opacity));
-                        var cross = absent.Where(m => m.Kind == "line").ToList();
-                        Assert.Equal([ThemeBrushes.Get("Bg"), ThemeBrushes.Get("Bg"), ThemeBrushes.Get("Negative"), ThemeBrushes.Get("Negative")], cross.Select(m => m.Pen!.Brush));
-                        Assert.Equal(BgIconSet.AbsentCrossStroke(size) + 2, cross[0].Pen!.Thickness);
-                        Assert.Equal(BgIconSet.AbsentCrossStroke(size), cross[3].Pen!.Thickness);
-                        foreach (var line in cross)
-                        {
-                            Assert.Equal(1, line.Opacity);
-                            Near(centre, new Point((line.Start.X + line.End.X) / 2, (line.Start.Y + line.End.Y) / 2), 0.5, $"{tribe} {size} cross");
-                            Assert.Equal(BgIconSet.AbsentCrossReach(size), Math.Abs(line.End.X - centre.X), 6);
-                            Assert.Equal(BgIconSet.AbsentCrossReach(size), Math.Abs(line.End.Y - centre.Y), 6);
-                        }
+                        var grey = absent.Single(m => m.Kind == "picture");
+                        Assert.Same(BgIcons.GreyPicture(shape.Picture!), Assert.IsType<ImageBrush>(grey.Fill).Source);
+                        Assert.Equal(BgIconSet.AbsentOpacity, grey.Opacity);
+                        var corner = new Point(centre.X + BgIconSet.AbsentBadgeOffset(size), centre.Y + BgIconSet.AbsentBadgeOffset(size));
+                        var badge = absent.Single(m => m.Kind == "ellipse");
+                        Assert.Same(ThemeBrushes.Get("Negative"), badge.Fill);
+                        Assert.Equal(1, badge.Opacity);
+                        Near(corner, badge.Bounds.Center, 0.5, $"{tribe} {size} badge");
+                        Assert.Equal(BgIconSet.AbsentBadge(size), badge.Bounds.Width, 6);
+                        var minus = absent.Single(m => m.Kind == "line");
+                        Assert.Same(ThemeBrushes.Get("Text"), minus.Pen!.Brush);
+                        Assert.Equal(BgIconSet.AbsentMinusStroke(size), minus.Pen.Thickness);
+                        Near(corner, new Point((minus.Start.X + minus.End.X) / 2, (minus.Start.Y + minus.End.Y) / 2), 0.5, $"{tribe} {size} minus");
+                        Assert.Equal(2 * BgIconSet.AbsentMinusReach(size), Math.Abs(minus.End.X - minus.Start.X), 6);
+                        Assert.Equal(minus.Start.Y, minus.End.Y, 6);
+                        Assert.True(corner.X + (BgIconSet.AbsentBadge(size) / 2) <= centre.X + (size / 2) + 1e-6, $"{tribe} {size} badge inside");
 
                         // Guessed, not confirmed: the emblem faded (no rim to dash any more)
                         Assert.All(Drawn(new TribeMedallion { Tribe = tribe, Size = size, Guessed = true }, box), m => Assert.Equal(BgIconSet.GuessedOpacity, m.Opacity));

@@ -71,15 +71,14 @@ public static class BgIconSet
     public const int MaxTier = 7;
 
     /// <summary>
-    /// The mark over a tribe the lobby lacks (task 2026-12-04, as HSReplay draws it): a red cross corner to corner, its ends
-    /// <see cref="AbsentCrossInset"/> of the emblem in from its edges and <see cref="AbsentCrossWidth"/> of it thick (2 at
-    /// least), over the emblem at <see cref="AbsentOpacity"/>.
+    /// A tribe the lobby lacks (Graphite, design review 7): its emblem in greys at <see cref="AbsentOpacity"/>, still
+    /// readable, with a small red badge holding a minus at its bottom right (<see cref="AbsentBadge"/>) instead of the
+    /// red cross over the whole emblem.
     /// </summary>
-    public const double AbsentCrossInset = 0.17;
+    public const double AbsentOpacity = 0.35;
 
-    public const double AbsentCrossWidth = 0.12;
-
-    public const double AbsentOpacity = 0.6;
+    /// <summary>The absent badge's diameter as a share of the emblem's (6 units at least): about 10 on a 28-32 emblem.</summary>
+    public const double AbsentBadgeShare = 0.34;
 
     /// <summary>The tier shield's picture (Assets/BgIcons): the stone frame and magenta plate of a Battlegrounds card, its stars removed.</summary>
     public const string TierPicture = "tier-shield";
@@ -158,11 +157,17 @@ public static class BgIconSet
     /// <summary>A tavern tier the shield shows: 1 to <see cref="MaxTier"/>.</summary>
     public static bool IsTier(int tier) => tier is >= 1 and <= MaxTier;
 
-    /// <summary>How far the absent cross's ends lie from the emblem's centre along each axis.</summary>
-    public static double AbsentCrossReach(double size) => (0.5 - AbsentCrossInset) * size;
+    /// <summary>The absent badge's diameter on an emblem <paramref name="size"/> across.</summary>
+    public static double AbsentBadge(double size) => Math.Max(6, size * AbsentBadgeShare);
 
-    /// <summary>The absent cross's stroke on an emblem <paramref name="size"/> across (under it a dark one 2 wider).</summary>
-    public static double AbsentCrossStroke(double size) => Math.Max(2, size * AbsentCrossWidth);
+    /// <summary>How far the absent badge's centre lies right of and below the emblem's centre: it sits in the bottom-right corner.</summary>
+    public static double AbsentBadgeOffset(double size) => (size - AbsentBadge(size)) / 2;
+
+    /// <summary>Half the minus of the absent badge.</summary>
+    public static double AbsentMinusReach(double size) => AbsentBadge(size) * 0.28;
+
+    /// <summary>The stroke of the absent badge's minus.</summary>
+    public static double AbsentMinusStroke(double size) => Math.Max(1.5, AbsentBadge(size) * 0.16);
 
     /// <summary>The emblem <paramref name="size"/> units across: the rim 1 below 24, 1.5 below 40, 2 from 40.</summary>
     public static EmblemMetrics Emblem(double size)

@@ -22,12 +22,37 @@ public static class BgIcons
     private static readonly ConcurrentDictionary<string, Geometry> Parsed = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, Bitmap> Pictures = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, ImageBrush> Faces = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, Bitmap> GreyPictures = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, ImageBrush> GreyFaces = new(StringComparer.Ordinal);
 
     public static Geometry Parse(string data) => Parsed.GetOrAdd(data, static d => StreamGeometry.Parse(d));
 
     /// <summary>A picture of Assets/BgIcons (<see cref="TribeEmblemShape.Picture"/>, <see cref="BgIconSet.TierPicture"/>), decoded once.</summary>
     public static Bitmap Picture(string name) =>
         Pictures.GetOrAdd(name, static n => new Bitmap(AssetLoader.Open(new Uri($"avares://Hearthpulse.UI/Assets/BgIcons/{n}.png"))));
+
+    /// <summary>The picture in greys (luminance, alpha kept), decoded once: a tribe the lobby lacks.</summary>
+    public static Bitmap GreyPicture(string name) => GreyPictures.GetOrAdd(name, static n =>
+    {
+        var bitmap = WriteableBitmap.Decode(AssetLoader.Open(new Uri($"avares://Hearthpulse.UI/Assets/BgIcons/{n}.png")));
+        using var buffer = bitmap.Lock();
+        var red = buffer.Format == PixelFormats.Rgba8888 ? 0 : 2;
+        var row = new byte[buffer.Size.Width * 4];
+        for (var y = 0; y < buffer.Size.Height; y++)
+        {
+            var line = buffer.Address + (y * buffer.RowBytes);
+            System.Runtime.InteropServices.Marshal.Copy(line, row, 0, row.Length);
+            for (var x = 0; x < row.Length; x += 4)
+            {
+                var grey = (byte)Math.Round((0.299 * row[x + red]) + (0.587 * row[x + 1]) + (0.114 * row[x + 2 - red]));
+                row[x] = row[x + 1] = row[x + 2] = grey;
+            }
+
+            System.Runtime.InteropServices.Marshal.Copy(row, 0, line, row.Length);
+        }
+
+        return bitmap;
+    });
 
     /// <summary>The theme's font family or size under <paramref name="key"/>.</summary>
     internal static T? Resource<T>(string key) =>
@@ -42,13 +67,13 @@ public static class BgIcons
     /// by its bounds and the rim, dashed when <paramref name="dashed"/>.
     /// Same as the WPF BgIcons.DrawEmblem.
     /// </summary>
-    internal static void DrawEmblem(DrawingContext context, TribeEmblemShape shape, Point centre, double size, bool dashed = false)
+    internal static void DrawEmblem(DrawingContext context, TribeEmblemShape shape, Point centre, double size, bool dashed = false, bool grey = false)
     {
         var emblem = BgIconSet.Emblem(size);
         if (shape.Picture is { } picture)
         {
             // Graphite: the game's emblem is the whole icon, its own round edge; no plate, no rim
-            context.DrawEllipse(Face(picture), null, centre, size / 2, size / 2);
+            context.DrawEllipse(grey ? GreyFace(picture) : Face(picture), null, centre, size / 2, size / 2);
             return;
         }
 
@@ -71,20 +96,22 @@ public static class BgIcons
     /// <summary>An emblem picture stretched over the disc it fills, one brush per picture (UI thread).</summary>
     internal static ImageBrush Face(string picture) => Faces.GetOrAdd(picture, static n => new ImageBrush(Picture(n)) { Stretch = Stretch.Fill });
 
+    /// <summary>The grey picture (<see cref="GreyPicture"/>) stretched over the disc, one brush per picture (UI thread).</summary>
+    internal static ImageBrush GreyFace(string picture) => GreyFaces.GetOrAdd(picture, static n => new ImageBrush(GreyPicture(n)) { Stretch = Stretch.Fill });
+
     /// <summary>
-    /// The red cross over a tribe the lobby lacks, corner to corner (<see cref="BgIconSet.AbsentCrossReach"/>) around the
-    /// emblem's <paramref name="centre"/>, on a dark stroke 2 units wider.
+    /// The mark of a tribe the lobby lacks: a small red badge (<see cref="BgIconSet.AbsentBadge"/>) in the emblem's
+    /// bottom-right corner with a minus in the text colour. Same as the WPF BgIcons.DrawAbsentBadge.
     /// </summary>
-    internal static void DrawAbsentCross(DrawingContext context, Point centre, double size)
+    internal static void DrawAbsentBadge(DrawingContext context, Point centre, double size)
     {
-        var width = BgIconSet.AbsentCrossStroke(size);
-        var reach = BgIconSet.AbsentCrossReach(size);
-        foreach (var (key, stroke) in new[] { ("Bg", width + 2), ("Negative", width) })
-        {
-            var pen = new Pen(ThemeBrushes.Get(key), stroke, lineCap: PenLineCap.Round);
-            context.DrawLine(pen, new Point(centre.X - reach, centre.Y - reach), new Point(centre.X + reach, centre.Y + reach));
-            context.DrawLine(pen, new Point(centre.X + reach, centre.Y - reach), new Point(centre.X - reach, centre.Y + reach));
-        }
+        var offset = BgIconSet.AbsentBadgeOffset(size);
+        var badge = new Point(centre.X + offset, centre.Y + offset);
+        var radius = BgIconSet.AbsentBadge(size) / 2;
+        context.DrawEllipse(ThemeBrushes.Get("Negative"), null, badge, radius, radius);
+        var reach = BgIconSet.AbsentMinusReach(size);
+        var pen = new Pen(ThemeBrushes.Get("Text"), BgIconSet.AbsentMinusStroke(size), lineCap: PenLineCap.Round);
+        context.DrawLine(pen, new Point(badge.X - reach, badge.Y), new Point(badge.X + reach, badge.Y));
     }
 
     /// <summary>Gives <paramref name="element"/> its automation name unless the markup set one of its own.</summary>

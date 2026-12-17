@@ -20,6 +20,7 @@
   "Overlay.BgHub.Mmr.LoadingTip": "The leaderboard is still loading",
   "Overlay.BgHub.Tribes": "Minion types",
   "Overlay.BgHub.Guessed": "Seen in the tavern so far",
+  "Overlay.BgHub.NotInGame": "Not in this game",
   "Overlay.BgHub.Mmr": "MMR",
   "Overlay.BgHub.Start": "Start",
   "Overlay.BgHub.Now": "Current",

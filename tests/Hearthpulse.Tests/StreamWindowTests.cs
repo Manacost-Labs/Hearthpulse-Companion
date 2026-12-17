@@ -138,7 +138,7 @@ public sealed class StreamWindowTests
         var window = Updated(Constructed(view), settings);
         Assert.Equal(StreamWindowState.Shown, window.DeckWindowState);
         Assert.Equal(view.Deck.Count, window.Deck.Count);
-        Assert.Equal("Paladin", window.DeckName);
+        Assert.Equal(view.DeckName, window.DeckName);
         // The overlay's own panel still follows its switch.
         Assert.False(window.ShowConstructed);
 

@@ -19,21 +19,23 @@
             <DataTemplate x:Key="LikelyRow" DataType="{x:Type o:LikelyDeckTile}">
                 <Grid x:Name="RowRoot" Height="26" Margin="0,0,0,1" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
                     <Border Style="{StaticResource OverlayCapsule}">
-                        <!-- [gem][name running over the art][art at its own shape] [chip]: the art ends before the chip -->
+                        <!-- The deck tracker's row (DeckPanel): [gem][outlined name running over the art] 4 [chip column, 24 wide,
+                             kept even with no chip]; the tile at its own shape (113 wide at 26 high) ends before the chip column -->
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="24" />
                             </Grid.ColumnDefinitions>
-                            <Image x:Name="Art" i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                            <Rectangle x:Name="Fade" Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                            <Border x:Name="Copies" Grid.Column="1" Style="{StaticResource OverlayCountBadge}" Height="16" Margin="4,0,4,0" Visibility="{Binding Mark, Converter={StaticResource Vis}}">
-                                <TextBlock Text="{Binding Mark}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                            <Image x:Name="Art" i:CardArt.Tile="{Binding CardId}" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                            <Rectangle x:Name="Fade" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                            <Border x:Name="Copies" Grid.Column="1" Style="{StaticResource OverlayCountBadge}" MinWidth="16" Height="16" Padding="3,0" Margin="0" HorizontalAlignment="Center"
+                                    Visibility="{Binding Mark, Converter={StaticResource Vis}}">
+                                <TextBlock Text="{Binding Mark}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource Text}" Typography.NumeralAlignment="Tabular"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <DockPanel Margin="1,0,4,0">
-                                <c:ManaCost x:Name="Gem" Text="{Binding Cost}" Width="21" Height="21" VerticalAlignment="Center" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                                <Grid VerticalAlignment="Center" TextElement.FontSize="11.5">
+                            <DockPanel Margin="1,0,3,0">
+                                <c:ManaCost x:Name="Gem" Text="{Binding Cost}" Width="22" Height="22" VerticalAlignment="Center" DockPanel.Dock="Left" Margin="0,0,4,0" />
+                                <Grid Margin="0,0,4,0" VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}" TextElement.FontWeight="SemiBold">
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowText}" />
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNW}" />
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNE}" />

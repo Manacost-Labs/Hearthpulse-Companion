@@ -22,7 +22,7 @@
 
   "Overlay.Layout.Title": "Layout mode",
   "Overlay.Layout.Hint": "Drag panels · corner or scroll to resize · Shift+scroll to dim · right-click to reset",
-  "Overlay.Layout.InGameHint": "Ctrl + drag to move · scroll to resize · right-click to reset",
+  "Overlay.Layout.InGameHint": "In a game without this mode: Ctrl + drag to move a panel",
   "Overlay.Move.Hint": "Drag to move · corner or wheel to resize · right-click to reset",
   "Overlay.Move.Grip": "Drag the corner to resize",
   "Overlay.Move.TipTitle": "Panels can move",

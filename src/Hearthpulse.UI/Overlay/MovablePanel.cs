@@ -41,6 +41,9 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
     public static readonly StyledProperty<HorizontalAlignment> PlaceholderAlignmentProperty =
         AvaloniaProperty.Register<MovablePanel, HorizontalAlignment>(nameof(PlaceholderAlignment), HorizontalAlignment.Stretch);
 
+    public static readonly StyledProperty<Thickness> PlaceholderMarginProperty =
+        AvaloniaProperty.Register<MovablePanel, Thickness>(nameof(PlaceholderMargin));
+
     public static readonly StyledProperty<double> PanelOpacityProperty = AvaloniaProperty.Register<MovablePanel, double>(nameof(PanelOpacity), 1);
 
     public static readonly StyledProperty<string> OpacityTextProperty = AvaloniaProperty.Register<MovablePanel, string>(nameof(OpacityText), string.Empty);
@@ -111,6 +114,12 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
     /// the game's card row and are as wide as it: stretched, their placeholders would lie on top of each other.
     /// </summary>
     public HorizontalAlignment PlaceholderAlignment { get => GetValue(PlaceholderAlignmentProperty); set => SetValue(PlaceholderAlignmentProperty, value); }
+
+    /// <summary>
+    /// Room around the layout-mode placeholder. A panel flush with the screen's top edge (the tab strip "bg-hub") gives
+    /// its placeholder a top margin, so the dashed frame (4 outside it) stays on the screen; the panel's spot is unchanged.
+    /// </summary>
+    public Thickness PlaceholderMargin { get => GetValue(PlaceholderMarginProperty); set => SetValue(PlaceholderMarginProperty, value); }
 
     public bool Shown { get => GetValue(ShownProperty); set => SetValue(ShownProperty, value); }
 

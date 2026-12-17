@@ -42,14 +42,14 @@
             <Setter Property="ItemHeight" Value="32" />
         </Style>
         <Style Selector="WrapPanel.gameFacts > Panel.gameOpponent">
-            <Setter Property="Width" Value="32" />
+            <Setter Property="Width" Value="72" />
         </Style>
         <Style Selector="WrapPanel.gameFacts > TextBlock.gameRank">
             <Setter Property="Width" Value="104" />
             <Setter Property="Padding" Value="0,0,12,0" />
         </Style>
         <Style Selector="WrapPanel.gameFacts > TextBlock.gameTurns">
-            <Setter Property="Width" Value="56" />
+            <Setter Property="Width" Value="48" />
         </Style>
         <Style Selector="WrapPanel.gameFacts > TextBlock.gameWhen">
             <Setter Property="Width" Value="120" />
@@ -59,7 +59,7 @@
             <Setter Property="Width" Value="96" />
         </Style>
         <Style Selector="WrapPanel.gameFacts > TextBlock.gameRating">
-            <Setter Property="Width" Value="56" />
+            <Setter Property="Width" Value="64" />
         </Style>
         <Style Selector="Grid.gameRow.tight > Border.gamePortrait">
             <Setter Property="Grid.RowSpan" Value="2" />

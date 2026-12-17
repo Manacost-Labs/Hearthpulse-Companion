@@ -64,7 +64,7 @@
 
     <!-- A recent game (Graphite, HSReplay's dense table): one 44 px row (TableRowDense, Theme.xaml) with the hero's portrait,
          its name over the mode and the deck (or the tavern tier), then fixed cells: the opponent's class as its hero's
-         portrait, the rank and the rating change, the turns, the date (muted) and the result on a tinted pill (its colour
+         portrait, the rank, the turns (the number alone), the rating change (a muted "—" without one), the date (muted) and the result on a tinted pill (its colour
          at about 15 % under text in its colour, one width for all). Numbers right-aligned in tabular figures. The columns
          match the head (GameHeadTemplate below). -->
     <DataTemplate x:Key="GameRowTemplate" DataType="{x:Type m:GameRow}">
@@ -73,7 +73,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="36" />
                     <ColumnDefinition Width="*" MinWidth="160" />
-                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="80" />
                     <ColumnDefinition Width="112" />
                     <ColumnDefinition Width="56" />
                     <ColumnDefinition Width="72" />
@@ -90,8 +90,9 @@
                         HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True" i:CardArt.Portrait="{Binding OpponentHeroCardId}" ToolTip="{Binding Opponent}"
                         Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}" />
                 <TextBlock Grid.Column="3" Text="{Binding Rank}" Style="{StaticResource TableNum}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Rank}" Margin="0,0,12,0" />
-                <TextBlock Grid.Column="4" Text="{Binding Turns}" Style="{StaticResource TableNum}" Foreground="{StaticResource Muted}" FontSize="{StaticResource FontSizeLabel}" />
-                <TextBlock Grid.Column="5" Text="{Binding Rating}" Style="{StaticResource TableNum}" FontWeight="SemiBold"
+                <TextBlock Grid.Column="4" Text="{Binding Turns}" Style="{StaticResource TableNum}" Foreground="{StaticResource Muted}" />
+                <!-- A muted "—" (SignBrush of 0) where the game has no rating change (most Constructed games): the column reads as one -->
+                <TextBlock Grid.Column="5" Text="{Binding RatingCell}" Style="{StaticResource TableNum}" FontWeight="SemiBold"
                            Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip="{i:Loc Main.Game.RatingChange}" />
                 <TextBlock Grid.Column="6" Text="{Binding When}" Style="{StaticResource TableNum}" Foreground="{StaticResource Muted}" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,12,0" />
                 <Border Grid.Column="7" CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" HorizontalAlignment="Stretch" VerticalAlignment="Center"
@@ -110,7 +111,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="36" />
                     <ColumnDefinition Width="*" MinWidth="160" />
-                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="80" />
                     <ColumnDefinition Width="112" />
                     <ColumnDefinition Width="56" />
                     <ColumnDefinition Width="72" />
@@ -121,6 +122,7 @@
                 <TextBlock Grid.Column="2" Text="{i:Loc Main.Home.Col.Opponent}" Style="{StaticResource TableHead}" HorizontalAlignment="Center" />
                 <TextBlock Grid.Column="3" Text="{i:Loc Main.Home.Col.Rank}" Style="{StaticResource TableHeadNum}" Margin="0,0,12,0" />
                 <TextBlock Grid.Column="4" Text="{i:Loc Main.Home.Col.Turns}" Style="{StaticResource TableHeadNum}" />
+                <TextBlock Grid.Column="5" Text="{i:Loc Main.Home.Col.Rating}" Style="{StaticResource TableHeadNum}" />
                 <TextBlock Grid.Column="6" Text="{i:Loc Main.Home.Col.When}" Style="{StaticResource TableHeadNum}" Margin="0,0,12,0" />
                 <TextBlock Grid.Column="7" Text="{i:Loc Main.Home.Col.Result}" Style="{StaticResource TableHead}" HorizontalAlignment="Center" />
             </Grid>

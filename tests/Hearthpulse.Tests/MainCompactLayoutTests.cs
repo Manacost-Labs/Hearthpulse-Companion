@@ -105,9 +105,11 @@ public sealed class MainCompactLayoutTests
         Assert.Contains(MainViewModel.Unbroken(RankInfo.Localize("Platinum 5")!), ranked.Summary, StringComparison.Ordinal);
         Assert.Contains(MainViewModel.Unbroken(Loc.P("Main.Game.Turns", 9)), ranked.Summary, StringComparison.Ordinal);
 
-        // A tight row leaves an empty rating out of its line instead of keeping a blank cell at its end.
+        // A game without a rating change shows a muted "—" in the table's column (GameRow.RatingCell, class .none); a
+        // tight row leaves it out of its line instead of keeping a dash at its end.
         var empty = rows.Select(r => (Row: r, Rating: Child<TextBlock>(Child<WrapPanel>(r, "gameFacts"), "gameRating")))
-            .Where(x => string.IsNullOrEmpty(x.Rating.Text)).ToList();
+            .Where(x => x.Rating.Classes.Contains("none")).ToList();
+        Assert.All(empty, x => Assert.Equal("—", x.Rating.Text));
         Assert.NotEmpty(empty);
         Assert.All(empty, x => Assert.Equal(!x.Row.Classes.Contains("tight"), x.Rating.IsVisible));
 

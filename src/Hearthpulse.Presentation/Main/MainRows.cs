@@ -54,6 +54,9 @@ public sealed record GameRow(
     /// back to <see cref="Summary"/>.
     /// </summary>
     public string Subtitle => Line.Length > 0 ? Line : Summary;
+
+    /// <summary>The rating change in its own column of the dense table: "+25", or a muted "—" for a game without one.</summary>
+    public string RatingCell => Rating.Length > 0 ? Rating : "—";
 }
 
 public sealed record HeroRow(string CardId, string Name, int Games, string AveragePlace, double AverageValue, string Top4, string Wins, string Net, int NetValue, string Tier) : IImmutableView;

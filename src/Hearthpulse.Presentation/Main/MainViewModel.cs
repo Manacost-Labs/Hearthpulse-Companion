@@ -398,8 +398,8 @@ public sealed partial class MainViewModel : Observable
             opponentHero,
             opponent.Length > 0 ? Loc.F("Main.Game.Vs", opponent) : string.Empty,
             bg ? string.Empty : RankInfo.Localize(g.Rank) ?? string.Empty,
-            // A cell of its own, never wrapped: a plain space (the WPF numerals draw a no-break space as a hairline)
-            Loc.P("Main.Game.Turns", g.Turns));
+            // A cell of its own under the "Turns" head: the number alone ("7"), right-aligned in tabular figures
+            g.Turns > 0 ? g.Turns.ToString(CultureInfo.CurrentCulture) : "—");
     }
 
     /// <summary>

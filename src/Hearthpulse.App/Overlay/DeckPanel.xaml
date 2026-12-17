@@ -34,14 +34,15 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource OverlayCapsule}">
-                        <!-- [gem][name][art fading in] 4 [count chip column, 16 wide, kept even with no chip] 4 [%] - the art ends before the chip -->
+                        <!-- [gem][name running over the art] 4 [count chip column, 16 wide, kept even with no chip] 4 [%] - the art ends
+                             before the chip. The deck tile at its own shape (256x59: 113 wide at 26 high), as HSReplay's deck lists. -->
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="16" />
                             </Grid.ColumnDefinitions>
-                            <Image x:Name="Art" i:CardArt.Tile="{Binding CardId}" Width="44" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                            <Rectangle x:Name="Fade" Width="44" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                            <Image x:Name="Art" i:CardArt.Tile="{Binding CardId}" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                            <Rectangle x:Name="Fade" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
                             <!-- The chip: a bold number on a faint 16 square, no padding box (the shared badge look, sized down here) -->
                             <Border x:Name="Copies" Grid.Column="1" Style="{StaticResource OverlayCountBadge}" Width="16" MinWidth="16" Height="16" Padding="0" Margin="0" HorizontalAlignment="Center"
                                     Visibility="{Binding ShowCount, Converter={StaticResource Vis}}">
@@ -52,7 +53,10 @@
                                 <c:ManaCost x:Name="Gem" Style="{StaticResource CostChip}" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
                                 <TextBlock DockPanel.Dock="Left" Text="&#xF0674;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Accent}" Margin="0,0,4,0"
                                            VerticalAlignment="Center" Visibility="{Binding Created, Converter={StaticResource Vis}}" />
-                                <TextBlock x:Name="CardName" Text="{Binding Name}" Margin="0,0,4,0" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <Grid Margin="0,0,4,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowText}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="CardName" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                </Grid>
                             </DockPanel>
                             <Border x:Name="Flash" Grid.ColumnSpan="2" Style="{StaticResource OverlayRowFlash}" />
                         </Grid>

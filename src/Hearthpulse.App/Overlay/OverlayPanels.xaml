@@ -81,18 +81,26 @@
     <DataTemplate x:Key="CounterCardTemplate" DataType="{x:Type o:CounterTipCard}">
         <Grid x:Name="RowRoot" Height="26" Margin="0,0,0,1">
             <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" c:RoundClip.Radius="5">
+                <!-- [mark][name running over the art][art at its own shape] [count]: the art ends before the count -->
                 <Grid>
-                    <Image i:CardArt.Tile="{Binding CardId}" Width="56" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                    <Rectangle Width="56" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                    <DockPanel Margin="7,0,7,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Image i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                    <Rectangle Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                    <Border Grid.Column="1" Background="{StaticResource Surface3}" CornerRadius="{StaticResource RadiusSmall}" MinWidth="20" Height="16" Padding="4,0"
+                            Margin="4,0,4,0" VerticalAlignment="Center" Visibility="{Binding Count, Converter={StaticResource Vis}}">
+                        <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <DockPanel Margin="8,0,4,0">
                         <TextBlock x:Name="Mark" DockPanel.Dock="Left" Text="&#xF0766;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Faint}"
-                                   Margin="0,0,6,0" VerticalAlignment="Center" Visibility="{Binding IsPart, Converter={StaticResource Vis}}" />
-                        <Border DockPanel.Dock="Right" Background="{StaticResource Surface3}" CornerRadius="{StaticResource RadiusSmall}" MinWidth="20" Height="16" Padding="4,0"
-                                Margin="6,0,0,0" VerticalAlignment="Center" Visibility="{Binding Count, Converter={StaticResource Vis}}">
-                            <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="{Binding Name}" Margin="0,0,12,0" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                   Margin="0,0,4,0" VerticalAlignment="Center" Visibility="{Binding IsPart, Converter={StaticResource Vis}}" />
+                        <Grid VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}">
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowText}" />
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </Grid>
                     </DockPanel>
                 </Grid>
             </Border>

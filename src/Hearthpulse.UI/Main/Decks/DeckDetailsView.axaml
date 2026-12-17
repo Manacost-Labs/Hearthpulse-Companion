@@ -34,22 +34,23 @@
                 <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" c:CardLink.CardId="{Binding CardId}" c:CardLink.CardName="{Binding Name}">
                     <Grid Height="30" Margin="0,0,0,2" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
                         <Border Background="{StaticResource Row}" CornerRadius="15" ClipToBounds="True">
-                            <Panel>
-                                <Panel Width="180" HorizontalAlignment="Right">
-                                    <Image i:CardArt.Tile="{Binding CardId}" Width="112" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                                    <Rectangle Fill="{StaticResource TileFade}" />
-                                </Panel>
+                            <!-- [gem][name running over the art][art at its own shape, 130 wide at 30 high] [count]: the art ends before the count -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Image i:CardArt.Tile="{Binding CardId}" Width="130" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                                <Rectangle Width="130" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                                <Border Grid.Column="1" MinWidth="24" Height="22" CornerRadius="11" Padding="8,0" Margin="4,0,4,0" VerticalAlignment="Center"
+                                        Background="{StaticResource OverlayBadgeShade}" IsVisible="{Binding Count, Converter={StaticResource Truthy}}">
+                                    <TextBlock Text="{Binding Count}" Classes="copies" Classes.legendary="{Binding Legendary}"
+                                               FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
                                 <DockPanel Margin="1,0,4,0">
                                     <c:ManaCost Width="28" Height="28" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <Border DockPanel.Dock="Right" MinWidth="24" Height="22" CornerRadius="11" Padding="8,0" Margin="4,0,0,0" VerticalAlignment="Center"
-                                            Background="{StaticResource OverlayBadgeShade}" IsVisible="{Binding Count, Converter={StaticResource Truthy}}">
-                                        <TextBlock Text="{Binding Count}" Classes="copies" Classes.legendary="{Binding Legendary}"
-                                                   FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                    <TextBlock Text="{Binding Name}" Classes="deckCardName" Classes.legendary="{Binding Legendary}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
-                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <Panel VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}" TextElement.FontWeight="SemiBold">
+                                        <TextBlock Classes="tileShadow" Text="{Binding Name}" />
+                                        <TextBlock Text="{Binding Name}" Classes="deckCardName" Classes.legendary="{Binding Legendary}" TextTrimming="CharacterEllipsis" />
+                                    </Panel>
                                 </DockPanel>
-                            </Panel>
+                            </Grid>
                         </Border>
                         <Border CornerRadius="15" BorderThickness="1" IsHitTestVisible="False" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
                     </Grid>
@@ -76,13 +77,14 @@
                         <TextBlock Text="{Binding Count}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
                                    Foreground="{Binding Sign, Converter={StaticResource SignBrush}}" />
                         <Border Grid.Column="1" Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" ClipToBounds="True">
+                            <!-- The deck tile at its own shape (256x59: 121 wide at 28 high) at the right end, the name running over it -->
                             <Panel>
-                                <!-- The art's own edge hides under the fade, as in the overlay's deck rows -->
-                                <Panel Width="180" HorizontalAlignment="Right">
-                                    <Image i:CardArt.Tile="{Binding CardId}" Width="112" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                                    <Rectangle Fill="{StaticResource TileFade}" />
+                                <Image i:CardArt.Tile="{Binding CardId}" Width="121" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                                <Rectangle Width="121" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                                <Panel Margin="8,0,4,0" VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}" TextElement.FontWeight="Medium">
+                                    <TextBlock Classes="tileShadow" Text="{Binding Name}" />
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                 </Panel>
-                                <TextBlock Text="{Binding Name}" Margin="8,0,4,0" FontSize="{StaticResource FontSizeLabel}" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             </Panel>
                         </Border>
                     </Grid>

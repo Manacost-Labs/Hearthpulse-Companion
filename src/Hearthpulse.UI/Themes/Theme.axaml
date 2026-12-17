@@ -191,13 +191,16 @@
                 <GradientStop Color="#662E1F13" Offset="0.8" />
                 <GradientStop Color="#142E1F13" Offset="1" />
             </LinearGradientBrush>
-            <!-- Overlay card rows: the fade over the art in the row's right end alone (same as the WPF token) -->
+            <!-- Card rows (after HSReplay's deck lists): the fade over the whole deck tile, row surface at its left edge, clear
+                 from 45 % (same as the WPF token) -->
             <LinearGradientBrush x:Key="TileArtFade" StartPoint="0%,0%" EndPoint="100%,0%">
                 <GradientStop Color="#FF2E1F13" Offset="0" />
-                <GradientStop Color="#FF2E1F13" Offset="0.3" />
-                <GradientStop Color="#662E1F13" Offset="0.75" />
-                <GradientStop Color="#142E1F13" Offset="1" />
+                <GradientStop Color="#C72E1F13" Offset="0.15" />
+                <GradientStop Color="#592E1F13" Offset="0.32" />
+                <GradientStop Color="#002E1F13" Offset="0.45" />
             </LinearGradientBrush>
+            <!-- The name's shadow where it runs over a card's art (same as the WPF token) -->
+            <SolidColorBrush x:Key="TileNameShadow" Color="#C8000000" />
             <!-- Dark plate under small numbers drawn over card art (same as the WPF token) -->
             <SolidColorBrush x:Key="OverlayBadgeShade" Color="#CC140D08" />
             <!-- Layout-mode stand-in for a panel that is not shown (same as the WPF token) -->
@@ -593,6 +596,14 @@
     </Styles.Resources>
 
     <!-- ===== Text ===== -->
+    <!-- A card row's name shadow where the name runs over the art: a copy of the text one pixel down and right, under the
+         name in the same cell, with the name's size and weight set on it (no bitmap effect; same as WPF TileNameShadowText) -->
+    <Style Selector="TextBlock.tileShadow">
+        <Setter Property="Foreground" Value="{StaticResource TileNameShadow}" />
+        <Setter Property="Margin" Value="1,1,-1,-1" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
     <Style Selector="TextBlock.display">
         <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />

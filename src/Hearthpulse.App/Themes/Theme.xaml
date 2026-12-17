@@ -71,14 +71,25 @@
         <GradientStop Color="#662E1F13" Offset="0.8" />
         <GradientStop Color="#142E1F13" Offset="1" />
     </LinearGradientBrush>
-    <!-- Overlay card rows: the art sits in the row's right end only, this fade lies over the art alone (flat for its first
-         third, so the name always ends on the flat row surface) -->
+    <!-- Card rows (after HSReplay's deck lists): the deck tile at its own 256x59 shape at the row's right end, before the
+         count; this fade lies over the tile alone, from the row surface at its left edge to clear at 45 %, so the art shows
+         whole and the name runs over it -->
     <LinearGradientBrush x:Key="TileArtFade" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#FF2E1F13" Offset="0" />
-        <GradientStop Color="#FF2E1F13" Offset="0.3" />
-        <GradientStop Color="#662E1F13" Offset="0.75" />
-        <GradientStop Color="#142E1F13" Offset="1" />
+        <GradientStop Color="#C72E1F13" Offset="0.15" />
+        <GradientStop Color="#592E1F13" Offset="0.32" />
+        <GradientStop Color="#002E1F13" Offset="0.45" />
     </LinearGradientBrush>
+    <!-- The name's shadow where it runs over a card's art: a copy of the text one pixel down and right -->
+    <SolidColorBrush x:Key="TileNameShadow" Color="#C8000000" />
+    <!-- That copy: under the name in the same cell, with the name's size, weight and trimming set on it (no bitmap effect) -->
+    <Style x:Key="TileNameShadowText" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource TileNameShadow}" />
+        <Setter Property="Margin" Value="1,1,-1,-1" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+    </Style>
     <SolidColorBrush x:Key="OverlayBadgeShade" Color="#CC140D08" />
     <SolidColorBrush x:Key="OverlayPlaceholder" Color="#E6201510" />
 

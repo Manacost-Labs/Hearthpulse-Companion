@@ -324,12 +324,15 @@
                 <c:ManaCost Width="25" Height="25" Text="{Binding Cost}" HorizontalAlignment="Left" VerticalAlignment="Center" />
                 <Border Grid.Column="1" Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" ClipToBounds="True">
                     <Panel>
-                        <Border Width="120" HorizontalAlignment="Right" i:CardArt.Tile="{Binding CardId}" />
-                        <Rectangle Width="120" HorizontalAlignment="Right" Fill="{StaticResource TileFade}" />
+                        <!-- The deck tile at its own shape (256x59: 130 wide at 30 high), the name running over it -->
+                        <Border Width="130" HorizontalAlignment="Right" i:CardArt.Tile="{Binding CardId}" />
+                        <Rectangle Width="130" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
                         <Border Width="3" HorizontalAlignment="Left" Background="{Binding Rarity, Converter={StaticResource KeyBrush}}"
                                 IsVisible="{Binding Rarity, Converter={StaticResource Truthy}}" />
-                        <TextBlock Text="{Binding Name}" Margin="10,0,8,0" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                   VerticalAlignment="Center" />
+                        <Panel Margin="10,0,8,0" VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLead}" TextElement.FontWeight="SemiBold">
+                            <TextBlock Classes="tileShadow" Text="{Binding Name}" />
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </Panel>
                     </Panel>
                 </Border>
                 <TextBlock Grid.Column="2" Text="{Binding Count}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Accent}"

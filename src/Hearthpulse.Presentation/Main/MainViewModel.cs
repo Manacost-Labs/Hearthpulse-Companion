@@ -374,6 +374,15 @@ public sealed partial class MainViewModel : Observable
         // A game recorded without its hero (an Arena or Underground Arena record that kept only the class) shows the
         // class's default hero, as a deck does, instead of an empty portrait and no name.
         var hero = g.HeroCardId is { Length: > 0 } ? g.HeroCardId : DeckString.ClassHero(g.PlayerClass) ?? string.Empty;
+        // The dense table's own cells: the mode with the deck (or the tavern tier), the opponent's class as its hero's
+        // portrait, the rank and the turns.
+        var mode = Unbroken(ModeOf(g));
+        var lead = bg
+            ? Unbroken(Loc.P("Main.Game.BgDetail", g.Turns, g.TavernTier).Split(" · ")[0])
+            : g.DeckName is { Length: > 0 } deckName ? Hearthpulse.Core.Stats.DeckName.Display(deckName) : null;
+        var line = string.IsNullOrEmpty(lead) ? mode : mode + GameRow.Separator + lead;
+        var opponent = string.IsNullOrEmpty(g.OpponentClass) ? string.Empty : OverlayViewModel.ClassName(g.OpponentClass);
+        var opponentHero = bg ? string.Empty : DeckString.ClassHero(g.OpponentClass) ?? string.Empty;
         return new GameRow(
             When(g.StartedAt),
             ModeOf(g),
@@ -384,7 +393,13 @@ public sealed partial class MainViewModel : Observable
             detail,
             g.RatingDelta is { } d ? (d >= 0 ? $"+{d}" : $"−{-d}") : string.Empty,
             g.RatingDelta ?? 0,
-            g.Key);
+            g.Key,
+            line,
+            opponentHero,
+            opponent.Length > 0 ? Loc.F("Main.Game.Vs", opponent) : string.Empty,
+            bg ? string.Empty : RankInfo.Localize(g.Rank) ?? string.Empty,
+            // A cell of its own, never wrapped: a plain space (the WPF numerals draw a no-break space as a hairline)
+            Loc.P("Main.Game.Turns", g.Turns));
     }
 
     /// <summary>

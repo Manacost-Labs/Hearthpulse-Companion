@@ -32,7 +32,12 @@ public sealed record GameRow(
     string Detail,
     string Rating,
     int RatingValue,
-    string Key = "") : IImmutableView
+    string Key = "",
+    string Line = "",
+    string OpponentHeroCardId = "",
+    string Opponent = "",
+    string Rank = "",
+    string Turns = "") : IImmutableView
 {
     /// <summary>
     /// "·" between a game's facts, held to the fact before it by a no-break space: details that wrap (Avalonia's
@@ -42,6 +47,13 @@ public sealed record GameRow(
 
     /// <summary>The mode and the game's details on one line: "Battlegrounds · Tier 5 · 11 turns" (<see cref="Separator"/>).</summary>
     public string Summary => Detail.Length > 0 ? MainViewModel.Unbroken(Mode) + Separator + Detail : Mode;
+
+    /// <summary>
+    /// The line under the hero's name in the dense recent-games table: the mode and the deck ("Ranked · Big Shaman"), or
+    /// the mode and the tavern tier; the opponent, rank and turns have their own cells. A row built without it falls
+    /// back to <see cref="Summary"/>.
+    /// </summary>
+    public string Subtitle => Line.Length > 0 ? Line : Summary;
 }
 
 public sealed record HeroRow(string CardId, string Name, int Games, string AveragePlace, double AverageValue, string Top4, string Wins, string Net, int NetValue, string Tier) : IImmutableView;

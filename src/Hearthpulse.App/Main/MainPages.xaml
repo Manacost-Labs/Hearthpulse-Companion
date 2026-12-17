@@ -62,34 +62,67 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- A recent game (Graphite): the hero's portrait in a square, its name over the mode and one line of details, then the
-         facts as table cells: the rating change, the date (muted, right-aligned) and the result on a tinted pill (the mockup's
-         .pill: its colour at about 15 % under text in its colour, one width for all) at the row's right end. Fixed columns, so
-         Battlegrounds and Constructed rows line up. -->
+    <!-- A recent game (Graphite, HSReplay's dense table): one 44 px row (TableRowDense, Theme.xaml) with the hero's portrait,
+         its name over the mode and the deck (or the tavern tier), then fixed cells: the opponent's class as its hero's
+         portrait, the rank and the rating change, the turns, the date (muted) and the result on a tinted pill (its colour
+         at about 15 % under text in its colour, one width for all). Numbers right-aligned in tabular figures. The columns
+         match the head (GameHeadTemplate below). -->
     <DataTemplate x:Key="GameRowTemplate" DataType="{x:Type m:GameRow}">
-        <Border Style="{StaticResource RowBorder}">
+        <Border Style="{StaticResource TableRowDense}">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="44" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="36" />
+                    <ColumnDefinition Width="*" MinWidth="160" />
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="112" />
                     <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="72" />
                     <ColumnDefinition Width="120" />
-                    <ColumnDefinition Width="96" />
+                    <ColumnDefinition Width="88" />
                 </Grid.ColumnDefinitions>
-                <Border Width="32" Height="32" CornerRadius="16" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        HorizontalAlignment="Left" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,16,0">
-                    <TextBlock Text="{Binding Hero}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Hero}" />
-                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}" />
+                <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Hero}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Hero}" />
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}" />
                 </StackPanel>
-                <TextBlock Grid.Column="3" Text="{Binding When}" Style="{StaticResource Caption}" TextAlignment="Right" Margin="0,0,12,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
-                <Border Grid.Column="4" CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                <Border Grid.Column="2" Width="22" Height="22" CornerRadius="11" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True" i:CardArt.Portrait="{Binding OpponentHeroCardId}" ToolTip="{Binding Opponent}"
+                        Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}" />
+                <TextBlock Grid.Column="3" Text="{Binding Rank}" Style="{StaticResource TableNum}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Rank}" Margin="0,0,12,0" />
+                <TextBlock Grid.Column="4" Text="{Binding Turns}" Style="{StaticResource TableNum}" Foreground="{StaticResource Muted}" FontSize="{StaticResource FontSizeLabel}" />
+                <TextBlock Grid.Column="5" Text="{Binding Rating}" Style="{StaticResource TableNum}" FontWeight="SemiBold"
+                           Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip="{i:Loc Main.Game.RatingChange}" />
+                <TextBlock Grid.Column="6" Text="{Binding When}" Style="{StaticResource TableNum}" Foreground="{StaticResource Muted}" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,12,0" />
+                <Border Grid.Column="7" CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" HorizontalAlignment="Stretch" VerticalAlignment="Center"
                         Background="{Binding ResultKey, Converter={StaticResource KeyBrush}, ConverterParameter=soft}">
                     <TextBlock Text="{Binding Result}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center"
                                Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
                 </Border>
-                <TextBlock Grid.Column="2" Text="{Binding Rating}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"
-                           Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip="{i:Loc Main.Game.RatingChange}" />
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <!-- The head over the recent games: the same columns as GameRowTemplate -->
+    <DataTemplate x:Key="GameHeadTemplate">
+        <Border Style="{StaticResource TableHeadRow}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="36" />
+                    <ColumnDefinition Width="*" MinWidth="160" />
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="112" />
+                    <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="72" />
+                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="88" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="1" Text="{i:Loc Main.Home.Col.Game}" Style="{StaticResource TableHead}" />
+                <TextBlock Grid.Column="2" Text="{i:Loc Main.Home.Col.Opponent}" Style="{StaticResource TableHead}" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{i:Loc Main.Home.Col.Rank}" Style="{StaticResource TableHeadNum}" Margin="0,0,12,0" />
+                <TextBlock Grid.Column="4" Text="{i:Loc Main.Home.Col.Turns}" Style="{StaticResource TableHeadNum}" />
+                <TextBlock Grid.Column="6" Text="{i:Loc Main.Home.Col.When}" Style="{StaticResource TableHeadNum}" Margin="0,0,12,0" />
+                <TextBlock Grid.Column="7" Text="{i:Loc Main.Home.Col.Result}" Style="{StaticResource TableHead}" HorizontalAlignment="Center" />
             </Grid>
         </Border>
     </DataTemplate>
@@ -109,7 +142,7 @@
         </Setter>
     </Style>
     <DataTemplate x:Key="OpenGameRow" DataType="{x:Type m:GameRow}">
-        <Button Style="{StaticResource BareRow}" Command="{Binding DataContext.OpenMatch, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+        <Button Style="{StaticResource BareRow}" FocusVisualStyle="{StaticResource FocusRingTable}" Command="{Binding DataContext.OpenMatch, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                 Content="{Binding}" ContentTemplate="{StaticResource GameRowTemplate}" ToolTip="{i:Loc Match.View.OpenTip}" />
     </DataTemplate>
 

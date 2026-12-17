@@ -25,10 +25,11 @@ shows the player's page in the system web view. "Open in browser" shows the same
 no button, and Settings has no card. The build logs this at low importance.
 
 The installers pack the whole publish folder, so they carry `replay-player\` with no change of their own.
-`release.yml` checks out the player's repository (the private `Manacost-Labs/Prometeusz`, its `main`) with the
-`PROMETEUSZ_TOKEN` secret (a fine-grained token, Contents: read on that repository), builds it with Node 22 and hands
-its dist to the build as the `HpReplayPlayerDist` environment variable. Without the secret the release is built without
-the player and the run shows a warning. `ci.yml` does not build the player: its tests cover the app without it.
+`release.yml` checks out the player's repository (`Manacost-Labs/Prometeusz`, its `main`; public now) with the run's
+own token, or with the `PROMETEUSZ_TOKEN` secret when it is set (a fine-grained token, Contents: read on that
+repository; needed only if the repository is made private), builds it with Node 22 and hands its dist to the build as
+the `HpReplayPlayerDist` environment variable. When the repository cannot be read, the release is built without the
+player and the run shows a warning. `ci.yml` does not build the player: its tests cover the app without it.
 
 ## Folders
 

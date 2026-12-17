@@ -37,7 +37,7 @@
 
   "Deck.Matchups.Title": "Matchups",
   "Deck.Matchups.Hint": "Click a matchup to see only those games below. Archetypes show when the opponent's cards told.",
-  "Deck.Matchups.Empty": "No opponents recorded yet.",
+  "Deck.Matchups.Empty": "No opponents recorded yet. Play a game with this deck and its matchups fill in here.",
 
   "Deck.Versions.Title": "Versions",
   "Deck.Versions.MainChip": "Main version",

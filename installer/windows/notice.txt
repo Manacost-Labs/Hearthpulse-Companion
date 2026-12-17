@@ -175,8 +175,11 @@ DATA AND CREDITS
   hearthstone.wiki.gg files, (c) Blizzard Entertainment; the tribe emblems
   are cut from HearthstoneJSON card portraits, (c) Blizzard Entertainment
   (sources in THIRD-PARTY-NOTICES.txt).
-- Fonts: Montserrat (SIL Open Font License 1.1), Inter (SIL Open Font
-  License 1.1), Material Design Icons (Pictogrammers, Apache 2.0).
+- Navigation, mode, menu and reward icons and expansion symbols: images
+  from the game, (c) Blizzard Entertainment, as published by hs-manacost.ru
+  (sources in THIRD-PARTY-NOTICES.txt).
+- Fonts: Manrope, Rubik and Inter (SIL Open Font License 1.1), Material
+  Design Icons (Pictogrammers, Apache 2.0).
 - Navigation icons and the fallback tribe symbols from game-icons.net
   (CC BY 3.0, creativecommons.org/licenses/by/3.0), navigation drawn in
   gold: "house",

@@ -27,7 +27,8 @@ public sealed partial record SimSide
 {
     /// <summary>
     /// Enchantments on the player entity at capture (Diremuck Forager's pending summons, the Beetle Army bonus...): the
-    /// local player's only; whether the client shows the opponent's is not established.
+    /// local player's only. The log has the opponent's combat copies too (BG_TTN_401pe, 2026-12-15 g5), but they are hidden
+    /// information: <see cref="HiddenPlayerEnchantments"/>, post-game only.
     /// </summary>
     [JsonIgnore]
     public IReadOnlyList<SimEnchantment> PlayerEnchantments { get; init; } = Array.Empty<SimEnchantment>();
@@ -53,6 +54,14 @@ public sealed partial record SimSide
     /// captures it hands out once the game is over, and a simulation uses it only with <see cref="SimOptions.PostGame"/>.
     /// </summary>
     public IReadOnlyDictionary<string, int> HiddenTags { get; init; } = EmptyTags;
+
+    /// <summary>
+    /// Post-game only: the enchantments on the opponent's player entity at capture (the Ancestral Automaton count...), as the
+    /// log revealed their combat copies. During the game this is empty and <see cref="PlayerEnchantments"/> stays empty for
+    /// the opponent; <see cref="SimInputs.PostGame"/> puts these in its place.
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlyList<SimEnchantment> HiddenPlayerEnchantments { get; init; } = Array.Empty<SimEnchantment>();
 
     /// <summary>
     /// This side's minions that died during Start of Combat, before the capture, in the order they died. Public for both

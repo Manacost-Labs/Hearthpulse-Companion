@@ -7,7 +7,10 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Timewarped;
 // 2026-11-03). Their texts carry no {0}/{1}, so the numbers below are the card text; no kept log has one of them
 // (D:\Hearthstone\Logs, 2026-11-19), so the orders and picks follow the text and the engine's general rules.
 // Timewarped Festergut (BG34_Giant_590, "Summon and get a random Undead Creation") stays unimplemented: the card data has
-// no Undead Creation parts to build one from.
+// no Undead Creation parts to build one from. The logs of 2026-12-14 and 2026-12-16 show the creation is a whole random
+// Undead minion (summoned, and the same card got), drawn also from Undead out of today's pool (Wailing Banshee, Campfire
+// Shadow...), so the draw list is not known. Without it the sim misses that deathrattle and what counts it (Titus
+// Rivendare's extra trigger, Ghoul-acabra, Catacomb Crasher): 20 Attack short per minion in 2026-12-14 22:05 game 5.
 
 /// <summary>
 /// Timewarped Arm (BG34_Giant_027): "Whenever a friendly minion is attacked, give it +8 Attack permanently." Golden:

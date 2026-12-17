@@ -74,7 +74,9 @@ public sealed class PrototypeBuilderTests
 
         var result = Fight(ours, Side(Minion(1, 1, cardId: "E")), oursFirst: false, Rules);
 
-        Assert.Equal(["summoned our BG_TTN_401 11/8 at 1"], result.Lines("summoned our BG_TTN_401"));
+        // The summon line shows the printed 3/4; the bonus (BG_TTN_401e) lands as it arrives.
+        Assert.Equal(["summoned our BG_TTN_401 3/4 at 1"], result.Lines("summoned our BG_TTN_401"));
+        Assert.Contains(result.Ours, m => m.CardId == AncestralAutomaton.Id && m.CreatorCardId == PrototypeBuilder.Id && (m.Attack, m.MaxHealth) == (11, 8));
         Assert.Contains(result.Ours, m => m.CardId == AncestralAutomaton.Id && (m.Attack, m.MaxHealth) == (13, 10));
     }
 
@@ -90,7 +92,38 @@ public sealed class PrototypeBuilderTests
 
         var result = Fight(Side(Minion(1, 1, cardId: "E")), theirs, oursFirst: true, Rules);
 
-        Assert.Equal(["summoned their BG_TTN_401 15/10 at 1"], result.Lines("summoned their BG_TTN_401"));
+        Assert.Contains(result.Theirs, m => m.CardId == AncestralAutomaton.Id && m.CreatorCardId == PrototypeBuilder.Id && (m.Attack, m.MaxHealth) == (15, 10));
+    }
+
+    [Fact]
+    public void A_reborn_automaton_gets_the_bonus_for_the_ones_summoned_before_it()
+    {
+        // Power.log 2026-12-15 g5 L1501833 (patch 37.2.2): a Reborn copy comes back 3/4 at 1 Health and gets BG_TTN_401e
+        // +8/+4 at a count of 2, fighting as 11/5.
+        var automaton = Minion(3, 4, Keyword.Reborn, AncestralAutomaton.Id, Tribe.Mech) with { Attack = 11, Health = 8, MaxHealth = 8 };
+        var ours = Side(automaton) with
+        {
+            PlayerEnchantments = [new SimEnchantment(AncestralAutomaton.CountEnchantment) { ScriptData1 = 2 }],
+        };
+
+        var result = Fight(ours, Side(Minion(20, 100, cardId: "E")), oursFirst: true, Rules);
+
+        Assert.Equal(["reborn our BG_TTN_401 3/1 at 0"], result.Lines("reborn our BG_TTN_401"));
+        Assert.Contains(result.Log, l => l.StartsWith("their E 20/89 attacks our BG_TTN_401 11/5", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_golden_automaton_gets_the_golden_step()
+    {
+        // Golden: +8/+4 for each one summoned before it (a count of 1: 6/8 + 8/4).
+        var ours = Full(Minion(0, 50, cardId: PrototypeBuilder.Id, tribes: Tribe.Mech, golden: true)) with
+        {
+            PlayerEnchantments = [new SimEnchantment(AncestralAutomaton.CountEnchantment) { ScriptData1 = 1 }],
+        };
+
+        var result = Fight(ours, Side(Minion(1, 1, cardId: "E")), oursFirst: false, Rules);
+
+        Assert.Contains(result.Ours, m => m.CardId == AncestralAutomaton.Id && m.Golden && (m.Attack, m.MaxHealth) == (14, 12));
     }
 
     [Fact]

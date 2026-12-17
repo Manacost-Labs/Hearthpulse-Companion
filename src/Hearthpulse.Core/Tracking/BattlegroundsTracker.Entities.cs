@@ -325,6 +325,7 @@ public sealed partial class BattlegroundsTracker
             _hiddenOpponentTags[_combats.Count] = playerTags
                 .Where(t => SimInputs.HiddenPlayerTags.Contains(t.Key))
                 .ToDictionary(t => t.Key, t => t.Value, StringComparer.Ordinal);
+            _hiddenOpponentEnchantments[_combats.Count] = player is null ? [] : enchantments[player.Id].Select(ToEnchantment).ToArray();
             if (DeityStatsShown(deity) && playerTags.GetValueOrDefault(GameTag.BaconOldGodAttack) > 0)
             {
                 // The client draws the opponent's revealed Deity with these stats: on the player's screen, so exact.
@@ -564,7 +565,8 @@ public sealed partial class BattlegroundsTracker
             {
                 var hasTags = _hiddenOpponentTags.TryGetValue(c.CombatIndex, out var hidden);
                 var secrets = RevealedOpponentSecrets(c.CombatIndex);
-                if (!hasTags && secrets.Count == 0)
+                var playerEnchantments = _hiddenOpponentEnchantments.GetValueOrDefault(c.CombatIndex) ?? [];
+                if (!hasTags && secrets.Count == 0 && playerEnchantments.Count == 0)
                 {
                     return c;
                 }
@@ -574,7 +576,12 @@ public sealed partial class BattlegroundsTracker
                 {
                     Capture = c.Capture with
                     {
-                        Theirs = theirs with { HiddenTags = hasTags ? hidden! : theirs.HiddenTags, HiddenSecrets = secrets.Count > 0 ? secrets : theirs.HiddenSecrets },
+                        Theirs = theirs with
+                        {
+                            HiddenTags = hasTags ? hidden! : theirs.HiddenTags,
+                            HiddenSecrets = secrets.Count > 0 ? secrets : theirs.HiddenSecrets,
+                            HiddenPlayerEnchantments = playerEnchantments.Count > 0 ? playerEnchantments : theirs.HiddenPlayerEnchantments,
+                        },
                     },
                     Options = c.Options with { PostGame = true },
                 };

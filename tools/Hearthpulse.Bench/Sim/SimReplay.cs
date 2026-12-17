@@ -232,7 +232,7 @@ internal static class SimReplay
         }
 
         static string Side(IEnumerable<SimMinion> minions) =>
-            string.Join(" | ", minions.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.CardId}{(m.Golden ? "(G)" : "")}#{m.EntityId} {m.Attack}/{m.Health} {m.Keywords}")));
+            string.Join(" | ", minions.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.CardId}{(m.Golden ? "(G)" : "")}#{m.EntityId} {m.Attack}/{m.Health} {m.Keywords}{(m.Enchantments.Count > 0 ? $" [{string.Join(",", m.Enchantments)}]" : "")}")));
         static string Pairs(IEnumerable<KeyValuePair<string, int>> tags) =>
             string.Join(", ", tags.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Key}={t.Value}")));
         yield return $"capture ours: {Side(fight.Ours.Minions)}";

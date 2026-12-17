@@ -201,6 +201,8 @@ public sealed class BgGiantsCharacterizationTests(ITestOutputHelper output)
         // 2026-12-17 (patch 37.2.2, build 260747): balance changes of effect numbers and behaviour (Sin'dorei Straight Shot,
         // Geopriestess, Humming Bird, Timewarped Cage Gnawer's Avenge (3), Timewarped Soldier no longer in combat) and the
         // pools regenerated from 260747 change these fights on purpose; before (main at 959e4db7) it was 021D94F220E454B0.
-        Assert.Equal("fights 6C5EDA6322C53EAA", actual);
+        // 2026-12-17 (BGSim accuracy fixes): every Ancestral Automaton summoned in combat (a Reborn copy included) gets the
+        // bonus for the ones before it, golden at the golden step (real log 2026-12-15 g5 L1501833); before it was 6C5EDA6322C53EAA.
+        Assert.Equal("fights 885B9DB39EEB38CD", actual);
     }
 }

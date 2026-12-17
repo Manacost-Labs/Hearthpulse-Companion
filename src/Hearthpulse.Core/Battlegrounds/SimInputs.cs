@@ -220,6 +220,12 @@ public static class SimInputs
             };
         }
 
+        if (side.HiddenPlayerEnchantments.Count > 0 && side.PlayerEnchantments.Count == 0)
+        {
+            // The opponent's player enchantments as the log revealed them at combat start (the Automaton count...).
+            side = side with { PlayerEnchantments = side.HiddenPlayerEnchantments };
+        }
+
         if (side.HiddenTags.Count == 0)
         {
             return side;

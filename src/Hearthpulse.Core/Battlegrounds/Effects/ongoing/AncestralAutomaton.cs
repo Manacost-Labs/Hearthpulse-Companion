@@ -68,14 +68,33 @@ internal sealed class AncestralAutomaton : CombatEffect
         return seen;
     }
 
-    /// <summary>A new Automaton for <paramref name="side"/>, with +4/+2 (golden +8/+4) for each one summoned before it.</summary>
-    public static SimMinion Make(Side side, bool golden, string creatorCardId)
-    {
-        var others = Summoned(side);
-        return Tokens.Make(Id, 3 + 4 * others, 4 + 2 * others, Tribe.Mech, golden) with { CreatorCardId = creatorCardId };
-    }
+    /// <summary>
+    /// A new Automaton for <paramref name="side"/> with its printed stats; <see cref="OnSummoned"/> gives it +4/+2 (golden
+    /// +8/+4) for each one summoned before it, as it gives every Automaton summoned in combat.
+    /// </summary>
+    public static SimMinion Make(Side side, bool golden, string creatorCardId) =>
+        Tokens.Make(Id, 3, 4, Tribe.Mech, golden) with { CreatorCardId = creatorCardId };
 
-    public override void OnSummoned(Fight fight, Unit self) => self.Side.AddCounter(SummonedKey, 1);
+    /// <summary>
+    /// Any Automaton summoned in combat - made by a summoner, a Reborn copy, a copy of a dead one - gets the bonus for the
+    /// ones summoned before it, on top of what it came with (Power.log 2026-12-15 g5 L1501833: a Reborn copy, 3/4 at 1
+    /// Health, gets BG_TTN_401e +8/+4 at a count of 2 and fights as 11 / 5). The bonus is the enchantment, not a stat gain:
+    /// no "gains stats" hooks. Then the count goes up.
+    /// </summary>
+    public override void OnSummoned(Fight fight, Unit self)
+    {
+        var others = Summoned(self.Side);
+        if (others > 0)
+        {
+            var attack = self.Pick(4, 8) * others;
+            var health = self.Pick(2, 4) * others;
+            self.Attack = (int)Math.Min((long)self.Attack + attack, int.MaxValue);
+            self.MaxHealth = (int)Math.Min((long)self.MaxHealth + health, int.MaxValue);
+            self.Health = (int)Math.Min((long)self.Health + health, int.MaxValue);
+        }
+
+        self.Side.AddCounter(SummonedKey, 1);
+    }
 
     public override void AfterFriendlySummoned(Fight fight, Unit self, Unit summoned)
     {

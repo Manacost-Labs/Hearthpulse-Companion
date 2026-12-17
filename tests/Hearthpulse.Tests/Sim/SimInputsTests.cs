@@ -110,11 +110,37 @@ public sealed partial class SimInputsTests
         Assert.Equal(1, SimInputs.PendingForagerSummons(capture.Ours, 30));
         Assert.Null(SimInputs.PendingForagerSummons(capture.Ours, 31));
         Assert.Equal((77, 75), SimInputs.BeetleStatsOf(capture.Ours));
-        // Whether the client shows the opponent's player enchantments is not established: none is read.
+        // The opponent's player enchantments are hidden information: the live capture reads none of them.
         Assert.Empty(capture.Theirs.PlayerEnchantments);
         Assert.Null(SimInputs.BeetleStatsOf(capture.Theirs));
     }
 
+    [Fact]
+    public void The_opponents_player_enchantments_reach_only_the_post_game_capture()
+    {
+        // Power.log 2026-12-15 g5: the opponent's combat copy of BG_TTN_401pe (their Automaton count, NUM_1) is in the log at
+        // combat start. Hidden information (docs/adr/0005-hidden-information.md): the live capture leaves it out; the captures
+        // handed out after the game carry it, and SimInputs.PostGame puts it in the side's player enchantments.
+        PowerLog Game() => new PowerLog()
+            .BattlegroundsGame()
+            .Minion(30, "BG27_556", Me, 1, 4, 5)
+            .Minion(40, "BG27_556", Them, 1, 4, 5)
+            .Enchantment(71, AncestralAutomaton.CountEnchantment, Them, attachedTo: TheirPlayer, ("TAG_SCRIPT_DATA_NUM_1", "3"))
+            .CombatStarts()
+            .Block("ATTACK", Ref(30, "Diremuck Forager", "BG27_556", Me));
+
+        var (_, live) = Game().Replay(Cards);
+        var (_, ended) = Game().Tag("2", "PLAYSTATE", "LOST").Replay(Cards);
+
+        Assert.Empty(live.LastCapture!.Theirs.PlayerEnchantments);
+        Assert.Empty(live.LastCapture.Theirs.HiddenPlayerEnchantments);
+        Assert.All(live.Captures, c => Assert.Empty(c.Capture.Theirs.HiddenPlayerEnchantments));
+        var theirs = Assert.Single(ended.Captures).Capture.Theirs;
+        Assert.Empty(theirs.PlayerEnchantments);
+        Assert.Equal(3, Assert.Single(theirs.HiddenPlayerEnchantments, e => e.CardId == AncestralAutomaton.CountEnchantment).ScriptData1);
+        Assert.Equal(3, SimInputs.PostGame(theirs).PlayerEnchantment(AncestralAutomaton.CountEnchantment)!.ScriptData1);
+        Assert.Empty(ended.LastCapture!.Theirs.HiddenPlayerEnchantments);
+    }
     [Fact]
     public void Deaths_during_start_of_combat_reach_the_capture_with_who_saw_them()
     {

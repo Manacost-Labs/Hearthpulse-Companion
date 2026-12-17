@@ -49,6 +49,10 @@ public sealed partial class BattlegroundsTracker : IPowerListener
     // out of the live simulation and handed out only after the game (Captures).
     private readonly Dictionary<int, IReadOnlyDictionary<string, int>> _hiddenOpponentTags = new();
 
+    // Likewise the enchantments on the opponent's player entity at each capture (the Ancestral Automaton count...): the log
+    // reveals the combat copies at combat start, the live simulation never reads them (SimSide.HiddenPlayerEnchantments).
+    private readonly Dictionary<int, IReadOnlyList<SimEnchantment>> _hiddenOpponentEnchantments = new();
+
     // The opponent's Secret entities at each capture, by combat index: only how many reaches the live simulation (an
     // estimate); the ids the log showed by the end of the game go to the post-game captures (HiddenSecrets).
     private readonly Dictionary<int, List<Entity>> _opponentSecrets = new();
@@ -210,6 +214,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         _deathsBeforeCapture.Clear();
         _enteredAfterDeaths.Clear();
         _hiddenOpponentTags.Clear();
+        _hiddenOpponentEnchantments.Clear();
         _opponentSecrets.Clear();
         _crew.Clear();
         _crewShip = 0;

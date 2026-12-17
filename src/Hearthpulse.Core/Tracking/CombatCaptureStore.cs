@@ -122,6 +122,9 @@ internal sealed record SavedInputs
     /// </summary>
     public IReadOnlyList<string>? HiddenSecrets { get; init; }
 
+    /// <summary>Post-game: the opponent's player enchantments the log revealed (<see cref="SimSide.HiddenPlayerEnchantments"/>).</summary>
+    public IReadOnlyList<SimEnchantment>? HiddenPlayerEnchantments { get; init; }
+
     /// <summary>The Deity's awakening progress at capture (<see cref="SimSide.DeityAwakening"/>); null when not read.</summary>
     public DeityAwakening? DeityAwakening { get; init; }
 
@@ -148,10 +151,11 @@ internal sealed record SavedInputs
             PlayerId = side.PlayerId,
             Secrets = side.Secrets.Count > 0 ? side.Secrets : null,
             HiddenSecrets = side.HiddenSecrets.Count > 0 ? side.HiddenSecrets : null,
+            HiddenPlayerEnchantments = side.HiddenPlayerEnchantments.Count > 0 ? side.HiddenPlayerEnchantments : null,
             DeityAwakening = side.DeityAwakening,
         };
         return inputs is { PlayerEnchantments: null, DeathsBeforeCapture: null, LobbyTribes: Tribe.None, Estimates: null, Minions: null, PlayerId: 0, Secrets: null,
-                           HiddenSecrets: null, DeityAwakening: null }
+                           HiddenSecrets: null, HiddenPlayerEnchantments: null, DeityAwakening: null }
             ? null
             : inputs;
     }
@@ -180,6 +184,7 @@ internal sealed record SavedInputs
             PlayerId = PlayerId,
             Secrets = Secrets ?? [],
             HiddenSecrets = HiddenSecrets ?? [],
+            HiddenPlayerEnchantments = HiddenPlayerEnchantments ?? [],
             DeityAwakening = DeityAwakening,
         };
     }
@@ -436,7 +441,8 @@ internal sealed class CombatCaptureStore(string directory)
             && (inputs.Minions ?? []).All(m => m is not null && (m.EnchantmentValues ?? []).All(e => e is { CardId: not null })
                                                && (m.Crew ?? []).All(ValidMinion))
             && (inputs.Secrets ?? []).All(s => s is not null)
-            && (inputs.HiddenSecrets ?? []).All(s => s is not null));
+            && (inputs.HiddenSecrets ?? []).All(s => s is not null)
+            && (inputs.HiddenPlayerEnchantments ?? []).All(e => e is { CardId: not null }));
 
     private static bool ValidTranscript(BattlegroundsTracker.CombatTranscript transcript) =>
         transcript is { Events: not null, Boards: not null, Ending: not null }

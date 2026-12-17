@@ -207,10 +207,16 @@ public sealed partial class BattlegroundsTracker
     {
         var had = _hiddenOpponentTags.TryGetValue(_combats.Count, out var hidden);
         var hadSecrets = _opponentSecrets.TryGetValue(_combats.Count, out var secrets);
+        var hadEnchantments = _hiddenOpponentEnchantments.TryGetValue(_combats.Count, out var playerEnchantments);
         var side = BuildSide(game, controller, isOpponent, enchantments);
         if (had)
         {
             _hiddenOpponentTags[_combats.Count] = hidden!;
+        }
+
+        if (hadEnchantments)
+        {
+            _hiddenOpponentEnchantments[_combats.Count] = playerEnchantments!;
         }
 
         if (hadSecrets)

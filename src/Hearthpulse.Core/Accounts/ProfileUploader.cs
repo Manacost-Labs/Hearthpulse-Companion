@@ -48,11 +48,11 @@ public sealed partial class ProfileUploader : IDisposable
     private static readonly TimeSpan MaxRetry = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan Idle = TimeSpan.FromMinutes(15);
 
-    // A 401 renews the session at most this often; between renewals a 401 only pauses.
+    // A 401 forces a token refresh at most this often; between refreshes a 401 only pauses.
     private static readonly TimeSpan RenewEvery = TimeSpan.FromMinutes(5);
 
     private readonly ProfileUploadClient _client;
-    private readonly Func<AccountSession, CancellationToken, Task>? _renewSession;
+    private readonly IAccessTokenProvider? _tokens;
     private readonly Func<AccountSession, CancellationToken, Task<string?>> _accessToken;
     private readonly Func<AccountSession?> _accountSession;
     private readonly Func<bool> _enabled;
@@ -100,17 +100,18 @@ public sealed partial class ProfileUploader : IDisposable
     /// <param name="history">The game history the events are built from.</param>
     /// <param name="queue">Where events wait (by default <c>profile-upload.json</c> in the data folder).</param>
     /// <param name="activity">The account center's journal: sends, refusals, pauses and their reason (none: not recorded).</param>
-    /// <param name="renewSession">
-    /// Asks the account to renew the given sign-in now (after a 401 with a token it still thought valid); none: a 401
-    /// only pauses. The uploader never touches tokens itself.
+    /// <param name="tokens">
+    /// The account's token provider for a 401: <see cref="IAccessTokenProvider.ForceRefreshAsync"/> with the rejected
+    /// token (it waits for a refresh under way, single-flight), then the same batch goes once more with the new token.
+    /// None: a 401 only pauses. The uploader never stores or logs tokens.
     /// </param>
     public ProfileUploader(ProfileUploadClient client, Func<AccountSession, CancellationToken, Task<string?>> accessToken, Func<AccountSession?> accountSession,
         Func<bool> enabled, HistoryStore history, ProfileUploadQueue? queue = null, AccountActivity? activity = null,
-        Func<AccountSession, CancellationToken, Task>? renewSession = null)
+        IAccessTokenProvider? tokens = null)
     {
         _activity = activity;
         _client = client;
-        _renewSession = renewSession;
+        _tokens = tokens;
         _accessToken = accessToken;
         _accountSession = accountSession;
         _enabled = enabled;
@@ -119,20 +120,24 @@ public sealed partial class ProfileUploader : IDisposable
     }
 
     /// <summary>
+    /// An uploader on any <see cref="IAccessTokenProvider"/>: every batch asks it for a valid token (waiting for a refresh
+    /// under way) and a 401 forces one refresh. The sign-in is checked again after each token, so a token never serves
+    /// another sign-in's queue.
+    /// </summary>
+    public ProfileUploader(ProfileUploadClient client, IAccessTokenProvider tokens, Func<AccountSession?> accountSession, Func<bool> enabled,
+        HistoryStore history, ProfileUploadQueue? queue = null, AccountActivity? activity = null)
+        : this(client, (_, cancellationToken) => tokens.GetValidAccessTokenAsync(cancellationToken), accountSession, enabled, history, queue, activity, tokens)
+    {
+    }
+
+    /// <summary>
     /// The account service's view of the same thing, for the hosts. With <paramref name="http"/> the batch call reads
-    /// <c>Retry-After</c>; a 401 renews the session through <see cref="AccountService.CheckNowAsync"/> (the account's own
-    /// refresh, unchanged).
+    /// <c>Retry-After</c>. Tokens come from the account (<see cref="IAccessTokenProvider"/>): bound to the sign-in that
+    /// started the pass, and a 401 forces one single-flight refresh before the batch goes again.
     /// </summary>
     public static ProfileUploader For(AccountClient client, AccountService account, Func<bool> enabled, HistoryStore history, HttpClient? http = null) =>
         new(http is null ? new ProfileUploadClient(client) : new ProfileUploadClient(http, client.BaseUri), account.GetAccessTokenForSessionAsync,
-            () => account.Session, enabled, history, activity: account.Activity,
-            renewSession: async (session, cancellationToken) =>
-            {
-                if (account.Session == session)
-                {
-                    await account.CheckNowAsync(cancellationToken).ConfigureAwait(false);
-                }
-            });
+            () => account.Session, enabled, history, activity: account.Activity, tokens: account);
 
     /// <summary>Hero skins to base heroes (<c>CardDb.BaseHeroId</c>), so the site's hero stats match the global ones.</summary>
     public Func<string, string>? BaseHero { get; set; }

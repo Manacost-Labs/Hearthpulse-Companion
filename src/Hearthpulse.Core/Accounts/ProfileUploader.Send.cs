@@ -82,10 +82,11 @@ public sealed partial class ProfileUploader
         Action markRenewed, CancellationToken cancellationToken)
     {
         ProfileUploadAnswer reply;
+        string? refreshed = null;
         while (true)
         {
             if (!CanSend(session, generation)) return Idle;
-            var token = await _accessToken(session, cancellationToken).ConfigureAwait(false);
+            var token = refreshed ?? await _accessToken(session, cancellationToken).ConfigureAwait(false);
             if (!CanSend(session, generation)) return Idle;
             if (token is null)
             {
@@ -103,20 +104,27 @@ public sealed partial class ProfileUploader
 
             if (!CanSend(session, generation)) return Idle;
 
-            // The site did not take a token the account still thought valid (revoked, clock skew): the account renews the
-            // session once, and the same batch goes again with the new token. Events are never dropped for a 401.
-            if (reply.Answer.Status == 401 && !renewed() && _renewSession is not null && UtcNow() - _lastRenewal >= RenewEvery)
+            // The site did not take a token the account still thought valid (revoked, clock skew): the provider renews it
+            // once (single-flight: a refresh under way is waited for, not repeated), and the same batch goes again with
+            // the new token, once. A second 401 pauses like an outage. Events are never dropped for a 401.
+            if (reply.Answer.Status == 401 && !renewed() && _tokens is not null && UtcNow() - _lastRenewal >= RenewEvery)
             {
                 markRenewed();
                 _lastRenewal = UtcNow();
-                Diag.Info("profile upload: the site did not take the token (401), renewing the session");
+                Diag.Info("profile upload: the site did not take the token (401), refreshing it");
                 try
                 {
-                    await _renewSession(session, cancellationToken).ConfigureAwait(false);
+                    refreshed = await _tokens.ForceRefreshAsync(token, cancellationToken).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    Diag.Error("profile upload: renewing the session failed", ex);
+                    Diag.Error("profile upload: refreshing the token failed", ex);
+                }
+
+                if (!CanSend(session, generation)) return Idle;
+                if (refreshed is null)
+                {
+                    return Backoff("NO_TOKEN");
                 }
 
                 continue;

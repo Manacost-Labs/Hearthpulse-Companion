@@ -31,8 +31,18 @@
             <c:Ornament Text="{i:Loc Settings.Account.Title}" Size="12" Margin="0,0,0,14" />
             <!-- Signed in -->
             <StackPanel IsVisible="{Binding AccountShowProfile}">
-                <TextBlock Text="{i:Loc Settings.Account.SignedInAs}" Classes="caption" Margin="0,4,0,2" />
-                <TextBlock Text="{Binding AccountName}" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                <!-- Who: the avatar's letters from /me (the site has no picture) and the name -->
+                <DockPanel Margin="0,4,0,0">
+                    <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="20" Margin="0,0,12,0" VerticalAlignment="Center"
+                            Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" IsVisible="{Binding AccountHasAvatar}">
+                        <TextBlock Text="{Binding AccountAvatarInitials}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}"
+                                   Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{i:Loc Settings.Account.SignedInAs}" Classes="caption" Margin="0,0,0,2" />
+                        <TextBlock Text="{Binding AccountName}" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </DockPanel>
                 <DockPanel Margin="0,6,0,0">
                     <TextBlock DockPanel.Dock="Left" Text="&#xF01A5;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent}" VerticalAlignment="Top" Margin="0,1,6,0"
                                IsVisible="{Binding AccountHasSubscription}" />
@@ -40,9 +50,18 @@
                                IsVisible="{Binding AccountHasSubscription}" />
                     <TextBlock Text="{Binding AccountSubscription}" Classes="caption" IsVisible="{Binding !AccountHasSubscription}" />
                 </DockPanel>
-                <TextBlock Text="{Binding AccountSessionNote}" Classes="caption" Margin="0,6,0,0" IsVisible="{Binding !AccountSessionEndingSoon}" />
-                <TextBlock Text="{Binding AccountSessionNote}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0"
-                           IsVisible="{Binding AccountSessionEndingSoon}" />
+                <TextBlock Text="{Binding AccountSessionNote}" Classes="caption" Margin="0,6,0,0" IsVisible="{Binding AccountSessionNoteQuiet}" />
+                <!-- The last three days of the 30: a gentle banner; "Renew sign-in" starts a new device flow -->
+                <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
+                        Padding="12,10" Margin="0,10,0,0" IsVisible="{Binding AccountSessionEndingSoon}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="ghost primary" Content="{i:Loc Settings.Account.SignInAgain}" Command="{Binding SignIn}"
+                                VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <TextBlock DockPanel.Dock="Left" Text="&#xF051F;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding AccountSessionNote}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
 
                 <!-- Connection: the one state line (as the main window's indicator) and "Check now" -->
                 <TextBlock Text="{i:Loc Account.Center.Connection}" Classes="label" Margin="0,16,0,4" />
@@ -158,7 +177,6 @@
                 </Button>
 
                 <WrapPanel Orientation="Horizontal" Margin="0,16,0,0">
-                    <Button Classes="ghost primary" Content="{i:Loc Settings.Account.SignInAgain}" Command="{Binding SignIn}" Margin="0,0,8,0" IsVisible="{Binding AccountSessionEndingSoon}" />
                     <Button Classes="ghost" Content="{i:Loc Settings.Account.SignOut}" Command="{Binding SignOut}" />
                 </WrapPanel>
             </StackPanel>
@@ -172,8 +190,10 @@
                 <Button Classes="ghost primary" Content="{i:Loc Settings.Account.SignIn}" Command="{Binding SignIn}" HorizontalAlignment="Left" Margin="0,8,0,0"
                         ToolTip.Tip="{i:Loc Settings.Account.SignedOutCaption}" />
             </StackPanel>
-            <!-- Signing in: getting a code, then waiting for the player to confirm it on the site -->
-            <StackPanel IsVisible="{Binding AccountWaiting}">
+            <!-- Signing in: getting a code, then the code with its countdown while waiting for the player to confirm it on the
+                 site (the page comes from the server's verification_uri_complete / verification_uri); a code that ran out
+                 stays greyed out with "Get a new code" -->
+            <StackPanel IsVisible="{Binding AccountCodePanel}">
                 <TextBlock Text="{i:Loc Settings.Account.GettingCode}" Classes="caption" Margin="0,4,0,14" IsVisible="{Binding !AccountHasCode}" />
                 <StackPanel IsVisible="{Binding AccountHasCode}">
                     <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
@@ -183,21 +203,34 @@
                         </Button>
                         <TextBlock Text="{i:Loc Settings.Account.EnterCode}" Margin="4,0,0,0" />
                     </WrapPanel>
-                    <WrapPanel Orientation="Horizontal" Margin="0,10,0,10">
-                        <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="18,6">
+                    <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
+                            Padding="22,8" Margin="0,10,0,6" HorizontalAlignment="Left">
+                        <Panel>
                             <TextBlock Text="{Binding AccountUserCode}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeStat}"
-                                       Foreground="{StaticResource Accent}" />
-                        </Border>
-                        <Button Classes="ghost" Click="RaiseCopyAccountCodeClicked" VerticalAlignment="Center" Margin="12,0,0,0">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xF018F;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                <TextBlock Text="{i:Loc Settings.Account.Copy}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                    </WrapPanel>
-                    <TextBlock Text="{Binding AccountWaitingHint}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,14" />
+                                       Foreground="{StaticResource Accent}" IsVisible="{Binding AccountCodeLive}" />
+                            <TextBlock Text="{Binding AccountUserCode}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeStat}"
+                                       Foreground="{StaticResource Muted}" TextDecorations="Strikethrough" IsVisible="{Binding AccountCodeExpired}" />
+                        </Panel>
+                    </Border>
+                    <TextBlock Text="{Binding AccountCodeCountdown}" Classes="caption" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding AccountWaitingHint}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,10" IsVisible="{Binding AccountCodeLive}" />
                 </StackPanel>
-                <Button Classes="ghost" Content="{i:Loc Settings.Account.Cancel}" Command="{Binding CancelSignIn}" HorizontalAlignment="Left" />
+                <WrapPanel Orientation="Horizontal">
+                    <Button Classes="ghost" Click="RaiseCopyAccountCodeClicked" Margin="0,0,8,8" IsVisible="{Binding AccountCodeLive}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xF018F;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{i:Loc Settings.Account.Copy}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="ghost" Command="{Binding OpenSignInPage}" Margin="0,0,8,8" IsVisible="{Binding AccountCodeLive}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xF03CC;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{i:Loc Settings.Account.OpenAgain}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="ghost primary" Content="{i:Loc Settings.Account.NewCode}" Command="{Binding SignIn}" Margin="0,0,8,8" IsVisible="{Binding AccountCodeExpired}" />
+                    <Button Classes="ghost" Content="{i:Loc Settings.Account.Cancel}" Command="{Binding CancelSignIn}" Margin="0,0,8,8" />
+                </WrapPanel>
             </StackPanel>
 
             <!-- Crash reports: no sign-in needed, so shown in every state; the switch itself is in Settings, Data -->

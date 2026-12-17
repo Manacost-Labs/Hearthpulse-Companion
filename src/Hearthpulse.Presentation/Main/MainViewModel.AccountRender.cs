@@ -24,8 +24,9 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// Replaces the account with the sample: <paramref name="state"/> (<c>HEARTHPULSE_RENDER_ACCOUNT</c>) is
-    /// <c>connected</c> (the default), <c>offline</c> or <c>ended</c>. Games sent 42 (the last at 14:02), 3 replays on the
-    /// site, 2 of 5 free games used today, an Arena + Standard subscription.
+    /// <c>connected</c> (the default), <c>offline</c>, <c>ended</c>, <c>ending</c> (the 30 days end in two days: the renewal
+    /// banner), <c>signedout</c>, <c>code</c> (a sign-in waiting for the player, 7:12 left) or <c>code-expired</c>. Games
+    /// sent 42 (the last at 14:02), 3 replays on the site, 2 of 5 free games used today, an Arena + Standard subscription.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The sample's client and its in-memory site live as long as the sample account, i.e. the render process.")]
     internal async Task ShowRenderAccountAsync(string? state)
@@ -35,7 +36,9 @@ public sealed partial class MainViewModel
             throw new InvalidOperationException("The sample account exists for --render-ui only.");
         }
 
-        var link = state?.Trim().ToLowerInvariant() switch
+        var name = state?.Trim().ToLowerInvariant() ?? string.Empty;
+        var signedOut = name is "signedout" or "code" or "code-expired";
+        var link = name switch
         {
             "offline" => AccountLink.Offline,
             "ended" => AccountLink.SessionEnded,
@@ -62,7 +65,12 @@ public sealed partial class MainViewModel
         var tokens = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"hearthpulse-render-account-{Guid.NewGuid():N}.dat");
         var client = new AccountClient(new HttpClient(new RenderSite(link), disposeHandler: true), "https://hearthpulse.net/api/v1/");
         var store = new TokenStore(tokens);
-        store.Save("render-refresh", new AccountUser("render", "Render", Entitlements.None), DateTime.UtcNow.AddDays(21), client.Site);
+        if (!signedOut)
+        {
+            var ends = name == "ending" ? DateTime.UtcNow.AddDays(2).AddHours(6) : DateTime.UtcNow.AddDays(21);
+            store.Save("render-refresh", new AccountUser("render", "Render", Entitlements.None), ends, client.Site);
+        }
+
         var account = new AccountService(client, store, _ => true, activity);
         try
         {
@@ -75,13 +83,30 @@ public sealed partial class MainViewModel
 
         AttachAccount(account);
         await RefreshAccountCountsAsync().ConfigureAwait(true);
+        if (name is "code" or "code-expired")
+        {
+            // The card as SignIn shows it, without a sign-in running: the site's code with its own addresses.
+            var expired = name == "code-expired";
+            var code = new DeviceCode("render-device", "WDJB-MJHT", new Uri("https://hearthpulse.net/connect/"),
+                new Uri("https://hearthpulse.net/connect/?user_code=WDJB-MJHT"), 600, 5)
+            {
+                ExpiresAt = expired ? DateTime.UtcNow.AddSeconds(-5) : DateTime.UtcNow.AddMinutes(7).AddSeconds(12),
+            };
+            AccountWaiting = !expired;
+            ShowAccountCode(code, opened: true);
+            AccountCodeExpired = expired;
+            if (expired)
+            {
+                ShowAccountMessage(() => Core.Localization.Loc.T("Core.Account.Error.ExpiredToken"));
+            }
+        }
     }
 
     /// <summary>hearthpulse.net for the sample: the refresh and <c>/me</c> as the state needs them; nothing leaves the process.</summary>
     private sealed class RenderSite(AccountLink state) : HttpMessageHandler
     {
         private const string Me = """
-            {"user": {"id": "render", "name": "Render", "profileUrl": "https://hearthpulse.net/profile/"},
+            {"user": {"id": "render", "name": "Render", "avatarInitials": "RE", "profileUrl": "https://hearthpulse.net/profile/"},
              "subscription": {"hasAccess": true, "source": "boosty", "stale": false,
                               "entitlements": {"arena": true, "standard": true}}}
             """;

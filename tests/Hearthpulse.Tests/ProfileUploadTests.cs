@@ -43,10 +43,10 @@ public sealed partial class ProfileUploadTests : IDisposable
     // The batch call on the HTTP client (it reads Retry-After); no jitter unless a test asks, so waits are exact.
     private ProfileUploader Uploader(Func<bool>? enabled = null, int backfillPage = ProfileUploader.BackfillPage,
         Func<AccountSession, CancellationToken, Task<string?>>? accessToken = null, AccountActivity? activity = null,
-        Func<AccountSession, CancellationToken, Task>? renewSession = null, Func<double>? jitter = null) =>
+        IAccessTokenProvider? tokens = null, Func<double>? jitter = null) =>
         new(new ProfileUploadClient(new HttpClient(_site), new Uri("https://site.test/api/v1/")),
             accessToken ?? ((expected, _) => Task.FromResult(expected == Session ? _token : null)),
-            () => Session, enabled ?? (() => _enabled), _history, new ProfileUploadQueue(QueuePath), activity, renewSession)
+            () => Session, enabled ?? (() => _enabled), _history, new ProfileUploadQueue(QueuePath), activity, tokens)
         {
             UtcNow = () => _now,
             BackfillPageSize = backfillPage,

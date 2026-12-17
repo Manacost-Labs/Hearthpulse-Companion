@@ -15,23 +15,17 @@ public sealed partial class ProfileUploadTests
     private static readonly TimeSpan Wait30 = TimeSpan.FromSeconds(30);
 
     [Fact]
-    public async Task A_401_renews_the_session_once_and_sends_the_same_batch_with_the_new_token()
+    public async Task A_401_forces_one_refresh_and_sends_the_same_batch_with_the_new_token()
     {
         var game = Saved(Ranked());
-        var renewals = 0;
-        var uploader = Uploader(renewSession: (session, _) =>
-        {
-            Assert.Equal(Session, session);
-            renewals++;
-            _token = "acc-2";
-            return Task.CompletedTask;
-        });
+        var tokens = new FakeTokens(this) { Next = "acc-2" };
+        var uploader = Uploader(tokens: tokens);
         uploader.OnGameFinished(Outcome(game));
         _site.Script.Enqueue(401);
 
         await uploader.PassAsync(CancellationToken.None);
 
-        Assert.Equal(1, renewals);
+        Assert.Equal(["acc-1"], tokens.Rejected);
         Assert.Equal([401, 202], _site.Requests.Select(r => r.Status));
         Assert.Equal(["Bearer acc-1", "Bearer acc-2"], _site.Requests.Select(r => r.Authorization));
         Assert.Equal(0, uploader.PendingCount);
@@ -39,23 +33,50 @@ public sealed partial class ProfileUploadTests
     }
 
     [Fact]
-    public async Task A_401_that_persists_pauses_without_dropping_and_renews_at_most_every_five_minutes()
+    public async Task A_401_waits_for_the_refresh_under_way_and_drops_nothing()
+    {
+        // The provider-only uploader: every token comes from IAccessTokenProvider, as AccountService gives it.
+        var games = Enumerable.Range(0, 3).Select(_ => Saved(Ranked())).ToList();
+        var tokens = new FakeTokens(this) { Next = "acc-2", Hold = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var uploader = new ProfileUploader(new ProfileUploadClient(new HttpClient(_site), new Uri("https://site.test/api/v1/")), tokens,
+            () => Session, () => _enabled, _history, new ProfileUploadQueue(QueuePath))
+        {
+            UtcNow = () => _now,
+            Jitter = () => 0,
+        };
+        games.ForEach(g => uploader.OnGameFinished(Outcome(g)));
+        _site.Script.Enqueue(401);
+
+        var pass = uploader.PassAsync(CancellationToken.None);
+        await tokens.Refreshing.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        // The refresh runs: nothing else goes out and every game still waits.
+        Assert.Single(_site.Requests);
+        Assert.Equal(3, uploader.PendingCount);
+        tokens.Hold.SetResult(true);
+        await pass.WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.Equal([401, 202], _site.Requests.Select(r => r.Status));
+        Assert.Equal("Bearer acc-2", _site.Requests[^1].Authorization);
+        Assert.Equal(3, _site.Requests[^1].Events.Count);
+        Assert.Equal(0, uploader.PendingCount);
+        Assert.Equal(1, tokens.Refreshes);
+    }
+
+    [Fact]
+    public async Task A_401_that_persists_pauses_without_dropping_and_refreshes_at_most_every_five_minutes()
     {
         var game = Saved(Ranked());
-        var renewals = 0;
-        var uploader = Uploader(renewSession: (_, _) =>
-        {
-            renewals++;
-            return Task.CompletedTask;
-        });
+        var tokens = new FakeTokens(this) { Next = "acc-1" };
+        var uploader = Uploader(tokens: tokens);
         uploader.OnGameFinished(Outcome(game));
         _site.Status = 401;
 
         Assert.Equal(Wait30, await uploader.PassAsync(CancellationToken.None));
-        Assert.Equal((1, 2, 1), (renewals, _site.Requests.Count, uploader.PendingCount));
+        Assert.Equal((1, 2, 1), (tokens.Refreshes, _site.Requests.Count, uploader.PendingCount));
         _now += Wait30;
         Assert.Equal(TimeSpan.FromSeconds(60), await uploader.PassAsync(CancellationToken.None));
-        Assert.Equal((1, 3, 1), (renewals, _site.Requests.Count, uploader.PendingCount)); // no second renewal within 5 min
+        Assert.Equal((1, 3, 1), (tokens.Refreshes, _site.Requests.Count, uploader.PendingCount)); // no second refresh within 5 min
         Assert.Equal(ProfileGameState.Paused, uploader.SyncOf(game).State);
 
         _now += TimeSpan.FromMinutes(5);
@@ -63,6 +84,20 @@ public sealed partial class ProfileUploadTests
         await uploader.PassAsync(CancellationToken.None);
         Assert.Equal(0, uploader.PendingCount);
         Assert.Equal(ProfileGameState.Sent, uploader.SyncOf(game).State);
+    }
+
+    [Fact]
+    public async Task A_refresh_that_ends_the_sign_in_keeps_the_games_queued()
+    {
+        var game = Saved(Ranked());
+        var tokens = new FakeTokens(this) { Next = null };
+        var uploader = Uploader(tokens: tokens);
+        uploader.OnGameFinished(Outcome(game));
+        _site.Script.Enqueue(401);
+
+        Assert.Equal(Wait30, await uploader.PassAsync(CancellationToken.None));
+        Assert.Single(_site.Requests);
+        Assert.Equal(1, uploader.PendingCount);
     }
 
     [Fact]
@@ -314,5 +349,34 @@ public sealed partial class ProfileUploadTests
     {
         var settings = AppSettings.Load(Path.Combine(_dir, "none", "settings.json"));
         Assert.Equal((false, false, 1), (settings.UploadGamesToProfile, settings.ProfileUploadAsked, settings.ProfileUploadConsentVersion));
+    }
+
+    /// <summary>The account's token provider: the test's current token, and a refresh that can be held open.</summary>
+    private sealed class FakeTokens(ProfileUploadTests test) : IAccessTokenProvider
+    {
+        public string? Next { get; init; }
+
+        public TaskCompletionSource<bool>? Hold { get; init; }
+
+        public TaskCompletionSource<bool> Refreshing { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public List<string?> Rejected { get; } = [];
+
+        public int Refreshes => Rejected.Count;
+
+        public Task<string?> GetValidAccessTokenAsync(CancellationToken cancellationToken = default) => Task.FromResult(test._token);
+
+        public async Task<string?> ForceRefreshAsync(string? rejected, CancellationToken cancellationToken = default)
+        {
+            Rejected.Add(rejected);
+            Refreshing.TrySetResult(true);
+            if (Hold is not null)
+            {
+                await Hold.Task.WaitAsync(cancellationToken);
+            }
+
+            test._token = Next;
+            return Next;
+        }
     }
 }

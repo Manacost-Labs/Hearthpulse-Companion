@@ -166,6 +166,8 @@
   "Main.History.Other": "Other",
   "Main.Account.WaitingOpened": "Waiting for confirmation… The page has opened in your browser.",
   "Main.Account.WaitingOpen": "Waiting for confirmation… Open the address above in your browser.",
+  "Main.Account.CodeExpiresIn": "The code is valid for {0} more",
+  "Main.Account.CodeExpired": "The code has expired",
   "Main.Account.CodeCopied": "Code copied.",
   "Main.Account.CopyFailed": "Couldn't copy the code. Type it in by hand.",
   "Main.Account.OpenFailedAt": "Couldn't open your browser. Open {0} yourself.",

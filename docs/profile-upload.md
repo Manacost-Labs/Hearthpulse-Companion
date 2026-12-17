@@ -91,9 +91,11 @@ Site contract (HeartPulse repo, branch `claude/profile-game-stats-e88af0`, commi
   - 413 (too large): the batch is split in halves, recursively; 400/422 (bad envelope): sent again one event at a
     time. An event refused alone is **parked** (`parked` in the queue file, code `TOO_LARGE` or the site's code, at
     most 1 000, logged) instead of dropped: "Retry" queues it again under the same id.
-  - 401: the account renews the sign-in once (`AccountService.CheckNowAsync`, at most every 5 min; the uploader never
-    touches tokens) and the same batch goes again with the new token; still 401: the backoff below. Events are never
-    dropped for a 401.
+  - 401: the uploader asks the account's `IAccessTokenProvider.ForceRefreshAsync(rejected)` once (at most every
+    5 min). The refresh is single-flight: if one is already under way (another caller, a token near its expiry), the
+    uploader waits for it instead of starting a second. The same batch then goes again once with the token it returns;
+    still 401: the backoff below; no token back (the sign-in ended): `NO_TOKEN` backoff. The uploader never stores or
+    refreshes tokens itself, and events are never dropped for a 401.
   - no connection, 408, 425, 429, 5xx, or a 2xx without the answer object (captive portal): the events stay and
     sending pauses 30 s, 60 s, 120 s ... up to 30 min, each up to 20 % longer at random (jitter), and never shorter
     than the answer's `Retry-After` (seconds or a date; capped at 6 h). A new game, sign-in or the switch tries again

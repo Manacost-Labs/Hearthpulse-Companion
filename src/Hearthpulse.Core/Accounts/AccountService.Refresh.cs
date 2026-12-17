@@ -5,15 +5,71 @@ namespace Hearthpulse.Core.Accounts;
 
 public sealed partial class AccountService
 {
-    private async Task<AccountError?> RefreshAsync(bool withProfile, CancellationToken cancellationToken)
+    /// <summary>The refresh under way (a completed task when none): everybody who needs a token waits for it.</summary>
+    private Task RefreshInFlight
     {
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        // Started under the gate and never cancelled: once the site has rotated the token its answer must be stored,
-        // even if this caller stops waiting. The task releases the gate itself.
-        return await RefreshHeldAsync(withProfile).WaitAsync(cancellationToken).ConfigureAwait(false);
+        get
+        {
+            lock (_flightGate)
+            {
+                return _flight is { IsCompleted: false } running ? running : Task.CompletedTask;
+            }
+        }
     }
 
-    private async Task<AccountError?> RefreshHeldAsync(bool withProfile)
+    /// <summary>
+    /// Single-flight refresh: a caller joins the refresh under way instead of starting another (one that also re-reads
+    /// <c>/me</c> covers one that does not; the other way round the profile read runs right after). The refresh itself
+    /// is never cancelled: once the site has rotated the token its answer must be stored, even if every caller stopped
+    /// waiting. <paramref name="stale"/> is the access token a 401 rejected (<see cref="ForceRefreshAsync"/>).
+    /// </summary>
+    private Task<AccountError?> RefreshAsync(bool withProfile, CancellationToken cancellationToken, string? stale = null)
+    {
+        TaskCompletionSource<AccountError?>? mine = null;
+        Task<AccountError?>? before = null;
+        Task<AccountError?> flight;
+        lock (_flightGate)
+        {
+            if (_flight is { IsCompleted: false } running && (_flightWithProfile || !withProfile))
+            {
+                flight = running;
+            }
+            else
+            {
+                before = _flight is { IsCompleted: false } ? _flight : null;
+                mine = new TaskCompletionSource<AccountError?>(TaskCreationOptions.RunContinuationsAsynchronously);
+                _flight = flight = mine.Task;
+                _flightWithProfile = withProfile;
+            }
+        }
+
+        if (mine is not null)
+        {
+            _ = FlyAsync(mine, before, withProfile, stale);
+        }
+
+        return flight.WaitAsync(cancellationToken);
+    }
+
+    private async Task FlyAsync(TaskCompletionSource<AccountError?> result, Task<AccountError?>? before, bool withProfile, string? stale)
+    {
+        try
+        {
+            if (before is not null)
+            {
+                await ((Task)before).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            }
+
+            await _gate.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+            result.SetResult(await RefreshHeldAsync(withProfile, stale).ConfigureAwait(false));
+        }
+        catch (Exception ex)
+        {
+            result.SetException(ex);
+        }
+    }
+
+    private async Task<AccountError?> RefreshHeldAsync(bool withProfile, string? stale)
     {
         try
         {
@@ -23,9 +79,21 @@ public sealed partial class AccountService
             }
 
             // Another caller may have renewed the token while this one waited for the gate.
-            if (!withProfile && _accessToken is not null && DateTime.UtcNow < _accessExpires - RefreshMargin)
+            if (!withProfile && _accessToken is not null && _accessToken != stale && DateTime.UtcNow < _accessExpires - RefreshMargin)
             {
                 return null;
+            }
+
+            // After a refresh that failed on the wire, background callers wait out a short backoff instead of sending
+            // the token again at their own pace; "Check now", the start and the retry while offline go ahead.
+            if (!withProfile && _refreshFailures > 0 && UtcNow() < _refreshBlockedUntil)
+            {
+                return Describe(_refreshFailure ?? "OFFLINE");
+            }
+
+            if (_refreshUncertain)
+            {
+                AdoptSavedToken();
             }
 
             AccountTokens tokens;
@@ -35,12 +103,28 @@ public sealed partial class AccountService
             }
             catch (AccountException ex) when (!Transient.Contains(ex.Code))
             {
-                // Revoked, expired or rotated away: the site will not take this session back.
+                // Revoked, expired or rotated away: the site will not take this session back. Whoever asked (the start,
+                // an uploader, an API call), the card says the sign-in ended instead of quietly showing "signed out".
                 Diag.Info($"account: saved session rejected ({ex.Code})");
                 Activity.Failed(SiteService.Account, ex.Code);
+                LastCheckError = Describe(ex.Code);
                 Forget();
-                return Describe(ex.Code);
+                return LastCheckError;
             }
+            catch (AccountException ex)
+            {
+                // The request may have reached the site and rotated the token with the answer lost on the way back.
+                // The next try first re-reads the saved token (another instance of the app may hold the new one) and
+                // waits a growing pause.
+                _refreshUncertain = true;
+                _refreshFailure = ex.Code;
+                _refreshFailures++;
+                var pause = TimeSpan.FromTicks(FirstRefreshRetry.Ticks << Math.Min(_refreshFailures - 1, 5));
+                _refreshBlockedUntil = UtcNow() + (pause > MaxRefreshRetry ? MaxRefreshRetry : pause);
+                Diag.Info($"account: refresh failed ({ex.Code}), next try not before {_refreshBlockedUntil:HH:mm:ss}");
+                throw;
+            }
+
 
             // The old refresh token is dead from here on: store the new pair before anything else uses the access token.
             Accept(tokens, User, profileUrl: null);
@@ -69,6 +153,7 @@ public sealed partial class AccountService
                 // The new pair refreshes but is not good for the profile: give it back instead of leaving it alive.
                 Diag.Info($"account: session dropped after /me ({ex.Code})");
                 Activity.Failed(SiteService.Account, ex.Code);
+                LastCheckError = Describe(ex.Code);
                 var refresh = _refreshToken;
                 Forget();
                 if (refresh is not null)
@@ -92,16 +177,47 @@ public sealed partial class AccountService
         }
     }
 
-    private async Task TryRevokeAsync(string refreshToken)
+    private async Task TryRevokeAsync(string refreshToken, CancellationToken cancellationToken = default)
     {
         try
         {
-            await client.RevokeAsync(refreshToken, CancellationToken.None).ConfigureAwait(false);
+            await client.RevokeAsync(refreshToken, cancellationToken).ConfigureAwait(false);
         }
         catch (AccountException ex)
         {
             Diag.Info($"account: could not revoke the session ({ex.Code})");
         }
+        catch (OperationCanceledException)
+        {
+            Diag.Info("account: the site did not answer the revoke in time");
+        }
+    }
+
+    /// <summary>
+    /// Before a refresh that follows one lost on the wire: when the saved session holds a refresh token this process did
+    /// not write (another instance of the app refreshed meanwhile), that one is the live token and is used instead of
+    /// presenting the old one again. Call under the gate.
+    /// </summary>
+    private void AdoptSavedToken()
+    {
+        if (_store.Load(client.Site) is { RefreshToken: var saved } && saved != _refreshToken && saved != _savedToken)
+        {
+            Diag.Info("account: the saved session has a newer refresh token, using it");
+            _refreshToken = saved;
+            _savedToken = saved;
+        }
+    }
+
+    /// <summary>Writes the session and remembers which refresh token is on disk. Call under the gate.</summary>
+    private bool SaveSession(string refreshToken, AccountUser user, DateTime? expires)
+    {
+        if (!_store.Save(refreshToken, user, expires, client.Site))
+        {
+            return false;
+        }
+
+        _savedToken = refreshToken;
+        return true;
     }
 
     /// <summary>Takes new tokens; a rotated refresh token replaces the stored one at once. Call under the gate.</summary>
@@ -111,13 +227,16 @@ public sealed partial class AccountService
         // must be stored before that token becomes visible.
         var refresh = tokens.RefreshToken ?? _refreshToken;
         var expires = sessionExpires ?? SessionExpires;
-        if (refresh is not null && !_store.Save(refresh, user, expires, client.Site))
+        if (refresh is not null && !SaveSession(refresh, user, expires))
         {
             // The session works until the app closes; the next start will have to sign in again.
             Diag.Error("account: rotated refresh token kept in memory only");
         }
 
         _refreshToken = refresh;
+        _refreshUncertain = false;
+        _refreshFailures = 0;
+        _refreshFailure = null;
         User = user;
         ProfileUrl = profileUrl ?? ProfileUrl;
         SessionExpires = expires;
@@ -130,8 +249,11 @@ public sealed partial class AccountService
         Changed?.Invoke();
     }
 
-    /// <summary>Drops the session here. Call under the gate.</summary>
-    private void Forget()
+    /// <summary>
+    /// Drops the session here; <paramref name="keepStore"/> leaves the saved file for sign-out to delete after its
+    /// revoke. Call under the gate.
+    /// </summary>
+    private void Forget(bool keepStore = false)
     {
         Volatile.Write(ref _session, null);
         _accessToken = null;
@@ -141,7 +263,15 @@ public sealed partial class AccountService
         _phaseTimer = null;
         var had = User is not null;
         User = null;
-        _store.Delete();
+        _refreshUncertain = false;
+        _refreshFailures = 0;
+        _refreshFailure = null;
+        if (!keepStore)
+        {
+            _store.Delete();
+            _savedToken = null;
+        }
+
         UpdateRetry();
         if (had)
         {
@@ -249,6 +379,6 @@ public sealed partial class AccountService
         _phaseTimer ??= new Timer(_ => CheckSessionPhase(), null, PhaseCheck, PhaseCheck);
     }
 
-    // 0 = fine, 1 = ending within two days, 2 = ended.
+    // 0 = fine, 1 = ending within three days, 2 = ended.
     private int Phase() => SessionExpires is not { } end ? 0 : UtcNow() >= end ? 2 : SessionEndingSoon ? 1 : 0;
 }

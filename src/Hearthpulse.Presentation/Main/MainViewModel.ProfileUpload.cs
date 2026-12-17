@@ -18,8 +18,6 @@ public sealed partial class MainViewModel
     private RelayCommand? _uploadPastGames;
     private RelayCommand? _openPrivacy;
     private RelayCommand? _openTrackerData;
-    private RelayCommand? _acceptUploadConsent;
-    private RelayCommand? _declineUploadConsent;
     private Func<string> _uploadMessage = () => string.Empty;
 
     /// <summary>Raised when the player turns sending games to the profile on or off; the host saves the settings.</summary>
@@ -36,12 +34,13 @@ public sealed partial class MainViewModel
             RefreshProfileMarkers();
         });
         Raise(nameof(UploadStatus));
+        RefreshProfileMarkers();
     }
 
     /// <summary>
-    /// Send finished games to the hearthpulse.net profile (<see cref="Core.AppSettings.UploadGamesToProfile"/>): off until
-    /// the player agrees (<see cref="UploadConsentAsking"/> or this switch). Turning it off while games wait asks first
-    /// (<see cref="UploadOffConfirmText"/>): those games would not be sent.
+    /// Send finished games to the hearthpulse.net profile (<see cref="Core.AppSettings.UploadGamesToProfile"/>): on by
+    /// default, this switch turns it off. Turning it off while games wait asks first (<see cref="UploadOffConfirmText"/>):
+    /// those games would not be sent.
     /// </summary>
     public bool UploadGames
     {
@@ -52,9 +51,6 @@ public sealed partial class MainViewModel
             {
                 return;
             }
-
-            // The switch is an answer too: the question card does not come back.
-            SetUploadAsked();
 
             if (!value && _uploader?.PendingCount is int pending && pending > 0)
             {
@@ -85,42 +81,6 @@ public sealed partial class MainViewModel
         UploadSettingChanged?.Invoke();
         _uploader?.Kick();
         RefreshProfileMarkers();
-    }
-
-    /// <summary>
-    /// The one question after the first sign-in (legal L-M1, opt-in): send games to the profile? Shown in Settings →
-    /// Account while signed in and not answered yet (<see cref="Core.AppSettings.ProfileUploadAsked"/>).
-    /// </summary>
-    public bool UploadConsentAsking => AccountShowProfile && !Settings.ProfileUploadAsked;
-
-    /// <summary>"Send games": sending goes on and the question is answered.</summary>
-    public RelayCommand AcceptUploadConsent => _acceptUploadConsent ??= new RelayCommand(() =>
-    {
-        SetUploadAsked();
-        if (UploadGames)
-        {
-            UploadSettingChanged?.Invoke();
-        }
-        else
-        {
-            ApplyUploadGames(true);
-        }
-    });
-
-    /// <summary>"Not now": sending stays off and the question is answered; the switch turns it on later.</summary>
-    public RelayCommand DeclineUploadConsent => _declineUploadConsent ??= new RelayCommand(() =>
-    {
-        SetUploadAsked();
-        UploadSettingChanged?.Invoke();
-    });
-
-    private void SetUploadAsked()
-    {
-        if (!Settings.ProfileUploadAsked)
-        {
-            Settings.ProfileUploadAsked = true;
-            Raise(nameof(UploadConsentAsking));
-        }
     }
 
     /// <summary>The site's privacy policy.</summary>

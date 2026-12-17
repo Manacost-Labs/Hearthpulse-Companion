@@ -128,31 +128,34 @@ public sealed partial class ProfileUploadTests : IDisposable
     }
 
     [Fact]
-    public async Task Games_are_sent_only_after_the_player_turns_sending_on_until_the_switch_is_turned_off()
+    public async Task Games_are_sent_by_default_until_the_player_turns_the_switch_off()
     {
-        // Opt-in (legal L-M1): fresh settings send nothing until the player agrees.
+        // On by default (owner, 2026-12-17): fresh settings, and a file without the switch, send with no question first.
         var settings = System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{}")!;
-        Assert.False(settings.UploadGamesToProfile);
-        Assert.False(new AppSettings().UploadGamesToProfile);
-        var early = Saved(Ranked());
+        Assert.True(settings.UploadGamesToProfile);
+        Assert.True(new AppSettings().UploadGamesToProfile);
+        Assert.True(AppSettings.FromJson("{}").UploadGamesToProfile);
         var first = Saved(Ranked());
         var second = Saved(Ranked("Loss"));
+        var third = Saved(Ranked());
         var uploader = Uploader(() => settings.UploadGamesToProfile);
-        uploader.OnGameFinished(Outcome(early));
-        await uploader.PassAsync(CancellationToken.None);
-        Assert.Empty(_site.Requests);
-
-        settings.UploadGamesToProfile = true;
         uploader.OnGameFinished(Outcome(first));
         await uploader.PassAsync(CancellationToken.None);
         Assert.Single(Assert.Single(_site.Requests).Events);
 
+        // Turned off by the player: nothing more goes, not even past games.
         settings.UploadGamesToProfile = false;
         uploader.OnGameFinished(Outcome(second));
         await uploader.PassAsync(CancellationToken.None);
         Assert.False(uploader.StartBackfill());
         Assert.Single(_site.Requests);
         Assert.Equal(0, uploader.PendingCount);
+
+        // On again by the switch: the next game goes.
+        settings.UploadGamesToProfile = true;
+        uploader.OnGameFinished(Outcome(third));
+        await uploader.PassAsync(CancellationToken.None);
+        Assert.Equal(2, _site.Requests.Count);
     }
 
     [Fact]

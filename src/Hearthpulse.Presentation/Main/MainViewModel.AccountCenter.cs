@@ -355,7 +355,6 @@ public sealed partial class MainViewModel
         Raise(nameof(AccountGamesError));
         Raise(nameof(AccountCanRetryUpload));
         Raise(nameof(AccountBackfillProgress));
-        Raise(nameof(UploadConsentAsking));
         Raise(nameof(AccountReplaysText));
         Raise(nameof(AccountReplaysUnavailable));
         Raise(nameof(AccountLimitsText));

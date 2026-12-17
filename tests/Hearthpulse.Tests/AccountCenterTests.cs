@@ -212,7 +212,7 @@ public sealed class AccountCenterTests : IDisposable
     public async Task The_center_texts_come_from_the_journal()
     {
         var account = await RestoredAsync(activity: new AccountActivity(null));
-        var vm = new MainViewModel(HistoryStore.InMemory(), new AppSettings { UploadGamesToProfile = true, ProfileUploadAsked = true }, Data());
+        var vm = new MainViewModel(HistoryStore.InMemory(), new AppSettings { UploadGamesToProfile = true }, Data());
         var now = DateTime.UtcNow;
         vm.AccountClock = () => now;
         vm.AttachAccount(account);
@@ -282,7 +282,7 @@ public sealed class AccountCenterTests : IDisposable
             OpponentClass = "WARRIOR", Result = "Win",
         };
         Assert.True(history.Add(game));
-        var settings = new AppSettings { UploadGamesToProfile = true, ProfileUploadAsked = true };
+        var settings = new AppSettings { UploadGamesToProfile = true };
         var uploader = new ProfileUploader(Client(), (_, _) => Task.FromResult<string?>(null), () => new AccountSession("u-42", 1), () => settings.UploadGamesToProfile,
             history, new ProfileUploadQueue(Path.Combine(_dir, "profile-upload.json")));
         uploader.OnGameFinished(new GameOutcome(game.Mode, game.Result, game.Placement, game.RatingBefore, null, game.HeroCardId) { Key = game.Key });
@@ -429,40 +429,34 @@ public sealed class AccountCenterTests : IDisposable
     }
 
     [Fact]
-    public async Task Sending_is_asked_once_after_signing_in_and_only_yes_turns_it_on()
+    public async Task Sending_is_on_after_signing_in_with_no_question_and_only_the_switch_turns_it_off()
     {
-        // Opt-in: nothing is asked while signed out; after signing in the card asks once.
+        // On by default (owner, 2026-12-17): a fresh install sends once signed in; there is no card to answer.
         var settings = new AppSettings();
         var vm = new MainViewModel(HistoryStore.InMemory(), settings, Data());
         var saved = 0;
         vm.UploadSettingChanged += () => saved++;
-        Assert.False(vm.UploadConsentAsking);
+        Assert.True(vm.UploadGames);
         vm.AttachAccount(await RestoredAsync(activity: new AccountActivity(null)));
-        Assert.True(vm.UploadConsentAsking);
-        Assert.False(vm.UploadGames);
+        Assert.True(vm.UploadGames);
+        Assert.Equal(0, saved);
+        Assert.Null(typeof(MainViewModel).GetProperty("UploadConsentAsking"));
+        Assert.False(Loc.Has("Upload.Consent.Title"));
 
-        vm.DeclineUploadConsent.Execute(null);
-        Assert.False(vm.UploadConsentAsking);
+        // The switch turns it off (nothing waits, so no confirmation), and the host saves the choice.
+        vm.UploadGames = false;
         Assert.False(settings.UploadGamesToProfile);
-        Assert.True(settings.ProfileUploadAsked);
         Assert.Equal(1, saved);
 
-        // "Send games" on a fresh install turns it on.
-        var yes = new AppSettings();
-        var vm2 = new MainViewModel(HistoryStore.InMemory(), yes, Data());
+        // A player who turned it off stays off when signing in again.
+        var off = new AppSettings { UploadGamesToProfile = false };
+        var vm2 = new MainViewModel(HistoryStore.InMemory(), off, Data());
         vm2.AttachAccount(await RestoredAsync(activity: new AccountActivity(null)));
-        vm2.AcceptUploadConsent.Execute(null);
-        Assert.True(yes.UploadGamesToProfile);
-        Assert.True(yes.ProfileUploadAsked);
-        Assert.False(vm2.UploadConsentAsking);
+        Assert.False(vm2.UploadGames);
 
-        // The switch is an answer too.
-        var flipped = new AppSettings();
-        var vm3 = new MainViewModel(HistoryStore.InMemory(), flipped, Data());
-        vm3.AttachAccount(await RestoredAsync(activity: new AccountActivity(null)));
-        vm3.UploadGames = true;
-        Assert.True(flipped.ProfileUploadAsked);
-        Assert.False(vm3.UploadConsentAsking);
+        // And the switch turns it on again.
+        vm2.UploadGames = true;
+        Assert.True(off.UploadGamesToProfile);
     }
 
     [Fact]

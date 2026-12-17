@@ -9,8 +9,8 @@ namespace Hearthpulse.Core.Accounts;
 
 /// <summary>
 /// The site's check of a <c>schemaVersion</c> 2 game or run event, ported from HeartPulse
-/// <c>server/modules/playerGames/schema/{gameSchema,fields}.ts</c> and <c>trackerIngestion/model.ts</c> (site commit
-/// 0ac2bcf), plus the documented field names. The site stores an event that fails it forever without statistics (the
+/// <c>server/modules/playerGames/schema/{gameSchema,fields,v1Lists}.ts</c> and <c>trackerIngestion/model.ts</c> (site
+/// commit 679f078e, with the card lists' limits), plus the documented field names. The site stores an event that fails it forever without statistics (the
 /// first copy of an id wins), so <see cref="ProfileUploader"/> runs every event through it before queuing and logs
 /// instead of sending one that fails. Update it with the site's schema (docs/profile-upload.md).
 /// </summary>
@@ -35,6 +35,8 @@ public static partial class ProfileEventSchema
     private static readonly string[] Classes = ["DEATHKNIGHT", "DEMONHUNTER", "DRUID", "HUNTER", "MAGE", "PALADIN", "PRIEST", "ROGUE", "SHAMAN", "WARLOCK", "WARRIOR"];
     private static readonly string[] Races = ["BEAST", "DEMON", "DRAGON", "ELEMENTAL", "MECHANICAL", "MURLOC", "NAGA", "PIRATE", "QUILBOAR", "UNDEAD"];
     private static readonly string[] Results = ["win", "loss", "tie"];
+    private static readonly string[] OfferKinds = ["hero", "discover", "trinket", "quest", "reward", "buddy", "other"];
+    private static readonly string[] MulliganStages = ["initial", "kept", "replaced", "after"];
     private static readonly DateTime EarliestGame = new(2014, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     [GeneratedRegex("^[A-Za-z0-9_]{2,64}$")]
@@ -100,6 +102,7 @@ public static partial class ProfileEventSchema
                 Int(p["losses"], "losses", 0, 3);
                 OptBool(p["complete"], "complete");
                 OptBool(p["underground"], "underground");
+                List(p["finalDeckCardIds"], "finalDeckCardIds", ProfileEvents.MaxFinalDeckCards, Card);
                 return null;
             }
 
@@ -139,6 +142,14 @@ public static partial class ProfileEventSchema
                     OptCard(combat["opponentHeroCardId"], f + ".opponentHeroCardId");
                 });
                 List(p["heroOptions"], "heroOptions", 4, Card);
+                List(p["offers"], "offers", ProfileEvents.MaxOffers, (o, f) =>
+                {
+                    var offer = Obj(o, f);
+                    Int(offer["turn"], f + ".turn", 0, ProfileEvents.MaxOfferTurn);
+                    OneOf(offer["kind"], f + ".kind", OfferKinds);
+                    List(offer["offered"], f + ".offered", ProfileEvents.MaxOfferedCards, Card);
+                    OptCard(offer["picked"], f + ".picked");
+                });
             }
             else if (type == ProfileEvents.Constructed)
             {
@@ -155,6 +166,9 @@ public static partial class ProfileEventSchema
                 OptBool(p["wentFirst"], "wentFirst");
                 Rank(p["rankBefore"], "rankBefore");
                 Rank(p["rankAfter"], "rankAfter");
+                Mulligan(p["playerMulligan"]);
+                var opponent = p["opponentDeck"] is null ? null : Obj(p["opponentDeck"], "opponentDeck");
+                List(opponent?["observedCards"], "opponentDeck.observedCards", ProfileEvents.MaxObservedCards, Card);
             }
             else
             {
@@ -167,6 +181,7 @@ public static partial class ProfileEventSchema
                 OptBool(p["underground"], "underground");
                 OptBool(p["wentFirst"], "wentFirst");
                 OptPattern(p["deckCode"], "deckCode", DeckCodePattern());
+                Mulligan(p["playerMulligan"]);
             }
 
             return null;
@@ -197,6 +212,22 @@ public static partial class ProfileEventSchema
         }
 
         OptInt(rank["stars"], field + ".stars", 0, 3);
+    }
+
+    // The site keeps only valid card ids of the v1 lists (schema/v1Lists.ts) and refuses a stage over its limit; the app
+    // sends none it would drop.
+    private static void Mulligan(JsonNode? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        var mulligan = Obj(value, "playerMulligan");
+        foreach (var stage in MulliganStages)
+        {
+            List(mulligan[stage], "playerMulligan." + stage, ProfileEvents.MaxMulliganCards, Card);
+        }
     }
 
     private static JsonObject Obj(JsonNode? value, string field) => value as JsonObject ?? throw new Invalid(field);

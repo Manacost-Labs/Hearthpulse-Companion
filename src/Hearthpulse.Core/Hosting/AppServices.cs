@@ -70,6 +70,7 @@ public sealed class AppServices
         Account = new AccountService(accountClient, activity: new AccountActivity(Path.Combine(data.Root, "account-activity.json")));
         Uploader = ProfileUploader.For(accountClient, Account, () => settings.UploadGamesToProfile, History, http);
         Uploader.BaseHero = id => cards().BaseHeroId(id);
+        Uploader.CardIdOfDbf = dbf => cards().Get(dbf)?.Id;
         Account.Changed += Uploader.Kick;
         // Daily free use of the stats pool's numbers (plan 3.1); the host makes the session publish again on a decision.
         Usage = new UsageGate(accountClient, Account, usagePath);

@@ -70,8 +70,9 @@ public static partial class ProfileEvents
     /// The event of one finished game, or null when it is not one the site keeps (Brawl, Practice, Classic, Twist...),
     /// is a Battlegrounds game outside public matchmaking (<see cref="GameRecords.IsPrivateBattlegrounds"/>), was left
     /// before its end, or lacks a required field. Arena games need their run: see <see cref="ForArena"/>.
+    /// <paramref name="choices"/> are the Battlegrounds picks of a game watched live (<c>offers</c>; the history has none).
     /// </summary>
-    public static ProfileEvent? ForGame(GameRecord game, Func<string, string>? baseHero = null)
+    public static ProfileEvent? ForGame(GameRecord game, Func<string, string>? baseHero = null, IReadOnlyList<BgChoice>? choices = null)
     {
         if (game.IsAbandoned || game.StartedAt.ToUniversalTime() < EarliestGame || GameRecords.IsPrivateBattlegrounds(game.GameType))
         {
@@ -80,7 +81,7 @@ public static partial class ProfileEvents
 
         return game.Mode switch
         {
-            "Battlegrounds" or "Duos" => BattlegroundsEvent(game, baseHero ?? (id => id)),
+            "Battlegrounds" or "Duos" => BattlegroundsEvent(game, baseHero ?? (id => id), choices),
             "Ranked" or "Casual" => ConstructedEvent(game),
             _ => null,
         };
@@ -143,9 +144,9 @@ public static partial class ProfileEvents
     /// (<see cref="ArenaStats.Runs"/>), so pass every Arena game of the history (or at least the recent ones). Games
     /// brought over from another tracker are left out first: they stay on this PC (docs/migration.md), so they are no
     /// match and no part of a run's score, and a run begun in HDT or Firestone starts on the site with its first game
-    /// recorded here.
+    /// recorded here. With <paramref name="cardIdOfDbf"/> (card data) a run's score carries its final deck.
     /// </summary>
-    public static IReadOnlyList<ProfileEvent> ForArena(IEnumerable<GameRecord> arenaGames, ISet<string>? only = null)
+    public static IReadOnlyList<ProfileEvent> ForArena(IEnumerable<GameRecord> arenaGames, ISet<string>? only = null, Func<int, string?>? cardIdOfDbf = null)
     {
         var events = new List<ProfileEvent>();
         foreach (var run in ArenaStats.Runs(arenaGames.Where(g => !g.FromOtherTracker)))
@@ -168,7 +169,7 @@ public static partial class ProfileEvents
                 }
             }
 
-            if (touched && ArenaRunEvent(run, runId, underground) is { } score)
+            if (touched && ArenaRunEvent(run, runId, underground, cardIdOfDbf) is { } score)
             {
                 events.Add(score);
             }
@@ -212,7 +213,7 @@ public static partial class ProfileEvents
         : game.Mode == "Arena" ? (game.IsAbandoned || game.StartedAt.ToUniversalTime() < EarliestGame ? null : GameEventId(game))
         : ForGame(game)?.EventId;
 
-    private static ProfileEvent? BattlegroundsEvent(GameRecord game, Func<string, string> baseHero)
+    private static ProfileEvent? BattlegroundsEvent(GameRecord game, Func<string, string> baseHero, IReadOnlyList<BgChoice>? choices)
     {
         var duos = game.Mode == "Duos";
         var hero = CardId(BaseHero(game.HeroCardId, baseHero));
@@ -262,6 +263,7 @@ public static partial class ProfileEvents
             payload["heroOptions"] = Strings(options);
         }
 
+        AddOffers(payload, choices);
         return new ProfileEvent(GameEventId(game), Battlegrounds, Occurred(game.StartedAt), payload);
     }
 
@@ -322,6 +324,7 @@ public static partial class ProfileEvents
             payload["rankBefore"] = rank;
         }
 
+        AddCardLists(payload, game);
         return new ProfileEvent(GameEventId(game), Constructed, Occurred(game.StartedAt), payload);
     }
 
@@ -354,7 +357,7 @@ public static partial class ProfileEvents
         return new ProfileEvent(GameEventId(game), ArenaMatch, Occurred(game.StartedAt), payload);
     }
 
-    private static ProfileEvent? ArenaRunEvent(ArenaRun run, string runId, bool underground)
+    private static ProfileEvent? ArenaRunEvent(ArenaRun run, string runId, bool underground, Func<int, string?>? cardIdOfDbf)
     {
         if (!Classes.Contains(run.PlayerClass) || run.Ended.ToUniversalTime() < EarliestGame)
         {
@@ -371,6 +374,7 @@ public static partial class ProfileEvents
             ["underground"] = underground,
         };
 
+        AddFinalDeck(payload, run, cardIdOfDbf);
         // A new score is a new record (the site keeps the newest one per run): the id names the number of games.
         var id = EventId($"arena_run|{runId}|{run.Games.Count.ToString(CultureInfo.InvariantCulture)}");
         return new ProfileEvent(id, ArenaRun, Occurred(run.Ended), payload);
@@ -592,6 +596,4 @@ public static partial class ProfileEvents
         // Checked on the raw text and on what would be sent: removing a tab or cutting at 80 can make one appear.
         return clean.Length > 0 && !BattleTagPattern().IsMatch(text) && !BattleTagPattern().IsMatch(clean) ? clean : null;
     }
-
-    private static JsonArray Strings(IEnumerable<string> values) => new([.. values.Select(v => (JsonNode)JsonValue.Create(v))]);
 }

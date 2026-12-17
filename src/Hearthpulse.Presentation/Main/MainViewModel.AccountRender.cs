@@ -15,7 +15,9 @@ namespace Hearthpulse.UI.Main;
 /// <summary>
 /// <c>--render-ui</c> only (render group <c>account</c>): a made-up signed-in player "Render" so the account center and the
 /// connection indicator can be checked in frames without a sign-in. The site is answered here in memory: no network, no
-/// real token, nothing written to the data folder. Called only by the renderers (DevRender.Brawl.cs,
+/// real token, nothing written to the data folder. The History cards' profile markers follow the sample: an uploader bound
+/// to it reads the data copy's queue files (<c>profile-upload.json</c> and its <c>.settled</c>, owner <c>render</c>; a
+/// fixture the render brings) and has nothing to send. Called only by the renderers (DevRender.Brawl.cs,
 /// OffscreenRenderer.Brawl.cs), and it refuses to run in a process started without <c>--render-ui</c>.
 /// </summary>
 public sealed partial class MainViewModel
@@ -82,6 +84,12 @@ public sealed partial class MainViewModel
         }
 
         AttachAccount(account);
+        if (!signedOut)
+        {
+            // The profile markers in History for the sample account (the app's uploader follows the real, signed-out one).
+            AttachUploader(ProfileUploader.For(client, account, () => Settings.UploadGamesToProfile, _history));
+        }
+
         await RefreshAccountCountsAsync().ConfigureAwait(true);
         if (name is "code" or "code-expired")
         {

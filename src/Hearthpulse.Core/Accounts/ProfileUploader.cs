@@ -12,8 +12,8 @@ namespace Hearthpulse.Core.Accounts;
 /// rules: docs/profile-upload.md.
 /// </summary>
 /// <remarks>
-/// Only while the player is signed in and <see cref="AppSettings.UploadGamesToProfile"/> is on (off until the player
-/// agrees, legal L-M1: opt-in): a game that ends otherwise is not queued, and turning it off drops what waits. Past games
+/// Only while the player is signed in and <see cref="AppSettings.UploadGamesToProfile"/> is on (on by default, the
+/// switch in Settings → Account turns it off): a game that ends otherwise is not queued, and turning it off drops what waits. Past games
 /// go only when the player asks (<see cref="StartBackfill"/>), read from the history a page at a time. The site keeps the
 /// first copy of an event id forever, so every event is checked with <see cref="ProfileEventSchema"/> first and a failing
 /// one is logged instead of sent, and a Battlegrounds game waits for its new rating up to <see cref="RatingWait"/> after
@@ -141,6 +141,9 @@ public sealed partial class ProfileUploader : IDisposable
 
     /// <summary>Hero skins to base heroes (<c>CardDb.BaseHeroId</c>), so the site's hero stats match the global ones.</summary>
     public Func<string, string>? BaseHero { get; set; }
+
+    /// <summary>Card ids by dbf id (<c>CardDb</c>), so an Arena run's score carries its final deck.</summary>
+    public Func<int, string?>? CardIdOfDbf { get; set; }
 
     /// <summary>UTC clock; tests move it.</summary>
     internal Func<DateTime> UtcNow { get; init; } = () => DateTime.UtcNow;
@@ -275,6 +278,7 @@ public sealed partial class ProfileUploader : IDisposable
     /// <summary>
     /// A game ended (or its rating arrived: the session raises the same outcome again with <c>RatingAfter</c>). Reads the
     /// row from the history and queues its event; a Battlegrounds game still waiting for its rating is held back.
+    /// The Battlegrounds picks (<c>offers</c>) come from the live outcome: the history row has none, so a backfill sends none.
     /// </summary>
     public void OnGameFinished(GameOutcome outcome)
     {
@@ -294,9 +298,9 @@ public sealed partial class ProfileUploader : IDisposable
             if (game.Mode == "Arena")
             {
                 var arena = _history.Recent(200, "Arena");
-                Queue(ProfileEvents.ForArena(arena.Select(g => g.Key == key ? game : g), new HashSet<string> { key }).Select(e => (e, (GameRecord?)null)), session, generation);
+                Queue(ProfileEvents.ForArena(arena.Select(g => g.Key == key ? game : g), new HashSet<string> { key }, CardIdOfDbf).Select(e => (e, (GameRecord?)null)), session, generation);
             }
-            else if (ProfileEvents.ForGame(game, BaseHero) is { } e)
+            else if (ProfileEvents.ForGame(game, BaseHero, outcome.Details?.Choices) is { } e)
             {
                 Queue([(e, game)], session, generation);
             }
@@ -405,7 +409,7 @@ public sealed partial class ProfileUploader : IDisposable
         {
             if (after == 0)
             {
-                var arena = ProfileEvents.ForArena(_history.Recent(int.MaxValue, "Arena"));
+                var arena = ProfileEvents.ForArena(_history.Recent(int.MaxValue, "Arena"), cardIdOfDbf: CardIdOfDbf);
                 Queue(arena.Where(e => !_queue.Knows(e.EventId)).Select(e => (e, (GameRecord?)null)), session, generation);
             }
 

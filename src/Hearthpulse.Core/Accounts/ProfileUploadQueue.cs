@@ -8,26 +8,61 @@ namespace Hearthpulse.Core.Accounts;
 /// <summary>An event taken from the queue for sending, with the version of the queue entry it came from.</summary>
 public sealed record QueuedEvent(ProfileEvent Event, long Version);
 
+/// <summary>Where one event stands with the site, as far as this device knows.</summary>
+public enum ProfileSyncState
+{
+    /// <summary>Neither queued nor settled here: never built, sent from another device, or forgotten past the bound.</summary>
+    Unknown,
+
+    /// <summary>The site accepted it.</summary>
+    Sent,
+
+    /// <summary>The site stored it but left it out of the statistics (<c>warnings</c>).</summary>
+    SentWithoutStatistics,
+
+    /// <summary>The site settled it as rejected (<c>rejected</c>): final for the id.</summary>
+    Refused,
+
+    /// <summary>Waiting in the queue.</summary>
+    Queued,
+
+    /// <summary>Refused as a request on its own (400/413/422): kept aside until the player retries.</summary>
+    Parked,
+}
+
+/// <summary>An event's <see cref="ProfileSyncState"/> and the site's code for it (rejection, warning or refusal).</summary>
+public readonly record struct ProfileQueueState(ProfileSyncState State, string? Code);
+
 /// <summary>
 /// Events waiting for the site, kept in <c>profile-upload.json</c> in the data folder so games played offline, or left
-/// when the app closed, go out later. The ids the site has already settled (accepted or rejected) are appended to
-/// <c>profile-upload.json.settled</c>, so a backfill does not send them again; the backfill's cursor (the last history row
-/// it has queued) lives in the queue file too. Everything belongs to one site account: another account starts empty.
+/// when the app closed, go out later. The ids the site has already settled (accepted or rejected, with the site's code
+/// when it named one) are appended to <c>profile-upload.json.settled</c>, so a backfill does not send them again and the
+/// history can show each game's state; the backfill's cursor (the last history row it has queued), the events the site
+/// refused on their own (parked) and how many games the size bound pushed out live in the queue file too. Everything
+/// belongs to one site account: another account starts empty.
 /// </summary>
 /// <remarks>
 /// Thread-safe. Lookups go through an index by event id. Changes are written in batches: <see cref="Flush"/> writes the
-/// waiting events when something changed (atomically: temp file, then move), and settled ids are appended as they come.
-/// Losing unflushed changes in a crash only means sending an event again, which the site acknowledges.
+/// queue file when something changed (atomically: a temp file flushed to the disk, then a move), and settled ids are
+/// appended (and flushed) as they come. A crash between the two is harmless: an event both waiting and settled is
+/// dropped from the queue when it is read back, a torn last line of the settled file is skipped, and temp files left by a
+/// crash are removed. An unreadable queue file is kept aside as <c>.corrupt</c>. Losing unflushed changes only means sending an
+/// event again, which the site acknowledges (its ids are stable, docs/profile-upload.md).
 /// </remarks>
-public sealed class ProfileUploadQueue
+public sealed partial class ProfileUploadQueue
 {
-    /// <summary>Events kept waiting at most; past it the oldest are dropped (and logged).</summary>
+    /// <summary>Events kept waiting at most; past it the oldest are dropped, counted (<see cref="DroppedCount"/>) and logged.</summary>
     public const int MaxPending = 5_000;
 
     /// <summary>Settled ids remembered at most (oldest forgotten first; the site would only acknowledge them again).</summary>
     public const int MaxSettled = 50_000;
 
+    /// <summary>Parked events kept at most (oldest forgotten first, counted as dropped).</summary>
+    public const int MaxParked = 1_000;
+
     private const int FormatVersion = 2;
+    private const string RejectedMark = "R:";
+    private const string WarningMark = "W:";
 
     private readonly string _path;
     private readonly string _settledPath;
@@ -35,10 +70,13 @@ public sealed class ProfileUploadQueue
     private readonly LinkedList<Item> _pending = new();
     private readonly Dictionary<string, LinkedListNode<Item>> _index = new(StringComparer.OrdinalIgnoreCase);
     private readonly LinkedList<string> _settledOrder = new();
-    private readonly HashSet<string> _settled = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string?> _settled = new(StringComparer.OrdinalIgnoreCase);
+    private readonly LinkedList<ParkedItem> _parked = new();
+    private readonly Dictionary<string, LinkedListNode<ParkedItem>> _parkedIndex = new(StringComparer.OrdinalIgnoreCase);
     private string? _owner;
     private long? _backfillAfter;
     private long _version;
+    private int _dropped;
     private bool _dirty;
 
     public ProfileUploadQueue(string path)
@@ -71,6 +109,45 @@ public sealed class ProfileUploadQueue
         }
     }
 
+    /// <summary>Events the site refused on their own, kept aside until <see cref="Unpark"/>.</summary>
+    public int ParkedCount
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _parked.Count;
+            }
+        }
+    }
+
+    /// <summary>The site's code of the latest parked event ("TOO_LARGE", "INVALID_EVENT"...), or null when none waits.</summary>
+    public string? LastParkedCode
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _parked.Last?.Value.Code;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Games pushed out of the full queue (or past <see cref="MaxParked"/>) since the player last saw the warning; they
+    /// stay in the history and a backfill sends them. Kept across restarts.
+    /// </summary>
+    public int DroppedCount
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _dropped;
+            }
+        }
+    }
+
     /// <summary>
     /// The backfill's cursor: the id of the last history row it has queued (0 before the first), or null when no backfill
     /// is under way.
@@ -97,6 +174,18 @@ public sealed class ProfileUploadQueue
         }
     }
 
+    /// <summary>How many ids the site has settled that this device remembers (accepted, rejected, without statistics).</summary>
+    public int SettledCount
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _settled.Count;
+            }
+        }
+    }
+
     /// <summary>
     /// Makes the queue <paramref name="userId"/>'s. A different account than before starts empty: idempotency on the
     /// site is per account, and one player's games must not go to another's profile. Written at once.
@@ -110,36 +199,65 @@ public sealed class ProfileUploadQueue
                 return;
             }
 
-            if (_owner is not null && (_pending.Count > 0 || _settled.Count > 0))
+            if (_owner is not null && (_pending.Count > 0 || _settled.Count > 0 || _parked.Count > 0))
             {
-                Diag.Info($"profile upload: another account signed in, {_pending.Count.ToString(CultureInfo.InvariantCulture)} queued games dropped");
+                Diag.Info($"profile upload: another account signed in, {(_pending.Count + _parked.Count).ToString(CultureInfo.InvariantCulture)} queued games dropped");
             }
 
             _owner = userId;
             _pending.Clear();
             _index.Clear();
+            _parked.Clear();
+            _parkedIndex.Clear();
             _settled.Clear();
             _settledOrder.Clear();
             _backfillAfter = null;
+            _dropped = 0;
             DeleteSettledFile();
             _dirty = true;
             FlushLocked();
         }
     }
 
-    /// <summary>Whether the site has settled the event or it is already waiting.</summary>
+    /// <summary>Whether the site has settled the event, or it is already waiting or parked.</summary>
     public bool Knows(string eventId)
     {
         lock (_gate)
         {
-            return _settled.Contains(eventId) || _index.ContainsKey(eventId);
+            return _settled.ContainsKey(eventId) || _index.ContainsKey(eventId) || _parkedIndex.ContainsKey(eventId);
+        }
+    }
+
+    /// <summary>Where the event stands: settled (and how), waiting, parked, or unknown here.</summary>
+    public ProfileQueueState StateOf(string eventId)
+    {
+        lock (_gate)
+        {
+            if (_settled.TryGetValue(eventId, out var outcome))
+            {
+                return outcome switch
+                {
+                    null => new(ProfileSyncState.Sent, null),
+                    _ when outcome.StartsWith(WarningMark, StringComparison.Ordinal) => new(ProfileSyncState.SentWithoutStatistics, outcome[WarningMark.Length..]),
+                    _ when outcome.StartsWith(RejectedMark, StringComparison.Ordinal) => new(ProfileSyncState.Refused, outcome[RejectedMark.Length..]),
+                    _ => new(ProfileSyncState.Sent, null),
+                };
+            }
+
+            if (_parkedIndex.TryGetValue(eventId, out var parked))
+            {
+                return new(ProfileSyncState.Parked, parked.Value.Code);
+            }
+
+            return _index.ContainsKey(eventId) ? new(ProfileSyncState.Queued, null) : default;
         }
     }
 
     /// <summary>
     /// Queues events, not before <paramref name="notBefore"/>. An event already waiting is replaced in place (a game whose
-    /// rating arrived later); one the site has settled is skipped. Returns how many are waiting now that were not before
-    /// or were replaced (events dropped for the size bound are not counted). Call <see cref="Flush"/> afterwards.
+    /// rating arrived later); one the site has settled, or one parked, is skipped. Returns how many are waiting now that
+    /// were not before or were replaced (events dropped for the size bound are not counted). Call <see cref="Flush"/>
+    /// afterwards.
     /// </summary>
     public int Enqueue(IEnumerable<ProfileEvent> events, DateTime notBefore, string? owner = null)
     {
@@ -149,7 +267,7 @@ public sealed class ProfileUploadQueue
             var queued = new List<string>();
             foreach (var e in events)
             {
-                if (_settled.Contains(e.EventId))
+                if (_settled.ContainsKey(e.EventId) || _parkedIndex.ContainsKey(e.EventId))
                 {
                     continue;
                 }
@@ -178,28 +296,45 @@ public sealed class ProfileUploadQueue
 
             if (dropped > 0)
             {
-                Diag.Info($"profile upload: queue full, {dropped.ToString(CultureInfo.InvariantCulture)} oldest games dropped");
+                _dropped += dropped;
+                Diag.Info($"profile upload: queue full, {dropped.ToString(CultureInfo.InvariantCulture)} oldest games dropped (they stay in the history; a backfill sends them)");
             }
 
             return queued.Count(_index.ContainsKey);
         }
     }
 
-    /// <summary>Drops every waiting event and any backfill under way (the player turned sending off); written at once.</summary>
+    /// <summary>The player saw the overflow warning (or started a backfill, which sends those games): the count starts over.</summary>
+    public void ForgetDropped()
+    {
+        lock (_gate)
+        {
+            if (_dropped != 0)
+            {
+                _dropped = 0;
+                _dirty = true;
+            }
+        }
+    }
+
+    /// <summary>Drops every waiting and parked event and any backfill under way (the player turned sending off); written at once.</summary>
     public void ClearPending()
     {
         lock (_gate)
         {
-            if (_pending.Count > 0)
+            if (_pending.Count > 0 || _parked.Count > 0)
             {
-                Diag.Info($"profile upload: sending turned off, {_pending.Count.ToString(CultureInfo.InvariantCulture)} queued games dropped");
+                Diag.Info($"profile upload: sending turned off, {(_pending.Count + _parked.Count).ToString(CultureInfo.InvariantCulture)} queued games dropped");
             }
 
-            if (_pending.Count > 0 || _backfillAfter is not null)
+            if (_pending.Count > 0 || _parked.Count > 0 || _backfillAfter is not null || _dropped > 0)
             {
                 _pending.Clear();
                 _index.Clear();
+                _parked.Clear();
+                _parkedIndex.Clear();
                 _backfillAfter = null;
+                _dropped = 0;
                 _dirty = true;
                 FlushLocked();
             }
@@ -251,14 +386,21 @@ public sealed class ProfileUploadQueue
     /// sent from. An entry replaced while it was being sent (a newer version) stays: the site keeps the first copy of an
     /// id, so it goes out only to be acknowledged, and that is logged.
     /// </summary>
-    public void Settle(IEnumerable<(string EventId, long Version)> sent, string? owner = null)
+    public void Settle(IEnumerable<(string EventId, long Version)> sent, string? owner = null) =>
+        Settle(sent.Select(s => (s.EventId, s.Version, (string?)null)), owner);
+
+    /// <summary>
+    /// <see cref="Settle(IEnumerable{ValueTuple{string, long}}, string?)"/> with how the site settled each id: null when
+    /// accepted, <see cref="Rejected"/> or <see cref="Warned"/> with the site's code otherwise.
+    /// </summary>
+    public void Settle(IEnumerable<(string EventId, long Version, string? Outcome)> sent, string? owner = null)
     {
         lock (_gate)
         {
             // A reply can arrive after another account adopted the queue. Its acknowledgements belong to the old owner.
             if (owner is not null && owner != _owner) return;
             var appended = new List<string>();
-            foreach (var (id, version) in sent)
+            foreach (var (id, version, outcome) in sent)
             {
                 if (_index.TryGetValue(id, out var node))
                 {
@@ -275,10 +417,10 @@ public sealed class ProfileUploadQueue
                     _dirty = true;
                 }
 
-                if (_settled.Add(id))
+                if (_settled.TryAdd(id, outcome))
                 {
                     _settledOrder.AddLast(id);
-                    appended.Add(id);
+                    appended.Add(outcome is null ? id : id + "\t" + outcome);
                 }
             }
 
@@ -286,7 +428,66 @@ public sealed class ProfileUploadQueue
         }
     }
 
-    /// <summary>Writes the waiting events and the backfill cursor if anything changed since the last write.</summary>
+    /// <summary>The settled outcome of an event the site rejected with <paramref name="code"/>.</summary>
+    public static string Rejected(string code) => RejectedMark + code;
+
+    /// <summary>The settled outcome of an event the site stored without statistics (<paramref name="code"/>).</summary>
+    public static string Warned(string code) => WarningMark + code;
+
+    /// <summary>
+    /// Takes an event the site refused on its own (a 400/413/422 for a single event) out of the queue and keeps it aside
+    /// with the code: it is not retried by itself, is shown to the player, and goes again with <see cref="Unpark"/>.
+    /// Returns false when the entry changed meanwhile (a newer version waits) or belongs to another account.
+    /// </summary>
+    public bool Park(QueuedEvent sent, string code, DateTime at, string? owner = null)
+    {
+        lock (_gate)
+        {
+            if (owner is not null && owner != _owner) return false;
+            if (!_index.TryGetValue(sent.Event.EventId, out var node) || node.Value.Version != sent.Version)
+            {
+                return false;
+            }
+
+            _pending.Remove(node);
+            _index.Remove(sent.Event.EventId);
+            _parkedIndex[sent.Event.EventId] = _parked.AddLast(new ParkedItem(sent.Event, code, at));
+            while (_parked.Count > MaxParked && _parked.First is { } oldest)
+            {
+                _parkedIndex.Remove(oldest.Value.Event.EventId);
+                _parked.RemoveFirst();
+                _dropped++;
+            }
+
+            _dirty = true;
+            return true;
+        }
+    }
+
+    /// <summary>Puts every parked event back in the queue, due at <paramref name="now"/>; returns how many.</summary>
+    public int Unpark(DateTime now, string? owner = null)
+    {
+        lock (_gate)
+        {
+            if ((owner is not null && owner != _owner) || _parked.Count == 0) return 0;
+            var count = _parked.Count;
+            foreach (var parked in _parked)
+            {
+                var e = parked.Event;
+                if (!_index.ContainsKey(e.EventId) && !_settled.ContainsKey(e.EventId))
+                {
+                    _index[e.EventId] = _pending.AddLast(new Item(e, now, Encoding.UTF8.GetByteCount(e.ToJson().ToJsonString()) + 1, ++_version));
+                }
+            }
+
+            _parked.Clear();
+            _parkedIndex.Clear();
+            _dirty = true;
+            return count;
+        }
+    }
+
+    /// <summary>Writes the queue file if anything changed since the last write.</summary>
     public void Flush()
     {
         lock (_gate)
@@ -295,147 +496,7 @@ public sealed class ProfileUploadQueue
         }
     }
 
-    private void Load()
-    {
-        try
-        {
-            if (File.Exists(_path))
-            {
-                if (JsonNode.Parse(File.ReadAllText(_path)) is not JsonObject root || (int?)root["version"] != FormatVersion)
-                {
-                    Diag.Info("profile upload: queue file in an unknown format, starting empty");
-                    DeleteSettledFile();
-                    return;
-                }
-
-                _owner = (string?)root["owner"];
-                _backfillAfter = (long?)root["backfillAfter"];
-                foreach (var node in root["pending"] as JsonArray ?? [])
-                {
-                    if (node is JsonObject item && (string?)item["eventId"] is { Length: > 0 } id && (string?)item["type"] is { Length: > 0 } type
-                        && (string?)item["occurredAt"] is { Length: > 0 } at && item["payload"] is JsonObject payload && !_index.ContainsKey(id))
-                    {
-                        var notBefore = DateTime.TryParse((string?)item["notBefore"], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var nb)
-                            ? nb
-                            : DateTime.MinValue;
-                        var e = new ProfileEvent(id, type, at, (JsonObject)payload.DeepClone());
-                        _index[id] = _pending.AddLast(new Item(e, notBefore, Encoding.UTF8.GetByteCount(e.ToJson().ToJsonString()) + 1, ++_version));
-                    }
-                }
-            }
-
-            if (File.Exists(_settledPath))
-            {
-                foreach (var id in File.ReadLines(_settledPath))
-                {
-                    if (id.Length > 0 && _settled.Add(id))
-                    {
-                        _settledOrder.AddLast(id);
-                    }
-                }
-
-                // The append-only file grows; past the bound it is rewritten with the newest ids.
-                if (_settled.Count > MaxSettled)
-                {
-                    while (_settled.Count > MaxSettled && _settledOrder.First is { } oldest)
-                    {
-                        _settled.Remove(oldest.Value);
-                        _settledOrder.RemoveFirst();
-                    }
-
-                    WriteAtomically(_settledPath, string.Join('\n', _settledOrder) + "\n");
-                }
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or FormatException)
-        {
-            Diag.Error("profile upload: queue file unreadable, starting empty", ex);
-        }
-    }
-
-    // Under the lock.
-    private void FlushLocked()
-    {
-        if (!_dirty)
-        {
-            return;
-        }
-
-        var root = new JsonObject
-        {
-            ["version"] = FormatVersion,
-            ["owner"] = _owner,
-            ["backfillAfter"] = _backfillAfter,
-            ["pending"] = new JsonArray([.. _pending.Select(p =>
-            {
-                var json = p.Event.ToJson();
-                json.Remove("schemaVersion");
-                json["notBefore"] = p.NotBefore.ToString("O", CultureInfo.InvariantCulture);
-                return (JsonNode)json;
-            })]),
-        };
-
-        if (WriteAtomically(_path, root.ToJsonString()))
-        {
-            _dirty = false;
-        }
-    }
-
-    // Under the lock.
-    private void AppendSettled(List<string> ids)
-    {
-        if (ids.Count == 0)
-        {
-            return;
-        }
-
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_settledPath))!);
-            File.AppendAllText(_settledPath, string.Join('\n', ids) + "\n");
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Diag.Error("profile upload: saving settled ids failed", ex);
-        }
-    }
-
-    private void DeleteSettledFile()
-    {
-        try
-        {
-            File.Delete(_settledPath);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Diag.Error("profile upload: clearing settled ids failed", ex);
-        }
-    }
-
-    private static bool WriteAtomically(string path, string text)
-    {
-        var temp = $"{path}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-            File.WriteAllText(temp, text);
-            File.Move(temp, path, overwrite: true);
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Diag.Error("profile upload: saving the queue failed", ex);
-            try
-            {
-                File.Delete(temp);
-            }
-            catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException)
-            {
-            }
-
-            return false;
-        }
-    }
-
     private sealed record Item(ProfileEvent Event, DateTime NotBefore, int Bytes, long Version);
+
+    private sealed record ParkedItem(ProfileEvent Event, string Code, DateTime At);
 }

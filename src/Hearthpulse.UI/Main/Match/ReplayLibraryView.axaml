@@ -99,6 +99,14 @@
                         </Border>
                         <TextBlock Text="{Binding Rating}" Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Classes="tabular"
                                    Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip.Tip="{i:Loc Main.Game.RatingChange}" />
+                        <!-- The game on the hearthpulse.net profile: sent, waiting, not sent and why (the tooltip) -->
+                        <Panel Margin="8,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding Profile.Tip}" AutomationProperties.Name="{Binding Profile.Tip}"
+                               IsVisible="{Binding HasProfile}">
+                            <TextBlock Text="{Binding Profile.Glyph}" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Positive}" IsVisible="{Binding Profile.IsOk}" />
+                            <TextBlock Text="{Binding Profile.Glyph}" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource InfoCaution}" IsVisible="{Binding Profile.IsCaution}" />
+                            <TextBlock Text="{Binding Profile.Glyph}" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Negative}" IsVisible="{Binding Profile.IsBad}" />
+                            <TextBlock Text="{Binding Profile.Glyph}" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" IsVisible="{Binding Profile.IsQuiet}" />
+                        </Panel>
                     </StackPanel>
                     <TextBlock Text="{Binding When}" Classes="caption tabular" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding When}" />
                 </StackPanel>

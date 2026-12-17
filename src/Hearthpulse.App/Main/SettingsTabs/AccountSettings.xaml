@@ -80,6 +80,19 @@
 
                 <!-- Games to the profile on the site ("My statistics") -->
                 <TextBlock Text="{i:Loc Account.Center.Games}" Style="{StaticResource Label}" Margin="0,16,0,0" />
+                <!-- The one question after the first sign-in (opt-in, legal L-M1): what is sent, then yes or not now -->
+                <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
+                        Padding="12" Margin="0,8,0,4" Visibility="{Binding UploadConsentAsking, Converter={StaticResource Vis}}">
+                    <StackPanel>
+                        <TextBlock Text="{i:Loc Upload.Consent.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{i:Loc Upload.Consent.Text}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        <TextBlock Text="{i:Loc Upload.What}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Upload.Consent.Yes}" Command="{Binding AcceptUploadConsent}" Margin="0,0,8,0" />
+                            <Button Style="{StaticResource GhostButton}" Content="{i:Loc Upload.Consent.No}" Command="{Binding DeclineUploadConsent}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Upload.Switch}" IsChecked="{Binding UploadGames}" Margin="0,8,0,4">
                     <CheckBox.ToolTip>
                         <StackPanel>
@@ -106,18 +119,25 @@
                 </TextBlock>
                 <StackPanel Margin="0,8,0,0" Visibility="{Binding UploadGames, Converter={StaticResource Vis}}">
                     <TextBlock Text="{Binding AccountGamesSent}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding AccountGamesWaiting}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
-                               Visibility="{Binding AccountGamesWaiting, Converter={StaticResource Vis}}" />
                     <TextBlock Text="{Binding AccountGamesPause}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
                                Visibility="{Binding AccountGamesPause, Converter={StaticResource Vis}}" />
                     <TextBlock Text="{Binding AccountGamesProblems}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
                                Visibility="{Binding AccountGamesProblems, Converter={StaticResource Vis}}" />
+                    <!-- What needs the player (a stop, games kept aside or pushed out) and "Retry" -->
+                    <DockPanel Margin="0,4,0,0" Visibility="{Binding AccountGamesError, Converter={StaticResource Vis}}">
+                        <TextBlock DockPanel.Dock="Left" Text="&#xF04E7;" Style="{StaticResource Icon}" Foreground="{StaticResource InfoCaution}" VerticalAlignment="Top" Margin="0,1,6,0" />
+                        <TextBlock Text="{Binding AccountGamesError}" Foreground="{StaticResource InfoCaution}" TextWrapping="Wrap" />
+                    </DockPanel>
+                    <Button Style="{StaticResource GhostButton}" Content="{i:Loc Account.Center.Retry}" Command="{Binding RetryUpload}" HorizontalAlignment="Left" Margin="0,6,0,0"
+                            ToolTip="{i:Loc Account.Center.RetryTip}" Visibility="{Binding AccountCanRetryUpload, Converter={StaticResource Vis}}" />
                 </StackPanel>
                 <WrapPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding UploadGames, Converter={StaticResource Vis}}">
                     <Button Style="{StaticResource GhostButton}" Content="{i:Loc Upload.PastGames}" Command="{Binding UploadPastGames}" Margin="0,0,12,0"
                             ToolTip="{i:Loc Upload.PastGamesTip}" />
                     <TextBlock Text="{Binding UploadStatus}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </WrapPanel>
+                <TextBlock Text="{Binding AccountBackfillProgress}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Visibility="{Binding AccountBackfillProgress, Converter={StaticResource Vis}}" />
                 <TextBlock Text="{Binding UploadMessage}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
                            Visibility="{Binding UploadMessage, Converter={StaticResource Vis}}" />
 

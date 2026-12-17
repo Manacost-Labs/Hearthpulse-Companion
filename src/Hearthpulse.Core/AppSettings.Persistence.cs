@@ -18,12 +18,15 @@ public sealed partial class AppSettings
     /// </summary>
     internal static AppSettings Load(string path, Action retryPause)
     {
+        var signedIn = File.Exists(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? string.Empty, AccountFile));
         string? unpreserved = null;
         try
         {
             if (File.Exists(path))
             {
-                return FromJson(ReadWithRetry(path, retryPause));
+                var read = FromJson(ReadWithRetry(path, retryPause));
+                read.MigrateProfileUpload(signedIn);
+                return read;
             }
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
@@ -35,13 +38,57 @@ public sealed partial class AppSettings
             }
             else if (ex is JsonException && Salvage(path) is { } salvaged)
             {
+                salvaged.MigrateProfileUpload(signedIn);
                 return salvaged;
             }
         }
 
         var fresh = new AppSettings { _unpreservedFile = unpreserved };
         fresh.Migrate();
+        // A new install: off and not asked yet; the question comes after the first sign-in.
+        fresh.ProfileUploadConsentVersion = CurrentProfileUploadConsent;
         return fresh;
+    }
+
+    /// <summary>The saved sign-in beside settings.json (Accounts/TokenStore's file; only whether it exists is read).</summary>
+    private const string AccountFile = "account.dat";
+
+    private const int CurrentProfileUploadConsent = 1;
+
+    /// <summary>
+    /// The one-time move to opt-in sending (legal L-M1, docs/profile-upload.md "Consent"). Before it the switch was on by
+    /// default. A player signed in (a saved sign-in beside the file) with the switch on was sending games and keeps doing
+    /// so, counted as asked. A switch the player had turned off stays off, also counted as asked. Anyone else (on by the
+    /// old default, never signed in) goes off and is asked after signing in. Runs once per file.
+    /// </summary>
+    internal void MigrateProfileUpload(bool signedIn)
+    {
+        if (ProfileUploadConsentVersion >= CurrentProfileUploadConsent)
+        {
+            return;
+        }
+
+        ProfileUploadConsentVersion = CurrentProfileUploadConsent;
+        if (ProfileUploadAsked)
+        {
+            return;
+        }
+
+        if (!UploadGamesToProfile)
+        {
+            ProfileUploadAsked = true;
+            Diag.Info("settings: sending games to the profile was off before the opt-in and stays off");
+        }
+        else if (signedIn)
+        {
+            ProfileUploadAsked = true;
+            Diag.Info("settings: signed in and sending games before the opt-in, sending stays on");
+        }
+        else
+        {
+            UploadGamesToProfile = false;
+            Diag.Info("settings: sending games to the profile is opt-in now, the player is asked after signing in");
+        }
     }
 
     /// <summary>

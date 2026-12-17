@@ -116,6 +116,7 @@ public sealed partial class MainViewModel
             {
                 Raise(nameof(AccountSignedOut));
                 Raise(nameof(AccountShowProfile));
+                Raise(nameof(UploadConsentAsking));
                 Raise(nameof(AccountCodePanel));
             }
         }
@@ -281,5 +282,6 @@ public sealed partial class MainViewModel
         Raise(nameof(AccountSubscription));
         Raise(nameof(AccountHasSubscription));
         RaiseAccountCenter();
+        RefreshProfileMarkers();
     }
 }

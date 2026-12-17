@@ -30,6 +30,7 @@ public sealed partial class MainViewModel
     private RelayCommand? _openAccountReplays;
     private RelayCommand? _confirmUploadOff;
     private RelayCommand? _keepUploadOn;
+    private RelayCommand? _retryUpload;
     private bool _accountChecking;
     private int _uploadOffPending;
     private int _siteReplays;
@@ -95,24 +96,38 @@ public sealed partial class MainViewModel
 
     // ---- games in the profile ------------------------------------------------------------------
 
-    /// <summary>"Отправлено 12 игр · последняя — 14:02", or that none went yet.</summary>
-    public string AccountGamesSent => _account?.Activity is not { } a
-        ? string.Empty
-        : a.GamesSent > 0 && a.LastGameSentAt is { } last
-            ? Loc.P("Account.Center.GamesSent", a.GamesSent, AccountConnection.Clock(last, AccountClock()))
-            : Loc.T("Account.Center.GamesNone");
+    /// <summary>
+    /// "Отправлено 12 игр · последняя отправка 5 мин назад · в очереди 3", or that none went yet (with what waits).
+    /// </summary>
+    public string AccountGamesSent
+    {
+        get
+        {
+            if (_account?.Activity is not { } a)
+            {
+                return string.Empty;
+            }
+
+            var sent = a.GamesSent > 0 && a.LastGameSentAt is { } last
+                ? Loc.P("Account.Center.GamesSent", a.GamesSent, Ago(last))
+                : Loc.T("Account.Center.GamesNone");
+            return UploadGames && _uploader?.PendingCount is > 0 and var n
+                ? sent.TrimEnd('.') + " · " + Loc.F("Account.Center.InQueue", n)
+                : sent;
+        }
+    }
 
     /// <summary>"Ждут отправки: 3"; empty when nothing waits or sending is off.</summary>
     public string AccountGamesWaiting => UploadGames && _uploader?.PendingCount is > 0 and var n
         ? Loc.F("Account.Center.Waiting", n)
         : string.Empty;
 
-    /// <summary>Why sending waits and when it tries again; empty while it is not paused.</summary>
+    /// <summary>Why sending waits and when it tries again; empty while it is not paused (or stopped: see <see cref="AccountGamesError"/>).</summary>
     public string AccountGamesPause
     {
         get
         {
-            if (!UploadGames || _account?.Activity[SiteService.Games] is not { Failing: true, LastError: var code } games)
+            if (!UploadGames || _uploader?.Halted is not null || _account?.Activity[SiteService.Games] is not { Failing: true, LastError: var code } games)
             {
                 return string.Empty;
             }
@@ -122,6 +137,44 @@ public sealed partial class MainViewModel
                 ? Loc.F("Account.Center.GamesPaused", reason, AccountConnection.Clock(next, AccountClock()))
                 : Loc.F("Account.Center.GamesPausedNow", reason);
         }
+    }
+
+    /// <summary>
+    /// What needs the player: sending stopped by the site, games the site refused on their own and kept aside, games the
+    /// full queue pushed out. Empty when none.
+    /// </summary>
+    public string AccountGamesError => !UploadGames || _uploader is not { } u
+        ? string.Empty
+        : string.Join(' ', new[]
+        {
+            u.Halted is { } code ? Loc.F("Account.Center.Halted", code) : null,
+            u.ParkedCount > 0 ? Loc.P("Account.Center.Parked", u.ParkedCount) : null,
+            u.DroppedCount > 0 ? Loc.P("Account.Center.Dropped", u.DroppedCount) : null,
+        }.OfType<string>());
+
+    /// <summary>"Повторить" shows while there is something to retry: a stop, a pause or games kept aside.</summary>
+    public bool AccountCanRetryUpload => UploadGames && AccountSignedIn && _uploader?.CanRetry == true;
+
+    /// <summary>Ends a stop or a pause and sends the games kept aside again.</summary>
+    public RelayCommand RetryUpload => _retryUpload ??= new RelayCommand(() =>
+    {
+        _uploader?.RetryNow();
+        RaiseAccountCenter();
+    });
+
+    /// <summary>"Прошлые игры: 1000 из 4210" while "Send past games" reads the history; empty otherwise.</summary>
+    public string AccountBackfillProgress => UploadGames && _uploader?.BackfillProgress is { } p
+        ? Loc.F("Upload.Backfill", p.Done, p.Total)
+        : string.Empty;
+
+    /// <summary>"только что", "5 мин назад", "2 ч назад", else the day.</summary>
+    private string Ago(DateTime utc)
+    {
+        var gone = AccountClock() - utc;
+        return gone < TimeSpan.FromMinutes(1) ? Loc.T("Upload.Ago.Now")
+            : gone < TimeSpan.FromHours(1) ? Loc.F("Upload.Ago.Minutes", (int)gone.TotalMinutes)
+            : gone < TimeSpan.FromDays(1) ? Loc.F("Upload.Ago.Hours", (int)gone.TotalHours)
+            : Loc.F("Upload.Ago.Day", LocalDay(utc));
     }
 
     /// <summary>"Отклонено сайтом: 2 · сохранено без статистики: 1" (all time); empty when none.</summary>
@@ -299,6 +352,10 @@ public sealed partial class MainViewModel
         Raise(nameof(AccountGamesWaiting));
         Raise(nameof(AccountGamesPause));
         Raise(nameof(AccountGamesProblems));
+        Raise(nameof(AccountGamesError));
+        Raise(nameof(AccountCanRetryUpload));
+        Raise(nameof(AccountBackfillProgress));
+        Raise(nameof(UploadConsentAsking));
         Raise(nameof(AccountReplaysText));
         Raise(nameof(AccountReplaysUnavailable));
         Raise(nameof(AccountLimitsText));

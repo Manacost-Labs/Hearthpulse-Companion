@@ -13,7 +13,7 @@
   "Account.Center.CheckNowTip": "Ask the site again for your profile, subscription and limits",
   "Account.Center.Checking": "Checking…",
   "Account.Center.Games": "Games in your profile",
-  "Account.Center.GamesSent": "{0} game sent · the last at {1}|{0} games sent · the last at {1}",
+  "Account.Center.GamesSent": "{0} game sent · last sent {1}|{0} games sent · last sent {1}",
   "Account.Center.GamesNone": "No games sent yet.",
   "Account.Center.Waiting": "Waiting to be sent: {0}",
   "Account.Center.GamesPaused": "Sending is paused: {0}. Next try at {1}.",
@@ -41,5 +41,11 @@
   "Account.Center.CrashOn": "On: reports of new crashes go to hearthpulse.net by themselves (Settings → Data).",
   "Account.Center.CrashOff": "Off: a report goes to hearthpulse.net only when you press \"Send report\" in the error window (Settings → Data).",
   "Account.Library.Open": "Open on the site",
-  "Account.Library.OpenFailed": "Couldn't open the link in the browser."
+  "Account.Library.OpenFailed": "Couldn't open the link in the browser.",
+  "Account.Center.InQueue": "{0} in queue",
+  "Account.Center.Halted": "The site doesn't take games right now ({0}). Sending is stopped until you retry; nothing is lost.",
+  "Account.Center.Parked": "{0} game was refused by the site on its own and is kept aside.|{0} games were refused by the site on their own and are kept aside.",
+  "Account.Center.Dropped": "{0} game didn't fit in the queue. It is in your history; “Send past games” sends it.|{0} games didn't fit in the queue. They are in your history; “Send past games” sends them.",
+  "Account.Center.Retry": "Retry",
+  "Account.Center.RetryTip": "Send what waits now and try the games the site refused again"
 }

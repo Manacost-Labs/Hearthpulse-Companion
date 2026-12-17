@@ -415,6 +415,16 @@
                             <Grid>
                                 <StackPanel>
                                     <ItemsControl ItemsSource="{Binding Top.Hand}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
+                                    <!-- The board: a lit table under both heroes and both boards (an original design, theme colours) -->
+                                    <Border x:Name="BoardPlate" CornerRadius="{StaticResource RadiusLarge}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2" Padding="10,2" Margin="0,6">
+                                        <Border.Background>
+                                            <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.7" RadiusY="0.6">
+                                                <GradientStop Color="{StaticResource Surface3Color}" Offset="0" />
+                                                <GradientStop Color="{StaticResource Surface2Color}" Offset="0.6" />
+                                                <GradientStop Color="{StaticResource SurfaceColor}" Offset="1" />
+                                            </RadialGradientBrush>
+                                        </Border.Background>
+                                        <StackPanel>
                                     <ContentControl Content="{Binding Top}" ContentTemplate="{StaticResource HeroLine}" />
                                     <ItemsControl ItemsSource="{Binding Top.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
                                     <!-- The step: whose it is shows in the edge and turn colour (gold yours, second accent theirs) -->
@@ -452,6 +462,8 @@
                                                   Visibility="{Binding Choices.Count, Converter={StaticResource Vis}}" />
                                     <ItemsControl ItemsSource="{Binding Bottom.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
                                     <ContentControl Content="{Binding Bottom}" ContentTemplate="{StaticResource HeroLine}" />
+                                        </StackPanel>
+                                    </Border>
                                     <ItemsControl ItemsSource="{Binding Bottom.Hand}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
                                 </StackPanel>
                                 <mt:MatchArrowLayer x:Name="Arrow" From="{Binding ActorRef}" To="{Binding TargetRef}" IsAttack="{Binding IsAttack}" Local="{Binding LocalActs}"

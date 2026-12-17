@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace Hearthpulse.App;
 
@@ -42,6 +43,7 @@ public partial class App
 
             await RenderMatchTableAsync(folder, page);
             await RenderMatchNavigationAsync(folder, page);
+            await RenderReplayModesAsync(folder, page);
         }
 
 
@@ -52,6 +54,67 @@ public partial class App
         }
 
         _mainViewModel.MatchPage.Back.Execute(null);
+    }
+
+    /// <summary>
+    /// The Replay tab in both modes at the same step: <c>main-match-replay-table.png</c> (the native board) and
+    /// <c>main-match-replay-3d.png</c> (the player's page in the tab). The page's WebView2 is a native window, which
+    /// <c>RenderTargetBitmap</c> does not draw, so its own picture (<c>CapturePreviewAsync</c>) is laid where it shows.
+    /// Without the player (or without the pack: the page's notice) the 3D frame is what the page shows.
+    /// </summary>
+    private async Task RenderReplayModesAsync(string folder, Main.Match.MatchViewModel page)
+    {
+        page.ShowReplay = true;
+        page.Frame = page.FrameMax * 2 / 3;
+        page.Replay3DInline = false;
+        await SaveMatchAsync(folder, "main-match-replay-table", full: false);
+        if (!page.ShowReplay3D)
+        {
+            Console.WriteLine("main-match-replay-3d: skipped, the app has no player or the game no file it serves");
+            return;
+        }
+
+        page.Replay3DInline = true;
+        _main.ShowPage("History");
+        await Task.Delay(TimeSpan.FromSeconds(15));
+        _main.UpdateLayout();
+        var shot = Path.Combine(folder, "main-match-replay-3d.png");
+        Save(_main, shot);
+        if (_main.MatchDetails.FindName("Inline3D") is Main.Match.ReplayPlayerView { Web.CoreWebView2: { } core } view && view.ActualWidth > 0)
+        {
+            using var picture = new MemoryStream();
+            await core.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, picture);
+            picture.Position = 0;
+            var web = BitmapFrame.Create(picture, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            var at = view.TranslatePoint(new Point(0, 0), _main);
+            BitmapFrame board;
+            using (var saved = File.OpenRead(shot))
+            {
+                board = BitmapFrame.Create(saved, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            }
+
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen())
+            {
+                dc.DrawImage(board, new Rect(0, 0, _main.ActualWidth, _main.ActualHeight));
+                dc.PushClip(new RectangleGeometry(new Rect(0, 0, _main.ActualWidth, _main.ActualHeight)));
+                dc.DrawImage(web, new Rect(at, new Size(view.ActualWidth, view.ActualHeight)));
+                dc.Pop();
+            }
+
+            var bitmap = new RenderTargetBitmap((int)Math.Ceiling(_main.ActualWidth), (int)Math.Ceiling(_main.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(visual);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using var stream = File.Create(shot);
+            encoder.Save(stream);
+        }
+        else
+        {
+            Console.WriteLine("main-match-replay-3d: no web view on screen (the page's notice, or no WebView2 runtime)");
+        }
+
+        page.Replay3DInline = false;
     }
 
     /// <summary>

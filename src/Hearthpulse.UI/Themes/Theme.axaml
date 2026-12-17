@@ -430,7 +430,8 @@
             <SolidColorBrush x:Key="KeywordStatPlain" Color="#FFFFFF" />
             <SolidColorBrush x:Key="KeywordStatBuffed" Color="#38F424" />
             <SolidColorBrush x:Key="KeywordStatDamaged" Color="#FF5A4C" />
-            <SolidColorBrush x:Key="KeywordStatOutline" Color="#050508" />
+            <Color x:Key="KeywordStatOutlineColor">#050508</Color>
+            <SolidColorBrush x:Key="KeywordStatOutline" Color="{StaticResource KeywordStatOutlineColor}" />
             <Color x:Key="TierTripleColor">#FFC857</Color>
             <!-- The triple frame's halo: a wide stroke of it under the gold line (twice over, so its core is brighter) -->
             <SolidColorBrush x:Key="TierTripleGlow" Color="{StaticResource TierTripleColor}" Opacity="0.35" />

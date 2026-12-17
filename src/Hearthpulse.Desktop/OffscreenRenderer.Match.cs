@@ -44,6 +44,18 @@ internal static partial class OffscreenRenderer
             page.Frame = page.FrameMax * 2 / 3;
             await RenderMatchNavigationAsync(main, view, page, folder);
 
+            // The Replay tab in both modes. The 3D board's NativeWebView is a native child window, which the headless
+            // render cannot draw: the frame shows the tab, its switch and bar, and the page's place.
+            page.Replay3DInline = false;
+            await Save(main, Path.Combine(folder, "main-match-replay-table.png"));
+            if (page.ShowReplay3D)
+            {
+                page.Replay3DInline = true;
+                await Task.Delay(TimeSpan.FromSeconds(3));
+                await Save(main, Path.Combine(folder, "main-match-replay-3d.png"));
+                page.Replay3DInline = false;
+            }
+
             // Phone width: the turn's actions go under the table.
             main.Width = 420;
             main.Height = 2600;

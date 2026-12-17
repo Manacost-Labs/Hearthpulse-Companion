@@ -107,6 +107,14 @@ lets the page go, with its GPU work.
 - Avalonia: `NativeWebView` in the same place.
 - The bar above the page has "Open in a window" for a second screen, and "Open in browser".
 
+"Table" (and every app without the player or without a web view) is the native board, drawn by the app in an original
+game-style design with theme colours only: minions as oval portraits with round attack and health gems (white numbers
+with a dark outline; damaged health red on a dark gem), Taunt as a shield behind, Divine Shield as a ring, golden as a
+lit rim; heroes under an arched frame with a health gem and an armor shield; mana crystals (`MatchTableSide.Crystals`);
+hand cards with a mana gem, the art under an arch and a name banner (the opponent's face down); all on a lit table
+(`BoardPlate`). Its only pictures are card art from the HearthstoneJSON CDN (cached); no game-client file is used.
+Checks: `MatchNativeBoardTests`.
+
 The window shows a notice in place of the page when the page cannot play:
 
 - No pack: what the pack is, the build command (read-only, to copy), "Check again", and "Open in browser" is hidden

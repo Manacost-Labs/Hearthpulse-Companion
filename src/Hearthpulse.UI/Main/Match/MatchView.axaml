@@ -357,6 +357,16 @@
                             <Panel DataContext="{Binding Table}" x:DataType="mt:MatchTable">
                                 <StackPanel Classes="ctTable" Classes.attack="{Binding IsAttack}" Classes.mine="{Binding LocalActs}">
                                     <ItemsControl ItemsSource="{Binding Top.Hand}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
+                                    <!-- The board: a lit table under both heroes and both boards (an original design, theme colours) -->
+                                    <Border Name="BoardPlate" CornerRadius="{StaticResource RadiusLarge}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2" Padding="10,2" Margin="0,6">
+                                        <Border.Background>
+                                            <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="70%" RadiusY="60%">
+                                                <GradientStop Color="{StaticResource Surface3Color}" Offset="0" />
+                                                <GradientStop Color="{StaticResource Surface2Color}" Offset="0.6" />
+                                                <GradientStop Color="{StaticResource SurfaceColor}" Offset="1" />
+                                            </RadialGradientBrush>
+                                        </Border.Background>
+                                        <StackPanel>
                                     <ContentControl Content="{Binding Top}" ContentTemplate="{StaticResource HeroLine}" />
                                     <ItemsControl ItemsSource="{Binding Top.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
                                     <Border Classes="stepBar" Classes.mine="{Binding LocalActs}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0" mt:MatchArrowLayer.Middle="True">
@@ -371,6 +381,8 @@
                                                   IsVisible="{Binding Choices.Count}" />
                                     <ItemsControl ItemsSource="{Binding Bottom.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
                                     <ContentControl Content="{Binding Bottom}" ContentTemplate="{StaticResource HeroLine}" />
+                                        </StackPanel>
+                                    </Border>
                                     <ItemsControl ItemsSource="{Binding Bottom.Hand}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
                                 </StackPanel>
                                 <mt:MatchArrowLayer Name="Arrow" From="{Binding ActorRef}" To="{Binding TargetRef}" IsAttack="{Binding IsAttack}" Local="{Binding LocalActs}"

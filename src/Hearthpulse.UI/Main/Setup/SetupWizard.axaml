@@ -4,6 +4,7 @@
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              xmlns:mg="using:Hearthpulse.UI.Main.Migration"
+             xmlns:o="using:Hearthpulse.UI.Overlay"
              x:Class="Hearthpulse.UI.Main.Setup.SetupWizard"
              x:DataType="m:MainViewModel">
     <!-- The setup wizard (D4, MainViewModel.Setup.cs) over the page (Graphite): a flat card with a bar per step, the step's
@@ -21,6 +22,8 @@
     <UserControl.Styles>
         <!-- The settings pill switch (the look step) -->
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
+        <!-- The layout step's preview: the deck panel takes the overlay's look, as in Settings > Overlay -->
+        <StyleInclude Source="avares://Hearthpulse.UI/Overlay/OverlayLook.axaml" />
         <!-- A step's bar: a line, a dimmer accent once its step is done, the accent while open. The base values are styles
              too: a local value would outrank .done and .current. -->
         <Style Selector="Border.stepBar">
@@ -60,6 +63,19 @@
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="Margin" Value="0,8,0,24" />
         </Style>
+        <!-- The last step's checklist: a muted ring, a check once a step is done, the accent on the open one -->
+        <Style Selector="TextBlock.stepMark">
+            <Setter Property="Text" Value="&#xF0130;" />
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        </Style>
+        <Style Selector="TextBlock.stepMark.done">
+            <Setter Property="Text" Value="&#xF05E0;" />
+            <Setter Property="Foreground" Value="{StaticResource Positive}" />
+        </Style>
+        <Style Selector="TextBlock.stepMark.current">
+            <Setter Property="Text" Value="&#xF05E0;" />
+            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        </Style>
         <!-- The step's area keeps one height, so the card does not jump between steps; in compact it takes what its step needs -->
         <Style Selector="Grid.setupStep">
             <Setter Property="Height" Value="320" />
@@ -78,6 +94,9 @@
         <Style Selector="m|MainView.compact Grid.setupStep">
             <Setter Property="Height" Value="NaN" />
         </Style>
+        <Style Selector="m|MainView.compact Border.artPanel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
     </UserControl.Styles>
     <!-- Tab stays inside the wizard while it covers the page (Esc closes it: MainView.OnWindowKeyDown) -->
     <Panel Background="{StaticResource SetupScrim}" KeyboardNavigation.TabNavigation="Cycle">
@@ -86,8 +105,8 @@
                 <StackPanel>
                     <!-- Header: Skip on the right, the logo on the left, the wizard's name and its line wrap in what is left -->
                     <DockPanel>
-                        <Button Name="SkipButton" DockPanel.Dock="Right" Classes="ghost" Content="{i:Loc Setup.Skip}" Command="{Binding CloseSetup}"
-                                Padding="12,0" MinHeight="32" VerticalAlignment="Center" />
+                        <Button Name="SkipButton" DockPanel.Dock="Right" Classes="mutedLink" Content="{i:Loc Setup.Skip}" Command="{Binding CloseSetup}"
+                                VerticalAlignment="Center" />
                         <Image DockPanel.Dock="Left" Classes="wide" Source="{StaticResource HearthpulseLogo}" Width="32" Height="32" VerticalAlignment="Center" />
                         <StackPanel Margin="12,0,16,0" VerticalAlignment="Center">
                             <TextBlock Text="{i:Loc Setup.Title}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextWrapping="Wrap"
@@ -125,8 +144,9 @@
 
                     <!-- The step: its title, a line on it, its action -->
                     <Grid Classes="setupStep">
-                        <!-- 1. Game logs: what they are for, whether they are on, one button that turns them on -->
-                        <StackPanel IsVisible="{Binding SetupOnLogs}">
+                        <!-- 1. Game logs: what they are for, whether they are on, one button that turns them on; the innkeeper beside -->
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SetupOnLogs}">
+                        <StackPanel>
                             <TextBlock Text="{i:Loc Setup.Logs.Title}" Classes="stepTitle" AutomationProperties.HeadingLevel="2" />
                             <TextBlock Text="{i:Loc Setup.Logs.Text}" Classes="stepText" />
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
@@ -139,6 +159,8 @@
                             <TextBlock Text="{Binding SetupLogsNote}" Classes="caption" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"
                                        IsVisible="{Binding SetupLogsNote, Converter={StaticResource Truthy}}" />
                         </StackPanel>
+                        <Border Grid.Column="1" Classes="artPanel" i:CardArt.Splash="TB_BaconShopBob" />
+                        </Grid>
 
                         <!-- 2. Moving from HDT or Firestone: the existing migration card, as in Settings > Data -->
                         <StackPanel IsVisible="{Binding SetupOnMigration}">
@@ -147,12 +169,23 @@
                             <mg:MigrationCard DataContext="{Binding Migration}" Full="True" Embedded="True" />
                         </StackPanel>
 
-                        <!-- 3. The overlay panels: what they show, one button into the layout mode -->
-                        <StackPanel IsVisible="{Binding SetupOnLayout}">
+                        <!-- 3. The overlay panels: what they show, one button into the layout mode; beside, the deck panel over a
+                             sample game, as the preview in Settings > Overlay -->
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SetupOnLayout}">
+                        <StackPanel>
                             <TextBlock Text="{i:Loc Setup.Layout.Title}" Classes="stepTitle" AutomationProperties.HeadingLevel="2" />
                             <TextBlock Text="{i:Loc Setup.Layout.Text}" Classes="stepText" />
                             <Button Name="ArrangeButton" Classes="ghost primary" Content="{i:Loc Settings.Layout.Arrange}" Click="OnArrange" HorizontalAlignment="Left" />
                         </StackPanel>
+                        <!-- The art a little taller than the step on both ends, so the splash's light edges fall outside the clip -->
+                        <Border Grid.Column="1" Classes="artPanel" AutomationProperties.Name="{i:Loc Settings.Overlay.Preview}">
+                            <Border Height="400" Margin="0,-40,0,0" VerticalAlignment="Top" Background="{StaticResource Surface4}" i:CardArt.Splash="CS2_032">
+                                <Border Classes.compactRows="{Binding PreviewCompact}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,52,0,0" IsHitTestVisible="False">
+                                    <o:DeckPanel DataContext="{Binding OverlayPreviewModel}" Focusable="False" />
+                                </Border>
+                            </Border>
+                        </Border>
+                        </Grid>
 
                         <!-- 4. The look: the theme presets and the background characters -->
                         <!-- The gallery scrolls inside the step's fixed height (thirteen themes take four rows), the switch stays under it -->
@@ -179,11 +212,25 @@
                                       ToolTip.Tip="{i:Loc Settings.Theme.PageHeroesTip}" />
                         </Grid>
 
-                        <!-- 5. Done: what happens next -->
-                        <StackPanel IsVisible="{Binding SetupOnDone}">
+                        <!-- 5. Done: what happens next, the steps as a checklist; a celebration beside -->
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SetupOnDone}">
+                        <StackPanel>
                             <TextBlock Text="{i:Loc Setup.Done.Title}" Classes="stepTitle" AutomationProperties.HeadingLevel="2" />
                             <TextBlock Text="{i:Loc Setup.Done.Text}" Classes="stepText" />
+                            <ItemsControl ItemsSource="{Binding SetupSteps}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:SetupStepItem">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                            <TextBlock Classes="icon stepMark" Classes.done="{Binding Done}" Classes.current="{Binding Current}" FontSize="{StaticResource FontSizeIcon}"
+                                                       Margin="0,0,10,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Title}" Foreground="{StaticResource Text}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
+                        <Border Grid.Column="1" Classes="artPanel" i:CardArt.Splash="GIFT_01" />
+                        </Grid>
                     </Grid>
 
                     <!-- Under a line: Back at the left; Next, and Start on the last step, at the right -->

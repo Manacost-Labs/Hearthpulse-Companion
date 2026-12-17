@@ -178,19 +178,9 @@
                                 <CheckBox x:Name="OverlaySwitch" Grid.Column="1" Style="{StaticResource Switch}" Content="{i:Loc Main.Live.Overlay}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold"
                                           Margin="12,0,0,0" IsChecked="{Binding Settings.OverlayEnabled, Mode=OneTime}" Click="OnOverlaySwitch" ToolTip="{i:Loc Main.Live.OverlayTip}" />
                             </Grid>
-                            <Button x:Name="PanelsMenuButton" HorizontalAlignment="Left" Margin="36,2,0,0" Click="OnPanelsMenu"
+                            <!-- The theme's muted link (as the wizard's Skip); its 4 px inset sits under the switch's label -->
+                            <Button x:Name="PanelsMenuButton" Style="{StaticResource MutedLink}" HorizontalAlignment="Left" Margin="32,0,0,0" MinHeight="24" Click="OnPanelsMenu"
                                     ToolTip="{i:Loc Main.Live.PanelsTip}" AutomationProperties.Name="{i:Loc Main.Live.Panels}">
-                                <Button.Style>
-                                    <Style TargetType="Button" BasedOn="{StaticResource BareRow}">
-                                        <Setter Property="Foreground" Value="{StaticResource Muted}" />
-                                        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
-                                        <Style.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Foreground" Value="{StaticResource Text}" />
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
                                 <TextBlock Text="{i:Loc Main.Live.AllPanels}" />
                                 <Button.ContextMenu>
                                     <ContextMenu ItemsSource="{Binding PanelToggles}">

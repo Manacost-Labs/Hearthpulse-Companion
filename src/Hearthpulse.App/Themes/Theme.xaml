@@ -1221,6 +1221,57 @@
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
 
+    <!-- ===== Art beside words (Graphite, from the setup wizard; review 11 made it the theme's): a flat art panel, art at
+         the edge and the words on the calm surface. Same as the Avalonia Border.artPanel. ===== -->
+    <Style x:Key="ArtPanel" TargetType="Border">
+        <Setter Property="Width" Value="256" />
+        <Setter Property="Margin" Value="24,0,0,0" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Background" Value="{StaticResource Surface4}" />
+    </Style>
+    <!-- ===== A muted text link (the wizard's Skip, the sidebar's Panels…; review 11): not a boxed button; the text
+         brightens under the pointer and with the focus, which is an underline. Same as the Avalonia Button.mutedLink. ===== -->
+    <Style x:Key="MutedLink" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Cursor" Value="Hand" />
+        <!-- The keyboard focus as a link's underline under the word, not a box around it -->
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style>
+                    <Setter Property="Control.Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Border BorderThickness="0,0,0,1" BorderBrush="{StaticResource Text}" Margin="4,0,4,6" SnapsToDevicePixels="True" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Text}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Text}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- ===== Slider: thin track, round handle, the fill runs to the handle's centre (as in the Avalonia theme) ===== -->
     <Style x:Key="SliderThumb" TargetType="Thumb">
         <Setter Property="Template">

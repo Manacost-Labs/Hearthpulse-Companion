@@ -1132,6 +1132,41 @@
         <Setter Property="Padding" Value="0,16,0,8" />
     </Style>
 
+    <!-- ===== Art beside words (Graphite, from the setup wizard; review 11 made it the theme's): a flat art panel, art at
+         the edge and the words on the calm surface. Same as the WPF ArtPanel. ===== -->
+    <Style Selector="Border.artPanel">
+        <Setter Property="Width" Value="256" />
+        <Setter Property="Margin" Value="24,0,0,0" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Background" Value="{StaticResource Surface4}" />
+    </Style>
+    <!-- ===== A muted text link (the wizard's Skip, the sidebar's Panels…; review 11): not a boxed button; the text
+         brightens under the pointer and with the focus, which is an underline. Same as the WPF MutedLink. ===== -->
+    <Style Selector="Button.mutedLink">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Cursor" Value="Hand" />
+        <!-- The keyboard focus as a link's underline under the word, not a box around it -->
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderThickness="0,0,0,1" BorderBrush="{StaticResource Text}" Margin="4,0,4,6" />
+            </FocusAdornerTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="Link" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" Content="{TemplateBinding Content}"
+                                  Foreground="{TemplateBinding Foreground}" VerticalContentAlignment="Center" />
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.mutedLink:pointerover, Button.mutedLink:focus-visible">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+    </Style>
+
     <!-- ===== List rows (Graphite, the mockup's tables): a 1 px line under each row, a soft highlight on hover ===== -->
     <Style Selector="Border.row">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />

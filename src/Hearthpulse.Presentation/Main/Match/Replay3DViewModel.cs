@@ -18,7 +18,7 @@ namespace Hearthpulse.UI.Main.Match;
 /// The 3D replay's window (<c>docs/replay-3d.md</c>): the player's page in a web view, or a notice in its place when the
 /// asset pack is missing or the system has no web view; "Open in browser" either way.
 /// </summary>
-public sealed class Replay3DViewModel : Observable
+public sealed partial class Replay3DViewModel : Observable
 {
     private readonly ReplayPlayerServer _server;
     private readonly string? _hearthstone;
@@ -105,25 +105,30 @@ public sealed class Replay3DViewModel : Observable
         }
     }
 
-    /// <summary>The page goes in the web view: the pack is there and a web view started.</summary>
-    public bool ShowPlayer => _state == ReplayPlayerState.Ready && !_webViewMissing;
+    /// <summary>
+    /// The page goes in the web view: the pack is there, a web view started, and the player has not stopped on an error
+    /// (its notice is the app's own, in the page's place: nothing can be drawn over a web view).
+    /// </summary>
+    public bool ShowPlayer => _state == ReplayPlayerState.Ready && !_webViewMissing && _error is null;
 
     public bool ShowNotice => !ShowPlayer;
 
-    public string NoticeTitle => Loc.T(_webViewMissing && _state == ReplayPlayerState.Ready ? "Replay3D.NoWebView.Title"
+    public string NoticeTitle => _error is { } error ? ErrorTitle(error)
+        : Loc.T(_webViewMissing && _state == ReplayPlayerState.Ready ? "Replay3D.NoWebView.Title"
         : _state == ReplayPlayerState.NoPlayer ? "Replay3D.NoPlayer.Title"
         : "Replay3D.NoAssets.Title");
 
-    public string NoticeText => _webViewMissing && _state == ReplayPlayerState.Ready ? Loc.T("Replay3D.NoWebView.Text")
+    public string NoticeText => _error is { } error ? ErrorText(error)
+        : _webViewMissing && _state == ReplayPlayerState.Ready ? Loc.T("Replay3D.NoWebView.Text")
         : _state == ReplayPlayerState.NoPlayer ? Loc.T("Replay3D.NoPlayer.Text")
         : Loc.F("Replay3D.NoAssets.Text", ReplayPlayerFolders.DefaultAssets);
 
     /// <summary>The pack's build command with this computer's folders, for a missing pack; empty otherwise.</summary>
-    public string BuildCommand => _state == ReplayPlayerState.NoAssets
+    public string BuildCommand => ShowBuildCommand
         ? ReplayPlayerFolders.BuildCommand(_hearthstone, ReplayPlayerFolders.DefaultAssets)
         : string.Empty;
 
-    public bool ShowBuildCommand => _state == ReplayPlayerState.NoAssets;
+    public bool ShowBuildCommand => _state == ReplayPlayerState.NoAssets && _error is null;
 
     /// <summary>The browser plays only with the pack and the page there, like the window.</summary>
     public bool CanOpenInBrowser => _state == ReplayPlayerState.Ready;
@@ -144,9 +149,6 @@ public sealed class Replay3DViewModel : Observable
         }
     }
 
-    // The player's steps and turns are a few hundred; past these a message is not the player's.
-    private const int MaxStep = 1_000_000;
-    private const int MaxTurn = 10_000;
     private int _step = -1;
     private int _goTo = -1;
     private int _turn;
@@ -156,55 +158,6 @@ public sealed class Replay3DViewModel : Observable
 
     /// <summary>The game's turn of <see cref="Step"/>: 0 for the start and the mulligan.</summary>
     public int Turn { get => _turn; private set => Set(ref _turn, value); }
-
-    /// <summary>
-    /// The page's message (JSON of <c>{ type: 'hp-replay-step', step, turn }</c>, docs/replay-3d.md "Steps"): the step
-    /// and turn on the board. Anything else, or numbers out of range, is ignored; false then.
-    /// </summary>
-    public bool ReadPageMessage(string? json)
-    {
-        if (string.IsNullOrEmpty(json) || json.Length > 256)
-        {
-            return false;
-        }
-
-        try
-        {
-            using var doc = System.Text.Json.JsonDocument.Parse(json);
-            var root = doc.RootElement;
-            // Avalonia's bridge hands over the JSON text, which a web view may pass on as a JSON string of it.
-            if (root.ValueKind == System.Text.Json.JsonValueKind.String)
-            {
-                var inner = root.GetString();
-                return !string.Equals(inner, json, StringComparison.Ordinal) && inner is not null && inner.StartsWith('{') && ReadPageMessage(inner);
-            }
-
-            if (root.ValueKind != System.Text.Json.JsonValueKind.Object
-                || !root.TryGetProperty("type", out var type) || type.ValueKind != System.Text.Json.JsonValueKind.String
-                || type.GetString() != "hp-replay-step"
-                || !IntOf(root, "step", MaxStep, out var step) || !IntOf(root, "turn", MaxTurn, out var turn))
-            {
-                return false;
-            }
-
-            _goTo = -1;
-            Step = step;
-            Turn = turn;
-            return true;
-        }
-        catch (System.Text.Json.JsonException)
-        {
-            return false;
-        }
-    }
-
-    /// <summary>A whole number from 0 to <paramref name="max"/> under <paramref name="name"/>; a string or a fraction is not.</summary>
-    private static bool IntOf(System.Text.Json.JsonElement root, string name, int max, out int value)
-    {
-        value = 0;
-        return root.TryGetProperty(name, out var element) && element.ValueKind == System.Text.Json.JsonValueKind.Number
-            && element.TryGetInt32(out value) && value >= 0 && value <= max;
-    }
 
     /// <summary>What the last action did ("could not open the browser"), or empty.</summary>
     public string Status { get => _status; private set => Set(ref _status, value); }
@@ -235,5 +188,9 @@ public sealed class Replay3DViewModel : Observable
         Raise(nameof(BuildCommand));
         Raise(nameof(ShowBuildCommand));
         Raise(nameof(CanOpenInBrowser));
+        Raise(nameof(ShowError));
+        Raise(nameof(ShowRedownload));
+        Raise(nameof(ShowCardTip));
+        Raise(nameof(IsLoadingPack));
     }
 }

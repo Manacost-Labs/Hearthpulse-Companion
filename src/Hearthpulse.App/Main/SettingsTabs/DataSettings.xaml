@@ -112,6 +112,23 @@
                 <c:Ornament Text="{i:Loc Settings.Replay3D.Title}" Icon="&#xF01A7;" Size="13" Margin="0,0,0,14" />
                 <TextBlock Text="{i:Loc Settings.Replay3D.Caption}" Style="{StaticResource CardNote}" TextWrapping="Wrap" />
                 <TextBlock x:Name="Replay3DStatus" Text="{Binding ReplayAssetsStatus}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                <!-- The board's base downloaded ahead from the site (docs/replay-3d.md, "Downloaded ahead"): where it stands,
+                     its size on disk and "Download now" -->
+                <StackPanel x:Name="Replay3DPack" Margin="0,8,0,0" Visibility="{Binding ShowReplayPack, Converter={StaticResource Vis}}">
+                    <DockPanel>
+                        <Button x:Name="Replay3DDownloadNow" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{i:Loc Settings.Replay3D.DownloadNow}"
+                                Command="{Binding DownloadReplayPack}" ToolTip="{i:Loc Settings.Replay3D.DownloadNowTip}" Margin="8,0,0,0"
+                                AutomationProperties.Name="{i:Loc Settings.Replay3D.DownloadNow}"
+                                Visibility="{Binding CanDownloadReplayPack, Converter={StaticResource Vis}}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="Replay3DPackState" Text="{Binding ReplayPackStateText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="Replay3DPackSize" Text="{Binding ReplayPackSize}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                       Visibility="{Binding ReplayPackSize, Converter={StaticResource Vis}}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ProgressBar x:Name="Replay3DPackBar" Style="{StaticResource FlatBar}" Maximum="100" Height="4" Margin="0,8,0,0" Value="{Binding ReplayPackProgress, Mode=OneWay}"
+                                 AutomationProperties.Name="{Binding ReplayPackStateText}" Visibility="{Binding ReplayPackBusy, Converter={StaticResource Vis}}" />
+                </StackPanel>
                 <ToggleButton x:Name="Replay3DMoreToggle" Style="{StaticResource AdvancedToggle}" Content="{i:Loc Settings.Replay3D.Advanced}" Margin="0,8,0,0"
                               Checked="OnDisclosure" Unchecked="OnDisclosure" AutomationProperties.Name="{i:Loc Settings.Replay3D.Advanced}" />
                 <StackPanel Margin="0,8,0,0" Tag="{Binding ElementName=Replay3DMoreToggle}" i:Motion.RevealOnShow="True"

@@ -122,8 +122,15 @@ public sealed partial class ReplaySitePack
         }
     }
 
-    /// <summary>The build the site names now, or null when it cannot be reached (current.json is cached as it was read).</summary>
-    internal async Task<string?> BuildAsync(bool fresh, CancellationToken cancel)
+    /// <summary>
+    /// The build the site names now (current.json is cached as it was read); while the site cannot be reached, the build
+    /// downloaded ahead (<see cref="PreloadAsync"/>), whose board opens without the network; else null.
+    /// </summary>
+    internal async Task<string?> BuildAsync(bool fresh, CancellationToken cancel) =>
+        await SiteBuildAsync(fresh, cancel).ConfigureAwait(false) ?? Preloaded();
+
+    /// <summary>The build the site names now, or null when it cannot be reached.</summary>
+    private async Task<string?> SiteBuildAsync(bool fresh, CancellationToken cancel)
     {
         var now = _now();
         lock (_gate)
@@ -168,7 +175,7 @@ public sealed partial class ReplaySitePack
         return build;
     }
 
-    /// <summary>The build current.json names: a folder name like <c>37.2.2.260747</c>, else null.</summary>
+    /// <summary>The build current.json names: a folder name like <c>37.2.2.260747-847d2684</c>, else null.</summary>
     internal static string? BuildOf(byte[] json)
     {
         try
@@ -186,9 +193,13 @@ public sealed partial class ReplaySitePack
         }
     }
 
-    internal static bool IsBuild(string name) => name.Length <= 32 && BuildName().IsMatch(name);
+    /// <summary>
+    /// The pack's build names (the player's <c>docs/player.md</c>, "Preload"): a letter or digit, then up to 63 letters,
+    /// digits, dots, underscores and hyphens; not ending in a dot (Windows drops it, so two names would reach one folder).
+    /// </summary>
+    internal static bool IsBuild(string name) => BuildName().IsMatch(name) && !name.EndsWith('.');
 
-    [GeneratedRegex(@"^\d+(\.\d+){1,4}$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^[0-9A-Za-z][0-9A-Za-z._-]{0,63}$", RegexOptions.CultureInvariant)]
     private static partial Regex BuildName();
 
     /// <summary>Only the site itself, over HTTPS on its own port: a redirect anywhere else is not followed into the cache.</summary>
@@ -265,15 +276,35 @@ public sealed partial class ReplaySitePack
             hashes.TryGetValue(string.Join('/', parts.Skip(1)), out expected);
         }
 
+        var length = await SaveAsync(parts, path, expected, -1, CancellationToken.None).ConfigureAwait(false);
+        if (length < 0)
+        {
+            return null;
+        }
+
+        Added(length);
+        return path;
+    }
+
+    /// <summary>
+    /// A file of the site's pack (<paramref name="parts"/> under <c>replay-assets/</c>) written to a temporary name, checked
+    /// against <paramref name="sha256"/> and <paramref name="size"/> when given (-1: any size up to <see cref="MaxFile"/>),
+    /// then moved to <paramref name="path"/>. Its length, or -1 when it could not be had or does not match.
+    /// </summary>
+    private async Task<long> SaveAsync(string[] parts, string path, string? sha256, long size, CancellationToken cancel)
+    {
+        var name = string.Join('/', parts);
         var uri = new Uri(Base, string.Join('/', parts.Select(Uri.EscapeDataString)));
         var temp = TempPath();
         try
         {
-            using var limit = new CancellationTokenSource(FileTimeout);
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+            limit.CancelAfter(FileTimeout);
             using var response = await _http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode || !IsSite(response.RequestMessage?.RequestUri) || response.Content.Headers.ContentLength > MaxFile)
+            var most = size >= 0 ? size : MaxFile;
+            if (!response.IsSuccessStatusCode || !IsSite(response.RequestMessage?.RequestUri) || response.Content.Headers.ContentLength > most)
             {
-                return null;
+                return -1;
             }
 
             long length = 0;
@@ -290,9 +321,9 @@ public sealed partial class ReplaySitePack
                     while ((read = await source.ReadAsync(buffer, limit.Token).ConfigureAwait(false)) > 0)
                     {
                         length += read;
-                        if (length > MaxFile)
+                        if (length > most)
                         {
-                            return null;
+                            return -1;
                         }
 
                         sha.AppendData(buffer, 0, read);
@@ -303,21 +334,22 @@ public sealed partial class ReplaySitePack
                 }
             }
 
-            if (expected is not null && !string.Equals(Convert.ToHexStringLower(hash), expected, StringComparison.OrdinalIgnoreCase))
+            if ((sha256 is not null && !string.Equals(Convert.ToHexStringLower(hash), sha256, StringComparison.OrdinalIgnoreCase))
+                || (size >= 0 && length != size))
             {
-                Diag.Info($"3D replay: {string.Join('/', parts)} from the site does not match the manifest; not kept");
-                return null;
+                Diag.Info($"3D replay: {name} from the site does not match the pack's list; not kept");
+                return -1;
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.Move(temp, path, overwrite: true);
-            Added(length);
-            return path;
+            return length;
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException)
         {
-            Diag.Info($"3D replay: {string.Join('/', parts)} could not be fetched from the site ({ex.GetType().Name})");
-            return null;
+            cancel.ThrowIfCancellationRequested();
+            Diag.Info($"3D replay: {name} could not be fetched from the site ({ex.GetType().Name})");
+            return -1;
         }
         finally
         {
@@ -427,7 +459,7 @@ public sealed partial class ReplaySitePack
     /// <summary>
     /// Measures the cache and, past its limit, deletes the least recently used files down to four fifths of it (a page
     /// still reading one keeps it: the server opens files for sharing with delete). Temporary files of a download that
-    /// never finished go after an hour.
+    /// never finished go after an hour; the build downloaded ahead and its marker stay.
     /// </summary>
     internal void Trim()
     {
@@ -462,7 +494,7 @@ public sealed partial class ReplaySitePack
                 }
 
                 total += file.Length;
-                if (!string.Equals(file.FullName, IndexPath, StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(file.FullName, IndexPath, StringComparison.OrdinalIgnoreCase) && !IsPinned(file.FullName))
                 {
                     kept.Add(file);
                 }

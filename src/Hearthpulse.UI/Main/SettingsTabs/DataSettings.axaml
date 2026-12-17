@@ -114,6 +114,22 @@
                 <c:Ornament Text="{i:Loc Settings.Replay3D.Title}" Icon="&#xF01A7;" Size="13" Margin="0,0,0,14" />
                 <TextBlock Text="{i:Loc Settings.Replay3D.Caption}" Classes="caption cardNote" TextWrapping="Wrap" />
                 <TextBlock Name="Replay3DStatus" Text="{Binding ReplayAssetsStatus}" Classes="caption" TextWrapping="Wrap" />
+                <!-- The board's base downloaded ahead from the site (docs/replay-3d.md, "Downloaded ahead"): where it stands,
+                     its size on disk and "Download now" -->
+                <StackPanel Name="Replay3DPack" Margin="0,8,0,0" IsVisible="{Binding ShowReplayPack}">
+                    <DockPanel>
+                        <Button Name="Replay3DDownloadNow" DockPanel.Dock="Right" Classes="ghost" Content="{i:Loc Settings.Replay3D.DownloadNow}"
+                                Command="{Binding DownloadReplayPack}" ToolTip.Tip="{i:Loc Settings.Replay3D.DownloadNowTip}" Margin="8,0,0,0"
+                                AutomationProperties.Name="{i:Loc Settings.Replay3D.DownloadNow}" IsVisible="{Binding CanDownloadReplayPack}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Name="Replay3DPackState" Text="{Binding ReplayPackStateText}" Classes="caption" TextWrapping="Wrap" />
+                            <TextBlock Name="Replay3DPackSize" Text="{Binding ReplayPackSize}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"
+                                       IsVisible="{Binding ReplayPackSize, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ProgressBar Name="Replay3DPackBar" Classes="flat fill" Maximum="100" Height="4" MinHeight="4" Margin="0,8,0,0" Value="{Binding ReplayPackProgress, Mode=OneWay}"
+                                 AutomationProperties.Name="{Binding ReplayPackStateText}" IsVisible="{Binding ReplayPackBusy}" />
+                </StackPanel>
                 <ToggleButton Name="Replay3DMoreToggle" Classes="advanced" Content="{i:Loc Settings.Replay3D.Advanced}" Margin="0,8,0,0"
                               AutomationProperties.Name="{i:Loc Settings.Replay3D.Advanced}" />
                 <StackPanel Margin="0,8,0,0" Tag="{Binding #Replay3DMoreToggle}" IsVisible="{Binding #Replay3DMoreToggle.IsChecked}" i:Motion.RevealOnShow="True">

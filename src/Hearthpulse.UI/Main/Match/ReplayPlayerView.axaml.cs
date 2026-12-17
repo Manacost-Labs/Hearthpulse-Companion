@@ -48,6 +48,7 @@ public partial class ReplayPlayerView : UserControl
     public ReplayPlayerView()
     {
         InitializeComponent();
+        SetUpCardTip();
         DataContextChanged += (_, _) => Attach(DataContext as Replay3DViewModel);
         AttachedToVisualTree += (_, _) =>
         {
@@ -155,6 +156,8 @@ public partial class ReplayPlayerView : UserControl
             model.GoToRequested += OnGoToRequested;
             ShowPage();
         }
+
+        UpdateCardTip();
     }
 
     /// <summary>The page goes: the step it was on is read off it first (the table takes it up), then the web view goes.</summary>
@@ -199,8 +202,20 @@ public partial class ReplayPlayerView : UserControl
     {
         if (e.PropertyName == nameof(Replay3DViewModel.ShowPlayer))
         {
-            // "Check again" found the pack: the page loads now.
+            // The player stopped on an error: its notice in the page's place. "Check again" found the pack, or "Retry":
+            // the page loads now.
+            if (_model is { ShowPlayer: false } stopped && _web is not null)
+            {
+                LetGo(stopped);
+            }
+
             ShowPage();
+            UpdateCardTip();
+        }
+        else if (e.PropertyName is nameof(Replay3DViewModel.ShowCardTip) or nameof(Replay3DViewModel.CardTipOnRight)
+                 or nameof(Replay3DViewModel.CardTipBattlegrounds))
+        {
+            UpdateCardTip();
         }
         else if (e.PropertyName == nameof(Replay3DViewModel.Step) && _inline)
         {

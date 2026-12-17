@@ -47,13 +47,35 @@
                         <Button x:Name="CheckAgainButton" Style="{StaticResource PrimaryButton}" Content="{i:Loc Replay3D.CheckAgain}" Command="{Binding CheckAgain}"
                                 AutomationProperties.Name="{i:Loc Replay3D.CheckAgain}" Margin="0,0,8,0"
                                 Visibility="{Binding ShowBuildCommand, Converter={StaticResource Vis}}" />
+                        <!-- The player stopped on an error (hp-replay-error): the page again; a broken or other-version pack
+                             of the site's fetched anew -->
+                        <Button x:Name="RetryButton" Style="{StaticResource PrimaryButton}" Content="{i:Loc Replay3D.Retry}" Command="{Binding Retry}"
+                                AutomationProperties.Name="{i:Loc Replay3D.Retry}" Margin="0,0,8,0"
+                                Visibility="{Binding ShowError, Converter={StaticResource Vis}}" />
+                        <Button x:Name="RedownloadButton" Style="{StaticResource GhostButton}" Content="{i:Loc Replay3D.Redownload}" Command="{Binding Redownload}"
+                                ToolTip="{i:Loc Replay3D.RedownloadTip}" AutomationProperties.Name="{i:Loc Replay3D.Redownload}" Margin="0,0,8,0"
+                                Visibility="{Binding ShowRedownload, Converter={StaticResource Vis}}" />
                         <Button x:Name="BrowserButton" Style="{StaticResource GhostButton}" Content="{i:Loc Replay3D.OpenInBrowser}" Command="{Binding OpenInBrowser}"
                                 ToolTip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenInBrowser}"
                                 Visibility="{Binding CanOpenInBrowser, Converter={StaticResource Vis}}" />
                     </StackPanel>
-                    <TextBlock Text="{Binding Status}" Style="{StaticResource CardNote}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource CardNote}" TextWrapping="Wrap" Margin="0,12,0,0"
+                               Visibility="{Binding Status, Converter={StaticResource Vis}}" />
                 </StackPanel>
             </Border>
         </ScrollViewer>
+
+        <!-- The app's own card tooltip for the card under the pointer on the board (hp-replay-card): a popup, a window of
+             its own, since nothing drawn in this window shows over the web view. Placed by the code at the board's edge. -->
+        <Popup x:Name="CardTip" Grid.Row="1" PlacementTarget="{Binding ElementName=WebHost}" Placement="Relative" AllowsTransparency="True"
+               StaysOpen="True" Focusable="False" IsHitTestVisible="False" PopupAnimation="None">
+            <Grid IsHitTestVisible="False">
+                <!-- Sized as the app's card preview (CardPreviewLayout) by the code -->
+                <Image x:Name="CardTipImage" Stretch="Uniform"
+                       i:CardArt.Card="{Binding CardTipCard}" Visibility="{Binding CardTipCard, Converter={StaticResource Vis}}" />
+                <Image x:Name="CardTipBattlegroundsImage" Stretch="Uniform"
+                       i:CardArt.BattlegroundsZoom="{Binding CardTipBattlegrounds}" Visibility="{Binding CardTipBattlegrounds, Converter={StaticResource Vis}}" />
+            </Grid>
+        </Popup>
     </Grid>
 </UserControl>

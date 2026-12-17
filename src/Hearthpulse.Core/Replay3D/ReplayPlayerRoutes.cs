@@ -130,7 +130,7 @@ internal static class ReplayPlayerRoutes
     /// no drive or stream colon, no control character, no trailing dot or space (Windows drops them, so two names would
     /// reach one file).
     /// </summary>
-    private static bool IsPlainSegment(string segment) =>
+    internal static bool IsPlainSegment(string segment) =>
         segment.Length > 0
         && segment[0] != '.'
         && segment[^1] != '.'

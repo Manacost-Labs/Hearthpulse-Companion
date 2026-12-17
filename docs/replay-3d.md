@@ -45,8 +45,9 @@ By default the board's pack comes from `https://hearthpulse.net/replay-assets/` 
 (`ReplaySitePack`, `<data>\replay-cache`). The page still asks only the local server for `replay-assets/…`; the server
 answers from the pack on disk when there is one, else from the cache, fetching a missing file from the site first.
 
-- `current.json` names the build folder (`37.2.2.260747`-like; anything else is not a pack). A build the site named is
-  trusted for 5 minutes, then asked again. After a failed ask the site is not asked again for 30 seconds, unless
+- `current.json` names the build folder (`37.2.2.260747` or `37.2.2.260747-847d2684`: a letter or digit, then up to 63
+  letters, digits, dots, underscores and hyphens, not ending in a dot; anything else is not a pack). A build the site
+  named is trusted for 5 minutes, then asked again. After a failed ask the site is not asked again for 30 seconds, unless
   "Retry" asks.
 - A file the build's `manifest.json` lists is kept only when its SHA-256 matches. Only the build's folder is asked for;
   the cache's own files (`.tmp`) are never served.
@@ -54,6 +55,28 @@ answers from the pack on disk when there is one, else from the cache, fetching a
 - The cache holds at most 2 GB (a game's board and cards are a few hundred MB). Past that, the least recently used
   files go first.
 - Nothing from the game client is in the app or its repository; the site's pack is fetched at run time like card art.
+
+### Downloaded ahead
+
+So that a replay opens without waiting (and, once downloaded, without the network), the app downloads the board's base
+of the site's build ahead (`ReplaySitePack.PreloadAsync`, `MainViewModel.ReplayPreload`; the player's docs/player.md,
+"Preload: files.json"):
+
+- `current.json`, then `<build>/files.json` (schema 1, its own build, `manifestSha256`, and for each file its path,
+  size, SHA-256 and group). One entry out of the contract refuses the whole list: a path must be `/`-separated plain
+  segments (no `..`, no backslash, no leading dot, no empty segment), a size up to 64 MB, a hash of 64 hex digits.
+- Only the `core` group (the board, its models and shaders, about 75 MB) is downloaded; card art stays on demand.
+- Each file is checked by size and SHA-256 (a file already in the cache that matches is kept), written to a temporary
+  name and then moved into place. `manifest.json` is checked against `manifestSha256`.
+- The marker `<data>\replay-cache\.preload.json` is written last: that is the switch to the new build. The builds
+  before it are removed only then (a file still open goes later with the cache's limit). The marker's files never
+  leave the cache by its limit.
+- Once per build: a build already downloaded is not fetched again. It starts after the app has been idle 60 s, never
+  while Hearthstone is in a game, and a game that starts meanwhile pauses it between files until the game ends.
+- The site out of reach: the build downloaded ahead is the pack (its `current.json` is written for it), so the board
+  opens offline.
+- The player's contract says to switch after the whole list; the app downloads the `core` group only, as asked for
+  the app (cards on demand), and switches after it.
 
 When there is no pack on disk and the site cannot be reached (offline, or the site has no pack), the Replay tab keeps
 the table and the switch shows "3D-стол недоступен: нет связи с hearthpulse.net" / "3D board unavailable: can't reach
@@ -173,8 +196,8 @@ Messages from the app to the page:
 - `{"type":"hp-replay-goto","step":12}`; sent before the page has loaded, it becomes the starting step.
 
 WPF posts them with `CoreWebView2.PostWebMessageAsJson`. Avalonia's web view has no channel into the page, so it runs
-`window.hpReplay.message(…)` (`ReplayEmbed.MessageScript`). From the page the app hears only
-`{type:'hp-replay-step', step, turn}` ("Steps" below). WPF builds its views again on a theme change, so the inline page
+`window.hpReplay.message(…)` (`ReplayEmbed.MessageScript`). What the app hears from the page is in "What the page
+tells" below. WPF builds its views again on a theme change, so the inline page
 is made again in the new colours at the board's step; an open window gets the theme message. A player without
 `embed`, the tokens or the messages ignores them: it shows its own chrome in its own colours, and a step is reached by
 opening the page again at it.
@@ -194,12 +217,20 @@ The window shows a notice in place of the page when the page cannot play:
 - No player: the app was built without it. The button does not show then; this notice covers a folder removed while
   the app runs.
 - No web view (no WebView2 Runtime, no WebKitGTK): how to get it, and "Open in browser".
+- The player stopped on an error (`hp-replay-error`, below): the page goes and the notice takes its place (nothing can
+  be drawn over a web view) with "Retry"; a broken pack or one of another version also gets "Скачать заново" /
+  "Download again" when it is the site's pack (the cache is deleted and fetched anew), else it says to build the pack
+  again.
 
 ## Settings
 
 Settings → Data → "3D replay" shows only when the app has the player. "Choose folder…" picks the pack (a folder
 without `current.json` is refused with a line), "Find automatically" forgets the choice, and the line under them says
 which pack is used or why none was found.
+
+When the board reads the site's pack (no pack on disk), the card also shows the board's base downloaded ahead: ready,
+downloading N% with a thin bar, waiting for the game to end, not downloaded, or failed (tried again later); the
+cache's size on disk; and "Скачать сейчас" / "Download now" (which still waits while Hearthstone is in a game).
 
 ## Steps
 
@@ -215,6 +246,30 @@ whole numbers in range and sets `Step` and `Turn`, which a view can bind to. Whe
 read fails, the last step told goes back to the table. A player built before this event tells nothing: `Step` stays -1,
 and the table still gets the step read off the page.
 
+The board's steps need not be the table's one for one. When the player tells its turns (`hp-replay-ready`, below) and
+the counts differ, a step goes to the same share of the same turn (the n-th turn to the n-th turn, the start to the
+mulligan, the end to the last step; `ReplayBoardMap`). Without the turns the step is taken as it is.
+
+## What the page tells
+
+`ReplayPageMessages.Read` reads the page's messages (the player's docs/player.md, "What the host hears"; Prometeusz
+149a1eb and later). Each kind has its own length limit (a step or progress message 256 characters, a card 512, an error
+4 KB, a ready message 256 KB), one JSON string around a message is unwrapped (Avalonia's bridge), and a field out of
+range refuses the message. Every message but the step is optional: an older player sends none of them, and the tab is
+then as before.
+
+- `hp-replay-progress {loaded,total}` (the player's five parts): a thin bar under the switch row while the board loads,
+  its tip "Загружаем 3D-стол: 2 из 5" / "Loading the 3D board: 2 of 5".
+- `hp-replay-ready {mode,steps,turns}`: the turn list on the switch row ("Начало", "Ход 3 · вы", in Battlegrounds
+  "Ход 3 · победа" from each combat's WIN/LOSS/TIE, "Конец"), which follows the board and sends it to a turn's first
+  step; and the step sync above.
+- `hp-replay-card {cardId,zone,side}`: the app's own card picture (the card preview's size; the Battlegrounds render in
+  Battlegrounds) at the board's left edge, or its right edge for the leaderboard. A popup, its own window, since nothing
+  drawn in the app's window shows over the web view. `{cardId:null}` hides it.
+- `hp-replay-error {code,detail}`: the notice for `pack-missing`, `pack-broken`, `pack-version`, `other` (above).
+  `replay-unsupported` and `webgl` in the Replay tab leave the table with a line and "Retry", as when the site cannot be
+  reached. `detail` goes to the log only.
+
 The player reads replay files of at most 512 KiB gzipped. It takes Constructed files and Battlegrounds files of format
 4 and up (step by step). It refuses Battlegrounds formats 2 and 3 and unknown formats, and its page then says so. The
 app shows the button only for files it can play itself.
@@ -222,6 +277,8 @@ app shows the button only for files it can play itself.
 ## Checks
 
 - `ReplayPlayerServerTests` (server, routes, folders), `ReplaySitePackTests` (the site's pack and its cache),
+  `ReplaySitePackPreloadTests` (the download ahead), `ReplayPageMessagesTests` (the page's messages, the step map),
+  `Replay3DPageTests` (the bar, the turn list, the card tooltip, the error notices, the table's fallback, Settings),
   `ReplayEmbedTests` (the address, the tokens, the messages, the chrome, the app's keys), `Replay3DContractTests` (both
   view models, step sync both ways, the offline line and "Retry", the board's keys, the WPF window's notice),
   `LocBindingTests.Replay3D` (the Avalonia window's notice).
@@ -229,8 +286,12 @@ app shows the button only for files it can play itself.
   `--theme`). At 1000 and 1400 px wide (or `HEARTHPULSE_RENDER_WIDTH`; WPF lowers the window's 1040 px minimum for
   the run) it saves the table on the game's first attack and the board at the same step (`replaytab-<w>-table.png`,
   `-3d.png`), then a step chosen on the table and the board chosen again (`replaytab-goto-3d.png`), the board stepped
-  three times by its own → key and the table chosen (`replaytab-goto-table.png`), and Settings → Data's 3D card
-  (`replaytab-settings.png`). The steps read back from the page go to `replaytab.txt` and the log. WPF lays WebView2's
+  three times by its own → key and the table chosen (`replaytab-goto-table.png`). Then the page's messages, told to the
+  model as the page tells them: the card tooltip for a card on the table (`replaytab-cardtip.png`, the popup drawn
+  into the shot), the load bar (`replaytab-loading.png`) and the broken site pack's notice with "Download again"
+  (`replaytab-pack-broken.png`). Last Settings → Data's 3D card (`replaytab-settings.png`) and the site pack's row,
+  not downloaded and downloading (`replaytab-pack-idle.png`, `-downloading.png`; the render's board reads a pack of
+  its own, so the row is set for the shot). The steps read back from the page go to `replaytab.txt` and the log. WPF lays WebView2's
   own picture (`CapturePreviewAsync`) into the window's. Avalonia's headless platform has no native web view, so the
   render drives a headless Edge over the DevTools protocol at the same address, tokens and messages, and lays its
   screenshot where the view is (`HEARTHPULSE_RENDER_EDGE` names another Edge or Chrome).

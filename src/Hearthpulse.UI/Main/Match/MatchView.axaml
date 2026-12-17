@@ -265,6 +265,10 @@
                      own window and the browser on the right of the switch (a native web view is drawn over everything in its
                      place); a board that cannot load says so here, with "Retry", and the table stays. -->
                 <DockPanel Margin="0,0,0,12" IsVisible="{Binding ShowReplay3D}">
+                    <!-- The board's load as the player tells it (hp-replay-progress): a thin bar under the row, in the gap
+                         above the board (its height and top margin given back below), so the board does not move -->
+                    <ProgressBar Name="Inline3DLoad" DockPanel.Dock="Bottom" Classes="flat fill" Height="3" MinHeight="3" Margin="0,7,0,-10"
+                                 Value="{Binding Inline3DProgress}" ToolTip.Tip="{Binding Inline3DLoadTip}" IsVisible="{Binding Inline3DLoading}" />
                     <Border Classes="segmentBar" DockPanel.Dock="Left" ToolTip.Tip="{i:Loc Replay3D.ViewTip}">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Name="View2D" Classes="segment" Content="{i:Loc Replay3D.View2D}" GroupName="ReplayView" IsChecked="{Binding Replay2DInline}" />
@@ -272,6 +276,10 @@
                         </StackPanel>
                     </Border>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" IsVisible="{Binding ShowInline3D}">
+                        <!-- The board's turns as the player tells them (hp-replay-ready); none with an older player -->
+                        <ComboBox Name="Inline3DTurns" Width="190" MinHeight="32" Margin="0,0,8,0" VerticalAlignment="Center"
+                                  ItemsSource="{Binding Inline3DTurns}" SelectedItem="{Binding Inline3DTurn, Mode=TwoWay}" DisplayMemberBinding="{Binding Label}"
+                                  ToolTip.Tip="{i:Loc Replay3D.TurnsTip}" AutomationProperties.Name="{i:Loc Replay3D.Turns}" IsVisible="{Binding ShowInline3DTurns}" />
                         <Button Name="Inline3DWindow" Classes="icon" Content="&#xF05B2;" Click="OnInline3DWindowButton" Margin="0,0,4,0"
                                 ToolTip.Tip="{i:Loc Replay3D.OpenWindow}" AutomationProperties.Name="{i:Loc Replay3D.OpenWindow}" />
                         <Button Name="Inline3DBrowser" Classes="icon" Content="&#xF03CC;" Command="{Binding Inline3D.OpenInBrowser}"

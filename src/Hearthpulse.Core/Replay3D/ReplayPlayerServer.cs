@@ -73,6 +73,9 @@ public sealed partial class ReplayPlayerServer : IDisposable
     /// <summary>The site pack's cache folder, or null when the server serves only a pack on disk.</summary>
     public string? SiteCache => _sources.Site?.Root;
 
+    /// <summary>The site's pack (its download ahead, its cache), or null when the server serves only a pack on disk.</summary>
+    public ReplaySitePack? Site => _sources.Site;
+
     /// <summary>
     /// Whether the site's pack answers, to stand in for a missing one on disk (<see cref="ReplayPlayerState.NoAssets"/>
     /// becomes ready). After a failure the site is asked again only after half a minute, unless <paramref name="fresh"/>

@@ -52,7 +52,9 @@ public sealed class ReplaySitePackTests : IDisposable
 
     [Theory]
     [InlineData("{\"build\":\"../secret\"}")]
-    [InlineData("{\"build\":\"latest\"}")]
+    [InlineData("{\"build\":\"latest.\"}")]
+    [InlineData("{\"build\":\"-x\"}")]
+    [InlineData("{\"build\":\"a/b\"}")]
     [InlineData("{\"build\":37}")]
     [InlineData("[]")]
     [InlineData("not json")]
@@ -210,7 +212,7 @@ public sealed class ReplaySitePackTests : IDisposable
     }
 
     /// <summary>hearthpulse.net's pack folder in memory: the files by their path under it, every request noted.</summary>
-    private sealed class FakeSite : HttpMessageHandler
+    internal sealed class FakeSite : HttpMessageHandler
     {
         public Dictionary<string, byte[]> Files { get; } = new(StringComparer.Ordinal);
 

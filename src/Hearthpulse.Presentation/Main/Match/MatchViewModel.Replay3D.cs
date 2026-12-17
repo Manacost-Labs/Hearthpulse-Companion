@@ -79,10 +79,11 @@ public sealed partial class MatchViewModel
                 return;
             }
 
-            // Step sync: the table takes up the board's step, the board the table's (the page stays open meanwhile).
+            // Step sync: the table takes up the board's step, the board the table's (the page stays open meanwhile), each
+            // through the board's turn list when the player tells one (its steps may not be the table's one for one).
             if (!value && Inline3D is { Step: >= 0 } board)
             {
-                Frame = board.Step;
+                Frame = TableStep(board.Step);
             }
 
             _prefer3D = value;
@@ -90,7 +91,7 @@ public sealed partial class MatchViewModel
             LoadInline3D(fresh: false);
             if (value && Inline3D is { } page)
             {
-                page.GoTo(Frame);
+                page.GoTo(BoardStep(Frame));
             }
         }
     }
@@ -116,7 +117,13 @@ public sealed partial class MatchViewModel
     /// </summary>
     public bool Replay3DOffline => _prefer3D && ShowReplay3D && _replay3DOffline;
 
-    public string Replay3DOfflineText => Loc.T("Replay3D.Offline");
+    /// <summary>Why the table stands in for the board: the site out of reach, or the player's own "cannot" (a replay it does not read, no WebGL).</summary>
+    public string Replay3DOfflineText => Loc.T(_replay3DFallback switch
+    {
+        ReplayPageError.ReplayUnsupported => "Replay3D.Unsupported",
+        ReplayPageError.WebGl => "Replay3D.NoWebGl",
+        _ => "Replay3D.Offline",
+    });
 
     public string Replay3DPendingText => Loc.T("Replay3D.Loading");
 
@@ -132,8 +139,19 @@ public sealed partial class MatchViewModel
         get => _inline3D;
         private set
         {
+            var old = _inline3D;
             if (Set(ref _inline3D, value))
             {
+                if (old is not null)
+                {
+                    old.PropertyChanged -= OnInline3DChanged;
+                }
+
+                if (value is not null)
+                {
+                    value.PropertyChanged += OnInline3DChanged;
+                }
+
                 RaiseInline3D();
             }
         }
@@ -154,6 +172,8 @@ public sealed partial class MatchViewModel
     {
         _prefer3D = true;
         _replay3DOffline = false;
+        _replay3DFallback = null;
+        Raise(nameof(Replay3DOfflineText));
         RaiseInline3D();
         LoadInline3D(fresh: true);
     }
@@ -193,7 +213,7 @@ public sealed partial class MatchViewModel
         {
             if (string.Equals(_replay3DName, name, StringComparison.Ordinal))
             {
-                Frame = step;
+                Frame = TableStep(step);
             }
         }, fresh).ConfigureAwait(true);
         if (load != _inline3DLoad || !Replay3DInline)
@@ -221,6 +241,7 @@ public sealed partial class MatchViewModel
         Raise(nameof(ShowReplay2D));
         Raise(nameof(Replay3DPending));
         Raise(nameof(Replay3DOffline));
+        RaiseBoardPage();
     }
 
     /// <summary>
@@ -237,7 +258,7 @@ public sealed partial class MatchViewModel
         }
 
         var shelf = _replay3DShelf;
-        var step = Frame;
+        var step = BoardStep(Frame);
         var language = Loc.Instance.Language;
         var (state, url) = await _owner.Background.RunAsync(() =>
         {

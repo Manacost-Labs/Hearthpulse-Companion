@@ -40,6 +40,7 @@ public sealed partial class MainViewModel
             {
                 Raise(nameof(ShowReplayAssets));
                 RefreshReplayAssets();
+                PlanPreload();
             }
         }
     }
@@ -108,6 +109,7 @@ public sealed partial class MainViewModel
         Raise(nameof(ReplayAssetsStatus));
         Raise(nameof(ReplayAssetsChosen));
         Raise(nameof(ReplayAssetsBuildCommand));
+        Raise(nameof(ShowReplayPack));
     }
 
     /// <summary>

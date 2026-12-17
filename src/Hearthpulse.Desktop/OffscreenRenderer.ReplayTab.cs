@@ -132,6 +132,7 @@ internal static partial class OffscreenRenderer
                 report.Add($"back: board step {onPage}, last message {last ?? "(none)"} read: {read} → table step {page.Frame}");
                 await ShowReplayTabAsync(main);
                 await Save(main, Path.Combine(folder, "replaytab-goto-table.png"));
+                await RenderReplayStatesAsync(main, edge, shown, page, board, folder, report);
             }
 
             page.Replay3DInline = false;
@@ -153,6 +154,8 @@ internal static partial class OffscreenRenderer
                 await Save(main, Path.Combine(folder, "replaytab-settings.png"));
                 report.Add($"settings: {Named<TextBlock>(main, "Replay3DStatus")?.Text ?? "(no status)"}");
             }
+
+            await RenderPackRowAsync(main, host.Main, folder, report);
         }
         finally
         {

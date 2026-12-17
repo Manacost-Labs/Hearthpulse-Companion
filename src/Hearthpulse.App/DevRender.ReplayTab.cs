@@ -15,7 +15,9 @@ public partial class App
     /// wide (or <c>HEARTHPULSE_RENDER_WIDTH</c>; the window's minimum is lowered for it): the table on the game's first
     /// attack (the arrow faded under the step caption) and the 3D board at the same step; then a step chosen on the
     /// table and the board chosen again (<c>hp-replay-goto</c>), and the board stepped on by its own keys and the table
-    /// chosen (<c>hp-replay-step</c>); last the pack's card in Settings → Data. <c>replaytab.txt</c> has the steps read
+    /// chosen (<c>hp-replay-step</c>); the page's card tooltip, load bar and broken-pack notice
+    /// (<see cref="RenderReplayStatesAsync"/>); last the pack's card in Settings → Data and the site pack's row
+    /// (<see cref="RenderPackRowAsync"/>). <c>replaytab.txt</c> has the steps read
     /// back from the page.
     /// </summary>
     private async Task RenderReplayTabAsync(string folder)
@@ -99,6 +101,8 @@ public partial class App
                     await ShowReplayTabAsync();
                     Save(_main, Path.Combine(folder, "replaytab-goto-table.png"));
                 }
+
+                await RenderReplayStatesAsync(folder, page, report);
             }
 
             page.Replay3DInline = false;
@@ -121,6 +125,8 @@ public partial class App
                 Save(_main, Path.Combine(folder, "replaytab-settings.png"));
                 report.Add($"settings: {(Named<TextBlock>(_main, "Replay3DStatus")?.Text ?? "(no status)")}");
             }
+
+            await RenderPackRowAsync(folder, report);
         }
         finally
         {

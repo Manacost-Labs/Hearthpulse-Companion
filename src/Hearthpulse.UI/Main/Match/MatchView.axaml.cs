@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.UI.Infrastructure;
 
@@ -96,6 +97,17 @@ public partial class MatchView : UserControl
 
         AttachCopy(null);
         base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>"3D replay": the game in its own window from the step on screen, or the window already open for it.</summary>
+    private void OnReplay3D(object? sender, RoutedEventArgs e) => OpenReplay3DAsync().Forget("3D replay window");
+
+    private async Task OpenReplay3DAsync()
+    {
+        if (_model is { } model && await model.Replay3DAsync().ConfigureAwait(true) is { } replay)
+        {
+            ReplayPlayerWindow.Open(replay, TopLevel.GetTopLevel(this) as Window);
+        }
     }
 
     /// <summary>The window hidden to the tray (its <c>Hide()</c>): the playback stops instead of drawing steps nobody sees.</summary>

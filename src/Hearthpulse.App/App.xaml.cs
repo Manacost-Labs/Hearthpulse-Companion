@@ -37,6 +37,7 @@ public partial class App : Application
 {
     private Mutex? _mutex;
     private AppSettings _settings = new();
+    private Hearthpulse.Core.Replay3D.ReplayPlayerServer? _replayPlayer;
     private HttpClient _http = null!;
     private BgSiteClient? _bgSite;
     private HearthpulseApi _api = null!;
@@ -183,6 +184,7 @@ public partial class App : Application
         _mainViewModel.ThemeChanged += OnThemeChanged;
         // Plan 2.4: the mulligan's rank filter in the settings; the overlay's guide follows it.
         _mainViewModel.LoadCardStats = new HearthpulseData(_api).LoadCardStatsAsync;
+        StartReplayPlayer();
         _mainViewModel.MulliganRankChanged += () =>
         {
             _mulliganGuide.Rank = _settings.MulliganRank;
@@ -274,6 +276,23 @@ public partial class App : Application
         }
     }
 
+    /// <summary>
+    /// The 3D replay's local server (docs/replay-3d.md), when the app was built with the player next to it (replay-player);
+    /// it listens only once a window or the browser asks for a page.
+    /// </summary>
+    private void StartReplayPlayer()
+    {
+        if (Hearthpulse.Core.Replay3D.ReplayPlayerFolders.FindPlayer() is null)
+        {
+            Diag.Info("3D replay: no player next to the app");
+            return;
+        }
+
+        var main = _mainViewModel;
+        _replayPlayer = Hearthpulse.Core.Replay3D.ReplayPlayerServer.ForApp(() => main.Settings.ReplayAssetsDir);
+        main.ReplayPlayer = _replayPlayer;
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
         _mainViewModel?.StopMigration();
@@ -293,6 +312,7 @@ public partial class App : Application
         }
 
         _memory?.Dispose();
+        _replayPlayer?.Dispose();
         StopUpdateLoop();
         _updateLoop.Dispose();
         ApplyStagedAtExit();

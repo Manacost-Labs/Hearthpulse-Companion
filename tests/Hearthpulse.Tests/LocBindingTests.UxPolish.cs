@@ -59,7 +59,7 @@ public sealed partial class LocBindingTests
         string[] cards =
         [
             "Settings.Gallery.Hint", "Overlay.Move.SettingsWindows", "Settings.Leaderboard.CaptionCrossPlatform",
-            "Twitch.Note", "Stream.Windows.Note", "Source.Health.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+            "Twitch.Note", "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
         ];
         var notes = view.FindControl<ScrollViewer>("PageSettings")!.GetLogicalDescendants().OfType<TextBlock>()
             .Where(t => t.Classes.Contains("cardNote")).ToList();

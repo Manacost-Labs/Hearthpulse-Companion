@@ -1,0 +1,23 @@
+<Project>
+
+  <!-- The 3D replay's page (docs/replay-3d.md): the built player of the hearthpulse-replay repository, copied next to the
+       app as replay-player\ on build and publish, so every installer and portable zip carries it. HpReplayPlayerDist
+       names another build (dotnet build -p:HpReplayPlayerDist=...). Without it the app builds as before: the match
+       page then has no 3D replay button, and the build only says so at low importance. Imported by
+       Hearthpulse.App and Hearthpulse.Desktop; the default is the sibling checkout of both repositories
+       (<repo>\..\hearthpulse-replay). -->
+  <PropertyGroup>
+    <HpReplayPlayerDist Condition="'$(HpReplayPlayerDist)' == ''">$(MSBuildThisFileDirectory)..\..\hearthpulse-replay\packages\player\dist</HpReplayPlayerDist>
+    <_HpReplayPlayerDir>$([MSBuild]::NormalizeDirectory('$(HpReplayPlayerDist)'))</_HpReplayPlayerDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('$(_HpReplayPlayerDir)app.html')">
+    <None Include="$(_HpReplayPlayerDir)**\*" LinkBase="replay-player" Visible="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="HpReplayPlayerMissing" BeforeTargets="Build" Condition="!Exists('$(_HpReplayPlayerDir)app.html')">
+    <Message Importance="low" Text="No 3D replay player at $(_HpReplayPlayerDir) (app.html): built without it (docs/replay-3d.md)." />
+  </Target>
+
+</Project>

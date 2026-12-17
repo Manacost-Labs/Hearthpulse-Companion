@@ -1,0 +1,58 @@
+<Window x:Class="Hearthpulse.App.Main.Match.ReplayPlayerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
+        Title="{Binding Title}" Width="1600" Height="900" MinWidth="960" MinHeight="600"
+        Background="#FF0B0D12" Icon="/Hearthpulse;component/Assets/hearthpulse.ico"
+        WindowStartupLocation="CenterOwner" UseLayoutRounding="True" Style="{StaticResource AppWindow}">
+    <!-- docs/replay-3d.md; Avalonia twin: UI/Main/Match/ReplayPlayerWindow.axaml. The player's own dark background, so
+         the window does not flash light while the page loads. No Esc to close: the page has its own keys. -->
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- "Open in browser" above the page (WebView2 is a window of its own: nothing can be drawn over it): the same
+             replay in a full browser, its own window and screen -->
+        <DockPanel Margin="12,4,8,4" Visibility="{Binding ShowPlayer, Converter={StaticResource Vis}}">
+            <Button x:Name="BrowserCorner" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xF03CC;" Command="{Binding OpenInBrowser}"
+                    ToolTip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenPageInBrowser}" />
+            <TextBlock Text="{Binding Status}" Style="{StaticResource CardNote}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <TextBlock x:Name="LoadingText" Grid.Row="1" Text="{i:Loc Replay3D.Loading}" Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Visibility="{Binding ShowPlayer, Converter={StaticResource Vis}}" />
+        <!-- Created in the code once the environment (its data folder in the app's cache) is ready -->
+        <ContentControl x:Name="WebHost" Grid.Row="1" Focusable="False" Visibility="{Binding ShowPlayer, Converter={StaticResource Vis}}" />
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="{Binding ShowNotice, Converter={StaticResource Vis}}">
+            <Border Style="{StaticResource Card}" MaxWidth="720" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="{Binding NoticeTitle}" Style="{StaticResource H2}" FontSize="{StaticResource FontSizeSubhead}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding NoticeText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                    <TextBox x:Name="BuildCommandBox" Text="{Binding BuildCommand, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Margin="0,16,0,0" Padding="8,6"
+                             FontFamily="Consolas" AutomationProperties.Name="{Binding NoticeTitle}"
+                             Visibility="{Binding ShowBuildCommand, Converter={StaticResource Vis}}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button x:Name="CheckAgainButton" Style="{StaticResource PrimaryButton}" Content="{i:Loc Replay3D.CheckAgain}" Command="{Binding CheckAgain}"
+                                AutomationProperties.Name="{i:Loc Replay3D.CheckAgain}" Margin="0,0,8,0"
+                                Visibility="{Binding ShowBuildCommand, Converter={StaticResource Vis}}" />
+                        <Button x:Name="BrowserButton" Style="{StaticResource GhostButton}" Content="{i:Loc Replay3D.OpenInBrowser}" Command="{Binding OpenInBrowser}"
+                                ToolTip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenInBrowser}"
+                                Visibility="{Binding CanOpenInBrowser, Converter={StaticResource Vis}}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource CardNote}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</Window>

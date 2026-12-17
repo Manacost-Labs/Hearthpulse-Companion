@@ -34,6 +34,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The 3D replay's window (Main/Match/ReplayPlayerWindow, docs/replay-3d.md): the Edge WebView2 control. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The shared presentation's layout modules (ChartGeometry, CardPreviewLayout, ...) are internal; the tests read them. -->
     <InternalsVisibleTo Include="Hearthpulse.Presentation.Tests" />
   </ItemGroup>
@@ -65,5 +70,6 @@
   </ItemGroup>
 
   <Import Project="..\Hearthpulse.Presentation\Hearthpulse.Presentation.projitems" />
+  <Import Project="..\ReplayPlayer.targets" />
 
 </Project>

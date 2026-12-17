@@ -59,6 +59,7 @@ public sealed class AppSettingsTests : IDisposable
             HearthstonePath = "game",
             CompFocus = "MURLOC",
             HdtFolder = "migration",
+            ReplayAssetsDir = "replay-pack",
             LastMigration = new() { At = at, Added = 1, Already = 2, Skipped = 3, Decks = 4, Replays = 5 },
             StreamSessionStart = at,
             PoolConsent = true,

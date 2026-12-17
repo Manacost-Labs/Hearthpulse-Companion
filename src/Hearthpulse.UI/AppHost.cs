@@ -89,6 +89,7 @@ public sealed partial class AppHost : IDisposable
         Session.SetCompFocus(Settings.CompFocus);
         // Plan 2.4: the mulligan's rank filter in the settings; the overlay's guide follows it.
         Main.LoadCardStats = new HearthpulseData(Api).LoadCardStatsAsync;
+        StartReplayPlayer();
         Main.MulliganRankChanged += () =>
         {
             _services.MulliganGuide.Rank = Settings.MulliganRank;
@@ -581,6 +582,7 @@ public sealed partial class AppHost : IDisposable
         _metaRefresh.Stop();
         StopDataHealth();
         Memory.Dispose();
+        _replayPlayer?.Dispose();
         Settings.Save();
         StopUpdateLoop();
         _updateLoop.Dispose();

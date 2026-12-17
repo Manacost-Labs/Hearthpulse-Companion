@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Localization;
 
 namespace Hearthpulse.App.Main.Match;
@@ -117,6 +118,17 @@ public partial class MatchView : UserControl
                 Focus();
             }
         });
+
+    /// <summary>"3D replay": the game in its own window from the step on screen, or the window already open for it.</summary>
+    private void OnReplay3D(object sender, RoutedEventArgs e) => OpenReplay3DAsync().Forget("3D replay window");
+
+    private async Task OpenReplay3DAsync()
+    {
+        if (_model is { } model && await model.Replay3DAsync().ConfigureAwait(true) is { } replay)
+        {
+            ReplayPlayerWindow.Open(replay, Window.GetWindow(this));
+        }
+    }
 
     /// <summary>"Bookmarks": its menu opens under it on a click, with the bookmarks as they are now.</summary>
     private void OnBookmarksMenu(object sender, RoutedEventArgs e)

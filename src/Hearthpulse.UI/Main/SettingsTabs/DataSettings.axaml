@@ -107,6 +107,21 @@
                 <Button Name="DataHealthCheck" Classes="ghost" Content="{i:Loc Source.Health.Check}" Command="{Binding CheckDataHealth}" HorizontalAlignment="Left" />
             </StackPanel>
         </Border>
+        <!-- The 3D replay's asset pack (docs/replay-3d.md): built from the player's own Hearthstone files, so its folder is
+             chosen here; only in an app built with the player -->
+        <Border Name="Replay3DCard" Classes="card" Margin="0,0,0,24" IsVisible="{Binding ShowReplayAssets}">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.Replay3D.Title}" Icon="&#xF01A7;" Size="13" Margin="0,0,0,14" />
+                <TextBlock Text="{i:Loc Settings.Replay3D.Caption}" Classes="caption cardNote" TextWrapping="Wrap" />
+                <WrapPanel>
+                    <Button Name="Replay3DChoose" Classes="ghost" Content="{i:Loc Settings.Replay3D.Choose}" Click="OnChooseReplayAssets" Margin="0,0,8,8"
+                            AutomationProperties.Name="{i:Loc Settings.Replay3D.Choose}" />
+                    <Button Name="Replay3DAuto" Classes="ghost" Content="{i:Loc Settings.Replay3D.Auto}" Command="{Binding AutoReplayAssets}" Margin="0,0,0,8"
+                            AutomationProperties.Name="{i:Loc Settings.Replay3D.Auto}" IsVisible="{Binding ReplayAssetsChosen}" />
+                </WrapPanel>
+                <TextBlock Name="Replay3DStatus" Text="{Binding ReplayAssetsStatus}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
         <!-- The settings file (export / import) and "reset everything", which asks first in place -->
         <Border Name="SettingsFileCard" Classes="settingsSection" Margin="0,0,0,24">
             <StackPanel>

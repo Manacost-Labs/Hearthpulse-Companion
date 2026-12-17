@@ -162,6 +162,8 @@ public sealed partial class MainViewModel
         RaisePageHero();
         var (replay, card, built) = MatchReplayOf(key);
         MatchPage.SetReplay(replay, card, _history);
+        var (shelf3D, file3D) = Replay3DFileOf(key, replay);
+        MatchPage.SetReplay3D(shelf3D, file3D);
         if (built && card is { FileName: { } file })
         {
             // A card made for the header (the library shows another tab or filter): whether its file is there and starred.

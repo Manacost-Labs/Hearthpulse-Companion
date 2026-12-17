@@ -233,6 +233,12 @@ public sealed partial class AppSettings
     /// <summary>The HDT data folder the player chose (a portable HDT); null for the default one.</summary>
     public string? HdtFolder { get; set; }
 
+    /// <summary>
+    /// The 3D replay's asset pack folder (the one with <c>current.json</c>) the player chose; null or empty to look for it
+    /// in <c>HP_ASSETS_DIR</c> and then the data folder's <c>replay-assets</c> (<c>docs/replay-3d.md</c>).
+    /// </summary>
+    public string? ReplayAssetsDir { get; set; }
+
     /// <summary>What the last move from HDT / Firestone did, for Settings → Data.</summary>
     public MigrationRecord? LastMigration { get; set; }
 

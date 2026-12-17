@@ -105,6 +105,22 @@
             </StackPanel>
         </Border>
 
+        <!-- The 3D replay's asset pack (docs/replay-3d.md): built from the player's own Hearthstone files, so its folder is
+             chosen here; only in an app built with the player -->
+        <Border x:Name="Replay3DCard" Style="{StaticResource Card}" Margin="0,0,0,24" Visibility="{Binding ShowReplayAssets, Converter={StaticResource Vis}}">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.Replay3D.Title}" Icon="&#xF01A7;" Size="13" Margin="0,0,0,14" />
+                <TextBlock Text="{i:Loc Settings.Replay3D.Caption}" Style="{StaticResource CardNote}" TextWrapping="Wrap" />
+                <WrapPanel>
+                    <Button x:Name="Replay3DChoose" Style="{StaticResource GhostButton}" Content="{i:Loc Settings.Replay3D.Choose}" Click="OnChooseReplayAssets" Margin="0,0,8,8"
+                            AutomationProperties.Name="{i:Loc Settings.Replay3D.Choose}" />
+                    <Button x:Name="Replay3DAuto" Style="{StaticResource GhostButton}" Content="{i:Loc Settings.Replay3D.Auto}" Command="{Binding AutoReplayAssets}" Margin="0,0,0,8"
+                            AutomationProperties.Name="{i:Loc Settings.Replay3D.Auto}" Visibility="{Binding ReplayAssetsChosen, Converter={StaticResource Vis}}" />
+                </WrapPanel>
+                <TextBlock x:Name="Replay3DStatus" Text="{Binding ReplayAssetsStatus}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
         <!-- The settings file (export / import) and "reset everything", which asks first in place -->
         <Border x:Name="SettingsFileCard" Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
             <StackPanel>

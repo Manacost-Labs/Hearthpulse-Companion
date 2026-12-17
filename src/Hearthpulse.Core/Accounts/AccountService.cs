@@ -161,9 +161,9 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
     public string SessionNote => SessionExpires is not { } end
         ? string.Empty
         : UtcNow() >= end
-            ? Loc.F("Core.Account.SignInEnded", Day(end, "d MMM"))
+            ? Loc.F("Core.Account.SignInEnded", Day(end, "d MMMM"))
             : SessionEndingSoon
-                ? Loc.F("Core.Account.SignInEnds", Day(end, "d MMM"))
+                ? Loc.F("Core.Account.SignInEnds", Day(end, "d MMMM"))
                 : Loc.F("Core.Account.SignedInUntil", Day(end, "d MMM yyyy"));
 
     /// <summary>Waits between polls; tests replace it to run the flow without real time.</summary>

@@ -51,8 +51,10 @@
                         <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource WinScaleBar}" Focusable="False" Margin="0,0,8,0" />
+                                <!-- A fixed 56 px for the rate (bar 64 + 8 + 56 + the cell's 4 px fill the 132 column): a wider rate
+                                     ("61,8 %") no longer pushes its row's bar left, every bar starts at the same x -->
                                 <Border Style="{StaticResource BrawlMarkCell}" Tag="{Binding WinMark}">
-                                    <TextBlock Text="{Binding WinRate}" MinWidth="40" TextAlignment="Right" FontWeight="Bold" Style="{StaticResource WinRateText}" ToolTip="{Binding WinTip}" />
+                                    <TextBlock Text="{Binding WinRate}" Width="56" TextAlignment="Right" FontWeight="Bold" Style="{StaticResource WinRateText}" ToolTip="{Binding WinTip}" />
                                 </Border>
                             </StackPanel>
                             <ContentControl Content="{Binding Vs}" ContentTemplate="{StaticResource VsGlobalTemplate}" HorizontalAlignment="Right" Focusable="False" />

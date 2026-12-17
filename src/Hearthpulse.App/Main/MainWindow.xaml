@@ -50,7 +50,15 @@
         </DataTemplate>
         <DataTemplate x:Key="BrawlPageContent">
             <StackPanel Margin="40,0,40,120">
-                <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24" />
+                <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24">
+                    <!-- The busy line ("Loading card data…") under the subtitle, not floating in the top bar over the banner's
+                         art (MainViewModel.BusyInBanner): keeps its room inside the banner, lit only while something runs -->
+                    <DockPanel x:Name="BrawlBusy" Height="20" i:ContentMotion.Lit="{Binding BusyInBanner}" AutomationProperties.LiveSetting="Polite"
+                               Background="Transparent" ToolTip="{Binding Busy}">
+                        <TextBlock Text="&#xF04E6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                        <TextBlock Text="{Binding Busy}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </c:PageBanner>
                 <s:BrawlView />
             </StackPanel>
         </DataTemplate>
@@ -232,7 +240,7 @@
                     <!-- Top bar: what runs in the background on the left (only while something does), the update and the site link on the right -->
                     <!-- A dock, not a horizontal stack: the stack measures the line at infinite width, so the ellipsis never showed.
                          A long message (Hearthstone not found, startup problem) is read in full in the tip. -->
-                    <DockPanel x:Name="BusyLine" Margin="40,0,450,0" VerticalAlignment="Center" Visibility="{Binding Busy, Converter={StaticResource Vis}}">
+                    <DockPanel x:Name="BusyLine" Margin="40,0,450,0" VerticalAlignment="Center" Visibility="{Binding BusyInTopBar, Converter={StaticResource Vis}}">
                         <DockPanel.ToolTip>
                             <StackPanel MaxWidth="420">
                                 <TextBlock Text="{Binding Busy}" TextWrapping="Wrap" />

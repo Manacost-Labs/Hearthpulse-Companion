@@ -321,7 +321,10 @@ public partial class App
         }
     }
 
-    /// <summary><c>main-brawl.png</c>: this week's classes (the API or its cache) and the data copy's Brawl games.</summary>
+    /// <summary>
+    /// <c>main-brawl.png</c>: this week's classes (the API or its cache) and the data copy's Brawl games;
+    /// <c>main-brawl-busy.png</c>: the same with the start-up busy line, which the Brawl banner carries under its subtitle.
+    /// </summary>
     private async Task RenderBrawlAsync(string folder)
     {
         await LoadBrawlMetaAsync();
@@ -329,5 +332,11 @@ public partial class App
         await Task.Delay(2500);
         _main.UpdateLayout();
         Save(_main, Path.Combine(folder, "main-brawl.png"));
+
+        _mainViewModel.Busy = Hearthpulse.Core.Localization.Loc.T("Host.Busy.LoadingCards");
+        await Task.Delay(800);
+        _main.UpdateLayout();
+        Save(_main, Path.Combine(folder, "main-brawl-busy.png"));
+        _mainViewModel.Busy = string.Empty;
     }
 }

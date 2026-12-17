@@ -117,8 +117,10 @@
                                     Width="{Binding WinFraction, Converter={StaticResource Fraction}, ConverterParameter=64}" />
                             <Border Width="1" HorizontalAlignment="Center" Background="{StaticResource Text}" Opacity="0.45" />
                         </Panel>
+                        <!-- A fixed 56 px for the rate (bar 64 + 8 + 56 + the cell's 4 px fill groupWin's 132): a wider rate
+                             ("61,8 %") no longer pushes its row's bar left, every bar starts at the same x -->
                         <Border Classes="markCell" Classes.best="{Binding WinBest}" Classes.worst="{Binding WinWorst}">
-                            <TextBlock Text="{Binding WinRate}" MinWidth="40" TextAlignment="Right" FontWeight="Bold" ToolTip.Tip="{Binding WinTip}"
+                            <TextBlock Text="{Binding WinRate}" Width="56" TextAlignment="Right" FontWeight="Bold" ToolTip.Tip="{Binding WinTip}"
                                        Foreground="{Binding WinKey, Converter={StaticResource KeyBrush}}" />
                         </Border>
                     </StackPanel>

@@ -74,7 +74,7 @@ public sealed partial class Fight
         }
 
         // The player who fights now brings their own "Your Undead have +X Attack" (StartFight gave the first board its own).
-        UndeadArmy(side);
+        UndeadArmy(side, TribeArmy.Of(teammate));
         StartSide(side);
         BaselineAuras(side);
         RefreshAuras();

@@ -41,10 +41,25 @@ internal abstract class DeityEffect : CombatEffect
         {
             self.Counter2 = Deity.Awake;
         }
-        else if (Reawakens && self.Side.Info.DeathsBeforeCapture.Any(dead => dead.CardId == self.CardId))
+        else if (Reawakens && DiedBeforeCapture(self.Side.Info, self.CardId))
         {
             self.Counter2 = Deity.AsleepAgain;
         }
+    }
+
+    // A loop, not Any(lambda): the lambda's closure was allocated on every fight start, Reawakens or not.
+    private static bool DiedBeforeCapture(SimSide side, string cardId)
+    {
+        var deaths = side.DeathsBeforeCapture;
+        for (var i = 0; i < deaths.Count; i++)
+        {
+            if (deaths[i].CardId == cardId)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public override void AfterFriendlyDeath(Fight fight, Unit self, Unit dead)

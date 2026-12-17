@@ -39,7 +39,9 @@ internal sealed class TheLastOneStanding : CombatEffect
         {
             var attack = self.Counter > 0 ? self.Counter : Printed;
             var health = self.Counter2 > 0 ? self.Counter2 : Printed;
-            foreach (var unit in Choose(fight, self))
+            using var chosen = fight.RentUnits();
+            Choose(fight, self, chosen.Units);
+            foreach (var unit in chosen.Units)
             {
                 fight.Buff(unit, attack, health);
             }
@@ -49,25 +51,36 @@ internal sealed class TheLastOneStanding : CombatEffect
         }
     }
 
-    private static List<Unit> Choose(Fight fight, Unit self)
+    // For each type, a random one of the living minions of it not chosen yet that have the fewest types (board order).
+    private static void Choose(Fight fight, Unit self, List<Unit> chosen)
     {
-        var chosen = new List<Unit>();
+        using var rented = fight.RentUnits();
+        var fewestTyped = rented.Units;
         foreach (var type in Types)
         {
-            var candidates = fight.Alive(self.Side, type).Where(u => !chosen.Contains(u)).ToList();
-            if (candidates.Count == 0)
+            var fewest = int.MaxValue;
+            foreach (var unit in self.Side.Minions)
             {
-                continue;
+                if (unit.IsAlive && unit.Is(type) && !chosen.Contains(unit))
+                {
+                    fewest = Math.Min(fewest, TypeCount(unit));
+                }
             }
 
-            var fewest = candidates.Min(TypeCount);
-            if (fight.RandomOf(candidates.Where(u => TypeCount(u) == fewest).ToList(), self) is { } pick)
+            fewestTyped.Clear();
+            foreach (var unit in self.Side.Minions)
+            {
+                if (unit.IsAlive && unit.Is(type) && !chosen.Contains(unit) && TypeCount(unit) == fewest)
+                {
+                    fewestTyped.Add(unit);
+                }
+            }
+
+            if (fight.RandomOf(fewestTyped, self) is { } pick)
             {
                 chosen.Add(pick);
             }
         }
-
-        return chosen;
     }
 
     private static int TypeCount(Unit unit) => System.Numerics.BitOperations.PopCount((uint)(unit.Tribes & Tribe.All));

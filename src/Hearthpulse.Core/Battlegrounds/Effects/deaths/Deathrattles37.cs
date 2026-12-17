@@ -133,5 +133,6 @@ internal sealed class UchaTheMighty : CombatEffect
 [CardEffect("BG37_900e")]
 internal sealed class UnholyRitual : CombatEffect
 {
-    public override void Deathrattle(Fight fight, Unit self) => fight.SummonAt(self, Tokens.Skeleton(), 1);
+    // The single-summon overload places it exactly as SummonAt(self, minion, 1) does, without the list of summons.
+    public override void Deathrattle(Fight fight, Unit self) => fight.SummonAt(self, Tokens.Skeleton());
 }

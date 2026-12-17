@@ -48,7 +48,8 @@ internal sealed class CatacombCrasher : CombatEffect
         }
 
         var (attack, health) = (self.Pick(3, 6), self.Pick(2, 4));
-        foreach (var unit in fight.Alive(self.Side))
+        using var alive = fight.RentAlive(self.Side);
+        foreach (var unit in alive.Units)
         {
             fight.Buff(unit, attack, health);
         }

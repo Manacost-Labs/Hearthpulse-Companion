@@ -14,7 +14,8 @@ internal sealed class SaroniteColossus : CombatEffect
 {
     public override void OnSummonDidNotFit(Fight fight, Unit self)
     {
-        if (fight.Best(fight.Alive(self.Side), u => u.Health, self) is not { } highest)
+        using var alive = fight.RentAlive(self.Side);
+        if (fight.Best(alive.Units, u => u.Health, self) is not { } highest)
         {
             return;
         }

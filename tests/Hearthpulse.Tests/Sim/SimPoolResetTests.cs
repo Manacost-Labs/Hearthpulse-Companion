@@ -40,6 +40,7 @@ public sealed class SimPoolResetTests
         ["Side._board"] = "list: the side's board, emptied",
         ["Side._extras"] = "list: the side's player-level holders, emptied",
         ["Side._dead"] = "list: the side's dead, emptied",
+        ["Side._summonBuffs"] = "list: the side's summon buffs, emptied",
     };
 
     private static SimMinion M(string id, int attack, int health, Keyword keywords = Keyword.None, bool golden = false,
@@ -176,7 +177,9 @@ public sealed class SimPoolResetTests
             {
                 if (reason.StartsWith("list:", StringComparison.Ordinal))
                 {
-                    ((List<Unit>)value!).Add(DummyUnit.Value);
+                    var list = (System.Collections.IList)value!;
+                    var item = field.FieldType.GetGenericArguments()[0];
+                    list.Add(item == typeof(Unit) ? DummyUnit.Value : Activator.CreateInstance(item));
                 }
 
                 continue;

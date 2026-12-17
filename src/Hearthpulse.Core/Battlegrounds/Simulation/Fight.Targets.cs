@@ -20,6 +20,43 @@ public sealed partial class Fight
         return result;
     }
 
+    /// <summary>
+    /// <see cref="Alive"/> in a list the thread's scratch lends (<c>using var alive = fight.RentAlive(...)</c>): for hot
+    /// effects that only read it before returning. The list goes back on dispose; do not keep it.
+    /// </summary>
+    internal RentedUnits RentAlive(Side side, Tribe tribe = Tribe.All, Unit? except = null)
+    {
+        var rented = RentUnits();
+        foreach (var unit in side.Minions)
+        {
+            if (unit.IsAlive && unit != except && unit.Is(tribe))
+            {
+                rented.Units.Add(unit);
+            }
+        }
+
+        return rented;
+    }
+
+    /// <summary>An empty list the thread's scratch lends; see <see cref="RentAlive"/>.</summary>
+    internal RentedUnits RentUnits()
+    {
+        var free = _scratch?.FreeLists;
+        return new RentedUnits(free is { Count: > 0 } ? free.Pop() : new List<Unit>(Side.MaxMinions), free);
+    }
+
+    /// <summary>A list lent by <see cref="RentAlive"/>; disposing it empties it and gives it back.</summary>
+    internal readonly struct RentedUnits(List<Unit> units, Stack<List<Unit>>? owner) : IDisposable
+    {
+        public List<Unit> Units => units;
+
+        public void Dispose()
+        {
+            units.Clear();
+            owner?.Push(units);
+        }
+    }
+
     // ================================================================================================ decisions
 
     /// <summary>
@@ -51,10 +88,17 @@ public sealed partial class Fight
         candidates.Count == 0 ? null : candidates[Choose(kind, source, candidates)];
 
     /// <summary>A random living friendly minion of <paramref name="tribe"/>, by default not <paramref name="self"/>.</summary>
-    public Unit? RandomFriendly(Unit self, Tribe tribe = Tribe.All, bool includeSelf = false) =>
-        RandomOf(Alive(self.Side, tribe, includeSelf ? null : self), self);
+    public Unit? RandomFriendly(Unit self, Tribe tribe = Tribe.All, bool includeSelf = false)
+    {
+        using var alive = RentAlive(self.Side, tribe, includeSelf ? null : self);
+        return RandomOf(alive.Units, self);
+    }
 
-    public Unit? RandomEnemy(Unit self, Tribe tribe = Tribe.All) => RandomOf(Alive(self.Enemy, tribe), self);
+    public Unit? RandomEnemy(Unit self, Tribe tribe = Tribe.All)
+    {
+        using var alive = RentAlive(self.Enemy, tribe);
+        return RandomOf(alive.Units, self);
+    }
 
     /// <summary>Up to <paramref name="count"/> different random picks (one decision each), returned in board order.</summary>
     public List<Unit> RandomDistinct(IReadOnlyList<Unit> candidates, int count, Unit? source = null)
@@ -75,31 +119,41 @@ public sealed partial class Fight
     /// <summary>The candidate with the highest <paramref name="key"/>; ties are a <see cref="ChoiceKind.TieBreak"/> decision.</summary>
     public Unit? Best(IReadOnlyList<Unit> candidates, Func<Unit, int> key, Unit? source = null)
     {
+        // Index loops (a foreach over IReadOnlyList boxes its enumerator) in two passes, so a tie (common: equal Health) is the only case that needs a list, and that one is lent.
         Unit? best = null;
-        List<Unit>? ties = null;
         var bestKey = int.MinValue;
-        foreach (var unit in candidates)
+        var tied = 0;
+        for (var i = 0; i < candidates.Count; i++)
         {
+            var unit = candidates[i];
             var value = key(unit);
             if (best is null || value > bestKey)
             {
                 best = unit;
                 bestKey = value;
-                ties?.Clear();
+                tied = 1;
             }
             else if (value == bestKey)
             {
-                (ties ??= new List<Unit>()).Add(unit);
+                tied++;
             }
         }
 
-        if (best is null || ties is not { Count: > 0 })
+        if (tied < 2)
         {
             return best;
         }
 
-        ties.Insert(0, best);
-        return ties[Choose(ChoiceKind.TieBreak, source, ties)];
+        using var ties = RentUnits();
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            if (key(candidates[i]) == bestKey)
+            {
+                ties.Units.Add(candidates[i]);
+            }
+        }
+
+        return ties.Units[Choose(ChoiceKind.TieBreak, source, ties.Units)];
     }
 
     /// <summary>

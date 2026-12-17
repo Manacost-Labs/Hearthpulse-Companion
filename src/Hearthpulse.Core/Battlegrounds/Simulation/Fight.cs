@@ -188,7 +188,16 @@ public sealed partial class Fight
             theirs.Minions.Select(registry.EffectsFor).ToArray(),
             HoldersOf(ours, registry),
             HoldersOf(theirs, registry),
-            manyFights ? RebornCopiesOf(ours, theirs) : null);
+            manyFights ? RebornCopiesOf(ours, theirs) : null)
+        {
+            OurArmy = TribeArmy.Of(ours),
+            TheirArmy = TribeArmy.Of(theirs),
+        };
+
+        /// <summary>The "this game" tribe bonuses of the first boards (<see cref="TribeArmy"/>), read once for all fights.</summary>
+        public TribeArmy OurArmy { get; init; }
+
+        public TribeArmy TheirArmy { get; init; }
 
         /// <summary>The side's player-level cards, then its Secrets (in the order they were put into play).</summary>
         private static ExtraHolder?[] HoldersOf(SimSide side, EffectRegistry registry) =>
@@ -206,6 +215,19 @@ public sealed partial class Fight
             }
 
             return copies;
+        }
+    }
+
+    /// <summary>
+    /// A player's "Your Undead have +X Attack" (<see cref="SimInputs.UndeadAttackBonus"/>) and "Your Beasts have +X/+Y"
+    /// (<see cref="SimInputs.BeastBonus"/>) at capture: they read every enchantment of the board, so a run of fights reads them once.
+    /// </summary>
+    internal readonly record struct TribeArmy(int UndeadAttack, int BeastAttack, int BeastHealth)
+    {
+        public static TribeArmy Of(SimSide side)
+        {
+            var (attack, health) = SimInputs.BeastBonus(side);
+            return new TribeArmy(SimInputs.UndeadAttackBonus(side), attack, health);
         }
     }
 
@@ -236,6 +258,9 @@ public sealed partial class Fight
         internal List<Unit> Units { get; } = new();
 
         internal int UnitsUsed { get; set; }
+
+        /// <summary>Lists <see cref="RentAlive"/> lends and takes back empty; all are here between fights.</summary>
+        internal Stack<List<Unit>> FreeLists { get; } = new();
     }
 
     /// <summary>The local player's side.</summary>
@@ -382,10 +407,10 @@ public sealed partial class Fight
 
     private void StartFight()
     {
-        UndeadArmy(Ours);
-        UndeadArmy(Theirs);
-        BeastArmy(Ours);
-        BeastArmy(Theirs);
+        UndeadArmy(Ours, _prepared.OurArmy);
+        UndeadArmy(Theirs, _prepared.TheirArmy);
+        BeastArmy(Ours, _prepared.OurArmy);
+        BeastArmy(Theirs, _prepared.TheirArmy);
         StartSide(Ours);
         StartSide(Theirs);
         BaselineAuras(Ours);
@@ -400,11 +425,11 @@ public sealed partial class Fight
     /// "Your Undead have +X Attack this game (wherever they are)", made in the Tavern: Undead summoned in this fight get it
     /// too (a captured Undead already shows it). <see cref="SimInputs.UndeadAttackBonus"/>.
     /// </summary>
-    private static void UndeadArmy(Side side)
+    private static void UndeadArmy(Side side, TribeArmy army)
     {
-        if (SimInputs.UndeadAttackBonus(side.Info) is > 0 and var bonus)
+        if (army.UndeadAttack > 0)
         {
-            side.AddBeforeFightSummonBuff(Tribe.Undead, bonus, 0);
+            side.AddBeforeFightSummonBuff(Tribe.Undead, army.UndeadAttack, 0);
         }
     }
 
@@ -412,11 +437,11 @@ public sealed partial class Fight
     /// "Your Beasts have +X/+Y this game (wherever they are)", made before this fight: Beasts summoned in it get the bonus
     /// too (the captured ones show it already). Gained in the fight: <c>TribeArmy.Give</c>.
     /// </summary>
-    private static void BeastArmy(Side side)
+    private static void BeastArmy(Side side, TribeArmy army)
     {
-        if (SimInputs.BeastBonus(side.Info) is var (attack, health) && (attack > 0 || health > 0))
+        if (army.BeastAttack > 0 || army.BeastHealth > 0)
         {
-            side.AddBeforeFightSummonBuff(Tribe.Beast, attack, health);
+            side.AddBeforeFightSummonBuff(Tribe.Beast, army.BeastAttack, army.BeastHealth);
         }
     }
 

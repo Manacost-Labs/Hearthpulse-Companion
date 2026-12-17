@@ -22,6 +22,7 @@ public sealed partial class MatchViewModel
 {
     private RelayCommand? _copyDeckCode;
     private string? _headerStatusFile;
+    private ProfileMarker? _headerProfile;
 
     // ----- Screenshot -----
 
@@ -164,6 +165,23 @@ public sealed partial class MatchViewModel
 
     public string HeaderOpenTip => ShowHeaderBrowser ? HeaderBrowserTip
         : Loc.T(_headerCard is { HasReplay: true } ? "Match.Tool.OpenImported" : "Match.Tool.NoFile");
+
+    // ----- The game on the hearthpulse.net profile -----
+
+    /// <summary>The History game's profile marker (sent, waiting, not sent and why); null: none shown.</summary>
+    public ProfileMarker? HeaderProfile
+    {
+        get => _headerProfile;
+        internal set
+        {
+            if (Set(ref _headerProfile, value))
+            {
+                Raise(nameof(HasHeaderProfile));
+            }
+        }
+    }
+
+    public bool HasHeaderProfile => _headerProfile is not null;
 
     /// <summary>The status line's file (a screenshot): "Open the folder" shows it there; null: the library's own link.</summary>
     private void ShowHeaderFile(string text, string path)

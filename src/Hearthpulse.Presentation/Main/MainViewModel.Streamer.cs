@@ -36,6 +36,8 @@ public sealed partial class MainViewModel
             Settings.StreamerMode = value;
             _matchPage?.RefreshStreamerMode();
             Raise(nameof(AccountName));
+            Raise(nameof(AccountAvatarInitials));
+            Raise(nameof(AccountHasAvatar));
             ChangedStream();
         }
     }
@@ -109,6 +111,8 @@ public sealed partial class MainViewModel
         Raise(nameof(StreamerMode));
         Raise(nameof(StreamerModeTip));
         Raise(nameof(AccountName));
+        Raise(nameof(AccountAvatarInitials));
+        Raise(nameof(AccountHasAvatar));
         Raise(nameof(StreamDeckWindow));
         Raise(nameof(StreamLobbyWindow));
         Raise(nameof(StreamOddsWindow));

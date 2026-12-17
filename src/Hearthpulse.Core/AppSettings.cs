@@ -221,11 +221,18 @@ public sealed partial class AppSettings
     public int MetaDefaultsVersion { get; set; }
 
     /// <summary>
-    /// Send finished games to the player's profile on hearthpulse.net ("My statistics"). On by default: games are collected
-    /// automatically while the player is signed in; the switch in Settings turns it off (Accounts/ProfileUploader,
-    /// docs/profile-upload.md).
+    /// Send finished games to the player's profile on hearthpulse.net ("My statistics"). Off until the player agrees (legal
+    /// L-M1: opt-in): after the first sign-in Settings → Account asks once (<see cref="ProfileUploadAsked"/>), and the
+    /// switch there turns it on or off at any time (Accounts/ProfileUploader, docs/profile-upload.md). Players who were
+    /// signed in and sending before the opt-in keep sending (<see cref="MigrateProfileUpload"/>).
     /// </summary>
-    public bool UploadGamesToProfile { get; set; } = true;
+    public bool UploadGamesToProfile { get; set; }
+
+    /// <summary>The player has answered the question about sending games (or the switch, or the migration, did).</summary>
+    public bool ProfileUploadAsked { get; set; }
+
+    /// <summary>1 once <see cref="MigrateProfileUpload"/> has looked at the file; 0 in files from before the opt-in.</summary>
+    public int ProfileUploadConsentVersion { get; set; }
 
     /// <summary>The home page offered moving over from HDT / Firestone and the player answered (<c>docs/migration.md</c>).</summary>
     public bool MigrationOffered { get; set; }

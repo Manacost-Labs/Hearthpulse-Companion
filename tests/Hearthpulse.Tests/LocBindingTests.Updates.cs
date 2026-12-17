@@ -47,7 +47,7 @@ public sealed partial class LocBindingTests
             var notes = Named<TextBlock>(view, "ReleaseNotesText");
             var page = Named<Button>(view, "ReleasePageLink");
             Assert.True(check.IsEffectivelyVisible);
-            Assert.Equal("Check now", check.Content);
+            Assert.Equal("Check for updates", check.Content);
             Assert.Equal(Loc.T("Main.Update.NotChecked"), status.Text);
             Assert.False(toggle.IsEffectivelyVisible);
 
@@ -84,7 +84,27 @@ public sealed partial class LocBindingTests
             Loc.Instance.SetLanguage(Loc.Russian);
             Dispatcher.UIThread.RunJobs();
             Assert.Contains(TextsIn(toggle), t => t == "Что нового в 0.15.0");
-            Assert.Equal("Проверить сейчас", check.Content);
+            Assert.Equal("Проверить обновления", check.Content);
+
+            // A failed round: the error stays in the status line and "Retry" shows next to the check.
+            var retry = Named<Button>(view, "UpdateRetryButton");
+            Assert.False(retry.IsEffectivelyVisible);
+            model.UpdateCheckFailed(() => "Нет сети.");
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(retry.IsEffectivelyVisible);
+            Assert.Equal("Повторить", retry.Content);
+            Assert.Equal("Нет сети.", status.Text);
+
+            // A downloaded update: "Restart now" and "Install on exit" in About.
+            var restart = Named<Button>(view, "UpdateRestartButton");
+            var atExit = Named<Button>(view, "UpdateInstallAtExitButton");
+            Assert.False(restart.IsEffectivelyVisible);
+            model.SetUpdateReady("0.15.0", () => Loc.F("Core.Update.ReadyAtExit", "0.15.0"));
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(restart.IsEffectivelyVisible);
+            Assert.True(atExit.IsEffectivelyVisible);
+            Assert.Equal("Установить при выходе", atExit.Content);
+            Assert.False(retry.IsEffectivelyVisible);
         }
         finally
         {

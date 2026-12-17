@@ -22,8 +22,19 @@
             <c:Ornament Text="{i:Loc Settings.Account.Title}" Size="12" Margin="0,0,0,14" />
             <!-- Signed in -->
             <StackPanel Visibility="{Binding AccountShowProfile, Converter={StaticResource Vis}}">
-                <TextBlock Text="{i:Loc Settings.Account.SignedInAs}" Style="{StaticResource Caption}" Margin="0,4,0,2" />
-                <TextBlock Text="{Binding AccountName}" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                <!-- Who: the avatar's letters from /me (the site has no picture) and the name -->
+                <DockPanel Margin="0,4,0,0">
+                    <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="20" Margin="0,0,12,0" VerticalAlignment="Center"
+                            Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1"
+                            Visibility="{Binding AccountHasAvatar, Converter={StaticResource Vis}}">
+                        <TextBlock Text="{Binding AccountAvatarInitials}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}"
+                                   Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{i:Loc Settings.Account.SignedInAs}" Style="{StaticResource Caption}" Margin="0,0,0,2" />
+                        <TextBlock Text="{Binding AccountName}" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </DockPanel>
                 <DockPanel Margin="0,6,0,0">
                     <TextBlock DockPanel.Dock="Left" Text="&#xF01A5;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent}" VerticalAlignment="Top" Margin="0,1,6,0"
                                Visibility="{Binding AccountHasSubscription, Converter={StaticResource Vis}}" />
@@ -33,9 +44,18 @@
                                Visibility="{Binding AccountHasSubscription, Converter={StaticResource Vis}, ConverterParameter=!}" />
                 </DockPanel>
                 <TextBlock Text="{Binding AccountSessionNote}" Style="{StaticResource Caption}" Margin="0,6,0,0"
-                           Visibility="{Binding AccountSessionEndingSoon, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                <TextBlock Text="{Binding AccountSessionNote}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0"
-                           Visibility="{Binding AccountSessionEndingSoon, Converter={StaticResource Vis}}" />
+                           Visibility="{Binding AccountSessionNoteQuiet, Converter={StaticResource Vis}}" />
+                <!-- The last three days of the 30: a gentle banner; "Renew sign-in" starts a new device flow -->
+                <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
+                        Padding="12,10" Margin="0,10,0,0" Visibility="{Binding AccountSessionEndingSoon, Converter={StaticResource Vis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="{i:Loc Settings.Account.SignInAgain}" Command="{Binding SignIn}"
+                                VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <TextBlock DockPanel.Dock="Left" Text="&#xF051F;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding AccountSessionNote}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
 
                 <!-- Connection: the one state line (as the main window's indicator) and "Check now" -->
                 <TextBlock Text="{i:Loc Account.Center.Connection}" Style="{StaticResource Label}" Margin="0,16,0,4" />
@@ -60,6 +80,19 @@
 
                 <!-- Games to the profile on the site ("My statistics") -->
                 <TextBlock Text="{i:Loc Account.Center.Games}" Style="{StaticResource Label}" Margin="0,16,0,0" />
+                <!-- The one question after the first sign-in (opt-in, legal L-M1): what is sent, then yes or not now -->
+                <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
+                        Padding="12" Margin="0,8,0,4" Visibility="{Binding UploadConsentAsking, Converter={StaticResource Vis}}">
+                    <StackPanel>
+                        <TextBlock Text="{i:Loc Upload.Consent.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{i:Loc Upload.Consent.Text}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        <TextBlock Text="{i:Loc Upload.What}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Upload.Consent.Yes}" Command="{Binding AcceptUploadConsent}" Margin="0,0,8,0" />
+                            <Button Style="{StaticResource GhostButton}" Content="{i:Loc Upload.Consent.No}" Command="{Binding DeclineUploadConsent}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Upload.Switch}" IsChecked="{Binding UploadGames}" Margin="0,8,0,4">
                     <CheckBox.ToolTip>
                         <StackPanel>
@@ -86,18 +119,25 @@
                 </TextBlock>
                 <StackPanel Margin="0,8,0,0" Visibility="{Binding UploadGames, Converter={StaticResource Vis}}">
                     <TextBlock Text="{Binding AccountGamesSent}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding AccountGamesWaiting}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
-                               Visibility="{Binding AccountGamesWaiting, Converter={StaticResource Vis}}" />
                     <TextBlock Text="{Binding AccountGamesPause}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
                                Visibility="{Binding AccountGamesPause, Converter={StaticResource Vis}}" />
                     <TextBlock Text="{Binding AccountGamesProblems}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
                                Visibility="{Binding AccountGamesProblems, Converter={StaticResource Vis}}" />
+                    <!-- What needs the player (a stop, games kept aside or pushed out) and "Retry" -->
+                    <DockPanel Margin="0,4,0,0" Visibility="{Binding AccountGamesError, Converter={StaticResource Vis}}">
+                        <TextBlock DockPanel.Dock="Left" Text="&#xF04E7;" Style="{StaticResource Icon}" Foreground="{StaticResource InfoCaution}" VerticalAlignment="Top" Margin="0,1,6,0" />
+                        <TextBlock Text="{Binding AccountGamesError}" Foreground="{StaticResource InfoCaution}" TextWrapping="Wrap" />
+                    </DockPanel>
+                    <Button Style="{StaticResource GhostButton}" Content="{i:Loc Account.Center.Retry}" Command="{Binding RetryUpload}" HorizontalAlignment="Left" Margin="0,6,0,0"
+                            ToolTip="{i:Loc Account.Center.RetryTip}" Visibility="{Binding AccountCanRetryUpload, Converter={StaticResource Vis}}" />
                 </StackPanel>
                 <WrapPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding UploadGames, Converter={StaticResource Vis}}">
                     <Button Style="{StaticResource GhostButton}" Content="{i:Loc Upload.PastGames}" Command="{Binding UploadPastGames}" Margin="0,0,12,0"
                             ToolTip="{i:Loc Upload.PastGamesTip}" />
                     <TextBlock Text="{Binding UploadStatus}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </WrapPanel>
+                <TextBlock Text="{Binding AccountBackfillProgress}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Visibility="{Binding AccountBackfillProgress, Converter={StaticResource Vis}}" />
                 <TextBlock Text="{Binding UploadMessage}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
                            Visibility="{Binding UploadMessage, Converter={StaticResource Vis}}" />
 
@@ -125,8 +165,6 @@
                 </TextBlock>
 
                 <WrapPanel Orientation="Horizontal" Margin="0,16,0,0">
-                    <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Settings.Account.SignInAgain}" Command="{Binding SignIn}" Margin="0,0,8,0"
-                            Visibility="{Binding AccountSessionEndingSoon, Converter={StaticResource Vis}}" />
                     <Button Style="{StaticResource GhostButton}" Content="{i:Loc Settings.Account.SignOut}" Command="{Binding SignOut}" />
                 </WrapPanel>
             </StackPanel>
@@ -140,8 +178,10 @@
                 <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Settings.Account.SignIn}" Command="{Binding SignIn}" HorizontalAlignment="Left" Margin="0,8,0,0"
                         ToolTip="{i:Loc Settings.Account.SignedOutCaption}" />
             </StackPanel>
-            <!-- Signing in: getting a code, then waiting for the player to confirm it on the site -->
-            <StackPanel Visibility="{Binding AccountWaiting, Converter={StaticResource Vis}}">
+            <!-- Signing in: getting a code, then the code with its countdown while waiting for the player to confirm it on the
+                 site (the page comes from the server's verification_uri_complete / verification_uri); a code that ran out
+                 stays greyed out with "Get a new code" -->
+            <StackPanel Visibility="{Binding AccountCodePanel, Converter={StaticResource Vis}}">
                 <TextBlock Text="{i:Loc Settings.Account.GettingCode}" Style="{StaticResource Caption}" Margin="0,4,0,14"
                            Visibility="{Binding AccountHasCode, Converter={StaticResource Vis}, ConverterParameter=!}" />
                 <StackPanel Visibility="{Binding AccountHasCode, Converter={StaticResource Vis}}">
@@ -150,21 +190,38 @@
                         <Hyperlink Command="{Binding OpenSignInPage}" Foreground="{StaticResource Accent}"><Run Text="{Binding AccountCodeUri, Mode=OneWay}" /></Hyperlink>
                         <Run Text="{i:Loc Settings.Account.EnterCode}" />
                     </TextBlock>
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,10">
-                        <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="18,6">
+                    <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
+                            Padding="22,8" Margin="0,10,0,6" HorizontalAlignment="Left">
+                        <Grid>
                             <TextBlock Text="{Binding AccountUserCode}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeStat}"
-                                       Foreground="{StaticResource Accent}" />
-                        </Border>
-                        <Button Style="{StaticResource GhostButton}" Command="{Binding CopyAccountCode}" VerticalAlignment="Center" Margin="12,0,0,0">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xF018F;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />
-                                <TextBlock Text="{i:Loc Settings.Account.Copy}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                    <TextBlock Text="{Binding AccountWaitingHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                                       Foreground="{StaticResource Accent}" Visibility="{Binding AccountCodeLive, Converter={StaticResource Vis}}" />
+                            <TextBlock Text="{Binding AccountUserCode}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeStat}"
+                                       Foreground="{StaticResource Muted}" TextDecorations="Strikethrough" Visibility="{Binding AccountCodeExpired, Converter={StaticResource Vis}}" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding AccountCodeCountdown}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding AccountWaitingHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,10"
+                               Visibility="{Binding AccountCodeLive, Converter={StaticResource Vis}}" />
                 </StackPanel>
-                <Button Style="{StaticResource GhostButton}" Content="{i:Loc Settings.Account.Cancel}" Command="{Binding CancelSignIn}" HorizontalAlignment="Left" />
+                <WrapPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource GhostButton}" Command="{Binding CopyAccountCode}" Margin="0,0,8,8"
+                            Visibility="{Binding AccountCodeLive, Converter={StaticResource Vis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xF018F;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />
+                            <TextBlock Text="{i:Loc Settings.Account.Copy}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource GhostButton}" Command="{Binding OpenSignInPage}" Margin="0,0,8,8"
+                            Visibility="{Binding AccountCodeLive, Converter={StaticResource Vis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xF03CC;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />
+                            <TextBlock Text="{i:Loc Settings.Account.OpenAgain}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Settings.Account.NewCode}" Command="{Binding SignIn}" Margin="0,0,8,8"
+                            Visibility="{Binding AccountCodeExpired, Converter={StaticResource Vis}}" />
+                    <Button Style="{StaticResource GhostButton}" Content="{i:Loc Settings.Account.Cancel}" Command="{Binding CancelSignIn}" Margin="0,0,8,8" />
+                </WrapPanel>
             </StackPanel>
 
             <!-- Crash reports: no sign-in needed, so shown in every state; the switch itself is in Settings, Data -->

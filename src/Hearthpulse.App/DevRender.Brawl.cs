@@ -25,12 +25,16 @@ public partial class App
         double.TryParse(Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_HEIGHT"), System.Globalization.NumberStyles.Number,
             System.Globalization.CultureInfo.InvariantCulture, out var height) && height >= 400 ? height : null;
 
-    /// <summary><c>HEARTHPULSE_RENDER_ACCOUNT</c>: the sample account's state in the <c>account</c> group (connected, offline, ended).</summary>
+    /// <summary><c>HEARTHPULSE_RENDER_ACCOUNT</c>: the sample account's state in the <c>account</c> group (connected, offline, ended, ending, signedout, code, code-expired).</summary>
     private static string RenderAccountState =>
         Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_ACCOUNT")?.Trim().ToLowerInvariant() switch
         {
             "offline" => "offline",
             "ended" => "ended",
+            "ending" => "ending",
+            "signedout" => "signedout",
+            "code" => "code",
+            "code-expired" => "code-expired",
             _ => "connected",
         };
 
@@ -192,7 +196,7 @@ public partial class App
         if (RenderOnly("account"))
         {
             // The account center (Settings → Hearthpulse account) and the connection light, signed in as the in-memory
-            // sample "Render" (no network, no real token); HEARTHPULSE_RENDER_ACCOUNT=connected|offline|ended.
+            // sample "Render" (no network, no real token); HEARTHPULSE_RENDER_ACCOUNT=connected|offline|ended|ending|signedout|code|code-expired.
             var state = RenderAccountState;
             await _mainViewModel.ShowRenderAccountAsync(state);
             if (RenderWidth is { } accountWidth)

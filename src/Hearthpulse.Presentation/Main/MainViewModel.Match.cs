@@ -164,6 +164,7 @@ public sealed partial class MainViewModel
         MatchPage.SetReplay(replay, card, _history);
         var (shelf3D, file3D) = Replay3DFileOf(key, replay);
         MatchPage.SetReplay3D(shelf3D, file3D);
+        RefreshMatchProfile();
         if (built && card is { FileName: { } file })
         {
             // A card made for the header (the library shows another tab or filter): whether its file is there and starred.
@@ -226,6 +227,7 @@ public sealed partial class MainViewModel
         _openMatchHero = null;
         MatchOpen = false;
         RaisePageHero();
+        RefreshMatchProfile();
         _matchPage?.Clear();
         _matchPage?.SetNeighbours(null, null, string.Empty);
     }

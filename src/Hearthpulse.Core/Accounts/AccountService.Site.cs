@@ -20,6 +20,11 @@ public sealed partial class AccountService
         try
         {
             var (status, body) = await client.PostReplayAsync(token, gzipBase64, gameId, cancellationToken).ConfigureAwait(false);
+            // A 401: the token was rotated or revoked under the call. Renew once and send again once.
+            if (status == 401 && await ForceRefreshAsync(token, cancellationToken).ConfigureAwait(false) is { } renewed)
+            {
+                (status, body) = await client.PostReplayAsync(renewed, gzipBase64, gameId, cancellationToken).ConfigureAwait(false);
+            }
             if (status == 201 && Replay.ReplayUploadResult.Parse(body) is { } result)
             {
                 Activity.Succeeded(SiteService.Replays);
@@ -63,6 +68,10 @@ public sealed partial class AccountService
         try
         {
             var (status, body) = await client.PostUsageClaimAsync(token, feature, gameId, cancellationToken).ConfigureAwait(false);
+            if (status == 401 && await ForceRefreshAsync(token, cancellationToken).ConfigureAwait(false) is { } renewed)
+            {
+                (status, body) = await client.PostUsageClaimAsync(renewed, feature, gameId, cancellationToken).ConfigureAwait(false);
+            }
             if (status == 200 && UsageClaim.Parse(body) is { } claim)
             {
                 Activity.Succeeded(SiteService.Limits);

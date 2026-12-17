@@ -145,6 +145,18 @@
                         </Border>
                         <TextBlock Text="{Binding Rating}" Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"
                                    Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip="{i:Loc Main.Game.RatingChange}" />
+                        <!-- The game on the hearthpulse.net profile: sent, waiting, not sent and why (the tooltip) -->
+                        <Grid Margin="8,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding Profile.Tip}" AutomationProperties.Name="{Binding Profile.Tip}"
+                              Visibility="{Binding HasProfile, Converter={StaticResource Vis}}">
+                            <TextBlock Text="{Binding Profile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Positive}"
+                                       Visibility="{Binding Profile.IsOk, Converter={StaticResource Vis}}" />
+                            <TextBlock Text="{Binding Profile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource InfoCaution}"
+                                       Visibility="{Binding Profile.IsCaution, Converter={StaticResource Vis}}" />
+                            <TextBlock Text="{Binding Profile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Negative}"
+                                       Visibility="{Binding Profile.IsBad, Converter={StaticResource Vis}}" />
+                            <TextBlock Text="{Binding Profile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}"
+                                       Visibility="{Binding Profile.IsQuiet, Converter={StaticResource Vis}}" />
+                        </Grid>
                     </StackPanel>
                     <TextBlock Text="{Binding When}" Style="{StaticResource Caption}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding When}" Typography.NumeralAlignment="Tabular" />
                 </StackPanel>

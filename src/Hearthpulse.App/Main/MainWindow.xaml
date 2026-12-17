@@ -249,10 +249,15 @@
                         <Button Style="{StaticResource CloseCaptionButton}" Content="&#xF0156;" Click="OnClose" ToolTip="{i:Loc Main.Window.Close}" AutomationProperties.Name="{i:Loc Main.Window.CloseName}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,154,0">
-                        <!-- A downloaded update: one click installs now, otherwise it installs on the next close (Tab reaches it too) -->
-                        <Button x:Name="InstallUpdateButton" Command="{Binding InstallUpdate}" VerticalAlignment="Center" Margin="0,0,8,0" Cursor="Hand"
+                        <!-- A downloaded update: "What's new" opens its notes, one click installs now, otherwise it installs on the
+                             next close (Tab reaches it too); the cross hides the banner until a newer version -->
+                        <Button x:Name="UpdateWhatsNewButton" Style="{StaticResource GhostButton}" Content="{i:Loc Main.Update.WhatsNew}" Command="{Binding ShowWhatsNew}"
+                                VerticalAlignment="Center" Margin="0,0,6,0" Padding="10,4" FontSize="{StaticResource FontSizeLabel}"
+                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
+                                ToolTip="{i:Loc Main.Update.WhatsNewTip}" />
+                        <Button x:Name="InstallUpdateButton" Command="{Binding InstallUpdate}" VerticalAlignment="Center" Margin="0,0,2,0" Cursor="Hand"
                                 FocusVisualStyle="{StaticResource FocusRing}"
-                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateReady, Converter={StaticResource Vis}}"
+                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
                                 ToolTip="{Binding UpdateText}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
@@ -262,6 +267,10 @@
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
+                        <Button x:Name="DismissUpdateButton" Style="{StaticResource IconButton}" Content="&#xF0156;" Command="{Binding DismissUpdateBanner}"
+                                Width="26" Height="26" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
+                                ToolTip="{i:Loc Main.Update.Dismiss}" AutomationProperties.Name="{i:Loc Main.Update.Dismiss}" />
                         <!-- The site connection (account center): hidden while signed out; a click opens Settings, Account -->
                         <Button x:Name="AccountLinkButton" Click="OnOpenAccountCenter" VerticalAlignment="Center" Margin="0,0,8,0" Cursor="Hand"
                                 FocusVisualStyle="{StaticResource FocusRing}" WindowChrome.IsHitTestVisibleInChrome="True"

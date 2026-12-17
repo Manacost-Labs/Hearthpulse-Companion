@@ -86,26 +86,40 @@
                         </StackPanel>
                     </Border>
                 </c:PageBanner.Actions>
-                <!-- ‹ Older · 2 of 14 · Newer ›: History's games round this one, in the list's order and filter. Gone for a file
-                     opened from the library without a History row. -->
-                <StackPanel x:Name="MatchSteps" Orientation="Horizontal" HorizontalAlignment="Left"
-                            Visibility="{Binding GamePosition, Converter={StaticResource Vis}}">
-                    <Button Style="{StaticResource GhostButton}" Padding="8,5,12,5" Command="{Binding OlderGame}" IsEnabled="{Binding HasOlderGame}"
-                            ToolTip="{Binding OlderGameTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Older}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xF0141;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Margin="0,0,4,0" VerticalAlignment="Center" />
-                            <TextBlock Text="{i:Loc Match.View.Older}" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                    <TextBlock Text="{Binding GamePosition}" Style="{StaticResource Caption}" Margin="12,0" VerticalAlignment="Center"
-                               ToolTip="{i:Loc Match.View.PositionTip}" />
-                    <Button Style="{StaticResource GhostButton}" Padding="12,5,8,5" Command="{Binding NewerGame}" IsEnabled="{Binding HasNewerGame}"
-                            ToolTip="{Binding NewerGameTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Newer}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{i:Loc Match.View.Newer}" VerticalAlignment="Center" />
-                            <TextBlock Text="&#xF0142;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Margin="4,0,0,0" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <!-- ‹ Older · 2 of 14 · Newer ›: History's games round this one, in the list's order and filter. Gone for a file
+                         opened from the library without a History row. -->
+                    <StackPanel x:Name="MatchSteps" Orientation="Horizontal" HorizontalAlignment="Left"
+                                Visibility="{Binding GamePosition, Converter={StaticResource Vis}}">
+                        <Button Style="{StaticResource GhostButton}" Padding="8,5,12,5" Command="{Binding OlderGame}" IsEnabled="{Binding HasOlderGame}"
+                                ToolTip="{Binding OlderGameTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Older}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xF0141;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{i:Loc Match.View.Older}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding GamePosition}" Style="{StaticResource Caption}" Margin="12,0" VerticalAlignment="Center"
+                                   ToolTip="{i:Loc Match.View.PositionTip}" />
+                        <Button Style="{StaticResource GhostButton}" Padding="12,5,8,5" Command="{Binding NewerGame}" IsEnabled="{Binding HasNewerGame}"
+                                ToolTip="{Binding NewerGameTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Newer}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{i:Loc Match.View.Newer}" VerticalAlignment="Center" />
+                                <TextBlock Text="&#xF0142;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Margin="4,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <!-- The game on the hearthpulse.net profile: sent, waiting, not sent and why (the tooltip) -->
+                    <Grid Margin="12,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding HeaderProfile.Tip}"
+                          AutomationProperties.Name="{Binding HeaderProfile.Tip}" Visibility="{Binding HasHeaderProfile, Converter={StaticResource Vis}}">
+                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Positive}"
+                                   Visibility="{Binding HeaderProfile.IsOk, Converter={StaticResource Vis}}" />
+                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource InfoCaution}"
+                                   Visibility="{Binding HeaderProfile.IsCaution, Converter={StaticResource Vis}}" />
+                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Negative}"
+                                   Visibility="{Binding HeaderProfile.IsBad, Converter={StaticResource Vis}}" />
+                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}"
+                                   Visibility="{Binding HeaderProfile.IsQuiet, Converter={StaticResource Vis}}" />
+                    </Grid>
                 </StackPanel>
             </c:PageBanner>
             <!-- The header's status (star, Share, bookmark) or the "only copy" question: one slot, nothing when empty -->

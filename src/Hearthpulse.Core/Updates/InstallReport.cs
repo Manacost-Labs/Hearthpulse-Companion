@@ -13,11 +13,20 @@ namespace Hearthpulse.Core.Updates;
 /// <param name="RolledBack">The helper put the app folder back from its backup after the setup failed twice.</param>
 public sealed record InstallReport(string Version, bool Succeeded, int? ExitCode, int FailedAttempts, bool RolledBack)
 {
-    /// <summary>Core.Update.InstallFailed / InstallFailedManual text for a failure; empty when it succeeded.</summary>
-    public string Message() =>
-        Succeeded ? string.Empty
-        : FailedAttempts >= InstallState.MaxAttempts ? Loc.F("Core.Update.InstallFailedManual", Version)
-        : Loc.F("Core.Update.InstallFailed", Version);
+    /// <summary>
+    /// Core.Update.InstallFailed / InstallFailedManual text for a failure, with Core.Update.RolledBack in front when the
+    /// helper put the previous version back (the player keeps a working app and is told so); empty when it succeeded.
+    /// </summary>
+    public string Message()
+    {
+        if (Succeeded)
+        {
+            return string.Empty;
+        }
+
+        var failed = FailedAttempts >= InstallState.MaxAttempts ? Loc.F("Core.Update.InstallFailedManual", Version) : Loc.F("Core.Update.InstallFailed", Version);
+        return RolledBack ? Loc.F("Core.Update.RolledBack", Version, UpdateService.CurrentVersion) + " " + failed : failed;
+    }
 }
 
 /// <summary>

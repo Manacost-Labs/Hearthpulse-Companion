@@ -49,6 +49,13 @@ public static partial class UpdateService
         }
 
         var installer = DetectTarget() == UpdateTarget.WindowsInstalled || staged.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+        // The setup runs with /S: its Authenticode signature (when it has one) must check out and name the expected
+        // publisher; an unsigned setup runs on the Ed25519 check alone until signed builds ship (UpdateAuthenticode).
+        if (installer && staged.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && !UpdateAuthenticode.Allows(staged, info.Version))
+        {
+            return false;
+        }
+
         string? extractDir = null;
         string? payloadDir = null;
         if (!installer)

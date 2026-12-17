@@ -249,6 +249,7 @@ public sealed partial class MatchViewModel
                 Raise(nameof(ShowHeaderActions));
                 Raise(nameof(HeaderConfirming));
                 RaiseHeaderBrowser();
+                RaiseHeaderTools();
             }
         }
     }
@@ -292,10 +293,21 @@ public sealed partial class MatchViewModel
 
     public string HeaderStatusGlyph { get => _headerStatusGlyph; private set => Set(ref _headerStatusGlyph, value); }
 
-    /// <summary>The Share copy could not go to the clipboard as a file: "Open the folder" shows (Avalonia).</summary>
+    /// <summary>A screenshot was saved, or the Share copy could not go to the clipboard as a file: "Open the folder" shows.</summary>
     public bool HasHeaderStatusFolder { get => _headerStatusFolder; private set => Set(ref _headerStatusFolder, value); }
 
-    public RelayCommand OpenHeaderStatusFolder => _openHeaderStatusFolder ??= new RelayCommand(() => _owner.Library.OpenStatusFolder.Execute(null));
+    /// <summary>"Open the folder": the screenshot just saved, selected in its folder; else the library's Share copy.</summary>
+    public RelayCommand OpenHeaderStatusFolder => _openHeaderStatusFolder ??= new RelayCommand(() =>
+    {
+        if (_headerStatusFile is { } file)
+        {
+            ReplayLibraryViewModel.RevealInShell(file);
+        }
+        else
+        {
+            _owner.Library.OpenStatusFolder.Execute(null);
+        }
+    });
 
     /// <summary>
     /// The game's replay file and its library card, set by the main window's model when it opens the game: bookmarks
@@ -505,6 +517,11 @@ public sealed partial class MatchViewModel
         {
             Raise(nameof(ShowHeaderActions));
             RaiseHeaderBrowser();
+            RaiseHeaderTools();
+        }
+        else if (e.PropertyName == nameof(LibraryCard.Starred))
+        {
+            RaiseHeaderTools();
         }
         else if (e.PropertyName == nameof(LibraryCard.Confirming))
         {
@@ -513,6 +530,7 @@ public sealed partial class MatchViewModel
         else if (e.PropertyName is nameof(LibraryCard.SiteUrl) or nameof(LibraryCard.SiteWork))
         {
             RaiseHeaderBrowser();
+            RaiseHeaderTools();
         }
     }
 
@@ -546,6 +564,7 @@ public sealed partial class MatchViewModel
 
     private void ShowHeaderStatus(string text, string key, string glyph, bool folder)
     {
+        _headerStatusFile = null;
         HeaderStatusKey = key;
         HeaderStatusGlyph = glyph;
         HasHeaderStatusFolder = folder;

@@ -82,6 +82,8 @@ public partial class MatchView : UserControl
         {
             _window.PropertyChanged += OnWindowChanged;
         }
+
+        AttachCopy(_model);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -92,6 +94,7 @@ public partial class MatchView : UserControl
             _window = null;
         }
 
+        AttachCopy(null);
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -255,6 +258,11 @@ public partial class MatchView : UserControl
         if (model is not null)
         {
             model.PropertyChanged += OnModelChanged;
+        }
+
+        if (this.IsAttachedToVisualTree())
+        {
+            AttachCopy(model);
         }
     }
 

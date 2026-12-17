@@ -85,7 +85,7 @@ public sealed partial class ReplayLibraryViewModel
     }
 
     /// <summary>Opens the folder of <paramref name="file"/> with the file selected where the platform can (Windows, macOS).</summary>
-    private static void RevealInShell(string file)
+    internal static void RevealInShell(string file)
     {
         try
         {

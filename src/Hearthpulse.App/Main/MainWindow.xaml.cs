@@ -29,6 +29,7 @@ public partial class MainWindow : Window
         viewModel.PropertyChanged += OnViewModelChanged;
         viewModel.HistoryRequested += ShowHistoryGame;
         viewModel.PanelToggled += OnPanelToggled;
+        AttachClipboard(listen: true);
         InitSettingsTools(viewModel);
         // The Settings page is built on its first visit and opens on the tab shown last (AppSettings.SettingsTab); the
         // setup wizard when it first opens.
@@ -161,6 +162,7 @@ public partial class MainWindow : Window
         _viewModel.PropertyChanged -= OnViewModelChanged;
         _viewModel.HistoryRequested -= ShowHistoryGame;
         _viewModel.PanelToggled -= OnPanelToggled;
+        AttachClipboard(listen: false);
         ReleaseSettingsTools();
         base.OnClosed(e);
     }

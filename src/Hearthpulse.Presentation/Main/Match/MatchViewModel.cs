@@ -422,6 +422,7 @@ public sealed partial class MatchViewModel : Observable
         Raise(nameof(IsConstructed));
         Raise(nameof(IsBattlegrounds));
         Raise(nameof(CanShareDeck));
+        RaiseDeckSummaries();
         RaiseTabs();
     }
 
@@ -485,6 +486,7 @@ public sealed partial class MatchViewModel : Observable
         Raise(nameof(IsConstructed));
         Raise(nameof(IsBattlegrounds));
         Raise(nameof(CanShareDeck));
+        RaiseDeckSummaries();
         Raise(nameof(ShowOpponent));
         Raise(nameof(Frame));
         Raise(nameof(FrameMax));
@@ -591,5 +593,6 @@ public sealed partial class MatchViewModel : Observable
         Raise(nameof(ShowAnalysis));
         Raise(nameof(ShowRounds));
         Raise(nameof(ShowLobby));
+        RaiseHeaderTools();
     }
 }

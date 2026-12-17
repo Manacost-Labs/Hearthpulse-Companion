@@ -322,6 +322,55 @@ public sealed class ReplayRevealTests : IDisposable
         Assert.Equal(["AAA_001", "AAA_002", "AAA_003", "AAA_004"], page.OpponentPredicted.Select(r => r.CardId).Order());
         Assert.Equal(3, page.OpponentPredicted.Count(r => r.Used));
         Assert.Equal(3, page.OpponentCards.Count);
+        // The likely deck's header counts what was shown of it; a shown card is marked with the eye.
+        Assert.Equal(Loc.F("Match.Predicted.Summary", 3, 4), page.OpponentPredictedSummary);
+        Assert.All(page.OpponentPredicted, r => Assert.Equal(r.Used ? "\U000F06D0" : string.Empty, r.MarkGlyph));
+    }
+
+    [Fact]
+    public void The_opponents_cards_come_in_the_order_they_came_to_light_with_the_turn_on_the_right()
+    {
+        // One rule (owner, 2026-12-17: the decks tab): first turn, then cost, then name; the turn is the row's short mark,
+        // the whole sentence its tooltip; the panel's header counts the copies.
+        Play(out var recorder,
+        [
+            .. Setup[..^1],
+            .. Card(62, "", "DECK", 2, ""),
+            .. Card(64, "", "DECK", 2, ""),
+            .. Card(66, "", "DECK", 2, ""),
+            Setup[^1],
+            Zone(62, "HAND"),
+            Zone(64, "HAND"),
+            Zone(66, "HAND"),
+            Turn(6),
+            Turn(7),
+            .. TheyPlay(62, "AAA_001"),
+            .. TheyPlay(64, "AAA_003"),
+            Turn(8),
+            Turn(9),
+            .. TheyPlay(66, "AAA_002"),
+        ]);
+        var cards = CardDb.Parse("enUS", new MemoryStream(System.Text.Encoding.UTF8.GetBytes("""
+            [
+              {"id":"AAA_001","dbfId":901,"name":"Alpha","cost":5,"type":"MINION","cardClass":"WARRIOR","set":"CORE","collectible":true,"rarity":"LEGENDARY"},
+              {"id":"AAA_002","dbfId":902,"name":"Bravo","cost":1,"type":"MINION","cardClass":"WARRIOR","set":"CORE","collectible":true,"rarity":"COMMON"},
+              {"id":"AAA_003","dbfId":903,"name":"Charlie","cost":2,"type":"MINION","cardClass":"WARRIOR","set":"CORE","collectible":true,"rarity":"RARE"}
+            ]
+            """)));
+
+        var page = MatchPage.Load(Game(_store.Save(Game(null).Key, recorder.Text(new ReplayHeader()))), _store, cards, null);
+
+        // Not cheapest first: Bravo (1 mana) came last.
+        Assert.Equal(["AAA_003", "AAA_001", "AAA_002"], page.OpponentCards.Select(r => r.CardId));
+        Assert.Equal(["Turn 4", "Turn 4", "Turn 5"], page.OpponentCards.Select(r => r.Mark));
+        Assert.All(page.OpponentCards, r => Assert.False(r.Tracked));
+        Assert.All(page.OpponentCards, r => Assert.Empty(r.MarkGlyph));
+        Assert.All(page.OpponentCards, r => Assert.StartsWith(r.Mark, r.Note, StringComparison.Ordinal));
+        Assert.True(page.OpponentCards[1].Legendary);
+        Assert.False(page.OpponentCards[0].Legendary);
+        Assert.Equal(Loc.P("Match.Deck.Revealed", 3), page.OpponentCardsSummary);
+        Assert.Equal("3 cards revealed", page.OpponentCardsSummary);
+        Assert.Empty(page.OpponentPredictedSummary);
     }
 
     [Theory]

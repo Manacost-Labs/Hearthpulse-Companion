@@ -95,6 +95,27 @@
     <Style Selector="StackPanel.unusedTile">
         <Setter Property="Opacity" Value="0.5" />
     </Style>
+    <!-- A deck row's name: a legendary in its rarity colour; its right column's short marks and their glyphs -->
+    <Style Selector="TextBlock.deckRowName.legendary">
+        <Setter Property="Foreground" Value="{StaticResource RarityLegendary}" />
+    </Style>
+    <Style Selector="TextBlock.deckRowMark">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="TextBlock.deckRowMark.played">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="TextBlock.icon.deckRowGlyph">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+        <Setter Property="Margin" Value="0,0,3,0" />
+    </Style>
+    <Style Selector="TextBlock.icon.deckRowGlyph.played">
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
     <Style Selector="StackPanel.dimmed">
         <Setter Property="Opacity" Value="0.45" />
     </Style>
@@ -434,13 +455,66 @@
         <Setter Property="Margin" Value="0,12,0,0" />
     </Style>
 
-    <!-- The header's icon buttons on one opaque framed bar in the banner's actions, beside the hero art (its visibility is
-         bound in the view); a narrow banner puts it under the title itself -->
+    <!-- The header's toolbar in the banner's actions, beside the hero art: one solid, square, framed strip of labelled
+         buttons (Graphite), always the same five; a button with nothing to act on is dimmed and its tooltip says why -->
     <Style Selector="Border.headerActions">
-        <Setter Property="Padding" Value="4" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusPill}" />
-        <Setter Property="Background" Value="{StaticResource Surface2}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Background" Value="{StaticResource Surface}" />
         <Setter Property="BorderBrush" Value="{StaticResource Border}" />
         <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- A toolbar button: icon and label, a hairline before it (none before the first), a flat hover -->
+    <Style Selector="Button.headerTool">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="1,0,0,0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="10,0,12,0" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+            </FocusAdornerTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" />
+                    <Border Name="State" Background="{StaticResource Surface3}" Margin="{TemplateBinding BorderThickness}" IsVisible="False" />
+                    <!-- Not PART_ContentPresenter: the base Button:disabled style would paint a grey box behind the dimmed label -->
+                    <ContentPresenter Name="Label" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.headerTool.first">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.headerTool:pointerover /template/ Border#State">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.headerTool:pressed /template/ Border#State">
+        <Setter Property="Background" Value="{StaticResource Pressed}" />
+    </Style>
+    <Style Selector="Button.headerTool:disabled /template/ ContentPresenter#Label">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="Button.headerTool:disabled">
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <!-- The toolbar button's icon: the theme's icon font, muted, a size under the default; the star gold when on -->
+    <Style Selector="TextBlock.icon.headerToolIcon">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="TextBlock.icon.headerToolIcon.starred">
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
     </Style>
 </Styles>

@@ -719,9 +719,12 @@ public sealed class MatchPlayerTests : IDisposable
         Assert.Equal(0, model.Frame);
         Assert.Single(clock.Waits);
 
-        model.StepExported(Path.Combine(_folder, "Hearthpulse Step 1.png"));
-        Assert.Equal("Saved: Hearthpulse Step 1.png", model.HeaderStatus);
+        // The whole path (where it went), with "Open the folder" beside it.
+        var saved = Path.Combine(_folder, "Hearthpulse Step 1.png");
+        model.StepExported(saved);
+        Assert.Equal("Saved: " + saved, model.HeaderStatus);
         Assert.Equal("Win", model.HeaderStatusKey);
+        Assert.True(model.HasHeaderStatusFolder);
         model.StepExported(null);
         Assert.Equal(Loc.T("Match.Export.Failed"), model.HeaderStatus);
         Assert.Equal("Loss", model.HeaderStatusKey);

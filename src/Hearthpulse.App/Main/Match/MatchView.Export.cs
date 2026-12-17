@@ -3,59 +3,66 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Hearthpulse.Core;
-using Hearthpulse.Core.Localization;
-using Microsoft.Win32;
 
 namespace Hearthpulse.App.Main.Match;
 
-/// <summary>"Save the step as PNG" (plan R4): the table card of the step on screen, drawn whole even when scrolled partly out of view.</summary>
+/// <summary>
+/// The header's "Screenshot" (plan R4; owner, 2026-12-17): the step's table card on Replay, else the tab on screen, drawn
+/// whole even when scrolled partly out of view and saved at once to Pictures\Hearthpulse (the model names the file and
+/// says where it went). "Deck" puts the game's deck code on the clipboard.
+/// </summary>
 public partial class MatchView
 {
+    private MatchViewModel? _copyModel;
+
     private void OnExportStep(object sender, RoutedEventArgs e)
     {
-        if (_model is not { CanExportStep: true } model)
+        if (_model is not { CanScreenshot: true } model)
         {
             return;
         }
 
         model.BeginStepExport();
-        // Drawn now, before the dialog: the step the button was pressed on.
         byte[] png;
         try
         {
-            png = Encode(ExportCard(model));
+            png = Encode(ExportCard(model), model.CanExportStep ? null : TryFindResource("WindowFill") as Brush);
         }
         catch (Exception ex) when (Failure(ex))
         {
-            Diag.Error("Drawing the step picture failed", ex);
+            Diag.Error("Drawing the screenshot failed", ex);
             model.StepExported(null);
             return;
         }
 
-        var dialog = new SaveFileDialog
+        model.SaveScreenshot(png);
+    }
+
+    /// <summary>Listens for "Deck" while the view is on screen: the model outlives a closed window.</summary>
+    private void AttachCopy(MatchViewModel? model)
+    {
+        if (_copyModel is not null)
         {
-            Title = Loc.T("Match.Export.Title"),
-            Filter = Loc.T("Match.Export.Filter") + "|*.png",
-            DefaultExt = ".png",
-            AddExtension = true,
-            FileName = model.StepFileName,
-            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-        };
-        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
-        {
-            return;
+            _copyModel.CopyTextRequested -= OnCopyText;
         }
 
+        _copyModel = model;
+        if (model is not null)
+        {
+            model.CopyTextRequested += OnCopyText;
+        }
+    }
+
+    private void OnCopyText(string text)
+    {
         try
         {
-            // The whole picture is ready: a failed write leaves no half-drawn file behind a good name.
-            File.WriteAllBytes(dialog.FileName, png);
-            model.StepExported(dialog.FileName);
+            Clipboard.SetText(text);
+            _copyModel?.DeckCodeCopied(copied: true);
         }
-        catch (Exception ex) when (Failure(ex))
+        catch (System.Runtime.InteropServices.ExternalException)
         {
-            Diag.Error("Saving the step picture failed", ex);
-            model.StepExported(null);
+            _copyModel?.DeckCodeCopied(copied: false);
         }
     }
 
@@ -63,15 +70,17 @@ public partial class MatchView
         ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or ArgumentException
             or System.Runtime.InteropServices.ExternalException;
 
-    /// <summary>The table card of the mode on screen.</summary>
-    internal FrameworkElement ExportCard(MatchViewModel model) => model.ShowBattlegroundsTable ? BattlegroundsStepCard : TableCard;
+    /// <summary>The table card of the mode on screen on Replay; else the tab's panel (ShotDecks, ShotAnalysis...).</summary>
+    internal FrameworkElement ExportCard(MatchViewModel model) =>
+        model.CanExportStep ? (model.ShowBattlegroundsTable ? BattlegroundsStepCard : TableCard)
+        : FindName("Shot" + model.ScreenshotTab) as FrameworkElement ?? throw new InvalidOperationException("No panel for the tab " + model.ScreenshotTab);
 
     /// <summary>
     /// The card as PNG at <see cref="MatchViewModel.StepExportScaleFor"/>, its round corners transparent (as in Avalonia).
     /// A brush of the card, not the card itself: that would be drawn at its place in the page. The brush shows exactly the
     /// card's box (absolute view box), not its content's bounds, which the arrow layer or a margin could widen.
     /// </summary>
-    internal static byte[] Encode(FrameworkElement card)
+    internal static byte[] Encode(FrameworkElement card, Brush? background = null)
     {
         card.UpdateLayout();
         var size = new Rect(0, 0, card.ActualWidth, card.ActualHeight);
@@ -79,6 +88,12 @@ public partial class MatchView
         var visual = new DrawingVisual();
         using (var context = visual.RenderOpen())
         {
+            if (background is not null)
+            {
+                // A tab's panel has no fill of its own: the page's, so its cards do not float on transparency.
+                context.DrawRectangle(background, null, size);
+            }
+
             var brush = new VisualBrush(card) { Stretch = Stretch.None, Viewbox = size, ViewboxUnits = BrushMappingMode.Absolute, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
             context.DrawRectangle(brush, null, size);
         }

@@ -5,7 +5,8 @@ namespace Hearthpulse.Tests;
 /// <summary>
 /// Panels that repeat what the game already shows went off by default in 0.16.0: the turn timers, the end-of-game toast
 /// and the Battlegrounds lobby list; version 2 (task 2026-12-04) turned the lobby panel left of the leaderboard on; version 3 (2026-12-04) shows a hand card's
-/// pool on any hover, not only with Ctrl. A
+/// pool on any hover, not only with Ctrl; version 4 (2026-12-17) took the draw-chance column off the deck rows by
+/// default (the row's tooltip shows the chance). A
 /// settings file stores every switch, so the new defaults reach an existing install only through the one-time migration
 /// (<see cref="AppSettings.OverlayDefaultsVersion"/>); a switch the player turns back afterwards stays as set.
 /// </summary>
@@ -22,7 +23,7 @@ public sealed class OverlayDefaultsMigrationTests
         try
         {
             var loaded = AppSettings.Load(path);
-            Assert.Equal((false, false, false, 3), (loaded.ShowTurnTimer, loaded.ShowGameToasts, loaded.ShowLobbyPanel, loaded.OverlayDefaultsVersion));
+            Assert.Equal((false, false, false, 4), (loaded.ShowTurnTimer, loaded.ShowGameToasts, loaded.ShowLobbyPanel, loaded.OverlayDefaultsVersion));
             Assert.True(loaded.ShowBgLobbyPanel);
         }
         finally
@@ -40,12 +41,12 @@ public sealed class OverlayDefaultsMigrationTests
             """);
 
         Assert.Equal((false, false, false), (settings.ShowTurnTimer, settings.ShowGameToasts, settings.ShowLobbyPanel));
-        Assert.Equal(3, settings.OverlayDefaultsVersion);
+        Assert.Equal(4, settings.OverlayDefaultsVersion);
         Assert.True(settings.ShowBgLobbyPanel);
         // Only those: the player's other switches stay as they were.
         Assert.True(settings.ShowDeckTracker);
         Assert.True(settings.ShowSessionPanel);
-        Assert.Contains("\"OverlayDefaultsVersion\": 3", settings.ToJson(), StringComparison.Ordinal);
+        Assert.Contains("\"OverlayDefaultsVersion\": 4", settings.ToJson(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -57,7 +58,7 @@ public sealed class OverlayDefaultsMigrationTests
 
         var again = AppSettings.FromJson(migrated.ToJson());
 
-        Assert.Equal((true, true, false, 3), (again.ShowTurnTimer, again.ShowGameToasts, again.ShowLobbyPanel, again.OverlayDefaultsVersion));
+        Assert.Equal((true, true, false, 4), (again.ShowTurnTimer, again.ShowGameToasts, again.ShowLobbyPanel, again.OverlayDefaultsVersion));
 
         // The lobby panel turned off after version 2 stays off.
         again.ShowBgLobbyPanel = false;
@@ -87,13 +88,13 @@ public sealed class OverlayDefaultsMigrationTests
     {
         var migrated = AppSettings.FromJson($$"""{ "OverlayDefaultsVersion": {{version}}, "CardPoolHover": "Ctrl", "ShowDeckTracker": true }""");
 
-        Assert.Equal((CardPoolHover.Always, 3), (migrated.CardPoolHover, migrated.OverlayDefaultsVersion));
+        Assert.Equal((CardPoolHover.Always, 4), (migrated.CardPoolHover, migrated.OverlayDefaultsVersion));
         Assert.True(migrated.ShowDeckTracker);
 
         // The player picks "With Ctrl" again: the next start keeps it.
         migrated.CardPoolHover = CardPoolHover.Ctrl;
         var again = AppSettings.FromJson(migrated.ToJson());
-        Assert.Equal((CardPoolHover.Ctrl, 3), (again.CardPoolHover, again.OverlayDefaultsVersion));
+        Assert.Equal((CardPoolHover.Ctrl, 4), (again.CardPoolHover, again.OverlayDefaultsVersion));
     }
 
     [Fact]
@@ -116,5 +117,28 @@ public sealed class OverlayDefaultsMigrationTests
         var settings = AppSettings.FromJson($$"""{ "OverlayDefaultsVersion": {{version}}, "CardPoolHover": "{{stored}}" }""");
 
         Assert.Equal(expected, settings.CardPoolHover);
+    }
+
+    [Fact]
+    public void A_new_install_shows_no_draw_chance_column()
+    {
+        Assert.False(new AppSettings().ShowDrawChance);
+        Assert.False(AppSettings.FromJson("{}").ShowDrawChance);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    public void An_older_files_draw_chance_column_goes_off_once_and_a_later_choice_stays(int version)
+    {
+        // Files before version 4 stored the old default, on.
+        var migrated = AppSettings.FromJson($$"""{ "OverlayDefaultsVersion": {{version}}, "ShowDrawChance": true, "ShowDeckTracker": true }""");
+
+        Assert.Equal((false, 4), (migrated.ShowDrawChance, migrated.OverlayDefaultsVersion));
+        Assert.True(migrated.ShowDeckTracker);
+
+        // The player turns the column back on in the settings: the next start keeps it.
+        migrated.ShowDrawChance = true;
+        Assert.True(AppSettings.FromJson(migrated.ToJson()).ShowDrawChance);
     }
 }

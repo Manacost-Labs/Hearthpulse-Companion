@@ -49,6 +49,7 @@
 
   "Overlay.Deck.Fallback": "Колода",
   "Overlay.Deck.Counts": "{0} в колоде",
+  "Overlay.Deck.ChanceTip": "Шанс вытянуть: {0}",
 
   "Overlay.Opponent.Hand": "Рука",
   "Overlay.Opponent.Deck": "Колода",

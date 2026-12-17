@@ -146,6 +146,11 @@ public sealed partial class AppSettings
             CardPoolHover = CardPoolHover.Always;
         }
 
+        if (OverlayDefaultsVersion < 4)
+        {
+            ShowDrawChance = false;
+        }
+
         OverlayDefaultsVersion = Math.Max(OverlayDefaultsVersion, CurrentOverlayDefaults);
 
         // A settings file stores the filters it was given, so the new defaults reach only a file still on the old pair

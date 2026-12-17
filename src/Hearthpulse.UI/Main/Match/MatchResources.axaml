@@ -314,28 +314,39 @@
         </Panel>
     </DataTemplate>
 
-    <!-- A deck list row: cost gem, then the name on the row plate with the card's art in a fixed strip at its right end (the
-         rarity edge on its left), then the copies in a column of their own: every row's art starts and ends at the same x and
-         no badge covers it. The note (drawn, played, revealed...) is on every row, so the rows keep one height. The full card
-         shows on hover. -->
+    <!-- A deck list row, the same row as the Constructed card list and the overlay's deck (Graphite, after HSReplay): a flat
+         square block with the rarity bar at its far left; on its top band the cost gem, the name over the deck tile at its
+         own shape (256x59: 130 wide at 30 high) with the fade and outline, the copies on a flat chip in a fixed column after
+         the art; under it the note (drawn, played, revealed...) as a muted line. Every row has a note, so the rows keep one
+         height. A card that was not drawn dims. The full card shows on hover. -->
     <DataTemplate x:Key="DeckRow" x:DataType="r:MatchDeckRow">
-        <StackPanel Classes.unusedTile="{Binding !Used}" Margin="0,0,0,6" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
-            <Grid Height="30" ColumnDefinitions="31,*,30">
-                <c:ManaCost Width="25" Height="25" Text="{Binding Cost}" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                <Border Grid.Column="1" Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" ClipToBounds="True">
-                    <Panel>
-                        <Border Width="120" HorizontalAlignment="Right" i:CardArt.Tile="{Binding CardId}" />
-                        <Rectangle Width="120" HorizontalAlignment="Right" Fill="{StaticResource TileFade}" />
-                        <Border Width="3" HorizontalAlignment="Left" Background="{Binding Rarity, Converter={StaticResource KeyBrush}}"
-                                IsVisible="{Binding Rarity, Converter={StaticResource Truthy}}" />
-                        <TextBlock Text="{Binding Name}" Margin="10,0,8,0" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                   VerticalAlignment="Center" />
-                    </Panel>
+        <StackPanel Classes.unusedTile="{Binding !Used}" Margin="0,0,0,1" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
+            <Grid Height="46">
+                <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusMedium}" Padding="4,0,0,0">
+                    <Grid RowDefinitions="30,*" ColumnDefinitions="*,20">
+                        <Image i:CardArt.Tile="{Binding CardId}" Width="130" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" ClipToBounds="True" />
+                        <Rectangle Width="130" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                        <Border Grid.Column="1" Width="20" Height="20" CornerRadius="{StaticResource RadiusSmall}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Background="{StaticResource Surface3}" IsVisible="{Binding Count, Converter={StaticResource Truthy}}">
+                            <TextBlock Text="{Binding Count}" FontWeight="Bold" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Text}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <DockPanel Margin="1,0,4,0">
+                            <c:ManaCost Width="26" Height="26" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <Panel VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}" TextElement.FontWeight="SemiBold">
+                                <TextBlock Classes="tileShadow" Text="{Binding Name}" />
+                                <TextBlock Classes="tileShadow nw" Text="{Binding Name}" />
+                                <TextBlock Classes="tileShadow ne" Text="{Binding Name}" />
+                                <TextBlock Classes="tileShadow sw" Text="{Binding Name}" />
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </Panel>
+                        </DockPanel>
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Note}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="33,0,8,0"
+                                   VerticalAlignment="Top" TextTrimming="CharacterEllipsis" />
+                    </Grid>
                 </Border>
-                <TextBlock Grid.Column="2" Text="{Binding Count}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Accent}"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                <Border BorderThickness="3,0,0,0" IsHitTestVisible="False" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
             </Grid>
-            <TextBlock Text="{Binding Note}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="31,2,30,0" TextTrimming="CharacterEllipsis" />
         </StackPanel>
     </DataTemplate>
 

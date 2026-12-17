@@ -18,18 +18,25 @@
             <Grid Classes="tileRow cardRow short" Classes.empty="{Binding Done}" Margin="0,0,0,1" Background="Transparent"
                   o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
                 <Border Classes="capsule">
-                    <Panel>
-                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="56" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                        <Rectangle Classes="tileFade" Width="56" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                        <DockPanel Margin="1,0,3,0">
+                    <!-- [gem][name running over the art][art at its own shape] [chip]: the art ends before the chip -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                        <Rectangle Classes="tileFade" Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                        <Border Classes="countBadge" Grid.Column="1" Height="16" Margin="4,0,4,0" IsVisible="{Binding Mark, Converter={StaticResource Truthy}}">
+                            <TextBlock Text="{Binding Mark}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <DockPanel Margin="1,0,4,0">
                             <c:ManaCost Classes="cost short" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                            <Border Classes="countBadge" DockPanel.Dock="Right" Height="16" IsVisible="{Binding Mark, Converter={StaticResource Truthy}}">
-                                <TextBlock Text="{Binding Mark}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Classes="tileName" Text="{Binding Name}" Margin="0,0,12,0" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <Panel VerticalAlignment="Center" TextElement.FontSize="11.5">
+                                <TextBlock Classes="tileShadow" Text="{Binding Name}" />
+                                <TextBlock Classes="tileShadow nw" Text="{Binding Name}" />
+                                <TextBlock Classes="tileShadow ne" Text="{Binding Name}" />
+                                <TextBlock Classes="tileShadow sw" Text="{Binding Name}" />
+                                <TextBlock Classes="tileName" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </Panel>
                         </DockPanel>
-                    </Panel>
+                    </Grid>
                 </Border>
                 <Border Classes="rarityEdge" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
             </Grid>

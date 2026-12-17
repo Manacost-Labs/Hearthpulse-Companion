@@ -19,17 +19,27 @@
             <!-- The full card on hover: the panel lets clicks through, so the poll finds the row under the pointer -->
             <Grid Height="26" Margin="0,0,0,1" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
                 <Border Style="{StaticResource OverlayCapsule}">
+                    <!-- [gem][name running over the art][art at its own shape] [chip]: the art ends before the chip -->
                     <Grid>
-                        <Image i:CardArt.Tile="{Binding CardId}" Width="56" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                        <Rectangle Width="56" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                        <DockPanel Margin="1,0,3,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Image i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                        <Rectangle Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                        <Border Grid.Column="1" Style="{StaticResource OverlayCountBadge}" Margin="4,0,4,0" Visibility="{Binding CountText, Converter={StaticResource Vis}}">
+                            <TextBlock Text="{Binding CountText}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <DockPanel Margin="1,0,4,0">
                             <c:ManaCost Text="{Binding Cost}" Width="22" Height="22" VerticalAlignment="Center" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                            <Border DockPanel.Dock="Right" Style="{StaticResource OverlayCountBadge}" Visibility="{Binding CountText, Converter={StaticResource Vis}}">
-                                <TextBlock Text="{Binding CountText}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="{Binding Name}" Margin="0,0,12,0" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <Grid VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}" TextElement.FontWeight="SemiBold">
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowText}" />
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNW}" />
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNE}" />
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextSW}" />
+                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis" />
+                            </Grid>
                         </DockPanel>
                     </Grid>
                 </Border>

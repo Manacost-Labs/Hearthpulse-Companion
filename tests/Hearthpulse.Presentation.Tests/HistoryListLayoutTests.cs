@@ -39,7 +39,7 @@ public sealed class HistoryListLayoutTests
 
         return new LibraryCard(ReplayShelf.Recent, null, $"k{i}", battlegrounds: false)
         {
-            Title = "Жрец " + i, Caption = "Рейтинговая · Вольный · 7 ходов · Золото 9", Opponent = "vs Разбойник", Result = "Победа", When = "16 нояб. 10:35 · 8 мин",
+            Title = "Жрец " + i, Caption = "Рейтинговая · Вольный · 7 ходов · Золото 9", Opponent = "vs Разбойник", OpponentName = "Разбойник", Result = "Победа", When = "16 нояб. 10:35 · 8 мин",
         };
     }
 

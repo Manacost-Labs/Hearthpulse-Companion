@@ -54,7 +54,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <c:SegmentPlate x:Name="Plate" Padding="12,6" Background="Transparent" SnapsToDevicePixels="True"
+                    <c:SegmentPlate x:Name="Plate" Padding="12,4" Background="Transparent" SnapsToDevicePixels="True"
                                     HoverBrush="{StaticResource Hover}" PlateBrush="{StaticResource PrimaryFill}">
                         <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </c:SegmentPlate>

@@ -117,9 +117,11 @@
                         </DockPanel>
                         <!-- The result: a plate in the result's colour (win / top half green, loss red, anything else neutral) -->
                         <!-- Graphite: a tinted plate with the result's colour as a 2 px bar along its foot, no frame -->
-                        <Border Grid.Column="1" MinWidth="150" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="0,0,0,2" Padding="24,8,24,8" Margin="16,0" VerticalAlignment="Center">
+                        <!-- In Battlegrounds it is the placement block at the header's right edge, gold for a first place (review 6) -->
+                        <Border MinWidth="150" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="0,0,0,2" Padding="24,8,24,8" Margin="16,0" VerticalAlignment="Center">
                             <Border.Style>
                                 <Style TargetType="Border">
+                                    <Setter Property="Grid.Column" Value="1" />
                                     <Setter Property="Background" Value="{StaticResource Surface3}" />
                                     <Setter Property="BorderBrush" Value="{StaticResource Border}" />
                                     <Style.Triggers>
@@ -131,14 +133,23 @@
                                             <Setter Property="Background" Value="{StaticResource NegativeSoft}" />
                                             <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
                                         </DataTrigger>
+                                        <DataTrigger Binding="{Binding Header.First}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource RarityLegendarySoft}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource RarityLegendary}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ShowOpponent}" Value="False">
+                                            <Setter Property="Grid.Column" Value="2" />
+                                            <Setter Property="HorizontalAlignment" Value="Right" />
+                                        </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
                             <StackPanel HorizontalAlignment="Center">
-                                <TextBlock HorizontalAlignment="Center" FontSize="{StaticResource FontSizeSubhead}" Foreground="{Binding Header.ResultKey, Converter={StaticResource KeyBrush}}">
+                                <TextBlock HorizontalAlignment="Center" FontSize="{StaticResource FontSizeSubhead}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
                                             <Setter Property="Text" Value="&#xF023B;" />
+                                            <Setter Property="Foreground" Value="{Binding Header.ResultKey, Converter={StaticResource KeyBrush}}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Header.Won}" Value="True">
                                                     <Setter Property="Text" Value="&#xF0538;" />
@@ -146,12 +157,25 @@
                                                 <DataTrigger Binding="{Binding Header.Lost}" Value="True">
                                                     <Setter Property="Text" Value="&#xF068C;" />
                                                 </DataTrigger>
+                                                <DataTrigger Binding="{Binding Header.First}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource RarityLegendary}" />
+                                                </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                                <TextBlock Text="{Binding Header.Result}" FontFamily="{StaticResource DisplayFont}" FontWeight="ExtraBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Center"
-                                           Foreground="{Binding Header.ResultKey, Converter={StaticResource KeyBrush}}" />
+                                <TextBlock Text="{Binding Header.Result}" FontFamily="{StaticResource DisplayFont}" FontWeight="ExtraBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{Binding Header.ResultKey, Converter={StaticResource KeyBrush}}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Header.First}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource RarityLegendary}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </StackPanel>
                         </Border>
                         <DockPanel Grid.Column="2" VerticalAlignment="Center" Visibility="{Binding ShowOpponent, Converter={StaticResource Vis}}">
@@ -199,9 +223,11 @@
                 </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource Card}" Margin="0,0,0,24" Visibility="{Binding Missing, Converter={StaticResource Vis}}">
-                <ContentControl Style="{StaticResource EmptyState}" Tag="&#xF02FC;" Content="{Binding Missing}" />
-            </Border>
+            <!-- No replay file: one muted line, not a framed empty state inside a card (Graphite, review 6) -->
+            <DockPanel Margin="0,0,0,24" Visibility="{Binding Missing, Converter={StaticResource Vis}}">
+                <TextBlock DockPanel.Dock="Left" Text="&#xF02FC;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Faint}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Missing}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
 
             <!-- Tabs -->
             <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Left" Margin="0,0,0,16" Visibility="{Binding IsConstructed, Converter={StaticResource Vis}}">

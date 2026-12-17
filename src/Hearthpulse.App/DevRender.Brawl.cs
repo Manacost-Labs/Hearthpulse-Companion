@@ -278,9 +278,15 @@ public partial class App
                 // The first step (the hero choice) on the Battlegrounds table card: below the fold of the page.
                 await Task.Delay(2500);
                 _main.UpdateLayout();
-                if (Named<System.Windows.Controls.Border>(_main, "BattlegroundsStepCard") is { } table)
+                if (Named<System.Windows.Controls.Border>(_main, "BattlegroundsStepCard") is { IsVisible: true } table)
                 {
                     SaveCard(table, Path.Combine(folder, "main-match-bg-table.png"));
+                }
+                else
+                {
+                    // No table (the replay file is gone): the page itself, its header and the missing-replay line, as the
+                    // Avalonia renderer keeps main-match-bg-full.png then.
+                    Save(_main, Path.Combine(folder, "main-match-bg-full.png"));
                 }
 
                 await RenderMatchBgStepsAsync(folder, _mainViewModel.MatchPage);

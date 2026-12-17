@@ -23,6 +23,9 @@ public sealed record MatchHeader(
 
     public bool Lost => ResultKey == "Loss";
 
+    /// <summary>A Battlegrounds first place: the placement block turns gold.</summary>
+    public bool First { get; init; }
+
     /// <summary>Header facts as label/value pairs: duration, turns, coin, deck...</summary>
     public IReadOnlyList<MatchFact> Facts { get; init; } = [];
 }

@@ -35,14 +35,15 @@ public sealed partial class MatchPage
             : bg ? (Loc.F("Match.Header.Place", Ordinal(game.Placement)), game.Placement is > 0 && game.Placement <= top ? "Win" : "Loss")
             : (ResultText(game.Result), game.Result);
         var format = game.Format is { Length: > 0 } f ? Loc.Or("Match.Format." + f, string.Empty) : string.Empty;
-        var title = bg ? Loc.F("Match.Header.Title", cards.NameOf(game.HeroCardId), ModeText(game.Mode))
+        // A Battlegrounds title is the hero alone (Graphite, review 6): the mode moved into the subtitle so a long hero
+        // name never wraps next to the placement block.
+        var title = bg ? cards.NameOf(game.HeroCardId)
             : Loc.F("Match.Header.Versus", local.Class.Length > 0 ? local.Class : game.DeckName ?? Loc.T("Match.You"),
                 opponent.Class.Length > 0 ? opponent.Class : Loc.T("Match.Opponent"));
         var subtitle = string.Join(" · ", new[]
         {
             // Underground Arena is named as History names it; the format only where the player picked one (not Arena).
-            // A Battlegrounds title already names the mode.
-            bg ? null : ArenaStats.Is(game, ArenaKind.Underground) ? Loc.T("Main.Mode.Underground") : ModeText(game.Mode),
+            ArenaStats.Is(game, ArenaKind.Underground) ? Loc.T("Main.Mode.Underground") : ModeText(game.Mode),
             StatsFilter.HasFormat(game) ? format : null,
             game.StartedAt.ToString("d MMM yyyy, HH:mm", Loc.DateCulture),
         }.Where(x => !string.IsNullOrEmpty(x)));
@@ -79,7 +80,11 @@ public sealed partial class MatchPage
             }
         }
 
-        return new MatchHeader(title, subtitle, result, key, local, opponent) { Facts = facts };
+        return new MatchHeader(title, subtitle, result, key, local, opponent)
+        {
+            Facts = facts,
+            First = bg && !game.IsAbandoned && game.Placement == 1,
+        };
     }
 
     /// <summary>

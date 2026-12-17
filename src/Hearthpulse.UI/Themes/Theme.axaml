@@ -379,6 +379,7 @@
             <SolidColorBrush x:Key="RarityRareEdge" Color="#D93D8BFF" />
             <SolidColorBrush x:Key="RarityEpicEdge" Color="#D9A65CF0" />
             <SolidColorBrush x:Key="RarityLegendaryEdge" Color="#D9F2A20C" />
+            <SolidColorBrush x:Key="RarityLegendarySoft" Color="#24F2A20C" />
             <!-- Sidebar mode icons (Graphite, review 9): each game mode its own colour, full when its page is open (and under the
                  pointer), softened to ~70 % saturation at rest. Fixed in every theme (ThemeEngine FixedKey "NavMode"). -->
             <SolidColorBrush x:Key="NavModeBattlegrounds" Color="#F2A20C" />
@@ -1026,7 +1027,8 @@
                         </Panel.Transitions>
                         <Border CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource PrimaryFill}" />
                     </Panel>
-                    <Border Name="Bd" CornerRadius="{StaticResource RadiusSmall}" Padding="12,6" Background="Transparent">
+                    <!-- 12,4 (Graphite, review 6): a segment bar is 32 high, the height of the search box and buttons beside it -->
+                    <Border Name="Bd" CornerRadius="{StaticResource RadiusSmall}" Padding="12,4" Background="Transparent">
                         <Border.Transitions>
                             <Transitions>
                                 <BrushTransition Property="Background" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />

@@ -207,7 +207,8 @@
                             </Grid>
 
                             <!-- Constructed, Arena and the rest: heroes · deck and caption · opponent · result · actions. The caption
-                                 takes the room; the opponent ("vs Охотник на демонов" and the archetype) up to 120 with a tooltip.
+                                 takes the room; the opponent column (Graphite: 148 wide, left-aligned, so its class portrait and
+                                 name line up down the list; "Охотник на демонов" and the archetype trim with a tooltip).
                                  The longest caption ("Паладин · Рейтинговая · Стандартный · 12 ходов · Платина 4", about 366 px)
                                  fits at 1260 (about 384 px); at 1040 (about 164) it trims from the end, the rank first, whole in
                                  the tooltip. -->
@@ -229,10 +230,15 @@
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
                                     <TextBlock Text="{Binding Caption}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Caption}" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="2" MaxWidth="120" VerticalAlignment="Center" Margin="0,0,12,0">
-                                    <TextBlock Text="{Binding Opponent}" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Opponent}" />
-                                    <TextBlock Text="{Binding OpponentArchetype}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding OpponentArchetype}" />
-                                </StackPanel>
+                                <DockPanel Grid.Column="2" Width="148" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Opponent}">
+                                    <Border DockPanel.Dock="Left" Width="20" Height="20" Style="{StaticResource StatsPortrait}" Margin="0,0,8,0" VerticalAlignment="Center"
+                                            i:CardArt.Portrait="{Binding OpponentHeroCardId}" Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding OpponentName}" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding OpponentArchetype}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding OpponentArchetype}"
+                                                   Visibility="{Binding OpponentArchetype, Converter={StaticResource Vis}}" />
+                                    </StackPanel>
+                                </DockPanel>
                                 <ContentPresenter Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource CardResult}" />
                                 <ContentPresenter Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource CardActions}" HorizontalAlignment="Right" />
                             </Grid>
@@ -273,21 +279,21 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <DockPanel Margin="0,0,0,8">
-            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="12,8" IsEnabled="{Binding CanImport}" ToolTip="{i:Loc Library.ImportTip}"
+            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Height="32" Padding="12,0" IsEnabled="{Binding CanImport}" ToolTip="{i:Loc Library.ImportTip}"
                     Command="{Binding Import}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xF02FA;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
                     <TextBlock Text="{i:Loc Library.Import}" Margin="4,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
-            <Button x:Name="ExportButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="12,8" Margin="0,0,8,0" IsEnabled="{Binding CanExport}"
+            <Button x:Name="ExportButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Height="32" Padding="12,0" Margin="0,0,8,0" IsEnabled="{Binding CanExport}"
                     ToolTip="{i:Loc Library.Export.Tip}" ToolTipService.ShowOnDisabled="True" Command="{Binding Export}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xF0207;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
                     <TextBlock Text="{i:Loc Library.Export.Button}" Margin="4,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xF0DCF;" Margin="0,0,8,0" ToolTip="{i:Loc Library.OpenFolder}"
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xF0DCF;" Width="32" Height="32" Margin="0,0,8,0" ToolTip="{i:Loc Library.OpenFolder}"
                     AutomationProperties.Name="{i:Loc Library.OpenFolder}" Command="{Binding OpenFolder}" Visibility="{Binding ShowFolder, Converter={StaticResource Vis}}" />
             <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Left">
                 <StackPanel Orientation="Horizontal">
@@ -322,7 +328,7 @@
             </Grid.ColumnDefinitions>
             <Grid VerticalAlignment="Center">
                 <!-- The theme's text box applies Padding twice (frame and text view): 17,4,15,4 reads as 34 left, 30 right -->
-                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="16,4,16,4" ToolTip="{i:Loc Library.Search.Tip}"
+                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Height="32" VerticalContentAlignment="Center" Padding="16,0,16,0" ToolTip="{i:Loc Library.Search.Tip}"
                          AutomationProperties.Name="{i:Loc Library.Search.Name}" PreviewKeyDown="OnSearchKey" />
                 <TextBlock Text="&#xF0349;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Margin="12,0,0,0"
                            HorizontalAlignment="Left" IsHitTestVisible="False" />

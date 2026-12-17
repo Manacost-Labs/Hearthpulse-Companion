@@ -62,6 +62,11 @@
         <Setter Property="Background" Value="{StaticResource NegativeSoft}" />
         <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
     </Style>
+    <!-- A Battlegrounds first place is gold (the legendary rarity colour, fixed across themes) -->
+    <Style Selector="Border.resultPlate.first">
+        <Setter Property="Background" Value="{StaticResource RarityLegendarySoft}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RarityLegendary}" />
+    </Style>
     <Style Selector="Border.resultPlate TextBlock.resultGlyph">
         <Setter Property="IsVisible" Value="False" />
     </Style>
@@ -72,6 +77,12 @@
         <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="Border.resultPlate.win TextBlock.resultGlyph.win, Border.resultPlate.loss TextBlock.resultGlyph.loss">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Border.resultPlate.first TextBlock.resultGlyph.win">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.resultPlate.first TextBlock.resultGlyph.first">
         <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="TextBlock.glyph.mine">
@@ -383,6 +394,11 @@
     </Style>
     <Style Selector="DockPanel.opponent">
         <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <!-- Battlegrounds has no opponent side (bg = !ShowOpponent, true even without a replay): the placement block takes the header's right edge (review 6) -->
+    <Style Selector="Border.result.bg">
+        <Setter Property="Grid.Column" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
     </Style>
     <Style Selector="m|MainView.compact DockPanel.local">
         <Setter Property="Grid.ColumnSpan" Value="3" />

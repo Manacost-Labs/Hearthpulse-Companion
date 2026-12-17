@@ -134,6 +134,8 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.Equal("HERO_01", ranked.OpponentHeroCardId);
         Assert.DoesNotContain("Rival", ranked.Opponent + ranked.Caption + ranked.Title, StringComparison.Ordinal);
         Assert.Equal(Loc.F("Main.Game.Vs", Hearthpulse.UI.Overlay.OverlayViewModel.ClassName("WARRIOR")), ranked.Opponent);
+        // Graphite's opponent column: the class alone beside its portrait, the "vs" text stays for the tooltip and the search
+        Assert.Equal(Hearthpulse.UI.Overlay.OverlayViewModel.ClassName("WARRIOR"), ranked.OpponentName);
     }
 
     /// <summary>

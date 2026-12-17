@@ -27,7 +27,43 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <c:PageBanner x:Name="Banner" Title="{Binding ConstructedTitle}" Subtitle="{i:Loc Banner.Constructed.Subtitle}" />
+                <c:PageBanner x:Name="Banner" Title="{Binding ConstructedTitle}" Subtitle="{i:Loc Banner.Constructed.Subtitle}">
+                    <!-- The spotlight deck (Graphite headers): the format's most played deck, whose class hero is the banner's art;
+                         its format icon, name, archetype when the meta places it, and its record with the win rate in its colour.
+                         A click opens its page. -->
+                    <Button x:Name="CtSpotlight" Style="{StaticResource BareRow}" HorizontalAlignment="Left"
+                            Command="{Binding OpenDeck}" CommandParameter="{Binding CtSpotlight.Key}" ToolTip="{i:Loc Main.Ct.SpotlightTip}"
+                            AutomationProperties.Name="{Binding CtSpotlight.Name}" Visibility="{Binding CtSpotlight, Converter={StaticResource Vis}}">
+                        <Border Background="{StaticResource Surface2}" BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="12,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid Width="32" Height="32" VerticalAlignment="Center">
+                                    <Image Source="{x:Static c:NavIcons.Standard}" RenderOptions.BitmapScalingMode="HighQuality"
+                                           Visibility="{Binding ConstructedWild, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                                    <Image Source="{x:Static c:NavIcons.Wild}" RenderOptions.BitmapScalingMode="HighQuality"
+                                           Visibility="{Binding ConstructedWild, Converter={StaticResource Vis}}" />
+                                </Grid>
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding CtSpotlight.Name}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLead}"
+                                                   FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxWidth="420" VerticalAlignment="Center" />
+                                        <Border Background="{StaticResource Surface4}" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                ToolTip="{i:Loc Main.Ct.SpotlightArchetypeTip}" Visibility="{Binding CtSpotlight.HasArchetype, Converter={StaticResource Vis}}">
+                                            <TextBlock Text="{Binding CtSpotlight.Archetype}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Margin="0,4,0,0" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding CtSpotlight.WinRate, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding CtSpotlight.WinKey, Converter={StaticResource KeyBrush}}"
+                                             ToolTip="{Binding CtSpotlight.WinTip, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding CtSpotlight.Caption, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Button>
+                </c:PageBanner>
                 <!-- The four headline numbers of the page's format -->
                 <Border x:Name="TilesOverlap" Grid.Row="1" Style="{StaticResource BannerOverlap}">
                     <ItemsControl x:Name="CtStatTiles" ItemsSource="{Binding CtStatTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,1,1" />
@@ -37,10 +73,10 @@
             <!-- The period of My stats, on the right of its own row -->
             <Border x:Name="CtPeriodBar" HorizontalAlignment="Right" Margin="0,0,0,14" Style="{StaticResource SegmentBar}" ToolTip="{i:Loc Stats.Period.Tip}">
                 <StackPanel Orientation="Horizontal">
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.All}" GroupName="CtPeriod" IsChecked="True" Command="{Binding SetCtPeriod}" CommandParameter="All" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.Week}" GroupName="CtPeriod" Command="{Binding SetCtPeriod}" CommandParameter="Week" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.Month}" GroupName="CtPeriod" Command="{Binding SetCtPeriod}" CommandParameter="Month" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.Season}" GroupName="CtPeriod" Command="{Binding SetCtPeriod}" CommandParameter="Season"
+                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.All}" GroupName="CtPeriod" IsChecked="{Binding CtPeriodAll}" Command="{Binding SetCtPeriod}" CommandParameter="All" />
+                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.Week}" GroupName="CtPeriod" IsChecked="{Binding CtPeriodWeek}" Command="{Binding SetCtPeriod}" CommandParameter="Week" />
+                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.Month}" GroupName="CtPeriod" IsChecked="{Binding CtPeriodMonth}" Command="{Binding SetCtPeriod}" CommandParameter="Month" />
+                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.Season}" GroupName="CtPeriod" IsChecked="{Binding CtPeriodSeason}" Command="{Binding SetCtPeriod}" CommandParameter="Season"
                                  ToolTip="{i:Loc Stats.Period.SeasonTip}" />
                 </StackPanel>
             </Border>

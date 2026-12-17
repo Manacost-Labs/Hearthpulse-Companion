@@ -61,6 +61,9 @@ public sealed partial class MatchViewModel : Observable
     private IReadOnlyList<MatchLobbyRow> _lobby = [];
     private string _localDeckNote = string.Empty;
     private MatchAnalysis? _analysis;
+    private string? _olderGameTip;
+    private string? _newerGameTip;
+    private string _gamePosition = string.Empty;
 
     /// <param name="owner">The main window's model (Back closes the page there).</param>
     /// <param name="delay">The wait between played steps; tests pass their own.</param>
@@ -92,9 +95,41 @@ public sealed partial class MatchViewModel : Observable
             _ => Frame,
         });
         SetTab = new RelayCommand(p => Tab = p as string ?? "Replay");
+        OlderGame = new RelayCommand(() => owner.StepMatchAsync(+1).Forget("Older match"));
+        NewerGame = new RelayCommand(() => owner.StepMatchAsync(-1).Forget("Newer match"));
     }
 
     public RelayCommand Back { get; }
+
+    /// <summary>Opens the game played before this one (History's order), on the tab on screen when it has it.</summary>
+    public RelayCommand OlderGame { get; }
+
+    /// <summary>Opens the game played after this one.</summary>
+    public RelayCommand NewerGame { get; }
+
+    /// <summary>There is an older game to step to; its tip says which ("Warrior · Win · 12 Dec, 18:40").</summary>
+    public bool HasOlderGame => _olderGameTip is not null;
+
+    public bool HasNewerGame => _newerGameTip is not null;
+
+    public string OlderGameTip => _olderGameTip is { } tip ? Loc.F("Match.View.OlderTip", tip) : Loc.T("Match.View.NoOlder");
+
+    public string NewerGameTip => _newerGameTip is { } tip ? Loc.F("Match.View.NewerTip", tip) : Loc.T("Match.View.NoNewer");
+
+    /// <summary>"3 of 120": the game's place in the list stepped through; empty when it is not in one.</summary>
+    public string GamePosition { get => _gamePosition; private set => Set(ref _gamePosition, value); }
+
+    /// <summary>The games either side of the open one (their tips, null at an end) and its place, from the main model.</summary>
+    public void SetNeighbours(string? olderTip, string? newerTip, string position)
+    {
+        _olderGameTip = olderTip;
+        _newerGameTip = newerTip;
+        GamePosition = position;
+        foreach (var name in new[] { nameof(HasOlderGame), nameof(HasNewerGame), nameof(OlderGameTip), nameof(NewerGameTip) })
+        {
+            Raise(name);
+        }
+    }
 
     public RelayCommand Previous { get; }
 
@@ -390,11 +425,21 @@ public sealed partial class MatchViewModel : Observable
         RaiseTabs();
     }
 
+    /// <summary>The game's page has this tab: Decks and Analysis with a Constructed replay, Rounds and Lobby in Battlegrounds.</summary>
+    private static bool HasTab(MatchPage page, string tab) => tab switch
+    {
+        "Replay" => page.Replay is not null || page.HasBattlegroundsSteps,
+        "Decks" or "Analysis" => page.Replay is not null,
+        "Rounds" or "Lobby" => page.IsBattlegrounds,
+        _ => false,
+    };
+
     /// <summary>
     /// Shows a loaded game from its first step, from the player's side; with <paramref name="keepPosition"/> (the same game
-    /// built again in another language) at the step, side and tab already on screen.
+    /// built again in another language) at the step, side and tab already on screen; with <paramref name="keepTab"/> (the
+    /// next or previous game) from its first step on the tab on screen, when this game has that tab.
     /// </summary>
-    public void Show(MatchPage page, bool keepPosition = false)
+    public void Show(MatchPage page, bool keepPosition = false, bool keepTab = false)
     {
         _page = page;
         if (keepPosition)
@@ -410,7 +455,8 @@ public sealed partial class MatchViewModel : Observable
             _frame = 0;
             _bottomLocal = true;
             // A Battlegrounds game opens on its step-by-step replay when the file has one, else on its rounds.
-            _tab = page.IsBattlegrounds && !page.HasBattlegroundsSteps ? "Rounds" : "Replay";
+            var opening = page.IsBattlegrounds && !page.HasBattlegroundsSteps ? "Rounds" : "Replay";
+            _tab = keepTab && HasTab(page, _tab) ? _tab : opening;
         }
 
         _frame = Math.Clamp(_frame, 0, FrameMax);

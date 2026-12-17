@@ -305,7 +305,51 @@ public sealed partial class MainViewModel
         OnConstructedFormatShown();
     }
 
-    public RelayCommand SetCtPeriod => _setCtPeriod ??= new RelayCommand(p => { _ctPeriod = ParsePeriod(p); RebuildConstructedStats(); });
+    public RelayCommand SetCtPeriod => _setCtPeriod ??= new RelayCommand(p => SetCtPeriodTo(ParsePeriod(p)));
+
+    /// <summary>
+    /// The Standard / Wild period's segments, checked from the model: the choice stays while the app runs, through a page
+    /// rebuilt by the window, a format switch or a theme change (a segment only sets it; unchecking is the group's doing).
+    /// </summary>
+    public bool CtPeriodAll { get => _ctPeriod == StatsPeriod.All; set => CheckCtPeriod(StatsPeriod.All, value); }
+
+    /// <inheritdoc cref="CtPeriodAll"/>
+    public bool CtPeriodWeek { get => _ctPeriod == StatsPeriod.Week; set => CheckCtPeriod(StatsPeriod.Week, value); }
+
+    /// <inheritdoc cref="CtPeriodAll"/>
+    public bool CtPeriodMonth { get => _ctPeriod == StatsPeriod.Month; set => CheckCtPeriod(StatsPeriod.Month, value); }
+
+    /// <inheritdoc cref="CtPeriodAll"/>
+    public bool CtPeriodSeason { get => _ctPeriod == StatsPeriod.Season; set => CheckCtPeriod(StatsPeriod.Season, value); }
+
+    private void CheckCtPeriod(StatsPeriod period, bool value)
+    {
+        if (value)
+        {
+            SetCtPeriodTo(period);
+        }
+    }
+
+    private void SetCtPeriodTo(StatsPeriod period)
+    {
+        if (period == _ctPeriod)
+        {
+            return;
+        }
+
+        _ctPeriod = period;
+        foreach (var name in new[] { nameof(CtPeriodAll), nameof(CtPeriodWeek), nameof(CtPeriodMonth), nameof(CtPeriodSeason) })
+        {
+            Raise(name);
+        }
+
+        RebuildConstructedStats();
+    }
+
+    private bool _ctMoreOpen;
+
+    /// <summary>The «More» tiles of Standard / Wild are open: kept while the app runs, as the period is.</summary>
+    public bool CtMoreOpen { get => _ctMoreOpen; set => Set(ref _ctMoreOpen, value); }
 
     public RelayCommand SetArenaPeriod => _setArenaPeriod ??= new RelayCommand(p => { _arenaPeriod = ParsePeriod(p); RebuildArenaStats(); });
 

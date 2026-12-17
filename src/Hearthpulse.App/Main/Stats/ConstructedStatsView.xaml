@@ -26,7 +26,7 @@
         </Border>
 
         <!-- The rest of My stats, closed until asked for: going first / on the coin, classes, opponents, archetypes, length -->
-        <ToggleButton x:Name="CtMore" Style="{StaticResource MoreToggle}" />
+        <ToggleButton x:Name="CtMore" Style="{StaticResource MoreToggle}" IsChecked="{Binding CtMoreOpen}" />
         <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding IsChecked, ElementName=CtMore, Converter={StaticResource Vis}}">
             <ItemsControl ItemsSource="{Binding CtMoreTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" />
             <Grid Margin="0,0,0,24">

@@ -6,6 +6,7 @@ using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Main.Match;
 #endif
 using Hearthpulse.Core;
+using Hearthpulse.Core.Localization;
 
 #if HEARTHPULSE_WPF
 namespace Hearthpulse.App.Main;
@@ -40,6 +41,76 @@ public sealed partial class MainViewModel
     /// <summary>Opens a game's match page by its key (also used by the UI render check). False when there is no such game.</summary>
     public Task<bool> OpenMatchPageAsync(string key) => LoadMatchAsync(key, keepPosition: false);
 
+    /// <summary>
+    /// The games the match page steps through with ‹ Older and Newer ›: History's games for its filter (newest first) when
+    /// they hold the open game, else every game (a match opened from Home or a deck page whose game the filter hides).
+    /// </summary>
+    private IReadOnlyList<Core.Data.GameRecord> MatchSequence() =>
+        _openMatchKey is { } key && _historyGames.Any(g => g.Key == key) ? _historyGames : _allGames;
+
+    /// <summary>
+    /// Opens the game next to the open one: +1 the older, -1 the newer (History's order, newest first). The tab on screen
+    /// stays when the other game has it. False at either end, or with no game open.
+    /// </summary>
+    public Task<bool> StepMatchAsync(int direction)
+    {
+        var games = MatchSequence();
+        var index = IndexOfGame(games, _openMatchKey);
+        var next = index < 0 ? -1 : index + Math.Sign(direction);
+        if (direction == 0 || next < 0 || next >= games.Count)
+        {
+            return Task.FromResult(false);
+        }
+
+        return LoadMatchAsync(games[next].Key, keepPosition: false, keepTab: true);
+    }
+
+    private static int IndexOfGame(IReadOnlyList<Core.Data.GameRecord> games, string? key)
+    {
+        if (key is null)
+        {
+            return -1;
+        }
+
+        for (var i = 0; i < games.Count; i++)
+        {
+            if (games[i].Key == key)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>The open match's place among its neighbours, for the page's ‹ Older / Newer › buttons and their tips.</summary>
+    private void RefreshMatchNeighbours()
+    {
+        if (_matchPage is null)
+        {
+            return;
+        }
+
+        var games = MatchSequence();
+        var index = MatchOpen ? IndexOfGame(games, _openMatchKey) : -1;
+        if (index < 0)
+        {
+            _matchPage.SetNeighbours(null, null, string.Empty);
+            return;
+        }
+
+        string Tip(Core.Data.GameRecord game)
+        {
+            var row = Row(game);
+            return string.Join(GameRow.Separator, new[] { row.Hero, row.Result, row.When }.Where(s => s.Length > 0));
+        }
+
+        _matchPage.SetNeighbours(
+            index + 1 < games.Count ? Tip(games[index + 1]) : null,
+            index > 0 ? Tip(games[index - 1]) : null,
+            Loc.F("Match.View.Position", index + 1, games.Count));
+    }
+
     /// <summary>The open match built again in the new language, at the step on screen.</summary>
     private void RebuildMatch()
     {
@@ -49,7 +120,7 @@ public sealed partial class MainViewModel
         }
     }
 
-    private async Task<bool> LoadMatchAsync(string key, bool keepPosition)
+    private async Task<bool> LoadMatchAsync(string key, bool keepPosition, bool keepTab = false)
     {
         var load = ++_matchLoad;
         _openMatchKey = key;
@@ -59,6 +130,7 @@ public sealed partial class MainViewModel
         }
 
         MatchOpen = true;
+        RefreshMatchNeighbours();
         var cards = _cards;
         // A copy for the pool thread: the loaded metas are added on this thread while the page builds.
         var metas = new Dictionary<string, Core.Constructed.ConstructedMeta>(_constructedMetas, StringComparer.Ordinal);
@@ -85,7 +157,7 @@ public sealed partial class MainViewModel
             return false;
         }
 
-        MatchPage.Show(page, keepPosition);
+        MatchPage.Show(page, keepPosition, keepTab);
         _openMatchHero = page.Header.Local.HeroCardId;
         RaisePageHero();
         var (replay, card, built) = MatchReplayOf(key);
@@ -153,5 +225,6 @@ public sealed partial class MainViewModel
         MatchOpen = false;
         RaisePageHero();
         _matchPage?.Clear();
+        _matchPage?.SetNeighbours(null, null, string.Empty);
     }
 }

@@ -336,6 +336,7 @@ public sealed partial class MainViewModel
 
             _deckFamilies = data.Families;
             RaisePageHero();
+            RefreshCtSpotlight();
             _mergeSuggestions = data.Suggestions;
             _decksStale = false;
             Decks = data.Shown.Select(f => new DeckRow(

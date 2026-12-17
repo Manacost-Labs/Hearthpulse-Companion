@@ -163,6 +163,7 @@ public sealed partial class MainViewModel : Observable
         _historyRows = null;
         Raise(nameof(HistoryRows));
         RaisePageHero();
+        RefreshMatchNeighbours();
     }
     public IReadOnlyList<StatTile> OverviewTiles { get => _overviewTiles; private set => Set(ref _overviewTiles, value); }
     public IReadOnlyList<RatingPoint> RatingPoints

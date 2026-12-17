@@ -94,4 +94,17 @@ public sealed record DeckRow(
     public string Caption => Class.Length == 0 || RowText.NameHasClass(Name, Class) ? LastPlayed : $"{Class} · {LastPlayed}";
 }
 
+/// <summary>
+/// The deck a Standard or Wild banner names (Graphite headers): the one played most in the format, whose class hero is
+/// the banner's art. <see cref="Archetype"/> is empty when the format's meta cannot place it (or is not loaded).
+/// </summary>
+public sealed record CtSpotlightDeck(string Key, string Name, string Class, string Archetype, int Games, string Record, string WinRate, string WinKey, string WinTip)
+    : IImmutableView
+{
+    public bool HasArchetype => Archetype.Length > 0;
+
+    /// <summary>"Warrior · 24 games · 14–10" beside the win rate.</summary>
+    public string Caption => string.Join(" · ", new[] { Class, Loc.P("Main.Ct.SpotlightGames", Games), Record }.Where(s => s.Length > 0));
+}
+
 public sealed record StatTile(string Label, string Value, string Detail, int Sign = 0, int DetailSign = 0, bool Missing = false) : IImmutableView;

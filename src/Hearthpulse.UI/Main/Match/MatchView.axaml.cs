@@ -116,6 +116,9 @@ public partial class MatchView : UserControl
     /// </summary>
     private void OnInline3DWindow(object? sender, int step) => OpenInline3DWindowAsync(step).Forget("3D replay window from the board");
 
+    /// <summary>The window button by the switch: the board's view reads its step first.</summary>
+    private void OnInline3DWindowButton(object? sender, RoutedEventArgs e) => Inline3D.RequestWindow();
+
     private async Task OpenInline3DWindowAsync(int step)
     {
         if (_model is not { } model)
@@ -128,7 +131,7 @@ public partial class MatchView : UserControl
             model.Frame = step;
         }
 
-        model.Replay3DInline = false;
+        model.MoveInline3DToWindow();
         if (await model.Replay3DAsync().ConfigureAwait(true) is { } replay)
         {
             ReplayPlayerWindow.Open(replay, TopLevel.GetTopLevel(this) as Window);
@@ -161,7 +164,7 @@ public partial class MatchView : UserControl
     private void OnPlayerKey(object? sender, KeyEventArgs e)
     {
         // On the 3D board the keys are the page's own.
-        if (e.Handled || _model is not { ShowReplay: true, Replay3DInline: false } model || model.TurnsOpen || TurnBox.IsDropDownOpen)
+        if (e.Handled || _model is not { ShowReplay: true, ShowInline3D: false } model || model.TurnsOpen || TurnBox.IsDropDownOpen)
         {
             return;
         }
@@ -306,7 +309,11 @@ public partial class MatchView : UserControl
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MatchViewModel.ShowReplay))
+        if (e.PropertyName == nameof(MatchViewModel.ShowInline3D))
+        {
+            FocusPlayer();
+        }
+        else if (e.PropertyName == nameof(MatchViewModel.ShowReplay))
         {
             _feedRowOutOfWindow = false;
             FocusPlayer();
@@ -442,11 +449,17 @@ public partial class MatchView : UserControl
     /// <summary>The built row of a feed index, or null (not built: away from the view).</summary>
     private Control? FeedRow(int index) => Feed.ContainerFromIndex(index) is { IsVisible: true } row ? row : null;
 
-    /// <summary>The Replay tab on screen: the page takes the keyboard focus (unless a control in it already has it).</summary>
+    /// <summary>
+    /// The Replay tab on screen: the page takes the keyboard focus (unless a control in it already has it). On the 3D board
+    /// the board's page takes it, so the arrows step the board at once.
+    /// </summary>
     private void FocusPlayer()
     {
-        // Not on the 3D board: a click there gives its page the keys.
-        if (_model is { ShowReplay: true, Replay3DInline: false } && IsVisible && !IsKeyboardFocusWithin)
+        if (_model is { ShowReplay: true, ShowInline3D: true } && IsVisible)
+        {
+            Dispatcher.UIThread.Post(() => Inline3D.FocusPage(), DispatcherPriority.Input);
+        }
+        else if (_model is { ShowReplay: true } && IsVisible && !IsKeyboardFocusWithin)
         {
             Dispatcher.UIThread.Post(() => Focus(), DispatcherPriority.Input);
         }

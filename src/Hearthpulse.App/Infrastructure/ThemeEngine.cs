@@ -67,7 +67,14 @@ public static partial class ThemeEngine
         var merged = app.Resources.MergedDictionaries;
         merged.Clear();
         merged.Add(dictionary);
+        Applied?.Invoke(null, EventArgs.Empty);
     }
+
+    /// <summary>
+    /// A theme is in the app's resources: a page drawn by the web (the 3D replay's) takes the new colours from them, as
+    /// the windows built again do (docs/replay-3d.md, "In the app's colours").
+    /// </summary>
+    public static event EventHandler? Applied;
 
     public static ResourceDictionary Build(ThemeSpec theme) => Build(theme, ThemeLook.Default);
 

@@ -8,7 +8,9 @@ namespace Hearthpulse.Core.Replay3D;
 /// the server runs.</param>
 /// <param name="Recent">The replays of recent games (<see cref="AppPaths.Replays"/>).</param>
 /// <param name="Saved">The starred replays (<see cref="AppPaths.SavedReplays"/>).</param>
-public sealed record ReplayPlayerSources(Func<string?> Player, Func<string?> Assets, string Recent, string Saved);
+/// <param name="Site">The site's pack, asked for the pack's files while <paramref name="Assets"/> names no folder; null
+/// serves only a pack on disk.</param>
+public sealed record ReplayPlayerSources(Func<string?> Player, Func<string?> Assets, string Recent, string Saved, ReplaySitePack? Site = null);
 
 /// <summary>A file the server sends and how long the web view may keep it.</summary>
 internal readonly record struct ReplayPlayerFile(string Path, string CacheControl);
@@ -58,13 +60,28 @@ internal static class ReplayPlayerRoutes
             ReplayPlayerFolders.PlayerPage when parts.Length == 1 => Under(sources.Player(), parts, NoCache),
             "assets" when parts.Length > 1 => Under(sources.Player(), parts, Immutable),
             "ui" when parts.Length > 1 => Under(sources.Player(), parts, Day),
-            ReplayPlayerFolders.DataPackFolder when parts.Length > 1 =>
-                Under(sources.Assets(), parts[1..], parts is [_, ReplayPlayerFolders.PackIndex] ? NoCache : Day),
+            ReplayPlayerFolders.DataPackFolder when parts.Length > 1 => Under(sources.Assets(), parts[1..], PackCache(parts[1..])),
             RecentPrefix when IsReplay(parts) => Under(sources.Recent, parts[1..], NoCache),
             SavedPrefix when IsReplay(parts) => Under(sources.Saved, parts[1..], NoCache),
             _ => null,
         };
     }
+
+    /// <summary>
+    /// The path's segments under <c>replay-assets/</c> (checked as <see cref="Resolve"/> checks them), or null for any
+    /// other address: what the server asks the site's pack for when no pack is on disk.
+    /// </summary>
+    public static string[]? PackParts(string path, string token)
+    {
+        var prefix = "/" + token + "/";
+        return path.StartsWith(prefix, StringComparison.Ordinal)
+               && Segments(path[prefix.Length..]) is [ReplayPlayerFolders.DataPackFolder, _, ..] parts
+            ? parts[1..]
+            : null;
+    }
+
+    /// <summary>current.json names the build and is asked again each time; a build's files never change.</summary>
+    public static string PackCache(string[] parts) => parts is [ReplayPlayerFolders.PackIndex] ? NoCache : Day;
 
     /// <summary>The shelf's prefix in the page's address, or null for a shelf the server does not serve.</summary>
     public static string? PrefixOf(ReplayShelf shelf) => shelf switch

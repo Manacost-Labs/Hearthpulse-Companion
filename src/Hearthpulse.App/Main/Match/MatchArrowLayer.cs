@@ -9,7 +9,9 @@ namespace Hearthpulse.App.Main.Match;
 /// takes the mouse, so the card previews under it work. Geometry: <see cref="MatchArrowLayout"/>. The arrow is worked
 /// out once after the layout pass that follows a change of the step (<see cref="Version"/> and the ends), of the
 /// layer's size or of its visibility, and drawn from that: a layout pass anywhere else in the window (LayoutUpdated
-/// fires for all of them) costs it nothing. Before, every pass placed both ends and built the geometry again.
+/// fires for all of them) costs it nothing. Before, every pass placed both ends and built the geometry again. An arrow
+/// across the step bar ("Turn 5 · Opponent") goes under it: faint where it crosses, so the caption stays readable and
+/// the line still reads as one.
 /// </summary>
 public sealed class MatchArrowLayer : FrameworkElement
 {
@@ -42,8 +44,10 @@ public sealed class MatchArrowLayer : FrameworkElement
     /// <summary>The step bar: an arrow with both ends on one side bends towards it.</summary>
     public static readonly DependencyProperty MiddleProperty = DependencyProperty.RegisterAttached("Middle", typeof(bool), typeof(MatchArrowLayer), new PropertyMetadata(false));
 
-    // The arrow worked out after the last layout pass that followed a change, and what OnRender draws.
+    // The arrow worked out after the last layout pass that followed a change, and what OnRender draws; the step bar's
+    // box in the layer, which the arrow passes under.
     private MatchArrow? _arrow;
+    private Rect? _caption;
 
     // A change is waiting for its layout pass (LayoutUpdated is listened to only meanwhile).
     private bool _pending;
@@ -118,9 +122,11 @@ public sealed class MatchArrowLayer : FrameworkElement
         _pending = false;
         // Not only while IsVisible: renders and tests lay the view out off screen.
         var arrow = Compute();
-        if (!Equals(arrow, _arrow))
+        var caption = arrow is null || _middle is not { ActualWidth: > 0 } bar ? (Rect?)null : new Rect(Place(bar), bar.RenderSize);
+        if (!Equals(arrow, _arrow) || caption != _caption)
         {
             _arrow = arrow;
+            _caption = caption;
             InvalidateVisual();
         }
     }
@@ -202,6 +208,27 @@ public sealed class MatchArrowLayer : FrameworkElement
             return;
         }
 
+        if (_caption is not { } caption)
+        {
+            Draw(drawingContext, arrow, stroke, shade);
+            return;
+        }
+
+        // Under the step bar: drawn around it in full, across it faint.
+        var all = new RectangleGeometry(new Rect(-ActualWidth, -ActualHeight, ActualWidth * 3, ActualHeight * 3));
+        var under = new RectangleGeometry(caption, 4, 4);
+        drawingContext.PushClip(new CombinedGeometry(GeometryCombineMode.Exclude, all, under));
+        Draw(drawingContext, arrow, stroke, shade);
+        drawingContext.Pop();
+        drawingContext.PushClip(under);
+        drawingContext.PushOpacity(MatchArrowLayout.UnderCaption);
+        Draw(drawingContext, arrow, stroke, shade);
+        drawingContext.Pop();
+        drawingContext.Pop();
+    }
+
+    private static void Draw(DrawingContext drawingContext, MatchArrow arrow, Brush stroke, Brush shade)
+    {
         var shaft = Shaft(arrow);
         var head = Head(arrow, closed: arrow.Attack);
         if (arrow.Attack)

@@ -8,6 +8,7 @@ using System.Windows.Media;
 using Hearthpulse.App.Infrastructure;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Accounts;
+using Hearthpulse.Core.Replay3D;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 
@@ -20,20 +21,22 @@ namespace Hearthpulse.App.Main.Match;
 /// and in the match page (<see cref="Inline"/>); there it is clipped to the page's scroll viewer by hand (a window is
 /// drawn over WPF, so the page would scroll it over the header). The composition control would need the Windows SDK
 /// projection (a ~25 MB assembly) and copies each frame. A new model replaces the page; none lets it go, with its GPU work.
+/// The page is the player's <c>embed=app</c> in the theme's colours ("In the app's colours"): the theme goes with the
+/// address and again on load and on every theme change, a step to show as <c>hp-replay-goto</c>, both through
+/// <see cref="CoreWebView2.PostWebMessageAsJson"/>; a player without them is opened again at the step.
 /// </summary>
 public partial class ReplayPlayerView : UserControl
 {
-    // The player's background (its CSS): the page area stays this colour until the first frame is drawn.
-    private static readonly System.Drawing.Color PageBackground = System.Drawing.Color.FromArgb(0x0B, 0x0D, 0x12);
-    // The player's frame is 16:9; the bar above it (status, window, browser) and the least it is shown at.
-    private const double BarHeight = 40;
-    private const double MinPageHeight = 360;
-
     private Replay3DViewModel? _model;
     private FrameworkElement? _web;
     private int _generation;
     private ScrollViewer? _scroller;
     private Int32Rect? _clip;
+    private bool _navigated;
+    private int _pendingGoTo = -1;
+    private int _goTo;
+    private bool _measuring;
+    private double _measuredAt = -1;
 
     public ReplayPlayerView()
     {
@@ -42,19 +45,32 @@ public partial class ReplayPlayerView : UserControl
         Loaded += (_, _) =>
         {
             Watch(Inline ? FindScroller() : null);
+            ThemeEngine.Applied -= OnThemeApplied;
+            ThemeEngine.Applied += OnThemeApplied;
             ShowPage();
         };
-        Unloaded += (_, _) => Watch(null);
+        Unloaded += (_, _) =>
+        {
+            Watch(null);
+            ThemeEngine.Applied -= OnThemeApplied;
+        };
     }
 
-    /// <summary>In the match page: drawn in its visuals, 16:9 at the page's width, with a "window" button.</summary>
+    /// <summary>
+    /// In the match page: drawn in its visuals at the page's width and as tall as the board at 16:9 across it with the
+    /// page's own bar under it (no strips at its sides or above it); the window and the browser are on the switch row.
+    /// </summary>
     public bool Inline
     {
         get;
         set
         {
             field = value;
-            WindowCorner.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+            if (value)
+            {
+                TopBar.Visibility = Visibility.Collapsed;
+            }
+
             InvalidateMeasure();
         }
     }
@@ -68,16 +84,43 @@ public partial class ReplayPlayerView : UserControl
     /// <summary>Lets the page go (the window closed): the step it was on goes back to its model.</summary>
     public void Release() => Attach(null);
 
-    protected override Size MeasureOverride(Size constraint)
+    /// <summary>"Open in a window" on the match page's switch row: the window takes the game from the board's step.</summary>
+    public void RequestWindow() => OpenWindowAsync().Forget("3D replay window from the match page");
+
+    /// <summary>Keyboard focus into the page, so the arrows step the board (the view shows on the Replay tab).</summary>
+    public void FocusPage()
     {
-        var size = base.MeasureOverride(constraint);
-        if (!Inline || double.IsInfinity(constraint.Width))
+        if (_web is { IsVisible: true } web)
         {
-            return size;
+            web.Focus();
+        }
+    }
+
+    /// <summary>The active theme's colours and corners for the page, from its resources (null outside the app).</summary>
+    internal static ReplayPlayerTheme? ThemeOf(FrameworkElement at)
+    {
+        string? Css(string key) => at.TryFindResource(key) switch
+        {
+            Color c => ReplayPlayerTheme.Css(c.A, c.R, c.G, c.B),
+            SolidColorBrush b => ReplayPlayerTheme.Css(b.Color.A, b.Color.R, b.Color.G, b.Color.B),
+            _ => null,
+        };
+
+        if (Css("BgColor") is not { } bg || Css("SurfaceColor") is not { } surface || Css("BorderColor") is not { } border
+            || Css("TextColor") is not { } text || Css("MutedColor") is not { } muted || Css("AccentColor") is not { } accent
+            || Css("OnAccent") is not { } onAccent)
+        {
+            return null;
         }
 
-        return new Size(constraint.Width, Math.Max(MinPageHeight, constraint.Width * 9 / 16) + BarHeight);
+        var radius = at.TryFindResource("RadiusMedium") is CornerRadius corner ? corner.TopLeft : 0;
+        return new ReplayPlayerTheme(bg, surface, border, text, muted, accent, onAccent, ReplayPlayerTheme.RadiusOf(radius));
     }
+
+    /// <summary>The page area's colour until the page draws: the theme's background.</summary>
+    private System.Drawing.Color PageBackground() => TryFindResource("BgColor") is Color c
+        ? System.Drawing.Color.FromArgb(255, c.R, c.G, c.B)
+        : System.Drawing.Color.Black;
 
     private void Attach(Replay3DViewModel? model)
     {
@@ -89,6 +132,7 @@ public partial class ReplayPlayerView : UserControl
         if (_model is { } old)
         {
             old.PropertyChanged -= OnModelChanged;
+            old.GoToRequested -= OnGoToRequested;
             LetGo(old);
         }
 
@@ -96,6 +140,7 @@ public partial class ReplayPlayerView : UserControl
         if (model is not null)
         {
             model.PropertyChanged += OnModelChanged;
+            model.GoToRequested += OnGoToRequested;
             ShowPage();
         }
     }
@@ -104,6 +149,8 @@ public partial class ReplayPlayerView : UserControl
     private void LetGo(Replay3DViewModel model)
     {
         _generation++;
+        _navigated = false;
+        _pendingGoTo = -1;
         var web = _web;
         _web = null;
         WebHost.Content = null;
@@ -152,9 +199,102 @@ public partial class ReplayPlayerView : UserControl
             // "Check again" found the pack: the page loads now.
             ShowPage();
         }
+        else if (e.PropertyName == nameof(Replay3DViewModel.Step) && Inline)
+        {
+            // The player is on the page: its bar's height is known now, and read again on each step and a moment after
+            // the first (the bar comes in after the board's first step).
+            if (_measuredAt < 0)
+            {
+                MeasureLaterAsync(_generation).Forget("3D replay page size");
+            }
+
+            MeasureChrome();
+        }
     }
 
-    private void OnOpenWindow(object sender, RoutedEventArgs e) => OpenWindowAsync().Forget("3D replay window from the match page");
+    /// <summary>The theme changed (the open window; the match page is built again with its page): the page takes it.</summary>
+    private void OnThemeApplied(object? sender, EventArgs e)
+    {
+        if (_web is WebView2 web)
+        {
+            web.DefaultBackgroundColor = PageBackground();
+        }
+
+        SendTheme();
+    }
+
+    private void SendTheme()
+    {
+        if (_navigated && ThemeOf(this) is { } theme)
+        {
+            Post(ReplayEmbed.ThemeMessage(theme));
+        }
+    }
+
+    /// <summary>A message to the page (the player's <c>hp-replay-*</c>); a page that does not know it ignores it.</summary>
+    private void Post(string json)
+    {
+        if (_web is IWebView2 { CoreWebView2: { } core })
+        {
+            try
+            {
+                core.PostWebMessageAsJson(json);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or COMException or ObjectDisposedException)
+            {
+                Diag.Info($"3D replay: message not sent ({ex.Message})");
+            }
+        }
+    }
+
+    /// <summary>
+    /// The board should show another step: the page is sent <c>hp-replay-goto</c> (once loaded); when it has not gone
+    /// there a moment after it plays (an older player), it is opened again at the step.
+    /// </summary>
+    private void OnGoToRequested(object? sender, int step)
+    {
+        if (_web is null)
+        {
+            // No page yet: it opens at the model's step.
+            return;
+        }
+
+        if (!_navigated)
+        {
+            _pendingGoTo = step;
+            return;
+        }
+
+        GoToAsync(step).Forget("3D replay step");
+    }
+
+    private async Task GoToAsync(int step)
+    {
+        var generation = _generation;
+        var ask = ++_goTo;
+        Post(ReplayEmbed.GoToMessage(step));
+        for (var waited = 0; waited < 15_000; waited += 250)
+        {
+            await Task.Delay(250).ConfigureAwait(true);
+            if (generation != _generation || ask != _goTo || _model is not { } model || model.Step == step)
+            {
+                return;
+            }
+
+            if (model.Step >= 0 && waited >= 1_500)
+            {
+                break;
+            }
+        }
+
+        if (generation == _generation && ask == _goTo && _model is { } shown && _web is IWebView2 { CoreWebView2: not null } web)
+        {
+            Diag.Info($"3D replay: the page did not go to step {step}; opened again there");
+            _navigated = false;
+            _measuredAt = -1;
+            web.Source = ReplayEmbed.Embedded(ReplayEmbed.WithStep(shown.Url, step), ThemeOf(this));
+        }
+    }
 
     private async Task OpenWindowAsync()
     {
@@ -174,11 +314,20 @@ public partial class ReplayPlayerView : UserControl
 
     private async Task ShowPageAsync(Replay3DViewModel model, int generation)
     {
-        var element = new WebView2 { DefaultBackgroundColor = PageBackground };
+        var element = new PlayerWebView { DefaultBackgroundColor = PageBackground() };
         var web = (IWebView2)element;
         _web = element;
         _clip = null;
-        element.SizeChanged += (_, _) => ClipToPage();
+        _navigated = false;
+        _measuredAt = -1;
+        element.SizeChanged += (_, e) =>
+        {
+            ClipToPage();
+            if (e.WidthChanged && _measuredAt >= 0 && Math.Abs(e.NewSize.Width - _measuredAt) >= 1)
+            {
+                MeasureChrome();
+            }
+        };
         element.LayoutUpdated += (_, _) => ClipToPage();
         bool Gone() => generation != _generation;
         try
@@ -219,7 +368,26 @@ public partial class ReplayPlayerView : UserControl
                     model.ReadPageMessage(e.WebMessageAsJson);
                 }
             };
-            web.Source = model.Url;
+            web.CoreWebView2.NavigationCompleted += (_, e) =>
+            {
+                if (Gone() || !e.IsSuccess)
+                {
+                    return;
+                }
+
+                // The player's script has run: the theme again (it came with the address too), a step asked meanwhile.
+                _navigated = true;
+                SendTheme();
+                if (_pendingGoTo >= 0)
+                {
+                    var step = _pendingGoTo;
+                    _pendingGoTo = -1;
+                    GoToAsync(step).Forget("3D replay step");
+                }
+
+                MeasureChrome();
+            };
+            web.Source = ReplayEmbed.Embedded(model.PageUrl, ThemeOf(this));
             ClipToPage();
         }
         catch (Exception ex) when (Gone() && ex is ObjectDisposedException or OperationCanceledException or InvalidOperationException)

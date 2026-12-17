@@ -168,8 +168,37 @@ public sealed class Replay3DContractTests : IDisposable
         // The page let go on step 5: the table shows it.
         board.ReportStep(5);
         Assert.Equal(5, model.Frame);
+
+        // "Table": the page of this game stays open behind it, and the table takes the board's step.
+        Assert.True(board.ReadPageMessage("""{"type":"hp-replay-step","step":2,"turn":1}"""));
         model.Replay2DInline = true;
+        Assert.Same(board, model.Inline3D);
+        Assert.True(model.ShowReplay2D);
+        Assert.False(model.ShowInline3D);
+        Assert.Equal(2, model.Frame);
+
+        // Another step on the table, then the board again: the same page is asked to go there (hp-replay-goto).
+        var asked = new List<int>();
+        board.GoToRequested += (_, step) => asked.Add(step);
+        model.Frame = 4;
+        model.Replay3DInline = true;
+        Assert.Same(board, model.Inline3D);
+        Assert.True(model.ShowInline3D);
+        Assert.Equal([4], asked);
+        Assert.Equal(4, board.CurrentStep);
+        Assert.Contains("step=4", board.PageUrl.Query, StringComparison.Ordinal);
+
+        // The page's next step wins over the one asked; the same step is not asked again.
+        Assert.True(board.ReadPageMessage("""{"type":"hp-replay-step","step":1,"turn":1}"""));
+        Assert.Equal(1, board.CurrentStep);
+        board.GoTo(1);
+        Assert.Equal([4], asked);
+
+        // "Open in a window": the table at the board's step, and the page here let go.
+        model.MoveInline3DToWindow();
+        Assert.Equal(1, model.Frame);
         Assert.Null(model.Inline3D);
+        Assert.False(model.Replay3DInline);
         Assert.True(model.ShowReplay2D);
 
         // The choice stays for the next game; a game the player cannot play shows the table.
@@ -187,6 +216,73 @@ public sealed class Replay3DContractTests : IDisposable
         model.Clear();
         old.ReportStep(1);
         Assert.Null(model.Inline3D);
+    }
+
+    [Fact]
+    public void Without_a_pack_or_the_site_the_table_stays_with_a_line_and_retry_opens_the_board()
+    {
+        Loc.Instance.SetLanguage(Loc.Russian);
+        var history = TestHistory.At(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N") + ".db"));
+        var store = new ReplayStore(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N")));
+        var game = new GameRecord
+        {
+            Key = "replay3d-offline", StartedAt = new DateTime(2026, 12, 17, 12, 0, 0), EndedAt = new DateTime(2026, 12, 17, 12, 6, 0),
+            Mode = "Ranked", GameType = "GT_RANKED", Format = "FT_STANDARD", Result = "Loss", PlayerClass = "PRIEST", OpponentClass = "WARLOCK", Turns = 3,
+        };
+        game = game with { Replay = store.Save(game.Key, ReplayFile.Write(new ReplayHeader(), MatchStepExportTests.ConstructedEvents)) };
+        Directory.CreateDirectory(Path.Combine(_root, "recent"));
+        File.WriteAllText(Path.Combine(_root, "recent", "a.hpr"), "hpr");
+        var main = new WpfMain(history, new AppSettings(), TestApp.Data) { Background = BackgroundWork.Inline, ReplayPlayer = _server };
+        var model = new Hearthpulse.App.Main.Match.MatchViewModel(main);
+        model.Show(MatchPage.Load(game, store, CardDb.Empty, null));
+        model.SetReplay3D(ReplayShelf.Recent, "a.hpr");
+
+        // No pack on disk and this server has no site to ask: the table stays, the switch says so and offers "Retry".
+        Assert.False(_server.UsesSitePack);
+        model.Replay3DInline = true;
+        Assert.True(model.Replay3DOffline);
+        Assert.False(model.Replay3DInline);
+        Assert.False(model.Replay3DPending);
+        Assert.Null(model.Inline3D);
+        Assert.True(model.ShowReplay2D);
+        Assert.Equal(Loc.T("Replay3D.Offline"), model.Replay3DOfflineText);
+        Assert.Contains("hearthpulse.net", model.Replay3DOfflineText, StringComparison.Ordinal);
+
+        // "Table" turns the line off; the board chosen again asks again, and "Retry" too: still nothing, the line is back.
+        model.Replay2DInline = true;
+        Assert.False(model.Replay3DOffline);
+        model.Replay3DInline = true;
+        Assert.True(model.Replay3DOffline);
+        model.RetryReplay3D.Execute(null);
+        Assert.True(model.Replay3DOffline);
+        Assert.Null(model.Inline3D);
+
+        // A pack meanwhile: "Retry" opens the board at the table's step.
+        BuildPack();
+        _assets = _pack;
+        model.Frame = 2;
+        model.RetryReplay3D.Execute(null);
+        Assert.False(model.Replay3DOffline);
+        Assert.True(model.Replay3DInline);
+        Assert.True(model.ShowInline3D);
+        Assert.Equal(2, Assert.IsType<WpfReplay3D>(model.Inline3D).CurrentStep);
+    }
+
+    [Fact]
+    public void The_board_keeps_its_own_keys_and_the_app_keeps_back_and_focus()
+    {
+        foreach (var key in new[] { System.Windows.Input.Key.Left, System.Windows.Input.Key.Right, System.Windows.Input.Key.Up, System.Windows.Input.Key.Down,
+                     System.Windows.Input.Key.Home, System.Windows.Input.Key.End, System.Windows.Input.Key.PageUp, System.Windows.Input.Key.PageDown, System.Windows.Input.Key.Space })
+        {
+            Assert.True(Hearthpulse.App.Main.Match.PlayerWebView.IsPageKey(key, System.Windows.Input.ModifierKeys.None), key.ToString());
+            Assert.True(Hearthpulse.App.Main.Match.PlayerWebView.IsPageKey(key, System.Windows.Input.ModifierKeys.Shift), key.ToString());
+        }
+
+        Assert.False(Hearthpulse.App.Main.Match.PlayerWebView.IsPageKey(System.Windows.Input.Key.Left, System.Windows.Input.ModifierKeys.Alt));
+        Assert.False(Hearthpulse.App.Main.Match.PlayerWebView.IsPageKey(System.Windows.Input.Key.Right, System.Windows.Input.ModifierKeys.Control));
+        Assert.False(Hearthpulse.App.Main.Match.PlayerWebView.IsPageKey(System.Windows.Input.Key.Escape, System.Windows.Input.ModifierKeys.None));
+        Assert.False(Hearthpulse.App.Main.Match.PlayerWebView.IsPageKey(System.Windows.Input.Key.Tab, System.Windows.Input.ModifierKeys.Control));
+        Assert.False(Hearthpulse.App.Main.Match.PlayerWebView.IsPageKey(System.Windows.Input.Key.Tab, System.Windows.Input.ModifierKeys.None));
     }
 
     [Fact]

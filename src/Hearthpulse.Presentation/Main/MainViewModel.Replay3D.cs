@@ -53,7 +53,12 @@ public sealed partial class MainViewModel
         : !_replayAssetsChecked ? string.Empty
         : _replayAssetsFound is { } found ? Loc.F("Settings.Replay3D.Found", found)
         : Settings.ReplayAssetsDir is { Length: > 0 } chosen ? Loc.F("Settings.Replay3D.ChosenMissing", chosen)
+        : _replayPlayer?.SiteCache is { } cache ? Loc.F("Settings.Replay3D.Site", cache)
         : Loc.F("Settings.Replay3D.Missing", ReplayPlayerFolders.DefaultAssets);
+
+    /// <summary>"Advanced: your own asset pack": the build command with this computer's folders.</summary>
+    public string ReplayAssetsBuildCommand =>
+        ReplayPlayerFolders.BuildCommand(Settings.HearthstonePath, ReplayPlayerFolders.DefaultAssets);
 
     /// <summary>A folder was chosen: "Find automatically" puts the search back.</summary>
     public bool ReplayAssetsChosen => Settings.ReplayAssetsDir is { Length: > 0 };
@@ -102,6 +107,7 @@ public sealed partial class MainViewModel
         _replayAssetsChecked = true;
         Raise(nameof(ReplayAssetsStatus));
         Raise(nameof(ReplayAssetsChosen));
+        Raise(nameof(ReplayAssetsBuildCommand));
     }
 
     /// <summary>

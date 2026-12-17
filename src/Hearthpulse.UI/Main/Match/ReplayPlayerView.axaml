@@ -8,15 +8,16 @@
     <!-- docs/replay-3d.md: the 3D replay's page (DataContext: Replay3DViewModel), in its window or in the match page's
          Replay tab. WPF twin: App/Main/Match/ReplayPlayerView.xaml. -->
     <Grid RowDefinitions="Auto,*">
-        <!-- "Open in browser" above the page (a native web view is drawn over everything in its place): the same replay in a
-             full browser, its own window and screen -->
-        <DockPanel Margin="12,4,8,4" IsVisible="{Binding ShowPlayer}">
-            <Button Name="BrowserCorner" DockPanel.Dock="Right" Classes="icon" Content="&#xF03CC;" Command="{Binding OpenInBrowser}"
-                    ToolTip.Tip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenPageInBrowser}" />
-            <Button Name="WindowCorner" DockPanel.Dock="Right" Classes="icon" Content="&#xF05B2;" Margin="0,0,4,0" Click="OnOpenWindow"
-                    ToolTip.Tip="{i:Loc Replay3D.OpenWindow}" AutomationProperties.Name="{i:Loc Replay3D.OpenWindow}" IsVisible="False" />
-            <TextBlock Text="{Binding Status}" Classes="caption cardNote" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        </DockPanel>
+        <!-- "Open in browser" above the page in its window (a native web view is drawn over everything in its place): the
+             same replay in a full browser, its own window and screen. In the match page the switch row above the view has
+             the window and the browser (Inline hides this bar). -->
+        <Border Name="TopBar">
+            <DockPanel Margin="12,4,8,4" IsVisible="{Binding ShowPlayer}">
+                <Button Name="BrowserCorner" DockPanel.Dock="Right" Classes="icon" Content="&#xF03CC;" Command="{Binding OpenInBrowser}"
+                        ToolTip.Tip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenPageInBrowser}" />
+                <TextBlock Text="{Binding Status}" Classes="caption cardNote" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
 
         <TextBlock Name="LoadingText" Grid.Row="1" Text="{i:Loc Replay3D.Loading}" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"
                    IsVisible="{Binding ShowPlayer}" />

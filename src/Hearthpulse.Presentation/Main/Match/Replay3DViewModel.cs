@@ -52,6 +52,34 @@ public sealed class Replay3DViewModel : Observable
     /// <summary>The player's page on the local server, at the step the match page was on.</summary>
     public Uri Url { get; }
 
+    /// <summary>
+    /// The page's address at the step on the board now (where it was opened before the page told one): a web view made
+    /// again (WPF builds its windows again on a theme change) and the browser take the game up there.
+    /// </summary>
+    public Uri PageUrl => _goTo >= 0 ? ReplayEmbed.WithStep(Url, _goTo) : _step >= 0 ? ReplayEmbed.WithStep(Url, _step) : Url;
+
+    /// <summary>The step on the board now (the one asked for until the page tells it), or the one the page was opened at.</summary>
+    public int CurrentStep => _goTo >= 0 ? _goTo : _step >= 0 ? _step : ReplayEmbed.StepOf(Url);
+
+    /// <summary>
+    /// The board should show another step (the table's, when "3D board" is chosen again for the same game): the view
+    /// sends the page <c>hp-replay-goto</c>, and opens it again at the step when the page does not answer.
+    /// </summary>
+    public event EventHandler<int>? GoToRequested;
+
+    /// <summary>
+    /// Asks the page on screen for <paramref name="step"/>; nothing when it is there already. A page not made yet opens
+    /// there (<see cref="PageUrl"/>), until the page tells a step.
+    /// </summary>
+    public void GoTo(int step)
+    {
+        if (step >= 0 && step != CurrentStep)
+        {
+            _goTo = step;
+            GoToRequested?.Invoke(this, step);
+        }
+    }
+
     public ReplayPlayerState State
     {
         get => _state;
@@ -120,6 +148,7 @@ public sealed class Replay3DViewModel : Observable
     private const int MaxStep = 1_000_000;
     private const int MaxTurn = 10_000;
     private int _step = -1;
+    private int _goTo = -1;
     private int _turn;
 
     /// <summary>The step on the board now (from 0), as the page tells it (<c>hp-replay-step</c>); -1 before the first.</summary>
@@ -158,6 +187,7 @@ public sealed class Replay3DViewModel : Observable
                 return false;
             }
 
+            _goTo = -1;
             Step = step;
             Turn = turn;
             return true;
@@ -180,7 +210,7 @@ public sealed class Replay3DViewModel : Observable
     public string Status { get => _status; private set => Set(ref _status, value); }
 
     public RelayCommand OpenInBrowser => _openInBrowser ??= new RelayCommand(() =>
-        Status = OpenBrowser(Url) ? string.Empty : Loc.T("Replay3D.BrowserFailed"));
+        Status = OpenBrowser(PageUrl) ? string.Empty : Loc.T("Replay3D.BrowserFailed"));
 
     /// <summary>The pack was built or chosen meanwhile: looked for again, and the page loads when it is there.</summary>
     public RelayCommand CheckAgain => _checkAgain ??= new RelayCommand(() => CheckAgainAsync().Forget("3D replay pack check"));
@@ -188,7 +218,11 @@ public sealed class Replay3DViewModel : Observable
     private async Task CheckAgainAsync()
     {
         var server = _server;
-        State = await Background.RunAsync(() => server.State).ConfigureAwait(true);
+        var state = await Background.RunAsync(() => server.State).ConfigureAwait(true);
+        // No pack of the player's own: the site's, asked again now.
+        State = state == ReplayPlayerState.NoAssets && await server.SiteReachableAsync(fresh: true).ConfigureAwait(true)
+            ? ReplayPlayerState.Ready
+            : state;
         Status = _state == ReplayPlayerState.Ready ? string.Empty : Loc.T("Replay3D.StillMissing");
     }
 

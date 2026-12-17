@@ -75,6 +75,9 @@ internal static class MatchArrowLayout
 
     public const double MaxBend = 48;
 
+    /// <summary>The arrow's opacity where it passes under the step bar ("Turn 5 · Opponent"): the caption stays readable.</summary>
+    public const double UnderCaption = 0.18;
+
     /// <summary>The theme brushes: the shaft and head by whose step it is, the shade under them.</summary>
     public static string StrokeBrush(bool local) => local ? "Accent" : "Accent2";
 

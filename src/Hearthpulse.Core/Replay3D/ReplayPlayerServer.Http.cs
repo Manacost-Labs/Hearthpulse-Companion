@@ -119,7 +119,7 @@ public sealed partial class ReplayPlayerServer
             path = path[..query];
         }
 
-        if (ReplayPlayerRoutes.Resolve(path, Token, _sources) is not { } file)
+        if ((ReplayPlayerRoutes.Resolve(path, Token, _sources) ?? await FromSiteAsync(path, stop).ConfigureAwait(false)) is not { } file)
         {
             await WriteStatusAsync(stream, 404, keepAlive, head, stop).ConfigureAwait(false);
             return keepAlive;
@@ -159,6 +159,22 @@ public sealed partial class ReplayPlayerServer
         }
 
         return keepAlive;
+    }
+
+    /// <summary>
+    /// A pack file from the site's pack, through its disk cache, while no pack is on disk (<see cref="ReplaySitePack"/>);
+    /// null for any other address, or when the site does not have it or cannot be reached.
+    /// </summary>
+    private async Task<ReplayPlayerFile?> FromSiteAsync(string path, CancellationToken stop)
+    {
+        if (_sources.Site is not { } site || ReplayPlayerRoutes.PackParts(path, Token) is not { } parts || _sources.Assets() is not null)
+        {
+            return null;
+        }
+
+        return await site.FileAsync(parts, stop).ConfigureAwait(false) is { } cached
+            ? new ReplayPlayerFile(cached, ReplayPlayerRoutes.PackCache(parts))
+            : null;
     }
 
     /// <summary>The file opened for an asynchronous read, or the status that answers instead (404 missing, 500 unreadable).</summary>

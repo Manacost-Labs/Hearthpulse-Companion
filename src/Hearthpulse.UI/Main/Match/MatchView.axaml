@@ -261,15 +261,34 @@
 
             <!-- ===== Replay: the player (timeline over the bar), then the table of the mode ===== -->
             <StackPanel IsVisible="{Binding ShowReplay}" i:Motion.RevealOnShow="True">
-                <!-- Table of steps or the 3D board right here (docs/replay-3d.md); for a game the 3D player can play -->
-                <Border Classes="segmentBar" HorizontalAlignment="Left" Margin="0,0,0,12" ToolTip.Tip="{i:Loc Replay3D.ViewTip}" IsVisible="{Binding ShowReplay3D}">
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton Name="View2D" Classes="segment" Content="{i:Loc Replay3D.View2D}" GroupName="ReplayView" IsChecked="{Binding Replay2DInline}" />
-                        <RadioButton Name="View3D" Classes="segment" Content="{i:Loc Replay3D.View3D}" GroupName="ReplayView" IsChecked="{Binding Replay3DInline}" />
+                <!-- Table of steps or the 3D board right here (docs/replay-3d.md); for a game the 3D player can play. The board's
+                     own window and the browser on the right of the switch (a native web view is drawn over everything in its
+                     place); a board that cannot load says so here, with "Retry", and the table stays. -->
+                <DockPanel Margin="0,0,0,12" IsVisible="{Binding ShowReplay3D}">
+                    <Border Classes="segmentBar" DockPanel.Dock="Left" ToolTip.Tip="{i:Loc Replay3D.ViewTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Name="View2D" Classes="segment" Content="{i:Loc Replay3D.View2D}" GroupName="ReplayView" IsChecked="{Binding Replay2DInline}" />
+                            <RadioButton Name="View3D" Classes="segment" Content="{i:Loc Replay3D.View3D}" GroupName="ReplayView" IsChecked="{Binding Replay3DInline}" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" IsVisible="{Binding ShowInline3D}">
+                        <Button Name="Inline3DWindow" Classes="icon" Content="&#xF05B2;" Click="OnInline3DWindowButton" Margin="0,0,4,0"
+                                ToolTip.Tip="{i:Loc Replay3D.OpenWindow}" AutomationProperties.Name="{i:Loc Replay3D.OpenWindow}" />
+                        <Button Name="Inline3DBrowser" Classes="icon" Content="&#xF03CC;" Command="{Binding Inline3D.OpenInBrowser}"
+                                ToolTip.Tip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenPageInBrowser}" />
                     </StackPanel>
-                </Border>
-                <!-- The 3D board, 16:9 at the page's width -->
-                <Border Classes="card" Padding="0" Margin="0,0,0,24" ClipToBounds="True" Background="#FF0B0D12" IsVisible="{Binding Replay3DInline}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,8,0">
+                        <TextBlock Name="Replay3DPendingLine" Text="{Binding Replay3DPendingText}" Classes="caption" VerticalAlignment="Center"
+                                   IsVisible="{Binding Replay3DPending}" />
+                        <TextBlock Name="Replay3DOfflineLine" Text="{Binding Replay3DOfflineText}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   IsVisible="{Binding Replay3DOffline}" />
+                        <Button Name="Replay3DRetry" Classes="ghost" Content="{i:Loc Replay3D.Retry}" Command="{Binding RetryReplay3D}" Margin="12,0,0,0"
+                                ToolTip.Tip="{i:Loc Replay3D.RetryTip}" AutomationProperties.Name="{i:Loc Replay3D.Retry}" IsVisible="{Binding Replay3DOffline}" />
+                    </StackPanel>
+                </DockPanel>
+                <!-- The 3D board: the page's width at the board's 16:9 with the player's own bar under it; on the page's own
+                     background, no frame of its own -->
+                <Border Margin="0,0,0,24" ClipToBounds="True" Background="{StaticResource Bg}" IsVisible="{Binding ShowInline3D}">
                     <mt:ReplayPlayerView Name="Inline3D" Inline="True" DataContext="{Binding Inline3D}" WindowRequested="OnInline3DWindow" />
                 </Border>
 

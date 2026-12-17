@@ -43,12 +43,17 @@ public sealed partial class ReplayPlayerServer : IDisposable
         Token = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
     }
 
-    /// <summary>The server for this app: the player next to it, the pack the setting names (read on every request).</summary>
-    public static ReplayPlayerServer ForApp(Func<string?> chosenAssets) => new(new ReplayPlayerSources(
+    /// <summary>
+    /// The server for this app: the player next to it, a pack of the player's own when there is one (the setting, then
+    /// <c>HP_ASSETS_DIR</c>, then <c>&lt;data&gt;\replay-assets</c>; read on every request), else the site's pack through
+    /// <c>&lt;data&gt;\replay-cache</c> when a client is given.
+    /// </summary>
+    public static ReplayPlayerServer ForApp(Func<string?> chosenAssets, HttpClient? http = null) => new(new ReplayPlayerSources(
         ReplayPlayerFolders.FindPlayer,
         () => ReplayPlayerFolders.FindAssets(chosenAssets()),
         AppPaths.Replays,
-        AppPaths.SavedReplays));
+        AppPaths.SavedReplays,
+        http is null ? null : ReplaySitePack.ForApp(http)));
 
     /// <summary>The first path segment of every address.</summary>
     internal string Token { get; }
@@ -61,6 +66,20 @@ public sealed partial class ReplayPlayerServer : IDisposable
         _sources.Player() is null ? ReplayPlayerState.NoPlayer
         : _sources.Assets() is null ? ReplayPlayerState.NoAssets
         : ReplayPlayerState.Ready;
+
+    /// <summary>Whether the page reads the site's pack: no pack is on disk and the server may ask the site.</summary>
+    public bool UsesSitePack => _sources.Site is not null && _sources.Assets() is null;
+
+    /// <summary>The site pack's cache folder, or null when the server serves only a pack on disk.</summary>
+    public string? SiteCache => _sources.Site?.Root;
+
+    /// <summary>
+    /// Whether the site's pack answers, to stand in for a missing one on disk (<see cref="ReplayPlayerState.NoAssets"/>
+    /// becomes ready). After a failure the site is asked again only after half a minute, unless <paramref name="fresh"/>
+    /// (the "Retry" button). False at once without the site's pack.
+    /// </summary>
+    public Task<bool> SiteReachableAsync(bool fresh, CancellationToken cancel = default) =>
+        _sources.Site is { } site ? site.IsReachableAsync(fresh, cancel) : Task.FromResult(false);
 
     /// <summary>Whether a replay of this shelf can be played: Recent and Saved; an imported file is not served.</summary>
     public static bool Serves(ReplayShelf shelf, string? fileName) =>

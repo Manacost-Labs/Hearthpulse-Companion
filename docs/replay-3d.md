@@ -37,6 +37,28 @@ player and the run shows a warning. `ci.yml` does not build the player: its test
 - Pack: the folder chosen in Settings → Data → 3D replay (`AppSettings.ReplayAssetsDir`), else `HP_ASSETS_DIR`, else
   `replay-assets` in the data folder. The first of these with a `current.json` is used. All of them are looked up again
   on every request, so a pack built or chosen while the app runs works at once ("Check again" in the window).
+- With none of these, the site's pack (below): nothing needs building, and a pack on disk always wins.
+
+### The site's pack
+
+By default the board's pack comes from `https://hearthpulse.net/replay-assets/` through the app's own cache
+(`ReplaySitePack`, `<data>\replay-cache`). The page still asks only the local server for `replay-assets/…`; the server
+answers from the pack on disk when there is one, else from the cache, fetching a missing file from the site first.
+
+- `current.json` names the build folder (`37.2.2.260747`-like; anything else is not a pack). A build the site named is
+  trusted for 5 minutes, then asked again. After a failed ask the site is not asked again for 30 seconds, unless
+  "Retry" asks.
+- A file the build's `manifest.json` lists is kept only when its SHA-256 matches. Only the build's folder is asked for;
+  the cache's own files (`.tmp`) are never served.
+- Only `https://hearthpulse.net` on its own port is followed: a redirect anywhere else is not taken into the cache.
+- The cache holds at most 2 GB (a game's board and cards are a few hundred MB). Past that, the least recently used
+  files go first.
+- Nothing from the game client is in the app or its repository; the site's pack is fetched at run time like card art.
+
+When there is no pack on disk and the site cannot be reached (offline, or the site has no pack), the Replay tab keeps
+the table and the switch shows "3D-стол недоступен: нет связи с hearthpulse.net" / "3D board unavailable: can't reach
+hearthpulse.net" and "Retry". "Retry", and choosing "3D board" again, ask the site at once. The window's notice keeps
+its build command for that case.
 
 Build the pack in the hearthpulse-replay checkout with Hearthstone and Battle.net closed:
 
@@ -97,15 +119,65 @@ it, because the page uses its own keys.
 ### In the match page
 
 The Replay tab has a "Table / 3D board" switch when the player can play the game. On "3D board" the same page
-(`ReplayPlayerView`, the view the window uses) takes the place of the table of steps, 16:9 at the page's width, opened
-at the step on screen. The choice stays for the next game opened. Back on "Table", the view reads the player's
-`data-step` before its web view goes (`Replay3DViewModel.ReportStep`), and the table opens at that step. The table
-lets the page go, with its GPU work.
+(`ReplayPlayerView`, the view the window uses) takes the place of the table of steps, opened at the step on screen.
+The board fills the page's width at 16:9 with the player's compact bar under it: the view measures the page's own
+chrome and board area (`ReplayEmbed.ChromeScript`) and sizes itself to that (`ReplayEmbed.InlineHeight`), so there are
+no bars at the board's sides or above it. It reads them again after a resize, on each step and 1.5 s and 4 s after the
+first one (the player's bar comes in after the board's first step). The choice stays for the next game opened. Until the board can play (the
+site's pack being asked) the table stays with a short "Loading" line, never a blank pane.
+
+Steps stay in step both ways:
+
+- "Table" after "3D board": the table takes the board's step (the last `hp-replay-step`, or the `data-step` read off
+  the page). The page of this game stays open behind the table, so switching back is instant.
+- "3D board" after "Table": the open page is sent `hp-replay-goto` with the table's step
+  (`Replay3DViewModel.GoTo` → `GoToRequested`). A page not loaded yet opens at that step; a player that does not answer
+  is opened again at the step (`PageUrl`).
+- "Open in a window" from the switch row: the table here at the board's step, the page here let go (one board
+  drawing at a time), and the window opens at that step (`MatchViewModel.MoveInline3DToWindow`).
+- Another game, or a game the player cannot play: the page goes, with its GPU work.
 
 - WPF: the WebView2 is a native window, drawn over WPF. It is clipped to the page's scroll viewer by hand
   (`SetWindowRgn`), so it scrolls with the page and never covers the header.
 - Avalonia: `NativeWebView` in the same place.
-- The bar above the page has "Open in a window" for a second screen, and "Open in browser".
+- The switch row has "Open in a window" for a second screen, and "Open in browser".
+- Keys: with the page focused, the arrows, Home/End, Page Up/Down and Space are the player's (a step, a turn, the
+  ends, play); the match page's scroll viewer does not take them (`PlayerWebView.IsPageKey`). Esc (outside the page's
+  full screen), Alt+Left and Ctrl+Tab stay the app's. Avalonia's web view keeps every key, so a small script hands
+  those three to the app as `hp-host-key` (`ReplayEmbed.HostKeysScript`, `HostKeyOf`).
+- The table's attack arrow fades where it passes under the step caption, so the caption stays readable.
+
+### In the app's colours
+
+The app opens the player as `app.html?…&embed=app` (the player's embed mode, Prometeusz 6171a54 and later: no page
+header, the board the page's width, a compact bar) with the active theme's tokens in the address
+(`ReplayEmbed.Embedded`):
+
+| Token | Theme key |
+|---|---|
+| `bg` | `BgColor` |
+| `surface` | `SurfaceColor` |
+| `border` | `BorderColor` |
+| `text` | `TextColor` |
+| `muted` | `MutedColor` |
+| `accent` | `AccentColor` |
+| `accentText` | `OnAccent` |
+| `radius` | `RadiusMedium` (whole pixels, 0–16) |
+
+Colours are `#rrggbb` (`#rrggbbaa` when not opaque), sent as `%23…` in the address. They come from the theme's
+resources only (`ReplayPlayerView.ThemeOf`); the board itself is never recoloured.
+
+Messages from the app to the page:
+
+- `{"type":"hp-replay-theme","tokens":{…,"radius":6}}` on load and on every theme change.
+- `{"type":"hp-replay-goto","step":12}`; sent before the page has loaded, it becomes the starting step.
+
+WPF posts them with `CoreWebView2.PostWebMessageAsJson`. Avalonia's web view has no channel into the page, so it runs
+`window.hpReplay.message(…)` (`ReplayEmbed.MessageScript`). From the page the app hears only
+`{type:'hp-replay-step', step, turn}` ("Steps" below). WPF builds its views again on a theme change, so the inline page
+is made again in the new colours at the board's step; an open window gets the theme message. A player without
+`embed`, the tokens or the messages ignores them: it shows its own chrome in its own colours, and a step is reached by
+opening the page again at it.
 
 "Table" (and every app without the player or without a web view) is the native board, drawn by the app in an original
 game-style design with theme colours only: minions as oval portraits with round attack and health gems (white numbers
@@ -149,8 +221,19 @@ app shows the button only for files it can play itself.
 
 ## Checks
 
-- `ReplayPlayerServerTests` (server, routes, folders), `Replay3DContractTests` (both view models, the WPF window's
-  notice), `LocBindingTests.Replay3D` (the Avalonia window's notice).
+- `ReplayPlayerServerTests` (server, routes, folders), `ReplaySitePackTests` (the site's pack and its cache),
+  `ReplayEmbedTests` (the address, the tokens, the messages, the chrome, the app's keys), `Replay3DContractTests` (both
+  view models, step sync both ways, the offline line and "Retry", the board's keys, the WPF window's notice),
+  `LocBindingTests.Replay3D` (the Avalonia window's notice).
+- Replay tab render, both UIs: `HEARTHPULSE_RENDER_ONLY=replaytab` (the visual-check skill's `--only replaytab`, with
+  `--theme`). At 1000 and 1400 px wide (or `HEARTHPULSE_RENDER_WIDTH`; WPF lowers the window's 1040 px minimum for
+  the run) it saves the table on the game's first attack and the board at the same step (`replaytab-<w>-table.png`,
+  `-3d.png`), then a step chosen on the table and the board chosen again (`replaytab-goto-3d.png`), the board stepped
+  three times by its own → key and the table chosen (`replaytab-goto-table.png`), and Settings → Data's 3D card
+  (`replaytab-settings.png`). The steps read back from the page go to `replaytab.txt` and the log. WPF lays WebView2's
+  own picture (`CapturePreviewAsync`) into the window's. Avalonia's headless platform has no native web view, so the
+  render drives a headless Edge over the DevTools protocol at the same address, tokens and messages, and lays its
+  screenshot where the view is (`HEARTHPULSE_RENDER_EDGE` names another Edge or Chrome).
 - WPF render: `HEARTHPULSE_RENDER_ONLY=replay3d` with `--render-ui <folder>` on a data copy. It opens the newest
   replay's match page (`replay3d-match.png`) and its window (`replay3d-window.png`), and saves WebView2's own picture
   of the page (`replay3d-page.png`). `replay3d-server.txt` lists what the server answered for the page, the replay, the

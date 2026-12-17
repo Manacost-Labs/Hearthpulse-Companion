@@ -21,7 +21,8 @@ public sealed partial class AppHost
         }
 
         var main = Main;
-        _replayPlayer = ReplayPlayerServer.ForApp(() => main.Settings.ReplayAssetsDir);
+        // Without a pack of the player's own, the site's pack through <data>\replay-cache.
+        _replayPlayer = ReplayPlayerServer.ForApp(() => main.Settings.ReplayAssetsDir, Http);
         main.ReplayPlayer = _replayPlayer;
     }
 }

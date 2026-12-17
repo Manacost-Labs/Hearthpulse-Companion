@@ -289,7 +289,8 @@ public partial class App : Application
         }
 
         var main = _mainViewModel;
-        _replayPlayer = Hearthpulse.Core.Replay3D.ReplayPlayerServer.ForApp(() => main.Settings.ReplayAssetsDir);
+        // Without a pack of the player's own, the site's pack through <data>\replay-cache.
+        _replayPlayer = Hearthpulse.Core.Replay3D.ReplayPlayerServer.ForApp(() => main.Settings.ReplayAssetsDir, _http);
         main.ReplayPlayer = _replayPlayer;
     }
 

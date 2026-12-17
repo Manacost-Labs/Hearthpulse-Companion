@@ -20,14 +20,15 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Above the page (nothing can be drawn over a web view): the status, the window (in the match page) and the browser -->
-        <DockPanel Margin="12,4,8,4" Visibility="{Binding ShowPlayer, Converter={StaticResource Vis}}">
-            <Button x:Name="BrowserCorner" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xF03CC;" Command="{Binding OpenInBrowser}"
-                    ToolTip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenPageInBrowser}" />
-            <Button x:Name="WindowCorner" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xF05B2;" Margin="0,0,4,0" Click="OnOpenWindow"
-                    ToolTip="{i:Loc Replay3D.OpenWindow}" AutomationProperties.Name="{i:Loc Replay3D.OpenWindow}" Visibility="Collapsed" />
-            <TextBlock Text="{Binding Status}" Style="{StaticResource CardNote}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        </DockPanel>
+        <!-- Above the page in its window (nothing can be drawn over a web view): the status and the browser. In the match
+             page the switch row above the view has the window and the browser (Inline hides this bar). -->
+        <Border x:Name="TopBar">
+            <DockPanel Margin="12,4,8,4" Visibility="{Binding ShowPlayer, Converter={StaticResource Vis}}">
+                <Button x:Name="BrowserCorner" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xF03CC;" Command="{Binding OpenInBrowser}"
+                        ToolTip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenPageInBrowser}" />
+                <TextBlock Text="{Binding Status}" Style="{StaticResource CardNote}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
 
         <TextBlock x:Name="LoadingText" Grid.Row="1" Text="{i:Loc Replay3D.Loading}" Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Visibility="{Binding ShowPlayer, Converter={StaticResource Vis}}" />

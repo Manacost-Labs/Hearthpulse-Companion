@@ -166,6 +166,8 @@
   "Main.History.Other": "Другие",
   "Main.Account.WaitingOpened": "Ждём подтверждения… Страница открыта в вашем браузере.",
   "Main.Account.WaitingOpen": "Ждём подтверждения… Откройте адрес выше в браузере.",
+  "Main.Account.CodeExpiresIn": "Код действует ещё {0}",
+  "Main.Account.CodeExpired": "Срок действия кода истёк",
   "Main.Account.CodeCopied": "Код скопирован.",
   "Main.Account.CopyFailed": "Не удалось скопировать код. Введите его вручную.",
   "Main.Account.OpenFailedAt": "Не удалось открыть браузер. Откройте {0} сами.",

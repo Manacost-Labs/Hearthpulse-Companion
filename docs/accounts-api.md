@@ -60,11 +60,17 @@ does not read, store, log or show it. `source` lists the providers that grant ac
 
 ## Sign-in
 
-1. `POST oauth/device/code`. `verification_uri` must be https (plain http only on this machine) and on the same host
-   as the base URL.
-2. The card shows the code large with a "Copy" button and "Open hearthpulse.net/connect and enter the code"; the app
-   opens `verification_uri_complete` (or `verification_uri`) in the browser itself. If the browser does not open, the
-   player follows the address on the card ("Open the address above in your browser").
+1. `POST oauth/device/code`. `verification_uri` must be https (plain http only on this machine), without userinfo, and
+   on the API host, a host in `AccountClient.VerificationHosts` (`hs-manacost.ru`) or a subdomain of either
+   (`AccountClient.IsVerificationHost`); otherwise the answer is `BAD_RESPONSE`. A `verification_uri_complete` that
+   fails the same check is dropped and the plain page is used. The app never builds the page address itself: the
+   server may move it without an app update.
+2. The card shows the code large, "Open <page> and enter the code", and the buttons "Copy code", "Open the page again"
+   and "Cancel"; under the code a countdown ("The code is valid for 7:12 more", `DeviceCode.ExpiresAt` from
+   `expires_in` on the service clock, ticking every second). The app opens `DeviceCode.OpenUri`
+   (`verification_uri_complete`, else `verification_uri`) in the browser itself; "Open the page again" opens it again.
+   When the code runs out the card keeps it greyed out and crossed out with "The code has expired" and a
+   "Get a new code" button (a new device flow); "Cancel" dismisses it.
 3. Poll `POST oauth/token` every `interval` seconds:
    - `authorization_pending` — keep waiting;
    - `slow_down` — add 5 s to the interval (RFC 8628 3.5; the site adds the same on its side);
@@ -81,26 +87,46 @@ does not read, store, log or show it. `source` lists the providers that grant ac
 
 - Access tokens stay in memory and are renewed a minute before `expires_in` runs out.
 - Refresh tokens rotate and the site has no grace window: presenting a rotated-out token, or two refreshes at once,
-  revokes the whole token family. So token requests run one at a time under a lock, a refresh is never cancelled by
-  its caller (only the caller's wait is; the refresh finishes and stores its answer), and the new pair is written to
-  disk (temp file + rename, DPAPI) before the access token is used for anything, `/me` included. A failed write is
-  logged; the session then lasts until the app closes.
-- What the client cannot cover: the site rotated the token but its answer was lost (connection dropped, 40 s client
-  timeout, process killed). The next refresh presents the old token and the site ends the sign-in. Only a short
-  grace window on the site (accept the predecessor while the successor is unused) would cover it.
+  revokes the whole token family. So refresh is single-flight: every caller (the start, "Check now", uploaders, API
+  calls, a 401 retry) joins the refresh under way instead of starting another, and callers that hold a still-valid
+  token wait for it too, because rotation kills the old access token at once. A refresh is never cancelled by its
+  caller (only the caller's wait is; the refresh finishes and stores its answer), and the new pair is written to disk
+  (temp file + rename, DPAPI) before the access token is used for anything, `/me` included. A failed write is logged;
+  the session then lasts until the app closes.
+- Tokens for other code: `IAccessTokenProvider` (implemented by `AccountService`). `GetValidAccessTokenAsync` returns
+  a token with at least a minute left, refreshing when needed (null when signed out or the refresh failed).
+  After a 401 call `ForceRefreshAsync(rejectedToken)` once and send the request again once with what it returns: if
+  another caller already renewed the token it is returned without a request, else one shared refresh runs. Code that
+  uploads (the profile upload queue) should take the provider and never read `account.dat`; `UploadReplayAsync` and
+  `ClaimUsageAsync` already retry once this way.
+- A refresh lost on the wire (offline, 5xx, timeout): the session is kept and the refresh marked uncertain. The next
+  try first re-reads `account.dat`; if it holds a refresh token this process did not write (another instance renewed
+  meanwhile) that one is used, else the same one is sent again. Background callers wait a backoff of 5 s, doubling
+  up to 2 minutes, instead of hammering the site; "Check now", the start and the retry while offline go ahead.
+- What the client cannot cover: the site rotated the token but its answer was lost and no other instance saved the
+  new one (connection dropped, 40 s client timeout, process killed). The next refresh presents the old token and the
+  site ends the sign-in. Only a short grace window on the site (accept the predecessor while the successor is unused)
+  would cover it.
 - The sign-in lasts 30 days from the token exchange; rotation does not extend it. The app records the end
-  (`AccountService.SessionExpires`, saved with the session). The card says "Signed in until <date>"; from two days
-  before the end it says "Sign-in ends on <date>. Sign in again to stay connected." with a "Sign in again" button. A
-  new sign-in replaces the session and revokes the old refresh token. While the app runs the line is re-checked every
-  hour; after the end it reads "Sign-in ended on <date>. Sign in again."
-- At start the saved session is refreshed and `/me` re-read (new name, changed subscription). Offline, a server error,
-  rate limiting or an unexpected answer keep the saved session with its last known paid access. A refresh the site
-  rejects (`invalid_grant`), at start or later, forgets the session. If the refresh works but `/me` is rejected
-  (`INVALID_ACCESS_TOKEN`, `INSUFFICIENT_SCOPE`, another account), the new refresh token is revoked and the session
-  forgotten.
+  (`AccountService.SessionExpires`, saved with the session). The card says "Signed in until <date>" in a quiet
+  caption; from three days before the end (`AccountService.EndingSoonWindow`) a gentle banner says "Your sign-in ends
+  on <date>. Renew it to stay connected." with a "Renew sign-in" button that starts a new device flow. The new sign-in
+  replaces the session and revokes the old refresh token. While the app runs the line is re-checked every hour; after
+  the end it reads "Sign-in ended on <date>. Sign in again."
+- At start the saved session is refreshed and `/me` re-read (new name, avatar letters, changed subscription). Offline,
+  a server error, rate limiting or an unexpected answer keep the saved session with its last known paid access. A
+  refresh the site rejects (`invalid_grant`), at start or later and whoever asked, signs out: the tokens are cleared
+  from memory and disk and `LastCheckError` keeps the reason, so the card and the top bar say "Sign-in expired — sign
+  in again" ("Сессия завершена — войдите снова"). If the refresh works but `/me` is rejected (`INVALID_ACCESS_TOKEN`,
+  `INSUFFICIENT_SCOPE`, another account), the new refresh token is revoked and the session forgotten.
+- `/me`'s `user.avatarInitials` (1-3 letters or digits) is kept with the profile (`AccountUser.AvatarInitials`, saved
+  in `account.dat`); without it the first letters of the name are used. The card shows them in a round avatar
+  (hidden in streamer mode).
 - `account.dat` carries a format number and the site's origin. A file from an older draft or for another site (the
   variable was switched) is deleted unread, so its token never goes to a service that did not issue it.
-- Sign-out forgets the session locally first, then `POST oauth/revoke` with the refresh token (best effort).
+- Sign-out drops the session in memory at once (no token is handed out any more), then `POST oauth/revoke` with the
+  refresh token (best effort, at most 10 s), and finally deletes `account.dat` whatever the revoke did, offline
+  included.
 
 ## Paid access (`Entitlements`)
 
@@ -175,10 +201,11 @@ the player signs in again or signs out.
 1. Run the app with a scratch data folder (`HEARTHPULSE_DATA`); `HEARTHPULSE_SITE_API` for a test site.
 2. Settings → "Hearthpulse account" → "Sign in with Hearthpulse". The card shows the code and
    hearthpulse.net/connect; the browser opens the page with the code filled in.
-3. "Copy" puts the code on the clipboard ("Code copied.").
+3. "Copy code" puts the code on the clipboard ("Code copied."); the countdown under the code ticks down.
 4. Sign in on the site if needed and approve "Manacost Tracker". Within ~5 s the card shows the name and the
    subscription line ("Boosty subscription: …" or "No paid subscription").
 5. Restart the app: the card shows the same without the browser (`hearthpulse.log` has no "saved session rejected").
 6. "Open profile on the site" opens the account page.
 7. "Sign out": the card returns to the button; a refresh with the old token fails on the site.
-8. Also try "Cancel" while waiting, declining on the site (→ "declined") and waiting more than 10 minutes (→ expired).
+8. Also try "Cancel" while waiting, declining on the site (→ "declined") and waiting more than 10 minutes (→ the
+   code stays crossed out with "Get a new code").

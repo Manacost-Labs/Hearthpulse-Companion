@@ -5,7 +5,7 @@
     <!-- Settings → Stream, in the windows' group: the "Session" window (proposal B1) and "Start a new session". A file of its
          own so the Settings rework does not touch it. DataContext: MainViewModel. -->
     <UserControl.Resources>
-        <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
+        <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel Margin="0,0,0,16">
         <CheckBox x:Name="StreamSessionSetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Window.Session}" IsChecked="{Binding StreamSessionWindow}"

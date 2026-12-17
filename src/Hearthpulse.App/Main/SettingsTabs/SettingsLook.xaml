@@ -9,6 +9,91 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
+    <!-- ===== Graphite settings (local until the theme has them; the Avalonia twin is SettingsStyles.axaml) ===== -->
+
+    <!-- A settings section: no box, a 1 px line over it; the muted heading (Ornament, Size 12) sits under the line -->
+    <Style x:Key="SettingsSection" TargetType="Border">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="0,16,0,8" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <!-- The switch: a 36x20 pill track with a round thumb, the accent fill when on (the one rounded control) -->
+    <Style x:Key="Switch" TargetType="CheckBox">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingSwitch}" />
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ContentPresenter VerticalAlignment="Center" Margin="0,0,16,0" />
+                        <Grid Grid.Column="1" Width="36" Height="20" VerticalAlignment="Center">
+                            <Border x:Name="Track" CornerRadius="10" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Outline}" BorderThickness="1" />
+                            <Border x:Name="OnFill" CornerRadius="10" Background="{StaticResource Accent}" Opacity="0" />
+                            <Grid x:Name="Thumb" Width="14" Height="14" HorizontalAlignment="Left" Margin="3,0,0,0">
+                                <Grid.RenderTransform>
+                                    <TranslateTransform X="0" />
+                                </Grid.RenderTransform>
+                                <Ellipse x:Name="KnobOff" Fill="{StaticResource Muted}" />
+                                <Ellipse x:Name="KnobOn" Fill="{StaticResource Text}" Opacity="0" />
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource Muted}" />
+                            <Setter TargetName="KnobOff" Property="Fill" Value="{StaticResource Text}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="16" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                        <DoubleAnimation Storyboard.TargetName="OnFill" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                        <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                        <DoubleAnimation Storyboard.TargetName="OnFill" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                        <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Inputs in the 32 px row of the settings (the theme's are 36) -->
+    <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="12,4,32,4" />
+    </Style>
+    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="8,6" />
+    </Style>
+
     <!-- "Дополнительно": a muted chevron line that opens the rare options of a card under it -->
     <Style x:Key="AdvancedToggle" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand" />
@@ -50,7 +135,8 @@
 
     <!-- "Сбросить" at the right of a card's heading: puts that card's settings back to their defaults -->
     <Style x:Key="ResetButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
-        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="VerticalAlignment" Value="Top" />

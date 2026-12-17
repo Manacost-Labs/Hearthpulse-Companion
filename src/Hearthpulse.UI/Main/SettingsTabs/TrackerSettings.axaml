@@ -26,10 +26,10 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
-        <Border Classes="card">
+        <Border Classes="settingsSection">
             <StackPanel>
                 <Grid Margin="0,0,0,12" ColumnDefinitions="*,Auto">
-                    <c:Ornament Text="{i:Loc Settings.Counters.Title}" Icon="&#xF012C;" Size="13" />
+                    <c:Ornament Text="{i:Loc Settings.Counters.Title}" Size="12" />
                     <Button Grid.Column="1" Margin="12,0,0,0" Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
                             Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Tracker}" />
                 </Grid>
@@ -41,9 +41,9 @@
                         <TextBlock Grid.Column="1" Text="{i:Loc Settings.Overlay.OffNote}" TextWrapping="Wrap" Foreground="{StaticResource OnAccentContainer}" />
                     </Grid>
                 </Border>
-                <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Show}" IsChecked="{Binding Settings.ShowCounters}" Margin="0,0,0,14"
+                <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Show}" IsChecked="{Binding Settings.ShowCounters}" Margin="0,0,0,4"
                           ToolTip.Tip="{i:Loc Settings.Counters.Caption}" />
-                <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Opponent}" IsChecked="{Binding Settings.ShowOpponentCounters}" Margin="0,0,0,14" />
+                <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Opponent}" IsChecked="{Binding Settings.ShowOpponentCounters}" Margin="0,0,0,4" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Mulligan}" IsChecked="{Binding Settings.ShowMulligan}" Margin="0,0,0,8"
                           ToolTip.Tip="{i:Loc Settings.Counters.MulliganTip}" />
                 <Grid Name="MulliganRankRow" ColumnDefinitions="*,Auto" ToolTip.Tip="{i:Loc Settings.Counters.MulliganRankTip}">

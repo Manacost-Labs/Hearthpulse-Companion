@@ -15,11 +15,11 @@
          games in the profile, replays on the site, subscription and limits, crash reports. Same tree as the Avalonia
          AccountSettings.axaml. -->
     <UserControl.Resources>
-        <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
+        <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
-    <Border Style="{StaticResource Card}">
+    <Border Style="{StaticResource SettingsSection}">
         <StackPanel>
-            <c:Ornament Text="{i:Loc Settings.Account.Title}" Icon="&#xF0004;" Size="13" Margin="0,0,0,14" />
+            <c:Ornament Text="{i:Loc Settings.Account.Title}" Size="12" Margin="0,0,0,14" />
             <!-- Signed in -->
             <StackPanel Visibility="{Binding AccountShowProfile, Converter={StaticResource Vis}}">
                 <TextBlock Text="{i:Loc Settings.Account.SignedInAs}" Style="{StaticResource Caption}" Margin="0,4,0,2" />

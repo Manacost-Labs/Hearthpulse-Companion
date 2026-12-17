@@ -3,6 +3,54 @@
         xmlns:m="using:Hearthpulse.UI.Main">
     <!-- What the Settings tabs share: the "Advanced" disclosure and the per-group reset button. The WPF twin is
          SettingsLook.xaml (AdvancedToggle, ResetButton). -->
+    <!-- ===== Graphite settings (local until the theme has them; the WPF twin is SettingsLook.xaml) ===== -->
+    <!-- A settings section: no box, a 1 px line over it; the muted heading (Ornament, Size 12) sits under the line.
+         Also under .rounded: a section has no corners to round. -->
+    <Style Selector="Border.settingsSection">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="0,16,0,8" />
+    </Style>
+    <!-- The switch: a 36x20 pill track with a round thumb, the accent fill when on (the one rounded control) -->
+    <Style Selector="CheckBox.switch">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="CheckBox.switch /template/ Grid > Panel">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="20" />
+    </Style>
+    <Style Selector="CheckBox.switch /template/ Border#Track">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderBrush" Value="{StaticResource Outline}" />
+    </Style>
+    <Style Selector="CheckBox.switch /template/ Border#OnFill">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="CheckBox.switch /template/ Panel#Thumb">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="Margin" Value="3,0" />
+    </Style>
+    <Style Selector="CheckBox.switch:pointerover /template/ Border#Track">
+        <Setter Property="BorderBrush" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="CheckBox.switch:checked /template/ Ellipse#Knob">
+        <Setter Property="Fill" Value="{StaticResource Text}" />
+    </Style>
+    <!-- Inputs in the 32 px row of the settings (the theme's are 36) -->
+    <Style Selector="ComboBox">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="12,4" />
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="8,6" />
+    </Style>
+
     <Style Selector="ToggleButton.advanced">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
@@ -27,7 +75,8 @@
         <Setter Property="Foreground" Value="{StaticResource Text}" />
     </Style>
     <Style Selector="Button.ghost.reset">
-        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="VerticalAlignment" Value="Top" />

@@ -20,10 +20,10 @@
     </UserControl.Styles>
     <StackPanel>
         <!-- Theme gallery: the preview follows the pointer and the keyboard, a click applies -->
-        <Border Classes="card" Margin="0,0,0,24">
+        <Border Classes="settingsSection" Margin="0,0,0,24">
             <StackPanel>
                 <Grid Margin="0,0,0,12" ColumnDefinitions="*,Auto">
-                    <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Icon="&#xF03D8;" Size="13" />
+                    <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Size="12" />
                     <Button Grid.Column="1" Margin="12,0,0,0" Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}"
                             AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" Command="{Binding ResetSettingsGroup}"
                             CommandParameter="{x:Static core:SettingsGroups.Appearance}" />
@@ -98,9 +98,9 @@
         </Border>
 
         <!-- The interface in one card, its size first -->
-        <Border Classes="card">
+        <Border Classes="settingsSection">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Shape.Title}" Icon="&#xF0E6F;" Size="13" Margin="0,0,0,16" />
+                <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="12" Margin="0,0,0,16" />
                 <Grid ColumnDefinitions="180,*,56" Margin="0,0,0,12">
                     <TextBlock Text="{i:Loc Settings.Shape.Scale}" Classes="settingLabel" ToolTip.Tip="{i:Loc Settings.Shape.ScaleTip}" />
                     <Slider Grid.Column="1" Minimum="{x:Static core:AppSettings.MinInterfaceScale}" Maximum="{x:Static core:AppSettings.MaxInterfaceScale}"

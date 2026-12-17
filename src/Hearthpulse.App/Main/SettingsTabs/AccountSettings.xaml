@@ -80,19 +80,6 @@
 
                 <!-- Games to the profile on the site ("My statistics") -->
                 <TextBlock Text="{i:Loc Account.Center.Games}" Style="{StaticResource Label}" Margin="0,16,0,0" />
-                <!-- The one question after the first sign-in (opt-in, legal L-M1): what is sent, then yes or not now -->
-                <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
-                        Padding="12" Margin="0,8,0,4" Visibility="{Binding UploadConsentAsking, Converter={StaticResource Vis}}">
-                    <StackPanel>
-                        <TextBlock Text="{i:Loc Upload.Consent.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock Text="{i:Loc Upload.Consent.Text}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                        <TextBlock Text="{i:Loc Upload.What}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                        <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
-                            <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Upload.Consent.Yes}" Command="{Binding AcceptUploadConsent}" Margin="0,0,8,0" />
-                            <Button Style="{StaticResource GhostButton}" Content="{i:Loc Upload.Consent.No}" Command="{Binding DeclineUploadConsent}" />
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Upload.Switch}" IsChecked="{Binding UploadGames}" Margin="0,8,0,4">
                     <CheckBox.ToolTip>
                         <StackPanel>
@@ -101,6 +88,8 @@
                         </StackPanel>
                     </CheckBox.ToolTip>
                 </CheckBox>
+                <!-- On by default (owner, 2026-12-17): one grey line on what goes and what never does, no question -->
+                <TextBlock Text="{i:Loc Upload.Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4" />
                 <!-- Turning sending off while games wait: they would not be sent, so ask first -->
                 <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
                         Padding="12" Margin="0,4,0,4" Visibility="{Binding UploadOffConfirming, Converter={StaticResource Vis}}">

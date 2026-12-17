@@ -142,11 +142,12 @@ public sealed partial class HistoryStore
         + " FROM games";
 
     /// <summary>
-    /// The list columns plus <c>opponent_archetype</c> (the other card columns stay NULL): what the profile upload sends.
+    /// The list columns plus <c>mulligan</c>, <c>opponent_cards</c> and <c>opponent_archetype</c> (the draws and plays
+    /// stay NULL): what the profile upload sends.
     /// </summary>
     private static readonly string UploadSelect = "SELECT "
         + string.Join(", ", FirstColumns.Concat(AddedColumns.Select(c => c.Name))
-            .Select(c => CardColumns.Contains(c) && c != "opponent_archetype" ? $"NULL AS {c}" : c))
+            .Select(c => c is "cards_drawn" or "cards_played" ? $"NULL AS {c}" : c))
         + " FROM games";
 
     /// <summary>

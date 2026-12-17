@@ -29,9 +29,11 @@ decision itself.
 - **Shared games of the stats pool are on by default with an opt-out, and the app asks no consent question**
   (`docs/game-stats.md`, 2026-11-15): `AppSettings.PoolConsent == false` is a refusal that no update undoes. A yes/no
   sharing banner, or a notice that gates sending, is a drift from these decisions.
-- **Games go to the signed-in profile only after the player agrees** (`AppSettings.UploadGamesToProfile`, off by
-  default; one card after the first sign-in, `docs/profile-upload.md` "When games are sent"). A one-time migration keeps players
-  who were signed in and sending on; the legal review's L-M1 opt-in is in place since 2026-12.
+- **Games go to the signed-in profile by default, with an opt-out** (`AppSettings.UploadGamesToProfile`, on by
+  default; the switch in Settings → Account turns it off, one grey line under it says what goes and what never does;
+  `docs/profile-upload.md` "When games are sent"). The owner dropped the question card of the legal review's L-M1
+  opt-in on 2026-12-17; a consent card, or sending that waits for an answer, is a drift from this decision. Only a
+  switch the player turned off stays off through the migration.
 - **Crash reports are off by default** and sent only by the button or the switch (`docs/crash-reports.md`).
 - **The app has no usage telemetry.** Adding any needs a consent setting first, see
   [hearthpulse-observability](../hearthpulse-observability/SKILL.md).

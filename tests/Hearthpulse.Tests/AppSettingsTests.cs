@@ -74,7 +74,7 @@ public sealed class AppSettingsTests : IDisposable
             OverlayDensityVersion = 1,
             MetaDefaultsVersion = 1,
             AppearanceVersion = 1,
-            ProfileUploadConsentVersion = 1,
+            ProfileUploadConsentVersion = 2,
             PinnedBgStrategies = ["murloc_mrrgl", "beast_goldrinn"],
             PinnedBgMinions = ["BG_A"],
             BgHubTab = "Strategies",

@@ -18,14 +18,13 @@ public sealed partial class AppSettings
     /// </summary>
     internal static AppSettings Load(string path, Action retryPause)
     {
-        var signedIn = File.Exists(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? string.Empty, AccountFile));
         string? unpreserved = null;
         try
         {
             if (File.Exists(path))
             {
                 var read = FromJson(ReadWithRetry(path, retryPause));
-                read.MigrateProfileUpload(signedIn);
+                read.MigrateProfileUpload();
                 return read;
             }
         }
@@ -38,57 +37,49 @@ public sealed partial class AppSettings
             }
             else if (ex is JsonException && Salvage(path) is { } salvaged)
             {
-                salvaged.MigrateProfileUpload(signedIn);
+                salvaged.MigrateProfileUpload();
                 return salvaged;
             }
         }
 
         var fresh = new AppSettings { _unpreservedFile = unpreserved };
         fresh.Migrate();
-        // A new install: off and not asked yet; the question comes after the first sign-in.
+        // A new install: sending is on (once signed in), no question first.
         fresh.ProfileUploadConsentVersion = CurrentProfileUploadConsent;
         return fresh;
     }
 
-    /// <summary>The saved sign-in beside settings.json (Accounts/TokenStore's file; only whether it exists is read).</summary>
-    private const string AccountFile = "account.dat";
-
-    private const int CurrentProfileUploadConsent = 1;
+    private const int CurrentProfileUploadConsent = 2;
 
     /// <summary>
-    /// The one-time move to opt-in sending (legal L-M1, docs/profile-upload.md "Consent"). Before it the switch was on by
-    /// default. A player signed in (a saved sign-in beside the file) with the switch on was sending games and keeps doing
-    /// so, counted as asked. A switch the player had turned off stays off, also counted as asked. Anyone else (on by the
-    /// old default, never signed in) goes off and is asked after signing in. Runs once per file.
+    /// The one-time move to sending on by default (owner, 2026-12-17; docs/profile-upload.md "When games are sent"). Only
+    /// a switch the player turned off stays off. Before the opt-in beta (version 0) the switch was on by default, so off
+    /// there is the player's choice. In the opt-in beta (version 1) off was the default and "Not now" on the question
+    /// card kept it: neither counts as a choice, so it turns on (a beta tester who switched it off by hand cannot be told
+    /// apart from "Not now" and turns on too). Runs once per file.
     /// </summary>
-    internal void MigrateProfileUpload(bool signedIn)
+    internal void MigrateProfileUpload()
     {
-        if (ProfileUploadConsentVersion >= CurrentProfileUploadConsent)
+        var before = ProfileUploadConsentVersion;
+        if (before >= CurrentProfileUploadConsent)
         {
             return;
         }
 
         ProfileUploadConsentVersion = CurrentProfileUploadConsent;
-        if (ProfileUploadAsked)
+        if (UploadGamesToProfile)
         {
             return;
         }
 
-        if (!UploadGamesToProfile)
+        if (before == 0)
         {
-            ProfileUploadAsked = true;
-            Diag.Info("settings: sending games to the profile was off before the opt-in and stays off");
+            Diag.Info("settings: sending games to the profile was turned off in Settings and stays off");
+            return;
         }
-        else if (signedIn)
-        {
-            ProfileUploadAsked = true;
-            Diag.Info("settings: signed in and sending games before the opt-in, sending stays on");
-        }
-        else
-        {
-            UploadGamesToProfile = false;
-            Diag.Info("settings: sending games to the profile is opt-in now, the player is asked after signing in");
-        }
+
+        UploadGamesToProfile = true;
+        Diag.Info("settings: sending games to the profile is on by default now; off from the opt-in beta turns on");
     }
 
     /// <summary>

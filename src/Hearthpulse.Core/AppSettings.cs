@@ -221,17 +221,16 @@ public sealed partial class AppSettings
     public int MetaDefaultsVersion { get; set; }
 
     /// <summary>
-    /// Send finished games to the player's profile on hearthpulse.net ("My statistics"). Off until the player agrees (legal
-    /// L-M1: opt-in): after the first sign-in Settings → Account asks once (<see cref="ProfileUploadAsked"/>), and the
-    /// switch there turns it on or off at any time (Accounts/ProfileUploader, docs/profile-upload.md). Players who were
-    /// signed in and sending before the opt-in keep sending (<see cref="MigrateProfileUpload"/>).
+    /// Send finished games to the player's profile on hearthpulse.net ("My statistics") while signed in. On by default
+    /// (owner, 2026-12-17: no question first); the switch in Settings → Account turns it off, and only that switch does
+    /// (Accounts/ProfileUploader, docs/profile-upload.md, <see cref="MigrateProfileUpload"/>).
     /// </summary>
-    public bool UploadGamesToProfile { get; set; }
+    public bool UploadGamesToProfile { get; set; } = true;
 
-    /// <summary>The player has answered the question about sending games (or the switch, or the migration, did).</summary>
-    public bool ProfileUploadAsked { get; set; }
-
-    /// <summary>1 once <see cref="MigrateProfileUpload"/> has looked at the file; 0 in files from before the opt-in.</summary>
+    /// <summary>
+    /// 2 once <see cref="MigrateProfileUpload"/> has looked at the file; 1 in files of the opt-in beta (a question card
+    /// after the first sign-in, off until answered), 0 in files from before it.
+    /// </summary>
     public int ProfileUploadConsentVersion { get; set; }
 
     /// <summary>The home page offered moving over from HDT / Firestone and the player answered (<c>docs/migration.md</c>).</summary>

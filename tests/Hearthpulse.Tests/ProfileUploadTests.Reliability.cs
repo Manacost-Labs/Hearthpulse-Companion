@@ -319,36 +319,34 @@ public sealed partial class ProfileUploadTests
     }
 
     [Theory]
-    [InlineData(true, true, true, true)] // sending before the opt-in and signed in: stays on, counted as asked
-    [InlineData(true, false, false, false)] // on by the old default, never signed in: off, asked after signing in
-    [InlineData(false, true, false, true)] // turned off by the player: stays off, not asked again
-    [InlineData(false, false, false, true)]
-    public void The_opt_in_migration_keeps_signed_in_senders_on(bool upload, bool signedIn, bool expectedOn, bool expectedAsked)
+    [InlineData("{}", true)] // a file without the switch: on, the default
+    [InlineData("{\"UploadGamesToProfile\": true}", true)] // sending before the opt-in beta: stays on
+    [InlineData("{\"UploadGamesToProfile\": false}", false)] // turned off in Settings before it (on was the default): stays off
+    [InlineData("{\"UploadGamesToProfile\": false, \"ProfileUploadConsentVersion\": 1}", true)] // the beta's card never answered
+    [InlineData("{\"UploadGamesToProfile\": false, \"ProfileUploadConsentVersion\": 1, \"ProfileUploadAsked\": true}", true)] // "Not now"
+    [InlineData("{\"UploadGamesToProfile\": true, \"ProfileUploadConsentVersion\": 1, \"ProfileUploadAsked\": true}", true)] // "Send games"
+    public void The_migration_turns_sending_on_unless_the_player_switched_it_off(string file, bool expectedOn)
     {
-        // Files before the opt-in hold every setting, the switch included (it was on by default).
+        // A saved sign-in beside the file changes nothing: everyone signed in sends unless they turned it off.
         var path = Path.Combine(_dir, "settings.json");
-        File.WriteAllText(path, upload ? "{\"UploadGamesToProfile\": true}" : "{\"UploadGamesToProfile\": false}");
-        var account = Path.Combine(_dir, "account.dat");
-        if (signedIn)
-        {
-            File.WriteAllText(account, "x");
-        }
+        File.WriteAllText(path, file);
+        File.WriteAllText(Path.Combine(_dir, "account.dat"), "x");
 
         var settings = AppSettings.Load(path);
-        Assert.Equal((expectedOn, expectedAsked, 1), (settings.UploadGamesToProfile, settings.ProfileUploadAsked, settings.ProfileUploadConsentVersion));
+        Assert.Equal((expectedOn, 2), (settings.UploadGamesToProfile, settings.ProfileUploadConsentVersion));
+        Assert.DoesNotContain("ProfileUploadAsked", settings.ToJson(), StringComparison.Ordinal);
 
-        // Once: a later load keeps what the player chose meanwhile, signed in or not.
-        settings.UploadGamesToProfile = true;
+        // Once: a later load keeps what the player chose meanwhile, off included.
+        settings.UploadGamesToProfile = false;
         File.WriteAllText(path, settings.ToJson());
-        File.Delete(account);
-        Assert.True(AppSettings.Load(path).UploadGamesToProfile);
+        Assert.False(AppSettings.Load(path).UploadGamesToProfile);
     }
 
     [Fact]
-    public void A_new_install_sends_nothing_until_asked()
+    public void A_new_install_sends_by_default()
     {
         var settings = AppSettings.Load(Path.Combine(_dir, "none", "settings.json"));
-        Assert.Equal((false, false, 1), (settings.UploadGamesToProfile, settings.ProfileUploadAsked, settings.ProfileUploadConsentVersion));
+        Assert.Equal((true, 2), (settings.UploadGamesToProfile, settings.ProfileUploadConsentVersion));
     }
 
     /// <summary>The account's token provider: the test's current token, and a refresh that can be held open.</summary>

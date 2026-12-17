@@ -50,8 +50,8 @@
                 <Grid x:Name="LookGrid" Margin="0,0,0,18" SizeChanged="OnLookSize">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="24" />
-                        <ColumnDefinition Width="272" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="256" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -64,36 +64,38 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{i:Loc Settings.Overlay.Density}" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" ToolTip="{i:Loc Settings.Overlay.DensityTip}" />
-                            <Border Grid.Column="1" x:Name="DensityChoice" Style="{StaticResource SegmentBar}" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DensityTip}">
-                                <StackPanel Orientation="Horizontal">
+                            <Border Grid.Column="1" x:Name="DensityChoice" Style="{StaticResource SegmentBar}" Width="280" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DensityTip}">
+                                <UniformGrid Rows="1">
                                     <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Compact}" GroupName="OverlayDensity" Tag="Compact" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
                                     <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Normal}" GroupName="OverlayDensity" Tag="Normal" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityNormal, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
                                     <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Large}" GroupName="OverlayDensity" Tag="Large" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityLarge, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                </StackPanel>
+                                </UniformGrid>
                             </Border>
                         </Grid>
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="160" SharedSizeGroup="LookLabel" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="228" />
+                                <ColumnDefinition Width="52" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="SizeLabel" Text="{i:Loc Settings.Overlay.Size}" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" ToolTip="{i:Loc Settings.Overlay.SizeTip}" />
-                            <Slider x:Name="SizeSlider" Grid.Column="1" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
-                            <TextBlock Grid.Column="2" Text="{Binding OverlayScale, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                            <Slider x:Name="SizeSlider" Grid.Column="2" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
+                            <TextBlock Grid.Column="3" Text="{Binding OverlayScale, StringFormat={}{0:P0}}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                         </Grid>
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="160" SharedSizeGroup="LookLabel" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="228" />
+                                <ColumnDefinition Width="52" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="OpacityLabel" Text="{i:Loc Settings.Overlay.Opacity}" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" ToolTip="{i:Loc Settings.Overlay.OpacityTip}" />
-                            <Slider x:Name="OpacitySlider" Grid.Column="1" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
-                            <TextBlock Grid.Column="2" Text="{Binding OverlayOpacity, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                            <Slider x:Name="OpacitySlider" Grid.Column="2" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
+                            <TextBlock Grid.Column="3" Text="{Binding OverlayOpacity, StringFormat={}{0:P0}}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                         </Grid>
                     </StackPanel>
                     <StackPanel x:Name="LookPreview" Grid.Column="2">
@@ -197,14 +199,14 @@
                           ToolTip="{i:Loc Widgets.Ladder.SettingTip}" />
                 <Grid Margin="0,0,0,14">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="228" />
+                        <ColumnDefinition Width="52" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Widgets.Ladder.Break}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Widgets.Ladder.BreakTip}" />
                     <Slider Grid.Column="1" Minimum="1" Maximum="12" Value="{Binding LadderSessionBreakHours}" SmallChange="1" LargeChange="2"
                             IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="RaiseSliderChanged" />
-                    <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}">
+                    <TextBlock Grid.Column="2" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}">
                         <Run Text="{Binding LadderSessionBreakHours, Mode=OneWay}" /><Run Text=" " /><Run Text="{i:Loc Widgets.Ladder.HoursUnit}" />
                     </TextBlock>
                 </Grid>
@@ -262,36 +264,36 @@
                           ToolTip="{i:Loc Settings.Leaderboard.Caption}" />
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="228" />
+                        <ColumnDefinition Width="52" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Leaderboard.Top}" Style="{StaticResource SettingLabel}" />
                     <Slider x:Name="LeaderboardTopSlider" Grid.Column="1" Minimum="0.05" Maximum="0.25" Value="{Binding LeaderboardTop}" ValueChanged="RaiseSliderChanged" />
                     <!-- From the slider itself: the settings object does not notify -->
-                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardTopSlider, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardTopSlider, StringFormat={}{0:P0}}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                 </Grid>
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="228" />
+                        <ColumnDefinition Width="52" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Leaderboard.SlotHeight}" Style="{StaticResource SettingLabel}" />
                     <Slider x:Name="LeaderboardSlotSlider" Grid.Column="1" Minimum="0.06" Maximum="0.12" Value="{Binding LeaderboardSlotHeight}" ValueChanged="RaiseSliderChanged" />
                     <!-- From the slider itself: the settings object does not notify -->
-                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardSlotSlider, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardSlotSlider, StringFormat={}{0:P0}}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                 </Grid>
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="228" />
+                        <ColumnDefinition Width="52" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Leaderboard.Width}" Style="{StaticResource SettingLabel}" />
                     <Slider x:Name="LeaderboardWidthSlider" Grid.Column="1" Minimum="0.04" Maximum="0.2" Value="{Binding LeaderboardWidth}" ValueChanged="RaiseSliderChanged" />
                     <!-- From the slider itself: the settings object does not notify -->
-                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardWidthSlider, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardWidthSlider, StringFormat={}{0:P0}}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                 </Grid>
                 </StackPanel>
             </StackPanel>

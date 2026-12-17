@@ -48,24 +48,24 @@ public partial class OverlaySettings : UserControl
     private void PlaceLook(bool narrow)
     {
         LookGrid.Classes.Set("lookNarrow", narrow);
-        LookGrid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : 24);
-        LookGrid.ColumnDefinitions[2].Width = new GridLength(narrow ? 0 : 272);
+        LookGrid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : 16);
+        LookGrid.ColumnDefinitions[2].Width = new GridLength(narrow ? 0 : 256);
     }
 
     /// <summary>
-    /// Below this width the look block puts its preview under the controls: beside a 272 preview the controls would get
-    /// less than the sliders' one-line label column (about 216 in Russian), a usable slider and its value need.
+    /// Below this width the look block puts its preview under the controls: beside a 256 preview the controls would get
+    /// less than the sliders' one-line label column (about 216 in Russian) and the 280 control column.
     /// </summary>
     internal const double NarrowLook = 680;
 
     /// <summary>
     /// Too narrow for the preview beside the controls: under <see cref="NarrowLook"/>, or when the sliders' label column (a
-    /// longer translation, a larger font) would leave a slider less than 120 beside its 56 value column.
+    /// longer translation, a larger font) would leave a label no room beside the 280 control column.
     /// </summary>
     private bool IsNarrowLook(double width)
     {
         var label = Math.Max(SizeLabel.DesiredSize.Width, OpacityLabel.DesiredSize.Width);
-        return width < NarrowLook || width - 24 - 272 < label + 56 + 120;
+        return width < NarrowLook || width - 16 - 256 < label + 280; // the label's own right margin is the gap
     }
 
     /// <summary>The window saves the settings after a density preset (D5).</summary>

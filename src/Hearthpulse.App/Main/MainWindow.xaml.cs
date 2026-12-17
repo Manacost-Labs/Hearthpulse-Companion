@@ -28,6 +28,7 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         viewModel.PropertyChanged += OnViewModelChanged;
         viewModel.HistoryRequested += ShowHistoryGame;
+        viewModel.WhatsNewRequested += ShowUpdateNotes;
         viewModel.PanelToggled += OnPanelToggled;
         AttachClipboard(listen: true);
         InitSettingsTools(viewModel);
@@ -161,6 +162,7 @@ public partial class MainWindow : Window
         StopBuildingSettingsTabs();
         _viewModel.PropertyChanged -= OnViewModelChanged;
         _viewModel.HistoryRequested -= ShowHistoryGame;
+        _viewModel.WhatsNewRequested -= ShowUpdateNotes;
         _viewModel.PanelToggled -= OnPanelToggled;
         AttachClipboard(listen: false);
         ReleaseSettingsTools();

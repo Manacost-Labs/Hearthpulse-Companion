@@ -71,6 +71,7 @@ public sealed partial class MainViewModel
         _updateReadyText = text;
         _updateStatus = null;
         Raise(nameof(UpdateText));
+        _flow.Staged(version);
         UpdateReady = true;
         if (_downloadVersion is not null && UpdateService.CompareVersions(version, _downloadVersion) >= 0)
         {
@@ -78,6 +79,7 @@ public sealed partial class MainViewModel
         }
 
         Raise(nameof(UpdateStatus));
+        RaiseFlow();
     }
 
     /// <summary>The AutoUpdate switch's tooltip: what an update does on this copy (installs at exit, opens the system
@@ -107,6 +109,11 @@ public sealed partial class MainViewModel
 
     /// <summary>"Download 0.16.0"; built on read so it follows a language change.</summary>
     public string DownloadUpdateText => _downloadVersion is null ? string.Empty : Loc.F("Settings.About.Download", _downloadVersion);
+
+    /// <summary>The "Download" tooltip: a portable, macOS or Linux copy that never installs by itself says so plainly.</summary>
+    public string DownloadUpdateTip => UpdateService.Delivery == UpdateDelivery.NotifyOnly
+        ? Loc.T("Settings.About.DownloadManualTip")
+        : Loc.T("Settings.About.DownloadTip");
 
     /// <summary>Opens the release page of the version to download.</summary>
     public RelayCommand DownloadUpdate => _downloadUpdate ??= new RelayCommand(() =>
@@ -160,6 +167,7 @@ public sealed partial class MainViewModel
     {
         _installFailedVersion = version;
         _installFailed = message;
+        _flow.InstallFailed(version);
         Raise(nameof(UpdateStatus));
     }
 
@@ -181,6 +189,7 @@ public sealed partial class MainViewModel
             {
                 Raise(nameof(CanCheckUpdates));
                 Raise(nameof(UpdateStatus));
+                Raise(nameof(UpdateRetryShown));
             }
         }
     }
@@ -196,6 +205,7 @@ public sealed partial class MainViewModel
             return;
         }
 
+        _flow.BeginCheck();
         UpdateChecking = true;
         UpdateCheckRequested.Invoke();
     });
@@ -206,6 +216,7 @@ public sealed partial class MainViewModel
     {
         var text = reason();
         _updateStatus = () => text;
+        _flow.Refused();
         UpdateChecking = false;
         Raise(nameof(UpdateStatus));
     }
@@ -214,6 +225,7 @@ public sealed partial class MainViewModel
     public void UpdateCheckFinished(Func<string> message)
     {
         _updateStatus = message;
+        _flow.Refused();
         UpdateChecking = false;
         Raise(nameof(UpdateStatus));
     }
@@ -298,4 +310,174 @@ public sealed partial class MainViewModel
 
     /// <summary>The browser call, swapped in tests.</summary>
     internal Func<Uri, bool> OpenBrowser { get; set; } = SystemBrowser.Open;
+
+    // ---- The update flow: progress, retry, last check, banner, install at exit ----------------------
+
+    /// <summary>The player chose "Install on exit" for the downloaded version: the host installs it when the app
+    /// closes (macOS and Linux open their installer then).</summary>
+    public event Action? InstallAtExitRequested;
+
+    /// <summary>The banner's "What's new": the views open Settings → About, where the notes are unfolded.</summary>
+    public event Action? WhatsNewRequested;
+
+    private readonly UpdateFlow _flow = new();
+    private RelayCommand? _retryUpdate;
+    private RelayCommand? _dismissUpdateBanner;
+    private RelayCommand? _installUpdateAtExit;
+    private RelayCommand? _showWhatsNew;
+
+    /// <summary>Where the update stands (shared state machine, <see cref="UpdateFlow"/>).</summary>
+    public UpdatePhase UpdatePhase => _flow.Phase;
+
+    /// <summary>A newer version is downloading: About shows the progress bar.</summary>
+    public bool UpdateDownloading => _flow.Phase == UpdatePhase.Downloading;
+
+    /// <summary>Download progress, 0–1 (the bars' range); 0 while the size is unknown.</summary>
+    public double UpdateProgressValue => _flow.Progress?.Fraction ?? 0;
+
+    /// <summary>The server sent no size: the bar runs without a value.</summary>
+    public bool UpdateProgressIndeterminate => _flow.Progress is { Fraction: null };
+
+    /// <summary>"Downloading 0.16.0: 12.4 of 80.1 MB"; built on read so it follows a language change.</summary>
+    public string UpdateProgressText
+    {
+        get
+        {
+            if (_flow.Progress is not { } progress)
+            {
+                return string.Empty;
+            }
+
+            var received = Megabytes(progress.Received);
+            return progress.Total is { } total and > 0
+                ? Loc.F("Settings.About.Downloading", progress.Version, received, Megabytes(total))
+                : Loc.F("Settings.About.DownloadingUnknown", progress.Version, received);
+        }
+    }
+
+    private static string Megabytes(long bytes) =>
+        (bytes / 1048576.0).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture);
+
+    /// <summary>The update loop reports how far a download is (any thread marshals here first).</summary>
+    public void SetUpdateProgress(UpdateProgress progress)
+    {
+        if (_flow.Downloading(progress))
+        {
+            RaiseFlow();
+        }
+    }
+
+    /// <summary>The download or signature fetch of <paramref name="version"/> failed on the way: the reason in the
+    /// status line, "Retry" and the release page as the way around it.</summary>
+    public void SetUpdateRetry(string version, Uri? page, Func<string> reason)
+    {
+        SetUpdateDownload(version, page);
+        _flow.DownloadFailed();
+        SetUpdateStatus(reason);
+        RaiseFlow();
+    }
+
+    /// <summary>The check failed outright (no answer from GitHub nor from the fallback feed): the reason and "Retry".</summary>
+    public void UpdateCheckFailed(Func<string> reason)
+    {
+        _flow.Failed();
+        SetUpdateStatus(reason);
+        RaiseFlow();
+    }
+
+    /// <summary>A newer version this copy leaves to the player (portable, macOS/Linux without a package to open, a refused
+    /// setup): the reason and a clear "Download".</summary>
+    public void SetUpdateManual(string version, Uri? page, Func<string> reason)
+    {
+        SetUpdateDownload(version, page);
+        _flow.Manual();
+        SetUpdateStatus(reason);
+        RaiseFlow();
+    }
+
+    /// <summary>A check finished with its outcome and time: the sentence, the phase and "Last check".</summary>
+    public void UpdateCheckFinished(UpdateCheck check)
+    {
+        _flow.Checked(check.Outcome, check.CheckedAt);
+        UpdateCheckFinished(check.Text);
+        RaiseFlow();
+    }
+
+    /// <summary>The saved moment of the last check, read at start.</summary>
+    public void SetLastChecked(DateTimeOffset? at)
+    {
+        if (_flow.Restore(at))
+        {
+            Raise(nameof(LastCheckText));
+        }
+    }
+
+    /// <summary>"Last check: 17.12.2026 14:05" in the player's time and language; "never" before the first one.</summary>
+    public string LastCheckText => _flow.LastChecked is { } at
+        ? Loc.F("Settings.About.LastCheck", at.ToLocalTime().ToString("g", Loc.DateCulture))
+        : Loc.T("Settings.About.LastCheckNever");
+
+    /// <summary>"Channel: stable": releases come from GitHub's latest stable release.</summary>
+    public string UpdateChannelText => Loc.F("Settings.About.Channel", Loc.T("Settings.About.ChannelStable"));
+
+    /// <summary>"Retry" shows: the last round failed and no update waits.</summary>
+    public bool UpdateRetryShown => UpdateCheckSupported && _flow.Phase == UpdatePhase.Failed && !UpdateChecking;
+
+    /// <summary>"Retry": the same as "Check for updates" (a failed round lets the loop ask again at once).</summary>
+    public RelayCommand RetryUpdate => _retryUpdate ??= new RelayCommand(() => CheckUpdatesNow.Execute(null));
+
+    /// <summary>"Update ready — restart" shows in the top bar: an update waits and the player has not dismissed it.</summary>
+    public bool UpdateBannerShown => UpdateReady && _flow.BannerShown;
+
+    /// <summary>Hides the banner until a newer version is downloaded; the update still waits in About.</summary>
+    public RelayCommand DismissUpdateBanner => _dismissUpdateBanner ??= new RelayCommand(() =>
+    {
+        if (_flow.DismissBanner())
+        {
+            RaiseFlow();
+        }
+    });
+
+    /// <summary>The waiting update installs at exit on the player's word (no restart now).</summary>
+    public bool UpdateInstallsAtExit => _flow.InstallsAtExit;
+
+    /// <summary>"Restart now" / "Install on exit" show in About: an update waits.</summary>
+    public bool UpdateActionsShown => UpdateReady;
+
+    /// <summary>"Version 0.16.0 installs when you close Hearthpulse." once the player chose it.</summary>
+    public string InstallAtExitText => _flow.InstallsAtExit && _updateVersion is { } version ? Loc.F("Settings.About.InstallAtExitChosen", version) : string.Empty;
+
+    /// <summary>"Install on exit": remembered for this version, the banner goes, the host installs at close.</summary>
+    public RelayCommand InstallUpdateAtExit => _installUpdateAtExit ??= new RelayCommand(() =>
+    {
+        if (!UpdateReady || !_flow.ChooseInstallAtExit())
+        {
+            return;
+        }
+
+        RaiseFlow();
+        InstallAtExitRequested?.Invoke();
+    });
+
+    /// <summary>The banner's "What's new": unfolds the notes and asks the view to open Settings → About.</summary>
+    public RelayCommand ShowWhatsNew => _showWhatsNew ??= new RelayCommand(() =>
+    {
+        ReleaseNotesExpanded = true;
+        WhatsNewRequested?.Invoke();
+    });
+
+    private void RaiseFlow()
+    {
+        Raise(nameof(UpdatePhase));
+        Raise(nameof(UpdateDownloading));
+        Raise(nameof(UpdateProgressValue));
+        Raise(nameof(UpdateProgressIndeterminate));
+        Raise(nameof(UpdateProgressText));
+        Raise(nameof(LastCheckText));
+        Raise(nameof(UpdateRetryShown));
+        Raise(nameof(UpdateBannerShown));
+        Raise(nameof(UpdateInstallsAtExit));
+        Raise(nameof(UpdateActionsShown));
+        Raise(nameof(InstallAtExitText));
+    }
 }

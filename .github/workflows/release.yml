@@ -223,7 +223,7 @@ jobs:
         run: |
           # Delta updates: this version's manifest always; the delta package exactly when the previous release has a
           # manifest (none for 0.14.0 and older). 23 files without a delta, 24 with one, SHA256SUMS.txt included;
-          # one more with SHA256SUMS.txt.sig ("Sign the checksums").
+          # one more with latest.json ("Fallback feed"), and with SHA256SUMS.txt.sig and latest.json.sig ("Sign the checksums").
           # The Windows job found the previous release once (installer/windows/previous.sh) and says which.
           test -f dist/work/delta-previous.txt || { echo "::error::the Windows job did not say which delta it made"; exit 1; }
           prev="$(cat dist/work/delta-previous.txt)"
@@ -253,6 +253,17 @@ jobs:
           n=$(find . -maxdepth 1 -type f | wc -l)
           [ "$n" -eq "$expected" ] || { echo "::error::$n release files, expected $expected"; exit 1; }
           echo "$n release files"
+      # latest.json: the signed fallback feed the app reads from releases/latest/download/ when the GitHub API is out of
+      # reach or rate-limited (installer/release-manifest.py; signed in the next step with the same key).
+      - name: Fallback feed
+        env:
+          V: ${{ steps.v.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 -I installer/release-manifest.py dist "$V" "$REPO" installer/RELEASE_NOTES.md
+          n=$(find dist -maxdepth 1 -type f | wc -l)
+          [ "$n" -eq $((expected + 1)) ] || { echo "::error::$n release files with latest.json, expected $((expected + 1))"; exit 1; }
+          echo "expected=$n" >> "$GITHUB_ENV"
       # Ed25519 signature of SHA256SUMS.txt (SHA256SUMS.txt.sig) with the UPDATE_SIGNING_KEY secret, checked against the
       # keys the app carries (src/Hearthpulse.Core/Updates/update-signing-key.pub). A release without the secret fails
       # when the app carries a key; a trial run only warns.
@@ -269,7 +280,11 @@ jobs:
           fi
           bash installer/sign-sums.sh dist src/Hearthpulse.Core/Updates/update-signing-key.pub
           n=$(find dist -maxdepth 1 -type f | wc -l)
-          if [ -f dist/SHA256SUMS.txt.sig ]; then want=$((expected + 1)); else want=$expected; fi
+          want=$expected
+          if [ -f dist/SHA256SUMS.txt.sig ]; then want=$((want + 1)); fi
+          if [ -f dist/latest.json.sig ]; then want=$((want + 1)); fi
+          # Both are signed together or not at all: a fallback feed without its signature is refused by the app.
+          if [ -f dist/SHA256SUMS.txt.sig ] && [ ! -f dist/latest.json.sig ]; then echo "::error::latest.json was not signed"; exit 1; fi
           [ "$n" -eq "$want" ] || { echo "::error::$n release files, expected $want"; exit 1; }
           echo "$n release files with the signature"
       # The release stays a draft until every file is uploaded and checked: the updater skips drafts, so no client sees

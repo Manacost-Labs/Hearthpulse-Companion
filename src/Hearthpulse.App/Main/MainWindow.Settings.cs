@@ -124,6 +124,13 @@ public partial class MainWindow
         ShowSettingsTab("Account");
     }
 
+    /// <summary>The update banner's "What's new": Settings, About, where the notes are unfolded.</summary>
+    private void ShowUpdateNotes()
+    {
+        ShowPage("Settings");
+        ShowSettingsTab("About");
+    }
+
     /// <summary>A live-bar button switched a panel: the settings page shows it too (its switches bind to AppSettings, which does not notify), then save and apply.</summary>
     private void OnPanelToggled(PanelToggle toggle)
     {

@@ -9,8 +9,62 @@ namespace Hearthpulse.Core.Updates;
 /// </summary>
 internal sealed record UpdateContext(string StateDirectory, Func<DateTimeOffset> Now, IReadOnlyList<byte[]> Keys)
 {
+    /// <summary>The fallback feed asked when the GitHub API cannot be (<see cref="UpdateManifest"/>); tests pass their own.</summary>
+    public ReleaseFeed Feed { get; init; } = ReleaseFeed.GitHub;
+
     public static UpdateContext Default() =>
         new(Path.Combine(AppPaths.Root, "update-state"), () => DateTimeOffset.UtcNow, UpdateSignature.EmbeddedKeys);
+}
+
+/// <summary>
+/// The addresses of the fallback feed: the newest release's file by name (GitHub's releases/latest/download redirect,
+/// which does not go through the API and its limit) and a file of a given release by tag.
+/// </summary>
+internal sealed record ReleaseFeed(Func<string, string> Latest, Func<string, string, string> Tagged)
+{
+    private const string Base = "https://github.com/" + UpdateService.RepoOwner + "/" + UpdateService.RepoName + "/releases/";
+
+    public static ReleaseFeed GitHub { get; } = new(name => Base + "latest/download/" + name, (tag, name) => Base + "download/" + tag + "/" + name);
+}
+
+/// <summary>
+/// The last finished check (update-state/last-check.txt, an ISO 8601 moment), so Settings → About says when the app
+/// last asked, across restarts. Best effort: an unreadable file is "never".
+/// </summary>
+internal static class LastCheck
+{
+    public const string FileName = "last-check.txt";
+
+    public static DateTimeOffset? Read(string stateDirectory)
+    {
+        try
+        {
+            var path = Path.Combine(stateDirectory, FileName);
+            return File.Exists(path)
+                   && DateTimeOffset.TryParse(File.ReadAllText(path).Trim(), System.Globalization.CultureInfo.InvariantCulture,
+                       System.Globalization.DateTimeStyles.RoundtripKind, out var at)
+                ? at
+                : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Diag.Info($"Update state: {FileName} could not be read ({ex.Message}).");
+            return null;
+        }
+    }
+
+    public static void Write(string stateDirectory, DateTimeOffset at)
+    {
+        try
+        {
+            Directory.CreateDirectory(stateDirectory);
+            File.WriteAllText(Path.Combine(stateDirectory, FileName), at.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Diag.Info($"Update state: {FileName} could not be saved ({ex.Message}).");
+        }
+    }
 }
 
 /// <summary>

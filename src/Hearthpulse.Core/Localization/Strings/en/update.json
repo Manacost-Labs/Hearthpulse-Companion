@@ -3,5 +3,7 @@
   "Core.Update.ReadyLinuxPackage": "Version {0} is downloaded. Press \"Update ready\" to open it in your software installer and confirm with your password.",
   "Core.Update.ReadyMacPackage": "Version {0} is downloaded. Press \"Update ready\" to open the installer, then follow its steps; macOS asks for your password.",
   "Core.Update.ReadyArchive": "Version {0} is downloaded, but Hearthpulse cannot replace its folder {1} itself. Press \"Update ready\" to open the archive, unpack it and run \"sudo ./install.sh\" in the unpacked folder.",
-  "Core.Update.SignatureUnreachable": "Version {0} is out, but its signature could not be downloaded to check it. Hearthpulse tries again later."
+  "Core.Update.SignatureUnreachable": "Version {0} is out, but its signature could not be downloaded to check it. Hearthpulse tries again later.",
+  "Core.Update.RolledBack": "The install of version {0} failed and was rolled back: Hearthpulse {1} is restored and your data is untouched.",
+  "Core.Update.PublisherRefused": "Version {0} is out, but its setup is not signed by the Hearthpulse publisher, so it was not installed. Download it from the release page."
 }

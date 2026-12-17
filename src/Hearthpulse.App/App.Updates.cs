@@ -33,6 +33,8 @@ public partial class App
             _mainViewModel.SetUpdateStatus(() => Loc.T("Host.Update.Off"));
         }
 
+        _mainViewModel.SetLastChecked(UpdateService.LastCheckTime());
+
         // The loop reports a version once (again only for a newer one), so each notification below is once a version;
         // results of a check, "Check now" included, go only to the status line.
         var callbacks = new UpdateCallbacks(
@@ -58,16 +60,25 @@ public partial class App
                 });
                 Notify(Loc.T("Host.Update.ReadyTitle"), Loc.F("Host.Update.Ready", info.Version));
             },
-            // A failed check: About only.
-            Failed: status => _ = Dispatcher.BeginInvoke(() => _mainViewModel.SetUpdateStatus(status)),
-            Checked: check => _ = Dispatcher.BeginInvoke(() => _mainViewModel.UpdateCheckFinished(() => check.Message)),
-            // Unverifiable file, failed download or a version left to a manual install: About, with its release page.
+            // A failed check: About only, with "Retry".
+            Failed: status => _ = Dispatcher.BeginInvoke(() => _mainViewModel.UpdateCheckFailed(status)),
+            Checked: check => _ = Dispatcher.BeginInvoke(() => _mainViewModel.UpdateCheckFinished(check)),
+            // Unverifiable file, a refused setup or a version left to a manual install: About, with its release page.
             Manual: (info, status) => _ = Dispatcher.BeginInvoke(() =>
             {
-                _mainViewModel.SetUpdateStatus(status);
-                _mainViewModel.SetUpdateDownload(info.Version, info.PageUrl);
+                _mainViewModel.SetUpdateManual(info.Version, info.PageUrl, status);
+                _mainViewModel.SetReleaseNotes(info.Version, info.Notes, info.PageUrl);
+            }),
+            // The download's progress bar in About.
+            Progress: progress => _ = Dispatcher.BeginInvoke(() => _mainViewModel.SetUpdateProgress(progress)),
+            // A download or signature fetch cut off on the way: About, with "Retry" and the release page.
+            Retry: (info, status) => _ = Dispatcher.BeginInvoke(() =>
+            {
+                _mainViewModel.SetUpdateRetry(info.Version, info.PageUrl, status);
                 _mainViewModel.SetReleaseNotes(info.Version, info.Notes, info.PageUrl);
             }));
+        // "Install on exit": Windows installs a staged update at every ordinary exit already; the choice is logged.
+        _mainViewModel.InstallAtExitRequested += () => Diag.Info($"Update: the player chose to install {_stagedUpdate?.Version} at exit.");
         _mainViewModel.UpdateCheckRequested += () =>
         {
             if (!_updateTrigger.Request())

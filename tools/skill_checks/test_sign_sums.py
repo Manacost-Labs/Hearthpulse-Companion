@@ -152,6 +152,110 @@ class SignSumsTests(unittest.TestCase):
         self.sig.unlink()
         self.assertNotEqual(self.run_script("both.pub", selftest=True, publishing=True).returncode, 0)
 
+    # ---- latest.json, the fallback feed: signed with the same key, refused with the wrong one -------------------
+
+    @property
+    def manifest_sig(self):
+        return self.dir / "dist" / "latest.json.sig"
+
+    def verify_manifest(self, pub):
+        raw = base64.b64decode(self.manifest_sig.read_text().strip())
+        (self.dir / "msig.bin").write_bytes(raw)
+        return sh(f"openssl pkeyutl -verify -pubin -inkey {pub} -rawin -in dist/latest.json -sigfile msig.bin",
+                  self.dir).returncode == 0
+
+    def write_manifest(self):
+        (self.dir / "dist" / "latest.json").write_bytes(b'{"schema":1,"version":"0.15.0"}\n')
+
+    def test_the_fallback_feed_is_signed_with_the_release_key(self):
+        self.write_manifest()
+        result = self.run_script("marked.pub", secret="signing.pem", publishing=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("latest.json signature verified", result.stdout)
+        self.assertEqual(len(self.manifest_sig.read_text().strip()), 88)
+        self.assertTrue(self.verify_manifest("signing.pub"))
+        self.assertFalse(self.verify_manifest("other.pub"))
+        # The two signatures are bound to their own files.
+        self.assertNotEqual(self.sig.read_text(), self.manifest_sig.read_text())
+
+    def test_a_release_refused_for_its_key_leaves_no_feed_signature(self):
+        self.write_manifest()
+        refused = self.run_script("marked.pub", secret="other.pem", publishing=True)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertFalse(self.sig.exists())
+        self.assertFalse(self.manifest_sig.exists())
+
+    def test_the_selftest_signs_the_feed_too(self):
+        self.write_manifest()
+        result = self.run_script("both.pub", selftest=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("latest.json signature verified and bound to its file", result.stdout)
+        self.assertTrue(self.manifest_sig.exists())
+        self.assertFalse(self.verify_manifest("signing.pub"))
+
+    def test_without_a_feed_nothing_else_is_written(self):
+        result = self.run_script("marked.pub", secret="signing.pem", publishing=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(self.manifest_sig.exists())
+
+
+class ReleaseManifestTests(unittest.TestCase):
+    """installer/release-manifest.py: latest.json from SHA256SUMS.txt, in the shape UpdateManifest.Parse accepts."""
+
+    SCRIPT = ROOT / "installer" / "release-manifest.py"
+
+    def setUp(self):
+        import hashlib
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+        self.dist = self.dir / "dist"
+        self.dist.mkdir()
+        files = {"Hearthpulse-Setup-0.17.0-win-x64.exe": b"setup", "hearthpulse_0.17.0_amd64.deb": b"deb"}
+        lines = []
+        for name, data in files.items():
+            (self.dist / name).write_bytes(data)
+            lines.append(f"{hashlib.sha256(data).hexdigest()}  {name}\n")
+        (self.dist / "SHA256SUMS.txt").write_text("".join(lines), encoding="utf-8", newline="\n")
+        (self.dir / "notes.md").write_text("## 0.17.0\n- Fallback feed\n", encoding="utf-8")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def run_manifest(self, version="0.17.0", repo="Zulut30/Hearthpulse-Companion"):
+        import sys
+        return subprocess.run([sys.executable, "-I", str(self.SCRIPT), str(self.dist), version, repo,
+                               str(self.dir / "notes.md")], capture_output=True, text=True)
+
+    def test_lists_every_checksummed_file_with_size_and_hash(self):
+        import hashlib
+        import json
+        result = self.run_manifest()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        raw = (self.dist / "latest.json").read_bytes()
+        self.assertTrue(raw.endswith(b"\n"))
+        manifest = json.loads(raw)
+        self.assertEqual(manifest["schema"], 1)
+        self.assertEqual(manifest["version"], "0.17.0")
+        self.assertEqual(manifest["tag"], "v0.17.0")
+        self.assertEqual(manifest["page"], "https://github.com/Zulut30/Hearthpulse-Companion/releases/tag/v0.17.0")
+        self.assertEqual(manifest["notes"], "## 0.17.0\n- Fallback feed")
+        names = [a["name"] for a in manifest["assets"]]
+        self.assertEqual(names, sorted(["Hearthpulse-Setup-0.17.0-win-x64.exe", "hearthpulse_0.17.0_amd64.deb", "SHA256SUMS.txt"]))
+        setup = next(a for a in manifest["assets"] if a["name"].startswith("Hearthpulse-Setup"))
+        self.assertEqual(setup["size"], 5)
+        self.assertEqual(setup["sha256"], hashlib.sha256(b"setup").hexdigest())
+
+    def test_a_file_that_does_not_match_its_checksum_stops_the_release(self):
+        (self.dist / "hearthpulse_0.17.0_amd64.deb").write_bytes(b"changed")
+        result = self.run_manifest()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.dist / "latest.json").exists())
+
+    def test_a_bad_version_or_repo_is_refused(self):
+        self.assertNotEqual(self.run_manifest(version="0.17").returncode, 0)
+        self.assertNotEqual(self.run_manifest(repo="not a repo").returncode, 0)
+        self.assertFalse((self.dist / "latest.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

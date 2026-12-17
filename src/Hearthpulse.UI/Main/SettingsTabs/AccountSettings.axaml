@@ -68,6 +68,19 @@
 
                 <!-- Games to the profile on the site ("My statistics") -->
                 <TextBlock Text="{i:Loc Account.Center.Games}" Classes="label" Margin="0,16,0,0" />
+                <!-- The one question after the first sign-in (opt-in, legal L-M1): what is sent, then yes or not now -->
+                <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
+                        Padding="12" Margin="0,8,0,4" IsVisible="{Binding UploadConsentAsking}">
+                    <StackPanel>
+                        <TextBlock Text="{i:Loc Upload.Consent.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{i:Loc Upload.Consent.Text}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        <TextBlock Text="{i:Loc Upload.What}" Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Classes="ghost primary" Content="{i:Loc Upload.Consent.Yes}" Command="{Binding AcceptUploadConsent}" Margin="0,0,8,0" />
+                            <Button Classes="ghost" Content="{i:Loc Upload.Consent.No}" Command="{Binding DeclineUploadConsent}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
                 <CheckBox Classes="switch" Content="{i:Loc Upload.Switch}" IsChecked="{Binding UploadGames}" Margin="0,8,0,4">
                     <ToolTip.Tip>
                         <StackPanel>
@@ -97,18 +110,25 @@
                 </WrapPanel>
                 <StackPanel Margin="0,8,0,0" IsVisible="{Binding UploadGames}">
                     <TextBlock Text="{Binding AccountGamesSent}" Classes="caption" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding AccountGamesWaiting}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"
-                               IsVisible="{Binding AccountGamesWaiting, Converter={StaticResource Truthy}}" />
                     <TextBlock Text="{Binding AccountGamesPause}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"
                                IsVisible="{Binding AccountGamesPause, Converter={StaticResource Truthy}}" />
                     <TextBlock Text="{Binding AccountGamesProblems}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"
                                IsVisible="{Binding AccountGamesProblems, Converter={StaticResource Truthy}}" />
+                    <!-- What needs the player (a stop, games kept aside or pushed out) and "Retry" -->
+                    <DockPanel Margin="0,4,0,0" IsVisible="{Binding AccountGamesError, Converter={StaticResource Truthy}}">
+                        <TextBlock DockPanel.Dock="Left" Text="&#xF04E7;" Classes="icon" Foreground="{StaticResource InfoCaution}" VerticalAlignment="Top" Margin="0,1,6,0" />
+                        <TextBlock Text="{Binding AccountGamesError}" Foreground="{StaticResource InfoCaution}" TextWrapping="Wrap" />
+                    </DockPanel>
+                    <Button Classes="ghost" Content="{i:Loc Account.Center.Retry}" Command="{Binding RetryUpload}" HorizontalAlignment="Left" Margin="0,6,0,0"
+                            ToolTip.Tip="{i:Loc Account.Center.RetryTip}" IsVisible="{Binding AccountCanRetryUpload}" />
                 </StackPanel>
                 <WrapPanel Orientation="Horizontal" Margin="0,8,0,0" IsVisible="{Binding UploadGames}">
                     <Button Classes="ghost" Content="{i:Loc Upload.PastGames}" Command="{Binding UploadPastGames}" Margin="0,0,12,0"
                             ToolTip.Tip="{i:Loc Upload.PastGamesTip}" />
                     <TextBlock Text="{Binding UploadStatus}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </WrapPanel>
+                <TextBlock Text="{Binding AccountBackfillProgress}" Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0"
+                           IsVisible="{Binding AccountBackfillProgress, Converter={StaticResource Truthy}}" />
                 <TextBlock Text="{Binding UploadMessage}" Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"
                            IsVisible="{Binding UploadMessage, Converter={StaticResource Truthy}}" />
 

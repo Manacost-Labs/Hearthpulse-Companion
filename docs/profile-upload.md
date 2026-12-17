@@ -2,10 +2,11 @@
 
 The app sends finished games to the player's profile on hearthpulse.net, where `/profile/` shows Battlegrounds,
 Standard, Wild and Arena statistics built from them. Code: `src/Hearthpulse.Core/Accounts/ProfileEvents.cs` (mapping),
-`ProfileEventSchema.cs` (the site's check, ported), `ProfileUploadQueue.cs` (queue), `ProfileUploader.cs` (sending),
-`AccountClient.PostEventsAsync` (HTTP), `HistoryStore.PageForUpload` (backfill reads). Tests:
-`tests/Hearthpulse.Tests/ProfileEventsContractTests.cs` (contract, fixture `Fixtures/ProfileUpload/`) and
-`ProfileUploadTests.cs`.
+`ProfileEventSchema.cs` (the site's check, ported), `ProfileUploadQueue.cs` (queue), `ProfileUploader.cs` and
+`ProfileUploader.Send.cs` (sending and the answers), `ProfileUploadClient.cs` (HTTP, reads `Retry-After`),
+`ProfileGameSync.cs` (one game's state for its marker), `HistoryStore.PageForUpload` (backfill reads). Tests:
+`tests/Hearthpulse.Tests/ProfileEventsContractTests.cs` (contract, fixture `Fixtures/ProfileUpload/`),
+`ProfileUploadTests.cs` and `ProfileUploadTests.Reliability.cs` (a fake `HttpMessageHandler`, no network).
 
 Site contract (HeartPulse repo, branch `claude/profile-game-stats-e88af0`, commit 0ac2bcf):
 `docs/specs/player-game-stats.md`, `docs/specs/tracker-ingestion.md`, strict check
@@ -13,10 +14,18 @@ Site contract (HeartPulse repo, branch `claude/profile-game-stats-e88af0`, commi
 
 ## When games are sent
 
-- **Automatic while signed in.** `AppSettings.UploadGamesToProfile` is on by default (the owner's decision: games are
-  collected automatically, no question is asked; the legal review's L-M1 asked for an opt-in instead). Nothing is
-  sent without a signed-in account.
-- The switch "Send games to my profile" (Settings → Hearthpulse account, both apps) turns it off. Under it:
+- **Opt-in (legal review L-M1, 2026-12).** `AppSettings.UploadGamesToProfile` is off by default. After the first
+  sign-in Settings → Account shows one short card, "Send games to your profile?" (`Upload.Consent.*`, the list of what
+  goes, "Send games" / "Not now"); either answer, or the switch itself, sets `AppSettings.ProfileUploadAsked` and the
+  card never comes back. Nothing is sent without a signed-in account.
+- **Migration** (`AppSettings.MigrateProfileUpload`, once per settings file, `ProfileUploadConsentVersion` 0 → 1):
+  - switch on and a saved sign-in beside settings.json (`account.dat` exists): the player was sending; it stays on and
+    counts as asked (no card);
+  - switch off: the player turned it off; it stays off and counts as asked;
+  - switch on (the old default) and never signed in: off; the card asks after the first sign-in;
+  - a new install starts at version 1, off and not asked.
+  Each branch logs one `settings:` line. Only the existence of `account.dat` is read, never its content.
+- The switch "Send games to my profile" (Settings → Hearthpulse account, both apps) turns it on or off. Under it:
   the same list (string `Upload.What`; every text of the feature is in `Localization/Strings/{en,ru}/upload.json`), links "Privacy policy" (`{site}/privacy/`) and "See, download or delete
   your data on the site" (`{profile}#account-tracker-data`, the account page's «Данные приложения»: export and
   deletion of everything the tracker stored), the "Send past games" button and the queue status.
@@ -24,11 +33,26 @@ Site contract (HeartPulse repo, branch `claude/profile-game-stats-e88af0`, commi
   waiting (and a backfill under way). While games wait, the switch asks first ("3 games haven't been sent yet. If you
   turn sending off, they won't reach your profile." — "Turn off" / "Keep it on").
 - **Status texts in the account center** (Settings → Account → "Games in your profile", `account.json` strings,
-  `Account.Center.*`): "12 games sent · the last at 14:02" (or "No games sent yet."), "Waiting to be sent: 3",
-  "Sending is paused: <reason>. Next try at 14:20." with the reason from the journal's code (can't reach the site /
-  the site is answering with errors / too many requests in a row / the site did not take the request), and "Refused by
-  the site: 2 · stored without statistics: 1". The counts and the pause live in `AccountActivity`
-  (`account-activity.json`), so they survive a restart; `ProfileUploader.RetryAt` is the next try.
+  `Account.Center.*`), both apps, en and ru:
+  - "12 games sent · last sent 5 min ago · 3 in queue" / «Отправлено 12 игр · последняя отправка 5 мин назад · в
+    очереди 3» (or "No games sent yet."; the age reads "just now", "N min ago", "N h ago" or the day);
+  - "Sending is paused: <reason>. Next try at 14:20." with the reason from the journal's code (can't reach the site /
+    the site is answering with errors / too many requests in a row / the site did not take the request);
+  - an error line with a sync-alert icon: sending stopped (a permanent 4xx, with its code), games kept aside by the
+    site (parked, with the last code), games the full queue pushed out (overflow). Beside it **"Retry"**
+    (`ProfileUploader.RetryNow`, shown while `CanRetry`): ends a stop or the backoff (a `Retry-After` the site named
+    still holds) and queues the parked games again;
+  - "Refused by the site: 2 · stored without statistics: 1";
+  - under "Send past games", the backfill's progress: "Past games: 400 of 1 250" (`HistoryStore.UploadProgress`).
+  The counts and the pause live in `AccountActivity` (`account-activity.json`), so they survive a restart;
+  `ProfileUploader.RetryAt` is the next try.
+- **Per-game marker** (`ProfileMarker`, from `ProfileUploader.SyncOf`): an account glyph on each History card (beside
+  the result) and in the match page's header, with a tooltip: sent (Positive), sent without statistics (InfoCaution,
+  with the code), waiting (Muted), waiting while paused or stopped (InfoCaution), kept aside by the site (InfoCaution,
+  with the code), refused (Negative, with the code), not sent and why (imported, abandoned, private lobby, format,
+  mode, unknown result or class, a field the site would not read), not sent yet (a backfill sends it). While signed out
+  or switched off only sent and refused games keep a marker. The state comes from the queue (`StateOf`: waiting,
+  parked, the settled outcome from `profile-upload.json.settled`) of the signed-in account only.
 - Each request is bound to the account and sign-in generation that started the send pass. The token, account and
   switch are checked again before every batch and individual retry, and after each response. A new sign-in (even to
   the same account) or an off/on toggle ends the old pass; a request already sent cannot be recalled.
@@ -64,15 +88,28 @@ Site contract (HeartPulse repo, branch `claude/profile-game-stats-e88af0`, commi
     center keeps them for good (`AccountActivity`, see below).
     An event absent from both lists stays queued, including during individual retries; a response naming none of
     the sent events triggers the normal retry delay.
-  - 400/413/422 (bad envelope, too large): the batch is sent again one event at a time; an event refused alone is
-    logged and dropped.
-  - no connection, 401/403, 429, 5xx, 404, or a 2xx without the answer object (captive portal): the events stay and
-    sending pauses 30 s, 60 s, 120 s ... up to 30 min. A new game, sign-in or the switch tries again at once.
+  - 413 (too large): the batch is split in halves, recursively; 400/422 (bad envelope): sent again one event at a
+    time. An event refused alone is **parked** (`parked` in the queue file, code `TOO_LARGE` or the site's code, at
+    most 1 000, logged) instead of dropped: "Retry" queues it again under the same id.
+  - 401: the account renews the sign-in once (`AccountService.CheckNowAsync`, at most every 5 min; the uploader never
+    touches tokens) and the same batch goes again with the new token; still 401: the backoff below. Events are never
+    dropped for a 401.
+  - no connection, 408, 425, 429, 5xx, or a 2xx without the answer object (captive portal): the events stay and
+    sending pauses 30 s, 60 s, 120 s ... up to 30 min, each up to 20 % longer at random (jitter), and never shorter
+    than the answer's `Retry-After` (seconds or a date; capped at 6 h). A new game, sign-in or the switch tries again
+    at once, but not before a `Retry-After`.
+  - any other 4xx for the whole batch (403, 404, 410...): sending **stops** (`ProfileUploader.Halted`, the code in the
+    journal); everything stays queued, new games too, until "Retry", another sign-in or a restart.
 - **Queue**: `profile-upload.json` in the data folder (waiting events, backfill cursor, owner), indexed by event id in
   memory and written atomically in batches: after a game is queued, after a backfill page, at the end of each send
   pass, and at once for a change of account or the switch turned off. Settled ids are appended to
-  `profile-upload.json.settled` as they come (at most 50 000 kept, rewritten past that). At most 5 000 waiting events
-  (oldest dropped, logged; the backfill never gets near it). An entry replaced while it was being sent stays and is
+  `profile-upload.json.settled` as they come (`id`, or `id<TAB>R:CODE` refused / `id<TAB>W:CODE` stored without
+  statistics; at most 50 000 kept, rewritten past that). At most 5 000 waiting events: the oldest are dropped, logged
+  and counted (`dropped` in the file) so the account center warns; "Send past games" sends them again from the history
+  and clears the count. Writes go to `profile-upload.json.<guid>.tmp` then replace the file. On start: leftover temp
+  files are removed, a torn settled line is skipped, a waiting event already settled (a crash between the two writes)
+  leaves the queue, and an unreadable file is kept as `profile-upload.json.corrupt` (the queue starts empty; a backfill
+  finds the games again). An entry replaced while it was being sent stays and is
   logged (the site keeps the copy it got first). Everything belongs to one site account (`owner` = user id from `/me`);
   when another account signs in it starts empty, so one player's games never reach another profile.
 
@@ -123,14 +160,14 @@ Not sent (not stored): `offers` (Discover, trinket and quest choices).
 | `archetype` | `deck_archetype` | the archetype the own deck matched in the community stats of the game's format when the game was saved (`ConstructedStats.ArchetypeOf`, a deck of the game's class only), as its English HSGuru name (`MetaArchetype.Key`, the name the site compares every player's games by), never the interface-language name; same text rules as `deckName` |
 | `opponentArchetype` | `opponent_archetype` | only a clear call from the opponent's played cards (`ArchetypeGuess`), as its English HSGuru name like `archetype`; a game saved before 2026-11-30 under Russian community stats holds the Russian label and sends the name it stands for (`ArchetypeNames.KeyOf`), none when it stands for several or none; only the site's and the built-in labels are read, so a label the downloaded dictionary `api.blizzcore.ru` gave an archetype of a past meta, the same as a listed archetype's, sends the listed one (as `oarch`, docs/game-stats.md); same text rules as `deckName` |
 | `wentFirst` | `went_first` | `false` = the coin, null when unknown |
-| `rankBefore` | `rank_star_level`, `rank_legend` | Ranked only: `{starLevel}` (Legend: 51 + `legendRank`) |
+| `rankBefore` | `rank_star_level`, `rank_legend`, else `rank` text | Ranked only: `{starLevel}` (Legend: 51 + `legendRank`). Games saved before the numbers were (only the text "Gold 5", "Legend 1,204") and Legend games saved with the Legend rank only go with it too (`ConstructedStats.RankOf`, as My Stats reads them; added 2026-12) |
 
 `archetype` is left out when the game had no deck, no community stats of its format were loaded, or the deck matched
 no archetype. Games saved before `deck_archetype` existed (2026-11-26) have none, and games the site already has never
 get one: it keeps the first copy of an event.
 
 Not sent: `rankBefore.stars` (stars within a level are not read), `rankAfter` (the rank is read only during a game),
-`playerMulligan` and `opponentDeck` (v1 lists, not used by the statistics).
+`playerMulligan` and `opponentDeck` (v1 lists, not used by the statistics), the Constructed MMR (not stored).
 
 ### `arena_match` and `arena_run` (mode Arena)
 
@@ -151,6 +188,26 @@ game ends, its `arena_match` and the run's new `arena_run` go together.
 The site accepts at most 3 losses; Underground Arena runs with more (the app assumes 5, unverified) are capped at 3 in
 `losses` and `lossesBefore`.
 
+Not sent: `arena_run.finalDeckCardIds` (the run's deck list is not kept per run), the draft picks.
+
+## Payload completeness (audit 2026-12)
+
+| Mode | Filled | Missing, and why |
+|---|---|---|
+| Battlegrounds / Duos | every field the history stores | `result` (the site derives it from the place), `offers` (not stored) |
+| Ranked / Casual | every field the history stores; `rankBefore` now also from the saved rank text | `rankAfter`, `rankBefore.stars` (not read), `playerMulligan`, `opponentDeck`, MMR (not stored) |
+| Arena | every field the history stores | `arena_run.finalDeckCardIds`, picks (not stored per run) |
+
+## Server behaviour assumed, not verified against the site
+
+- `Retry-After` comes with 429 and 503 (seconds or an HTTP date) and means "not before".
+- 401 means the token was not taken (revoked, expired early, clock skew), not a missing scope; a renewed token can work.
+- 413 means the request body is too large, so a smaller batch can pass; a single event over the limit never will.
+- An event in a batch refused whole with 400/422 is not stored, so sending it again under the same id is safe.
+- 403/404/410 for the whole batch are permanent until something changes on the account (scope, the route), so the
+  sender stops rather than backs off.
+- `rejected` and `warnings` keep the shape `{eventId, code, field?}`; an event in neither list was not stored.
+
 ## Privacy
 
 Never in a payload: the player's and the opponent's BattleTags (`player_name`, `opponent_name`), not even hashed into
@@ -163,6 +220,6 @@ logged.
 
 1. Run the site locally (HeartPulse, see its `docs/specs/player-game-stats.md` "Development data") and point the app
    at it: `HEARTHPULSE_SITE_API=http://localhost:<port>/api/v1/`, `HEARTHPULSE_DATA` = a copy of the data folder.
-2. Sign in from Settings (sending is on by default), press "Send past games".
+2. Sign in from Settings, answer "Send games" on the card (or turn the switch on), press "Send past games".
 3. The status line under the switch counts down ("... More past games follow." while the backfill reads); `hearthpulse.log`
    names any rejected or statistics-less event; `/profile/` shows the games.

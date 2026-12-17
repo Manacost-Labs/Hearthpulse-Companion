@@ -87,6 +87,57 @@ public static partial class ProfileEvents
     }
 
     /// <summary>
+    /// Why a game of the history never goes to the profile, or null when it does (or may: an Arena game also needs its
+    /// run). Codes: <c>IMPORTED</c> (from HDT or Firestone), <c>ABANDONED</c>, <c>DATE</c> (before 2014),
+    /// <c>PRIVATE</c> (a Battlegrounds lobby outside matchmaking), <c>MODE</c> (Brawl, Practice, Mercenaries...),
+    /// <c>FORMAT</c> (Classic, Twist), <c>RESULT</c> (no win or loss), <c>CLASS</c> (a class the site does not know),
+    /// <c>INCOMPLETE</c> (no hero or place).
+    /// </summary>
+    public static string? SkipReason(GameRecord game)
+    {
+        if (game.FromOtherTracker)
+        {
+            return "IMPORTED";
+        }
+
+        if (game.IsAbandoned)
+        {
+            return "ABANDONED";
+        }
+
+        if (game.StartedAt.ToUniversalTime() < EarliestGame)
+        {
+            return "DATE";
+        }
+
+        if (GameRecords.IsPrivateBattlegrounds(game.GameType))
+        {
+            return "PRIVATE";
+        }
+
+        switch (game.Mode)
+        {
+            case "Ranked" or "Casual":
+                if (game.Format is not ("FT_STANDARD" or "FT_WILD"))
+                {
+                    return "FORMAT";
+                }
+
+                return Result(game.Result) is null ? "RESULT"
+                    : !Classes.Contains(game.PlayerClass) || !Classes.Contains(game.OpponentClass) ? "CLASS"
+                    : null;
+            case "Arena":
+                return Result(game.Result) is null ? "RESULT"
+                    : !Classes.Contains(game.PlayerClass) || !Classes.Contains(game.OpponentClass) ? "CLASS"
+                    : null;
+            case "Battlegrounds" or "Duos":
+                return ForGame(game) is null ? "INCOMPLETE" : null;
+            default:
+                return "MODE";
+        }
+    }
+
+    /// <summary>
     /// The events of Arena games: one <c>arena_match</c> per game of <paramref name="only"/> (every game when null) and an
     /// <c>arena_run</c> with the score of each run those games belong to. Runs are split as My Stats splits them
     /// (<see cref="ArenaStats.Runs"/>), so pass every Arena game of the history (or at least the recent ones). Games
@@ -358,19 +409,24 @@ public static partial class ProfileEvents
 
     private static int? Rating(int? rating) => rating is >= 0 and <= 30_000 ? rating : null;
 
+    /// <summary>
+    /// The rank at the game's start as My Stats reads it (<see cref="ConstructedStats.RankOf"/>): the saved star level and
+    /// Legend rank, else the saved rank text ("Gold 5", "Legend 1,204") of games recorded before the numbers were, so a
+    /// Legend game saved with its Legend rank only goes with it too.
+    /// </summary>
     private static JsonObject? Rank(GameRecord game)
     {
-        if (game.RankStarLevel is not > 0)
+        if (ConstructedStats.RankOf(game) is not { StarLevel: > 0 } known)
         {
             return null;
         }
 
         // The client counts Legend as 51 and beyond; the site wants exactly 51 with the Legend rank beside it.
-        var level = Math.Min(game.RankStarLevel.Value, RankInfo.LegendStarLevel);
+        var level = Math.Min(known.StarLevel, RankInfo.LegendStarLevel);
         var rank = new JsonObject { ["starLevel"] = level };
-        if (level == RankInfo.LegendStarLevel && game.RankLegend is >= 1 and <= 1_000_000)
+        if (level == RankInfo.LegendStarLevel && known.LegendRank is >= 1 and <= 1_000_000)
         {
-            rank["legendRank"] = game.RankLegend;
+            rank["legendRank"] = known.LegendRank;
         }
 
         return rank;

@@ -1,8 +1,4 @@
 using System.Globalization;
-using System.Text.Json.Nodes;
-using Hearthpulse.Core.Data;
-using Hearthpulse.Core.Localization;
-using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Core.Accounts;
 
@@ -14,6 +10,7 @@ public sealed partial class ProfileUploader
         {
             // Turned off: what was waiting is not sent later either.
             _queue.ClearPending();
+            _halt = null;
             SetStatus(StatusKind.None);
             return Idle;
         }
@@ -25,13 +22,29 @@ public sealed partial class ProfileUploader
             return Idle;
         }
 
-        var now = UtcNow();
-        if (now < _retryAt)
+        if (_halt is not null)
         {
-            return _retryAt - now;
+            if (_haltSession == session)
+            {
+                // Stopped until the player retries; a new game still waits in the queue meanwhile.
+                SetStatus(_queue.PendingCount > 0 ? StatusKind.Halted : StatusKind.Done);
+                return Idle;
+            }
+
+            // Another sign-in (a new token, maybe with the scope the site wanted): try again.
+            _halt = null;
+            _haltSession = null;
+        }
+
+        var now = UtcNow();
+        var until = Later(_retryAt, _serverRetryAt);
+        if (now < until)
+        {
+            return until - now;
         }
 
         var sent = 0;
+        var renewed = false;
         while (true)
         {
             if (!CanSend(session, generation)) return Idle;
@@ -45,6 +58,33 @@ public sealed partial class ProfileUploader
                 return _queue.NextDue() is { } due && due > now ? Min(due - now, Idle) : Idle;
             }
 
+            var before = _queue.PendingCount;
+            var outcome = await SendAsync(batch, session, generation, () => renewed, () => renewed = true, cancellationToken).ConfigureAwait(false);
+            if (outcome is { } wait)
+            {
+                return wait;
+            }
+
+            sent += Math.Max(0, before - _queue.PendingCount);
+            if (_queue.PendingCount > 0 || Backfilling)
+            {
+                // The count and the backfill's progress move batch by batch.
+                SetStatus(StatusKind.Waiting);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sends one batch and settles what the answer names. A refused batch is split: a 413 into halves, a 400/422 into
+    /// single events; a single event refused alone is parked. Returns a wait when sending must stop for now, null to go on.
+    /// </summary>
+    private async Task<TimeSpan?> SendAsync(IReadOnlyList<QueuedEvent> batch, AccountSession session, long generation, Func<bool> renewed,
+        Action markRenewed, CancellationToken cancellationToken)
+    {
+        ProfileUploadAnswer reply;
+        while (true)
+        {
+            if (!CanSend(session, generation)) return Idle;
             var token = await _accessToken(session, cancellationToken).ConfigureAwait(false);
             if (!CanSend(session, generation)) return Idle;
             if (token is null)
@@ -52,10 +92,9 @@ public sealed partial class ProfileUploader
                 return Backoff("NO_TOKEN");
             }
 
-            TrackerBatchAnswer answer;
             try
             {
-                answer = await _client.PostEventsAsync(token, Body(batch.Select(b => b.Event)), cancellationToken).ConfigureAwait(false);
+                reply = await _client.PostAsync(token, Body(batch.Select(b => b.Event)), UtcNow(), cancellationToken).ConfigureAwait(false);
             }
             catch (AccountException ex)
             {
@@ -64,96 +103,101 @@ public sealed partial class ProfileUploader
 
             if (!CanSend(session, generation)) return Idle;
 
-            if (answer.Answered)
+            // The site did not take a token the account still thought valid (revoked, clock skew): the account renews the
+            // session once, and the same batch goes again with the new token. Events are never dropped for a 401.
+            if (reply.Answer.Status == 401 && !renewed() && _renewSession is not null && UtcNow() - _lastRenewal >= RenewEvery)
             {
-                Record(answer, batch);
-
-                // Whatever the answer names is settled. An event it does not name (it should not happen) is retried later.
-                var named = new HashSet<string>(answer.Accepted.Concat(answer.Rejected.Select(r => r.EventId)), StringComparer.OrdinalIgnoreCase);
-                _queue.Settle(batch.Where(b => named.Contains(b.Event.EventId)).Select(b => (b.Event.EventId, b.Version)), session.AccountId);
-                if (!batch.Any(b => named.Contains(b.Event.EventId)))
+                markRenewed();
+                _lastRenewal = UtcNow();
+                Diag.Info("profile upload: the site did not take the token (401), renewing the session");
+                try
                 {
-                    return Backoff("BAD_RESPONSE");
+                    await _renewSession(session, cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    Diag.Error("profile upload: renewing the session failed", ex);
                 }
 
-                sent += answer.Accepted.Count;
-                _failures = 0;
                 continue;
             }
 
-            if (answer.Status is 400 or 413 or 422)
-            {
-                // The batch itself is refused (bad envelope or too large): retrying it as is would fail forever. A single
-                // event is dropped; a larger batch is sent again one event at a time to find the culprit.
-                if (batch.Count == 1)
-                {
-                    Refuse(batch[0], answer, session.AccountId);
-                    continue;
-                }
+            break;
+        }
 
-                if (await SendOneByOneAsync(batch, session, generation, cancellationToken).ConfigureAwait(false) is { } wait)
+        var answer = reply.Answer;
+        if (answer.Answered)
+        {
+            // Whatever the answer names is settled. An event it does not name (it should not happen) is retried later.
+            var named = new HashSet<string>(answer.Accepted.Concat(answer.Rejected.Select(r => r.EventId)), StringComparer.OrdinalIgnoreCase);
+            if (!batch.Any(b => named.Contains(b.Event.EventId)))
+            {
+                return Backoff("BAD_RESPONSE");
+            }
+
+            Record(answer, batch);
+            var rejected = answer.Rejected.GroupBy(r => r.EventId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Code, StringComparer.OrdinalIgnoreCase);
+            var warned = answer.Warnings.GroupBy(r => r.EventId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Code, StringComparer.OrdinalIgnoreCase);
+            _queue.Settle(batch.Where(b => named.Contains(b.Event.EventId)).Select(b => (b.Event.EventId, b.Version,
+                rejected.TryGetValue(b.Event.EventId, out var r) ? ProfileUploadQueue.Rejected(r)
+                : warned.TryGetValue(b.Event.EventId, out var w) ? ProfileUploadQueue.Warned(w)
+                : (string?)null)), session.AccountId);
+            _failures = 0;
+            _serverRetryAt = DateTime.MinValue;
+            return null;
+        }
+
+        if (answer.Status is 400 or 413 or 422)
+        {
+            // The batch itself is refused: retrying it as is would fail forever. A single event is parked; a batch too
+            // large goes again in halves, one with a bad event one event at a time to find it.
+            if (batch.Count == 1)
+            {
+                Park(batch[0], answer, session.AccountId);
+                return null;
+            }
+
+            IEnumerable<IReadOnlyList<QueuedEvent>> parts = answer.Status == 413
+                ? [batch.Take(batch.Count / 2).ToList(), batch.Skip(batch.Count / 2).ToList()]
+                : batch.Select(b => (IReadOnlyList<QueuedEvent>)[b]);
+            foreach (var part in parts)
+            {
+                if (await SendAsync(part, session, generation, renewed, markRenewed, cancellationToken).ConfigureAwait(false) is { } wait)
                 {
                     return wait;
                 }
-
-                continue;
             }
 
-            return Backoff(FailureCode(answer));
+            return null;
         }
+
+        return Fail(answer, reply.RetryAfter, session);
     }
 
-    // A refused batch, again one event per call. Returns a wait when a call fails for another reason.
-    private async Task<TimeSpan?> SendOneByOneAsync(IReadOnlyList<QueuedEvent> batch, AccountSession session, long generation, CancellationToken cancellationToken)
+    /// <summary>
+    /// A failed batch: a passing failure (no answer object, 401, 408, 425, 429, 5xx) pauses; any other 4xx stops sending
+    /// until the player retries. Nothing is dropped either way.
+    /// </summary>
+    private TimeSpan Fail(TrackerBatchAnswer answer, TimeSpan? retryAfter, AccountSession session)
     {
-        foreach (var item in batch)
+        var code = FailureCode(answer);
+        return answer.Status switch
         {
-            if (!CanSend(session, generation)) return Idle;
-            var token = await _accessToken(session, cancellationToken).ConfigureAwait(false);
-            if (!CanSend(session, generation)) return Idle;
-            if (token is null) return Backoff("NO_TOKEN");
-            TrackerBatchAnswer answer;
-            try
-            {
-                answer = await _client.PostEventsAsync(token, Body([item.Event]), cancellationToken).ConfigureAwait(false);
-            }
-            catch (AccountException ex)
-            {
-                return Backoff(ex.Code);
-            }
-
-            if (!CanSend(session, generation)) return Idle;
-
-            if (answer.Answered)
-            {
-                if (!answer.Accepted.Contains(item.Event.EventId, StringComparer.OrdinalIgnoreCase)
-                    && !answer.Rejected.Any(r => r.EventId.Equals(item.Event.EventId, StringComparison.OrdinalIgnoreCase)))
-                {
-                    return Backoff("BAD_RESPONSE");
-                }
-                Record(answer, [item]);
-                _queue.Settle([(item.Event.EventId, item.Version)], session.AccountId);
-            }
-            else if (answer.Status is 400 or 413 or 422)
-            {
-                Refuse(item, answer, session.AccountId);
-            }
-            else
-            {
-                return Backoff(FailureCode(answer));
-            }
-        }
-
-        return null;
+            401 => Backoff("UNAUTHORIZED"),
+            408 or 425 or 429 or >= 500 or (>= 200 and < 300) => Backoff(code, retryAfter),
+            >= 400 and < 500 => Halt(code, session),
+            _ => Backoff(code, retryAfter),
+        };
     }
 
-    private void Refuse(QueuedEvent item, TrackerBatchAnswer answer, string owner)
+    private void Park(QueuedEvent item, TrackerBatchAnswer answer, string owner)
     {
-        _refused++;
-        _activity?.CountGames(0, 1, 0);
-        _activity?.Succeeded(SiteService.Games);
-        Diag.Info($"profile upload: {item.Event.Type} {item.Event.EventId} refused: HTTP {answer.Status.ToString(CultureInfo.InvariantCulture)} {answer.ErrorCode}");
-        _queue.Settle([(item.Event.EventId, item.Version)], owner);
+        var code = answer.Status == 413 ? "TOO_LARGE" : answer.ErrorCode ?? AccountService.StatusCode(answer.Status);
+        if (_queue.Park(item, code, UtcNow(), owner))
+        {
+            _activity?.Succeeded(SiteService.Games);
+            Diag.Info($"profile upload: {item.Event.Type} {item.Event.EventId} refused on its own and kept aside: HTTP {answer.Status.ToString(CultureInfo.InvariantCulture)} {code}");
+        }
     }
 
     // Logs and counts what the site rejected, and what it stored without statistics (warnings): either is final for the

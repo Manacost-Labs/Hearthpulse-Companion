@@ -12,15 +12,20 @@ namespace Hearthpulse.Core.Accounts;
 /// rules: docs/profile-upload.md.
 /// </summary>
 /// <remarks>
-/// Only while the player is signed in and <see cref="AppSettings.UploadGamesToProfile"/> is on (the default): a game
-/// that ends otherwise is not queued, and turning it off drops what waits. Past games go only
-/// when the player asks (<see cref="StartBackfill"/>), read from the history a page at a time. The site keeps the first
-/// copy of an event id forever, so every event is checked with <see cref="ProfileEventSchema"/> first and a failing one
-/// is logged instead of sent, and a Battlegrounds game waits for its new rating up to <see cref="RatingWait"/> after it
-/// ended (counted from the history row, so the wait survives a restart). Events wait in <see cref="ProfileUploadQueue"/>,
-/// go out in batches within the site's limits, and are retried with a growing pause after an outage. Events the site
-/// rejects, or stores without statistics (<c>warnings</c>), are logged and counted in <see cref="Status"/>, never
-/// retried. Runs on its own task, never on the log thread or the UI thread.
+/// Only while the player is signed in and <see cref="AppSettings.UploadGamesToProfile"/> is on (off until the player
+/// agrees, legal L-M1: opt-in): a game that ends otherwise is not queued, and turning it off drops what waits. Past games
+/// go only when the player asks (<see cref="StartBackfill"/>), read from the history a page at a time. The site keeps the
+/// first copy of an event id forever, so every event is checked with <see cref="ProfileEventSchema"/> first and a failing
+/// one is logged instead of sent, and a Battlegrounds game waits for its new rating up to <see cref="RatingWait"/> after
+/// it ended (counted from the history row, so the wait survives a restart). Events wait in
+/// <see cref="ProfileUploadQueue"/> and go out in batches within the site's limits. What each answer does
+/// (docs/profile-upload.md): an outage, a 429 or a 5xx pauses with a growing, jittered wait (at least the site's
+/// <c>Retry-After</c>); a 401 renews the session once and sends again, else pauses with the events kept; a 413 splits the
+/// batch in halves and a 400/422 sends it one event at a time, and a single event refused alone is parked (kept, shown,
+/// sent again by <see cref="RetryNow"/>); any other 4xx for the whole batch stops sending until <see cref="RetryNow"/>, a
+/// new sign-in or a restart, with every event kept. Events the site rejects, or stores without statistics
+/// (<c>warnings</c>), are logged and counted in <see cref="Status"/>, never retried. Runs on its own task, never on the
+/// log thread or the UI thread.
 /// </remarks>
 public sealed partial class ProfileUploader : IDisposable
 {
@@ -36,11 +41,18 @@ public sealed partial class ProfileUploader : IDisposable
     /// <summary>How long after its end a Battlegrounds game waits for the rating read after it (the session waits 120 s).</summary>
     public static readonly TimeSpan RatingWait = TimeSpan.FromSeconds(130);
 
+    /// <summary>The longest <c>Retry-After</c> honoured; a longer one (a misconfigured proxy) is cut to it.</summary>
+    public static readonly TimeSpan MaxRetryAfter = TimeSpan.FromHours(6);
+
     private static readonly TimeSpan FirstRetry = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan MaxRetry = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan Idle = TimeSpan.FromMinutes(15);
 
-    private readonly AccountClient _client;
+    // A 401 renews the session at most this often; between renewals a 401 only pauses.
+    private static readonly TimeSpan RenewEvery = TimeSpan.FromMinutes(5);
+
+    private readonly ProfileUploadClient _client;
+    private readonly Func<AccountSession, CancellationToken, Task>? _renewSession;
     private readonly Func<AccountSession, CancellationToken, Task<string?>> _accessToken;
     private readonly Func<AccountSession?> _accountSession;
     private readonly Func<bool> _enabled;
@@ -56,7 +68,12 @@ public sealed partial class ProfileUploader : IDisposable
     private Task? _loop;
     private int _failures;
     private DateTime _retryAt = DateTime.MinValue;
-    private StatusState _state = new(StatusKind.None, 0, false, 0, 0, 0);
+    private DateTime _serverRetryAt = DateTime.MinValue;
+    private DateTime _lastRenewal = DateTime.MinValue;
+    private string? _halt;
+    private AccountSession? _haltSession;
+    private (int Done, int Total)? _backfillProgress;
+    private StatusState _state = new(StatusKind.None, 0, false, 0, 0, 0, 0, 0, null, null);
     private int _withoutStatistics;
     private int _refused;
     private int _notSent;
@@ -72,9 +89,28 @@ public sealed partial class ProfileUploader : IDisposable
     /// <param name="activity">The account center's journal: sends, refusals, pauses and their reason (none: not recorded).</param>
     public ProfileUploader(AccountClient client, Func<AccountSession, CancellationToken, Task<string?>> accessToken, Func<AccountSession?> accountSession,
         Func<bool> enabled, HistoryStore history, ProfileUploadQueue? queue = null, AccountActivity? activity = null)
+        : this(new ProfileUploadClient(client), accessToken, accountSession, enabled, history, queue, activity)
+    {
+    }
+
+    /// <param name="client">The batch call (with <c>Retry-After</c> when built on an HTTP client).</param>
+    /// <param name="accessToken">A token for the requested sign-in only, or null when it is gone or offline.</param>
+    /// <param name="accountSession">The current named sign-in, or null while there is none.</param>
+    /// <param name="enabled">Whether the player wants games sent (the setting).</param>
+    /// <param name="history">The game history the events are built from.</param>
+    /// <param name="queue">Where events wait (by default <c>profile-upload.json</c> in the data folder).</param>
+    /// <param name="activity">The account center's journal: sends, refusals, pauses and their reason (none: not recorded).</param>
+    /// <param name="renewSession">
+    /// Asks the account to renew the given sign-in now (after a 401 with a token it still thought valid); none: a 401
+    /// only pauses. The uploader never touches tokens itself.
+    /// </param>
+    public ProfileUploader(ProfileUploadClient client, Func<AccountSession, CancellationToken, Task<string?>> accessToken, Func<AccountSession?> accountSession,
+        Func<bool> enabled, HistoryStore history, ProfileUploadQueue? queue = null, AccountActivity? activity = null,
+        Func<AccountSession, CancellationToken, Task>? renewSession = null)
     {
         _activity = activity;
         _client = client;
+        _renewSession = renewSession;
         _accessToken = accessToken;
         _accountSession = accountSession;
         _enabled = enabled;
@@ -82,9 +118,21 @@ public sealed partial class ProfileUploader : IDisposable
         _queue = queue ?? new ProfileUploadQueue(Path.Combine(AppPaths.Root, "profile-upload.json"));
     }
 
-    /// <summary>The account service's view of the same thing, for the hosts.</summary>
-    public static ProfileUploader For(AccountClient client, AccountService account, Func<bool> enabled, HistoryStore history) =>
-        new(client, account.GetAccessTokenForSessionAsync, () => account.Session, enabled, history, activity: account.Activity);
+    /// <summary>
+    /// The account service's view of the same thing, for the hosts. With <paramref name="http"/> the batch call reads
+    /// <c>Retry-After</c>; a 401 renews the session through <see cref="AccountService.CheckNowAsync"/> (the account's own
+    /// refresh, unchanged).
+    /// </summary>
+    public static ProfileUploader For(AccountClient client, AccountService account, Func<bool> enabled, HistoryStore history, HttpClient? http = null) =>
+        new(http is null ? new ProfileUploadClient(client) : new ProfileUploadClient(http, client.BaseUri), account.GetAccessTokenForSessionAsync,
+            () => account.Session, enabled, history, activity: account.Activity,
+            renewSession: async (session, cancellationToken) =>
+            {
+                if (account.Session == session)
+                {
+                    await account.CheckNowAsync(cancellationToken).ConfigureAwait(false);
+                }
+            });
 
     /// <summary>Hero skins to base heroes (<c>CardDb.BaseHeroId</c>), so the site's hero stats match the global ones.</summary>
     public Func<string, string>? BaseHero { get; set; }
@@ -94,6 +142,9 @@ public sealed partial class ProfileUploader : IDisposable
 
     /// <summary><see cref="BackfillPage"/>; tests make it small.</summary>
     internal int BackfillPageSize { get; init; } = BackfillPage;
+
+    /// <summary>0-1 spread of each pause (up to a fifth longer), so many apps do not come back at the same second; tests pin it.</summary>
+    internal Func<double> Jitter { get; init; } = Random.Shared.NextDouble;
 
     /// <summary>Raised (on any thread) when <see cref="Status"/> changes.</summary>
     public event Action? StatusChanged;
@@ -107,11 +158,88 @@ public sealed partial class ProfileUploader : IDisposable
 
     public int PendingCount => _queue.PendingCount;
 
+    /// <summary>Games the site refused on their own (too large, unreadable): kept aside until <see cref="RetryNow"/>.</summary>
+    public int ParkedCount => _queue.ParkedCount;
+
+    /// <summary>The site's code for the latest parked game ("TOO_LARGE", "INVALID_EVENT"...), or null.</summary>
+    public string? ParkedCode => _queue.LastParkedCode;
+
+    /// <summary>Games pushed out of the full queue since the player last started a backfill (they stay in the history).</summary>
+    public int DroppedCount => _queue.DroppedCount;
+
+    /// <summary>
+    /// Why sending stopped until the player retries (a 4xx for the whole batch: <c>HTTP_403</c>, <c>NOT_AVAILABLE</c>,
+    /// the site's code...), or null while it has not.
+    /// </summary>
+    public string? Halted => _halt;
+
     /// <summary>Whether a backfill is still reading past games from the history.</summary>
     public bool Backfilling => _queue.BackfillAfter is not null;
 
+    /// <summary>
+    /// How far the backfill has read the history (rows read, rows in all), once it has read a page; null otherwise.
+    /// </summary>
+    public (int Done, int Total)? BackfillProgress => Backfilling ? _backfillProgress : null;
+
     /// <summary>When sending tries again after a failure (UTC); null while it is not paused.</summary>
-    public DateTime? RetryAt => _retryAt > UtcNow() ? _retryAt : null;
+    public DateTime? RetryAt => Later(_retryAt, _serverRetryAt) is var at && at > UtcNow() ? at : null;
+
+    /// <summary>Whether the player has something to retry: a stop, a pause, or parked games.</summary>
+    public bool CanRetry => _halt is not null || RetryAt is not null || ParkedCount > 0;
+
+    /// <summary>
+    /// Where one game of the history stands with the profile, for its marker in History: sent (with or without
+    /// statistics), waiting, parked or refused with the site's code, not sent and why, or not sent yet.
+    /// </summary>
+    public ProfileGameSync SyncOf(GameRecord game)
+    {
+        if (ProfileEvents.SkipReason(game) is { } reason)
+        {
+            return new ProfileGameSync(ProfileGameState.Skipped, reason);
+        }
+
+        var state = _accountSession() is { AccountId.Length: > 0 } session && _queue.Owner == session.AccountId
+            ? _queue.StateOf(ProfileEvents.GameEventId(game))
+            : default;
+        return state.State switch
+        {
+            ProfileSyncState.Sent => new(ProfileGameState.Sent, null),
+            ProfileSyncState.SentWithoutStatistics => new(ProfileGameState.SentWithoutStatistics, state.Code),
+            ProfileSyncState.Refused => new(ProfileGameState.Refused, state.Code),
+            ProfileSyncState.Parked => new(ProfileGameState.Parked, state.Code),
+            ProfileSyncState.Queued => new(_halt is not null || RetryAt is not null ? ProfileGameState.Paused : ProfileGameState.Queued, _halt),
+            _ when !_enabled() => new(ProfileGameState.Off, null),
+            _ when _accountSession() is not { AccountId.Length: > 0 } => new(ProfileGameState.SignedOut, null),
+            _ when ProfileEvents.ForGame(game, BaseHero) is { } e && ProfileEventSchema.Validate(e, UtcNow()) is { } field =>
+                new(ProfileGameState.Skipped, "INVALID:" + field),
+            _ => new(ProfileGameState.NotYet, null),
+        };
+    }
+
+    /// <summary>
+    /// The player's "Retry": a stop or a pause ends (a <c>Retry-After</c> the site named still holds), parked games go back
+    /// in the queue, and the sender looks at it now.
+    /// </summary>
+    public void RetryNow()
+    {
+        var parked = 0;
+        lock (_queueChange)
+        {
+            _halt = null;
+            _haltSession = null;
+            _failures = 0;
+            _retryAt = DateTime.MinValue;
+            if (Active && Adopt() is { } session)
+            {
+                parked = _queue.Unpark(UtcNow(), session.AccountId);
+                _queue.Flush();
+            }
+        }
+
+        Diag.Info($"profile upload: retry asked, {parked.ToString(CultureInfo.InvariantCulture)} parked games queued again");
+        SetStatus(_queue.PendingCount > 0 ? StatusKind.Waiting : _state.Kind);
+        _wake.Release();
+    }
 
     /// <summary>Whether sending is possible right now (signed in to a named account and the setting on).</summary>
     public bool Active => _enabled() && _accountSession() is { AccountId.Length: > 0 };
@@ -191,12 +319,16 @@ public sealed partial class ProfileUploader : IDisposable
                 return false;
             }
 
+            // The games the full queue pushed out are in the history: this backfill sends them.
+            _queue.ForgetDropped();
             if (_queue.BackfillAfter is null)
             {
                 _queue.BackfillAfter = 0;
-                _queue.Flush();
+                _backfillProgress = null;
                 Diag.Info("profile upload: backfill started");
             }
+
+            _queue.Flush();
         }
 
         Kick();
@@ -283,6 +415,12 @@ public sealed partial class ProfileUploader : IDisposable
                 _queue.BackfillAfter = page.Count < BackfillPageSize ? null : page[^1].Id;
                 _queue.Flush();
             }
+
+            if (_queue.BackfillAfter is { } read)
+            {
+                _backfillProgress = _history.UploadProgress(read);
+            }
+
             if (_queue.BackfillAfter is null)
             {
                 Diag.Info("profile upload: backfill has queued every past game");
@@ -320,26 +458,56 @@ public sealed partial class ProfileUploader : IDisposable
             && _accountSession() == session && _queue.Owner == session.AccountId;
     }
 
-    private TimeSpan Backoff(string reason)
+    /// <summary>
+    /// Pauses after a passing failure: 30 s doubling to 30 min, each up to a fifth longer at random, and never shorter than
+    /// the <c>Retry-After</c> the site named (at most <see cref="MaxRetryAfter"/>). Everything stays queued.
+    /// </summary>
+    private TimeSpan Backoff(string reason, TimeSpan? retryAfter = null)
     {
         _failures++;
         var wait = Min(TimeSpan.FromTicks(FirstRetry.Ticks << Math.Min(_failures - 1, 10)), MaxRetry);
-        _retryAt = UtcNow() + wait;
+        wait += TimeSpan.FromTicks((long)(wait.Ticks * 0.2 * Math.Clamp(Jitter(), 0, 1)));
+        var now = UtcNow();
+        if (retryAfter is { } asked)
+        {
+            asked = Min(asked, MaxRetryAfter);
+            _serverRetryAt = now + asked;
+            wait = asked > wait ? asked : wait;
+        }
+
+        _retryAt = now + wait;
         _activity?.Failed(SiteService.Games, reason, _retryAt);
         Diag.Info($"profile upload: sending paused ({reason}), next try in {wait.TotalSeconds.ToString("0", CultureInfo.InvariantCulture)} s");
         SetStatus(StatusKind.Retrying);
         return wait;
     }
 
+    /// <summary>
+    /// Stops sending after a 4xx for the whole batch that a retry would only repeat (403, 404, 410...): every event stays
+    /// queued, nothing is sent until <see cref="RetryNow"/>, another sign-in or a restart, and the account center says so.
+    /// </summary>
+    private TimeSpan Halt(string code, AccountSession session)
+    {
+        _halt = code;
+        _haltSession = session;
+        _activity?.Failed(SiteService.Games, code);
+        Diag.Info($"profile upload: sending stopped ({code}) until retried; {_queue.PendingCount.ToString(CultureInfo.InvariantCulture)} games kept");
+        SetStatus(StatusKind.Halted);
+        return Idle;
+    }
+
+    private static DateTime Later(DateTime a, DateTime b) => a > b ? a : b;
+
     private static string Describe(StatusState s)
     {
         var text = s.Kind switch
         {
-            StatusKind.Waiting or StatusKind.Retrying => string.Join(' ', new[]
+            StatusKind.Waiting or StatusKind.Retrying or StatusKind.Halted => string.Join(' ', new[]
             {
                 Loc.P("Upload.Status.Waiting", s.Pending),
                 s.Backfilling ? Loc.T("Upload.Status.MoreFollow") : null,
                 s.Kind == StatusKind.Retrying ? Loc.T("Upload.Status.Retrying") : null,
+                s.Kind == StatusKind.Halted ? Loc.T("Upload.Status.Halted") : null,
             }.OfType<string>()),
             StatusKind.Done => Loc.T("Upload.Status.Done"),
             _ => string.Empty,
@@ -354,6 +522,7 @@ public sealed partial class ProfileUploader : IDisposable
             s.WithoutStatistics > 0 ? Loc.P("Upload.Status.WithoutStatistics", s.WithoutStatistics) : null,
             s.Refused > 0 ? Loc.P("Upload.Status.Refused", s.Refused) : null,
             s.NotSent > 0 ? Loc.P("Upload.Status.NotSent", s.NotSent) : null,
+            s.Parked > 0 ? Loc.P("Upload.Status.Parked", s.Parked) : null,
         }.OfType<string>().ToList();
         return problems.Count == 0 ? text : text + " " + Loc.F("Upload.Status.SeeLog", string.Join(", ", problems));
     }
@@ -362,7 +531,7 @@ public sealed partial class ProfileUploader : IDisposable
 
     private void SetStatus(StatusKind kind)
     {
-        var state = new StatusState(kind, _queue.PendingCount, Backfilling, _withoutStatistics, _refused, _notSent);
+        var state = new StatusState(kind, _queue.PendingCount, Backfilling, _withoutStatistics, _refused, _notSent, _queue.ParkedCount, _queue.DroppedCount, BackfillProgress, _halt);
         if (state != _state)
         {
             _state = state;
@@ -375,10 +544,12 @@ public sealed partial class ProfileUploader : IDisposable
         None,
         Waiting,
         Retrying,
+        Halted,
         Done,
     }
 
-    private sealed record StatusState(StatusKind Kind, int Pending, bool Backfilling, int WithoutStatistics, int Refused, int NotSent);
+    private sealed record StatusState(StatusKind Kind, int Pending, bool Backfilling, int WithoutStatistics, int Refused, int NotSent, int Parked, int Dropped,
+        (int Done, int Total)? Progress, string? Halt);
 
     private async Task LoopAsync(CancellationToken cancellationToken)
     {

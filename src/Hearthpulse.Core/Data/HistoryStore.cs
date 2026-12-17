@@ -218,6 +218,26 @@ public sealed partial class HistoryStore
         }
     }
 
+    /// <summary>
+    /// How far a profile backfill has read (<see cref="PageForUpload"/>): the rows up to <paramref name="afterId"/> and
+    /// all rows it reads, imported games left out as there.
+    /// </summary>
+    public (int Done, int Total) UploadProgress(long afterId)
+    {
+        lock (_gate)
+        {
+            using var connection = Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT COUNT(*), COALESCE(SUM(CASE WHEN id <= $after THEN 1 ELSE 0 END), 0) FROM games "
+                + $"WHERE source NOT IN ('{Migration.HdtImport.Source}', '{Migration.FirestoneImport.Source}');";
+            command.Parameters.AddWithValue("$after", afterId);
+            using var reader = command.ExecuteReader();
+            return reader.Read()
+                ? (Convert.ToInt32(reader.GetInt64(1), CultureInfo.InvariantCulture), Convert.ToInt32(reader.GetInt64(0), CultureInfo.InvariantCulture))
+                : (0, 0);
+        }
+    }
+
     public IReadOnlyList<GameRecord> Recent(int limit = 200, string? modeFilter = null)
     {
         var where = modeFilter switch

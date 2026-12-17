@@ -83,8 +83,8 @@
     <!-- A win rate (WinFraction, WinSign) on a 0–100 % bar in its colour, with a tick at 50 % -->
     <DataTemplate x:Key="WinScaleBar">
         <Grid Width="64" Height="11" VerticalAlignment="Center">
-            <Border Height="7" CornerRadius="2" Background="{StaticResource Surface3}" />
-            <Border Height="7" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding WinSign, Converter={StaticResource SignBrush}}"
+            <Border Height="7" Background="{StaticResource Surface3}" />
+            <Border Height="7" HorizontalAlignment="Left" Background="{Binding WinSign, Converter={StaticResource SignBrush}}"
                     Width="{Binding WinFraction, Converter={StaticResource Fraction}, ConverterParameter=64}" />
             <Border Width="1" HorizontalAlignment="Center" Background="{StaticResource Text}" Opacity="0.45" />
         </Grid>
@@ -102,7 +102,7 @@
         </Style.Triggers>
     </Style>
     <Style x:Key="StatsPortrait" TargetType="Border">
-        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Background" Value="{StaticResource Surface4}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -304,7 +304,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Border Width="50" Height="50" Style="{StaticResource StatsPortrait}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
+                    <Border Width="50" Height="50" Style="{StaticResource StatsPortrait}" BorderBrush="{StaticResource Border}" BorderThickness="1"
                             i:CardArt.Portrait="{Binding HeroCardId}" />
                     <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
                         <TextBlock Text="{i:Loc Stats.Bg.PlayedAs}" Style="{StaticResource Label}" FontSize="{StaticResource FontSizeSmall}" />
@@ -379,7 +379,7 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Width="46" Height="46" Style="{StaticResource StatsPortrait}" VerticalAlignment="Top" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
+                <Border Width="46" Height="46" Style="{StaticResource StatsPortrait}" VerticalAlignment="Top" BorderBrush="{StaticResource Border}" BorderThickness="1"
                         i:CardArt.Portrait="{Binding HeroCardId}" />
                 <StackPanel Grid.Column="1" Margin="12,0,0,0">
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" />

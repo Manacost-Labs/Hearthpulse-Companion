@@ -226,8 +226,8 @@
                                                            Visibility="{Binding DeckScore, Converter={StaticResource Vis}}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{i:Loc Stats.Arena.RecordTip}">
-                                                <Border Width="90" Height="7" CornerRadius="2" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                    <Border HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource Accent}"
+                                                <Border Width="90" Height="7" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                    <Border HorizontalAlignment="Left" Background="{StaticResource Accent}"
                                                             Width="{Binding WinFraction, Converter={StaticResource Fraction}, ConverterParameter=90}" />
                                                 </Border>
                                                 <TextBlock Text="{Binding Record}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" MinWidth="44" TextAlignment="Right" />

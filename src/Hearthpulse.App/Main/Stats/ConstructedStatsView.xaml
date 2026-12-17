@@ -18,8 +18,8 @@
                 <TextBlock DockPanel.Dock="Top" Text="{Binding RankOffReason}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
                            Visibility="{Binding CtRankOffShown, Converter={StaticResource Vis}}" />
                 <!-- No ranked games of this format yet (or no rank read, with reading off): one line, as the Decks card above, instead of a blank 210 px chart -->
-                <TextBlock DockPanel.Dock="Top" Text="{Binding CtRankEmpty}" Style="{StaticResource Caption}" Margin="0,8" TextWrapping="Wrap"
-                           Visibility="{Binding CtRankChart, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                <ContentControl DockPanel.Dock="Top" Style="{DynamicResource EmptyState}" Tag="&#xF012A;" Content="{Binding CtRankEmpty}"
+                                Visibility="{Binding CtRankChart, Converter={StaticResource Vis}, ConverterParameter=!}" />
                 <c:StatsLineChart x:Name="RankChart" Height="210" Points="{Binding CtRankChart}" HoverTemplate="{StaticResource CtHoverCard}"
                                   EmptyText="{Binding CtRankEmpty}" Visibility="{Binding CtRankChart, Converter={StaticResource Vis}}" />
             </DockPanel>

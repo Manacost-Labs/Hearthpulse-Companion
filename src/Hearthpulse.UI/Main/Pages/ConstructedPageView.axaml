@@ -117,7 +117,13 @@
                                 <DataTemplate x:DataType="m:DeckRow">
                                     <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                             Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).OpenDeck}" CommandParameter="{Binding}">
-                                        <Border Classes="row" Padding="13,9" Margin="0,0,0,3">
+                                        <Border Classes="row" Padding="12,8" Margin="0,0,0,4">
+                                            <DockPanel>
+                                            <!-- The class hero, a square thumb at the row's edge -->
+                                            <Border Name="DeckHero" DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center"
+                                                    CornerRadius="{StaticResource RadiusSmall}" ClipToBounds="True" Background="{StaticResource Surface3}"
+                                                    BorderBrush="{StaticResource Border}" BorderThickness="1" IsVisible="{Binding HasHero}"
+                                                    i:CardArt.Portrait="{Binding HeroCardId}" />
                                             <Grid Classes="deckRow" i:Tight.Below="560" ColumnDefinitions="*,Auto,Auto,22" RowDefinitions="Auto,Auto">
                                                 <StackPanel Classes="deckTitle">
                                                     <TextBlock Text="{Binding Name}" Classes="deckText" FontWeight="SemiBold" ToolTip.Tip="{Binding Name}" />
@@ -125,16 +131,18 @@
                                                     <TextBlock Text="{Binding Versions}" Classes="caption" Foreground="{StaticResource Info}"
                                                                IsVisible="{Binding Versions, Converter={StaticResource Truthy}}" ToolTip.Tip="{i:Loc Main.Ct.VersionsTip}" />
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding Record}" VerticalAlignment="Center" TextAlignment="Right" Classes="caption deckRecord"
+                                                <TextBlock Text="{Binding Record}" VerticalAlignment="Center" TextAlignment="Right" Classes="caption deckRecord tabular"
                                                            ToolTip.Tip="{i:Loc Main.Ct.RecordTip}" />
                                                 <Panel Classes="deckWin" VerticalAlignment="Center">
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Main.Table.WinRate}">
                                                         <c:WinBar Width="80" Height="8" VerticalAlignment="Center" Fraction="{Binding WinFraction}" Games="{Binding Games}" Few="{Binding Few}" />
-                                                        <TextBlock Text="{Binding WinRate}" Width="50" TextAlignment="Right" FontWeight="Bold" />
+                                                        <TextBlock Text="{Binding WinRate}" Width="50" TextAlignment="Right" FontWeight="Bold" Classes="tabular"
+                                                                   Foreground="{Binding WinSign, Converter={StaticResource SignBrush}, ConverterParameter=text}" />
                                                     </StackPanel>
                                                 </Panel>
                                                 <TextBlock Grid.Column="3" Grid.RowSpan="2" Text="&#xF0142;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                             </Grid>
+                                            </DockPanel>
                                         </Border>
                                     </Button>
                                 </DataTemplate>

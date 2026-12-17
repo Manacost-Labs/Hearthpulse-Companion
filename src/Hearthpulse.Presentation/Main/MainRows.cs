@@ -70,10 +70,16 @@ public sealed record DeckRow(
     double WinFraction,
     string LastPlayed,
     string? DeckCode,
-    string Versions = "") : IImmutableView
+    string Versions = "",
+    string HeroCardId = "") : IImmutableView
 {
     /// <summary>Too few games to tell: the win bar is faded.</summary>
     public bool Few => Games < Hearthpulse.Core.Stats.DeckDetails.SmallSample;
+
+    /// <summary>The win rate's colour: green from 50 %, red under it, plain text while there are too few games to tell.</summary>
+    public int WinSign => Games == 0 || Few ? 0 : WinFraction >= 0.5 ? 1 : -1;
+
+    public bool HasHero => HeroCardId.Length > 0;
 
     /// <summary>"Warrior · 10 Nov" under the name; the date alone when the name already says the class.</summary>
     public string Caption => Class.Length == 0 || RowText.NameHasClass(Name, Class) ? LastPlayed : $"{Class} · {LastPlayed}";

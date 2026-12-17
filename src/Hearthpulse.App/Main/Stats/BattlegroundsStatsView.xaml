@@ -141,8 +141,8 @@
                                     <c:MiniBars Grid.Column="4" Height="32" Margin="16,0,0,0" Values="{Binding PlacesYou}" Compare="{Binding PlacesGlobal}" />
                                     <StackPanel Grid.Column="5" HorizontalAlignment="Right" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Border Width="56" Height="6" CornerRadius="3" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                <Border HorizontalAlignment="Left" CornerRadius="3" Background="{StaticResource Accent}"
+                                            <Border Width="56" Height="6" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                <Border HorizontalAlignment="Left" Background="{StaticResource Accent}"
                                                         Width="{Binding AverageFraction, Converter={StaticResource Fraction}, ConverterParameter=56}" />
                                             </Border>
                                             <TextBlock Text="{Binding AveragePlace}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}" />
@@ -151,8 +151,8 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="6" Width="110" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding DataContext.BgHeroAllColumns, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Vis}}">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Border Width="48" Height="6" CornerRadius="3" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                <Border HorizontalAlignment="Left" CornerRadius="3" Background="{StaticResource Accent}"
+                                            <Border Width="48" Height="6" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                <Border HorizontalAlignment="Left" Background="{StaticResource Accent}"
                                                         Width="{Binding PickFraction, Converter={StaticResource Fraction}, ConverterParameter=48}" />
                                             </Border>
                                             <TextBlock Text="{Binding PickRate}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}" />

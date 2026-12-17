@@ -86,11 +86,11 @@
                             Visibility="{Binding DivineShield, Converter={StaticResource Vis}}" />
                     <ContentControl Template="{StaticResource CardPlaceholder}" Margin="6,10,6,6" />
                     <Image i:CardArt.Card="{Binding CardId}" Stretch="Uniform" />
-                    <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1.5"
+                    <Border Width="24" Height="24" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1.5"
                             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,103,0,0" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
                         <TextBlock Text="{Binding Attack}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1.5"
+                    <Border Width="24" Height="24" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1.5"
                             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,103,0,0" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
                         <TextBlock x:Name="Hp" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>

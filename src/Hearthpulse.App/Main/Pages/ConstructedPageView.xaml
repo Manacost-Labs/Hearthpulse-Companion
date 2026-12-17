@@ -84,6 +84,12 @@
                                 <DataTemplate DataType="{x:Type m:DeckRow}">
                                     <Button Style="{StaticResource RowButton}" Command="{Binding DataContext.OpenDeck, RelativeSource={RelativeSource AncestorType=Window}}"
                                             CommandParameter="{Binding}">
+                                        <DockPanel>
+                                        <!-- The class hero, a square thumb at the row's edge -->
+                                        <Border x:Name="DeckHero" DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center"
+                                                CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}"
+                                                BorderBrush="{StaticResource Border}" BorderThickness="1" Visibility="{Binding HasHero, Converter={StaticResource Vis}}"
+                                                i:CardArt.Portrait="{Binding HeroCardId}" />
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -101,10 +107,12 @@
                                                        ToolTip="{i:Loc Main.Ct.RecordTip}" />
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{i:Loc Main.Table.WinRate}">
                                                 <c:WinBar Width="80" Height="8" VerticalAlignment="Center" Fraction="{Binding WinFraction}" Games="{Binding Games}" Few="{Binding Few}" />
-                                                <TextBlock Text="{Binding WinRate}" Width="50" TextAlignment="Right" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding WinRate}" Width="50" TextAlignment="Right" FontWeight="Bold" Typography.NumeralAlignment="Tabular"
+                                                           Foreground="{Binding WinSign, Converter={StaticResource SignBrush}, ConverterParameter=text}" />
                                             </StackPanel>
                                             <TextBlock Grid.Column="3" Text="&#xF0142;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                         </Grid>
+                                        </DockPanel>
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

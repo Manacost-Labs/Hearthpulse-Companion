@@ -178,7 +178,7 @@
                             <DataTemplate x:DataType="k:CardArchetypeRow">
                                 <Border Classes="row" Padding="8,6">
                                     <Grid ColumnDefinitions="36,*,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
-                                        <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource Surface4}" ClipToBounds="True" HorizontalAlignment="Left"
+                                        <Border Width="28" Height="28" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface4}" ClipToBounds="True" HorizontalAlignment="Left"
                                                 VerticalAlignment="Center" i:CardArt.Portrait="{Binding HeroId}" />
                                         <StackPanel Grid.Column="1" Classes="cardName" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -226,7 +226,7 @@
                             <DataTemplate x:DataType="k:CardMulliganRow">
                                 <Border Classes="row" Padding="8,6">
                                     <Grid ColumnDefinitions="36,*,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
-                                        <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource Surface4}" ClipToBounds="True" HorizontalAlignment="Left"
+                                        <Border Width="28" Height="28" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface4}" ClipToBounds="True" HorizontalAlignment="Left"
                                                 VerticalAlignment="Center" i:CardArt.Portrait="{Binding HeroId}" />
                                         <StackPanel Grid.Column="1" Classes="cardName" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />

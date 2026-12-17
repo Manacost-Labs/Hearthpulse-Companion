@@ -185,23 +185,23 @@
         <Setter Property="Margin" Value="0,10,0,10" />
     </Style>
 
-    <!-- An empty list: the section's glyph in a cookie over one short line, centred. Tag = glyph, Content = text. -->
+    <!-- An empty list (Graphite's compact empty box): the section's glyph, muted, beside one short line on the flat groove
+         fill, the width of the card and 64 high, instead of a centred cookie. Tag = glyph, Content = text. -->
     <Style x:Key="EmptyState" TargetType="ContentControl">
         <Setter Property="Focusable" Value="False" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="Margin" Value="0,14,0,8" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="0,8,0,8" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
-                    <StackPanel>
-                        <Grid Width="48" Height="48" HorizontalAlignment="Center">
-                            <c:Scallop Fill="{StaticResource AccentContainer}" Lobes="9" Depth="0.12" />
-                            <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Icon}" FontSize="22"
-                                       Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Grid>
-                        <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}" TextAlignment="Center"
-                                   TextWrapping="Wrap" MaxWidth="440" Margin="0,10,0,0" />
-                    </StackPanel>
+                    <Border Background="{StaticResource GrooveFill}" MinHeight="64" Padding="16,8">
+                        <DockPanel VerticalAlignment="Center">
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Icon}" FontSize="20"
+                                       Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

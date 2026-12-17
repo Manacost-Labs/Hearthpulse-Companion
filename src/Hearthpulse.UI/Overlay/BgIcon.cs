@@ -280,7 +280,7 @@ public sealed class TavernTierShield : Control
 
         var family = this.TryFindResource("DisplayFont", ActualThemeVariant, out var value) && value is FontFamily found ? found : FontFamily.Default;
         var digit = new FormattedText(Tier.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(family, FontStyle.Normal, FontWeight.Bold), height * BgIconSet.TierNumberSize, Brushes.White);
+            new Typeface(family, FontStyle.Normal, FontWeight.SemiBold), height * BgIconSet.TierNumberSize, Brushes.White);
         if (digit.BuildGeometry(new Point((Bounds.Width - digit.Width) / 2, (height * BgIconSet.TierNumberMiddle) - (digit.Height / 2))) is not { } glyphs)
         {
             return;
@@ -409,7 +409,7 @@ public sealed class TierMark : Decorator
         if (graded)
         {
             value.FontFamily = BgIcons.Resource<FontFamily>("DisplayFont") ?? FontFamily.Default;
-            value.FontWeight = FontWeight.ExtraBold;
+            value.FontWeight = FontWeight.SemiBold;
             value.FontSize = BgIcons.FontSize(size.NumberSize);
             value.FontFeatures = [new FontFeature { Tag = "tnum", Value = 1 }];
             value.Foreground = ThemeBrushes.Get("Text");
@@ -494,7 +494,7 @@ public sealed class TierMark : Decorator
                 Text = graded ? Letter : "–",
                 FontFamily = BgIcons.Resource<FontFamily>("DisplayFont") ?? FontFamily.Default,
                 FontSize = BgIcons.FontSize(size.LetterSize),
-                FontWeight = size.CapsuleWidth > 0 ? FontWeight.ExtraBold : FontWeight.Bold,
+                FontWeight = FontWeight.SemiBold,
                 Foreground = ThemeBrushes.Get(graded ? "Ink" : "Muted"),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,

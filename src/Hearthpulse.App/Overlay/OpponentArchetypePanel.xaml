@@ -37,7 +37,7 @@
                               Visibility="{Binding ArchetypeTier, Converter={StaticResource Vis}}"
                               Background="Transparent" ToolTip="{i:Loc Overlay.Tier.Meta}" o:OverlayHit.Interactive="True">
                             <c:Scallop Fill="{Binding ArchetypeTier, Converter={StaticResource KeyBrush}}" Lobes="9" Depth="0.1" />
-                            <TextBlock Text="{Binding ArchetypeTier}" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource Ink}"
+                            <TextBlock Text="{Binding ArchetypeTier}" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                         <TextBlock Text="{Binding ArchetypeName}" Style="{StaticResource OverlayHeaderTitle}" />

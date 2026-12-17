@@ -21,7 +21,7 @@
         <!-- Line heights are fixed so the two rows keep the card at 62 units whatever the fonts measure -->
         <Style Selector="TextBlock.pct">
             <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
             <Setter Property="LineHeight" Value="26" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -74,7 +74,7 @@
         </Style>
         <Style Selector="TextBlock.stripNumber">
             <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
             <Setter Property="LineHeight" Value="18" />
             <Setter Property="Margin" Value="3,0,0,0" />

@@ -19,7 +19,7 @@
             <!-- A slide's leading line: a label over a large value ("Your day" / "Saturday") -->
             <Style x:Key="SlideValue" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
                 <Setter Property="Foreground" Value="{StaticResource StatText}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
@@ -34,7 +34,7 @@
             </Style>
             <Style x:Key="TrioValue" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
                 <Setter Property="Foreground" Value="{StaticResource StatText}" />
             </Style>
@@ -97,7 +97,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="BackButton" Style="{StaticResource IconButton}" Content="&#xF0141;" Command="{Binding WrappedBack}" IsEnabled="{Binding WrappedCanGoBack}"
                                     ToolTip="{Binding WrappedBackTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding WrappedBackName}" />
-                            <TextBlock x:Name="PeriodTitle" Text="{Binding WrappedTitle}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeSubhead}"
+                            <TextBlock x:Name="PeriodTitle" Text="{Binding WrappedTitle}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}"
                                        Margin="12,0" VerticalAlignment="Center" />
                             <Button x:Name="ForwardButton" Style="{StaticResource IconButton}" Content="&#xF0142;" Command="{Binding WrappedForward}" IsEnabled="{Binding WrappedCanGoForward}"
                                     ToolTip="{Binding WrappedForwardTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding WrappedForwardName}" />
@@ -117,7 +117,7 @@
                             <Grid HorizontalAlignment="Left">
                                 <StackPanel>
                                     <!-- Ideal formatting: the window's Display mode draws glyphs this large poorly -->
-                                    <TextBlock x:Name="HeroNumber" Text="{Binding Recap.Number}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeHero}"
+                                    <TextBlock x:Name="HeroNumber" Text="{Binding Recap.Number}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHero}"
                                                Foreground="{StaticResource StatText}" Margin="0,16,0,0" TextOptions.TextFormattingMode="Ideal" />
                                     <TextBlock Text="{Binding Recap.Caption}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Background="Transparent" ToolTip="{Binding Recap.DeltaTip}"
@@ -273,7 +273,7 @@
                                    Visibility="{Binding Recap.HasAchievementsNote, Converter={StaticResource Vis}}" />
                         <StackPanel Visibility="{Binding Recap.HasAchievements, Converter={StaticResource Vis}}">
                             <WrapPanel Margin="0,0,0,8">
-                                <TextBlock Text="{Binding Recap.AchievementsCount}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeHeadline}"
+                                <TextBlock Text="{Binding Recap.AchievementsCount}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}"
                                            Foreground="{StaticResource StatText}" VerticalAlignment="Bottom" Margin="0,0,16,0" />
                                 <TextBlock Text="{Binding Recap.AchievementsPoints}" Style="{StaticResource Label}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
                             </WrapPanel>

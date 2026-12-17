@@ -194,7 +194,7 @@
                             <StackPanel Orientation="Horizontal" Background="Transparent">
                                 <TextBlock Text="&#xF051F;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}"
                                            VerticalAlignment="Center" Margin="0,0,4,0" />
-                                <TextBlock Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold"
+                                <TextBlock Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold"
                                            Foreground="{StaticResource Text}" VerticalAlignment="Center" />
                             </StackPanel>
                         </ControlTemplate>

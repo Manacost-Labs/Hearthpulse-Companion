@@ -54,20 +54,20 @@
                                  dark one with a question mark: an empty light seal read as a missing picture -->
                             <Panel DockPanel.Dock="Left" Width="42" Height="42" VerticalAlignment="Center">
                                 <c:Scallop Fill="{Binding Tier, Converter={StaticResource KeyBrush}}" Lobes="9" Depth="0.1" IsVisible="{Binding Tier, Converter={StaticResource Truthy}}" />
-                                <TextBlock Text="{Binding Tier}" FontFamily="{DynamicResource DisplayFont}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Ink}"
+                                <TextBlock Text="{Binding Tier}" FontFamily="{DynamicResource DisplayFont}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <c:Scallop Fill="{StaticResource Surface3}" Lobes="9" Depth="0.1" IsVisible="{Binding Tier, Converter={StaticResource Truthy}, ConverterParameter=!}" />
-                                <TextBlock Text="?" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="Bold" Foreground="{StaticResource Muted}"
+                                <TextBlock Text="?" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Tier, Converter={StaticResource Truthy}, ConverterParameter=!}" />
                             </Panel>
                             <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xF04CE;" Classes="icon" FontSize="15" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,4,0"
                                                IsVisible="{Binding IsBest}" />
-                                    <TextBlock Text="{Binding Number}" FontFamily="{DynamicResource DisplayFont}" FontSize="20" FontWeight="Bold"
+                                    <TextBlock Text="{Binding Number}" FontFamily="{DynamicResource DisplayFont}" FontSize="20" FontWeight="SemiBold"
                                                Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" VerticalAlignment="Center"
                                                IsVisible="{Binding Tier, Converter={StaticResource Truthy}}" />
-                                    <TextBlock Text="{Binding Number}" FontFamily="{DynamicResource DisplayFont}" FontSize="20" FontWeight="Bold"
+                                    <TextBlock Text="{Binding Number}" FontFamily="{DynamicResource DisplayFont}" FontSize="20" FontWeight="SemiBold"
                                                Foreground="{StaticResource Muted}" VerticalAlignment="Center"
                                                IsVisible="{Binding Tier, Converter={StaticResource Truthy}, ConverterParameter=!}" />
                                 </StackPanel>

@@ -113,9 +113,9 @@
          Same as the WPF ThemeTile. -->
     <DataTemplate x:Key="ThemeTile" x:DataType="m:ThemeChoice">
         <Border Classes="themeTile" Classes.selected="{Binding Selected}" Width="132" CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}"
-                BorderThickness="1.5" Padding="8">
+                BorderThickness="1.5" Padding="8,6">
             <StackPanel>
-                <Panel Height="66" ClipToBounds="True">
+                <Panel Height="52" ClipToBounds="True">
                     <Path Data="{Binding Motif}" Stretch="Uniform" Width="70" Height="70" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                           Margin="0,0,-18,-20" Stroke="{Binding Accent}" StrokeThickness="1" Opacity="0.3" />
                     <Grid ColumnDefinitions="26,*">
@@ -139,7 +139,7 @@
                         </Border>
                     </Grid>
                 </Panel>
-                <DockPanel Margin="2,8,0,0">
+                <DockPanel Margin="2,4,0,0">
                     <TextBlock DockPanel.Dock="Right" Text="&#xF012C;" Classes="icon" FontSize="15" Foreground="{Binding Accent}" IsVisible="{Binding Selected}" />
                     <TextBlock Text="{Binding Name}" Foreground="{Binding Text}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                VerticalAlignment="Center" />

@@ -76,7 +76,7 @@
                             <ColumnDefinition Width="30" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Count}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
+                        <TextBlock Text="{Binding Count}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
                                    Foreground="{Binding Sign, Converter={StaticResource SignBrush}}" />
                         <Border Grid.Column="1" Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" c:RoundClip.Radius="4">
                             <!-- The deck tile at its own shape (256x59: 121 wide at 28 high) at the right end, the name running over it -->

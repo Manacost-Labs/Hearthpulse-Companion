@@ -152,7 +152,7 @@
                     </TextBlock>
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,10">
                         <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="18,6">
-                            <TextBlock Text="{Binding AccountUserCode}" FontFamily="{StaticResource DisplayFont}" FontWeight="ExtraBold" FontSize="{StaticResource FontSizeStat}"
+                            <TextBlock Text="{Binding AccountUserCode}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeStat}"
                                        Foreground="{StaticResource Accent}" />
                         </Border>
                         <Button Style="{StaticResource GhostButton}" Command="{Binding CopyAccountCode}" VerticalAlignment="Center" Margin="12,0,0,0">

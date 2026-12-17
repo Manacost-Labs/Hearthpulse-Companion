@@ -36,7 +36,7 @@ public static partial class UpdateService
     /// <summary>The newest release's page, for a "Download" link when the release reply named no page of its own.</summary>
     public static Uri ReleasesPage { get; } = new($"https://github.com/{RepoOwner}/{RepoName}/releases/latest");
 
-    /// <summary>The running version (the Version property of every project), e.g. "0.4.0".</summary>
+    /// <summary>The running version, e.g. "0.4.0": the one source of the sidebar's version and Settings → About.</summary>
     public static string CurrentVersion { get; } = ReadCurrentVersion();
 
     /// <summary>Compares dotted versions, ignoring a leading "v" and any "-" or "+" suffix: older -1, same 0, newer 1.</summary>
@@ -392,8 +392,11 @@ public static partial class UpdateService
 
     private static string ReadCurrentVersion()
     {
-        var assembly = typeof(UpdateService).Assembly;
-        var informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        // The started app's version (Hearthpulse.App, Hearthpulse.Desktop: their csproj holds it), so the sidebar and
+        // Settings → About say the same in a local build too; this assembly when no Hearthpulse app started the process (tests)
+        var entry = Assembly.GetEntryAssembly();
+        var assembly = entry?.GetName().Name?.StartsWith("Hearthpulse", StringComparison.Ordinal) == true ? entry : typeof(UpdateService).Assembly;
+        var informational =assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         var version = informational is { Length: > 0 } ? informational : assembly.GetName().Version?.ToString(3);
         if (version is null or { Length: 0 })
         {

@@ -370,7 +370,7 @@
                     </Grid.ColumnDefinitions>
                     <Grid Width="40" Height="40" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding TierTip}" o:OverlayHit.Interactive="True">
                         <c:Scallop Fill="{Binding Tier, Converter={StaticResource KeyBrush}}" Lobes="9" Depth="0.1" />
-                        <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="Bold" Foreground="{StaticResource Ink}"
+                        <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
                     <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
@@ -530,7 +530,7 @@
                     <!-- Rank among the options: "Mark the best" only -->
                     <Grid x:Name="RankCookie" Width="32" Height="32" VerticalAlignment="Center" Visibility="Collapsed">
                         <c:Scallop x:Name="Cookie" Fill="{StaticResource Surface4}" Lobes="8" Depth="0.1" />
-                        <TextBlock x:Name="RankText" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLead}" FontWeight="Bold" Foreground="{StaticResource Text}"
+                        <TextBlock x:Name="RankText" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Run Text="#" FontSize="{StaticResource FontSizeMicro}" /><Run Text="{Binding Rank, Mode=OneWay}" />
                         </TextBlock>

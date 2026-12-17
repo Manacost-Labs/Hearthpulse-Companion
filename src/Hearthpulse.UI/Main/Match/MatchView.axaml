@@ -154,9 +154,9 @@
                                     <TextBlock Text="&#xF068C;" Classes="icon resultGlyph loss" FontSize="{StaticResource FontSizeSubhead}" Foreground="{StaticResource Negative}" />
                                     <TextBlock Text="&#xF0538;" Classes="icon resultGlyph first" FontSize="{StaticResource FontSizeSubhead}" Foreground="{StaticResource RarityLegendary}" />
                                 </Panel>
-                                <TextBlock Text="{Binding Header.Result}" FontFamily="{DynamicResource DisplayFont}" FontWeight="ExtraBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Center"
+                                <TextBlock Text="{Binding Header.Result}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Center"
                                            Foreground="{Binding Header.ResultKey, Converter={StaticResource KeyBrush}}" IsVisible="{Binding !Header.First}" />
-                                <TextBlock Text="{Binding Header.Result}" FontFamily="{DynamicResource DisplayFont}" FontWeight="ExtraBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Center"
+                                <TextBlock Text="{Binding Header.Result}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Center"
                                            Foreground="{StaticResource RarityLegendary}" IsVisible="{Binding Header.First}" />
                             </StackPanel>
                         </Border>
@@ -297,7 +297,7 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
                                 <Button Classes="ghost" Focusable="False" Padding="10,4" MinWidth="44" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding CycleSpeed}"
                                         ToolTip.Tip="{i:Loc Match.Player.SpeedTip}">
-                                    <TextBlock Text="{Binding SpeedText}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding SpeedText}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                 </Button>
                                 <TextBlock Text="{Binding Position}" Classes="caption" VerticalAlignment="Center" Margin="12,0" />
                             </StackPanel>
@@ -332,7 +332,7 @@
                                     <ItemsControl ItemsSource="{Binding Top.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
                                     <Border Classes="stepBar" Classes.mine="{Binding LocalActs}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0" mt:MatchArrowLayer.Middle="True">
                                         <DockPanel>
-                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Turn}" Classes="stepTurn" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" Margin="0,0,12,0"
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Turn}" Classes="stepTurn" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" Margin="0,0,12,0"
                                                        VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding Action}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Detail}" />
                                         </DockPanel>
@@ -412,7 +412,7 @@
                                     Classes.lost="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).BattlegroundsLost}"
                                     CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0">
                                 <DockPanel>
-                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" Classes="stepTitle" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" Margin="0,0,12,0"
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" Classes="stepTitle" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" Margin="0,0,12,0"
                                                VerticalAlignment="Center" />
                                     <Border DockPanel.Dock="Right" Classes="pill" Background="{StaticResource Surface3}" Margin="10,0,0,0" VerticalAlignment="Center"
                                             IsVisible="{Binding ResultKey, Converter={StaticResource Truthy}}">
@@ -685,7 +685,7 @@
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,10">
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Result}" FontWeight="Bold" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding Detail}" Classes="caption" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
                                 <WrapPanel>
@@ -724,7 +724,7 @@
                             <DataTemplate x:DataType="r:MatchLobbyRow">
                                 <Border Classes="row" Padding="10,6">
                                     <Grid ColumnDefinitions="48,Auto,*">
-                                        <TextBlock Text="{Binding Place}" Classes.you="{Binding Local}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Place}" Classes.you="{Binding Local}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                         <Border Grid.Column="1" Width="32" Height="32" CornerRadius="16" Margin="0,0,12,0" Background="{StaticResource Surface4}" ClipToBounds="True"
                                                 i:CardArt.Portrait="{Binding HeroCardId}" />
                                         <TextBlock Grid.Column="2" Text="{Binding Hero}" Classes.you="{Binding Local}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />

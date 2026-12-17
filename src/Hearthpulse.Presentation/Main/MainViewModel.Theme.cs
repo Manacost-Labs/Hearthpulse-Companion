@@ -34,6 +34,18 @@ public sealed record ThemeChoice(string Key, string Name, Brush Background, Brus
     /// <summary>The gallery tile's frame: the theme's accent on the theme in use, its plates' edge on the others.</summary>
     public Brush? Frame => Selected ? Accent : Edge;
 
+    /// <summary>The gallery tile's narrowest width; the tiles of a row share what is left to the section's right edge.</summary>
+    public const double GalleryTileMinWidth = 172;
+
+    /// <summary>The gap after each gallery tile (the swatch's right margin, given back by the gallery's -8 margin).</summary>
+    public const double GalleryTileGap = 8;
+
+    /// <summary>
+    /// The gallery's columns in a <paramref name="width"/> wide list (its -8 margin included): as many tiles as keep
+    /// <see cref="GalleryTileMinWidth"/>, stretched over the row, so the last tile ends at the section's edge.
+    /// </summary>
+    public static int GalleryColumns(double width) => Math.Max(1, (int)(width / (GalleryTileMinWidth + GalleryTileGap)));
+
     /// <summary>The accessible name of a gallery tile: the theme and whether it is on.</summary>
     public string Description => Selected ? Loc.F("Settings.Gallery.Current", Name) : Name;
 

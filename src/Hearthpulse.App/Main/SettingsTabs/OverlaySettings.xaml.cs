@@ -29,8 +29,8 @@ public partial class OverlaySettings : UserControl
     }
 
     /// <summary>
-    /// Below this width the look block puts its preview under the controls: beside a 256 preview the controls would get
-    /// less than the sliders' one-line label column (about 216 in Russian) and the 280 control column.
+    /// Below this width the look block puts its preview under the controls: beside a 272 preview the controls would get
+    /// less than the sliders' one-line label column (about 216 in Russian) and the 264 control column.
     /// </summary>
     internal const double NarrowLook = 680;
 
@@ -38,14 +38,14 @@ public partial class OverlaySettings : UserControl
     private void OnLookSize(object sender, SizeChangedEventArgs e)
     {
         // Also too narrow when the sliders' label column (a longer translation, a larger interface size) would leave a
-        // label no room beside the 280 control column
+        // label no room beside the 264 control column
         var label = Math.Max(SizeLabel.DesiredSize.Width, OpacityLabel.DesiredSize.Width);
-        var narrow = e.NewSize.Width < NarrowLook || e.NewSize.Width - 16 - 256 < label + 280; // the label's own right margin is the gap
+        var narrow = e.NewSize.Width < NarrowLook || e.NewSize.Width - 16 - 272 < label + 264; // the label's own right margin is the gap
         Grid.SetColumnSpan(LookControls, narrow ? 3 : 1);
         Grid.SetRow(LookPreview, narrow ? 1 : 0);
         Grid.SetColumn(LookPreview, narrow ? 0 : 2);
         Grid.SetColumnSpan(LookPreview, narrow ? 3 : 1);
-        LookPreview.Width = narrow ? 256 : double.NaN;
+        LookPreview.Width = narrow ? 272 : double.NaN;
         LookPreview.HorizontalAlignment = narrow ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
         LookPreview.Margin = narrow ? new Thickness(0, 16, 0, 0) : default;
     }

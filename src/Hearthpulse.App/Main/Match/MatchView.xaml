@@ -198,7 +198,7 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                                <TextBlock Text="{Binding Header.Result}" FontFamily="{StaticResource DisplayFont}" FontWeight="ExtraBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding Header.Result}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="{Binding Header.ResultKey, Converter={StaticResource KeyBrush}}" />
@@ -352,7 +352,7 @@
                             </StackPanel>
                             <Button Style="{StaticResource GhostButton}" Focusable="False" Padding="10,4" MinWidth="44" Margin="12,0,0,0" VerticalAlignment="Center"
                                     Command="{Binding CycleSpeed}" ToolTip="{i:Loc Match.Player.SpeedTip}">
-                                <TextBlock Text="{Binding SpeedText}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" />
+                                <TextBlock Text="{Binding SpeedText}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
                             </Button>
                             <TextBlock Text="{Binding Position}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0" />
                             <Border Style="{StaticResource SegmentBar}" ToolTip="{i:Loc Match.View.SideTip}" VerticalAlignment="Center" Margin="0,0,8,0"
@@ -399,7 +399,7 @@
                                             </Style>
                                         </Border.Style>
                                         <DockPanel>
-                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" Margin="0,0,12,0" VerticalAlignment="Center">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Foreground" Value="{StaticResource Accent2}" />
@@ -523,7 +523,7 @@
                                     </Style>
                                 </Border.Style>
                                 <DockPanel>
-                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" Margin="0,0,12,0" VerticalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="{StaticResource Accent}" />
@@ -868,7 +868,7 @@
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,10">
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Result}" FontWeight="Bold" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center" />
                                 </DockPanel>
                                 <Grid>
@@ -915,7 +915,7 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock x:Name="Place" Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="Place" Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                         <Border Grid.Column="1" Width="32" Height="32" Margin="0,0,12,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
                                         <TextBlock Grid.Column="2" x:Name="Name" Text="{Binding Hero}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     </Grid>

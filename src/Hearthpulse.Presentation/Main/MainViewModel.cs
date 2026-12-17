@@ -56,7 +56,8 @@ public sealed partial class MainViewModel : Observable
 
     public RelayCommand SetHistoryFilter { get; }
 
-    public string Version { get; } = "v" + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0");
+    /// <summary>The sidebar's version, from the same source as Settings → About (<see cref="VersionText"/>).</summary>
+    public string Version { get; } = "v" + Hearthpulse.Core.Updates.UpdateService.CurrentVersion;
 
     public string DataFolder { get; }
 

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
 namespace Hearthpulse.App.Main.SettingsTabs;
@@ -34,6 +35,24 @@ public partial class AppearanceSettings : UserControl
         }
 
         Model?.PreviewThemeCommand.Execute(null);
+    }
+
+    /// <summary>The gallery's panel, once built.</summary>
+    private UniformGrid? _galleryPanel;
+
+    private void OnGalleryPanelLoaded(object sender, RoutedEventArgs e)
+    {
+        _galleryPanel = (UniformGrid)sender;
+        _galleryPanel.Columns = ThemeChoice.GalleryColumns(Gallery.ActualWidth);
+    }
+
+    /// <summary>The gallery: as many tiles in a row as keep their width, the row filling the section.</summary>
+    private void OnGallerySizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_galleryPanel is not null)
+        {
+            _galleryPanel.Columns = ThemeChoice.GalleryColumns(e.NewSize.Width);
+        }
     }
 
     /// <summary>Opening "Advanced" is not a setting: the page's OnSettingChanged must not see it.</summary>

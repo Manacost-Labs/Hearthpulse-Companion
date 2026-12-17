@@ -245,7 +245,7 @@ public sealed class MinionToken : Control
     private static Geometry? Number(FontFamily family, string text)
     {
         var number = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(family, FontStyle.Normal, FontWeight.ExtraBold), TokenGeometry.NumberSize(text), Brushes.Black);
+            new Typeface(family, FontStyle.Normal, FontWeight.SemiBold), TokenGeometry.NumberSize(text), Brushes.Black);
         if (number.BuildGeometry(default) is not { Bounds.Width: > 0 } glyphs)
         {
             return null;

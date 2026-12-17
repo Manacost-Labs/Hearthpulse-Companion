@@ -81,7 +81,7 @@
                                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{Binding CtSpotlight.Name}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLead}"
-                                                   FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxWidth="420" VerticalAlignment="Center" />
+                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="420" VerticalAlignment="Center" />
                                         <Border Background="{StaticResource Surface4}" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center"
                                                 ToolTip.Tip="{i:Loc Main.Ct.SpotlightArchetypeTip}" IsVisible="{Binding CtSpotlight.HasArchetype, FallbackValue=False}">
                                             <TextBlock Text="{Binding CtSpotlight.Archetype}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />

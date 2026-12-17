@@ -57,7 +57,7 @@
                         <TextBlock Text="{Binding Mark}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
                                    Visibility="{Binding HasMark, Converter={StaticResource Vis}}" />
                     </StackPanel>
-                    <TextBlock x:Name="Place" Grid.Column="3" Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLead}" FontWeight="Bold"
+                    <TextBlock x:Name="Place" Grid.Column="3" Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold"
                                Foreground="{StaticResource Text}" MinWidth="40" TextAlignment="Right" VerticalAlignment="Center"
                                Visibility="{Binding Graded, Converter={StaticResource Vis}}" />
                 </Grid>

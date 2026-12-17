@@ -92,11 +92,11 @@
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                     <Grid Width="38" Height="38" VerticalAlignment="Center">
                         <c:Scallop Fill="{Binding ArenaAverageTier, Converter={StaticResource KeyBrush}}" Lobes="9" Depth="0.1" />
-                        <TextBlock Text="{Binding ArenaAverageTier}" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="Bold" Foreground="{StaticResource Ink}"
+                        <TextBlock Text="{Binding ArenaAverageTier}" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding ArenaAverage}" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="Bold"
+                        <TextBlock Text="{Binding ArenaAverage}" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold"
                                    Foreground="{Binding ArenaAverageTier, Converter={StaticResource KeyBrush}}" />
                         <TextBlock Text="{i:Loc Arena.Panel.Average}" FontSize="10.5" Foreground="{StaticResource Muted}" />
                     </StackPanel>
@@ -187,7 +187,7 @@
                                     <c:ManaCost Width="20" Height="20" Text="{Binding Cost}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="1,0,0,0" />
                                     <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11.5" Margin="7,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Column="2" Text="{Binding Copies}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="4,0,0,0" />
-                                    <TextBlock Grid.Column="3" Text="{Binding Score}" FontFamily="{StaticResource DisplayFont}" FontSize="11.5" FontWeight="Bold" TextAlignment="Right"
+                                    <TextBlock Grid.Column="3" Text="{Binding Score}" FontFamily="{StaticResource DisplayFont}" FontSize="11.5" FontWeight="SemiBold" TextAlignment="Right"
                                                VerticalAlignment="Center" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" />
                                     <TextBlock Grid.Column="4" Text="{Binding Tier}" Style="{StaticResource TierLetter}" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" />
                                 </Grid>

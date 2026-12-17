@@ -33,7 +33,7 @@
             <Border Classes="overlayCard" Padding="12,8">
                 <StackPanel Orientation="Horizontal">
                     <Image Source="{StaticResource HearthpulseLogo}" Width="20" Height="20" VerticalAlignment="Center" />
-                    <TextBlock Text="Hearthpulse" FontFamily="{DynamicResource DisplayFont}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Muted}"
+                    <TextBlock Text="Hearthpulse" FontFamily="{DynamicResource DisplayFont}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
                                Margin="8,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </Border>

@@ -173,7 +173,7 @@ the player signs in again or signs out.
 ## Checking by hand
 
 1. Run the app with a scratch data folder (`HEARTHPULSE_DATA`); `HEARTHPULSE_SITE_API` for a test site.
-2. Settings → "Hearthpulse account" → "Sign in with HeartPulse". The card shows the code and
+2. Settings → "Hearthpulse account" → "Sign in with Hearthpulse". The card shows the code and
    hearthpulse.net/connect; the browser opens the page with the code filled in.
 3. "Copy" puts the code on the clipboard ("Code copied.").
 4. Sign in on the site if needed and approve "Manacost Tracker". Within ~5 s the card shows the name and the

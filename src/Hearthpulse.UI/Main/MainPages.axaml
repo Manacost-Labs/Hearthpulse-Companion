@@ -36,7 +36,7 @@
     <DataTemplate x:Key="GameRowTemplate" x:DataType="m:GameRow">
         <Border Classes="row">
             <Grid Classes="gameRow" i:Tight.Below="560" ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto">
-                <Border Classes="gamePortrait" Width="32" Height="32" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                <Border Classes="gamePortrait" Width="32" Height="32" CornerRadius="16" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
                         HorizontalAlignment="Left" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
                 <StackPanel Classes="gameTitle" Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Hero}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Hero}" />

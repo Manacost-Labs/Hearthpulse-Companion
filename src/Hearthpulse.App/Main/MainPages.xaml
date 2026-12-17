@@ -76,7 +76,7 @@
                     <ColumnDefinition Width="120" />
                     <ColumnDefinition Width="96" />
                 </Grid.ColumnDefinitions>
-                <Border Width="32" Height="32" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                <Border Width="32" Height="32" CornerRadius="16" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
                         HorizontalAlignment="Left" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,16,0">
                     <TextBlock Text="{Binding Hero}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Hero}" />

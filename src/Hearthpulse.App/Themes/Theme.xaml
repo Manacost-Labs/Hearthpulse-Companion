@@ -392,9 +392,10 @@
     <Thickness x:Key="Space16">16</Thickness>
     <Thickness x:Key="Space24">24</Thickness>
     <Thickness x:Key="Space32">32</Thickness>
-    <!-- ===== Type: Montserrat for display (OFL), Segoe UI Variable for text, Material Design Icons ===== -->
-    <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
-    <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <!-- ===== Type (Graphite): Manrope for text, Rubik for titles, KPI numbers and panel headers (both OFL, bundled, with
+         Cyrillic and tabular figures), Material Design Icons. Segoe UI stands in for a glyph neither font has. ===== -->
+    <FontFamily x:Key="UiFont">pack://application:,,,/Assets/Fonts/#Manrope, Segoe UI</FontFamily>
+    <FontFamily x:Key="DisplayFont">pack://application:,,,/Assets/Fonts/#Rubik, Segoe UI</FontFamily>
     <FontFamily x:Key="IconFont">pack://application:,,,/Assets/Fonts/#Material Design Icons</FontFamily>
 
     <!-- Base type is inherited from windows rather than an implicit TextBlock style, which would also

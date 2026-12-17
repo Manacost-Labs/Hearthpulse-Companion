@@ -214,7 +214,7 @@
                                             <Border Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding ArtCardId}" />
                                             <StackPanel Grid.Column="1" Margin="12,8,12,8">
                                                 <DockPanel>
-                                                    <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="{StaticResource RadiusLarge}" Margin="0,0,8,0" ClipToBounds="True"
+                                                    <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" Margin="0,0,8,0" ClipToBounds="True"
                                                             BorderBrush="{StaticResource AccentLine}" BorderThickness="1" Background="{StaticResource Surface3}"
                                                             i:CardArt.Portrait="{Binding HeroCardId}" />
                                                     <!-- Cut in the middle: the end ("Охотник на демонов 3" and "… 2") tells two versions apart -->

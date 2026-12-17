@@ -141,15 +141,6 @@
         </Style.Animations>
     </Style>
 
-    <!-- Figures of one width, so the numbers in a column line up (WPF: Typography.NumeralAlignment) -->
-    <Style Selector="TextBlock.tabular">
-        <Setter Property="FontFeatures">
-            <FontFeatureCollection>
-                <FontFeature Tag="tnum" Value="1" />
-            </FontFeatureCollection>
-        </Setter>
-    </Style>
-
     <!-- The tier letter at the end of a list row (S to E, coloured by the row's tier through KeyBrush) -->
     <Style Selector="TextBlock.tierLetter">
         <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />

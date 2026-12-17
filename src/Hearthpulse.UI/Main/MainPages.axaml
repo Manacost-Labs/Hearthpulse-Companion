@@ -12,7 +12,7 @@
 
     <!-- A headline tile of Home under the banner (bannerOverlap): label, number, line, the anatomy of StatsTile -->
     <DataTemplate x:Key="StatTileTemplate" x:DataType="m:StatTile">
-        <Border Classes="kpiTile" Margin="0,0,12,0" ToolTip.Tip="{Binding Detail}">
+        <Border Classes="kpiTile" Margin="0,0,-1,0" ToolTip.Tip="{Binding Detail}">
             <StackPanel>
                 <TextBlock Text="{Binding Label}" Classes="label" />
                 <TextBlock Text="{Binding Value}" Classes="stat" FontSize="{StaticResource FontSizeHeadline}" Margin="0,4,0,4" TextTrimming="CharacterEllipsis"
@@ -22,32 +22,31 @@
         </Border>
     </DataTemplate>
 
-    <!-- A recent game: the hero in a gold ring, its name over the mode and one line of details, then the facts: the date,
-         the result on a pill in its own colour and the rating change. A row of 560 and more has the facts in fixed cells
+    <!-- A recent game (Graphite): the hero's portrait in a square, its name over the mode and one line of details, then the
+         facts: the date, the result on a filled chip in its own colour and the rating change. A row of 560 and more has the facts in fixed cells
          (120, 112, 56) beside the name, so Battlegrounds and Constructed rows line up; the details wrap under the name
          rather than end in an ellipsis. Narrower (tight, i:Tight: compact, or the narrowest wide window), the facts flow on
          a line under the name and the details and wrap rather than run the date into the result (bug-hunt #4). The places
          and widths are styles (Grid.gameRow in Pages/OverviewPage.axaml, the list that shows this row). -->
     <DataTemplate x:Key="GameRowTemplate" x:DataType="m:GameRow">
         <Border Classes="row">
-            <Grid Classes="gameRow" i:Tight.Below="560" ColumnDefinitions="52,*,Auto" RowDefinitions="Auto,Auto">
-                <Border Classes="gamePortrait" Width="40" Height="40" CornerRadius="20" Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1.5"
+            <Grid Classes="gameRow" i:Tight.Below="560" ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto">
+                <Border Classes="gamePortrait" Width="32" Height="32" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
                         HorizontalAlignment="Left" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
                 <StackPanel Classes="gameTitle" Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Hero}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Hero}" />
                     <TextBlock Text="{Binding Summary}" Classes="caption gameSummary" ToolTip.Tip="{Binding Summary}" />
                 </StackPanel>
                 <WrapPanel Classes="gameFacts" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding When}" Classes="caption gameWhen" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding When}" Classes="caption gameWhen tabular" VerticalAlignment="Center" />
                     <Panel Classes="gameResult" VerticalAlignment="Center">
-                        <Border CornerRadius="{StaticResource RadiusLarge}" Padding="12,4" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="1"
-                                Background="{Binding ResultKey, Converter={StaticResource KeyBrush}, ConverterParameter=soft}"
-                                BorderBrush="{Binding ResultKey, Converter={StaticResource KeyBrush}}">
-                            <TextBlock Text="{Binding Result}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
+                        <Border CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                Background="{Binding ResultKey, Converter={StaticResource KeyBrush}}">
+                            <TextBlock Text="{Binding Result}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Ink}" />
                         </Border>
                     </Panel>
                     <!-- .none: no rating change (most Constructed games); a tight row leaves the empty cell out of its line -->
-                    <TextBlock Text="{Binding Rating}" Classes="gameRating" Classes.none="{Binding Rating, Converter={StaticResource Truthy}, ConverterParameter=!}"
+                    <TextBlock Text="{Binding Rating}" Classes="gameRating tabular" Classes.none="{Binding Rating, Converter={StaticResource Truthy}, ConverterParameter=!}"
                                FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center"
                                Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip.Tip="{i:Loc Main.Game.RatingChange}" />
                 </WrapPanel>

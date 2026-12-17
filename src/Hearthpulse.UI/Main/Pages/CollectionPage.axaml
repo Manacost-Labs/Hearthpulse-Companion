@@ -19,7 +19,7 @@
 
             <!-- A sum tile: the stats' KPI card (label, big value, caption; no gold rule) with its own tip; its words wrap, never cut -->
             <DataTemplate x:Key="CollectionSumTile" x:DataType="m:CollectionSumTile">
-                <Border Classes="kpiTile" Margin="0,0,12,12" ToolTip.Tip="{Binding Tip}"
+                <Border Classes="kpiTile" Margin="0,0,-1,-1" ToolTip.Tip="{Binding Tip}"
                         AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Value}">
                     <StackPanel>
                         <TextBlock Text="{Binding Label}" Classes="label" TextWrapping="Wrap" />
@@ -257,7 +257,7 @@
             <!-- ===== Expansions: the filter's sum, its bar, then a tile per set (newest first) ===== -->
             <StackPanel Name="SetsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionSetsShown}">
                 <ItemsControl ItemsSource="{Binding CollectionSum}" ItemTemplate="{StaticResource CollectionSumTile}" ItemsPanel="{StaticResource StatsKpiPanel}"
-                              Margin="0,0,-12,0" />
+                              Margin="0,0,1,13" />
                 <ProgressBar Classes="shareBar fill" Value="{Binding CollectionSumFraction, Mode=OneWay}" Margin="0,4,0,24" Opacity="{Binding CollectionArtOpacity}"
                              AutomationProperties.Name="{i:Loc CollectionPage.Sum.Playable}" />
                 <ItemsControl ItemsSource="{Binding CollectionSets}" ItemTemplate="{StaticResource CollectionSetTile}" Margin="0,0,-12,0">

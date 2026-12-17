@@ -8,8 +8,8 @@ using Hearthpulse.App.Infrastructure;
 namespace Hearthpulse.App.Controls;
 
 /// <summary>
-/// Section heading: an optional gold icon inside a cookie shape and a bold title, no rule after it. The centered
-/// variant (the share pictures) keeps the gold rules on both sides.
+/// Section heading (Graphite, the mockup's card captions): an optional accent glyph inline before a semibold title in
+/// the UI font, no cookie, no rule. The centered variant (the share pictures) keeps the rules on both sides.
 /// </summary>
 public sealed class Ornament : FrameworkElement
 {
@@ -37,15 +37,16 @@ public sealed class Ornament : FrameworkElement
 
     public bool Centered { get => (bool)GetValue(CenteredProperty); set => SetValue(CenteredProperty, value); }
 
-    /// <summary>Material Design Icons glyph shown in a cookie before the title (empty for none).</summary>
+    /// <summary>Material Design Icons glyph shown before the title (empty for none).</summary>
     public string Icon { get => (string)GetValue(IconProperty); set => SetValue(IconProperty, value); }
 
     private bool Large => Size >= 13;
 
-    private double IconSize => Math.Round(Size * 2.3);
+    /// <summary>The glyph's size: a little over the title's, so it reads as the title's mark.</summary>
+    private double IconSize => Math.Round(Size + 3);
 
-    /// <summary>Where the title starts: after the cookie when there is an icon.</summary>
-    private double TextLeft => Icon.Length > 0 ? IconSize + 10 : 0;
+    /// <summary>Where the title starts: after the glyph when there is an icon.</summary>
+    private double TextLeft => Icon.Length > 0 ? IconSize + 8 : 0;
 
     /// <summary>Whether the tooltip is the one this heading put there for its trimmed title (not one set from XAML).</summary>
     private bool _trimTip;
@@ -64,11 +65,11 @@ public sealed class Ornament : FrameworkElement
 
     private FormattedText Format()
     {
-        var family = (Large ? TryFindResource("DisplayFont") : TryFindResource("UiFont")) as FontFamily ?? FallbackFont;
+        var family = TryFindResource("UiFont") as FontFamily ?? FallbackFont;
         var ink = TryFindResource(Large ? "Text" : "Muted") as Brush ?? Brushes.Gainsboro;
-        var face = new Typeface(family, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+        var face = new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         return new FormattedText(SentenceCase(Text ?? string.Empty), CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            face, Large ? Size + 3 : Size + 0.5, ink, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            face, Large ? Size + 1 : Size + 0.5, ink, VisualTreeHelper.GetDpi(this).PixelsPerDip);
     }
 
     /// <summary>
@@ -80,7 +81,7 @@ public sealed class Ornament : FrameworkElement
     protected override Size MeasureOverride(Size availableSize)
     {
         var text = Format();
-        var iconWidth = Icon.Length > 0 ? IconSize + 10 : 0;
+        var iconWidth = TextLeft;
         var width = double.IsInfinity(availableSize.Width) ? iconWidth + text.Width : availableSize.Width;
         return new Size(width, Math.Max(Math.Ceiling(text.Height) + 4, Icon.Length > 0 ? IconSize : 0));
     }
@@ -132,15 +133,11 @@ public sealed class Ornament : FrameworkElement
         if (Icon.Length > 0)
         {
             var d = IconSize;
-            var cookie = Scallop.Build(d, d, 9, 0.09, 0);
-            dc.PushTransform(new TranslateTransform(0, mid - (d / 2)));
-            dc.DrawGeometry(TryFindResource("Surface3") as Brush ?? Brushes.DimGray, null, cookie);
-            dc.Pop();
             var glyph = new FormattedText(Icon, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
                 new Typeface((TryFindResource("IconFont") as FontFamily) ?? FallbackFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
-                d * 0.5, gold, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                d, gold, VisualTreeHelper.GetDpi(this).PixelsPerDip);
             dc.DrawText(glyph, new Point((d - glyph.Width) / 2, mid - (glyph.Height / 2)));
-            x = d + 10;
+            x = TextLeft;
         }
 
         // A narrow card (the minimum window width) trims the title on one line instead of cutting it at the card's edge.

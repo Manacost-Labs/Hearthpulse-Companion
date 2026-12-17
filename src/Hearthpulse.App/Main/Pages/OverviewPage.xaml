@@ -23,7 +23,7 @@
                 <c:PageBanner x:Name="Banner" Title="{i:Loc Main.Nav.Home}" Subtitle="{i:Loc Banner.Home.Subtitle}" />
                 <Border x:Name="TilesOverlap" Grid.Row="1" Style="{StaticResource BannerOverlap}" Visibility="{Binding OverviewTiles, Converter={StaticResource Vis}}">
                     <ItemsControl x:Name="OverviewTilesList" ItemsSource="{Binding OverviewTiles}" ItemTemplate="{StaticResource StatTileTemplate}" ItemsPanel="{StaticResource TilesPanel}"
-                                  Margin="0,0,-12,0" Focusable="False" />
+                                  Margin="0,0,1,0" Focusable="False" />
                 </Border>
             </Grid>
 

@@ -31,7 +31,7 @@
         <!-- Each fact in a slot as high as the portrait, so it centres on the row as the cells of one grid row did -->
         <Style Selector="Grid.gameRow > WrapPanel.gameFacts">
             <Setter Property="Grid.Column" Value="2" />
-            <Setter Property="ItemHeight" Value="40" />
+            <Setter Property="ItemHeight" Value="32" />
         </Style>
         <Style Selector="WrapPanel.gameFacts > TextBlock.gameWhen">
             <Setter Property="Width" Value="120" />
@@ -82,7 +82,7 @@
                 <c:PageBanner Name="Banner" Title="{i:Loc Main.Nav.Home}" Subtitle="{i:Loc Banner.Home.Subtitle}" />
                 <Border Name="TilesOverlap" Grid.Row="1" Classes="bannerOverlap" IsVisible="{Binding OverviewTiles, Converter={StaticResource Truthy}}">
                     <ItemsControl Name="OverviewTilesList" ItemsSource="{Binding OverviewTiles}" ItemTemplate="{StaticResource StatTileTemplate}" ItemsPanel="{StaticResource TilesPanel}"
-                                  Margin="0,0,-12,0" />
+                                  Margin="0,0,1,0" />
                 </Border>
             </Grid>
 

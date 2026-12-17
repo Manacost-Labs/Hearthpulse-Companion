@@ -35,7 +35,8 @@ public sealed class StatsTemplatesWpfTests
         var plate = Descendants<Border>(tiles).First(b => b.DataContext is StatTile);
         Assert.Same(Application.Current.FindResource("KpiTile"), plate.Style);
         Assert.DoesNotContain(Descendants<Border>(plate), b => b.Height == 2);
-        Assert.Equal(Color(Application.Current.FindResource("Surface2")), Color(plate.Background));
+        // Graphite: a KPI tile is a cell of the flat strip, on the card fill (was the raised Surface2)
+        Assert.Equal(Color(Application.Current.FindResource("CardFill")), Color(plate.Background));
 
         var muted = Color(Application.Current.FindResource("Muted"));
         var rows = Descendants<Grid>(places).Where(g => g.DataContext is BgPlaceRow && VisualTreeHelper.GetParent(g) is ContentPresenter).ToList();

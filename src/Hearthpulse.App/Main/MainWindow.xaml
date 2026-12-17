@@ -42,7 +42,7 @@
                     </Grid.RowDefinitions>
                     <c:PageBanner Title="{i:Loc Main.Mode.Arena}" Subtitle="{i:Loc Banner.Arena.Subtitle}" />
                     <Border Grid.Row="1" Style="{StaticResource BannerOverlap}" Visibility="{Binding ArenaStatTiles, Converter={StaticResource Vis}}">
-                        <ItemsControl x:Name="ArenaStatTiles" ItemsSource="{Binding ArenaStatTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,-12,-12" />
+                        <ItemsControl x:Name="ArenaStatTiles" ItemsSource="{Binding ArenaStatTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,1,1" />
                     </Border>
                 </Grid>
                 <s:ArenaStatsView />
@@ -380,8 +380,8 @@
             </Grid>
 
             <!-- ================= Content ================= -->
-            <Border Grid.Column="1" Background="{StaticResource ContentFill}" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1" CornerRadius="{StaticResource RadiusLarge}"
-                    Margin="0,10,10,10" ClipToBounds="True">
+            <Border Grid.Column="1" Background="{StaticResource ContentFill}" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1,0,0,0" CornerRadius="{StaticResource RadiusLarge}"
+                    Margin="-1,0,0,0" ClipToBounds="True">
                 <!-- The page's hero (MainViewModel.PageHero) and its strength reach every page's PageBanner from here: each
                      banner finds this grid when loaded and follows it (not inherited: AC13). Same as the Avalonia MainView. -->
                 <Grid c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}">

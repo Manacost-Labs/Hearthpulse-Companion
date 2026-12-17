@@ -68,7 +68,7 @@
                 <c:PageBanner Name="Banner" Title="{Binding ConstructedTitle}" Subtitle="{i:Loc Banner.Constructed.Subtitle}" />
                 <!-- The four headline numbers of the page's format -->
                 <Border Name="TilesOverlap" Grid.Row="1" Classes="bannerOverlap">
-                    <ItemsControl Name="CtStatTiles" ItemsSource="{Binding CtStatTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,-12,-12" />
+                    <ItemsControl Name="CtStatTiles" ItemsSource="{Binding CtStatTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,1" />
                 </Border>
             </Grid>
 

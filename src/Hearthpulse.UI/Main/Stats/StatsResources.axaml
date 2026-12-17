@@ -19,10 +19,10 @@
     </ItemsPanelTemplate>
 
     <!-- A KPI card (Border.kpiTile, Themes/Theme.axaml): label, big value (green or red with its sign), caption; no rule under
-         the label. Placed in a row with 12 between cards: the ItemsControl takes Margin="0,0,-12,4". Over the banner the row
-         goes into Border.bannerOverlap, which gives each card its shadow. -->
+         the label. Cells of one strip (1 px overlap, no gap): the ItemsControl takes Margin="0,0,1,1" plus the space under it.
+         Under the banner the row goes into Border.bannerOverlap. -->
     <DataTemplate x:Key="StatsTile" x:DataType="m:StatTile">
-        <Border Classes="kpiTile" Margin="0,0,12,12" ToolTip.Tip="{Binding Detail}">
+        <Border Classes="kpiTile" Margin="0,0,-1,-1" ToolTip.Tip="{Binding Detail}">
             <StackPanel>
                 <TextBlock Text="{Binding Label}" Classes="label" TextTrimming="CharacterEllipsis" />
                 <!-- The value scales down (never up) to the card's width instead of being cut ("8 ч 32 мин" in a quarter of the

@@ -19,11 +19,13 @@
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <!-- List rows: no rules, a soft highlight on hover -->
+    <!-- List rows (Graphite, the mockup's tables): a 1 px line under each row, a soft highlight on hover -->
     <Style x:Key="RowBorder" TargetType="Border">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-        <Setter Property="Padding" Value="10,8" />
-        <Setter Property="Margin" Value="-10,0,-10,2" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Margin" Value="-10,0,-10,0" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Background" Value="Transparent" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -58,7 +60,7 @@
         <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />
-        <Setter Property="MinHeight" Value="200" />
+        <Setter Property="MinHeight" Value="136" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -97,8 +99,8 @@
                                 <Border Background="{StaticResource BannerShade}" />
                             </Grid>
                             <Grid Margin="{TemplateBinding Padding}">
-                                <!-- 48 kept free at the bottom: the overlapping KPI tiles never cover the text -->
-                                <Grid x:Name="PART_Body" Margin="0,0,0,48">
+                                <!-- Graphite: the KPI strip sits under the banner, not over it, so no floor is kept for it -->
+                                <Grid x:Name="PART_Body">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
@@ -159,14 +161,11 @@
             </Trigger>
         </Style.Triggers>
     </Style>
-    <!-- One neutral black shadow (the effect's default colour) under the row of KPI tiles over the banner -->
-    <DropShadowEffect x:Key="KpiShadow" BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.45" RenderingBias="Performance" />
-    <!-- The row of KPI tiles under a PageBanner rises 48 onto its dark floor, its sides in line with the title; one shadow for
-         the whole row (an effect per tile would cost a pass each) -->
+    <!-- The row of KPI tiles under a PageBanner (Graphite, the mockup's KPI strip): flush under the banner, sharing its bottom
+         line, the banner's full width, no shadow. The tiles in it are cells divided by 1 px lines (KpiTile, Margin 0,0,-1,-1). -->
     <Style x:Key="BannerOverlap" TargetType="Border">
-        <Setter Property="Margin" Value="24,-48,24,0" />
+        <Setter Property="Margin" Value="0,-1,0,0" />
         <Setter Property="Panel.ZIndex" Value="1" />
-        <Setter Property="Effect" Value="{StaticResource KpiShadow}" />
     </Style>
 
     <!-- Settings cards: one muted line under the card's Ornament heading says what the card is for -->

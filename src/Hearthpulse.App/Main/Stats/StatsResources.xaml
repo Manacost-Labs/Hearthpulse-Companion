@@ -115,9 +115,9 @@
     </ItemsPanelTemplate>
 
     <!-- A KPI card (KpiTile, Themes/Theme.xaml): label, big value (green or red with its sign), caption; no rule under the
-         label. Placed in a row with 12 between cards; over the banner its row goes into BannerOverlap, which casts the shadow. -->
+         label. Cells of one strip (1 px overlap, no gap); under the banner its row goes into BannerOverlap. -->
     <DataTemplate x:Key="StatsTile" DataType="{x:Type m:StatTile}">
-        <Border Style="{DynamicResource KpiTile}" Margin="0,0,12,12">
+        <Border Style="{DynamicResource KpiTile}" Margin="0,0,-1,-1">
             <Border.ToolTip>
                 <!-- The whole tile: a value scaled down or a trimmed detail stays readable here -->
                 <StackPanel MaxWidth="320">
@@ -147,10 +147,10 @@
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
-    <!-- A row of KPI cards: the cards' right/bottom gaps are taken back here -->
+    <!-- A row of KPI cells: the cells' 1 px overlap is given back here, 24 under the strip -->
     <Style x:Key="StatsTiles" TargetType="ItemsControl">
         <Setter Property="ItemTemplate" Value="{StaticResource StatsTile}" />
-        <Setter Property="Margin" Value="0,0,-12,12" />
+        <Setter Property="Margin" Value="0,0,1,25" />
         <Setter Property="Focusable" Value="False" />
     </Style>
 

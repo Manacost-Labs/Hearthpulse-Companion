@@ -518,10 +518,11 @@
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
-    <!-- A KPI tile: an opaque plate with a plain edge, label, number and line (the StatsTile template) -->
+    <!-- A KPI cell (Graphite, the mockup's KPI strip): the card surface with a 1 px line; the templates overlap neighbours by
+         1 (Margin 0,0,-1,-1), so a row of them reads as one strip divided by lines. Label, number and line (StatsTile). -->
     <Style x:Key="KpiTile" TargetType="Border" BasedOn="{StaticResource Card}">
-        <Setter Property="Background" Value="{StaticResource Surface2}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="Background" Value="{StaticResource CardFill}" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
         <Setter Property="Padding" Value="16,12" />
     </Style>
     <Style x:Key="OverlayCard" TargetType="Border">

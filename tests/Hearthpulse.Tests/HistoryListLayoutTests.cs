@@ -70,10 +70,10 @@ public sealed class HistoryListLayoutTests
             var bottom = card.TranslatePoint(new Point(0, card.Bounds.Height), page)!.Value.Y;
             Assert.InRange(page.Bounds.Height - bottom, gap - 0.5, gap + 0.5);
 
-            // A short window: the banner is only as tall as its text (owner, 2026-12-08), else the full 200.
+            // A short window: the banner is only as tall as its text (owner, 2026-12-08), else the full 136 (Graphite's shorter banner, was 200).
             var banner = page.GetVisualDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>().Single();
             Assert.Equal(lowBanner, banner.IsLow);
-            Assert.True(lowBanner ? banner.Bounds.Height < 160 : banner.Bounds.Height >= 200, $"banner {banner.Bounds.Height}");
+            Assert.True(lowBanner ? banner.Bounds.Height < 160 : banner.Bounds.Height >= 136, $"banner {banner.Bounds.Height}");
 
             // The list's own viewport is bounded by the page: it scrolls, the page does not.
             var scroller = list.GetVisualDescendants().OfType<ScrollViewer>().First();

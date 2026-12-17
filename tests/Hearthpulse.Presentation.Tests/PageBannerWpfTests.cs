@@ -49,7 +49,7 @@ public sealed class PageBannerWpfTests
 
             var narrow = width < 640;
             Assert.Equal(narrow, banner.IsNarrow);
-            Assert.True(banner.ActualHeight >= 200);
+            Assert.True(banner.ActualHeight >= 136); // Graphite's shorter banner (was 200)
             var text = Part<StackPanel>(banner, "PART_Text");
             var textRight = text.TranslatePoint(new Point(text.ActualWidth, 0), banner).X;
             var boxLeft = box.TranslatePoint(default, banner).X;

@@ -134,7 +134,9 @@ public sealed partial class LocBindingTests
     public void Match_feed_scrolls_itself_and_never_the_page() => Headless.Run(() =>
     {
         var folder = Path.Combine(Path.GetTempPath(), $"hp-match-light-{Guid.NewGuid():N}");
-        var (view, model, window, theme) = OpenLongMatch(folder, height: 700);
+        // 640 high: at the top of the page the feed is wholly under the window's edge, scrolled 180 its top is inside. Graphite's
+        // shorter banner (136, was 200) lifted the feed 64, so at 700 its top sat 5 above the edge, the first row just under it.
+        var (view, model, window, theme) = OpenLongMatch(folder, height: 640);
         try
         {
             window.Content = null;

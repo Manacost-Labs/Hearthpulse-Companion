@@ -115,7 +115,8 @@ public sealed class MainCompactLayoutTests
         var decks = Shown<UniformGrid>(view, "homeDecks").Single();
         var list = decks.GetVisualAncestors().OfType<ItemsControl>().First();
         Assert.Equal(Math.Clamp((int)(list.Bounds.Width / 272), 1, 3), decks.Columns);
-        Assert.Equal(width >= 1280 ? 3 : width is 1040 or 860 ? 2 : 1, decks.Columns);
+        // Graphite: the content plate lost its 10 px frame, so 900 keeps two banners (was one)
+        Assert.Equal(width >= 1280 ? 3 : width is 1040 or 900 or 860 ? 2 : 1, decks.Columns);
         foreach (var deck in Shown<Button>(view, "homeDeck"))
         {
             Assert.True(deck.Bounds.Width >= 248, $"deck banner {deck.Bounds.Width}");
@@ -261,8 +262,9 @@ public sealed class MainCompactLayoutTests
 
     /// <summary>
     /// The Battlegrounds banner (TASK-2026-12-05-main-window-banner, AC4, AC5, AC12): its title and subtitle whole and
-    /// clear of the art box, Solo / Duos inside it; the headline tiles rise 48 onto its floor, below its text, in one line
-    /// on a wide page and two columns in compact, read by UI Automation.
+    /// clear of the art box, Solo / Duos inside it; the headline tiles in one line on a wide page and two columns in
+    /// compact, read by UI Automation. Graphite (the mockup's KPI strip): the tiles no longer rise 48 onto the banner's floor;
+    /// they are a flat strip flush under it, sharing its bottom line (1 up), so the text only has to stay inside the banner.
     /// </summary>
     [Theory]
     [MemberData(nameof(Widths))]
@@ -281,10 +283,10 @@ public sealed class MainCompactLayoutTests
         Assert.True(Box(text, banner).Right <= Box(Named<Panel>(banner, "PART_ArtBox"), banner).Left + 0.5, $"the text column ends at {Box(text, banner).Right}");
         var mode = Named<Control>(banner, "PART_Actions");
         Assert.True(Box(mode, banner).Right <= banner.Bounds.Width - banner.Padding.Right + 0.5, $"Solo / Duos ends at {Box(mode, banner).Right} in {banner.Bounds.Width}");
-        var floor = banner.Bounds.Height - 48;
+        var floor = banner.Bounds.Height - banner.Padding.Bottom;
         Assert.True(Box(text, banner).Bottom <= floor + 0.5 && Box(mode, banner).Bottom <= floor + 0.5, $"the text reaches {Box(text, banner).Bottom}, the tiles start at {floor}");
 
-        Assert.Equal(banner.Bounds.Bottom - 48, overlap.Bounds.Top, 1);
+        Assert.Equal(banner.Bounds.Bottom - 1, overlap.Bounds.Top, 1);
         var tiles = overlap.GetVisualDescendants().OfType<TilesPanel>().Single().Children.Select(c => c.Bounds).ToList();
         Assert.Equal(4, tiles.Count);
         Assert.Equal(compact ? 2 : 4, tiles.Count(t => Math.Abs(t.Top - tiles[0].Top) < 1));
@@ -292,7 +294,7 @@ public sealed class MainCompactLayoutTests
         Assert.Contains(model.BgStatTiles[0].Label, PeerNames(page));
     });
 
-    /// <summary>The same for Standard: the tiles on the banner's floor, read by UI Automation (QA Q3 of P2).</summary>
+    /// <summary>The same for Standard: the tiles flush under the banner (Graphite), read by UI Automation (QA Q3 of P2).</summary>
     [Theory]
     [InlineData(1280)]
     [InlineData(420)]
@@ -300,7 +302,7 @@ public sealed class MainCompactLayoutTests
     {
         var page = view.GetVisualDescendants().OfType<Hearthpulse.UI.Main.Pages.ConstructedPageView>().Single();
         Assert.NotEmpty(model.CtStatTiles);
-        Assert.Equal(Named<PageBanner>(page, "Banner").Bounds.Bottom - 48, Named<Border>(page, "TilesOverlap").Bounds.Top, 1);
+        Assert.Equal(Named<PageBanner>(page, "Banner").Bounds.Bottom - 1, Named<Border>(page, "TilesOverlap").Bounds.Top, 1);
         Assert.Contains(model.CtStatTiles[0].Label, PeerNames(page));
     });
 
@@ -333,12 +335,12 @@ public sealed class MainCompactLayoutTests
         {
             const string Text = "Ваши игры в этой Потасовке";
             var title = new FormattedText(Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold), 16, Brushes.Black).Width;
+                new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold), 14, Brushes.Black).Width; // Graphite: semibold UI font, Size + 1 for a large heading
             foreach (var (width, cut) in new[] { (title + 40, false), (title + 6, false), (title - 6, true) })
             {
                 var heading = new Ornament { Text = Text, Size = 13 };
                 var window = new Window { Width = width, Height = 120, Content = heading };
-                window.Resources["DisplayFont"] = FontFamily.Default;
+                window.Resources["UiFont"] = FontFamily.Default;
                 window.Show();
                 PageRowsPanelAvaloniaTests.Settle(window);
                 Assert.Equal(width, heading.Bounds.Width, 1);
@@ -450,7 +452,8 @@ public sealed class MainCompactLayoutTests
                 Assert.NotEmpty(games);
                 Assert.All(games, g => Tight(g, GameRowBelow));
                 var decks = Shown<UniformGrid>(view, "homeDecks").Single();
-                Assert.Equal(width >= 1280 ? 3 : 1, decks.Columns);
+                // Graphite: the content plate lost its 10 px frame, so 900 keeps two banners (was one)
+                Assert.Equal(width >= 1280 ? 3 : width >= 900 ? 2 : 1, decks.Columns);
 
                 view.ShowPage("Standard");
                 Settle(view);

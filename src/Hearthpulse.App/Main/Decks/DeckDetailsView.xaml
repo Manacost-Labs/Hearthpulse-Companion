@@ -205,7 +205,7 @@
             </c:PageBanner>
             <!-- BannerOverlap is a window resource (MainLook.xaml): found once the page joins the window -->
             <Border Grid.Row="1" Style="{DynamicResource BannerOverlap}">
-                <ItemsControl ItemsSource="{Binding Tiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,-12,-12" />
+                <ItemsControl ItemsSource="{Binding Tiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,1,1" />
             </Border>
         </Grid>
 
@@ -223,7 +223,7 @@
         <!-- The rest of the summary, closed until asked for: going first / on the coin, win rate over time, results by length -->
         <ToggleButton x:Name="DeckMore" Style="{StaticResource MoreToggle}" />
         <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding IsChecked, ElementName=DeckMore, Converter={StaticResource Vis}}">
-            <ItemsControl ItemsSource="{Binding MoreTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,-12,12" />
+            <ItemsControl ItemsSource="{Binding MoreTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,1,25" />
             <!-- Win rate over time + results by game length -->
             <Grid Margin="0,0,0,24">
                 <Grid.ColumnDefinitions>

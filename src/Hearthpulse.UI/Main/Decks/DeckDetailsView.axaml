@@ -198,7 +198,7 @@
                 </c:PageBanner.Actions>
             </c:PageBanner>
             <Border Grid.Row="1" Classes="bannerOverlap">
-                <ItemsControl ItemsSource="{Binding Tiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,-12,-12" />
+                <ItemsControl ItemsSource="{Binding Tiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,1" />
             </Border>
         </Grid>
 
@@ -215,7 +215,7 @@
         <!-- The rest of the summary, closed until asked for: going first / on the coin, win rate over time, results by length -->
         <ToggleButton Name="DeckMore" Classes="more" />
         <StackPanel IsVisible="{Binding #DeckMore.IsChecked}" i:Motion.RevealOnShow="True">
-            <ItemsControl ItemsSource="{Binding MoreTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,-12,12" />
+            <ItemsControl ItemsSource="{Binding MoreTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,25" />
             <!-- Win rate over time + results by game length -->
             <Grid Classes="deckColumns" Margin="0,0,0,24" RowDefinitions="Auto,Auto">
                 <Grid.ColumnDefinitions>

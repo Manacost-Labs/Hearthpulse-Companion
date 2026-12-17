@@ -243,7 +243,7 @@ foreign file can start from it.
 | `Y n` | Card `n` died (from play to the graveyard): shown dying in this step, gone after it |
 | `Z n pos` | Card `n` moved to slot `pos` |
 | `V n TAG v` | A tag of card `n` (the lists above: a sigil's for a sigil, the card tags for any other card), the value the block left |
-| `V L TAG v` | Our player: `RESOURCES`, `RESOURCES_USED`, `TEMP_RESOURCES` (gold), `PLAYER_TECH_LEVEL` |
+| `V L TAG v` | Our player: `RESOURCES`, `RESOURCES_USED`, `TEMP_RESOURCES` (gold), `PLAYER_TECH_LEVEL`; since 2026-12-17 also what a card's text reads: `TAVERN_SPELL_ATTACK_INCREASE`, `TAVERN_SPELL_HEALTH_INCREASE` (the extra +X/+Y tavern spells give), `BACON_BLOODGEMBUFFATKVALUE`, `BACON_BLOODGEMBUFFHEALTHVALUE` (a Blood Gem's extra stats), as the log writes them on our player entity (`TAG_CHANGE Entity=<player> tag=TAVERN_SPELL_ATTACK_INCREASE value=1`). Not written while 0, so a file without them means no bonus; an older Hearthpulse refuses a file with them on import |
 | `L slot side hero place health armor tier` | A leaderboard row changed: `slot` = the game's player slot, `side` `L` ours or `-`, the hero card shown, place (`0` before it is known), health left (`0` for a dead hero, never negative), armor, tavern tier. The rows before `f` and `R` are the ones of that moment |
 
 Rules a reader (and the import sanitizer) can check: `H` lines come before the `C HERO` they describe;

@@ -42,7 +42,8 @@ internal static partial class BattlegroundsReplayGrammar
         + "|[XY] " + Id
         + "|Z " + Id + " " + Small
         + "|V " + Id + " (?:" + CardTag + "|" + SigilTag + ") " + Number
-        + "|V L (?:RESOURCES|RESOURCES_USED|TEMP_RESOURCES|PLAYER_TECH_LEVEL) " + Number
+        + "|V L (?:RESOURCES|RESOURCES_USED|TEMP_RESOURCES|PLAYER_TECH_LEVEL"
+        + "|TAVERN_SPELL_ATTACK_INCREASE|TAVERN_SPELL_HEALTH_INCREASE|BACON_BLOODGEMBUFFATKVALUE|BACON_BLOODGEMBUFFHEALTHVALUE) " + Number
         + "|L " + Small + " [L-] " + Card + " " + Small + " " + Number + " " + Number + " " + Small
         + ")$", RegexOptions.CultureInvariant)]
     private static partial Regex Line();

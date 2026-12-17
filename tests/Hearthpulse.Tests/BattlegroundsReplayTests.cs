@@ -147,6 +147,25 @@ public sealed class BattlegroundsReplayTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void Tavern_spell_and_blood_gem_bonuses_of_ours_are_written_as_player_tags()
+    {
+        // As the owner's Power.log has them: TAG_CHANGE Entity=<player> tag=TAVERN_SPELL_ATTACK_INCREASE value=1, and
+        // tag=BACON_BLOODGEMBUFFATKVALUE value=1 (player entities).
+        var events = Events(
+            Start("PLAY", 11), Player("TAVERN_SPELL_ATTACK_INCREASE", 1), Player("TAVERN_SPELL_HEALTH_INCREASE", 2),
+            Player("BACON_BLOODGEMBUFFATKVALUE", 1), Player("BACON_BLOODGEMBUFFHEALTHVALUE", 3), End);
+
+        string[] written =
+        [
+            "V L TAVERN_SPELL_ATTACK_INCREASE 1", "V L TAVERN_SPELL_HEALTH_INCREASE 2", "V L BACON_BLOODGEMBUFFATKVALUE 1",
+            "V L BACON_BLOODGEMBUFFHEALTHVALUE 3",
+        ];
+        Assert.All(written, line => Assert.Contains(line, events));
+        Assert.All(written, line => Assert.True(BattlegroundsReplayGrammar.IsLine(line), line));
+        Assert.False(BattlegroundsReplayGrammar.IsLine("V O TAVERN_SPELL_ATTACK_INCREASE 1"));
+    }
+
+    [Fact]
     public void Using_a_minion_on_the_table_is_its_own_step_with_what_it_did()
     {
         var events = Events(

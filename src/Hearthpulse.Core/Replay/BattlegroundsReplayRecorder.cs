@@ -40,10 +40,14 @@ public sealed partial class BattlegroundsReplayRecorder
     /// <summary><see cref="CardTags"/> in the order a card line writes them.</summary>
     private static readonly string[] CardTagOrder = CardTags.Order(StringComparer.Ordinal).ToArray();
 
-    /// <summary>Our player tags the replay shows: gold and the tavern tier.</summary>
+    /// <summary>
+    /// Our player tags the replay shows: gold, the tavern tier, and what changes the numbers in a card's text: the extra
+    /// stats tavern spells give (TAVERN_SPELL_*_INCREASE) and a Blood Gem's (BACON_BLOODGEMBUFF*VALUE).
+    /// </summary>
     private static readonly HashSet<string> PlayerTags = new(StringComparer.Ordinal)
     {
         "RESOURCES", "RESOURCES_USED", "TEMP_RESOURCES", GameTag.PlayerTechLevel,
+        "TAVERN_SPELL_ATTACK_INCREASE", "TAVERN_SPELL_HEALTH_INCREASE", "BACON_BLOODGEMBUFFATKVALUE", "BACON_BLOODGEMBUFFHEALTHVALUE",
     };
 
     /// <summary>Card types shown in play on our side and the combat opponent's.</summary>
@@ -73,6 +77,7 @@ public sealed partial class BattlegroundsReplayRecorder
         GameTag.Reborn, GameTag.Poisonous, GameTag.Venomous, GameTag.Windfury, GameTag.MegaWindfury, GameTag.Stealth,
         "FROZEN", GameTag.TechLevel, DeitySigil, "BACON_EVOLUTION_CARD_ID", "EXHAUSTED", "QUEST_PROGRESS", "QUEST_PROGRESS_TOTAL",
         GameTag.ScriptData2, GameTag.ScriptData3,
+        "TAVERN_SPELL_ATTACK_INCREASE", "TAVERN_SPELL_HEALTH_INCREASE", "BACON_BLOODGEMBUFFATKVALUE", "BACON_BLOODGEMBUFFHEALTHVALUE",
     };
 
     private readonly List<string> _events = new();

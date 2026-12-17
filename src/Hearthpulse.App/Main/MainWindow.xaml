@@ -146,34 +146,34 @@
                     </Grid.RowDefinitions>
                     <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" ScrollChanged="OnNavScroll">
                         <StackPanel>
-                            <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Home}" Tag="{x:Static c:GameIcons.Home}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+1" IsChecked="True" Checked="OnNavigate"
+                            <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Home}" Tag="{x:Static c:NavIcons.Home}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+1" IsChecked="True" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.HomeTip}" />
 
                             <Grid Style="{StaticResource NavGroup}">
                                 <TextBlock Text="{i:Loc Main.Nav.Modes}" Style="{StaticResource Label}" />
                             </Grid>
-                            <RadioButton x:Name="NavBattlegrounds" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Battlegrounds}" Tag="{x:Static c:GameIcons.Battlegrounds}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+2" Checked="OnNavigate"
+                            <RadioButton x:Name="NavBattlegrounds" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Battlegrounds}" Tag="{x:Static c:NavIcons.Battlegrounds}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+2" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.BattlegroundsTip}" />
-                            <RadioButton x:Name="NavStandard" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Standard}" Tag="{x:Static c:GameIcons.Standard}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+3" Checked="OnNavigate"
+                            <RadioButton x:Name="NavStandard" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Standard}" Tag="{x:Static c:NavIcons.Standard}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+3" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.StandardTip}" />
-                            <RadioButton x:Name="NavWild" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Wild}" Tag="{x:Static c:GameIcons.Wild}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+4" Checked="OnNavigate"
+                            <RadioButton x:Name="NavWild" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Wild}" Tag="{x:Static c:NavIcons.Wild}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+4" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.WildTip}" />
-                            <RadioButton x:Name="NavArena" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Arena}" Tag="{x:Static c:GameIcons.Arena}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+5" Checked="OnNavigate"
+                            <RadioButton x:Name="NavArena" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Arena}" Tag="{x:Static c:NavIcons.Arena}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+5" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.ArenaTip}" />
-                            <RadioButton x:Name="NavBrawl" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Brawl}" Tag="{x:Static c:GameIcons.Brawl}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+6" Checked="OnNavigate"
+                            <RadioButton x:Name="NavBrawl" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Brawl}" Tag="{x:Static c:NavIcons.Brawl}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+6" Checked="OnNavigate"
                                          ToolTip="{i:Loc Brawl.NavTip}" />
 
                             <Grid Style="{StaticResource NavGroup}">
                                 <TextBlock Text="{i:Loc Main.Nav.Library}" Style="{StaticResource Label}" />
                             </Grid>
-                            <RadioButton x:Name="NavHistory" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.History}" Tag="{x:Static c:GameIcons.History}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+7" Checked="OnNavigate"
+                            <RadioButton x:Name="NavHistory" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.History}" Tag="{x:Static c:NavIcons.History}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+7" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.HistoryTip}" />
                             <!-- The library pages after History have no Ctrl+digit (MainViewModel.NavDigitPages) -->
-                            <RadioButton x:Name="NavCollection" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Collection}" Tag="{x:Static c:GameIcons.Collection}" GroupName="Nav" Checked="OnNavigate"
+                            <RadioButton x:Name="NavCollection" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Collection}" Tag="{x:Static c:NavIcons.Collection}" GroupName="Nav" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.CollectionTip}" />
-                            <RadioButton x:Name="NavAchievements" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Achievements}" Tag="{x:Static c:GameIcons.Achievements}" GroupName="Nav" Checked="OnNavigate"
+                            <RadioButton x:Name="NavAchievements" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Achievements}" Tag="{x:Static c:NavIcons.Achievements}" GroupName="Nav" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.AchievementsTip}" />
-                            <RadioButton x:Name="NavWrapped" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Wrapped}" Tag="{x:Static c:GameIcons.Wrapped}" GroupName="Nav" Checked="OnNavigate"
+                            <RadioButton x:Name="NavWrapped" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Wrapped}" Tag="{x:Static c:NavIcons.Wrapped}" GroupName="Nav" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.WrappedTip}" />
                         </StackPanel>
                     </ScrollViewer>
@@ -366,7 +366,7 @@
                             </Grid>
                         </StackPanel>
                     </Border>
-                    <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Settings}" Tag="{x:Static c:GameIcons.Settings}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+8" Checked="OnNavigate"
+                    <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Settings}" Tag="{x:Static c:NavIcons.Settings}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+8" Checked="OnNavigate"
                                  ToolTip="{i:Loc Main.Nav.SettingsTip}" />
                     <TextBlock Text="{Binding Version}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Margin="28,8,0,0" />
                 </StackPanel>

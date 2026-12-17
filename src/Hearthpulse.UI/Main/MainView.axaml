@@ -409,34 +409,34 @@
             <Grid RowDefinitions="*,Auto">
                 <ScrollViewer Name="NavScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <StackPanel>
-                        <RadioButton Name="NavOverview" Classes="nav" Content="{i:Loc Main.Nav.Home}" Tag="{x:Static c:GameIcons.Home}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+1" IsChecked="True"
+                        <RadioButton Name="NavOverview" Classes="nav" Content="{i:Loc Main.Nav.Home}" Tag="{x:Static c:NavIcons.Home}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+1" IsChecked="True"
                                      ToolTip.Tip="{i:Loc Main.Nav.HomeTip}" />
 
                         <Grid Classes="navGroup wide">
                             <TextBlock Text="{i:Loc Main.Nav.Modes}" Classes="label" />
                         </Grid>
-                        <RadioButton Name="NavBattlegrounds" Classes="nav" Content="{i:Loc Main.Mode.Battlegrounds}" Tag="{x:Static c:GameIcons.Battlegrounds}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+2"
+                        <RadioButton Name="NavBattlegrounds" Classes="nav" Content="{i:Loc Main.Mode.Battlegrounds}" Tag="{x:Static c:NavIcons.Battlegrounds}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+2"
                                      ToolTip.Tip="{i:Loc Main.Nav.BattlegroundsTip}" />
-                        <RadioButton Name="NavStandard" Classes="nav" Content="{i:Loc Main.Nav.Standard}" Tag="{x:Static c:GameIcons.Standard}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+3"
+                        <RadioButton Name="NavStandard" Classes="nav" Content="{i:Loc Main.Nav.Standard}" Tag="{x:Static c:NavIcons.Standard}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+3"
                                      ToolTip.Tip="{i:Loc Main.Nav.StandardTipShort}" />
-                        <RadioButton Name="NavWild" Classes="nav" Content="{i:Loc Main.Nav.Wild}" Tag="{x:Static c:GameIcons.Wild}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+4"
+                        <RadioButton Name="NavWild" Classes="nav" Content="{i:Loc Main.Nav.Wild}" Tag="{x:Static c:NavIcons.Wild}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+4"
                                      ToolTip.Tip="{i:Loc Main.Nav.WildTipShort}" />
-                        <RadioButton Name="NavArena" Classes="nav" Content="{i:Loc Main.Mode.Arena}" Tag="{x:Static c:GameIcons.Arena}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+5"
+                        <RadioButton Name="NavArena" Classes="nav" Content="{i:Loc Main.Mode.Arena}" Tag="{x:Static c:NavIcons.Arena}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+5"
                                      ToolTip.Tip="{i:Loc Main.Nav.ArenaTip}" />
-                        <RadioButton Name="NavBrawl" Classes="nav" Content="{i:Loc Main.Mode.Brawl}" Tag="{x:Static c:GameIcons.Brawl}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+6"
+                        <RadioButton Name="NavBrawl" Classes="nav" Content="{i:Loc Main.Mode.Brawl}" Tag="{x:Static c:NavIcons.Brawl}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+6"
                                      ToolTip.Tip="{i:Loc Brawl.NavTip}" />
 
                         <Grid Classes="navGroup wide">
                             <TextBlock Text="{i:Loc Main.Nav.Library}" Classes="label" />
                         </Grid>
-                        <RadioButton Name="NavHistory" Classes="nav" Content="{i:Loc Main.Nav.History}" Tag="{x:Static c:GameIcons.History}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+7"
+                        <RadioButton Name="NavHistory" Classes="nav" Content="{i:Loc Main.Nav.History}" Tag="{x:Static c:NavIcons.History}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+7"
                                      ToolTip.Tip="{i:Loc Main.Nav.HistoryTip}" />
                         <!-- The library pages after History have no Ctrl+digit (MainViewModel.NavDigitPages) -->
-                        <RadioButton Name="NavCollection" Classes="nav" Content="{i:Loc Main.Nav.Collection}" Tag="{x:Static c:GameIcons.Collection}" GroupName="Nav"
+                        <RadioButton Name="NavCollection" Classes="nav" Content="{i:Loc Main.Nav.Collection}" Tag="{x:Static c:NavIcons.Collection}" GroupName="Nav"
                                      ToolTip.Tip="{i:Loc Main.Nav.CollectionTip}" />
-                        <RadioButton Name="NavAchievements" Classes="nav" Content="{i:Loc Main.Nav.Achievements}" Tag="{x:Static c:GameIcons.Achievements}" GroupName="Nav"
+                        <RadioButton Name="NavAchievements" Classes="nav" Content="{i:Loc Main.Nav.Achievements}" Tag="{x:Static c:NavIcons.Achievements}" GroupName="Nav"
                                      ToolTip.Tip="{i:Loc Main.Nav.AchievementsTip}" />
-                        <RadioButton Name="NavWrapped" Classes="nav" Content="{i:Loc Main.Nav.Wrapped}" Tag="{x:Static c:GameIcons.Wrapped}" GroupName="Nav"
+                        <RadioButton Name="NavWrapped" Classes="nav" Content="{i:Loc Main.Nav.Wrapped}" Tag="{x:Static c:NavIcons.Wrapped}" GroupName="Nav"
                                      ToolTip.Tip="{i:Loc Main.Nav.WrappedTip}" />
                     </StackPanel>
                 </ScrollViewer>
@@ -489,7 +489,7 @@
                         </Grid>
                     </StackPanel>
                 </Border>
-                <RadioButton Name="NavSettings" Classes="nav" Content="{i:Loc Main.Nav.Settings}" Tag="{x:Static c:GameIcons.Settings}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+8"
+                <RadioButton Name="NavSettings" Classes="nav" Content="{i:Loc Main.Nav.Settings}" Tag="{x:Static c:NavIcons.Settings}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+8"
                              ToolTip.Tip="{i:Loc Main.Nav.SettingsTip}" />
                 <TextBlock Text="{Binding Version}" Classes="caption wide" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Margin="28,8,0,0" />
             </StackPanel>

@@ -928,17 +928,24 @@
                                 <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
                             </Transitions>
                         </Grid.Transitions>
-                        <!-- The page's engraved gold glyph (V3 icons I1, Tag = a GameIcons geometry), a little dimmer until its page opens -->
-                        <c:GoldGlyph Name="Glyph" Glyph="{TemplateBinding Tag}" Width="22" Height="22" Opacity="0.8"
-                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <c:GoldGlyph Name="GlyphLit" Glyph="{TemplateBinding Tag}" Lit="True" Width="22" Height="22"
-                                     HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0">
-                            <c:GoldGlyph.Transitions>
+                        <!-- The page's line icon (Graphite, Tag = a NavIcons geometry in Tabler's 24 box): 20 wide, a 1.75 stroke
+                             (2.1 in the box), muted; brighter on hover. Same as the WPF NavItem. -->
+                        <Viewbox Name="Glyph" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Canvas Width="24" Height="24">
+                                <Path Name="GlyphPath" Data="{TemplateBinding Tag}" Stroke="{StaticResource Muted}" StrokeThickness="2.1" StrokeLineCap="Round" StrokeJoin="Round" />
+                            </Canvas>
+                        </Viewbox>
+                        <!-- The open page's icon in the accent fades in over the plain one -->
+                        <Viewbox Name="GlyphLit" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0">
+                            <Viewbox.Transitions>
                                 <Transitions>
                                     <DoubleTransition Property="Opacity" Duration="{StaticResource MotionSettle}" Easing="CubicEaseOut" />
                                 </Transitions>
-                            </c:GoldGlyph.Transitions>
-                        </c:GoldGlyph>
+                            </Viewbox.Transitions>
+                            <Canvas Width="24" Height="24">
+                                <Path Data="{TemplateBinding Tag}" Stroke="{StaticResource Accent}" StrokeThickness="2.1" StrokeLineCap="Round" StrokeJoin="Round" />
+                            </Canvas>
+                        </Viewbox>
                         <ContentPresenter Name="Presenter" Grid.Column="1" Content="{TemplateBinding Content}" Margin="12,0,0,0" VerticalAlignment="Center" />
                     </Grid>
                 </Panel>
@@ -960,7 +967,10 @@
     <Style Selector="RadioButton.nav:checked /template/ Border#Selected">
         <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="RadioButton.nav:checked /template/ c|GoldGlyph#GlyphLit">
+    <Style Selector="RadioButton.nav:pointerover /template/ Path#GlyphPath">
+        <Setter Property="Stroke" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="RadioButton.nav:checked /template/ Viewbox#GlyphLit">
         <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="RadioButton.nav:checked">

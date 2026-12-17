@@ -951,10 +951,21 @@
                                 <ColumnDefinition Width="24" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <!-- The page's engraved gold glyph (V3 icons I1, Tag = a GameIcons geometry), a little dimmer until its page opens -->
-                            <c:GoldGlyph x:Name="Glyph" Glyph="{TemplateBinding Tag}" Width="22" Height="22" Opacity="0.8" HorizontalAlignment="Center" />
-                            <!-- The lit glyph fades in over the plain one when the item becomes the open page -->
-                            <c:GoldGlyph x:Name="GlyphLit" Glyph="{TemplateBinding Tag}" Lit="True" Width="22" Height="22" HorizontalAlignment="Center" Opacity="0" />
+                            <!-- The page's line icon (Graphite, Tag = a NavIcons geometry in Tabler's 24 box): 20 wide, a 1.75 stroke
+                                 (2.1 in the box), muted; brighter on hover -->
+                            <Viewbox x:Name="Glyph" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                    <Path x:Name="GlyphPath" Data="{TemplateBinding Tag}" Stroke="{StaticResource Muted}" StrokeThickness="2.1" StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
+                            <!-- The open page's icon in the accent fades in over the plain one -->
+                            <Viewbox x:Name="GlyphLit" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="{TemplateBinding Tag}" Stroke="{StaticResource Accent}" StrokeThickness="2.1" StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
                             <ContentPresenter Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" />
                         </Grid>
                     </Grid>
@@ -1011,6 +1022,9 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                             <Setter Property="Foreground" Value="{StaticResource Text}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="GlyphPath" Property="Stroke" Value="{StaticResource Text}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

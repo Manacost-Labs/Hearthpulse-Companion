@@ -211,6 +211,14 @@ public partial class ReplayPlayerView : UserControl
                     SystemBrowser.Open(link);
                 }
             };
+            // The page tells each step on the board (hp-replay-step); only the app's own server is heard.
+            web.CoreWebView2.WebMessageReceived += (_, e) =>
+            {
+                if (!Gone() && IsOurs(e.Source, model.Url))
+                {
+                    model.ReadPageMessage(e.WebMessageAsJson);
+                }
+            };
             web.Source = model.Url;
             ClipToPage();
         }
@@ -229,6 +237,11 @@ public partial class ReplayPlayerView : UserControl
             NoWebView(model, element, generation);
         }
     }
+
+    /// <summary>A message from the player's page itself: same scheme, host and port as its address.</summary>
+    internal static bool IsOurs(string? source, Uri page) =>
+        Uri.TryCreate(source, UriKind.Absolute, out var from)
+        && Uri.Compare(from, page, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0;
 
     private void NoWebView(Replay3DViewModel model, FrameworkElement web, int generation)
     {

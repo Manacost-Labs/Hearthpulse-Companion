@@ -190,6 +190,51 @@ public sealed class Replay3DContractTests : IDisposable
     }
 
     [Fact]
+    public void The_page_tells_each_step_and_turn_and_nothing_else_moves_them()
+    {
+        var steps = new List<int>();
+        var wpf = new WpfReplay3D(_server, "a.hpr", "Rogue vs Mage", Page, ReplayPlayerState.Ready, null) { Left = steps.Add };
+        var ava = new AvaReplay3D(_server, "a.hpr", "Rogue vs Mage", Page, ReplayPlayerState.Ready, null);
+        Assert.Equal(-1, wpf.Step);
+
+        // WebView2 gives the object as JSON; Avalonia's bridge the JSON text, maybe as a JSON string of it.
+        Assert.True(wpf.ReadPageMessage("""{"type":"hp-replay-step","step":12,"turn":3}"""));
+        Assert.True(ava.ReadPageMessage("\"{\\\"type\\\":\\\"hp-replay-step\\\",\\\"step\\\":7,\\\"turn\\\":2}\""));
+        Assert.Equal((12, 3), (wpf.Step, wpf.Turn));
+        Assert.Equal((7, 2), (ava.Step, ava.Turn));
+
+        foreach (var bad in new[]
+        {
+            null, "", "nonsense", "[]", "42", "\"\"", """{"type":"hearthpulse-replay:state","state":"ready"}""",
+            """{"type":"hp-replay-step","step":-1,"turn":0}""", """{"type":"hp-replay-step","step":1.5,"turn":0}""",
+            """{"type":"hp-replay-step","step":"4","turn":0}""", """{"type":"hp-replay-step","step":4}""",
+            """{"type":"hp-replay-step","step":4,"turn":99999}""", """{"type":"hp-replay-step","step":99999999,"turn":1}""",
+            "{\"type\":\"hp-replay-step\",\"step\":4,\"turn\":1,\"pad\":\"" + new string('x', 300) + "\"}",
+        })
+        {
+            Assert.False(wpf.ReadPageMessage(bad), bad);
+        }
+
+        Assert.Equal((12, 3), (wpf.Step, wpf.Turn));
+
+        // The script read fails (-1) as the page goes: the last step told goes back to the table.
+        wpf.ReportStep(-1);
+        Assert.Equal([12], steps);
+    }
+
+    [Fact]
+    public void Only_the_players_own_server_is_heard()
+    {
+        Assert.True(Hearthpulse.App.Main.Match.ReplayPlayerView.IsOurs("http://127.0.0.1:1/token/app.html?step=2", Page));
+        Assert.False(Hearthpulse.App.Main.Match.ReplayPlayerView.IsOurs("http://127.0.0.1:2/token/app.html", Page));
+        Assert.False(Hearthpulse.App.Main.Match.ReplayPlayerView.IsOurs("https://example.org/app.html", Page));
+        Assert.False(Hearthpulse.App.Main.Match.ReplayPlayerView.IsOurs(null, Page));
+        Assert.True(Hearthpulse.UI.Main.Match.ReplayPlayerView.IsOurs(new Uri("http://127.0.0.1:1/token/app.html"), Page));
+        Assert.False(Hearthpulse.UI.Main.Match.ReplayPlayerView.IsOurs(new Uri("http://localhost:1/token/app.html"), Page));
+        Assert.False(Hearthpulse.UI.Main.Match.ReplayPlayerView.IsOurs(null, Page));
+    }
+
+    [Fact]
     public void The_settings_card_keeps_a_pack_folder_refuses_another_and_forgets_it()
     {
         Loc.Instance.SetLanguage(Loc.English);

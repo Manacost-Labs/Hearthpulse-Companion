@@ -126,6 +126,14 @@ The player folds a replay into steps the same way the match page does: Battlegro
 Constructed as `MatchReplay`. So `step` opens the same moment. For Battlegrounds this was checked against the player's
 fixtures. For Constructed the fold is the same code path, but there are no shared fixtures yet.
 
+On every new step shown the page tells its web view `{ type: 'hp-replay-step', step, turn }` (`turn`: 0 for the start
+and the mulligan; the player's docs/player.md, "In the Hearthpulse app"). WPF hears it on
+`CoreWebView2.WebMessageReceived`, Avalonia on `NativeWebView.WebMessageReceived`. Only the player's own server is heard
+(same scheme, host and port, `ReplayPlayerView.IsOurs`). `Replay3DViewModel.ReadPageMessage` takes only that type with
+whole numbers in range and sets `Step` and `Turn`, which a view can bind to. When the page goes and the `data-step`
+read fails, the last step told goes back to the table. A player built before this event tells nothing: `Step` stays -1,
+and the table still gets the step read off the page.
+
 The player reads replay files of at most 512 KiB gzipped. It takes Constructed files and Battlegrounds files of format
 4 and up (step by step). It refuses Battlegrounds formats 2 and 3 and unknown formats, and its page then says so. The
 app shows the button only for files it can play itself.

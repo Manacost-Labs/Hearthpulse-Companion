@@ -106,13 +106,74 @@ public sealed class Replay3DViewModel : Observable
     /// </summary>
     internal Action<int>? Left { get; init; }
 
-    /// <summary>The view let the page go on <paramref name="step"/> (the player's <c>data-step</c>).</summary>
+    /// <summary>The view let the page go on <paramref name="step"/> (the player's <c>data-step</c>); -1: the last step it told.</summary>
     public void ReportStep(int step)
     {
+        step = step >= 0 ? step : _step;
         if (step >= 0)
         {
             Left?.Invoke(step);
         }
+    }
+
+    // The player's steps and turns are a few hundred; past these a message is not the player's.
+    private const int MaxStep = 1_000_000;
+    private const int MaxTurn = 10_000;
+    private int _step = -1;
+    private int _turn;
+
+    /// <summary>The step on the board now (from 0), as the page tells it (<c>hp-replay-step</c>); -1 before the first.</summary>
+    public int Step { get => _step; private set => Set(ref _step, value); }
+
+    /// <summary>The game's turn of <see cref="Step"/>: 0 for the start and the mulligan.</summary>
+    public int Turn { get => _turn; private set => Set(ref _turn, value); }
+
+    /// <summary>
+    /// The page's message (JSON of <c>{ type: 'hp-replay-step', step, turn }</c>, docs/replay-3d.md "Steps"): the step
+    /// and turn on the board. Anything else, or numbers out of range, is ignored; false then.
+    /// </summary>
+    public bool ReadPageMessage(string? json)
+    {
+        if (string.IsNullOrEmpty(json) || json.Length > 256)
+        {
+            return false;
+        }
+
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            // Avalonia's bridge hands over the JSON text, which a web view may pass on as a JSON string of it.
+            if (root.ValueKind == System.Text.Json.JsonValueKind.String)
+            {
+                var inner = root.GetString();
+                return !string.Equals(inner, json, StringComparison.Ordinal) && inner is not null && inner.StartsWith('{') && ReadPageMessage(inner);
+            }
+
+            if (root.ValueKind != System.Text.Json.JsonValueKind.Object
+                || !root.TryGetProperty("type", out var type) || type.ValueKind != System.Text.Json.JsonValueKind.String
+                || type.GetString() != "hp-replay-step"
+                || !IntOf(root, "step", MaxStep, out var step) || !IntOf(root, "turn", MaxTurn, out var turn))
+            {
+                return false;
+            }
+
+            Step = step;
+            Turn = turn;
+            return true;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>A whole number from 0 to <paramref name="max"/> under <paramref name="name"/>; a string or a fraction is not.</summary>
+    private static bool IntOf(System.Text.Json.JsonElement root, string name, int max, out int value)
+    {
+        value = 0;
+        return root.TryGetProperty(name, out var element) && element.ValueKind == System.Text.Json.JsonValueKind.Number
+            && element.TryGetInt32(out value) && value >= 0 && value <= max;
     }
 
     /// <summary>What the last action did ("could not open the browser"), or empty.</summary>

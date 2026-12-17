@@ -89,7 +89,7 @@ public sealed partial class MatchViewModel
     internal static string SafeFileName(string name)
     {
         // The Windows set on every OS (Linux allows ':' and '?'), so a picture keeps its name when it is copied to Windows.
-        var safe = new string(name.Select(c => c < ' ' || "<>:\"/\\|?*".Contains(c) ? '-' : c).ToArray()).Trim();
+        var safe = new string(name.Select(c => c < ' ' || c is '<' or '>' or ':' or '"' or '/' or '\\' or '|' or '?' or '*' ? '-' : c).ToArray()).Trim();
         return (safe.Length > 0 ? safe : "Hearthpulse") + ".png";
     }
 

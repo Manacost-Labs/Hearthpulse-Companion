@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
@@ -22,15 +21,6 @@ public partial class AppearanceSettings : UserControl
     private void OnTileBlur(object? sender, RoutedEventArgs e) => Model?.PreviewThemeCommand.Execute(null);
 
     private void OnGalleryLeave(object? sender, PointerEventArgs e) => Model?.PreviewThemeCommand.Execute(null);
-
-    /// <summary>The gallery: as many tiles in a row as keep their width, the row filling the section.</summary>
-    private void OnGallerySizeChanged(object? sender, SizeChangedEventArgs e)
-    {
-        if (sender is ItemsControl { ItemsPanelRoot: UniformGrid grid })
-        {
-            grid.Columns = ThemeChoice.GalleryColumns(e.NewSize.Width);
-        }
-    }
 
     private void ShowPreview(object? sender)
     {

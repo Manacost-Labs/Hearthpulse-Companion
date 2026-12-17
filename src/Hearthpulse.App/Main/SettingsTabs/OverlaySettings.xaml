@@ -85,27 +85,28 @@
                                 </Grid>
                             </Border>
                         </Grid>
+                        <!-- The value under the density bar's left edge, the track ending at its right one -->
                         <Grid MinHeight="32" Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="220" />
                                 <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="220" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="SizeLabel" Text="{i:Loc Settings.Overlay.Size}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.SizeTip}" />
-                            <Slider x:Name="SizeSlider" Grid.Column="2" Margin="-10,0" VerticalAlignment="Center" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
-                            <TextBlock Grid.Column="3" Text="{Binding OverlayScale, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                            <Slider x:Name="SizeSlider" Grid.Column="3" Margin="-10,0" VerticalAlignment="Center" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
+                            <TextBlock Grid.Column="2" Text="{Binding OverlayScale, StringFormat={}{0:P0}}" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                         </Grid>
                         <Grid MinHeight="32">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="220" />
                                 <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="220" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="OpacityLabel" Text="{i:Loc Settings.Overlay.Opacity}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.OpacityTip}" />
-                            <Slider x:Name="OpacitySlider" Grid.Column="2" Margin="-10,0" VerticalAlignment="Center" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
-                            <TextBlock Grid.Column="3" Text="{Binding OverlayOpacity, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                            <Slider x:Name="OpacitySlider" Grid.Column="3" Margin="-10,0" VerticalAlignment="Center" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
+                            <TextBlock Grid.Column="2" Text="{Binding OverlayOpacity, StringFormat={}{0:P0}}" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                         </Grid>
                     </StackPanel>
                     <StackPanel x:Name="LookPreview" Grid.Column="2">

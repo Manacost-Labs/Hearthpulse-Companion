@@ -31,17 +31,16 @@
                 <TextBlock Text="{i:Loc Settings.Gallery.Hint}" Classes="caption cardNote" Margin="0,0,0,12" />
                 <ContentControl Name="Preview" Content="{Binding PreviewTheme}" ContentTemplate="{StaticResource GalleryPreview}" Focusable="False" Margin="0,0,0,16"
                                 Classes="wide" AutomationProperties.Name="{i:Loc Settings.Gallery.Preview}" />
-                <ItemsControl Name="Gallery" ItemsSource="{Binding Themes}" Margin="0,0,-8,0" PointerExited="OnGalleryLeave"
-                              SizeChanged="OnGallerySizeChanged">
-                    <!-- As many columns as keep a tile 172 wide, the tiles stretched over the row (ThemeChoice.GalleryColumns) -->
+                <ItemsControl Name="Gallery" ItemsSource="{Binding Themes}" Margin="0,0,-8,0" PointerExited="OnGalleryLeave">
+                    <!-- As many columns as keep a tile 172 wide, the tiles stretched over the row (GalleryPanel) -->
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid />
+                            <c:GalleryPanel />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="m:ThemeChoice">
-                            <Button Classes="themeSwatch" Content="{Binding}" ContentTemplate="{StaticResource GalleryTile}"
+                            <Button Classes="themeSwatch" HorizontalAlignment="Stretch" Content="{Binding}" ContentTemplate="{StaticResource GalleryTile}"
                                     AutomationProperties.Name="{Binding Description}" CommandParameter="{Binding Key}"
                                     Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).SelectTheme}"
                                     PointerEntered="OnTileEnter" GotFocus="OnTileFocus" LostFocus="OnTileBlur" />

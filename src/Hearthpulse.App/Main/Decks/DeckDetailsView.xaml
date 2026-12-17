@@ -78,7 +78,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{Binding Count}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
                                    Foreground="{Binding Sign, Converter={StaticResource SignBrush}}" />
-                        <Border Grid.Column="1" Background="{StaticResource Row}" CornerRadius="4" c:RoundClip.Radius="4">
+                        <Border Grid.Column="1" Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" c:RoundClip.Radius="4">
                             <Grid>
                                 <!-- The art's own edge hides under the fade, as in the overlay's deck rows -->
                                 <Grid Width="180" HorizontalAlignment="Right">
@@ -131,7 +131,7 @@
                 <StackPanel Margin="2,0" VerticalAlignment="Bottom">
                     <TextBlock x:Name="Count" Text="{Binding Count}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" />
                     <Grid Height="64">
-                        <Border x:Name="Bar" VerticalAlignment="Bottom" MinHeight="2" CornerRadius="2,2,1,1" Background="{StaticResource Accent}"
+                        <Border x:Name="Bar" VerticalAlignment="Bottom" MinHeight="2" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Accent}"
                                 Height="{Binding Fraction, Converter={StaticResource Fraction}, ConverterParameter=64}" />
                     </Grid>
                     <Border Height="1" Background="{StaticResource Outline}" Margin="-2,0" />
@@ -240,7 +240,7 @@
                         <c:StatsLineChart x:Name="WinRateChart" Height="200" Axis="Percent" Points="{Binding Chart}" EmptyText="{i:Loc Deck.Chart.Empty}">
                             <c:StatsLineChart.HoverTemplate>
                                 <DataTemplate DataType="{x:Type d:DeckGamePoint}">
-                                    <Border Width="260" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,12">
+                                    <Border Width="260" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,12">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
@@ -308,7 +308,7 @@
                                 <DataTemplate DataType="{x:Type d:DeckMatchupRow}">
                                     <Button Style="{StaticResource RowButton}" Padding="8,4" Margin="0,0,0,2" Command="{Binding DataContext.SelectMatchup, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding Key}">
-                                        <Border x:Name="Plate" CornerRadius="4" Margin="-8,-4" Padding="8,4" BorderThickness="1" BorderBrush="Transparent">
+                                        <Border x:Name="Plate" CornerRadius="{StaticResource RadiusSmall}" Margin="-8,-4" Padding="8,4" BorderThickness="1" BorderBrush="Transparent">
                                             <Grid x:Name="Row">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
@@ -464,7 +464,7 @@
                         </ItemsControl>
 
                         <!-- Right after a merge into this deck: undo -->
-                        <Border Background="{StaticResource SecondaryContainer}" CornerRadius="8" Padding="12,4,4,4" Margin="0,2,0,8"
+                        <Border Background="{StaticResource SecondaryContainer}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,4,4,4" Margin="0,2,0,8"
                                 Visibility="{Binding UndoText, Converter={StaticResource Vis}}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -490,7 +490,7 @@
                             <ItemsControl ItemsSource="{Binding Suggestions}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type d:DeckSuggestionRow}">
-                                        <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,4">
+                                        <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Margin="0,0,0,4">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
@@ -529,7 +529,7 @@
                                 <TextBlock Text="{i:Loc Deck.Versions.AddDeck}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <Border x:Name="Picker" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="8" Padding="12"
+                        <Border x:Name="Picker" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12"
                                 Margin="0,8,0,0" Visibility="{Binding PickerOpen, Converter={StaticResource Vis}}">
                             <StackPanel>
                                 <Grid Margin="0,0,0,8">

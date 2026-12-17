@@ -84,7 +84,7 @@ public sealed class MainWindowXamlLoadTests
         var wpf = new WpfMain(History(), new AppSettings(), TestApp.Data);
         var ava = new AvaMain(History(), new AppSettings(), TestApp.Data);
         Assert.Equal(wpf.Themes.Select(t => (t.Key, t.Name, t.Selected)), ava.Themes.Select(t => (t.Key, t.Name, t.Selected)));
-        Assert.True(wpf.Themes.Single(t => t.Key == ThemePalette.DefaultName).Selected);
+        Assert.True(wpf.Themes.Single(t => t.Key == ThemePalette.GraphiteName).Selected);
 
         var changes = 0;
         ava.ThemeChanged += () => changes++;

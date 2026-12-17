@@ -14,7 +14,7 @@ namespace Hearthpulse.Presentation.Tests;
 /// <summary>
 /// The WPF PageBanner laid out from the theme (TASK-2026-12-05-main-window-banner, the twin of the Avalonia cases in
 /// PageBannerTests): the hero and its strength come down from an outer grid, no hero hides only the art; the text
-/// column ends 8 before the art box at every width; under 640 the banner is narrow (padding 16, a 24 title, the
+/// column ends 8 before the art box at every width; under 640 the banner is narrow (a 24 title, the
 /// actions under the subtitle); the art is clipped at the plate's own radius (RadiusLarge, which sharp corners rewrite).
 /// The banner's style is in Main/MainLook.xaml, over the theme as in the window.
 /// </summary>
@@ -38,7 +38,7 @@ public sealed class PageBannerWpfTests
             var box = Part<Grid>(banner, "PART_ArtBox");
             Assert.Equal(Visibility.Visible, art.Visibility);
             Assert.IsType<BitmapCache>(art.CacheMode);
-            Assert.Equal(Part<Border>(banner, "PART_Plate").CornerRadius.TopLeft - 1, RoundClip.GetRadius(Part<Grid>(banner, "PART_Layers")));
+            Assert.Equal(Math.Max(0, Part<Border>(banner, "PART_Plate").CornerRadius.TopLeft - 1), RoundClip.GetRadius(Part<Grid>(banner, "PART_Layers")));
             Assert.Equal(0.25, Assert.Single(box.Children.Cast<UIElement>()).Opacity);
             Assert.Contains(hero, new[] { CardArt.GetSplash(Part<Border>(banner, "PART_ArtA")), CardArt.GetSplash(Part<Border>(banner, "PART_ArtB")) });
 
@@ -56,7 +56,8 @@ public sealed class PageBannerWpfTests
             Assert.True(textRight <= boxLeft - 8 + 0.5, $"{width}: text ends at {textRight:0.0}, the art box starts at {boxLeft:0.0}");
             Assert.True(box.ActualWidth <= 640.5);
             Assert.Equal(narrow ? 24 : 32, Part<TextBlock>(banner, "PART_Title").FontSize);
-            Assert.Equal(narrow ? 16 : 24, banner.Padding.Left);
+            // Graphite: the card padding (CardPadding) is 16, the narrow padding too.
+            Assert.Equal(16, banner.Padding.Left);
             var corner = actions.TranslatePoint(default, banner);
             var subtitle = Part<TextBlock>(banner, "PART_Subtitle");
             var under = subtitle.TranslatePoint(new Point(0, subtitle.ActualHeight), banner).Y;

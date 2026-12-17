@@ -107,7 +107,7 @@
         <!-- The rewards chip of a run (a copy of the deck page's diffChip) -->
         <Style Selector="Border.rewardsChip">
             <Setter Property="Background" Value="{StaticResource Surface4}" />
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
             <Setter Property="Padding" Value="8,2,4,2" />
             <Setter Property="MinHeight" Value="24" />
         </Style>
@@ -281,7 +281,7 @@
                                             <StackPanel Margin="2,0" VerticalAlignment="Bottom" ToolTip.Tip="{Binding Count}">
                                                 <TextBlock Text="{Binding Count}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" />
                                                 <Panel Height="46">
-                                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="2,2,1,1" Background="{StaticResource Accent}" />
+                                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Accent}" />
                                                 </Panel>
                                                 <Border Height="1" Background="{StaticResource Outline}" Margin="-2,0" />
                                                 <TextBlock Text="{Binding Label}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" Margin="0,2,0,0" />

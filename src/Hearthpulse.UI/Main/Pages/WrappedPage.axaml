@@ -22,7 +22,7 @@
                     <!-- The count's line keeps its height with no count (a day without games, every hour): the bases line up -->
                     <TextBlock Text="{Binding Count}" Classes="caption" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" MinHeight="16" />
                     <Panel Height="96">
-                        <Border Classes="recapBar" Classes.top="{Binding Top}" Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="2,2,1,1" />
+                        <Border Classes="recapBar" Classes.top="{Binding Top}" Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}" />
                     </Panel>
                     <Border Height="1" Background="{StaticResource Outline}" />
                     <!-- The label may run past its narrow bar ("21" under an hour's bar in compact) -->

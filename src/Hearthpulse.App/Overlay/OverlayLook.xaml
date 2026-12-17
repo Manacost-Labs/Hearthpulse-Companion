@@ -78,7 +78,7 @@
         <Setter Property="Background" Value="{DynamicResource OverlayBadgeShade}" />
         <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="8,5,8,4" />
     </Style>
     <Style x:Key="OverlayStatValue" TargetType="TextBlock">
@@ -99,7 +99,7 @@
          any row height (22, compact 18): a fixed 12 drew elliptic ends on the shorter rows in WPF -->
     <Style x:Key="OverlayCapsule" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Row}" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
         <Setter Property="c:RoundClip.Pill" Value="True" />
     </Style>
 
@@ -107,7 +107,7 @@
          without a rarity gets the faint gold edge) -->
     <Style x:Key="OverlayRarityEdge" TargetType="Border">
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
         <Setter Property="c:RoundClip.Pill" Value="True" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
@@ -115,7 +115,7 @@
     <!-- Copy count on a dark pill at the right end of a card row, readable over bright art -->
     <Style x:Key="OverlayCountBadge" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource OverlayBadgeShade}" />
-        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="c:RoundClip.Pill" Value="True" />
         <Setter Property="MinWidth" Value="20" />
         <Setter Property="Height" Value="18" />
@@ -129,7 +129,7 @@
         <Setter Property="Background" Value="{StaticResource AccentSoft}" />
         <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Opacity" Value="0" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>

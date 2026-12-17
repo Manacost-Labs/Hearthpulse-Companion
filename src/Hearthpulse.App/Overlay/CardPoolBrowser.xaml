@@ -13,7 +13,7 @@
         <i:VisibleWhen x:Key="Vis" />
 
         <DataTemplate x:Key="FilterChipTemplate" DataType="{x:Type o:PoolChipModel}">
-            <Border x:Name="Chip" CornerRadius="6" Padding="8,3" Margin="0,0,5,5" Cursor="Hand" Background="{StaticResource Surface3}"
+            <Border x:Name="Chip" CornerRadius="{StaticResource RadiusMedium}" Padding="8,3" Margin="0,0,5,5" Cursor="Hand" Background="{StaticResource Surface3}"
                     BorderBrush="{StaticResource OverlayBorder}" BorderThickness="1" MouseLeftButtonUp="OnChipClick">
                 <TextBlock x:Name="Text" Text="{Binding Label}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Muted}" />
             </Border>

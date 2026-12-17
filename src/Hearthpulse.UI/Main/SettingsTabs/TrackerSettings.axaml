@@ -34,7 +34,7 @@
                             Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Tracker}" />
                 </Grid>
                 <!-- Counters and the mulligan guide are overlay panels: with the overlay off they do not show -->
-                <Border Name="TrackerOverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,-4,0,14"
+                <Border Name="TrackerOverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,9" Margin="0,-4,0,14"
                         IsVisible="{Binding !$parent[st:TrackerSettings].OverlayOn}">
                     <Grid ColumnDefinitions="Auto,*">
                         <TextBlock Text="&#xF002A;" Classes="icon" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,10,0" />

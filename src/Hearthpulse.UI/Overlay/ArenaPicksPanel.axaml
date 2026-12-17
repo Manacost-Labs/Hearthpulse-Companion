@@ -18,7 +18,7 @@
             <Setter Property="Background" Value="{DynamicResource OverlayPanelSolid}" />
             <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
             <Setter Property="BorderThickness" Value="1.5" />
-            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
             <Setter Property="Padding" Value="6,5,14,5" />
             <Setter Property="MinWidth" Value="146" />
         </Style>

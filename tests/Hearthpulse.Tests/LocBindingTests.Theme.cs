@@ -55,18 +55,18 @@ public sealed partial class LocBindingTests
             var resources = ((Styles)theme.Loaded).Resources;
             var accent = Assert.IsType<SolidColorBrush>(resources["Accent"]);
             var positive = Assert.IsType<SolidColorBrush>(resources["Positive"]);
-            var card = Assert.IsAssignableFrom<GradientBrush>(resources["CardFill"]);
+            var card = Assert.IsType<SolidColorBrush>(resources["CardFill"]);
             var motif = (GeometryDrawing)((DrawingGroup)Assert.IsType<DrawingBrush>(resources["MotifBrush"]).Drawing!).Children[0];
             var gold = accent.Color;
             var green = positive.Color;
-            var plate = card.GradientStops[0].Color;
+            var plate = card.Color;
             var frost = ThemePalette.Presets.Single(p => p.Name == "Frost");
 
             Assert.True(ThemeEngine.Apply(app, frost));
             Assert.Equal(Color.FromUInt32(ThemePalette.Map(gold.ToUInt32(), frost)), accent.Color);
             Assert.NotEqual(gold, accent.Color);
             Assert.Equal(green, positive.Color);
-            Assert.Equal(Color.FromUInt32(ThemePalette.Map(plate.ToUInt32(), frost)), card.GradientStops[0].Color);
+            Assert.Equal(Color.FromUInt32(ThemePalette.Map(plate.ToUInt32(), frost)), card.Color);
             Assert.Equal(Color.FromUInt32(ThemePalette.Map(gold.ToUInt32(), frost)), (Color)resources["AccentColor"]!);
             Assert.Same(resources["Motif" + frost.Motif], motif.Geometry);
 
@@ -75,7 +75,7 @@ public sealed partial class LocBindingTests
             Assert.Equal(Color.FromUInt32(ThemePalette.Map(gold.ToUInt32(), frost)), accent.Color);
             Assert.True(ThemeEngine.Apply(app, ThemePalette.Presets[0]));
             Assert.Equal(gold, accent.Color);
-            Assert.Equal(plate, card.GradientStops[0].Color);
+            Assert.Equal(plate, card.Color);
             Assert.Same(resources["MotifTavern"], motif.Geometry);
 
             // The picker tile is drawn in the theme's colours and keeps the preset's key for the command.

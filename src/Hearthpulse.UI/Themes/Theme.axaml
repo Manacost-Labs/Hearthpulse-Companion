@@ -27,8 +27,8 @@
             <Color x:Key="AccentDeepColor">#C48E2C</Color>
             <Color x:Key="AccentContainerColor">#5A3D17</Color>
             <Color x:Key="SecondaryContainerColor">#3F2C19</Color>
-            <Color x:Key="PositiveColor">#8CCF63</Color>
-            <Color x:Key="NegativeColor">#EC6A52</Color>
+            <Color x:Key="PositiveColor">#3FB950</Color>
+            <Color x:Key="NegativeColor">#F2564D</Color>
             <Color x:Key="InfoColor">#6FB8F2</Color>
 
             <!-- Fluent controls (sliders, scroll bars, focus) pick up the app accent: Hearthstone gold. -->
@@ -138,9 +138,9 @@
             <SolidColorBrush x:Key="OnSecondaryContainer" Color="#EBDDBD" />
             <SolidColorBrush x:Key="OnAccent" Color="#2A1906" />
             <SolidColorBrush x:Key="Positive" Color="{StaticResource PositiveColor}" />
-            <SolidColorBrush x:Key="PositiveSoft" Color="#228CCF63" />
+            <SolidColorBrush x:Key="PositiveSoft" Color="#223FB950" />
             <SolidColorBrush x:Key="Negative" Color="{StaticResource NegativeColor}" />
-            <SolidColorBrush x:Key="NegativeSoft" Color="#24EC6A52" />
+            <SolidColorBrush x:Key="NegativeSoft" Color="#24F2564D" />
             <SolidColorBrush x:Key="Info" Color="{StaticResource InfoColor}" />
             <!-- A meaning colour (never recoloured): "no connection, retrying" in the account indicator -->
             <SolidColorBrush x:Key="InfoCaution" Color="#F2B544" />
@@ -152,7 +152,7 @@
             <SolidColorBrush x:Key="OverlayPanelSolid" Color="#FA201510" />
             <!-- The same fill for the pool popup next to a hand card: not in BackdropBrushes, so the overlay opacity never fades it -->
             <SolidColorBrush x:Key="OverlayPopupSolid" Color="#FA201510" />
-            <SolidColorBrush x:Key="OverlayBorder" Color="#40E9B949" />
+            <SolidColorBrush x:Key="OverlayBorder" Color="#6E4E2C" />
             <SolidColorBrush x:Key="ManaGem" Color="#3D7BE0" />
             <!-- Card pool chart: one colour per stat (mana gem, attack, health). Keys start with PoolStat: never recoloured by a theme. -->
             <Color x:Key="PoolStatCostTopColor">#78B0FF</Color>
@@ -197,113 +197,45 @@
             <SolidColorBrush x:Key="OverlayPlaceholder" Color="#E6201510" />
 
             <!-- Gold trim, framed edges and the selected / primary fills. -->
-            <SolidColorBrush x:Key="GoldTrim" Color="#8A6533" />
+            <SolidColorBrush x:Key="GoldTrim" Color="#6E4E2C" />
             <SolidColorBrush x:Key="PanelEdge" Color="#3D2A19" />
             <!-- Same as the WPF tokens: a raised leather plate with a gold edge, and a polished gold button -->
-            <SolidColorBrush x:Key="SelectedEdge" Color="#A27839" />
-            <LinearGradientBrush x:Key="SelectedFill" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#5C4120" Offset="0" />
-                <GradientStop Color="#3C2A18" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="PrimaryFill" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FFE79E" Offset="0" />
-                <GradientStop Color="#EFC253" Offset="0.45" />
-                <GradientStop Color="#C88F2E" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="PrimaryFillHover" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FFF0C2" Offset="0" />
-                <GradientStop Color="#F6CD66" Offset="0.45" />
-                <GradientStop Color="#D69C3C" Offset="1" />
-            </LinearGradientBrush>
+            <SolidColorBrush x:Key="SelectedEdge" Color="#C48E2C" />
+            <SolidColorBrush x:Key="SelectedFill" Color="#3C2A18" />
+            <SolidColorBrush x:Key="PrimaryFill" Color="#E9B949" />
+            <SolidColorBrush x:Key="PrimaryFillHover" Color="#F0C254" />
             <SolidColorBrush x:Key="SidebarFill" Color="{StaticResource BgColor}" />
 
             <!-- ===== Gilded Tavern (same as the WPF tokens): light falls from above, every plate is lit on top ===== -->
-            <LinearGradientBrush x:Key="GildedText" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FFF6D8" Offset="0" />
-                <GradientStop Color="#F3CF72" Offset="0.55" />
-                <GradientStop Color="#D29A35" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="StatText" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FFFAEE" Offset="0" />
-                <GradientStop Color="#EDD6A4" Offset="1" />
-            </LinearGradientBrush>
-            <RadialGradientBrush x:Key="WindowFill" GradientOrigin="10%,0%" Center="10%,0%" RadiusX="90%" RadiusY="110%">
-                <GradientStop Color="#22160C" Offset="0" />
-                <GradientStop Color="#110B07" Offset="1" />
-            </RadialGradientBrush>
-            <LinearGradientBrush x:Key="ContentEdge" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#86602F" Offset="0" />
-                <GradientStop Color="#3A2919" Offset="0.35" />
-                <GradientStop Color="#2A1C12" Offset="1" />
-            </LinearGradientBrush>
+            <SolidColorBrush x:Key="GildedText" Color="#F4E7C9" />
+            <SolidColorBrush x:Key="StatText" Color="#F4E7C9" />
+            <SolidColorBrush x:Key="WindowFill" Color="#140D08" />
+            <SolidColorBrush x:Key="ContentEdge" Color="#3D2A19" />
             <!-- Opaque: no hero lies under the cards any more (it lives in the PageBanner), a see-through card only blurred the motif -->
-            <LinearGradientBrush x:Key="CardFill" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FF352516" Offset="0" />
-                <GradientStop Color="#FF2C1F13" Offset="0.45" />
-                <GradientStop Color="#FF23180F" Offset="1" />
-            </LinearGradientBrush>
+            <SolidColorBrush x:Key="CardFill" Color="#21160E" />
             <!-- A card's edge in the Border tone, no gold -->
             <SolidColorBrush x:Key="CardEdge" Color="{StaticResource BorderColor}" />
             <!-- Popups (tooltips, flyouts) and the share pictures keep the gold rim lit on top: it is their only edge -->
-            <LinearGradientBrush x:Key="PopupEdge" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#A88146" Offset="0" />
-                <GradientStop Color="#765834" Offset="0.35" />
-                <GradientStop Color="#58412C" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="GhostFill" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#47321C" Offset="0" />
-                <GradientStop Color="#34241A" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="GhostEdge" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#86603A" Offset="0" />
-                <GradientStop Color="#4E3720" Offset="1" />
-            </LinearGradientBrush>
-            <SolidColorBrush x:Key="PrimaryEdge" Color="#8A5E22" />
-            <LinearGradientBrush x:Key="BestEdge" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FFF0C2" Offset="0" />
-                <GradientStop Color="#E9B949" Offset="0.45" />
-                <GradientStop Color="#A87526" Offset="1" />
-            </LinearGradientBrush>
-            <RadialGradientBrush x:Key="BestHalo">
-                <GradientStop Color="#4DE9B949" Offset="0.6" />
-                <GradientStop Color="#00E9B949" Offset="1" />
-            </RadialGradientBrush>
-            <SolidColorBrush x:Key="Sheen" Color="#80FFF4D6" />
+            <SolidColorBrush x:Key="PopupEdge" Color="#6E4E2C" />
+            <SolidColorBrush x:Key="GhostFill" Color="#3A2817" />
+            <SolidColorBrush x:Key="GhostEdge" Color="#6E4E2C" />
+            <SolidColorBrush x:Key="PrimaryEdge" Color="#C48E2C" />
+            <SolidColorBrush x:Key="BestEdge" Color="#E9B949" />
+            <SolidColorBrush x:Key="BestHalo" Color="#00E9B949" />
+            <SolidColorBrush x:Key="Sheen" Color="#00FFF4D6" />
             <SolidColorBrush x:Key="GrooveFill" Color="#1A110B" />
             <SolidColorBrush x:Key="GrooveEdge" Color="#36261A" />
             <!-- A segmented group's band: a soft shade behind its tabs, no edge, so the gold choice reads over a page hero too -->
             <SolidColorBrush x:Key="SegmentBand" Color="#8C140D08" />
-            <LinearGradientBrush x:Key="NavSelectedFill" StartPoint="0%,0%" EndPoint="100%,0%">
-                <GradientStop Color="#42E9B949" Offset="0" />
-                <GradientStop Color="#14E9B949" Offset="0.55" />
-                <GradientStop Color="#06E9B949" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="NavSelectedEdge" StartPoint="0%,0%" EndPoint="100%,0%">
-                <GradientStop Color="#AAE9B949" Offset="0" />
-                <GradientStop Color="#40E9B949" Offset="0.5" />
-                <GradientStop Color="#14E9B949" Offset="1" />
-            </LinearGradientBrush>
+            <SolidColorBrush x:Key="NavSelectedFill" Color="#2B1D12" />
+            <SolidColorBrush x:Key="NavSelectedEdge" Color="#E9B949" />
             <!-- Section label rule inside an overlay panel: gold at the label, fading out to the right (D5) -->
-            <LinearGradientBrush x:Key="OverlaySectionRule" StartPoint="0%,0%" EndPoint="100%,0%">
-                <GradientStop Color="#8CE9B949" Offset="0" />
-                <GradientStop Color="#00E9B949" Offset="1" />
-            </LinearGradientBrush>
+            <SolidColorBrush x:Key="OverlaySectionRule" Color="#3D2A19" />
 
-            <LinearGradientBrush x:Key="OverlayCardFill" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#F22E2015" Offset="0" />
-                <GradientStop Color="#F01B120B" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="OverlayEdge" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#F2E9B949" Offset="0" />
-                <GradientStop Color="#C7E9B949" Offset="0.5" />
-                <GradientStop Color="#99C48E2C" Offset="1" />
-            </LinearGradientBrush>
+            <SolidColorBrush x:Key="OverlayCardFill" Color="#F221160E" />
+            <SolidColorBrush x:Key="OverlayEdge" Color="#6E4E2C" />
             <!-- Overlay panel header rule: a gold hairline that fades out at both ends (V3 "gold frame") -->
-            <LinearGradientBrush x:Key="OverlayHeaderRule" StartPoint="0%,0%" EndPoint="100%,0%">
-                <GradientStop Color="#00E9B949" Offset="0" />
-                <GradientStop Color="#B3E9B949" Offset="0.5" />
-                <GradientStop Color="#00E9B949" Offset="1" />
-            </LinearGradientBrush>
+            <SolidColorBrush x:Key="OverlayHeaderRule" Color="#3D2A19" />
 
             <!-- ===== Character of the theme (same as the WPF tokens): a second accent, soft glows, a backdrop motif ===== -->
             <!-- The second accent decorates; it never carries meaning. -->
@@ -311,24 +243,12 @@
             <SolidColorBrush x:Key="Accent2" Color="{StaticResource Accent2Color}" />
             <SolidColorBrush x:Key="Accent2Soft" Color="#1F4FC2A8" />
             <SolidColorBrush x:Key="Accent2Line" Color="#994FC2A8" />
-            <SolidColorBrush x:Key="ScrollThumbFill" Color="#3DE9B949" />
+            <SolidColorBrush x:Key="ScrollThumbFill" Color="#998F7A5C" />
             <!-- The WPF scrollbar thumb under the mouse; kept here so both themes hold the same tokens -->
             <SolidColorBrush x:Key="ScrollThumbHover" Color="#80E9B949" />
-            <RadialGradientBrush x:Key="Glow">
-                <GradientStop Color="#3DE9B949" Offset="0" />
-                <GradientStop Color="#14E9B949" Offset="0.55" />
-                <GradientStop Color="#00E9B949" Offset="1" />
-            </RadialGradientBrush>
-            <RadialGradientBrush x:Key="Accent2Glow">
-                <GradientStop Color="#334FC2A8" Offset="0" />
-                <GradientStop Color="#0F4FC2A8" Offset="0.55" />
-                <GradientStop Color="#004FC2A8" Offset="1" />
-            </RadialGradientBrush>
-            <LinearGradientBrush x:Key="EdgeLight" StartPoint="0%,0%" EndPoint="100%,0%">
-                <GradientStop Color="#00FFE9B0" Offset="0" />
-                <GradientStop Color="#8CFFE9B0" Offset="0.5" />
-                <GradientStop Color="#00FFE9B0" Offset="1" />
-            </LinearGradientBrush>
+            <SolidColorBrush x:Key="Glow" Color="#00E9B949" />
+            <SolidColorBrush x:Key="Accent2Glow" Color="#004FC2A8" />
+            <SolidColorBrush x:Key="EdgeLight" Color="#00FFE9B0" />
             <!-- Backdrop motifs: original line art in a 1000x1000 box (tools/themes/motifs.py). This theme is Tavern. -->
             <SolidColorBrush x:Key="MotifInk" Color="#17E9B949" />
             <SolidColorBrush x:Key="MotifInk2" Color="#244FC2A8" />
@@ -359,6 +279,8 @@
             <StreamGeometry x:Key="MotifMidnightAlt">M300,274 L303.3,296.7 L326,300 L303.3,303.3 L300,326 L296.7,303.3 L274,300 L296.7,296.7 Z M420,224 L423.3,246.7 L446,250 L423.3,253.3 L420,276 L416.7,253.3 L394,250 L416.7,246.7 Z M560,304 L563.3,326.7 L586,330 L563.3,333.3 L560,356 L556.7,333.3 L534,330 L556.7,326.7 Z M650,234 L653.3,256.7 L676,260 L653.3,263.3 L650,286 L646.7,263.3 L624,260 L646.7,256.7 Z M720,394 L723.3,416.7 L746,420 L723.3,423.3 L720,446 L716.7,423.3 L694,420 L716.7,416.7 Z M600,534 L603.3,556.7 L626,560 L603.3,563.3 L600,586 L596.7,563.3 L574,560 L596.7,556.7 Z M430,574 L433.3,596.7 L456,600 L433.3,603.3 L430,626 L426.7,603.3 L404,600 L426.7,596.7 Z M330,494 L333.3,516.7 L356,520 L333.3,523.3 L330,546 L326.7,523.3 L304,520 L326.7,516.7 Z M200,688 L201.5,698.5 L212,700 L201.5,701.5 L200,712 L198.5,701.5 L188,700 L198.5,698.5 Z M780,708 L781.5,718.5 L792,720 L781.5,721.5 L780,732 L778.5,721.5 L768,720 L778.5,718.5 Z M520,788 L521.5,798.5 L532,800 L521.5,801.5 L520,812 L518.5,801.5 L508,800 L518.5,798.5 Z M830,188 L831.5,198.5 L842,200 L831.5,201.5 L830,212 L828.5,201.5 L818,200 L828.5,198.5 Z</StreamGeometry>
             <StreamGeometry x:Key="MotifMech">M840,500 L896.6,552.2 L886.4,603.5 L814.1,630.1 L794.4,670 L817.3,743.5 L782.8,782.8 L707,769.7 L670,794.4 L653.1,869.6 L603.5,886.4 L544.4,837.1 L500,840 L447.8,896.6 L396.5,886.4 L369.9,814.1 L330,794.4 L256.5,817.3 L217.2,782.8 L230.3,707 L205.6,670 L130.4,653.1 L113.6,603.5 L162.9,544.4 L160,500 L103.4,447.8 L113.6,396.5 L185.9,369.9 L205.6,330 L182.7,256.5 L217.2,217.2 L293,230.3 L330,205.6 L346.9,130.4 L396.5,113.6 L455.6,162.9 L500,160 L552.2,103.4 L603.5,113.6 L630.1,185.9 L670,205.6 L743.5,182.7 L782.8,217.2 L769.7,293 L794.4,330 L869.6,346.9 L886.4,396.5 L837.1,455.6 Z M250,500 A250,250 0 1 0 750,500 A250,250 0 1 0 250,500 Z M390,500 A110,110 0 1 0 610,500 A110,110 0 1 0 390,500 Z M610,500 L750,500 M555,595.3 L625,716.5 M445,595.3 L375,716.5 M390,500 L250,500 M445,404.7 L375,283.5 M555,404.7 L625,283.5</StreamGeometry>
             <StreamGeometry x:Key="MotifMechAlt">M641.9,590 A14,14 0 1 0 669.9,590 A14,14 0 1 0 641.9,590 Z M486,680 A14,14 0 1 0 514,680 A14,14 0 1 0 486,680 Z M330.1,590 A14,14 0 1 0 358.1,590 A14,14 0 1 0 330.1,590 Z M330.1,410 A14,14 0 1 0 358.1,410 A14,14 0 1 0 330.1,410 Z M486,320 A14,14 0 1 0 514,320 A14,14 0 1 0 486,320 Z M641.9,410 A14,14 0 1 0 669.9,410 A14,14 0 1 0 641.9,410 Z M470,500 A30,30 0 1 0 530,500 A30,30 0 1 0 470,500 Z</StreamGeometry>
+            <StreamGeometry x:Key="MotifGraphite">F0 M500,60 L940,500 L500,940 L60,500 Z M500,100 L900,500 L500,900 L100,500 Z M500,260 L740,500 L500,740 L260,500 Z M500,280 L720,500 L500,720 L280,500 Z</StreamGeometry>
+            <StreamGeometry x:Key="MotifGraphiteAlt">M500,440 L560,500 L500,560 L440,500 Z M500,20 L520,40 L500,60 L480,40 Z M500,940 L520,960 L500,980 L480,960 Z M20,500 L40,480 L60,500 L40,520 Z M940,500 L960,480 L980,500 L960,520 Z</StreamGeometry>
             <!-- motifs:end -->
             <DrawingBrush x:Key="MotifBrush" Stretch="Uniform" SourceRect="0,0,1000,1000">
                 <DrawingBrush.Drawing>
@@ -379,15 +301,15 @@
                         <GeometryDrawing Geometry="M0,0 H1600 V1000 H0 Z">
                             <GeometryDrawing.Brush>
                                 <RadialGradientBrush GradientOrigin="25%,0%" Center="25%,0%" RadiusX="100%" RadiusY="90%">
-                                    <GradientStop Color="#2D1E12" Offset="0" />
-                                    <GradientStop Color="#1D140C" Offset="1" />
+                                    <GradientStop Color="#140D08" Offset="0" />
+                                    <GradientStop Color="#140D08" Offset="1" />
                                 </RadialGradientBrush>
                             </GeometryDrawing.Brush>
                         </GeometryDrawing>
                         <GeometryDrawing Geometry="M0,0 H1600 V1000 H0 Z">
                             <GeometryDrawing.Brush>
                                 <RadialGradientBrush GradientOrigin="87%,80%" Center="87%,80%" RadiusX="42%" RadiusY="62%">
-                                    <GradientStop Color="#144FC2A8" Offset="0" />
+                                    <GradientStop Color="#004FC2A8" Offset="0" />
                                     <GradientStop Color="#004FC2A8" Offset="1" />
                                 </RadialGradientBrush>
                             </GeometryDrawing.Brush>
@@ -428,47 +350,29 @@
                 <GradientStop Color="#FF000000" Offset="0.6" />
             </LinearGradientBrush>
             <!-- The open page's sidebar item glows round its icon -->
-            <RadialGradientBrush x:Key="NavSelectedGlow" Center="12%,50%" GradientOrigin="12%,50%" RadiusX="30%" RadiusY="110%">
-                <GradientStop Color="#4DE9B949" Offset="0" />
-                <GradientStop Color="#00E9B949" Offset="1" />
-            </RadialGradientBrush>
+            <SolidColorBrush x:Key="NavSelectedGlow" Color="#00E9B949" />
 
             <!-- The setup wizard's veil over the page: the plate colour, so the page's hero still shows faintly through -->
             <SolidColorBrush x:Key="SetupScrim" Color="#B8140D08" />
             <!-- Engraved gold glyphs (V3 icons I1, Controls/GoldGlyph): gradient, the flat gold of small sizes, the lit item's
                  brighter gold, a dark outline and drop, the bevel's light and dark edges and the top gloss -->
-            <LinearGradientBrush x:Key="GlyphGold" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FFE7A6" Offset="0" />
-                <GradientStop Color="#E9B949" Offset="0.5" />
-                <GradientStop Color="#A8742A" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="GlyphGoldFlat" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FFEDB8" Offset="0" />
-                <GradientStop Color="#F0C254" Offset="0.55" />
-                <GradientStop Color="#C8913A" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="GlyphGoldLit" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FFF8E2" Offset="0" />
-                <GradientStop Color="#FFD66E" Offset="0.5" />
-                <GradientStop Color="#D9A040" Offset="1" />
-            </LinearGradientBrush>
-            <SolidColorBrush x:Key="GlyphGoldEdge" Color="#F0C254" />
-            <SolidColorBrush x:Key="GlyphOutline" Color="#E60C0704" />
-            <SolidColorBrush x:Key="GlyphBevelLight" Color="#C8FFF6D2" />
-            <SolidColorBrush x:Key="GlyphBevelDark" Color="#99472A08" />
-            <LinearGradientBrush x:Key="GlyphGloss" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#40FFFFFF" Offset="0" />
-                <GradientStop Color="#00FFFFFF" Offset="1" />
-            </LinearGradientBrush>
-            <SolidColorBrush x:Key="RarityCommon" Color="#D8CDB8" />
-            <SolidColorBrush x:Key="RarityRare" Color="#5B9BFF" />
-            <SolidColorBrush x:Key="RarityEpic" Color="#B98AF5" />
-            <SolidColorBrush x:Key="RarityLegendary" Color="#FFB547" />
+            <SolidColorBrush x:Key="GlyphGold" Color="#CDB894" />
+            <SolidColorBrush x:Key="GlyphGoldFlat" Color="#CDB894" />
+            <SolidColorBrush x:Key="GlyphGoldLit" Color="#E9B949" />
+            <SolidColorBrush x:Key="GlyphGoldEdge" Color="#CDB894" />
+            <SolidColorBrush x:Key="GlyphOutline" Color="#00000000" />
+            <SolidColorBrush x:Key="GlyphBevelLight" Color="#00FFF6D2" />
+            <SolidColorBrush x:Key="GlyphBevelDark" Color="#00472A08" />
+            <SolidColorBrush x:Key="GlyphGloss" Color="#00FFFFFF" />
+            <SolidColorBrush x:Key="RarityCommon" Color="#9EA6B0" />
+            <SolidColorBrush x:Key="RarityRare" Color="#3D8BFF" />
+            <SolidColorBrush x:Key="RarityEpic" Color="#A65CF0" />
+            <SolidColorBrush x:Key="RarityLegendary" Color="#F2A20C" />
             <!-- Rarity-lit edge of a card row (V3): the rarity colours at 85 % alpha, so the edge needs no Opacity layer -->
-            <SolidColorBrush x:Key="RarityCommonEdge" Color="#D9D8CDB8" />
-            <SolidColorBrush x:Key="RarityRareEdge" Color="#D95B9BFF" />
-            <SolidColorBrush x:Key="RarityEpicEdge" Color="#D9B98AF5" />
-            <SolidColorBrush x:Key="RarityLegendaryEdge" Color="#D9FFB547" />
+            <SolidColorBrush x:Key="RarityCommonEdge" Color="#D99EA6B0" />
+            <SolidColorBrush x:Key="RarityRareEdge" Color="#D93D8BFF" />
+            <SolidColorBrush x:Key="RarityEpicEdge" Color="#D9A65CF0" />
+            <SolidColorBrush x:Key="RarityLegendaryEdge" Color="#D9F2A20C" />
 
             <SolidColorBrush x:Key="TierS" Color="#FFC857" />
             <SolidColorBrush x:Key="TierA" Color="#8CCF63" />
@@ -531,11 +435,11 @@
             <x:Double x:Key="FontSizeDisplay">32</x:Double>
             <!-- The one number of the Recap page's hero card (design TASK-2026-11-19): a step over Display -->
             <x:Double x:Key="FontSizeHero">64</x:Double>
-            <CornerRadius x:Key="RadiusSmall">4</CornerRadius>
-            <CornerRadius x:Key="RadiusMedium">8</CornerRadius>
-            <CornerRadius x:Key="RadiusLarge">12</CornerRadius>
+            <CornerRadius x:Key="RadiusSmall">2</CornerRadius>
+            <CornerRadius x:Key="RadiusMedium">0</CornerRadius>
+            <CornerRadius x:Key="RadiusLarge">0</CornerRadius>
             <CornerRadius x:Key="RadiusPill">999</CornerRadius>
-            <Thickness x:Key="CardPadding">24</Thickness>
+            <Thickness x:Key="CardPadding">16</Thickness>
             <!-- Even spacing on the same scale, for a Margin/Padding that is the same on all four sides
                  (Padding="{StaticResource Space8}"); mixed sides stay literals on the scale. -->
             <Thickness x:Key="Space4">4</Thickness>
@@ -620,7 +524,7 @@
                 <Style Selector="^ /template/ TextBlock#PART_Title">
                     <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
                     <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
-                    <Setter Property="FontWeight" Value="ExtraBold" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
                     <Setter Property="Foreground" Value="{StaticResource Text}" />
                 </Style>
                 <Style Selector="^ /template/ TextBlock#PART_Subtitle">
@@ -662,14 +566,14 @@
     <!-- ===== Text ===== -->
     <Style Selector="TextBlock.display">
         <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
-        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource GildedText}" />
     </Style>
     <Style Selector="TextBlock.h2">
         <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="TextBlock.label">
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
@@ -682,8 +586,8 @@
     </Style>
     <Style Selector="TextBlock.stat">
         <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeStat}" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource StatText}" />
     </Style>
     <Style Selector="TextBlock.number">
@@ -761,7 +665,7 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusAdorner">
             <FocusAdornerTemplate>
-                <Border CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+                <Border CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
             </FocusAdornerTemplate>
         </Setter>
         <Setter Property="Template">
@@ -773,8 +677,8 @@
                         </Transitions>
                     </Panel.Transitions>
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" />
-                    <Border Name="Lift" Background="{StaticResource PrimaryFillHover}" CornerRadius="8" Opacity="0" IsVisible="False">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource RadiusMedium}" />
+                    <Border Name="Lift" Background="{StaticResource PrimaryFillHover}" CornerRadius="{StaticResource RadiusMedium}" Opacity="0" IsVisible="False">
                         <Border.Transitions>
                             <Transitions>
                                 <DoubleTransition Property="Opacity" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
@@ -782,8 +686,8 @@
                         </Border.Transitions>
                     </Border>
                     <!-- Polished metal on the primary button: a bright rim along the top edge -->
-                    <Border Name="Sheen" CornerRadius="7" Margin="1" BorderBrush="{StaticResource Sheen}" BorderThickness="0,1,0,0" IsVisible="False" />
-                    <Border Name="State" Background="{StaticResource Hover}" CornerRadius="8" Opacity="0">
+                    <Border Name="Sheen" CornerRadius="{StaticResource RadiusMedium}" Margin="1" BorderBrush="{StaticResource Sheen}" BorderThickness="0,1,0,0" IsVisible="False" />
+                    <Border Name="State" Background="{StaticResource Hover}" CornerRadius="{StaticResource RadiusMedium}" Opacity="0">
                         <Border.Transitions>
                             <Transitions>
                                 <DoubleTransition Property="Opacity" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
@@ -891,7 +795,7 @@
         <!-- Rows and cards drawn by their content: the same ring as the WPF FocusRing (Fluent's default sits off the theme). -->
         <Setter Property="FocusAdorner">
             <FocusAdornerTemplate>
-                <Border CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+                <Border CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
             </FocusAdornerTemplate>
         </Setter>
         <Setter Property="Template">
@@ -912,7 +816,7 @@
         <Setter Property="Padding" Value="0" />
         <Setter Property="FocusAdorner">
             <FocusAdornerTemplate>
-                <Border CornerRadius="12" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+                <Border CornerRadius="{StaticResource RadiusLarge}" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
             </FocusAdornerTemplate>
         </Setter>
         <Setter Property="Template">
@@ -949,30 +853,30 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusAdorner">
             <FocusAdornerTemplate>
-                <Border Margin="10,2" CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+                <Border Margin="10,2" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
             </FocusAdornerTemplate>
         </Setter>
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Background="Transparent">
-                    <Border Name="Bd" CornerRadius="8" Margin="12,2" Background="Transparent">
+                    <Border Name="Bd" CornerRadius="{StaticResource RadiusMedium}" Margin="12,2" Background="Transparent">
                         <Border.Transitions>
                             <Transitions>
                                 <BrushTransition Property="Background" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
                             </Transitions>
                         </Border.Transitions>
                     </Border>
-                    <Border Name="Selected" CornerRadius="8" Margin="12,2" Background="{StaticResource NavSelectedFill}"
-                            BorderBrush="{StaticResource NavSelectedEdge}" BorderThickness="1" Opacity="0">
+                    <Border Name="Selected" CornerRadius="{StaticResource RadiusMedium}" Margin="12,2" Background="{StaticResource NavSelectedFill}"
+                            BorderBrush="{StaticResource NavSelectedEdge}" BorderThickness="0" Opacity="0">
                         <Border.Transitions>
                             <Transitions>
                                 <DoubleTransition Property="Opacity" Duration="{StaticResource MotionSettle}" Easing="CubicEaseOut" />
                             </Transitions>
                         </Border.Transitions>
                         <Panel>
-                            <!-- A gold glow round the open page's icon -->
+                            <!-- Graphite: a flat plate with a 2 px accent bar on the left (the glow is transparent) -->
                             <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource NavSelectedGlow}" />
-                            <Border Name="Bar" Width="3" CornerRadius="2" Margin="0,8" HorizontalAlignment="Left" Background="{StaticResource Accent}" />
+                            <Border Name="Bar" Width="2" HorizontalAlignment="Left" Background="{StaticResource Accent}" />
                         </Panel>
                     </Border>
                     <!-- Glyph and label share one column grid, so every item's text starts at the same x whatever its glyph -->
@@ -1037,7 +941,7 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusAdorner">
             <FocusAdornerTemplate>
-                <Border CornerRadius="5" BorderThickness="1" BorderBrush="{StaticResource Text}" />
+                <Border CornerRadius="{StaticResource RadiusSmall}" BorderThickness="1" BorderBrush="{StaticResource Text}" />
             </FocusAdornerTemplate>
         </Setter>
         <Setter Property="Template">
@@ -1049,10 +953,9 @@
                                 <DoubleTransition Property="Opacity" Duration="{StaticResource MotionSettle}" Easing="CubicEaseOut" />
                             </Transitions>
                         </Panel.Transitions>
-                        <Border CornerRadius="5" Background="{StaticResource SelectedFill}" />
-                        <Border Height="1" Margin="6,0" VerticalAlignment="Top" Background="{StaticResource EdgeLight}" Opacity="0.5" />
+                        <Border CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource PrimaryFill}" />
                     </Panel>
-                    <Border Name="Bd" CornerRadius="5" Padding="12,6" Background="Transparent">
+                    <Border Name="Bd" CornerRadius="{StaticResource RadiusSmall}" Padding="12,6" Background="Transparent">
                         <Border.Transitions>
                             <Transitions>
                                 <BrushTransition Property="Background" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
@@ -1076,8 +979,9 @@
     <Style Selector="RadioButton.segment:checked /template/ Panel#Plate">
         <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="RadioButton.segment:checked">
-        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    <!-- Graphite: the chosen segment is filled with the accent, its text dark (OnAccent), hovered or not -->
+    <Style Selector="RadioButton.segment:checked, RadioButton.segment:checked:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
     </Style>
 
     <!-- ===== Switch (the track stays rounded: it is a toggle) ===== -->
@@ -1135,7 +1039,7 @@
 
     <!-- ===== List rows ===== -->
     <Style Selector="Border.row">
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="8,8" />
         <Setter Property="Margin" Value="-8,0,-8,2" />
         <Setter Property="Background" Value="Transparent" />
@@ -1167,27 +1071,27 @@
 
     <!-- ===== Combo boxes and menus (colours come from the Fluent resources above) ===== -->
     <Style Selector="ComboBox">
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="MinHeight" Value="36" />
         <Setter Property="BorderThickness" Value="1.5" />
     </Style>
     <Style Selector="ComboBox /template/ Border#PopupBorder">
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="{StaticResource Space4}" />
     </Style>
     <Style Selector="ComboBoxItem">
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Padding" Value="8,8" />
         <Setter Property="Margin" Value="0,1" />
     </Style>
     <Style Selector="MenuFlyoutPresenter">
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="{StaticResource Space4}" />
         <Setter Property="MinWidth" Value="200" />
     </Style>
     <Style Selector="MenuFlyoutPresenter MenuItem">
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Padding" Value="8,8" />
     </Style>
     <Style Selector="MenuItem TextBlock.icon">
@@ -1203,7 +1107,7 @@
         <Setter Property="Background" Value="{StaticResource Surface2}" />
         <Setter Property="BorderBrush" Value="{StaticResource PopupEdge}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="16,14" />
         <Setter Property="MinWidth" Value="260" />
         <Setter Property="MaxWidth" Value="420" />
@@ -1214,7 +1118,7 @@
     <Style Selector="ContentControl.deckBuildDetails">
         <Setter Property="FocusAdorner">
             <FocusAdornerTemplate>
-                <Border CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource Accent}" Margin="-6" />
+                <Border CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1" BorderBrush="{StaticResource Accent}" Margin="-6" />
             </FocusAdornerTemplate>
         </Setter>
     </Style>
@@ -1224,7 +1128,7 @@
         <Setter Property="Background" Value="{StaticResource CardFill}" />
         <Setter Property="BorderBrush" Value="{StaticResource PopupEdge}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
         <Setter Property="MaxWidth" Value="320" />
@@ -1236,42 +1140,43 @@
         <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="CaretBrush" Value="{StaticResource Accent}" />
         <Setter Property="SelectionBrush" Value="{StaticResource AccentDeep}" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="12,8" />
     </Style>
-    <!-- Settings → Appearance: "sharp" corners and "compact" density are classes on the main view and the overlay
-         (ThemeLook, set by MainView.ApplyLook); the WPF engine rewrites the same tokens in its theme source -->
-    <Style Selector=".sharp Border.card">
-        <Setter Property="CornerRadius" Value="2" />
+    <!-- Settings → Appearance: the built-in shape is Graphite's (square plates, 2 on small pills, CardPadding 16); the "rounded"
+         corners and "dense" density are classes on the main view and the overlay (ThemeLook, ThemeEngine.Dress); the WPF engine
+         rewrites the same tokens in its theme source -->
+    <Style Selector=".rounded Border.card">
+        <Setter Property="CornerRadius" Value="12" />
     </Style>
-    <Style Selector=".sharp Border.overlayCard">
-        <Setter Property="CornerRadius" Value="2" />
+    <Style Selector=".rounded Border.overlayCard">
+        <Setter Property="CornerRadius" Value="8" />
     </Style>
-    <Style Selector=".sharp Border.pill">
-        <Setter Property="CornerRadius" Value="2" />
+    <Style Selector=".rounded Border.pill">
+        <Setter Property="CornerRadius" Value="4" />
     </Style>
-    <Style Selector=".sharp Button.ghost /template/ Border">
-        <Setter Property="CornerRadius" Value="2" />
+    <Style Selector=".rounded Button.ghost /template/ Border">
+        <Setter Property="CornerRadius" Value="8" />
     </Style>
-    <Style Selector=".sharp TextBox">
-        <Setter Property="CornerRadius" Value="2" />
+    <Style Selector=".rounded TextBox">
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector=".rounded c|PageBanner">
+        <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector=".rounded Border.kpiTile">
+        <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector=".rounded Border.segmentBar">
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector=".rounded RadioButton.segment /template/ Border">
+        <Setter Property="CornerRadius" Value="5" />
     </Style>
     <Style Selector=".dense Border.card">
-        <Setter Property="Padding" Value="{StaticResource Space16}" />
-    </Style>
-    <Style Selector=".sharp c|PageBanner">
-        <Setter Property="CornerRadius" Value="2" />
-    </Style>
-    <Style Selector=".sharp Border.kpiTile">
-        <Setter Property="CornerRadius" Value="2" />
-    </Style>
-    <Style Selector=".sharp Border.segmentBar">
-        <Setter Property="CornerRadius" Value="2" />
-    </Style>
-    <Style Selector=".sharp RadioButton.segment /template/ Border">
-        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="{StaticResource Space12}" />
     </Style>
     <Style Selector=".dense c|PageBanner">
-        <Setter Property="Padding" Value="{StaticResource Space16}" />
+        <Setter Property="Padding" Value="{StaticResource Space12}" />
     </Style>
 </Styles>

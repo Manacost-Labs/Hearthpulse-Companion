@@ -160,7 +160,7 @@ public sealed class PageBanner : ContentControl
         _subtitle = GetTemplateChild("PART_Subtitle") as TextBlock;
         _subtitleContent = GetTemplateChild("PART_SubtitleContent") as ContentPresenter;
 
-        // The art follows the banner's rounded corners: RadiusLarge less the edge (2 with sharp corners, ThemeEngine.Source).
+        // The art follows the banner's corners: RadiusLarge less the edge (square by default, 12 with the rounded look).
         if (_layers is not null && _plate is not null)
         {
             RoundClip.SetRadius(_layers, Math.Max(0, _plate.CornerRadius.TopLeft - BorderThickness.Left));

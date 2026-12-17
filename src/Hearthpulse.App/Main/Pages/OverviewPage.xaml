@@ -27,7 +27,7 @@
                 </Border>
             </Grid>
 
-            <Border x:Name="SetupBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="12" Padding="17,13" Margin="0,0,0,24"
+            <Border x:Name="SetupBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusLarge}" Padding="17,13" Margin="0,0,0,24"
                     Visibility="{Binding SetupWarning, Converter={StaticResource Vis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -173,7 +173,7 @@
                                                 <ColumnDefinition Width="102" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <Border CornerRadius="12,0,0,12" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding ArtCardId}" />
+                                            <Border CornerRadius="{StaticResource RadiusLarge}" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding ArtCardId}" />
                                             <StackPanel Grid.Column="1" Margin="12,8,12,8">
                                                 <DockPanel>
                                                     <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="{StaticResource RadiusLarge}" Margin="0,0,8,0"

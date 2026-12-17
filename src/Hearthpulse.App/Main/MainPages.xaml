@@ -104,7 +104,7 @@
          item is lit, a page plate with a title line, a button in its accent and a gem of its second accent.
          The Avalonia twin is the ThemeTile template in MainView.axaml. -->
     <DataTemplate x:Key="ThemeTile" DataType="{x:Type m:ThemeChoice}">
-        <Border x:Name="Tile" Width="132" CornerRadius="12" Background="{Binding Background}" BorderBrush="{StaticResource Border}"
+        <Border x:Name="Tile" Width="132" CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}" BorderBrush="{StaticResource Border}"
                 BorderThickness="1.5" Padding="8" SnapsToDevicePixels="True">
             <StackPanel>
                 <Grid Height="66" ClipToBounds="True">
@@ -122,13 +122,13 @@
                             <Border Height="9" CornerRadius="3" Background="{Binding Surface}" Opacity="0.45" Margin="0,5,0,0" />
                             <Border Height="9" CornerRadius="3" Background="{Binding Surface}" Opacity="0.45" Margin="0,5,0,0" />
                         </StackPanel>
-                        <Border Grid.Column="1" CornerRadius="6" Background="{Binding Card}" BorderBrush="{Binding Surface}" BorderThickness="1" Padding="7"
+                        <Border Grid.Column="1" CornerRadius="{StaticResource RadiusMedium}" Background="{Binding Card}" BorderBrush="{Binding Surface}" BorderThickness="1" Padding="7"
                                 VerticalAlignment="Top">
                             <StackPanel>
                                 <Border Width="44" Height="5" CornerRadius="2.5" HorizontalAlignment="Left" Background="{Binding Text}" />
                                 <Border Width="60" Height="4" CornerRadius="2" HorizontalAlignment="Left" Background="{Binding Muted}" Opacity="0.7" Margin="0,5,0,0" />
                                 <DockPanel Margin="0,9,0,0" LastChildFill="False">
-                                    <Border DockPanel.Dock="Left" Width="30" Height="11" CornerRadius="3" Background="{Binding Accent}" />
+                                    <Border DockPanel.Dock="Left" Width="30" Height="11" CornerRadius="{StaticResource RadiusSmall}" Background="{Binding Accent}" />
                                     <Ellipse DockPanel.Dock="Right" Width="9" Height="9" Fill="{Binding Secondary}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </StackPanel>

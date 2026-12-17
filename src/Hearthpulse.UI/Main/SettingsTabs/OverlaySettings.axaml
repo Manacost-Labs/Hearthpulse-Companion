@@ -41,7 +41,7 @@
                           ToolTip.Tip="{i:Loc Settings.Overlay.EnabledTipWindows}" />
                 <!-- The overlay is off: said by a banner in the accent container colours (as the setup warning on Home); the
                      headings and switches below keep their full contrast and still work, so panels can be set up ahead -->
-                <Border Name="OverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,-4,0,14"
+                <Border Name="OverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,9" Margin="0,-4,0,14"
                         IsVisible="{Binding !#OverlaySetting.IsChecked}">
                     <Grid ColumnDefinitions="Auto,*">
                         <TextBlock Text="&#xF002A;" Classes="icon" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,10,0" />
@@ -50,7 +50,7 @@
                 </Border>
                 <!-- This session has no X11 display (pure Wayland): no overlay at all, whatever the switch says. The desktop
                      shell turns it on (OverlayUnavailable); the way forward is in the text -->
-                <Border Name="OverlayUnavailableBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,-4,0,14"
+                <Border Name="OverlayUnavailableBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,9" Margin="0,-4,0,14"
                         IsVisible="False">
                     <Grid ColumnDefinitions="Auto,*">
                         <TextBlock Text="&#xF002A;" Classes="icon" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,10,0" />

@@ -63,7 +63,7 @@
         <StackPanel Margin="2,0" VerticalAlignment="Bottom" Classes.none="{Binding Empty}">
             <TextBlock Text="{Binding Count}" Classes="caption shareCurveCount" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" />
             <Panel Height="64">
-                <Border Classes="shareCurveBar" VerticalAlignment="Bottom" MinHeight="2" CornerRadius="2,2,1,1"
+                <Border Classes="shareCurveBar" VerticalAlignment="Bottom" MinHeight="2" CornerRadius="{StaticResource RadiusSmall}"
                         Height="{Binding Fraction, Converter={StaticResource Fraction}, ConverterParameter=64}" />
             </Panel>
             <Border Height="1" Background="{StaticResource Outline}" />

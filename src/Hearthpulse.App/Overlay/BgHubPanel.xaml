@@ -171,7 +171,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border x:Name="HubCard" Style="{StaticResource OverlayCardSolid}" Width="272" CornerRadius="0,0,8,8" BorderThickness="1,0,1,1" HorizontalAlignment="Right"
+    <Border x:Name="HubCard" Style="{StaticResource OverlayCardSolid}" Width="272" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1,0,1,1" HorizontalAlignment="Right"
             o:OverlayHit.Interactive="True">
         <DockPanel>
             <!-- The strip: the turn, then the tabs at the right edge; the last label ends as far in from the edge as the turn starts -->

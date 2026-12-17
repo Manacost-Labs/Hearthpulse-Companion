@@ -11,7 +11,15 @@ namespace Hearthpulse.Core;
 public sealed partial class AppSettings
 {
     /// <summary>Colour theme: a preset name, or "Custom" with the three values below.</summary>
-    public string Theme { get; set; } = "Tavern";
+    public string Theme { get; set; } = ThemePalette.GraphiteName;
+
+    /// <summary>
+    /// 1: the Graphite beta look. Files from before it still hold the old defaults (Tavern, rounded corners), which then
+    /// move to Graphite and square corners once (absent from older files, so 0); a theme or corner style picked later stays.
+    /// </summary>
+    public int AppearanceVersion { get; set; }
+
+    private const int CurrentAppearance = 1;
 
     public double ThemeAccentHue { get; set; } = 42;
 
@@ -37,7 +45,7 @@ public sealed partial class AppSettings
     public double BackgroundIntensity { get; set; } = 1.0;
 
     /// <summary>Card and button corners: <see cref="ThemeLook.Rounded"/> or <see cref="ThemeLook.Sharp"/>.</summary>
-    public string CornerStyle { get; set; } = ThemeLook.Rounded;
+    public string CornerStyle { get; set; } = ThemeLook.Sharp;
 
     /// <summary>Room inside cards: <see cref="ThemeLook.Comfortable"/> or <see cref="ThemeLook.Compact"/>.</summary>
     public string Density { get; set; } = ThemeLook.Comfortable;
@@ -49,16 +57,29 @@ public sealed partial class AppSettings
     public double InterfaceScale { get; set; } = 1.0;
 
     [JsonIgnore]
-    public bool CornersRounded { get => CornerStyle != ThemeLook.Sharp; set => SetIf(value, () => CornerStyle = ThemeLook.Rounded); }
+    public bool CornersRounded { get => CornerStyle == ThemeLook.Rounded; set => SetIf(value, () => CornerStyle = ThemeLook.Rounded); }
 
     [JsonIgnore]
-    public bool CornersSharp { get => CornerStyle == ThemeLook.Sharp; set => SetIf(value, () => CornerStyle = ThemeLook.Sharp); }
+    public bool CornersSharp { get => CornerStyle != ThemeLook.Rounded; set => SetIf(value, () => CornerStyle = ThemeLook.Sharp); }
 
     [JsonIgnore]
     public bool DensityComfortable { get => Density != ThemeLook.Compact; set => SetIf(value, () => Density = ThemeLook.Comfortable); }
 
     [JsonIgnore]
     public bool DensityCompact { get => Density == ThemeLook.Compact; set => SetIf(value, () => Density = ThemeLook.Compact); }
+
+    /// <summary>Brings an older file's appearance up to date once (part of Migrate).</summary>
+    private void MigrateAppearance()
+    {
+        if (AppearanceVersion < 1)
+        {
+            // The Graphite beta: the old default theme and corners take the new look; Settings, Appearance turns them back.
+            if (string.Equals(Theme, "Tavern", StringComparison.OrdinalIgnoreCase)) Theme = ThemePalette.GraphiteName;
+            CornerStyle = ThemeLook.Sharp;
+        }
+
+        AppearanceVersion = Math.Max(AppearanceVersion, CurrentAppearance);
+    }
 
     /// <summary>Repairs the appearance values of a file written by hand or by a newer version (part of Normalize).</summary>
     private void NormalizeAppearance()
@@ -67,7 +88,7 @@ public sealed partial class AppSettings
         BackgroundHero ??= "";
         BackgroundIntensity = Bounded(BackgroundIntensity, MinBackgroundIntensity, 1, 1);
         InterfaceScale = Bounded(InterfaceScale, MinInterfaceScale, MaxInterfaceScale, 1);
-        if (CornerStyle is not (ThemeLook.Rounded or ThemeLook.Sharp)) CornerStyle = ThemeLook.Rounded;
+        if (CornerStyle is not (ThemeLook.Rounded or ThemeLook.Sharp)) CornerStyle = ThemeLook.Sharp;
         if (Density is not (ThemeLook.Comfortable or ThemeLook.Compact)) Density = ThemeLook.Comfortable;
     }
 }

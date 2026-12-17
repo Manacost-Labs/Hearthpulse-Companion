@@ -45,7 +45,7 @@
             <Border Classes="card" Margin="0,0,0,24" IsVisible="{Binding BrawlArticleShown}">
                 <StackPanel>
                     <c:Ornament Text="{i:Loc Brawl.Article.Title}" Icon="&#xF0219;" Size="13" Margin="0,0,0,8" />
-                    <Border CornerRadius="8" ClipToBounds="True" Height="150" Margin="0,0,0,8" Background="{StaticResource Surface3}" IsVisible="{Binding BrawlArticleHasCover}">
+                    <Border CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Height="150" Margin="0,0,0,8" Background="{StaticResource Surface3}" IsVisible="{Binding BrawlArticleHasCover}">
                         <Image Source="{Binding BrawlArticleCover, Converter={StaticResource LocalImage}}" Stretch="UniformToFill" />
                     </Border>
                     <TextBlock Text="{Binding BrawlArticleTitle}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />

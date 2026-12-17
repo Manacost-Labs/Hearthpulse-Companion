@@ -55,7 +55,7 @@
                         <ItemsControl ItemsSource="{Binding DeckSuggestions}" Margin="0,0,0,6">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type dk:DeckSuggestionRow}">
-                                    <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                                    <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Margin="0,0,0,8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />

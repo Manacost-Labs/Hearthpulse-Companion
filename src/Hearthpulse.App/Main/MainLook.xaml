@@ -21,7 +21,7 @@
     </Style>
     <!-- List rows: no rules, a soft highlight on hover -->
     <Style x:Key="RowBorder" TargetType="Border">
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="Margin" Value="-10,0,-10,2" />
         <Setter Property="Background" Value="Transparent" />
@@ -111,7 +111,7 @@
                                         <DockPanel>
                                             <TextBlock x:Name="PART_Glyph" Text="{TemplateBinding Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeDisplay}"
                                                        Foreground="{StaticResource Accent}" Margin="0,0,12,0" VerticalAlignment="Top" />
-                                            <TextBlock x:Name="PART_Title" Text="{TemplateBinding Title}" Style="{StaticResource Display}" Foreground="{StaticResource Text}"
+                                            <TextBlock x:Name="PART_Title" Text="{TemplateBinding Title}" Style="{StaticResource Display}" FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource Text}"
                                                        TextWrapping="Wrap" />
                                         </DockPanel>
                                         <TextBlock x:Name="PART_Subtitle" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" Margin="0,4,0,0" />

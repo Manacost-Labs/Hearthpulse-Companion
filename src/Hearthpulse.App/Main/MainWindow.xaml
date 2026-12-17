@@ -72,15 +72,15 @@
             <Grid x:Name="Sidebar" SizeChanged="OnSidebarSize">
             <!-- The selected item's pill slides between items -->
             <Canvas x:Name="NavPillLayer" IsHitTestVisible="False">
-                <Border x:Name="NavPill" Canvas.Left="12" Width="226" Height="42" CornerRadius="8" Opacity="0" SnapsToDevicePixels="True"
-                        Background="{StaticResource NavSelectedFill}" BorderBrush="{StaticResource NavSelectedEdge}" BorderThickness="1">
+                <Border x:Name="NavPill" Canvas.Left="12" Width="226" Height="42" CornerRadius="{StaticResource RadiusMedium}" Opacity="0" SnapsToDevicePixels="True"
+                        Background="{StaticResource NavSelectedFill}" BorderBrush="{StaticResource NavSelectedEdge}" BorderThickness="0">
                     <Border.RenderTransform>
                         <TranslateTransform x:Name="NavPillShift" />
                     </Border.RenderTransform>
                     <Grid>
-                        <!-- A gold glow round the open page's icon -->
+                        <!-- Graphite: a flat plate with a 2 px accent bar on the left (the glow is transparent) -->
                         <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource NavSelectedGlow}" />
-                        <Border Width="3" CornerRadius="1.5" Margin="0,8" HorizontalAlignment="Left" Background="{StaticResource Accent}" />
+                        <Border Width="2" HorizontalAlignment="Left" Background="{StaticResource Accent}" />
                     </Grid>
                 </Border>
             </Canvas>
@@ -99,7 +99,7 @@
                             <Image Source="{StaticResource HearthpulseLogo}" />
                             <Button x:Name="BetaLink" Style="{StaticResource BareRow}" Margin="0,0,0,-8" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                                     Click="OnReportProblem" ToolTip="{i:Loc Main.BetaTip}" AutomationProperties.Name="{i:Loc Main.BetaReport}">
-                                <Border x:Name="BetaBadge" Background="{StaticResource SidebarFill}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="3"
+                                <Border x:Name="BetaBadge" Background="{StaticResource SidebarFill}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusSmall}"
                                         Padding="3,0" SnapsToDevicePixels="True" UseLayoutRounding="True">
                                     <TextBlock Text="{i:Loc Main.Beta}" FontFamily="{StaticResource DisplayFont}" FontSize="8" FontWeight="Bold"
                                                Foreground="{StaticResource Accent}" TextOptions.TextFormattingMode="Display" />
@@ -205,8 +205,8 @@
                                     <Setter.Value>
                                         <ControlTemplate TargetType="ToggleButton">
                                             <Grid>
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="6" />
-                                                <Border x:Name="State" Background="{StaticResource Hover}" CornerRadius="6" Opacity="0" />
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource RadiusMedium}" />
+                                                <Border x:Name="State" Background="{StaticResource Hover}" CornerRadius="{StaticResource RadiusMedium}" Opacity="0" />
                                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Grid>
                                             <ControlTemplate.Triggers>
@@ -250,7 +250,7 @@
                                     <Setter.Value>
                                         <ControlTemplate TargetType="Button">
                                             <Grid>
-                                                <Border x:Name="State" Background="{StaticResource Hover}" CornerRadius="6" Opacity="0" />
+                                                <Border x:Name="State" Background="{StaticResource Hover}" CornerRadius="{StaticResource RadiusMedium}" Opacity="0" />
                                                 <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
                                             </Grid>
                                             <ControlTemplate.Triggers>
@@ -380,7 +380,7 @@
             </Grid>
 
             <!-- ================= Content ================= -->
-            <Border Grid.Column="1" Background="{StaticResource ContentFill}" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1" CornerRadius="16"
+            <Border Grid.Column="1" Background="{StaticResource ContentFill}" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1" CornerRadius="{StaticResource RadiusLarge}"
                     Margin="0,10,10,10" ClipToBounds="True">
                 <!-- The page's hero (MainViewModel.PageHero) and its strength reach every page's PageBanner from here: each
                      banner finds this grid when loaded and follows it (not inherited: AC13). Same as the Avalonia MainView. -->
@@ -411,7 +411,7 @@
                                 ToolTip="{Binding UpdateText}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border Background="{StaticResource Accent}" CornerRadius="10" Padding="12,5">
+                                    <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,5">
                                         <TextBlock Text="{i:Loc Main.Update.Ready}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" />
                                     </Border>
                                 </ControlTemplate>

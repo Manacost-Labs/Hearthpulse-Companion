@@ -20,7 +20,7 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bd" Background="{StaticResource Surface4}" CornerRadius="6" Padding="8,3,6,3" MinHeight="24">
+                            <Border x:Name="Bd" Background="{StaticResource Surface4}" CornerRadius="{StaticResource RadiusMedium}" Padding="8,3,6,3" MinHeight="24">
                                 <ContentPresenter VerticalAlignment="Center" TextElement.FontSize="11.5" TextElement.FontWeight="SemiBold" />
                             </Border>
                             <ControlTemplate.Triggers>
@@ -325,7 +325,7 @@
                                             <StackPanel Margin="2,0" VerticalAlignment="Bottom" ToolTip="{Binding Count}">
                                                 <TextBlock Text="{Binding Count}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" />
                                                 <Grid Height="46">
-                                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="2,2,1,1" Background="{StaticResource Accent}" />
+                                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Accent}" />
                                                 </Grid>
                                                 <Border Height="1" Background="{StaticResource Outline}" Margin="-2,0" />
                                                 <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" Margin="0,2,0,0" />

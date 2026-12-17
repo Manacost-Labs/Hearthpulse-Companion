@@ -47,10 +47,6 @@ public static partial class ThemeEngine
     [GeneratedRegex("(<(?:CornerRadius|Thickness) x:Key=\"(Radius(?:Small|Medium|Large)|CardPadding)\">)[0-9.]+(</(?:CornerRadius|Thickness)>)")]
     private static partial Regex ShapeToken();
 
-    /// <summary>A plain corner radius in a control template (buttons, boxes, overlay cards): pills (999) and odd shapes stay.</summary>
-    [GeneratedRegex("CornerRadius=\"([3-9]|1[0-6])\"")]
-    private static partial Regex PlainRadius();
-
     public static void Apply(Application app, ThemeSpec theme) => Apply(app, theme, ThemeLook.Default);
 
     public static void Apply(Application app, ThemeSpec theme, ThemeLook look)
@@ -152,10 +148,6 @@ public static partial class ThemeEngine
             xaml = ShapeToken().Replace(xaml, m => look.Token(m.Groups[2].Value) is { } value
                 ? m.Groups[1].Value + value.ToString(CultureInfo.InvariantCulture) + m.Groups[3].Value
                 : m.Value);
-            if (look.SharpCorners)
-            {
-                xaml = PlainRadius().Replace(xaml, "CornerRadius=\"2\"");
-            }
         }
 
         if (!Motion.On)

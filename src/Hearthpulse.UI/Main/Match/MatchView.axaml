@@ -80,7 +80,7 @@
                 </Button>
                 <TextBlock Text="{Binding HeaderStatus}" Classes="caption" Margin="6,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
             </DockPanel>
-            <Border Margin="0,0,0,12" CornerRadius="8" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}" BorderThickness="1"
+            <Border Margin="0,0,0,12" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}" BorderThickness="1"
                     IsVisible="{Binding HeaderConfirming}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Classes="ghost" Padding="12,5" Margin="8,0,0,0" Content="{i:Loc Library.ConfirmNo}" Command="{Binding CancelHeader}" />
@@ -114,7 +114,7 @@
                         </DockPanel>
                         <!-- The result: a plate in the result's colour (styles resultPlate.win / .loss) -->
                         <Border Classes="result resultPlate" Classes.win="{Binding Header.Won}" Classes.loss="{Binding Header.Lost}"
-                                MinWidth="150" CornerRadius="12" BorderThickness="1.5" Padding="22,8,22,10" Margin="18,0" VerticalAlignment="Center">
+                                MinWidth="150" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="1.5" Padding="22,8,22,10" Margin="18,0" VerticalAlignment="Center">
                             <StackPanel HorizontalAlignment="Center">
                                 <Panel HorizontalAlignment="Center">
                                     <TextBlock Text="&#xF023B;" Classes="icon resultGlyph neutral" FontSize="{StaticResource FontSizeSubhead}" Foreground="{Binding Header.ResultKey, Converter={StaticResource KeyBrush}}" />
@@ -148,7 +148,7 @@
                         </DockPanel>
                     </Grid>
                     <!-- Facts (duration, turns, coin, decks...): one strip, values in the display face; wraps at phone width -->
-                    <Border Background="{StaticResource Surface2}" CornerRadius="10" Padding="16,10,2,2" Margin="0,18,0,0">
+                    <Border Background="{StaticResource Surface2}" CornerRadius="{StaticResource RadiusMedium}" Padding="16,10,2,2" Margin="0,18,0,0">
                         <ItemsControl ItemsSource="{Binding Header.Facts}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -292,7 +292,7 @@
                                     <ItemsControl ItemsSource="{Binding Top.Hand}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
                                     <ContentControl Content="{Binding Top}" ContentTemplate="{StaticResource HeroLine}" />
                                     <ItemsControl ItemsSource="{Binding Top.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
-                                    <Border Classes="stepBar" Classes.mine="{Binding LocalActs}" CornerRadius="8" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0" mt:MatchArrowLayer.Middle="True">
+                                    <Border Classes="stepBar" Classes.mine="{Binding LocalActs}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0" mt:MatchArrowLayer.Middle="True">
                                         <DockPanel>
                                             <TextBlock DockPanel.Dock="Left" Text="{Binding Turn}" Classes="stepTurn" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" Margin="0,0,12,0"
                                                        VerticalAlignment="Center" />
@@ -372,7 +372,7 @@
                                     Classes.over="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).BattlegroundsCombatOver}"
                                     Classes.won="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).BattlegroundsWon}"
                                     Classes.lost="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).BattlegroundsLost}"
-                                    CornerRadius="8" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0">
+                                    CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" Classes="stepTitle" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" Margin="0,0,12,0"
                                                VerticalAlignment="Center" />

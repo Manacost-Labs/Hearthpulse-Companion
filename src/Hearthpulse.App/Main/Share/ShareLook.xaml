@@ -139,7 +139,7 @@
                 </TextBlock.Style>
             </TextBlock>
             <Grid Height="64">
-                <Border x:Name="Bar" VerticalAlignment="Bottom" MinHeight="2" CornerRadius="2,2,1,1" Background="{StaticResource Accent}"
+                <Border x:Name="Bar" VerticalAlignment="Bottom" MinHeight="2" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Accent}"
                         Height="{Binding Fraction, Converter={StaticResource Fraction}, ConverterParameter=64}" />
             </Grid>
             <Border Height="1" Background="{StaticResource Outline}" />

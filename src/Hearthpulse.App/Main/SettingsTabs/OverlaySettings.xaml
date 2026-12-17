@@ -30,7 +30,7 @@
                           ToolTip="{i:Loc Settings.Overlay.EnabledTip}" />
                 <!-- The overlay is off: said by a banner in the accent container colours (as the setup warning on Home); the
                      headings and switches below keep their full contrast and still work, so panels can be set up ahead -->
-                <Border x:Name="OverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,-4,0,14"
+                <Border x:Name="OverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,9" Margin="0,-4,0,14"
                         Visibility="{Binding IsChecked, ElementName=OverlaySetting, Converter={StaticResource Vis}, ConverterParameter=!}">
                     <Grid>
                         <Grid.ColumnDefinitions>

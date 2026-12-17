@@ -14,7 +14,7 @@ public sealed partial class AppSettings
         MetaRank = DefaultIfBlank(MetaRank, DefaultMetaRank);
         MulliganRank = DefaultIfBlank(MulliganRank, "legend");
         MetaPeriod = DefaultIfBlank(MetaPeriod, DefaultMetaPeriod);
-        Theme = DefaultIfBlank(Theme, "Tavern");
+        Theme = DefaultIfBlank(Theme, ThemePalette.GraphiteName);
         if (!StreamBackgrounds.All.Contains(StreamWindowBackground, StringComparer.Ordinal)) StreamWindowBackground = StreamBackgrounds.Theme;
         CounterModes ??= new(StringComparer.Ordinal);
         Panels ??= new(StringComparer.Ordinal);
@@ -166,6 +166,8 @@ public sealed partial class AppSettings
             OverlayDensity.Upgrade(this);
             OverlayDensityVersion = OverlayDensity.Version;
         }
+
+        MigrateAppearance();
 
         // The mulligan strip under the cards became bars over them ("mulligan-bars"): its old spot does not fit them, and
         // a placement always pins a position, so its scale cannot move over alone. The stale entry goes.

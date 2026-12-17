@@ -138,7 +138,7 @@
     <Style Selector="Border.bgBadge">
         <Setter Property="Width" Value="20" />
         <Setter Property="Height" Value="20" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Background" Value="{StaticResource Surface3}" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="HorizontalAlignment" Value="Right" />
@@ -242,7 +242,7 @@
     <Style Selector="Panel.mark Border.badge">
         <Setter Property="Width" Value="20" />
         <Setter Property="Height" Value="20" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="Background" Value="{StaticResource Surface3}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -282,7 +282,7 @@
     <Style Selector="Border.change">
         <Setter Property="MinWidth" Value="30" />
         <Setter Property="Height" Value="22" />
-        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="6,0" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="VerticalAlignment" Value="Top" />

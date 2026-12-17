@@ -17,7 +17,7 @@
         <Setter Property="Margin" Value="0,0,0,16" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="Bd" Background="Transparent" BorderBrush="{StaticResource GhostEdge}" BorderThickness="1" CornerRadius="8" Padding="12,7">
+                <Border Name="Bd" Background="Transparent" BorderBrush="{StaticResource GhostEdge}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,7">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Name="Glyph" Classes="icon" Text="&#xF0140;" FontSize="{StaticResource FontSizeTitle}" Foreground="{TemplateBinding Foreground}" Margin="0,0,6,0" />
                         <TextBlock Name="Label" Text="{i:Loc Stats.More}" VerticalAlignment="Center" />
@@ -59,7 +59,7 @@
     <!-- A number cell of a sortable table: .best is the column's best (green plate), .worst its worst (red plate).
          The plate's padding hangs past the column edge, so the number keeps the numbers' right edge. -->
     <Style Selector="Border.markCell">
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Padding" Value="4,1" />
         <Setter Property="Margin" Value="0,0,-4,0" />
         <Setter Property="HorizontalAlignment" Value="Right" />
@@ -95,7 +95,7 @@
         <Setter Property="Height" Value="10" />
         <Setter Property="MinHeight" Value="10" />
         <Setter Property="MinWidth" Value="0" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Background" Value="{StaticResource Surface4}" />
         <Setter Property="Foreground" Value="{StaticResource Negative}" />
         <Setter Property="Opacity" Value="0.75" />

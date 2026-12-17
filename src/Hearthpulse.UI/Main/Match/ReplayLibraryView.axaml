@@ -92,7 +92,7 @@
             <DataTemplate x:Key="CardResult" x:DataType="mt:LibraryCard">
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <Border CornerRadius="4" Padding="8,2" Background="{StaticResource Surface3}">
+                        <Border CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" Background="{StaticResource Surface3}">
                             <TextBlock Text="{Binding Result}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
                         </Border>
                         <TextBlock Text="{Binding Rating}" Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"
@@ -105,7 +105,7 @@
             <DataTemplate x:Key="LibraryCard" x:DataType="mt:LibraryCard">
                 <Button Classes="bare libraryCard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Library.CardTip}"
                         Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Open}" CommandParameter="{Binding}">
-                    <Border Classes="plate" CornerRadius="8" Padding="12,8" Margin="0,0,0,4">
+                    <Border Classes="plate" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Margin="0,0,0,4">
                         <StackPanel>
                             <!-- Both kinds share the outer columns (hero 56 · ... · result 150 · actions 128): the result, the date
                                  and the buttons line up down the list. The result column fits the longest date and duration
@@ -173,7 +173,7 @@
                             </Grid>
 
                             <!-- The question before a delete, inside the card -->
-                            <Border Margin="0,8,0,0" CornerRadius="8" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}"
+                            <Border Margin="0,8,0,0" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}"
                                     BorderThickness="1" IsVisible="{Binding Confirming}">
                                 <DockPanel>
                                     <!-- Yes, then No: Right from the game reaches them in the order they read (the list keeps one Tab stop) -->

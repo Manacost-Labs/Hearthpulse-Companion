@@ -23,12 +23,12 @@
     <Panel Name="Root" Background="{StaticResource Bg}">
         <Viewbox Name="Scaler" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="8" IsHitTestVisible="False">
             <!-- The panel's card is a little see-through: on a key colour it would turn green and OBS would eat its edges -->
-            <Border Background="{StaticResource Bg}" CornerRadius="8">
+            <Border Background="{StaticResource Bg}" CornerRadius="{StaticResource RadiusMedium}">
                 <ContentControl Name="PanelHost" Focusable="False" />
             </Border>
         </Viewbox>
         <!-- No game of this window's mode: a quiet tile, unscaled, with nothing addressed to the viewers -->
-        <Border Name="IdleTile" Background="{StaticResource Bg}" CornerRadius="8" HorizontalAlignment="Center" VerticalAlignment="Center"
+        <Border Name="IdleTile" Background="{StaticResource Bg}" CornerRadius="{StaticResource RadiusMedium}" HorizontalAlignment="Center" VerticalAlignment="Center"
                 IsHitTestVisible="False" IsVisible="False">
             <Border Classes="overlayCard" Padding="12,8">
                 <StackPanel Orientation="Horizontal">

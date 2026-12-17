@@ -113,7 +113,7 @@
                             <StackPanel Margin="2,0" VerticalAlignment="Bottom">
                                 <TextBlock Text="{Binding Count}" FontSize="9.5" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" />
                                 <Grid Height="34">
-                                    <Border x:Name="Bar" Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="2" Background="{StaticResource AccentDeep}" />
+                                    <Border x:Name="Bar" Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource AccentDeep}" />
                                 </Grid>
                                 <TextBlock x:Name="Cost" Text="{Binding Label}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                             </StackPanel>

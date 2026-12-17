@@ -67,7 +67,7 @@ public sealed class PageBannerTests
         foreach (var window in new[] { WpfWindow, AvaloniaWindow })
         {
             var plates = Load(window).Descendants().Where(e => (string?)e.Attribute("BorderBrush") == "{StaticResource ContentEdge}").ToList();
-            Assert.Equal("16", (string?)Assert.Single(plates).Attribute("CornerRadius"));
+            Assert.Equal("{StaticResource RadiusLarge}", (string?)Assert.Single(plates).Attribute("CornerRadius"));
         }
     }
 
@@ -118,7 +118,7 @@ public sealed class PageBannerTests
         var plate = Part(Template(AvaloniaTheme), "PART_Plate");
         Assert.Equal("{TemplateBinding CornerRadius}", (string?)plate.Attribute("CornerRadius"));
         Assert.Equal("True", (string?)plate.Attribute("ClipToBounds"));
-        foreach (var selector in new[] { ".sharp c|PageBanner", ".sharp Border.kpiTile", ".sharp Border.segmentBar", ".dense c|PageBanner" })
+        foreach (var selector in new[] { ".rounded c|PageBanner", ".rounded Border.kpiTile", ".rounded Border.segmentBar", ".dense c|PageBanner" })
         {
             Assert.Single(avalonia.Elements(), e => (string?)e.Attribute("Selector") == selector);
         }
@@ -233,7 +233,8 @@ public sealed class PageBannerTests
 
             var title = Named<TextBlock>(banner, "PART_Title");
             Assert.Equal(narrow ? 24 : 32, title.FontSize);
-            Assert.Equal(narrow ? 16 : 24, banner.Padding.Left);
+            // Graphite: the card padding (CardPadding) is 16, the narrow padding too.
+            Assert.Equal(16, banner.Padding.Left);
             var right = actions.TranslatePoint(default, banner)!.Value;
             var subtitle = Named<TextBlock>(banner, "PART_Subtitle");
             var under = subtitle.TranslatePoint(new Point(0, subtitle.Bounds.Height), banner)!.Value.Y;
@@ -357,7 +358,7 @@ public sealed class PageBannerTests
             {
                 window.Classes.Set("dense", dense);
                 PageRowsPanelAvaloniaTests.Settle(window);
-                Assert.Equal(dense ? 16 : 24, banner.Padding.Left);
+                Assert.Equal(dense ? 12 : 16, banner.Padding.Left);
                 Assert.Equal(size, banner.Bounds.Size);
                 var (textRight, boxLeft) = Gap(banner);
                 Assert.InRange(boxLeft - textRight, 7.5, 9.5);
@@ -457,17 +458,18 @@ public sealed class PageBannerTests
     });
 
     /// <summary>
-    /// Popups and the share pictures keep the gold rim (PopupEdge, CardEdge as it was before the banner): their edge is
-    /// their only border. CardEdge, the Border tone, is for the main window's cards only.
+    /// Popups and the share pictures keep a rim of their own (PopupEdge, CardEdge as it was before the banner): their edge
+    /// is their only border. CardEdge, the Border tone, is for the main window's cards only. Graphite made the rim a flat
+    /// 1 px line in the strong line tone (#6E4E2C in Tavern terms, #363D49 in Graphite) instead of the old gold gradient.
     /// </summary>
     [Fact]
-    public void Popups_and_share_pictures_keep_their_gold_edge()
+    public void Popups_and_share_pictures_keep_their_own_edge()
     {
         foreach (var theme in new[] { WpfTheme, AvaloniaTheme })
         {
             var edge = Keyed(Load(theme), "PopupEdge");
-            Assert.Equal("LinearGradientBrush", edge.Name.LocalName);
-            Assert.Equal(["#A88146", "#765834", "#58412C"], edge.Elements().Select(s => (string)s.Attribute("Color")!));
+            Assert.Equal("SolidColorBrush", edge.Name.LocalName);
+            Assert.Equal("#6E4E2C", (string?)edge.Attribute("Color"));
         }
 
         var wpf = Load(WpfTheme).Elements().ToList();

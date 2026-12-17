@@ -25,7 +25,7 @@
                         <ColumnDefinition Width="40" />
                         <ColumnDefinition Width="92" />
                     </Grid.ColumnDefinitions>
-                    <Border x:Name="Bg" Grid.ColumnSpan="6" CornerRadius="6" Background="Transparent" Margin="-5,0" />
+                    <Border x:Name="Bg" Grid.ColumnSpan="6" CornerRadius="{StaticResource RadiusMedium}" Background="Transparent" Margin="-5,0" />
                     <TextBlock x:Name="Place" Text="{Binding Place}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
                                VerticalAlignment="Center" />
                     <Border x:Name="Portrait" Grid.Column="1" Width="24" Height="24" CornerRadius="12" Background="{StaticResource Surface3}" HorizontalAlignment="Left"
@@ -36,7 +36,7 @@
                         <Border Style="{StaticResource Pill}" Padding="6,1" VerticalAlignment="Center" Visibility="{Binding You, Converter={StaticResource Vis}}">
                             <TextBlock Text="{i:Loc Overlay.Lobby.You}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource Accent}" />
                         </Border>
-                        <Border Background="{StaticResource Accent}" CornerRadius="4" Padding="6,1" VerticalAlignment="Center" Visibility="{Binding Next, Converter={StaticResource Vis}}">
+                        <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="6,1" VerticalAlignment="Center" Visibility="{Binding Next, Converter={StaticResource Vis}}">
                             <TextBlock Text="{i:Loc Overlay.Lobby.Next}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
                         </Border>
                     </WrapPanel>

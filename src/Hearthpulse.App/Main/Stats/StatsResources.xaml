@@ -22,7 +22,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Bd" Background="Transparent" BorderBrush="{StaticResource GhostEdge}" BorderThickness="1" CornerRadius="8" Padding="12,7">
+                    <Border x:Name="Bd" Background="Transparent" BorderBrush="{StaticResource GhostEdge}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,7">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="Glyph" Text="&#xF0140;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <TextBlock x:Name="Label" Text="{i:Loc Stats.More}" VerticalAlignment="Center" />
@@ -63,7 +63,7 @@
     <!-- A number cell of a sortable table; Tag is its mark: 1 the column's best (green plate), -1 its worst (red plate).
          The plate's padding hangs past the column edge, so the number keeps the numbers' right edge. -->
     <Style x:Key="MarkCell" TargetType="Border">
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Padding" Value="4,1" />
         <Setter Property="Margin" Value="0,0,-4,0" />
         <Setter Property="HorizontalAlignment" Value="Right" />
@@ -91,7 +91,7 @@
     </DataTemplate>
 
     <Style x:Key="StatsRow" TargetType="Border">
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="8,8" />
         <Setter Property="Margin" Value="-8,0,-8,2" />
         <Setter Property="Background" Value="Transparent" />
@@ -296,7 +296,7 @@
 
     <!-- Hover card of the Battlegrounds rating chart -->
     <DataTemplate x:Key="BgHoverCard" DataType="{x:Type m:BgGamePoint}">
-        <Border Width="474" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,12">
+        <Border Width="474" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,12">
             <StackPanel>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -373,7 +373,7 @@
 
     <!-- Hover card of the rank chart -->
     <DataTemplate x:Key="CtHoverCard" DataType="{x:Type m:CtGamePoint}">
-        <Border Width="270" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,12">
+        <Border Width="270" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />

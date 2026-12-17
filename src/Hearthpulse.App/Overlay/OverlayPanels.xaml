@@ -87,14 +87,14 @@
     <!-- Counter tooltip strip: card art behind the name, count on the right; a part of a goal gets a done mark -->
     <DataTemplate x:Key="CounterCardTemplate" DataType="{x:Type o:CounterTipCard}">
         <Grid x:Name="RowRoot" Height="22" Margin="0,0,0,2">
-            <Border Background="{StaticResource Row}" CornerRadius="5" c:RoundClip.Radius="5">
+            <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" c:RoundClip.Radius="5">
                 <Grid>
                     <Image i:CardArt.Tile="{Binding CardId}" Width="120" HorizontalAlignment="Right" Stretch="UniformToFill" />
                     <Rectangle Fill="{StaticResource TileFade}" />
                     <DockPanel Margin="7,0,7,0">
                         <TextBlock x:Name="Mark" DockPanel.Dock="Left" Text="&#xF0766;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Faint}"
                                    Margin="0,0,6,0" VerticalAlignment="Center" Visibility="{Binding IsPart, Converter={StaticResource Vis}}" />
-                        <Border DockPanel.Dock="Right" Background="{DynamicResource OverlayBadgeShade}" CornerRadius="4" MinWidth="20" Height="16" Padding="4,0"
+                        <Border DockPanel.Dock="Right" Background="{DynamicResource OverlayBadgeShade}" CornerRadius="{StaticResource RadiusSmall}" MinWidth="20" Height="16" Padding="4,0"
                                 Margin="6,0,0,0" VerticalAlignment="Center" Visibility="{Binding Count, Converter={StaticResource Vis}}">
                             <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Accent}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -183,7 +183,7 @@
          column that hides the counter (not over the art: a click there opens the cards); hover shows the cards, a click
          opens them under the row -->
     <DataTemplate x:Key="CounterTemplate" DataType="{x:Type o:CounterChip}">
-        <Border x:Name="Chip" Background="Transparent" CornerRadius="5" Padding="3,1,4,1" Cursor="Hand" AutomationProperties.Name="{Binding Title}"
+        <Border x:Name="Chip" Background="Transparent" CornerRadius="{StaticResource RadiusSmall}" Padding="3,1,4,1" Cursor="Hand" AutomationProperties.Name="{Binding Title}"
                 ToolTipService.InitialShowDelay="250" ToolTipService.Placement="Right" ToolTipService.HorizontalOffset="8">
             <Border.ToolTip>
                 <ToolTip Content="{Binding}" ContentTemplate="{StaticResource CounterTipTemplate}" />
@@ -280,7 +280,7 @@
          release, as in Avalonia: armed, a press that moves first drags the panel (MovablePanel.DragsFromContent). The hover
          cross sits on the chip's corner, in the gap to the next chip, so the chip keeps no room for it. -->
     <DataTemplate x:Key="BgCounterTemplate" DataType="{x:Type o:CounterChip}">
-        <Border x:Name="Chip" Background="{StaticResource Surface2}" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="1" CornerRadius="8"
+        <Border x:Name="Chip" Background="{StaticResource Surface2}" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
                 Margin="0,0,6,6" Cursor="Hand" ToolTipService.InitialShowDelay="250">
             <Border.ToolTip>
                 <ToolTip Content="{Binding}" ContentTemplate="{StaticResource CounterTipTemplate}" />
@@ -355,7 +355,7 @@
     <!-- Trinket pick: compact badge above each offered trinket (its slot, one trinket step of the game, comes from the row: PickRowLayout) -->
     <DataTemplate x:Key="TrinketBadgeTemplate" DataType="{x:Type o:TrinketBadge}">
         <Grid>
-            <Border x:Name="Halo" Width="232" HorizontalAlignment="Center" Margin="0,-6,0,-14" CornerRadius="18"
+            <Border x:Name="Halo" Width="232" HorizontalAlignment="Center" Margin="0,-6,0,-14" CornerRadius="{StaticResource RadiusLarge}"
                     Background="{StaticResource BestHalo}" IsHitTestVisible="False" Visibility="Collapsed" />
             <Border x:Name="Card" Style="{StaticResource OverlayCardSolid}" HorizontalAlignment="Center"
                     Width="196" Padding="9,7" Margin="0,8,0,0">
@@ -387,7 +387,7 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            <Border x:Name="Best" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource PrimaryFill}" CornerRadius="5"
+            <Border x:Name="Best" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource PrimaryFill}" CornerRadius="{StaticResource RadiusSmall}"
                     Padding="8,1" Visibility="Collapsed">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xF0AE2;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource OnAccent}" Margin="0,0,4,0" />
@@ -441,7 +441,7 @@
                                Margin="4,0" VerticalAlignment="Center" Visibility="{Binding Strategy, Converter={StaticResource Vis}}" />
                     <Rectangle x:Name="Rule" Width="1" Height="12" Margin="4,0" Fill="{StaticResource OverlayBorder}" VerticalAlignment="Center"
                                Visibility="{Binding Divided, Converter={StaticResource Vis}}" />
-                    <TextBlock x:Name="Place" Text="{Binding Placement}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
+                    <TextBlock x:Name="Place" Text="{Binding Placement}" FontFamily="{StaticResource UiFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
                                Foreground="{StaticResource Text}" Margin="4,0" VerticalAlignment="Center" Visibility="{Binding Placement, Converter={StaticResource Vis}}" />
                 </StackPanel>
             </Border>
@@ -543,7 +543,7 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            <Border x:Name="Best" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource PrimaryFill}" CornerRadius="5"
+            <Border x:Name="Best" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource PrimaryFill}" CornerRadius="{StaticResource RadiusSmall}"
                     Padding="8,1" Visibility="Collapsed">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xF0AE2;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource OnAccent}" Margin="0,0,4,0" />
@@ -591,7 +591,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Plate" Width="20" Height="18" CornerRadius="4" Background="Transparent">
+                    <Border x:Name="Plate" Width="20" Height="18" CornerRadius="{StaticResource RadiusSmall}" Background="Transparent">
                         <TextBlock Text="{TemplateBinding Content}" Style="{StaticResource Icon}" FontSize="12" Foreground="{TemplateBinding Foreground}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -614,8 +614,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border Background="{StaticResource Accent}" CornerRadius="5" Height="19">
-                        <Border x:Name="Plate" CornerRadius="5" Background="Transparent" Padding="6,0,7,0">
+                    <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Height="19">
+                        <Border x:Name="Plate" CornerRadius="{StaticResource RadiusSmall}" Background="Transparent" Padding="6,0,7,0">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                     </Border>
@@ -639,7 +639,7 @@
                     <Grid>
                         <!-- Placeholder: its own dashed frame, so a wide pick row frames only its label, not the whole card row -->
                         <Grid x:Name="Placeholder" Visibility="Collapsed" HorizontalAlignment="{TemplateBinding PlaceholderAlignment}">
-                            <Border MinWidth="200" MinHeight="36" Background="{StaticResource OverlayPlaceholder}" CornerRadius="8"
+                            <Border MinWidth="200" MinHeight="36" Background="{StaticResource OverlayPlaceholder}" CornerRadius="{StaticResource RadiusMedium}"
                                     BorderBrush="{StaticResource OverlayBorder}" BorderThickness="1">
                                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,8">
                                     <TextBlock Text="{TemplateBinding Title}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" />
@@ -677,7 +677,7 @@
                                                        Margin="4,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
                                         </StackPanel>
                                     </Button>
-                                    <Border x:Name="Tag" Background="{StaticResource Accent}" CornerRadius="5" Padding="7,2" Height="19" IsHitTestVisible="False">
+                                    <Border x:Name="Tag" Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="7,2" Height="19" IsHitTestVisible="False">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="{TemplateBinding Title}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
                                             <!-- The size and opacity the player gave it, so two panels can be given the same -->
@@ -690,7 +690,7 @@
                                                        Visibility="Collapsed" />
                                         </StackPanel>
                                     </Border>
-                                    <Border x:Name="Tools" Visibility="Collapsed" Background="{StaticResource Accent}" CornerRadius="5" Padding="2,0" Height="19" Margin="4,0,0,0">
+                                    <Border x:Name="Tools" Visibility="Collapsed" Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="2,0" Height="19" Margin="4,0,0,0">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <Button x:Name="PART_Smaller" Style="{StaticResource TagButton}" Content="&#xF0374;" ToolTip="{i:Loc Overlay.Layout.Smaller}" AutomationProperties.Name="{i:Loc Overlay.Layout.Smaller}" />
                                             <Button x:Name="PART_Larger" Style="{StaticResource TagButton}" Content="&#xF0415;" ToolTip="{i:Loc Overlay.Layout.Larger}" AutomationProperties.Name="{i:Loc Overlay.Layout.Larger}" />
@@ -705,7 +705,7 @@
                         <!-- Corner marker: dragged, it resizes the panel like the wheel (layout mode, or Ctrl held during a game).
                              MovablePanel undoes the panel's scale on it (size and margin), so it is one size at every scale. -->
                         <Border x:Name="PART_Grip" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,-6"
-                                Width="14" Height="14" CornerRadius="4" Background="{StaticResource Accent}" Cursor="SizeNWSE" ToolTip="{i:Loc Overlay.Move.Grip}">
+                                Width="14" Height="14" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Accent}" Cursor="SizeNWSE" ToolTip="{i:Loc Overlay.Move.Grip}">
                             <TextBlock Text="&#xF045D;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource OnAccent}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>

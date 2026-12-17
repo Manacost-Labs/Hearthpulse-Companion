@@ -93,7 +93,7 @@
                         <ItemsControl ItemsSource="{Binding DeckSuggestions}" Margin="0,0,0,6">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="dk:DeckSuggestionRow">
-                                    <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                                    <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Margin="0,0,0,8">
                                         <Grid ColumnDefinitions="Auto,*,Auto">
                                             <TextBlock Text="&#xF062C;" Classes="icon" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0" />
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">

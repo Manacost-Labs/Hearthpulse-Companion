@@ -10,7 +10,7 @@
         <i:Truthy x:Key="Truthy" />
 
         <DataTemplate x:Key="FilterChipTemplate" x:DataType="o:PoolChipModel">
-            <Border Classes="poolFilter" Classes.selected="{Binding Selected}" CornerRadius="6" Padding="8,3" Margin="0,0,5,5" Cursor="Hand"
+            <Border Classes="poolFilter" Classes.selected="{Binding Selected}" CornerRadius="{StaticResource RadiusMedium}" Padding="8,3" Margin="0,0,5,5" Cursor="Hand"
                     BorderThickness="1" PointerReleased="OnChipReleased">
                 <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold" />
             </Border>

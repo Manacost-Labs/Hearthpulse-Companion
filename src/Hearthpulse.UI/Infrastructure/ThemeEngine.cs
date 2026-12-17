@@ -124,7 +124,7 @@ public static class ThemeEngine
     public static ThemeLook Look { get; private set; } = ThemeLook.Default;
 
     /// <summary>
-    /// Settings → Appearance: corners and density are the classes <c>sharp</c> and <c>dense</c> on every window (styles
+    /// Settings → Appearance: rounded corners and compact density are the classes <c>rounded</c> and <c>dense</c> on every window (styles
     /// at the end of Theme.axaml); the WPF engine rewrites the same tokens in its theme source instead.
     /// </summary>
     public static void ApplyLook(Application app, ThemeLook look)
@@ -142,7 +142,7 @@ public static class ThemeEngine
     /// <summary>Gives a new window (or a render's root) the current <see cref="Look"/>.</summary>
     public static void Dress(StyledElement root)
     {
-        root.Classes.Set("sharp", Look.SharpCorners);
+        root.Classes.Set("rounded", !Look.SharpCorners);
         root.Classes.Set("dense", Look.Dense);
     }
 

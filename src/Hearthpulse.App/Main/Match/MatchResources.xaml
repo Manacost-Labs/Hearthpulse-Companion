@@ -15,8 +15,8 @@
 
     <!-- A card back: the card's shape in the theme, used for every card the game never showed -->
     <ControlTemplate x:Key="CardBack" TargetType="ContentControl">
-        <Border CornerRadius="8" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2">
-            <Border Margin="4" CornerRadius="5" Background="{StaticResource Decor}" BorderBrush="{StaticResource Border}" BorderThickness="1">
+        <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2">
+            <Border Margin="4" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Decor}" BorderBrush="{StaticResource Border}" BorderThickness="1">
                 <Grid>
                     <c:Scallop Width="40" Height="40" Fill="{StaticResource Surface4}" Lobes="9" Depth="0.12" />
                     <TextBlock Text="&#xF0639;" Style="{StaticResource Icon}" FontSize="18" Foreground="{StaticResource GoldTrim}" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -53,7 +53,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border Background="{StaticResource CardFill}" BorderBrush="{StaticResource PopupEdge}" BorderThickness="1" CornerRadius="10" Padding="4" MinWidth="160">
+                    <Border Background="{StaticResource CardFill}" BorderBrush="{StaticResource PopupEdge}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="4" MinWidth="160">
                         <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
                             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
                         </ScrollViewer>
@@ -65,7 +65,7 @@
 
     <!-- Under a card render while it loads (or when it cannot): the card body with its name -->
     <ControlTemplate x:Key="CardPlaceholder" TargetType="ContentControl">
-        <Border CornerRadius="6" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}" BorderThickness="1">
+        <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}" BorderThickness="1">
             <TextBlock Text="{Binding Name}" Style="{StaticResource Caption}" FontSize="10.5" TextWrapping="Wrap" TextAlignment="Center" Margin="4"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
@@ -82,7 +82,7 @@
             <Grid Height="129" Background="Transparent" c:CardPreview.CardId="{Binding CardId}" mt:MatchArrowLayer.Ref="{Binding Ref}" mt:MatchArrowLayer.Anchor="Minion">
                 <Ellipse x:Name="Halo" Margin="-6,-2,-6,10" Fill="{StaticResource Glow}" Visibility="Collapsed" />
                 <Grid x:Name="Body">
-                    <Border Margin="1,6,1,2" CornerRadius="10" BorderBrush="{StaticResource Info}" BorderThickness="2.5" Opacity="0.85"
+                    <Border Margin="1,6,1,2" CornerRadius="{StaticResource RadiusMedium}" BorderBrush="{StaticResource Info}" BorderThickness="2.5" Opacity="0.85"
                             Visibility="{Binding DivineShield, Converter={StaticResource Vis}}" />
                     <ContentControl Template="{StaticResource CardPlaceholder}" Margin="6,10,6,6" />
                     <Image i:CardArt.Card="{Binding CardId}" Stretch="Uniform" />
@@ -95,7 +95,7 @@
                         <TextBlock x:Name="Hp" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </Grid>
-                <Border x:Name="Frame" Margin="-2,3,-2,-1" CornerRadius="11" BorderThickness="2.5" BorderBrush="{StaticResource Accent2}"
+                <Border x:Name="Frame" Margin="-2,3,-2,-1" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="2.5" BorderBrush="{StaticResource Accent2}"
                         Visibility="Collapsed" ToolTip="{i:Loc Match.Mark.Actor}" />
                 <Rectangle x:Name="Aim" Margin="-2,3,-2,-1" RadiusX="11" RadiusY="11" StrokeThickness="2" StrokeDashArray="3,2" Stroke="{StaticResource Accent2}"
                            Visibility="Collapsed" />
@@ -209,7 +209,7 @@
     <DataTemplate x:Key="ChoiceCard" DataType="{x:Type r:MatchCardView}">
         <StackPanel x:Name="Root" Width="92" Margin="3,0" ToolTip="{Binding Tooltip}">
             <Grid Height="138">
-                <Border x:Name="Frame" Margin="2,8,2,3" CornerRadius="10" BorderBrush="{StaticResource Accent}" BorderThickness="2.5" Visibility="Collapsed" />
+                <Border x:Name="Frame" Margin="2,8,2,3" CornerRadius="{StaticResource RadiusMedium}" BorderBrush="{StaticResource Accent}" BorderThickness="2.5" Visibility="Collapsed" />
                 <Grid x:Name="Face" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
                     <ContentControl Template="{StaticResource CardPlaceholder}" Margin="6,11,6,6" />
                     <Image i:CardArt.Card="{Binding CardId}" Stretch="Uniform" />
@@ -240,7 +240,7 @@
                     c:CardPreview.CardId="{Binding CardId}">
             <Grid Width="72" Height="72" HorizontalAlignment="Center">
                 <Ellipse x:Name="Ring" StrokeThickness="3" Stroke="{StaticResource Accent}" Visibility="Collapsed" />
-                <Border Margin="5" CornerRadius="31" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1.5"
+                <Border Margin="5" CornerRadius="{StaticResource RadiusLarge}" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1.5"
                         i:CardArt.Portrait="{Binding CardId}" />
             </Grid>
             <TextBlock x:Name="NameText" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center"
@@ -349,7 +349,7 @@
                     <Ellipse x:Name="HeroRing" Margin="-4" StrokeThickness="2.5" Stroke="{StaticResource Accent2}" Visibility="Collapsed" />
                     <Border CornerRadius="31" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2" i:CardArt.Portrait="{Binding HeroCardId}" />
                     <!-- Health by a heart and armor by a shield, apart (as on the Battlegrounds table): "30 + 5" read as a sum -->
-                    <Border CornerRadius="9" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" Padding="5,1,6,1"
+                    <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" Padding="5,1,6,1"
                             HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="-40,0,-40,-8" ToolTip="{Binding HealthTip}"
                             AutomationProperties.Name="{Binding HealthTip}">
                         <StackPanel Orientation="Horizontal">
@@ -464,7 +464,7 @@
         <Button x:Name="Row" Style="{StaticResource RowButton}" Padding="10,6" Margin="0,0,0,3"
                 Command="{Binding DataContext.GoFrame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
             <Grid>
-                <Border x:Name="Mark" CornerRadius="8" Margin="-10,-6" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />
+                <Border x:Name="Mark" CornerRadius="{StaticResource RadiusMedium}" Margin="-10,-6" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />
                 <Border x:Name="Edge" Width="3" CornerRadius="1.5" Margin="-10,-2,0,-2" HorizontalAlignment="Left" Background="{StaticResource Accent2Line}" />
                 <DockPanel Margin="2,0,0,0">
                     <Grid DockPanel.Dock="Left" Width="26" Height="26" Margin="0,0,10,0" VerticalAlignment="Top">
@@ -515,7 +515,7 @@
                     Command="{Binding DataContext.GoFrame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                     AutomationProperties.Name="{Binding Text}">
                 <Grid>
-                    <Border x:Name="Mark" CornerRadius="8" Margin="-10,-6" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />
+                    <Border x:Name="Mark" CornerRadius="{StaticResource RadiusMedium}" Margin="-10,-6" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />
                     <Border x:Name="Edge" Width="3" CornerRadius="1.5" Margin="-10,-2,0,-2" HorizontalAlignment="Left" Background="{StaticResource Accent2Line}" />
                     <DockPanel Margin="2,0,0,0">
                         <Grid DockPanel.Dock="Left" Width="26" Height="26" Margin="0,0,10,0" VerticalAlignment="Top">
@@ -574,7 +574,7 @@
                     <ColumnDefinition Width="30" />
                 </Grid.ColumnDefinitions>
                 <c:ManaCost Width="25" Height="25" Text="{Binding Cost}" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                <Border Grid.Column="1" Background="{StaticResource Row}" CornerRadius="5" c:RoundClip.Radius="5">
+                <Border Grid.Column="1" Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" c:RoundClip.Radius="5">
                     <Grid>
                         <Border Width="120" HorizontalAlignment="Right" i:CardArt.Tile="{Binding CardId}" />
                         <Rectangle Width="120" HorizontalAlignment="Right" Fill="{StaticResource TileFade}" />
@@ -730,7 +730,7 @@
                     <Border x:Name="Portrait" CornerRadius="31" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2"
                             i:CardArt.Portrait="{Binding HeroCardId}" />
                     <!-- Health by a heart and armor by a shield, apart: "30 + 15" read as a sum -->
-                    <Border CornerRadius="9" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" Padding="5,1,6,1"
+                    <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" Padding="5,1,6,1"
                             HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="-40,0,-40,-8" ToolTip="{Binding HealthTip}"
                             AutomationProperties.Name="{Binding HealthTip}">
                         <StackPanel Orientation="Horizontal">
@@ -776,7 +776,7 @@
     <!-- A leaderboard row: place, hero portrait and name (never a player's), tier, health. Ours in the accent; the
          combat opponent on a soft plate; heroes out of the game faded. -->
     <DataTemplate x:Key="LeaderRow" DataType="{x:Type mt:MatchLeaderLine}">
-        <Border x:Name="Row" Height="34" CornerRadius="6" Padding="6,0" Margin="0,0,0,2" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+        <Border x:Name="Row" Height="34" CornerRadius="{StaticResource RadiusMedium}" Padding="6,0" Margin="0,0,0,2" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
                 ToolTip="{Binding Tooltip}">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -792,7 +792,7 @@
                 <TextBlock x:Name="Name" Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 <!-- The tier plate stays empty space before the first tavern (no tier 0) -->
                 <Grid Grid.Column="3" Width="20" Height="20" Margin="8,0">
-                    <Border CornerRadius="4" Background="{StaticResource Surface3}" Visibility="{Binding Tier, Converter={StaticResource Vis}}">
+                    <Border CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}" Visibility="{Binding Tier, Converter={StaticResource Vis}}">
                         <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </Grid>

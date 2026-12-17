@@ -42,7 +42,7 @@
                     <!-- The count's line keeps its height with no count (a day without games, every hour): the bases line up -->
                     <TextBlock Text="{Binding Count}" Style="{StaticResource Caption}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" MinHeight="16" />
                     <Grid Height="96">
-                        <Border x:Name="Bar" Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="2,2,1,1" Background="{StaticResource AccentContainer}" />
+                        <Border x:Name="Bar" Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource AccentContainer}" />
                     </Grid>
                     <Border Height="1" Background="{StaticResource Outline}" />
                     <!-- The label may run past its narrow bar -->

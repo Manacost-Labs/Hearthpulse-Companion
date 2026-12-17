@@ -130,7 +130,7 @@
 
     <!-- Hover card of the Battlegrounds rating chart -->
     <DataTemplate x:Key="BgHoverCard" x:DataType="m:BgGamePoint">
-        <Border Width="474" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,12">
+        <Border Width="474" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,12">
             <StackPanel>
                 <Grid ColumnDefinitions="Auto,*,Auto">
                     <Border Width="50" Height="50" CornerRadius="25" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
@@ -207,7 +207,7 @@
 
     <!-- Hover card of the rank chart -->
     <DataTemplate x:Key="CtHoverCard" x:DataType="m:CtGamePoint">
-        <Border Width="270" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,12">
+        <Border Width="270" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,12">
             <Grid ColumnDefinitions="Auto,*">
                 <Border Width="46" Height="46" CornerRadius="23" Background="{StaticResource Surface4}" VerticalAlignment="Top" BorderBrush="{StaticResource GoldTrim}"
                         BorderThickness="1" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />

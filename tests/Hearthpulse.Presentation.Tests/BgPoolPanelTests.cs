@@ -365,7 +365,7 @@ public sealed class BgPoolPanelTests : IDisposable
         foreach (var panel in new[] { "src/Hearthpulse.App/Overlay/BgHubPanel.xaml", "src/Hearthpulse.UI/Overlay/BgHubPanel.axaml" })
         {
             var hub = Markup(panel);
-            Assert.Equal("0,0,8,8", (string?)Named(hub, "HubCard").Attribute("CornerRadius"));
+            Assert.Equal("{StaticResource RadiusMedium}", (string?)Named(hub, "HubCard").Attribute("CornerRadius"));
             Assert.Equal(272, Number(Named(hub, "HubCard"), "Width"));
             Assert.Equal(559, Number(Named(hub, "OpenPanel"), "MaxHeight"));
             Assert.Null(Named(hub, "OpenPanel").Attribute("MinWidth"));

@@ -15,7 +15,7 @@
         <DataTemplate x:Key="LobbyRowTemplate" x:DataType="o:LobbyRow">
             <Grid Classes="lobbyRow" Classes.next="{Binding Next}" Classes.dead="{Binding Dead}" Classes.low="{Binding LowHealth}"
                   MinHeight="28" Margin="0,0,0,2" ColumnDefinitions="20,32,*,44,40,92">
-                <Border Name="Bg" Grid.ColumnSpan="6" CornerRadius="6" Margin="-5,0" />
+                <Border Name="Bg" Grid.ColumnSpan="6" CornerRadius="{StaticResource RadiusMedium}" Margin="-5,0" />
                 <TextBlock Text="{Binding Place}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
                 <Border Name="Portrait" Grid.Column="1" Width="24" Height="24" CornerRadius="12" Background="{StaticResource Surface3}" HorizontalAlignment="Left"
                         ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
@@ -25,7 +25,7 @@
                     <Border Classes="pill" Padding="6,1" VerticalAlignment="Center" IsVisible="{Binding You}">
                         <TextBlock Text="{i:Loc Overlay.Lobby.You}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource Accent}" />
                     </Border>
-                    <Border Background="{StaticResource Accent}" CornerRadius="4" Padding="6,1" VerticalAlignment="Center" IsVisible="{Binding Next}">
+                    <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="6,1" VerticalAlignment="Center" IsVisible="{Binding Next}">
                         <TextBlock Text="{i:Loc Overlay.Lobby.Next}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
                     </Border>
                 </WrapPanel>

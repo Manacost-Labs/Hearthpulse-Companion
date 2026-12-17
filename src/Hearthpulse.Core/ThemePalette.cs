@@ -77,7 +77,54 @@ public static class ThemePalette
         new("Midnight", 204, 220, 0, 46, 0.55, -0.1, "Midnight", "HERO_04", Depth: 0.9),
         // Battlegrounds mechs: polished copper and arc cyan on gunmetal, a cog.
         new("Mech", 26, 200, 0.35, 186, 0.10, 0.0, "Mech", "TB_BaconShopBob"),
+        // Graphite (beta look, docs/design-identity.md): neutral graphite surfaces, one blue accent, a plain grid. Its
+        // surfaces and text take the exact tones of GraphiteTones; accents still follow the swatch the player picks.
+        new(GraphiteName, GraphiteAccentHue, 216, 0.25, GraphiteAccentHue, 0.125, 0, GraphiteName, "HERO_08"),
     ];
+
+    /// <summary>The beta look and the default theme of new and migrated settings (<see cref="AppSettings.Theme"/>).</summary>
+    public const string GraphiteName = "Graphite";
+
+    private const double GraphiteAccentHue = 218;
+
+    /// <summary>
+    /// Graphite's surfaces, lines and text: the built-in wood and parchment tones (RGB, alpha kept) turned into the exact
+    /// neutral graphite of the beta design. Tones not listed here fall to the preset's hue and tint like any preset's.
+    /// </summary>
+    private static readonly Dictionary<uint, uint> GraphiteTones = new()
+    {
+        [0x140D08] = 0x0D0F12, // Bg, ink, shades
+        [0x110B07] = 0x0D0F12,
+        [0x1A110B] = 0x111418, // groove
+        [0x201510] = 0x15181D, // overlay panel
+        [0x21160E] = 0x15181D, // Surface
+        [0x23180F] = 0x15181D,
+        [0x2B1D12] = 0x1B1F25, // Surface2
+        [0x2C1F13] = 0x1B1F25,
+        [0x2E1F13] = 0x181C21, // Row
+        [0x3A2817] = 0x232831, // Surface3
+        [0x3C2A18] = 0x1C2636, // selected plate
+        [0x3F2C19] = 0x232831, // SecondaryContainer
+        [0x4A331E] = 0x2B313B, // Surface4
+        [0x3D2A19] = 0x2B313B, // Border
+        [0x36261A] = 0x2B313B, // groove edge
+        [0x6E4E2C] = 0x363D49, // Outline
+        [0xF4E7C9] = 0xE7E9EC, // Text
+        [0xEBDDBD] = 0xE7E9EC, // OnSecondaryContainer
+        [0xCDB894] = 0x9AA2AD, // Muted
+        [0x8F7A5C] = 0x6B7380, // Faint (3:1 on every plate)
+        [0x5A3D17] = 0x1A2E52, // AccentContainer
+        [0xFBE3A6] = 0xD6E4FF, // OnAccentContainer
+        [0x2A1906] = 0x08142B, // OnAccent
+    };
+
+    /// <summary>Graphite's own blue for the built-in gold accents, used while no accent swatch replaces it.</summary>
+    private static readonly Dictionary<uint, uint> GraphiteAccents = new()
+    {
+        [0xE9B949] = 0x4C8DFF, // Accent
+        [0xC48E2C] = 0x2F6FE0, // AccentDeep
+        [0xF0C254] = 0x6FA3FF, // the flat glyph tone, a lighter accent
+    };
 
     /// <summary>
     /// Accents that can replace a preset's own (<see cref="AppSettings.ThemeAccent"/>): none is green, red-orange or blue
@@ -123,6 +170,16 @@ public static class ThemePalette
         if (IsDefault(theme))
         {
             return argb;
+        }
+
+        if (string.Equals(theme.Name, GraphiteName, StringComparison.OrdinalIgnoreCase))
+        {
+            var rgb = argb & 0xFFFFFF;
+            if (GraphiteTones.TryGetValue(rgb, out var tone)
+                || (theme.AccentHue == GraphiteAccentHue && GraphiteAccents.TryGetValue(rgb, out tone)))
+            {
+                return (argb & 0xFF000000) | tone;
+            }
         }
 
         var (h, s, l) = ToHsl((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);

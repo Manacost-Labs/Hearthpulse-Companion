@@ -77,7 +77,7 @@
                            Visibility="{Binding HasHeaderStatusFolder, Converter={StaticResource Vis}}"><Hyperlink Command="{Binding OpenHeaderStatusFolder}" Foreground="{StaticResource Accent}"><Run Text="{i:Loc Library.OpenFolder}" /></Hyperlink></TextBlock>
                 <TextBlock Text="{Binding HeaderStatus}" Style="{StaticResource Caption}" Margin="6,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
             </DockPanel>
-            <Border Margin="0,0,0,12" CornerRadius="8" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}" BorderThickness="1"
+            <Border Margin="0,0,0,12" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}" BorderThickness="1"
                     Visibility="{Binding HeaderConfirming, Converter={StaticResource Vis}}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="12,5" Margin="8,0,0,0" Content="{i:Loc Library.ConfirmNo}"
@@ -116,7 +116,7 @@
                             </StackPanel>
                         </DockPanel>
                         <!-- The result: a plate in the result's colour (win / top half green, loss red, anything else neutral) -->
-                        <Border Grid.Column="1" MinWidth="150" CornerRadius="12" BorderThickness="1.5" Padding="22,8,22,10" Margin="18,0" VerticalAlignment="Center">
+                        <Border Grid.Column="1" MinWidth="150" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="1.5" Padding="22,8,22,10" Margin="18,0" VerticalAlignment="Center">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Background" Value="{StaticResource Surface3}" />
@@ -177,7 +177,7 @@
                     </Grid>
                     <!-- Facts (duration, turns, coin, decks...): one strip, values in the display face; a long value takes the width it
                          needs and the strip wraps, where equal columns cut "Вы ходили с монеткой" at 1040 -->
-                    <Border Background="{StaticResource Surface2}" CornerRadius="10" Padding="16,10,0,2" Margin="0,18,0,0">
+                    <Border Background="{StaticResource Surface2}" CornerRadius="{StaticResource RadiusMedium}" Padding="16,10,0,2" Margin="0,18,0,0">
                         <ItemsControl ItemsSource="{Binding Header.Facts}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -323,7 +323,7 @@
                                     <ContentControl Content="{Binding Top}" ContentTemplate="{StaticResource HeroLine}" />
                                     <ItemsControl ItemsSource="{Binding Top.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
                                     <!-- The step: whose it is shows in the edge and turn colour (gold yours, second accent theirs) -->
-                                    <Border CornerRadius="8" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0" mt:MatchArrowLayer.Middle="True">
+                                    <Border CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0" mt:MatchArrowLayer.Middle="True">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Background" Value="{StaticResource Accent2Soft}" />
@@ -435,7 +435,7 @@
                                 </StackPanel>
                             </Grid>
                             <!-- The step: tavern in the accent, combat neutral, the end of a combat in its result's colour -->
-                            <Border CornerRadius="8" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0">
+                            <Border CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Background" Value="{StaticResource AccentSoft}" />

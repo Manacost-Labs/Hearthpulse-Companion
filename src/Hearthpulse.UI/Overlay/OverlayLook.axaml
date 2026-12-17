@@ -70,7 +70,7 @@
         <Setter Property="Background" Value="{DynamicResource OverlayBadgeShade}" />
         <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="8,5,8,4" />
     </Style>
     <Style Selector="TextBlock.statValue">
@@ -89,7 +89,7 @@
     <!-- Card row as a capsule (V3): the plate, the art and the flash are clipped to it (radius 12 on a 24 row) -->
     <Style Selector="Border.capsule">
         <Setter Property="Background" Value="{StaticResource Row}" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
         <Setter Property="ClipToBounds" Value="True" />
     </Style>
 
@@ -97,14 +97,14 @@
          without a rarity gets the faint gold edge) -->
     <Style Selector="Border.rarityEdge">
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
     <!-- Copy count on a dark pill at the right end of a card row, readable over bright art -->
     <Style Selector="Border.countBadge">
         <Setter Property="Background" Value="{DynamicResource OverlayBadgeShade}" />
-        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="MinWidth" Value="20" />
         <Setter Property="Height" Value="18" />
         <Setter Property="Padding" Value="5,0" />
@@ -118,7 +118,7 @@
         <Setter Property="Background" Value="{StaticResource AccentSoft}" />
         <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Opacity" Value="0" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>

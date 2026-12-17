@@ -138,7 +138,7 @@
             <DataTemplate x:Key="CardResult" DataType="{x:Type mt:LibraryCard}">
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <Border CornerRadius="4" Padding="8,2" Background="{StaticResource Surface3}">
+                        <Border CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" Background="{StaticResource Surface3}">
                             <TextBlock Text="{Binding Result}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
                         </Border>
                         <TextBlock Text="{Binding Rating}" Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"
@@ -151,7 +151,7 @@
             <DataTemplate x:Key="LibraryCard" DataType="{x:Type mt:LibraryCard}">
                 <Button Style="{StaticResource CardButton}" Command="{Binding DataContext.Open, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         CommandParameter="{Binding}" ToolTip="{i:Loc Library.CardTip}">
-                    <Border x:Name="Plate" CornerRadius="8" Padding="12,8" Margin="0,0,0,4" Background="{StaticResource Row}">
+                    <Border x:Name="Plate" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Margin="0,0,0,4" Background="{StaticResource Row}">
                         <StackPanel>
                             <!-- Both kinds share the outer columns (hero 56 · ... · result 150 · actions 128): the result, the date
                                  and the buttons line up down the list. The result column fits the longest date and duration
@@ -235,7 +235,7 @@
                             </Grid>
 
                             <!-- The question before a delete, inside the card -->
-                            <Border Margin="0,8,0,0" CornerRadius="8" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}"
+                            <Border Margin="0,8,0,0" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}"
                                     BorderThickness="1" Visibility="{Binding Confirming, Converter={StaticResource Vis}}">
                                 <DockPanel>
                                     <!-- Yes, then No: Right from the game reaches them in the order they read (the list keeps one Tab stop) -->
@@ -380,7 +380,7 @@
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
                                         <!-- Selected only when a game was just imported or a deck page sends one here -->
-                                        <Border x:Name="Bd" CornerRadius="8" BorderThickness="1" BorderBrush="Transparent">
+                                        <Border x:Name="Bd" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1" BorderBrush="Transparent">
                                             <ContentPresenter />
                                         </Border>
                                         <ControlTemplate.Triggers>

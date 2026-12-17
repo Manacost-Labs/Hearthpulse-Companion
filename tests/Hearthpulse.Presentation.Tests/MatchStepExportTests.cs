@@ -13,7 +13,7 @@ namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
 /// "Save the step as PNG" in WPF (plan R4): either mode's table card comes out whole at twice its size, drawn (not a
-/// blank sheet) with its round corners transparent, also when the card is partly out of the window.
+/// blank sheet) with its square corners drawn, also when the card is partly out of the window.
 /// </summary>
 public sealed class MatchStepExportTests
 {
@@ -109,7 +109,10 @@ public sealed class MatchStepExportTests
         }
     }
 
-    /// <summary>Twice the card's size; its fill drawn at the middle and near the bottom (below the window's edge); the round corner left clear.</summary>
+    /// <summary>
+    /// Twice the card's size; its fill drawn at the middle and near the bottom (below the window's edge); Graphite's square
+    /// card is drawn into its corners (the rounded look left them clear).
+    /// </summary>
     internal static void AssertPicture(double width, double height, byte[] png)
     {
         using var stream = new MemoryStream(png);
@@ -121,8 +124,8 @@ public sealed class MatchStepExportTests
         byte Alpha(int x, int y) => pixels[((y * frame.PixelWidth) + x) * 4 + 3];
         Assert.True(Alpha(frame.PixelWidth / 2, frame.PixelHeight / 2) > 200, "the middle is not drawn");
         Assert.True(Alpha(frame.PixelWidth / 2, frame.PixelHeight - 40) > 200, "the bottom is not drawn");
-        Assert.True(Alpha(0, 0) < 30, "the round corner is not clear");
-        Assert.True(Alpha(frame.PixelWidth - 1, frame.PixelHeight - 1) < 30, "the round corner is not clear");
+        Assert.True(Alpha(0, 0) > 200, "the square corner is not drawn");
+        Assert.True(Alpha(frame.PixelWidth - 1, frame.PixelHeight - 1) > 200, "the square corner is not drawn");
     }
 
     private static void AssertPicture(FrameworkElement card, byte[] png) => AssertPicture(card.ActualWidth, card.ActualHeight, png);

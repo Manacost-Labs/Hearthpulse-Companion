@@ -164,7 +164,7 @@
                         <TextBlock Text="{i:Loc Settings.Account.EnterCode}" Margin="4,0,0,0" />
                     </WrapPanel>
                     <WrapPanel Orientation="Horizontal" Margin="0,10,0,10">
-                        <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="18,6">
+                        <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="18,6">
                             <TextBlock Text="{Binding AccountUserCode}" FontFamily="{StaticResource DisplayFont}" FontWeight="ExtraBold" FontSize="{StaticResource FontSizeStat}"
                                        Foreground="{StaticResource Accent}" />
                         </Border>

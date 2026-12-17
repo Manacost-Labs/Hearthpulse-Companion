@@ -52,7 +52,7 @@ public sealed class AppSettingsTests : IDisposable
             ThemeAccent = "Amber",
             BackgroundHero = "HERO_01",
             BackgroundIntensity = 0.5,
-            CornerStyle = ThemeLook.Sharp,
+            CornerStyle = ThemeLook.Rounded,
             Density = ThemeLook.Compact,
             InterfaceScale = 1.1,
             ClientLocale = "deDE",
@@ -73,6 +73,7 @@ public sealed class AppSettingsTests : IDisposable
             OverlayDefaultsVersion = 3,
             OverlayDensityVersion = 1,
             MetaDefaultsVersion = 1,
+            AppearanceVersion = 1,
             PinnedBgStrategies = ["murloc_mrrgl", "beast_goldrinn"],
             PinnedBgMinions = ["BG_A"],
             BgHubTab = "Strategies",
@@ -120,7 +121,7 @@ public sealed class AppSettingsTests : IDisposable
         var json = $$$"""
             {"PickHints":{{{hints}}},"PanelLooks":{"deck":{"Compact":true}},"PanelLooks":{},
              "SettingsTab":"Tracker","SettingsTab":"Data","LeaderboardGeometryVersion":2,"OverlayDefaultsVersion":3,
-             "OverlayDensityVersion":1,"MetaDefaultsVersion":1,"ClientLocale":{"ignored":true},"TimestampLeadInSeconds":30,"unknown":[1,{"nested":true}]}
+             "OverlayDensityVersion":1,"MetaDefaultsVersion":1,"AppearanceVersion":1,"ClientLocale":{"ignored":true},"TimestampLeadInSeconds":30,"unknown":[1,{"nested":true}]}
             """;
         var reference = JsonSerializer.Deserialize<AppSettings>(json, ReflectionJson);
         Assert.Equal(JsonSerializer.Serialize(reference, ReflectionJson), AppSettings.FromJson(json).ToJson());
@@ -162,7 +163,7 @@ public sealed class AppSettingsTests : IDisposable
 
         Assert.Empty(settings.Panels);
         Assert.Empty(settings.CounterModes);
-        Assert.Equal(("auto", "auto", "General", "standard", "diamond_to_legend", "patch", "Tavern"),
+        Assert.Equal(("auto", "auto", "General", "standard", "diamond_to_legend", "patch", ThemePalette.GraphiteName),
             (settings.Locale, settings.Language, settings.SettingsTab, settings.MetaFormat, settings.MetaRank, settings.MetaPeriod, settings.Theme));
         Assert.False(settings.OverlayEnabled);
         Assert.Equal(AppSettings.DefaultLeaderboardTop, settings.LeaderboardTop);

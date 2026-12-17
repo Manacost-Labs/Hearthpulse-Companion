@@ -86,7 +86,7 @@
                 </Border>
             </Grid>
 
-            <Border Name="SetupBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="12" Padding="17,13" Margin="0,0,0,24"
+            <Border Name="SetupBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusLarge}" Padding="17,13" Margin="0,0,0,24"
                     IsVisible="{Binding SetupWarning, Converter={StaticResource Truthy}}">
                 <Grid ColumnDefinitions="Auto,*">
                     <TextBlock Text="&#xF002A;" Classes="icon" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,12,0" />

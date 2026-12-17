@@ -50,6 +50,8 @@
     <Resource Include="Assets\Nav\*.png" />
     <!-- Game mode pictures of the library pages (c) Blizzard Entertainment, supplied by the owner (THIRD-PARTY-NOTICES.txt) -->
     <Resource Include="Assets\ModeIcons\*.png" />
+    <!-- Expansion set symbols of the Collection page (c) Blizzard Entertainment, via hs-manacost.ru, supplied by the owner (THIRD-PARTY-NOTICES.txt) -->
+    <Resource Include="Assets\SetSymbols\*.png" />
     <!-- Manrope, Rubik, Montserrat: SIL Open Font License 1.1. Material Design Icons: Pictogrammers (Apache 2.0). -->
     <Resource Include="Assets\Fonts\*.ttf" />
     <!-- The theme source is also kept as text so other colour themes can be built from it at runtime. -->

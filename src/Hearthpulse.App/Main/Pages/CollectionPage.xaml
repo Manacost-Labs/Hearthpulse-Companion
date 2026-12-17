@@ -28,19 +28,36 @@
                 </Border>
             </DataTemplate>
 
-            <!-- A set's tile (Graphite: a flat card, square bars): name and percent, its bar, playable and unique counts, the dust
+            <!-- A set's symbol beside its name: 24 units, a little under full strength; hidden until the symbol loads -->
+            <Style x:Key="SetSymbolMark" TargetType="Image">
+                <Setter Property="Width" Value="24" />
+                <Setter Property="Height" Value="24" />
+                <Setter Property="Margin" Value="0,0,8,0" />
+                <Setter Property="Opacity" Value="0.9" />
+                <Setter Property="Stretch" Value="Uniform" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+            </Style>
+
+            <!-- A set's tile (Graphite:a flat card, square bars): name and percent, its bar, playable and unique counts, the dust
                  line, rarities 2x2 each with its square colour mark and bar -->
             <DataTemplate x:Key="CollectionSetTile" DataType="{x:Type m:CollectionSetView}">
                 <Border x:Name="Tile" Style="{StaticResource Card}" Padding="16,12" Margin="0,0,12,12" AutomationProperties.Name="{Binding A11y, Mode=OneTime}">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding Name, Mode=OneTime}" Style="{StaticResource H2}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                            <!-- The game's set symbol (downloaded into the image cache; collapsed without one, the name alone) -->
+                            <Border Opacity="{Binding ArtOpacity, Mode=OneTime}" VerticalAlignment="Center">
+                                <Image Style="{StaticResource SetSymbolMark}" i:SetSymbol.Set="{Binding Set, Mode=OneTime}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="{Binding Name, Mode=OneTime}" Style="{StaticResource H2}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                                        MaxHeight="44" LineStackingStrategy="BlockLineHeight" LineHeight="22" ToolTip="{Binding Name, Mode=OneTime}" VerticalAlignment="Center" />
-                            <TextBlock x:Name="Percent" Grid.Column="1" Text="{Binding Percent, Mode=OneTime}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeHeadline}"
+                            <TextBlock x:Name="Percent" Grid.Column="2" Text="{Binding Percent, Mode=OneTime}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeHeadline}"
                                        Foreground="{StaticResource StatText}" Margin="12,0,0,0" VerticalAlignment="Top" />
                         </Grid>
                         <TextBlock Text="{Binding Group, Mode=OneTime}" Style="{StaticResource Caption}" Visibility="{Binding HasGroup, Mode=OneTime, Converter={StaticResource Vis}}" />

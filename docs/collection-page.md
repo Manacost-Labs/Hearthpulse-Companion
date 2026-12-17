@@ -22,6 +22,14 @@ A missing tile shows its art at 40 % with a lock badge and says "Not owned" in w
 "Favourite" in the tip and the accessible name. Names from the client (card backs, coins without a card) show in the
 client's language as read.
 
+Set symbols (2026-12-17, owner's request): each set tile shows the game's expansion symbol, 24 units at 90 %, left of
+its name (dimmed with saved data like the bars). They are Blizzard artwork as hs-manacost.ru publishes it, supplied by
+the owner and bundled like the mode icons (`Assets/SetSymbols` in both UIs, 64 px, hs-manacost's names kept;
+`THIRD-PARTY-NOTICES.txt`, `docs/data-permissions.md`): `SetSymbols` (Core/Cards) maps the card data's set code to the
+name (`GVG` → `gvgicon`) and each UI's `Infrastructure/SetSymbol` reads the picture once and keeps it. Nothing is
+downloaded. Without a symbol (BRM and WONDERS have none, an unknown code) the image stays hidden and the tile shows its
+name alone, as before. The page has no set header, so there is no larger symbol.
+
 Golden copies: shown only once the split by finish is checked against the game (`CollectionFinish.GoldenVerified`,
 `docs/collection.md`). The render scene turns them on for its `-golden` frame through the internal
 `MainViewModel.CollectionGoldenShown`, never a setting.
@@ -70,5 +78,6 @@ Hearthstone starting or closing changes the texts at once (`RaiseCollectionStatu
 | Views | `Main/Pages/CollectionPage.xaml(.cs)` (WPF), `Main/Pages/CollectionPage.axaml(.cs)` (Avalonia); common look `Main/Pages/LibraryLook.xaml` / `.axaml` |
 | Hosts | `App.Cosmetics.cs`, `AppHost.Cosmetics.cs` (`GameSession.CosmeticsChanged` → `MainViewModel.SetCosmetics`) |
 | Texts | `Localization/Strings/{en,ru}/collectionpage.json` (`CollectionPage.*`), set names `cardsets.json` |
-| Tests | `CollectionPageViewModelTests`, `CollectionPageLayoutTests` (Headless), `CollectionPageContractTests` (both VMs, the WPF page) |
+| Set symbols | `Core/Cards/SetSymbols.cs` (codes → names and asset paths), `Assets/SetSymbols/*.png` and `Infrastructure/SetSymbol.cs` (load, attached property) in each UI |
+| Tests | `SetSymbolsTests`, `CollectionPageViewModelTests`, `CollectionPageLayoutTests` (Headless), `CollectionPageContractTests` (both VMs, the WPF page) |
 | Render | `HEARTHPULSE_RENDER_ONLY=collectionpage` (`DevRender.CollectionPage.cs`, `OffscreenRenderer.CollectionPage.cs`): the data copy's own files for the tabs, made-up `CosmeticsScene` for the states; not in the baseline loop |

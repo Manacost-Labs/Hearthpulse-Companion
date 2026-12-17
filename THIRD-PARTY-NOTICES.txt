@@ -250,6 +250,19 @@ Graphite beta design, folder mode-icons) as 256-1024 px PNGs and scaled to 128 p
 Used by the owner's request of 2026-12-17 (Graphite pages pass), under the same acceptance of Blizzard artwork as the
 tribe emblems above (LEGAL-2026-12-02 2a).
 
+Expansion set symbols (Assets/SetSymbols in both UIs), beside the set names of the Collection page. They are the game's
+own expansion symbols, (c) Blizzard Entertainment, as published by hs-manacost.ru (its footer: "Графика Hearthstone
+(c) Blizzard Entertainment, источники HSReplay.net"), supplied by the owner on 2026-12-17 (the Graphite beta design,
+folder set-symbols) as PNGs, cut to their visible edges, padded square and scaled to 64 px. hs-manacost's names are
+kept (symbols-<name>.png -> <name>.png); only the symbols a card data set maps to are included
+(src/Hearthpulse.Core/Cards/SetSymbols.cs):
+  atticon avicon baricon beicon botbicon boticon bticon cataicon classicicon coreicon-even dalicon dhiicon dmficon
+  drgicon drgicon-miniset edricon eventevergreenicon gangsicon gdbicon gilicon gvgicon halloffameicon iccicon jailicon
+  karaicon loeicon looticon naxxicon ogicon poaicon pricon rev-icon rlkicon scicon schicon swicon tgticon tlcicon
+  toyicon trlicon ttnicon uldumicon ungicon wwicon
+Used by the owner's request of 2026-12-17 (Graphite collection pass), under the same acceptance of Blizzard artwork as
+the tribe emblems above (LEGAL-2026-12-02 2a).
+
 ==============================================================================
 MIT License - Avalonia
 ==============================================================================

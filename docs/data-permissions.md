@@ -38,3 +38,8 @@ Graphite pages (2026-12-17): the game's own mode icons (`Assets/ModeIcons`: coll
 arena, arena trophy, battlegrounds, brawl, casual, journal, standard, star; Blizzard artwork supplied by the owner, scaled to 128 px) are the small art of the library
 and mode pages (empty states, the Achievements summary and categories, the Recap hero and mode rows, a 12-win Arena run). Same acceptance as
 above; sources in `THIRD-PARTY-NOTICES.txt`.
+
+Graphite collection (2026-12-17): the game's expansion symbols (`Assets/SetSymbols` of both UIs: the 44 symbols the card
+data's sets map to; Blizzard artwork as published by hs-manacost.ru, supplied by the owner, scaled to 64 px) stand beside
+the set names of the Collection page. Bundled, never downloaded; same acceptance as above; sources in
+`THIRD-PARTY-NOTICES.txt`.

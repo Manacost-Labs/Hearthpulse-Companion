@@ -18,8 +18,8 @@ public static class NavIconData
     /// <summary>Home: Tabler "home" (https://tabler.io/icons/icon/home).</summary>
     public const string Home = "M5 12l-2 0l9 -9l9 9l-2 0 M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7 M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6";
 
-    /// <summary>Battlegrounds: the tavern's mug: Tabler "beer" (https://tabler.io/icons/icon/beer).</summary>
-    public const string Battlegrounds = "M9 21h6a1 1 0 0 0 1 -1v-3.625c0 -1.397 .29 -2.775 .845 -4.025l.31 -.7c.556 -1.25 .845 -2.253 .845 -3.65v-4a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1v4c0 1.397 .29 2.4 .845 3.65l.31 .7a9.931 9.931 0 0 1 .845 4.025v3.625a1 1 0 0 0 1 1 M6 8h12";
+    /// <summary>Battlegrounds: the tavern's mug, with a handle: Tabler "mug" (https://tabler.io/icons/icon/mug).</summary>
+    public const string Battlegrounds = "M4.083 5h10.834a1.08 1.08 0 0 1 1.083 1.077v8.615c0 2.38 -1.94 4.308 -4.333 4.308h-4.334c-2.393 0 -4.333 -1.929 -4.333 -4.308v-8.615a1.08 1.08 0 0 1 1.083 -1.077 M16 8h2.5c1.38 0 2.5 1.045 2.5 2.333v2.334c0 1.288 -1.12 2.333 -2.5 2.333h-2.5";
 
     /// <summary>Standard: Tabler "cards" (https://tabler.io/icons/icon/cards).</summary>
     public const string Standard = "M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304l0 .001 M15 4h1a1 1 0 0 1 1 1v3.5 M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374";
@@ -47,4 +47,37 @@ public static class NavIconData
 
     /// <summary>Settings: Tabler "settings" (https://tabler.io/icons/icon/settings).</summary>
     public const string Settings = "M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065 M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0";
+
+    /// <summary>Overlay panel tile "deck tracker": Tabler "list-details".</summary>
+    public const string PanelDeck = "M13 5h8 M13 9h5 M13 15h8 M13 19h5 M3 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4 M3 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4";
+
+    /// <summary>Overlay panel tile "opponent's cards": Tabler "eye".</summary>
+    public const string PanelOpponentDeck = "M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0 M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6";
+
+    /// <summary>Overlay panel tile "opponent's archetype": Tabler "target-arrow".</summary>
+    public const string PanelArchetype = "M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M12 7a5 5 0 1 0 5 5 M13 3.055a9 9 0 1 0 7.941 7.945 M15 6v3h3l3 -3h-3v-3l-3 3 M15 9l-3 3";
+
+    /// <summary>Overlay panel tile "turn timer": Tabler "hourglass-empty".</summary>
+    public const string PanelTurnTimer = "M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1 M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1";
+
+    /// <summary>Overlay panel tile "counters": Tabler "calculator".</summary>
+    public const string PanelCounters = "M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -14 M8 8a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1l0 -1 M8 14l0 .01 M12 14l0 .01 M16 14l0 .01 M8 17l0 .01 M12 17l0 .01 M16 17l0 .01";
+
+    /// <summary>Overlay panel tile "card pool": Tabler "stack-2".</summary>
+    public const string PanelCardPool = "M12 4l-8 4l8 4l8 -4l-8 -4 M4 12l8 4l8 -4 M4 16l8 4l8 -4";
+
+    /// <summary>
+    /// The line icon of an overlay panel's quick tile, by its <c>PanelToggle.Id</c> (the AppSettings property); null for
+    /// the panels without a tile (they keep their glyph in the "all panels" menu).
+    /// </summary>
+    public static string? Panel(string? id) => id switch
+    {
+        "ShowDeckTracker" => PanelDeck,
+        "ShowOpponentTracker" => PanelOpponentDeck,
+        "ShowOpponentArchetype" => PanelArchetype,
+        "ShowTurnTimer" => PanelTurnTimer,
+        "ShowCounters" => PanelCounters,
+        "ShowCardPool" => PanelCardPool,
+        _ => null,
+    };
 }

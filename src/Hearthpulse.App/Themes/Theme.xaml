@@ -266,6 +266,18 @@
     <SolidColorBrush x:Key="RarityRareEdge" Color="#D93D8BFF" />
     <SolidColorBrush x:Key="RarityEpicEdge" Color="#D9A65CF0" />
     <SolidColorBrush x:Key="RarityLegendaryEdge" Color="#D9F2A20C" />
+    <!-- Sidebar mode icons (Graphite, review 9): each game mode its own colour, full when its page is open (and under the
+         pointer), softened to ~70 % saturation at rest. Fixed in every theme (ThemeEngine FixedKey "NavMode"). -->
+    <SolidColorBrush x:Key="NavModeBattlegrounds" Color="#F2A20C" />
+    <SolidColorBrush x:Key="NavModeBattlegroundsSoft" Color="#CF982F" />
+    <SolidColorBrush x:Key="NavModeStandard" Color="#4C8DFF" />
+    <SolidColorBrush x:Key="NavModeStandardSoft" Color="#6794E4" />
+    <SolidColorBrush x:Key="NavModeWild" Color="#3FB950" />
+    <SolidColorBrush x:Key="NavModeWildSoft" Color="#51A75D" />
+    <SolidColorBrush x:Key="NavModeArena" Color="#F2564D" />
+    <SolidColorBrush x:Key="NavModeArenaSoft" Color="#D96C66" />
+    <SolidColorBrush x:Key="NavModeBrawl" Color="#A65CF0" />
+    <SolidColorBrush x:Key="NavModeBrawlSoft" Color="#A672DA" />
 
     <SolidColorBrush x:Key="TierS" Color="#FFC857" />
     <SolidColorBrush x:Key="TierA" Color="#8CCF63" />
@@ -929,6 +941,10 @@
          ring stand 12 in from the sidebar's sides, in line with the status and overlay cards. ===== -->
     <Style x:Key="NavItem" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <!-- The icon's colours (the template draws no fill or edge with these): BorderBrush at rest, Background when lit. A
+             mode item sets its NavMode*Soft / NavMode* pair; the library items stay muted and light in the accent. -->
+        <Setter Property="BorderBrush" Value="{StaticResource Muted}" />
+        <Setter Property="Background" Value="{StaticResource Accent}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
         <!-- 40 (was 46) since the library pages: eleven items fit the default window (MainNavigationContractTests) -->
@@ -952,17 +968,17 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <!-- The page's line icon (Graphite, Tag = a NavIcons geometry in Tabler's 24 box): 20 wide, a 1.75 stroke
-                                 (2.1 in the box), muted; brighter on hover -->
+                                 (2.1 in the box), in BorderBrush; brighter on hover (a mode's icon in its full colour) -->
                             <Viewbox x:Name="Glyph" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Canvas Width="24" Height="24">
-                                    <Path x:Name="GlyphPath" Data="{TemplateBinding Tag}" Stroke="{StaticResource Muted}" StrokeThickness="2.1" StrokeStartLineCap="Round"
+                                    <Path x:Name="GlyphPath" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.1" StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                                 </Canvas>
                             </Viewbox>
-                            <!-- The open page's icon in the accent fades in over the plain one -->
+                            <!-- The open page's icon in its full colour (Background: the accent, a mode's own) fades in over the plain one -->
                             <Viewbox x:Name="GlyphLit" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0">
                                 <Canvas Width="24" Height="24">
-                                    <Path Data="{TemplateBinding Tag}" Stroke="{StaticResource Accent}" StrokeThickness="2.1" StrokeStartLineCap="Round"
+                                    <Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Background}" StrokeThickness="2.1" StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                                 </Canvas>
                             </Viewbox>
@@ -1023,9 +1039,17 @@
                             </Trigger.ExitActions>
                             <Setter Property="Foreground" Value="{StaticResource Text}" />
                         </Trigger>
+                        <!-- Hover: a mode's icon in its full colour, a library item's (BorderBrush still the muted default) in the text colour -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="GlyphPath" Property="Stroke" Value="{StaticResource Text}" />
+                            <Setter TargetName="GlyphPath" Property="Stroke" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="BorderBrush" Value="{StaticResource Muted}" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="GlyphPath" Property="Stroke" Value="{StaticResource Text}" />
+                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

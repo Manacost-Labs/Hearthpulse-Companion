@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Hearthpulse.UI.Infrastructure;
 
@@ -17,4 +19,10 @@ public static class NavIcons
     public static Geometry Achievements { get; } = StreamGeometry.Parse(NavIconData.Achievements);
     public static Geometry Wrapped { get; } = StreamGeometry.Parse(NavIconData.Wrapped);
     public static Geometry Settings { get; } = StreamGeometry.Parse(NavIconData.Settings);
+
+    private static readonly ConcurrentDictionary<string, Geometry?> PanelCache = new(StringComparer.Ordinal);
+
+    /// <summary>An overlay panel's id (<c>PanelToggle.Id</c>) to its quick tile's line icon (<see cref="NavIconData.Panel"/>).</summary>
+    public static IValueConverter PanelIcon { get; } = new FuncValueConverter<string?, Geometry?>(id =>
+        id is null ? null : PanelCache.GetOrAdd(id, key => NavIconData.Panel(key) is { } data ? StreamGeometry.Parse(data) : null));
 }

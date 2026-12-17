@@ -85,7 +85,7 @@
                                     <Button Style="{StaticResource RowButton}" Command="{Binding DataContext.OpenDeck, RelativeSource={RelativeSource AncestorType=Window}}"
                                             CommandParameter="{Binding}">
                                         <DockPanel>
-                                        <!-- The class hero, a square thumb at the row's edge -->
+                                        <!-- The class hero, a round thumb at the row's edge -->
                                         <Border x:Name="DeckHero" DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center"
                                                 CornerRadius="18" Background="{StaticResource Surface3}"
                                                 BorderBrush="{StaticResource Border}" BorderThickness="1" Visibility="{Binding HasHero, Converter={StaticResource Vis}}"

@@ -152,15 +152,15 @@
                             <Grid Style="{StaticResource NavGroup}">
                                 <TextBlock Text="{i:Loc Main.Nav.Modes}" Style="{StaticResource Label}" />
                             </Grid>
-                            <RadioButton x:Name="NavBattlegrounds" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Battlegrounds}" Tag="{x:Static c:NavIcons.Battlegrounds}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+2" Checked="OnNavigate"
+                            <RadioButton x:Name="NavBattlegrounds" Style="{StaticResource NavItem}" BorderBrush="{StaticResource NavModeBattlegroundsSoft}" Background="{StaticResource NavModeBattlegrounds}" Content="{i:Loc Main.Mode.Battlegrounds}" Tag="{x:Static c:NavIcons.Battlegrounds}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+2" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.BattlegroundsTip}" />
-                            <RadioButton x:Name="NavStandard" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Standard}" Tag="{x:Static c:NavIcons.Standard}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+3" Checked="OnNavigate"
+                            <RadioButton x:Name="NavStandard" Style="{StaticResource NavItem}" BorderBrush="{StaticResource NavModeStandardSoft}" Background="{StaticResource NavModeStandard}" Content="{i:Loc Main.Nav.Standard}" Tag="{x:Static c:NavIcons.Standard}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+3" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.StandardTip}" />
-                            <RadioButton x:Name="NavWild" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Wild}" Tag="{x:Static c:NavIcons.Wild}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+4" Checked="OnNavigate"
+                            <RadioButton x:Name="NavWild" Style="{StaticResource NavItem}" BorderBrush="{StaticResource NavModeWildSoft}" Background="{StaticResource NavModeWild}" Content="{i:Loc Main.Nav.Wild}" Tag="{x:Static c:NavIcons.Wild}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+4" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.WildTip}" />
-                            <RadioButton x:Name="NavArena" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Arena}" Tag="{x:Static c:NavIcons.Arena}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+5" Checked="OnNavigate"
+                            <RadioButton x:Name="NavArena" Style="{StaticResource NavItem}" BorderBrush="{StaticResource NavModeArenaSoft}" Background="{StaticResource NavModeArena}" Content="{i:Loc Main.Mode.Arena}" Tag="{x:Static c:NavIcons.Arena}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+5" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.ArenaTip}" />
-                            <RadioButton x:Name="NavBrawl" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Brawl}" Tag="{x:Static c:NavIcons.Brawl}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+6" Checked="OnNavigate"
+                            <RadioButton x:Name="NavBrawl" Style="{StaticResource NavItem}" BorderBrush="{StaticResource NavModeBrawlSoft}" Background="{StaticResource NavModeBrawl}" Content="{i:Loc Main.Mode.Brawl}" Tag="{x:Static c:NavIcons.Brawl}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+6" Checked="OnNavigate"
                                          ToolTip="{i:Loc Brawl.NavTip}" />
 
                             <Grid Style="{StaticResource NavGroup}">
@@ -181,8 +181,9 @@
                 <StackPanel Grid.Row="1" Margin="0,0,0,16">
                     <!-- The overlay (owner's pick B, 2026-11-05; tiles 2026-12-04): its switch, the main panels as a row of tiles
                          (the same settings as Settings -> Overlay / Tracker), then the card's actions under a rule: every panel in a
-                         menu, arrange and streamer mode. A tile on: a gold glyph on a soft accent plate, no edge; off: only a faint
-                         glyph. With the overlay off an on tile loses the accent (the panel waits for the overlay) and still switches,
+                         menu, arrange and streamer mode. A tile is the panel's line icon (Graphite, the sidebar's Tabler set, Tag = the
+                         panel id, NavIcons.PanelIcon); on: an accent icon in a 1 px accent outline on a tinted plate; off: only a faint
+                         icon. With the overlay off an on tile loses the accent (the panel waits for the overlay) and still switches,
                          to set panels up ahead. -->
                     <Border x:Name="OverlayCard" Margin="12,0,12,10" Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}" BorderThickness="1"
                             CornerRadius="{StaticResource RadiusMedium}" Padding="8,6,8,4">
@@ -192,17 +193,22 @@
                                 <Setter Property="Background" Value="Transparent" />
                                 <Setter Property="Height" Value="30" />
                                 <Setter Property="Margin" Value="2,1" />
-                                <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
-                                <Setter Property="FontSize" Value="16" />
+                                <Setter Property="BorderBrush" Value="Transparent" />
                                 <Setter Property="Cursor" Value="Hand" />
                                 <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingChip}" />
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="ToggleButton">
                                             <Grid>
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource RadiusMedium}" />
+                                                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                                        CornerRadius="{StaticResource RadiusMedium}" SnapsToDevicePixels="True" />
                                                 <Border x:Name="State" Background="{StaticResource Hover}" CornerRadius="{StaticResource RadiusMedium}" Opacity="0" />
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <Viewbox Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Canvas Width="24" Height="24">
+                                                        <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static c:NavIcons.PanelIcon}}"
+                                                              Stroke="{TemplateBinding Foreground}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                                    </Canvas>
+                                                </Viewbox>
                                             </Grid>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
@@ -222,6 +228,7 @@
                                     <Trigger Property="IsChecked" Value="True">
                                         <Setter Property="Foreground" Value="{StaticResource Accent}" />
                                         <Setter Property="Background" Value="{StaticResource AccentSoft}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
                                     </Trigger>
                                     <MultiDataTrigger>
                                         <MultiDataTrigger.Conditions>
@@ -230,6 +237,7 @@
                                         </MultiDataTrigger.Conditions>
                                         <Setter Property="Foreground" Value="{StaticResource Muted}" />
                                         <Setter Property="Background" Value="{StaticResource Hover}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
                                     </MultiDataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -312,7 +320,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <ToggleButton Style="{StaticResource PanelTile}" Content="{Binding Icon}" IsChecked="{Binding IsOn}" ToolTip="{Binding Tip}"
+                                        <ToggleButton Style="{StaticResource PanelTile}" Tag="{Binding Id}" IsChecked="{Binding IsOn}" ToolTip="{Binding Tip}"
                                                       AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Tip}" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

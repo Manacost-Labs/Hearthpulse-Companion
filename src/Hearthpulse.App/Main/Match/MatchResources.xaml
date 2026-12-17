@@ -561,26 +561,48 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- A deck list row, the same row as the Constructed card list and the overlay's deck (Graphite, after HSReplay): a flat
-         square block with the rarity bar at its far left; on its top band the cost gem, the name over the deck tile at its
-         own shape (256x59: 130 wide at 30 high) with the fade and outline, the copies on a flat chip in a fixed column after
-         the art; under it the note (drawn, played, revealed...) as a muted line. Every row has a note, so the rows keep one
-         height. A card that was not drawn dims. The full card shows on hover. -->
+    <!-- A deck row's name: a legendary in its rarity colour -->
+    <Style x:Key="DeckRowName" TargetType="TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Legendary}" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource RarityLegendary}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- A deck row's short mark in its right column: a small muted figure, tabular -->
+    <Style x:Key="DeckRowMark" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="DeckRowGlyph" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+        <Setter Property="Margin" Value="0,0,3,0" />
+    </Style>
+
+    <!-- A deck list row on one line (Graphite, after HSReplay; the Constructed deck list's tile): the cost gem, the name over
+         the deck tile at its own shape (256x59: 139 wide at 32 high) with the fade, the copies on a flat chip after the art.
+         Its right column holds the short marks: our deck's drawn and played copies (icon and count, two fixed slots so they
+         line up), or the turn the opponent's card came to light ("Turn 4"), muted. The whole sentence is the marks' tooltip;
+         a card of ours that never came to hand dims. The full card shows on hover over the tile. -->
     <DataTemplate x:Key="DeckRow" DataType="{x:Type r:MatchDeckRow}">
-        <StackPanel x:Name="Root" Margin="0,0,0,1" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
-            <Grid Height="46">
-                <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusMedium}" Padding="4,0,0,0">
+        <StackPanel x:Name="Root" Margin="0,0,0,2" Background="Transparent">
+            <Grid Height="32">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusMedium}" Padding="4,0,0,0" c:CardPreview.CardId="{Binding CardId}">
                     <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="30" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="20" />
                         </Grid.ColumnDefinitions>
-                        <Image i:CardArt.Tile="{Binding CardId}" Width="130" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" ClipToBounds="True" />
-                        <Rectangle Width="130" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                        <Image i:CardArt.Tile="{Binding CardId}" Width="139" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" ClipToBounds="True" />
+                        <Rectangle Width="139" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
                         <Border Grid.Column="1" Width="20" Height="20" CornerRadius="{StaticResource RadiusSmall}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Background="{StaticResource Surface3}" Visibility="{Binding Count, Converter={StaticResource Vis}}">
                             <TextBlock Text="{Binding Count}" FontWeight="Bold" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Text}"
@@ -593,14 +615,35 @@
                                 <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNW}" />
                                 <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNE}" />
                                 <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextSW}" />
-                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource DeckRowName}" />
                             </Grid>
                         </DockPanel>
-                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Note}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" Margin="33,0,8,0"
-                                   VerticalAlignment="Top" TextTrimming="CharacterEllipsis" />
                     </Grid>
                 </Border>
-                <Border BorderThickness="3,0,0,0" IsHitTestVisible="False" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
+                <!-- Our deck: drawn (cards) and played (play) copies, each slot 30 wide, empty when none -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0" Background="Transparent" ToolTip="{Binding Note}"
+                            Visibility="{Binding Tracked, Converter={StaticResource Vis}}">
+                    <Grid Width="30">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding Drawn, Converter={StaticResource Vis}}">
+                            <TextBlock Text="&#xF063A;" Style="{StaticResource DeckRowGlyph}" />
+                            <TextBlock Text="{Binding Drawn}" Style="{StaticResource DeckRowMark}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Width="30">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding Played, Converter={StaticResource Vis}}">
+                            <TextBlock Text="&#xF040A;" Style="{StaticResource DeckRowGlyph}" Foreground="{StaticResource Accent}" />
+                            <TextBlock Text="{Binding Played}" Style="{StaticResource DeckRowMark}" Foreground="{StaticResource Text}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+                <!-- The opponent's card: the turn it came to light, a glyph before it for a created card (or one shown, on the likely deck) -->
+                <Grid Grid.Column="1" Margin="6,0,0,0" MinWidth="54" Background="Transparent" ToolTip="{Binding Note}"
+                      Visibility="{Binding Tracked, Converter={StaticResource Vis}, ConverterParameter=!}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding MarkGlyph}" Style="{StaticResource DeckRowGlyph}" Visibility="{Binding MarkGlyph, Converter={StaticResource Vis}}" />
+                        <TextBlock Text="{Binding Mark}" Style="{StaticResource DeckRowMark}" />
+                    </StackPanel>
+                </Grid>
             </Grid>
         </StackPanel>
         <DataTemplate.Triggers>
@@ -837,24 +880,60 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- The header's icon buttons on one opaque framed bar in the banner's actions, beside the hero art; hidden when no action
-         applies -->
+    <!-- The header's toolbar in the banner's actions, beside the hero art: one solid, square, framed strip of labelled
+         buttons (Graphite), always the same five; a button with nothing to act on is dimmed and its tooltip says why -->
     <Style x:Key="HeaderActions" TargetType="Border">
-        <Setter Property="Padding" Value="4" />
-        <!-- A capsule whatever its width: RadiusPill alone drew an ellipse in WPF -->
-        <Setter Property="c:RoundClip.Pill" Value="True" />
-        <Setter Property="Background" Value="{StaticResource Surface2}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Background" Value="{StaticResource Surface}" />
         <Setter Property="BorderBrush" Value="{StaticResource Border}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Style.Triggers>
-            <MultiDataTrigger>
-                <MultiDataTrigger.Conditions>
-                    <Condition Binding="{Binding ShowHeaderActions}" Value="False" />
-                    <Condition Binding="{Binding CanShareDeck}" Value="False" />
-                    <Condition Binding="{Binding CanExportStep}" Value="False" />
-                </MultiDataTrigger.Conditions>
-                <Setter Property="Visibility" Value="Collapsed" />
-            </MultiDataTrigger>
-        </Style.Triggers>
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+    <!-- A toolbar button: icon and label, a hairline before it (none before the first), a flat hover; dimmed when disabled -->
+    <Style x:Key="HeaderTool" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="1,0,0,0" />
+        <Setter Property="Padding" Value="10,0,12,0" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True" />
+                        <Border x:Name="State" Background="{StaticResource Surface3}" Margin="{TemplateBinding BorderThickness}" Visibility="Collapsed" />
+                        <ContentPresenter x:Name="Content" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="State" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{StaticResource Pressed}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Content" Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="HeaderToolFirst" TargetType="Button" BasedOn="{StaticResource HeaderTool}">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <!-- The toolbar button's icon: the theme's icon font, muted, a size under the default -->
+    <Style x:Key="HeaderToolIcon" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+        <Setter Property="Margin" Value="0,0,6,0" />
     </Style>
 </ResourceDictionary>

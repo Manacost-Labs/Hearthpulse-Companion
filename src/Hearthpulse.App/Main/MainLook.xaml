@@ -100,8 +100,9 @@
                                 <!-- Graphite: the KPI strip sits under the banner, not over it, so no floor is kept for it -->
                                 <Grid x:Name="PART_Body">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
+                                        <!-- The actions keep their whole width (Auto); the text column gives way to them (PageBanner.Fit) -->
                                         <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
@@ -149,10 +150,13 @@
                         <Trigger Property="Actions" Value="{x:Null}">
                             <Setter TargetName="PART_Actions" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <!-- Narrow (own width under 640): a smaller title and line, the actions under the subtitle -->
+                        <!-- Narrow (own width under 640): a smaller title and line -->
                         <Trigger Property="IsNarrow" Value="True">
                             <Setter TargetName="PART_Title" Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
                             <Setter TargetName="PART_Subtitle" Property="FontSize" Value="{StaticResource FontSizeBody}" />
+                        </Trigger>
+                        <!-- Narrow, or actions too wide to sit beside the text: the actions under the subtitle -->
+                        <Trigger Property="ActionsBelow" Value="True">
                             <Setter TargetName="PART_Actions" Property="Grid.Row" Value="1" />
                             <Setter TargetName="PART_Actions" Property="Grid.Column" Value="0" />
                             <Setter TargetName="PART_Actions" Property="HorizontalAlignment" Value="Left" />

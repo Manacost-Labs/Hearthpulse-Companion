@@ -76,6 +76,11 @@ public sealed class PageBanner : ContentControl
 
     public static readonly DependencyProperty IsNarrowProperty = IsNarrowKey.DependencyProperty;
 
+    private static readonly DependencyPropertyKey ActionsBelowKey = DependencyProperty.RegisterReadOnly(
+        nameof(ActionsBelow), typeof(bool), typeof(PageBanner), new FrameworkPropertyMetadata(false));
+
+    public static readonly DependencyProperty ActionsBelowProperty = ActionsBelowKey.DependencyProperty;
+
     public static readonly DependencyProperty IsLowProperty = DependencyProperty.Register(
         nameof(IsLow), typeof(bool), typeof(PageBanner), new FrameworkPropertyMetadata(false));
 
@@ -91,6 +96,7 @@ public sealed class PageBanner : ContentControl
     private FrameworkElement? _layers;
     private Grid? _art;
     private FrameworkElement? _text;
+    private FrameworkElement? _actions;
     private Border? _artA;
     private Border? _artB;
     private TextBlock? _subtitle;
@@ -129,6 +135,9 @@ public sealed class PageBanner : ContentControl
     /// <summary>Whether the banner is narrower than <see cref="NarrowWidth"/>.</summary>
     public bool IsNarrow => (bool)GetValue(IsNarrowProperty);
 
+    /// <summary>Whether the actions sit under the subtitle: narrow, or too wide to sit beside the text (<see cref="Fit"/>).</summary>
+    public bool ActionsBelow => (bool)GetValue(ActionsBelowProperty);
+
     /// <summary>
     /// Only as tall as its text: no KPI tiles overlap it, so it keeps no floor for them (History in a short window, where
     /// the full banner and the filters left about two games in view).
@@ -166,6 +175,13 @@ public sealed class PageBanner : ContentControl
         _layers = GetTemplateChild("PART_Layers") as FrameworkElement;
         _art = GetTemplateChild("PART_Art") as Grid;
         _text = GetTemplateChild("PART_Text") as FrameworkElement;
+        _actions = GetTemplateChild("PART_Actions") as FrameworkElement;
+        if (_actions is not null)
+        {
+            // Buttons whose labels change (a toolbar's "Favourite" / "In favourites") may no longer fit beside the text.
+            _actions.SizeChanged += (_, _) => Fit();
+        }
+
         _artA = GetTemplateChild("PART_ArtA") as Border;
         _artB = GetTemplateChild("PART_ArtB") as Border;
         _subtitle = GetTemplateChild("PART_Subtitle") as TextBlock;
@@ -393,10 +409,13 @@ public sealed class PageBanner : ContentControl
 
         var inner = width - BorderThickness.Left - BorderThickness.Right;
         var box = Math.Min(grid.ColumnDefinitions[1].MaxWidth, inner * art / (text + art));
+        // The actions' own width: their column is Auto, so it is never cut to the room left beside the text.
+        var (column, below) = PageBannerLayout.Fit(inner - box - ArtGap - Padding.Left, inner - Padding.Left - Padding.Right,
+            _actions is { Visibility: Visibility.Visible } actions ? actions.DesiredSize.Width - actions.Margin.Left - actions.Margin.Right : 0, narrow);
+        SetValue(ActionsBelowKey, below);
         if (_text is not null)
         {
-            // Whole pixels down: layout rounding must not eat into the gap.
-            _text.Width = Math.Max(0, Math.Floor(inner - box - ArtGap - Padding.Left));
+            _text.Width = column;
         }
 
         var height = ActualHeight - BorderThickness.Top - BorderThickness.Bottom;

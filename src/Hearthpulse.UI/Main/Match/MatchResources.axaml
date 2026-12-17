@@ -314,18 +314,18 @@
         </Panel>
     </DataTemplate>
 
-    <!-- A deck list row, the same row as the Constructed card list and the overlay's deck (Graphite, after HSReplay): a flat
-         square block with the rarity bar at its far left; on its top band the cost gem, the name over the deck tile at its
-         own shape (256x59: 130 wide at 30 high) with the fade and outline, the copies on a flat chip in a fixed column after
-         the art; under it the note (drawn, played, revealed...) as a muted line. Every row has a note, so the rows keep one
-         height. A card that was not drawn dims. The full card shows on hover. -->
+    <!-- A deck list row on one line (Graphite, after HSReplay; the Constructed deck list's tile): the cost gem, the name over
+         the deck tile at its own shape (256x59: 139 wide at 32 high) with the fade, the copies on a flat chip after the art.
+         Its right column holds the short marks: our deck's drawn and played copies (icon and count, two fixed slots so they
+         line up), or the turn the opponent's card came to light ("Turn 4"), muted. The whole sentence is the marks' tooltip;
+         a card of ours that never came to hand dims. The full card shows on hover over the tile. -->
     <DataTemplate x:Key="DeckRow" x:DataType="r:MatchDeckRow">
-        <StackPanel Classes.unusedTile="{Binding !Used}" Margin="0,0,0,1" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
-            <Grid Height="46">
-                <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusMedium}" Padding="4,0,0,0">
-                    <Grid RowDefinitions="30,*" ColumnDefinitions="*,20">
-                        <Image i:CardArt.Tile="{Binding CardId}" Width="130" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" ClipToBounds="True" />
-                        <Rectangle Width="130" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+        <StackPanel Classes.unusedTile="{Binding !Used}" Margin="0,0,0,2" Background="Transparent">
+            <Grid Height="32" ColumnDefinitions="*,Auto">
+                <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusMedium}" Padding="4,0,0,0" c:CardPreview.CardId="{Binding CardId}">
+                    <Grid ColumnDefinitions="*,20">
+                        <Image i:CardArt.Tile="{Binding CardId}" Width="139" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" ClipToBounds="True" />
+                        <Rectangle Width="139" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
                         <Border Grid.Column="1" Width="20" Height="20" CornerRadius="{StaticResource RadiusSmall}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Background="{StaticResource Surface3}" IsVisible="{Binding Count, Converter={StaticResource Truthy}}">
                             <TextBlock Text="{Binding Count}" FontWeight="Bold" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Text}"
@@ -338,14 +338,33 @@
                                 <TextBlock Classes="tileShadow nw" Text="{Binding Name}" />
                                 <TextBlock Classes="tileShadow ne" Text="{Binding Name}" />
                                 <TextBlock Classes="tileShadow sw" Text="{Binding Name}" />
-                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="deckRowName" Classes.legendary="{Binding Legendary}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                             </Panel>
                         </DockPanel>
-                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Note}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="33,0,8,0"
-                                   VerticalAlignment="Top" TextTrimming="CharacterEllipsis" />
                     </Grid>
                 </Border>
-                <Border BorderThickness="3,0,0,0" IsHitTestVisible="False" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
+                <!-- Our deck: drawn (cards) and played (play) copies, each slot 30 wide, empty when none -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0" Background="Transparent" ToolTip.Tip="{Binding Note}" IsVisible="{Binding Tracked}">
+                    <Panel Width="30">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsVisible="{Binding Drawn, Converter={StaticResource Truthy}}">
+                            <TextBlock Text="&#xF063A;" Classes="icon deckRowGlyph" />
+                            <TextBlock Text="{Binding Drawn}" Classes="deckRowMark" />
+                        </StackPanel>
+                    </Panel>
+                    <Panel Width="30">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsVisible="{Binding Played, Converter={StaticResource Truthy}}">
+                            <TextBlock Text="&#xF040A;" Classes="icon deckRowGlyph played" />
+                            <TextBlock Text="{Binding Played}" Classes="deckRowMark played" />
+                        </StackPanel>
+                    </Panel>
+                </StackPanel>
+                <!-- The opponent's card: the turn it came to light, a glyph before it for a created card (or one shown, on the likely deck) -->
+                <Panel Grid.Column="1" Margin="6,0,0,0" MinWidth="54" Background="Transparent" ToolTip.Tip="{Binding Note}" IsVisible="{Binding !Tracked}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding MarkGlyph}" Classes="icon deckRowGlyph" IsVisible="{Binding MarkGlyph, Converter={StaticResource Truthy}}" />
+                        <TextBlock Text="{Binding Mark}" Classes="deckRowMark" />
+                    </StackPanel>
+                </Panel>
             </Grid>
         </StackPanel>
     </DataTemplate>

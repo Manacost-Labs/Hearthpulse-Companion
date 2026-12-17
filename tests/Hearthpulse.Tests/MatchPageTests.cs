@@ -184,6 +184,14 @@ public sealed class MatchPageTests : IDisposable
         Assert.Equal(("×2", "drawn", true), (torch.Count, torch.Note, torch.Used));
         var slam = Assert.Single(page.LocalDeck, r => r.CardId == "EX1_391");
         Assert.Equal((string.Empty, "not drawn", false), (slam.Count, slam.Note, slam.Used));
+
+        // One line per card: the short marks (drawn, played) in two slots on the right, the sentence as the tooltip; the
+        // panel's header sums them.
+        Assert.True(torch.Tracked && slam.Tracked);
+        Assert.Equal(("1", string.Empty), (torch.Drawn, torch.Played));
+        Assert.Equal((string.Empty, string.Empty), (slam.Drawn, slam.Played));
+        Assert.Empty(torch.Mark);
+        Assert.Equal("Drawn 1 · Played 0", page.LocalDeckSummary);
     }
 
     [Fact]

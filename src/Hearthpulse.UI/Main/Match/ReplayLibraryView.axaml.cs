@@ -11,9 +11,9 @@ using Hearthpulse.Core.Localization;
 namespace Hearthpulse.UI.Main.Match;
 
 /// <summary>
-/// The History page as the replay library. The platform parts live here: the file picker of Import, the copy to share
-/// on the clipboard (as a file where the platform takes one, else shown selected in its folder), Ctrl+V (the window
-/// calls <see cref="PasteFromClipboardAsync"/>), scrolling to a selected card.
+/// The History page as the replay library. The platform parts live here: the file picker of Import, Ctrl+V (the window
+/// calls <see cref="PasteFromClipboardAsync"/>), scrolling to a selected card. Share's copy and an upload's link go to
+/// the clipboard in the main view (MainView.Clipboard.cs): the match page's header shares too.
 /// </summary>
 public partial class ReplayLibraryView : UserControl
 {
@@ -204,8 +204,6 @@ public partial class ReplayLibraryView : UserControl
         {
             _model.PickFileRequested -= OnPickFile;
             _model.ExportFileRequested -= OnExportFile;
-            _model.ShareFileRequested -= OnShareFile;
-            _model.CopyLinkRequested -= OnCopyLink;
         }
 
         _model = model;
@@ -213,8 +211,6 @@ public partial class ReplayLibraryView : UserControl
         {
             model.PickFileRequested += OnPickFile;
             model.ExportFileRequested += OnExportFile;
-            model.ShareFileRequested += OnShareFile;
-            model.CopyLinkRequested += OnCopyLink;
         }
     }
 
@@ -277,38 +273,6 @@ public partial class ReplayLibraryView : UserControl
         {
             file.Dispose();
         }
-    }
-
-    private void OnShareFile(string path) => ShareFileAsync(path).Forget("Replay share clipboard");
-
-    /// <summary>An uploaded replay's link (plan 2.2); the status line shows it too.</summary>
-    private void OnCopyLink(string url) => (TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAsync(url) ?? Task.CompletedTask).Forget("Replay link clipboard");
-
-    private async Task ShareFileAsync(string path)
-    {
-        if (_model is not { } model)
-        {
-            return;
-        }
-
-        // The file itself where the platform's clipboard takes files; otherwise its folder opens with it selected
-        // (never its path on the clipboard: that holds the system user's name).
-        try
-        {
-            if (TopLevel.GetTopLevel(this) is { Clipboard: { } clipboard } top && await top.StorageProvider.TryGetFileFromPathAsync(path) is { } file)
-            {
-                await clipboard.SetFileAsync(file);
-                model.ShareDone(copied: true);
-                return;
-            }
-        }
-        catch (Exception ex) when (ex is NotSupportedException or NotImplementedException or InvalidOperationException
-                                       or System.Runtime.InteropServices.ExternalException)
-        {
-            Diag.Debug($"The clipboard took no file ({ex.Message}): showing it in its folder");
-        }
-
-        model.ShareInFolder(path);
     }
 
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)

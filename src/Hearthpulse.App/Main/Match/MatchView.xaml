@@ -29,42 +29,60 @@
         <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding Loading, Converter={StaticResource Vis}, ConverterParameter=!}">
             <c:PageBanner x:Name="MatchBanner" Title="{Binding Header.Title}" Subtitle="{Binding Header.Subtitle}" Margin="0,0,0,24">
                 <c:PageBanner.Actions>
-                    <!-- The header's actions on one opaque framed bar, so they read as buttons beside the hero art: the step as a
-                         picture, the deck as a picture, then the library card's star, Share and View in browser. Gone when none
-                         applies. -->
-                    <Border Style="{StaticResource HeaderActions}">
+                    <!-- The header's toolbar (owner, 2026-12-17): Screenshot, Deck, Favourite, Share, Open, each an icon and a label on one
+                         solid square strip, always in their places; one with nothing to act on is dimmed and its tooltip says why. -->
+                    <Border x:Name="HeaderTools" Style="{StaticResource HeaderActions}">
                         <StackPanel Orientation="Horizontal">
-                            <!-- The step on screen as a PNG picture (plan R4): either mode's table card, as the page shows it -->
-                            <Button Style="{StaticResource IconButton}" Content="&#xF0100;" Click="OnExportStep"
-                                    ToolTip="{i:Loc Match.Export.Tip}" AutomationProperties.Name="{i:Loc Match.Export.Tip}"
-                                    Visibility="{Binding CanExportStep, Converter={StaticResource Vis}}" />
-                            <!-- The player's deck of the game as a picture (proposal C1): a list or a 16:9 cover -->
-                            <Button x:Name="DeckImageButton" Style="{StaticResource IconButton}" Content="&#xF0638;"
-                                    Click="OnDeckImage" ToolTip="{i:Loc Growth.Deck.ButtonTip}" AutomationProperties.Name="{i:Loc Growth.Deck.Button}"
-                                    Visibility="{Binding CanShareDeck, Converter={StaticResource Vis}}" />
-                            <!-- The same star and Share as the game's library card; only with a replay file -->
-                            <StackPanel Orientation="Horizontal"
-                                        Visibility="{Binding ShowHeaderActions, Converter={StaticResource Vis}}">
-                                <Button Command="{Binding ToggleHeaderStar}" ToolTip="{Binding HeaderCard.StarTip}" AutomationProperties.Name="{Binding HeaderCard.StarTip}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
-                                            <Setter Property="Content" Value="&#xF04D2;" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding HeaderCard.Starred}" Value="True">
-                                                    <Setter Property="Content" Value="&#xF04CE;" />
-                                                    <Setter Property="Foreground" Value="{StaticResource Accent}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                                <Button Style="{StaticResource IconButton}" Content="&#xF0497;" Command="{Binding ShareHeader}" ToolTip="{i:Loc Library.Share}"
-                                        AutomationProperties.Name="{i:Loc Library.Share}" />
-                                <!-- View in browser: the game's page on hearthpulse.net, uploaded first after the question below (docs/web-replays.md) -->
-                                <Button Style="{StaticResource IconButton}" Content="{Binding HeaderBrowserGlyph}" Command="{Binding ViewHeaderInBrowser}"
-                                        ToolTip="{Binding HeaderBrowserTip}" AutomationProperties.Name="{Binding HeaderBrowserTip}"
-                                        Visibility="{Binding ShowHeaderBrowser, Converter={StaticResource Vis}}" />
-                            </StackPanel>
+                            <!-- The tab on screen as a PNG in Pictures\Hearthpulse: the step's table on Replay, else the tab -->
+                            <Button Style="{StaticResource HeaderToolFirst}" Click="OnExportStep" IsEnabled="{Binding CanScreenshot}"
+                                    ToolTip="{Binding ScreenshotTip}" AutomationProperties.Name="{i:Loc Match.Tool.Screenshot}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource HeaderToolIcon}" Text="&#xF0D5D;" />
+                                    <TextBlock Text="{i:Loc Match.Tool.Screenshot}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <!-- The game's deck code to the clipboard -->
+                            <Button Style="{StaticResource HeaderTool}" Command="{Binding CopyDeckCode}" IsEnabled="{Binding CanCopyDeck}"
+                                    ToolTip="{Binding CopyDeckTip}" AutomationProperties.Name="{i:Loc Match.Tool.Deck}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource HeaderToolIcon}" Text="&#xF018F;" />
+                                    <TextBlock Text="{i:Loc Match.Tool.Deck}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <!-- The same star as the game's library card: filled and gold when the game is a favourite -->
+                            <Button Style="{StaticResource HeaderTool}" Command="{Binding ToggleHeaderStar}" IsEnabled="{Binding CanStarHeader}"
+                                    ToolTip="{Binding HeaderStarTip}" AutomationProperties.Name="{Binding HeaderStarLabel}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding HeaderStarGlyph}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource HeaderToolIcon}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HeaderStarred}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding HeaderStarLabel}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <!-- Share: the replay file's copy to the clipboard, as the library card's -->
+                            <Button Style="{StaticResource HeaderTool}" Command="{Binding ShareHeader}" IsEnabled="{Binding CanShareHeader}"
+                                    ToolTip="{Binding ShareHeaderTip}" AutomationProperties.Name="{i:Loc Match.Tool.Share}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource HeaderToolIcon}" Text="&#xF0497;" />
+                                    <TextBlock Text="{i:Loc Match.Tool.Share}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <!-- Open: the game's page on hearthpulse.net, uploaded first after the question below (docs/web-replays.md) -->
+                            <Button Style="{StaticResource HeaderTool}" Command="{Binding ViewHeaderInBrowser}" IsEnabled="{Binding CanOpenHeader}"
+                                    ToolTip="{Binding HeaderOpenTip}" AutomationProperties.Name="{Binding HeaderOpenLabel}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource HeaderToolIcon}" Text="{Binding HeaderBrowserGlyph}" />
+                                    <TextBlock Text="{Binding HeaderOpenLabel}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </Border>
                 </c:PageBanner.Actions>
@@ -594,24 +612,57 @@
             </StackPanel>
 
             <!-- ===== Decks ===== -->
-            <Grid i:Motion.RevealOnShow="True" Visibility="{Binding ShowDecks, Converter={StaticResource Vis}}">
+            <!-- Each list's card: its title with a summary at the right, the note, a legend of the right column's marks, then
+                 the one-line rows (DeckRow). "Screenshot" draws this whole grid (ShotDecks). -->
+            <Grid x:Name="ShotDecks" i:Motion.RevealOnShow="True" Visibility="{Binding ShowDecks, Converter={StaticResource Vis}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="24" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource Card}">
+                <Border Style="{StaticResource Card}" VerticalAlignment="Top">
                     <StackPanel>
-                        <c:Ornament Text="{i:Loc Match.View.YourDeck}" Icon="&#xF0638;" Size="13" Margin="0,0,0,4" />
-                        <TextBlock Text="{Binding LocalDeckNote}" Style="{StaticResource Caption}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                        <DockPanel Margin="0,0,0,4">
+                            <!-- The deck as a picture (proposal C1): a list or a 16:9 cover -->
+                            <Button x:Name="DeckImageButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="8,3" Margin="12,0,0,0" Click="OnDeckImage"
+                                    VerticalAlignment="Center" ToolTip="{i:Loc Growth.Deck.ButtonTip}" AutomationProperties.Name="{i:Loc Match.Deck.Image}"
+                                    Visibility="{Binding CanShareDeck, Converter={StaticResource Vis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xF0976;" Style="{StaticResource DeckRowGlyph}" Margin="0,0,4,0" />
+                                    <TextBlock Text="{i:Loc Match.Deck.Image}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock x:Name="LocalDeckSummary" DockPanel.Dock="Right" Text="{Binding LocalDeckSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}"
+                                       Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            <c:Ornament Text="{i:Loc Match.View.YourDeck}" Icon="&#xF0638;" Size="13" HorizontalAlignment="Left" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding LocalDeckNote}" Style="{StaticResource Caption}" Margin="0,0,0,4" TextWrapping="Wrap" />
+                        <!-- The marks' legend: drawn, played, and what a dimmed row means -->
+                        <WrapPanel Margin="0,0,0,10" Visibility="{Binding LocalDeck, Converter={StaticResource Vis}}">
+                            <TextBlock Text="&#xF063A;" Style="{StaticResource DeckRowGlyph}" />
+                            <TextBlock Text="{i:Loc Match.Deck.LegendDrawn}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Text="&#xF040A;" Style="{StaticResource DeckRowGlyph}" Foreground="{StaticResource Accent}" />
+                            <TextBlock Text="{i:Loc Match.Deck.LegendPlayed}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Text="{i:Loc Match.Deck.LegendDim}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        </WrapPanel>
                         <ItemsControl ItemsSource="{Binding LocalDeck}" ItemTemplate="{StaticResource DeckRow}" />
                     </StackPanel>
                 </Border>
                 <StackPanel Grid.Column="2" VerticalAlignment="Top">
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <c:Ornament Text="{i:Loc Match.View.OpponentCards}" Icon="&#xF06D0;" Size="13" Margin="0,0,0,4" />
-                            <TextBlock Text="{Binding OpponentCardsNote}" Style="{StaticResource Caption}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                            <DockPanel Margin="0,0,0,4">
+                                <TextBlock x:Name="OpponentCardsSummary" DockPanel.Dock="Right" Text="{Binding OpponentCardsSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}"
+                                           Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                <c:Ornament Text="{i:Loc Match.View.OpponentCards}" Icon="&#xF06D0;" Size="13" HorizontalAlignment="Left" />
+                            </DockPanel>
+                            <TextBlock Text="{Binding OpponentCardsNote}" Style="{StaticResource Caption}" Margin="0,0,0,4" TextWrapping="Wrap" />
+                            <!-- The order (one rule: as they came to light) and the created mark -->
+                            <WrapPanel Margin="0,0,0,10" Visibility="{Binding OpponentCards, Converter={StaticResource Vis}}">
+                                <TextBlock Text="{i:Loc Match.Deck.OpponentOrder}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <TextBlock Text="&#xF0674;" Style="{StaticResource DeckRowGlyph}" />
+                                <TextBlock Text="{i:Loc Match.Deck.LegendCreated}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                            </WrapPanel>
                             <ItemsControl ItemsSource="{Binding OpponentCards}" ItemTemplate="{StaticResource DeckRow}" />
                             <ContentControl Style="{StaticResource EmptyState}" Tag="&#xF06D0;" Content="{Binding OpponentCardsEmpty}"
                                             Visibility="{Binding OpponentCards, Converter={StaticResource Vis}, ConverterParameter=!}" />
@@ -624,18 +675,23 @@
                                 <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" Background="{StaticResource SecondaryContainer}" VerticalAlignment="Center">
                                     <TextBlock Text="{i:Loc Match.View.PredictedBadge}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
                                 </Border>
+                                <TextBlock x:Name="OpponentPredictedSummary" DockPanel.Dock="Right" Text="{Binding OpponentPredictedSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}"
+                                           Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,8,0" />
                                 <c:Ornament Text="{i:Loc Match.View.Predicted}" Icon="&#xF0638;" Size="13" HorizontalAlignment="Left" />
                             </DockPanel>
-                            <TextBlock Text="{Binding OpponentPredictedNote}" Style="{StaticResource Caption}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding OpponentPredictedNote}" Style="{StaticResource Caption}" Margin="0,0,0,4" TextWrapping="Wrap" />
+                            <WrapPanel Margin="0,0,0,10">
+                                <TextBlock Text="&#xF06D0;" Style="{StaticResource DeckRowGlyph}" />
+                                <TextBlock Text="{i:Loc Match.Predicted.Legend}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                            </WrapPanel>
                             <ItemsControl ItemsSource="{Binding OpponentPredicted}" ItemTemplate="{StaticResource DeckRow}" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
-
             </Grid>
 
             <!-- ===== Analysis (Core MatchAnalysis) ===== -->
-            <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding ShowAnalysis, Converter={StaticResource Vis}}">
+            <StackPanel x:Name="ShotAnalysis" i:Motion.RevealOnShow="True" Visibility="{Binding ShowAnalysis, Converter={StaticResource Vis}}">
                 <Border Style="{StaticResource Card}" Margin="0,0,0,24">
                     <ItemsControl ItemsSource="{Binding Analysis.Tiles}" ItemsPanel="{StaticResource StatsTilesPanel}">
                         <ItemsControl.ItemTemplate>
@@ -861,7 +917,7 @@
             </StackPanel>
 
             <!-- ===== Battlegrounds rounds ===== -->
-            <ItemsControl ItemsSource="{Binding Rounds}" i:Motion.RevealOnShow="True" Visibility="{Binding ShowRounds, Converter={StaticResource Vis}}">
+            <ItemsControl x:Name="ShotRounds" ItemsSource="{Binding Rounds}" i:Motion.RevealOnShow="True" Visibility="{Binding ShowRounds, Converter={StaticResource Vis}}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type r:MatchRoundView}">
                         <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,14">
@@ -902,7 +958,7 @@
             </ItemsControl>
 
             <!-- ===== Battlegrounds lobby ===== -->
-            <Border Style="{StaticResource Card}" i:Motion.RevealOnShow="True" Visibility="{Binding ShowLobby, Converter={StaticResource Vis}}">
+            <Border x:Name="ShotLobby" Style="{StaticResource Card}" i:Motion.RevealOnShow="True" Visibility="{Binding ShowLobby, Converter={StaticResource Vis}}">
                 <StackPanel>
                     <c:Ornament Text="{i:Loc Match.View.TabLobby}" Icon="&#xF0849;" Size="13" Margin="0,0,0,8" />
                     <ItemsControl ItemsSource="{Binding Lobby}">

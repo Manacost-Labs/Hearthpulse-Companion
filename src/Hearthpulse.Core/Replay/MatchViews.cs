@@ -221,11 +221,44 @@ public sealed record MatchActionRow(int Frame, string Icon, string Text, bool Lo
     public string? KeyReason { get; init; }
 }
 
-/// <summary>A card of a deck list: ours with draw/play marks, or one the opponent showed with its turn.</summary>
+/// <summary>
+/// A card of a deck list on one line: ours with draw/play marks, or one the opponent showed with its turn. <see cref="Note"/>
+/// is the whole sentence (the row's tooltip); the row itself shows only the short marks of its right column.
+/// </summary>
 public sealed record MatchDeckRow(string CardId, string Name, int Cost, string Count, string Note, bool Used) : IImmutableView
 {
-    /// <summary>The card's rarity ("COMMON", "RARE", "EPIC", "LEGENDARY", "FREE"), for the row's rarity edge.</summary>
+    /// <summary>The card's rarity ("COMMON", "RARE", "EPIC", "LEGENDARY", "FREE"): legendary names in their colour.</summary>
     public string Rarity { get; init; } = string.Empty;
+
+    /// <summary>Our deck's row: its right column keeps the two mark slots (drawn, played), empty or not, so they line up.</summary>
+    public bool Tracked { get; init; }
+
+    /// <summary>Copies of our deck's card that came to hand (drawn, or kept and received in the mulligan).</summary>
+    public int DrawnCopies { get; init; }
+
+    /// <summary>Copies of our deck's card that were played.</summary>
+    public int PlayedCopies { get; init; }
+
+    /// <summary>Copies the opponent showed (its count, before the "×").</summary>
+    public int Copies { get; init; } = 1;
+
+    /// <summary>The opponent's turn the card first came to light (0: before the first turn).</summary>
+    public int Turn { get; init; }
+
+    /// <summary>Copies drawn ("2"); empty when none was (our deck only).</summary>
+    public string Drawn => DrawnCopies > 0 ? DrawnCopies.ToString(System.Globalization.CultureInfo.CurrentCulture) : string.Empty;
+
+    /// <summary>Copies played ("1"); empty when none was (our deck only).</summary>
+    public string Played => PlayedCopies > 0 ? PlayedCopies.ToString(System.Globalization.CultureInfo.CurrentCulture) : string.Empty;
+
+    /// <summary>The short mark of the right column: the opponent's first turn ("Turn 2"); empty for our deck.</summary>
+    public string Mark { get; init; } = string.Empty;
+
+    /// <summary>A glyph before the mark: created in the game, or shown (the likely deck); empty for none.</summary>
+    public string MarkGlyph { get; init; } = string.Empty;
+
+    /// <summary>The card is a legendary: its name in the rarity colour.</summary>
+    public bool Legendary => Rarity == "LEGENDARY";
 }
 
 /// <summary>A Battlegrounds round as shown.</summary>

@@ -3,7 +3,7 @@ using Hearthpulse.UI.Main.Share;
 
 namespace Hearthpulse.UI.Main.Match;
 
-/// <summary>"Deck image" in the header (proposal C1): the share window of the game's deck picture.</summary>
+/// <summary>"Deck image" on the Decks tab (proposal C1): the share window of the game's deck picture.</summary>
 public partial class MatchView
 {
     private void OnDeckImage(object? sender, RoutedEventArgs e)

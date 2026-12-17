@@ -208,6 +208,7 @@ public partial class MainView : UserControl
             _viewModel.HistoryRequested -= ShowHistoryGame;
             _viewModel.ThemeChanged -= OnThemeChanged;
             _viewModel.PanelToggled -= OnPanelToggled;
+            AttachClipboard(_viewModel, listen: false);
             ReleaseSettingsTools(_viewModel);
             StopMenuListeners();
         }
@@ -222,6 +223,7 @@ public partial class MainView : UserControl
         _viewModel.HistoryRequested += ShowHistoryGame;
         _viewModel.ThemeChanged += OnThemeChanged;
         _viewModel.PanelToggled += OnPanelToggled;
+        AttachClipboard(_viewModel, listen: true);
         InitSettingsTools(_viewModel);
         BuildPanelsMenu(_viewModel);
         ApplyTheme();

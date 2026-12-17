@@ -24,6 +24,9 @@ public partial class MatchView : UserControl
     {
         InitializeComponent();
         DataContextChanged += (_, e) => Watch(e.NewValue as MatchViewModel);
+        // "Deck" reaches the clipboard while the view is on screen only.
+        Loaded += (_, _) => AttachCopy(_model);
+        Unloaded += (_, _) => AttachCopy(null);
         // The feed brings a row that is not built into its own view: the request stops at the feed's card, or the
         // page's scroll viewer would follow it (the feed's passes it on) and the page would jump under the player.
         FeedCard.RequestBringIntoView += (_, e) => e.Handled |= _feedBringsRow;
@@ -198,6 +201,11 @@ public partial class MatchView : UserControl
         }
 
         _model = model;
+        if (IsLoaded)
+        {
+            AttachCopy(model);
+        }
+
         if (model is not null)
         {
             PropertyChangedEventManager.AddHandler(model, OnModelChanged, string.Empty);

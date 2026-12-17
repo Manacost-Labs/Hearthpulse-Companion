@@ -50,6 +50,15 @@ public sealed partial class MatchPage
 
     public string LocalDeckNote { get; private init; } = string.Empty;
 
+    /// <summary>The header's count of our deck: "Drawn 14 · Played 9".</summary>
+    public string LocalDeckSummary { get; private init; } = string.Empty;
+
+    /// <summary>The header's count of the opponent's cards: "11 cards revealed · 2 created"; empty without any.</summary>
+    public string OpponentCardsSummary { get; private init; } = string.Empty;
+
+    /// <summary>The header's count of the likely deck: "Shown 5 of 30"; empty without the list.</summary>
+    public string OpponentPredictedSummary { get; private init; } = string.Empty;
+
     /// <summary>
     /// Every opponent card the log revealed by the end of the game (played, summoned, burned, shown), with counts; for a
     /// format 2 file, the cards it played face up.
@@ -141,19 +150,25 @@ public sealed partial class MatchPage
         var closest = metaArchetype is null && fits ? ArchetypeGuess.Closest(meta, game.OpponentClass, shown) : null;
         var (deck, deckNote) = LocalDeckRows(game, replay, cards);
         var (predicted, predictedNote) = PredictedRows(meta, metaArchetype ?? closest?.Archetype, closest?.Hits, shown, cards);
+        // The opponent's cards in the order they came to light (the turn in the right column), not by cost.
+        IReadOnlyList<MatchDeckRow> opponent = replay.HasPostGame
+            ? RevealedRows(replay, cards)
+            : replay.OpponentPlayed
+                .Select(c => new MatchDeckRow(c.CardId, cards.NameOf(c.CardId), cards.Get(c.CardId)?.Cost ?? 0, c.Count > 1 ? $"×{c.Count}" : string.Empty,
+                    Loc.F("Match.Deck.Turn", c.Turn), true) { Rarity = cards.Get(c.CardId)?.Rarity ?? string.Empty, Mark = TurnMark(c.Turn), Turn = c.Turn, Copies = c.Count })
+                .OrderBy(r => r.Turn).ThenBy(r => r.Cost).ThenBy(r => r.Name, StringComparer.CurrentCulture)
+                .ToList();
         return new MatchPage(game, cards, header)
         {
             Replay = replay,
             Turns = TurnChips(replay),
             LocalDeck = deck,
             LocalDeckNote = deckNote,
-            OpponentCards = replay.HasPostGame
-                ? RevealedRows(replay, cards)
-                : replay.OpponentPlayed
-                    .Select(c => new MatchDeckRow(c.CardId, cards.NameOf(c.CardId), cards.Get(c.CardId)?.Cost ?? 0, c.Count > 1 ? $"×{c.Count}" : string.Empty,
-                        Loc.F("Match.Deck.Turn", c.Turn), true) { Rarity = cards.Get(c.CardId)?.Rarity ?? string.Empty })
-                    .ToList(),
+            LocalDeckSummary = LocalSummary(deck),
+            OpponentCards = opponent,
+            OpponentCardsSummary = OpponentSummary(opponent),
             OpponentPredicted = predicted,
+            OpponentPredictedSummary = predicted.Count > 0 ? Loc.F("Match.Predicted.Summary", predicted.Count(r => r.Used), predicted.Count) : string.Empty,
             OpponentPredictedNote = predictedNote,
             OpponentArchetype = archetype,
             Analysis = MatchAnalysis.Build(game, replay, cards, meta, archetype),
@@ -161,8 +176,8 @@ public sealed partial class MatchPage
     }
 
     /// <summary>
-    /// The opponent's revealed cards by card: deck cards first (cheapest first), then the ones created during the game;
-    /// each with how many copies came to light, how, and the first turn.
+    /// The opponent's revealed cards by card, in the order they came to light (first turn, then cost; one rule, created
+    /// cards among them, marked); each with how many copies came to light, how, and the first turn.
     /// </summary>
     private static IReadOnlyList<MatchDeckRow> RevealedRows(MatchReplay replay, CardDb cards) =>
         replay.Reveals
@@ -171,14 +186,48 @@ public sealed partial class MatchPage
             {
                 var hows = g.GroupBy(r => r.How).OrderBy(h => HowOrder(h.Key))
                     .Select(h => h.Count() > 1 ? Loc.F("Match.Reveal.HowTimes", Loc.T("Match.Reveal." + h.Key), h.Count()) : Loc.T("Match.Reveal." + h.Key));
-                var note = string.Join(" · ", hows.Prepend(Loc.F("Match.Deck.Turn", g.Min(r => r.Turn)))
+                var turn = g.Min(r => r.Turn);
+                var note = string.Join(" · ", hows.Prepend(Loc.F("Match.Deck.Turn", turn))
                     .Concat(g.Key.Created ? [Loc.T("Match.Reveal.Created")] : []));
                 var count = g.Count();
                 return new MatchDeckRow(g.Key.Card, cards.NameOf(g.Key.Card), cards.Get(g.Key.Card)?.Cost ?? 0, count > 1 ? $"×{count}" : string.Empty, note,
-                    !g.Key.Created) { Rarity = cards.Get(g.Key.Card)?.Rarity ?? string.Empty };
+                    !g.Key.Created)
+                {
+                    Rarity = cards.Get(g.Key.Card)?.Rarity ?? string.Empty,
+                    Mark = TurnMark(turn),
+                    MarkGlyph = g.Key.Created ? IconCreated : string.Empty,
+                    Turn = turn,
+                    Copies = count,
+                };
             })
-            .OrderBy(r => r.Used ? 0 : 1).ThenBy(r => r.Cost).ThenBy(r => r.Name, StringComparer.CurrentCulture)
+            .OrderBy(r => r.Turn).ThenBy(r => r.Cost).ThenBy(r => r.Name, StringComparer.CurrentCulture)
             .ToList();
+
+    /// <summary>mdi-creation: a card the opponent created in the game, not one of its deck.</summary>
+    private const string IconCreated = "\U000F0674";
+
+    /// <summary>mdi-eye-outline: a card of the likely deck the opponent showed.</summary>
+    private const string IconSeen = "\U000F06D0";
+
+    /// <summary>The right column's short turn: "Turn 2", or "Start" for a card shown before the first turn (the mulligan).</summary>
+    private static string TurnMark(int turn) => turn > 0 ? Loc.F("Match.Deck.Turn", turn) : Loc.T("Match.Deck.TurnStart");
+
+    /// <summary>"Drawn 14 · Played 9": the copies of our deck that came to hand and that were played.</summary>
+    private static string LocalSummary(IReadOnlyList<MatchDeckRow> rows) => rows.Count == 0 ? string.Empty
+        : Loc.F("Match.Deck.Summary", rows.Sum(r => r.DrawnCopies), rows.Sum(r => r.PlayedCopies));
+
+    /// <summary>"11 cards revealed · 2 created": the copies the opponent showed from its deck, then the ones it made.</summary>
+    private static string OpponentSummary(IReadOnlyList<MatchDeckRow> rows)
+    {
+        if (rows.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var shown = Loc.P("Match.Deck.Revealed", rows.Where(r => r.Used).Sum(r => r.Copies));
+        var created = rows.Where(r => !r.Used).Sum(r => r.Copies);
+        return created > 0 ? $"{shown} · {Loc.P("Match.Deck.CreatedCount", created)}" : shown;
+    }
 
     private static int HowOrder(string how) => how switch { "played" => 0, "summoned" => 1, "burned" => 2, _ => 3 };
 
@@ -210,7 +259,12 @@ public sealed partial class MatchPage
             : Loc.F("Match.Predicted.Core", archetype.Name));
         var rows = list.Cards
             .Select(c => new MatchDeckRow(c.Id, cards.NameOf(c.Id), cards.Get(c.Id)?.Cost ?? 0, c.Copies > 1 ? $"×{c.Copies}" : string.Empty,
-                seen.Contains(c.Id) ? Loc.T("Match.Predicted.Seen") : string.Empty, seen.Contains(c.Id)) { Rarity = cards.Get(c.Id)?.Rarity ?? string.Empty })
+                seen.Contains(c.Id) ? Loc.T("Match.Predicted.Seen") : string.Empty, seen.Contains(c.Id))
+            {
+                Rarity = cards.Get(c.Id)?.Rarity ?? string.Empty,
+                MarkGlyph = seen.Contains(c.Id) ? IconSeen : string.Empty,
+                Copies = c.Copies,
+            })
             .OrderBy(r => r.Cost).ThenBy(r => r.Name, StringComparer.CurrentCulture)
             .ToList();
         return (rows, closestHits is { } hits ? $"{list.Note} {Loc.P("Match.Predicted.Closest", hits)}" : list.Note);
@@ -245,7 +299,14 @@ public sealed partial class MatchPage
                 if (d > 0) marks.Add(d > 1 ? Loc.F("Match.Deck.DrawnTimes", d) : Loc.T("Match.Deck.Drawn"));
                 if (p > 0) marks.Add(p > 1 ? Loc.F("Match.Deck.PlayedTimes", p) : Loc.T("Match.Deck.Played"));
                 if (marks.Count == 0) marks.Add(Loc.T("Match.Deck.NotDrawn"));
-                return new MatchDeckRow(c.Id, cards.NameOf(c.Id), card?.Cost ?? 0, c.Copies > 1 ? $"×{c.Copies}" : string.Empty, string.Join(" · ", marks), d > 0) { Rarity = card?.Rarity ?? string.Empty };
+                return new MatchDeckRow(c.Id, cards.NameOf(c.Id), card?.Cost ?? 0, c.Copies > 1 ? $"×{c.Copies}" : string.Empty, string.Join(" · ", marks), d > 0)
+                {
+                    Rarity = card?.Rarity ?? string.Empty,
+                    Tracked = true,
+                    DrawnCopies = d,
+                    PlayedCopies = p,
+                    Copies = c.Copies,
+                };
             })
             .OrderBy(r => r.Cost).ThenBy(r => r.Name, StringComparer.CurrentCulture)
             .ToList();

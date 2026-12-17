@@ -30,7 +30,7 @@
 
             <!-- A tracked chain: star, name, description, level and path; on the right (under them in compact) the bar, the progress and the gain -->
             <DataTemplate x:Key="TrackedRow" x:DataType="m:AchievementRow">
-                <Border Classes="row" MinHeight="56" ToolTip.Tip="{Binding Tip}">
+                <Border Classes="tableRow" ToolTip.Tip="{Binding Tip}">
                     <Grid Classes="trackedRow" ColumnDefinitions="32,8,*,16,Auto" RowDefinitions="Auto,Auto">
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AchievementStar}" Focusable="False" />
                         <StackPanel Grid.Column="2" VerticalAlignment="Center">
@@ -58,7 +58,7 @@
 
             <!-- A completed tier: a check, its name (or "Hidden achievement"), where; the date and the points -->
             <DataTemplate x:Key="RecentRow" x:DataType="m:AchievementRecentRow">
-                <Border Classes="row" ToolTip.Tip="{Binding Tip}">
+                <Border Classes="tableRow" ToolTip.Tip="{Binding Tip}">
                     <Grid ColumnDefinitions="Auto,8,*,12,Auto">
                         <TextBlock Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}" VerticalAlignment="Center"
                                    Opacity="{Binding $parent[pg:AchievementsPage].((m:MainViewModel)DataContext).AchievementsGraphicsOpacity}" />
@@ -67,8 +67,8 @@
                             <TextBlock Text="{Binding Path}" Classes="caption" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" IsVisible="{Binding Path, Converter={StaticResource Truthy}}" />
                         </StackPanel>
                         <StackPanel Grid.Column="4" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Date}" Classes="caption" HorizontalAlignment="Right" />
-                            <TextBlock Text="{Binding Points}" Classes="label" HorizontalAlignment="Right" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding Date}" Classes="caption tabular" HorizontalAlignment="Right" />
+                            <TextBlock Text="{Binding Points}" Classes="label tabular" HorizontalAlignment="Right" Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -321,7 +321,7 @@
                                             <Border Classes="row archetype" Classes.selected="{Binding IsSelected}">
                                                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding Count}" Classes="caption" Margin="8,0,0,0" VerticalAlignment="Top" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Count}" Classes="caption tabular" Margin="8,0,0,0" VerticalAlignment="Top" />
                                                     <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Classes="flat fill" Height="3" MinHeight="3" Margin="0,4,0,0"
                                                                  Value="{Binding Share}" Opacity="{Binding GraphicsOpacity}" />
                                                 </Grid>
@@ -331,6 +331,16 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <StackPanel Classes="browseRows">
+                                <!-- The journal's column heads (the shared tableHeadRow), on the rows' columns; compact (one column) has none -->
+                                <Panel IsVisible="{Binding !AchievementBrowseEmpty}">
+                                    <Border Classes="tableHeadRow wide">
+                                        <Grid ColumnDefinitions="44,*,12,176,12,104">
+                                            <TextBlock Grid.Column="1" Text="{i:Loc Achievements.Table.Name}" Classes="tableHead" />
+                                            <TextBlock Grid.Column="3" Text="{i:Loc Achievements.Table.Progress}" Classes="tableHead num" />
+                                            <TextBlock Grid.Column="5" Text="{i:Loc Achievements.Table.Points}" Classes="tableHead num" />
+                                        </Grid>
+                                    </Border>
+                                </Panel>
                                 <ItemsControl Name="BrowseRows" ItemsSource="{Binding AchievementBrowseRows}" ItemsPanel="{StaticResource PageRows}">
                                     <ItemsControl.DataTemplates>
                                         <!-- A section's heading: its name and a 1px rule to the edge, at the bottom of a row's height -->
@@ -339,13 +349,13 @@
                                                 <!-- Graphite: the heading starts at the rows' text (past the 32 px star and its 12 px gap), centred in the row's
                                                      height (no gap above it); its rule runs on to the rows' right edge -->
                                                 <TextBlock Text="{Binding Title}" Classes="h2" VerticalAlignment="Center" Margin="44,0,12,0" TextTrimming="CharacterEllipsis" />
-                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Center" IsHitTestVisible="False" />
+                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Center" Margin="0,0,-12,0" IsHitTestVisible="False" />
                                             </Grid>
                                         </DataTemplate>
                                         <!-- A chain: star, name and description, progress and level, points and date (compact: the description, points
                                              and date only in the tip) -->
                                         <DataTemplate x:DataType="m:AchievementRow">
-                                            <Border Classes="row" Height="56" ToolTip.Tip="{Binding Tip}">
+                                            <Border Classes="tableRow" Height="56" ToolTip.Tip="{Binding Tip}">
                                                 <Grid Classes="browseRow" ColumnDefinitions="32,12,*,12,Auto,12,Auto" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
                                                     <ContentControl Grid.RowSpan="2" Content="{Binding}" ContentTemplate="{StaticResource AchievementStar}" Focusable="False" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="2" Classes="browseText" VerticalAlignment="Center">
@@ -362,15 +372,15 @@
                                                             <TextBlock Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="0,0,4,0"
                                                                        VerticalAlignment="Center" Opacity="{Binding GraphicsOpacity}" IsVisible="{Binding Done}" />
                                                             <!-- Compact: "Completed" instead of "All levels completed", the level beside it says how many -->
-                                                            <TextBlock Text="{Binding ProgressText}" Classes="wide" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding ProgressText}" Classes="wide tabular" FontWeight="SemiBold" VerticalAlignment="Center" />
                                                             <TextBlock Text="{Binding ProgressShort}" Classes="narrow" FontWeight="SemiBold" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                         <TextBlock Text="{Binding Level}" Classes="caption browseLevel" TextTrimming="CharacterEllipsis" />
                                                     </Grid>
                                                     <Panel Grid.Column="6" Classes="wide" Width="104" VerticalAlignment="Center">
                                                         <StackPanel IsVisible="{Binding !Secret}">
-                                                            <TextBlock Text="{Binding Points}" Classes="label" HorizontalAlignment="Right" />
-                                                            <TextBlock Text="{Binding Date}" Classes="caption" HorizontalAlignment="Right" Margin="0,2,0,0" />
+                                                            <TextBlock Text="{Binding Points}" Classes="label tabular" HorizontalAlignment="Right" />
+                                                            <TextBlock Text="{Binding Date}" Classes="caption tabular" HorizontalAlignment="Right" Margin="0,2,0,0" />
                                                         </StackPanel>
                                                     </Panel>
                                                 </Grid>

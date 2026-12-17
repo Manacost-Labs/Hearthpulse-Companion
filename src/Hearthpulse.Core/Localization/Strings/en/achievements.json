@@ -49,11 +49,14 @@
   "Achievements.Gain.DateYear": "{0:MMMM d, yyyy}",
   "Achievements.Gain.Tip": "The latest change since the previous read from the game",
   "Achievements.Recent.Title": "Recently completed",
-  "Achievements.Recent.Empty": "No completed achievements yet.",
+  "Achievements.Recent.Empty": "No completed achievements yet. Finish one in Hearthstone and it shows here; the list below says what is closest.",
   "Achievements.Browse.Title": "All achievements",
   "Achievements.Browse.Categories": "Categories",
   "Achievements.Browse.Subcategories": "Subcategories",
-  "Achievements.Browse.Empty": "No achievements in this subcategory.",
+  "Achievements.Browse.Empty": "No achievements in this subcategory. Pick another one on the left.",
+  "Achievements.Table.Name": "Achievement",
+  "Achievements.Table.Progress": "Progress",
+  "Achievements.Table.Points": "Points",
   "Achievements.Browse.SubA11y": "{0}: {1:N0} of {2:N0} completed",
   "Achievements.Browse.Chip": "{0} · {1:N0}/{2:N0}"
 }

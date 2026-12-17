@@ -12,13 +12,10 @@
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
-    <!-- Table column heads, list rows and the tier badge: one copy for the pages (MainPages.xaml) and the tier lists
-         (Meta/MetaResources.xaml). A row's highlight reaches 10 past the column on each side, its content stays on it; the
-         card page's column heads count on that (CardPageView). -->
-    <Style x:Key="TableHead" TargetType="TextBlock" BasedOn="{StaticResource Label}">
-        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
+    <!-- List rows and the tier badge: one copy for the pages (MainPages.xaml) and the tier lists (Meta/MetaResources.xaml).
+         A row's highlight reaches 10 past the column on each side, its content stays on it; the card page's column heads
+         count on that (CardPageView). The column heads (TableHead) and the table rows of History, Achievements and the
+         home feed (TableRow, TableHeadRow) are the theme's (Themes/Theme.xaml). -->
     <!-- List rows (Graphite, the mockup's tables): a 1 px line under each row, a soft highlight on hover -->
     <Style x:Key="RowBorder" TargetType="Border">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />

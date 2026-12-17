@@ -105,10 +105,11 @@
             </DataTemplate>
 
             <DataTemplate x:Key="LibraryCard" x:DataType="mt:LibraryCard">
-                <Button Classes="bare libraryCard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Library.CardTip}"
+                <Button Classes="bare libraryCard tableRing" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Library.CardTip}"
                         Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Open}" CommandParameter="{Binding}">
-                    <!-- Graphite: a table row, flat with a 1 px line under it; the hover fill stays -->
-                    <Border Classes="plate" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
+                    <!-- Graphite: the shared table row (tableRow: 56 high, a 1 px line under it, the hover fill); the list
+                         itself reaches 12 past the card's text, so the row keeps no margin of its own -->
+                    <Border Classes="tableRow" Margin="0">
                         <StackPanel>
                             <!-- Both kinds share the outer columns (hero 56 · ... · result 150 · actions 128): the result, the date
                                  and the buttons line up down the list. The result column fits the longest date and duration
@@ -157,7 +158,7 @@
                                  fits at 1260 (about 394 px); at 1040 (about 174) it trims from the end, the rank first, whole in
                                  the tooltip. -->
                             <Grid Classes="ctCard" ColumnDefinitions="56,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" IsVisible="{Binding IsConstructed}">
-                                <Panel Width="48" Height="44" HorizontalAlignment="Left">
+                                <Panel Width="48" Height="42" HorizontalAlignment="Left" VerticalAlignment="Center">
                                     <Border Width="40" Height="40" CornerRadius="20" ClipToBounds="True" Background="{StaticResource Surface4}" HorizontalAlignment="Left"
                                             VerticalAlignment="Top" i:CardArt.Portrait="{Binding HeroCardId}" />
                                     <Border Width="24" Height="24" CornerRadius="12" ClipToBounds="True" Background="{StaticResource Surface4}" HorizontalAlignment="Right"
@@ -205,17 +206,6 @@
     </UserControl.Resources>
 
     <UserControl.Styles>
-        <Style Selector="Border.plate">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Transitions">
-                <Transitions>
-                    <BrushTransition Property="Background" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Button.libraryCard:pointerover Border.plate">
-            <Setter Property="Background" Value="{StaticResource Hover}" />
-        </Style>
         <Style Selector="TextBlock.stats">
             <Setter Property="FontFeatures">
                 <FontFeatureCollection>
@@ -399,10 +389,20 @@
         </StackPanel>
 
         <Border Grid.Row="3" Classes="card" Padding="16,12">
-            <Panel>
+            <Grid RowDefinitions="Auto,*">
+                <!-- The column heads (the shared tableHeadRow) on the rows' outer columns: the game, then result and date
+                     (compact: the result goes under the name, so its head goes) -->
+                <Panel IsVisible="{Binding !IsEmpty}">
+                    <Border Classes="tableHeadRow">
+                        <Grid ColumnDefinitions="56,*,150,128">
+                            <TextBlock Grid.Column="1" Text="{i:Loc Library.Table.Game}" Classes="tableHead" />
+                            <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Result}" Classes="tableHead wide" />
+                        </Grid>
+                    </Border>
+                </Panel>
                 <!-- One cell: the empty state, the tab's loading state and the cards. The one that comes in fades in once laid
                      out; another tab's cards never stand in while a folder is read. -->
-                <StackPanel i:ContentMotion.Shown="{Binding IsEmpty}">
+                <StackPanel Grid.Row="1" i:ContentMotion.Shown="{Binding IsEmpty}">
                     <ContentControl Classes="emptyState" Tag="{Binding EmptyGlyph}" Content="{Binding EmptyText}" />
                     <Button Classes="ghost" Content="{i:Loc Setup.Open}" ToolTip.Tip="{i:Loc Setup.OpenTip}" HorizontalAlignment="Center" Margin="0,4,0,8"
                             Command="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).OpenSetup}"
@@ -411,11 +411,11 @@
                     <Button Classes="ghost" Padding="12,4" Margin="0,4,0,8" HorizontalAlignment="Center" Content="{i:Loc Library.Search.Clear}"
                             Click="OnClearSearch" IsVisible="{Binding IsSearchEmpty}" />
                 </StackPanel>
-                <ContentControl Classes="emptyState" Tag="&#xF051F;" Content="{i:Loc Library.Loading}" i:ContentMotion.Shown="{Binding IsLoadingEmpty}" />
-                <ListBox Name="List" Classes="plain history" ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource LibraryCard}" i:ContentMotion.Refresh="{Binding CardsTurn}"
+                <ContentControl Grid.Row="1" Classes="emptyState" Tag="&#xF051F;" Content="{i:Loc Library.Loading}" i:ContentMotion.Shown="{Binding IsLoadingEmpty}" />
+                <ListBox Name="List" Grid.Row="1" Margin="-12,0" Classes="plain history" ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource LibraryCard}" i:ContentMotion.Refresh="{Binding CardsTurn}"
                          SelectedItem="{Binding SelectedCard, Mode=OneWay}" SelectionChanged="OnSelectionChanged"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
-            </Panel>
+            </Grid>
         </Border>
     </Grid>
 </UserControl>

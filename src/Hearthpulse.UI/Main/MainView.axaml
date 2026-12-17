@@ -33,12 +33,6 @@
             <Setter Property="Background" Value="{StaticResource SelectedFill}" />
             <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         </Style>
-        <Style Selector="TextBlock.tableHead">
-            <Setter Property="FontSize" Value="11.5" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource Muted}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
         <Style Selector="Border.tierBadge">
             <Setter Property="Width" Value="30" />
             <Setter Property="Height" Value="26" />

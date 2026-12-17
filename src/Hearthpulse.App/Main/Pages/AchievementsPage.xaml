@@ -48,7 +48,7 @@
 
             <!-- A tracked chain: star, name, description, level and path; on the right the bar, the progress and the gain -->
             <DataTemplate x:Key="TrackedRow" DataType="{x:Type m:AchievementRow}">
-                <Border Style="{StaticResource RowBorder}" MinHeight="56" ToolTip="{Binding Tip}">
+                <Border Style="{StaticResource TableRow}" ToolTip="{Binding Tip}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="32" />
@@ -85,7 +85,7 @@
 
             <!-- A completed tier: a check, its name (or "Hidden achievement"), where; the date and the points -->
             <DataTemplate x:Key="RecentRow" DataType="{x:Type m:AchievementRecentRow}">
-                <Border Style="{StaticResource RowBorder}" ToolTip="{Binding Tip}">
+                <Border Style="{StaticResource TableRow}" ToolTip="{Binding Tip}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -282,6 +282,22 @@
                             <ItemsControl x:Name="Subcategories" ItemsSource="{Binding AchievementSubcategories}" ItemTemplate="{StaticResource SubcategoryRow}" VerticalAlignment="Top"
                                           Focusable="False" AutomationProperties.Name="{i:Loc Achievements.Browse.Subcategories}" />
                             <StackPanel Grid.Column="2">
+                                <!-- The journal's column heads (the shared TableHeadRow), on the rows' columns -->
+                                <Border Style="{StaticResource TableHeadRow}" Visibility="{Binding AchievementBrowseEmpty, Converter={StaticResource Vis}, ConverterParameter=!}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="176" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="104" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="1" Text="{i:Loc Achievements.Table.Name}" Style="{StaticResource TableHead}" />
+                                        <TextBlock Grid.Column="3" Text="{i:Loc Achievements.Table.Progress}" Style="{StaticResource TableHeadNum}" />
+                                        <TextBlock Grid.Column="5" Text="{i:Loc Achievements.Table.Points}" Style="{StaticResource TableHeadNum}" />
+                                    </Grid>
+                                </Border>
                                 <ItemsControl x:Name="BrowseRows" ItemsSource="{Binding AchievementBrowseRows}" ItemsPanel="{StaticResource PageRows}" Focusable="False">
                                     <ItemsControl.Resources>
                                         <!-- A section's heading: its name and a 1px rule to the edge, at the bottom of a row's height -->
@@ -295,12 +311,12 @@
                                                      row's height (no gap above it); its rule runs on to the rows' right edge -->
                                                 <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" VerticalAlignment="Center" Margin="44,0,12,0" TextTrimming="CharacterEllipsis"
                                                            />
-                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Center" Margin="0,0,-10,0" IsHitTestVisible="False" />
+                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Center" Margin="0,0,-12,0" IsHitTestVisible="False" />
                                             </Grid>
                                         </DataTemplate>
                                         <!-- A chain: star, name and description, progress and level, points and date -->
                                         <DataTemplate DataType="{x:Type m:AchievementRow}">
-                                            <Border Style="{StaticResource RowBorder}" Height="56" ToolTip="{Binding Tip}">
+                                            <Border Style="{StaticResource TableRow}" Height="56" ToolTip="{Binding Tip}">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="32" />

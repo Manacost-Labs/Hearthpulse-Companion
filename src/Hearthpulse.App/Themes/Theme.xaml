@@ -475,6 +475,26 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- A table row (TableRow, TableRowDense): square like the row. FocusRingTable reaches past the button by the row's
+         -12 margin, so it outlines the row's full width (the recent games on Home). -->
+    <Style x:Key="FocusRingSquare">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border CornerRadius="0" BorderBrush="{StaticResource Accent}" BorderThickness="1" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="FocusRingTable">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border CornerRadius="0" Margin="-12,0" BorderBrush="{StaticResource Accent}" BorderThickness="1" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="FocusRingChip">
         <Setter Property="Control.Template">
             <Setter.Value>
@@ -1311,6 +1331,54 @@
         <Setter Property="Padding" Value="8,2" />
         <Setter Property="MinWidth" Value="48" />
         <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- ===== Tables (Graphite, HSReplay's lists): one row for History, Achievements and the home feed. A square row with
+         a 1 px line under it, 12 in from the card's text on each side so its hover fill reaches past the columns while
+         its content stays on them; 56 high (TableRowDense: 44, the home feed). The head row: 32 high, the muted label
+         over each column, the same line. Same classes in Theme.axaml (Border.tableRow, Border.tableHeadRow). ===== -->
+    <Style x:Key="TableRow" TargetType="Border">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="Margin" Value="-12,0" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Hover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="TableRowDense" TargetType="Border" BasedOn="{StaticResource TableRow}">
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="MinHeight" Value="44" />
+    </Style>
+    <Style x:Key="TableHeadRow" TargetType="Border">
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Margin" Value="-12,0" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+    <!-- A column's name in the head row; TableHeadNum for a numeric column, right on the numbers' edge -->
+    <Style x:Key="TableHead" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="TableHeadNum" TargetType="TextBlock" BasedOn="{StaticResource TableHead}">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <!-- A number in a table cell: right-aligned, figures of one width so the column lines up -->
+    <Style x:Key="TableNum" TargetType="TextBlock" BasedOn="{StaticResource Base}">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
     <!-- ===== Slider: thin track, round handle, the fill runs to the handle's centre (as in the Avalonia theme) ===== -->

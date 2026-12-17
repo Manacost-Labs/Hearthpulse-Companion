@@ -862,6 +862,23 @@
         </Setter>
     </Style>
 
+    <!-- A table row in a bare button (History, the recent games): a square ring, as square as the row; .tableOpen reaches
+         past the button by the row's -12 margin, so it outlines the row's full width. -->
+    <Style Selector="Button.bare.tableRing">
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border CornerRadius="0" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.bare.tableOpen">
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border CornerRadius="0" Margin="-12,0" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+
     <!-- A picture as a button (the Settings theme tiles): it lifts a little under the mouse and gives under a press.
          The page sets ContentTemplate. Same as the WPF ThemeSwatch. -->
     <Style Selector="Button.themeSwatch">
@@ -1214,6 +1231,61 @@
     </Style>
     <Style Selector="Border.row:pointerover">
         <Setter Property="Background" Value="{StaticResource Hover}" />
+    </Style>
+
+    <!-- ===== Tables (Graphite, HSReplay's lists): one row for History, Achievements and the home feed. A square row with
+         a 1 px line under it, 12 in from the card's text on each side so its hover fill reaches past the columns while
+         its content stays on them; 56 high (.dense: 44, the home feed). The head row: 32 high, the muted label over each
+         column, the same line. Same keys in the WPF theme (TableRow, TableRowDense, TableHeadRow, TableHead, TableNum). ===== -->
+    <Style Selector="Border.tableRow">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="Margin" Value="-12,0" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.tableRow.dense">
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="MinHeight" Value="44" />
+    </Style>
+    <Style Selector="Border.tableRow:pointerover">
+        <Setter Property="Background" Value="{StaticResource Hover}" />
+    </Style>
+    <Style Selector="Border.tableHeadRow">
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Margin" Value="-12,0" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <!-- A column's name in the head row; .num for a numeric column, right on the numbers' edge -->
+    <Style Selector="TextBlock.tableHead">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.tableHead.num">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <!-- A number in a table cell: right-aligned, figures of one width so the column lines up -->
+    <Style Selector="TextBlock.tableNum">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontFeatures">
+            <FontFeatureCollection>
+                <FontFeature Tag="tnum" Value="1" />
+            </FontFeatureCollection>
+        </Setter>
     </Style>
 
     <!-- List boxes draw no chrome: rows style themselves. -->

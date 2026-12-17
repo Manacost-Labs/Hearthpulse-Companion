@@ -68,6 +68,27 @@
                         </StackPanel>
                     </Border>
                 </c:PageBanner.Actions>
+                <!-- ‹ Older · 2 of 14 · Newer ›: History's games round this one, in the list's order and filter. Gone for a file
+                     opened from the library without a History row. -->
+                <StackPanel x:Name="MatchSteps" Orientation="Horizontal" HorizontalAlignment="Left"
+                            Visibility="{Binding GamePosition, Converter={StaticResource Vis}}">
+                    <Button Style="{StaticResource GhostButton}" Padding="8,5,12,5" Command="{Binding OlderGame}" IsEnabled="{Binding HasOlderGame}"
+                            ToolTip="{Binding OlderGameTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Older}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xF0141;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{i:Loc Match.View.Older}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="{Binding GamePosition}" Style="{StaticResource Caption}" Margin="12,0" VerticalAlignment="Center"
+                               ToolTip="{i:Loc Match.View.PositionTip}" />
+                    <Button Style="{StaticResource GhostButton}" Padding="12,5,8,5" Command="{Binding NewerGame}" IsEnabled="{Binding HasNewerGame}"
+                            ToolTip="{Binding NewerGameTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Newer}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{i:Loc Match.View.Newer}" VerticalAlignment="Center" />
+                            <TextBlock Text="&#xF0142;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Margin="4,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </c:PageBanner>
             <!-- The header's status (star, Share, bookmark) or the "only copy" question: one slot, nothing when empty -->
             <DockPanel Margin="2,0,0,12" Visibility="{Binding HeaderStatus, Converter={StaticResource Vis}}">
@@ -88,8 +109,21 @@
                     <TextBlock Text="{Binding HeaderCard.ConfirmText}" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </DockPanel>
             </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,0,24">
-                <StackPanel>
+            <!-- The players: each hero's art at its own edge (you left, mirrored to face the opponent on the right), fading into the
+                 card towards the result in the middle. Art from the card cache only; nothing while it loads. -->
+            <Border x:Name="MatchPlayers" Style="{StaticResource Card}" Margin="0,0,0,24" Padding="0" ClipToBounds="True">
+                <Grid>
+                <Grid IsHitTestVisible="False">
+                    <Border Width="360" HorizontalAlignment="Left" Opacity="0.2" OpacityMask="{StaticResource PageHeroFade}" RenderTransformOrigin="0.5,0.5"
+                            i:CardArt.Splash="{Binding Header.Local.HeroCardId}">
+                        <Border.RenderTransform>
+                            <ScaleTransform ScaleX="-1" />
+                        </Border.RenderTransform>
+                    </Border>
+                    <Border Width="360" HorizontalAlignment="Right" Opacity="0.2" OpacityMask="{StaticResource PageHeroFade}"
+                            i:CardArt.Splash="{Binding Header.Opponent.HeroCardId}" Visibility="{Binding ShowOpponent, Converter={StaticResource Vis}}" />
+                </Grid>
+                <StackPanel Margin="{StaticResource CardPadding}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -221,6 +255,7 @@
                         </ItemsControl>
                     </Border>
                 </StackPanel>
+                </Grid>
             </Border>
 
             <!-- No replay file: one muted line, not a framed empty state inside a card (Graphite, review 6) -->
@@ -782,13 +817,13 @@
                                 <ColumnDefinition Width="60" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{i:Loc Match.View.ColTurn}" Style="{StaticResource StatsHead}" />
-                            <TextBlock Grid.Column="1" Text="{i:Loc Match.View.ColYourHp}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="2" Text="{i:Loc Match.View.ColTheirHp}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="3" Text="{i:Loc Match.View.YourBoard}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="4" Text="{i:Loc Match.View.ColTheirBoard}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="5" Text="{i:Loc Match.View.ColMana}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="6" Text="{i:Loc Match.View.ColPlayed}" Style="{StaticResource StatsHead}" Margin="6,0,0,0" />
+                            <TextBlock Text="{i:Loc Match.View.ColTurn}" ToolTip="{i:Loc Match.View.ColTurnTip}" Style="{StaticResource StatsHead}" />
+                            <TextBlock Grid.Column="1" Text="{i:Loc Match.View.ColYourHp}" ToolTip="{i:Loc Match.View.ColYourHpTip}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="2" Text="{i:Loc Match.View.ColTheirHp}" ToolTip="{i:Loc Match.View.ColTheirHpTip}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="3" Text="{i:Loc Match.View.YourBoard}" ToolTip="{i:Loc Match.View.ColYourBoardTip}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="4" Text="{i:Loc Match.View.ColTheirBoard}" ToolTip="{i:Loc Match.View.ColTheirBoardTip}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="5" Text="{i:Loc Match.View.ColMana}" ToolTip="{i:Loc Match.View.ColManaTip}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="6" Text="{i:Loc Match.View.ColPlayed}" ToolTip="{i:Loc Match.View.ColPlayedTip}" Style="{StaticResource StatsHead}" Margin="6,0,0,0" />
                         </Grid>
                         <ItemsControl ItemsSource="{Binding Analysis.TurnRows}">
                             <ItemsControl.ItemTemplate>

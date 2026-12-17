@@ -1,4 +1,12 @@
+#if HEARTHPULSE_WPF
+using Hearthpulse.App.Infrastructure;
+using Hearthpulse.App.Overlay;
+#else
+using Hearthpulse.UI.Infrastructure;
+using Hearthpulse.UI.Overlay;
+#endif
 using Hearthpulse.Core.Data;
+using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Stats;
 
 #if HEARTHPULSE_WPF
@@ -38,9 +46,7 @@ public static class PageHeroes
         {
             "Overview" => last,
             "Battlegrounds" => BestBattlegroundsHero(games) ?? Bob,
-            ConstructedPage.Standard or ConstructedPage.Wild => ConstructedPage.Decks(families, ConstructedPage.FormatOf(page))
-                .Where(f => f.Record.Games > 0 && f.PlayerClass.Length > 0)
-                .MaxBy(f => f.Record.Games) is { } deck ? classHero(deck.PlayerClass) : null,
+            ConstructedPage.Standard or ConstructedPage.Wild => SpotlightDeck(families, ConstructedPage.FormatOf(page)) is { } deck ? classHero(deck.PlayerClass) : null,
             "Arena" => games.FirstOrDefault(StatsFilter.IsArena) is { PlayerClass.Length: > 0 } run ? classHero(run.PlayerClass) : null,
             "Brawl" => Hero(games.FirstOrDefault(g => g.Mode == "Brawl")?.HeroCardId),
             "History" => Hero(openMatchHero),
@@ -59,6 +65,13 @@ public static class PageHeroes
         return (heroes.Where(h => h.Count() >= BestHeroGames).MinBy(h => h.Average(g => g.Placement))
                 ?? heroes.MaxBy(h => h.Count()))?.Key;
     }
+
+    /// <summary>
+    /// The deck a Standard or Wild page puts in its banner: the one played most in the format, with a class. Its class's
+    /// hero is the banner's art, so the name and the art always agree.
+    /// </summary>
+    public static DeckFamily? SpotlightDeck(IEnumerable<DeckFamily> families, string formatType) =>
+        ConstructedPage.Decks(families, formatType).Where(f => f.Record.Games > 0 && f.PlayerClass.Length > 0).MaxBy(f => f.Record.Games);
 
     private static string? Hero(string? cardId) => string.IsNullOrEmpty(cardId) ? null : cardId;
 }
@@ -80,4 +93,36 @@ public sealed partial class MainViewModel
 
     /// <summary>The games, decks, open match or page behind <see cref="PageHero"/> changed.</summary>
     private void RaisePageHero() => Raise(nameof(PageHero));
+
+    private CtSpotlightDeck? _ctSpotlight;
+
+    /// <summary>
+    /// The deck the Standard or Wild banner names (<see cref="PageHeroes.SpotlightDeck"/>: the same deck whose class hero is
+    /// the art), with its archetype when the format's meta places it; null with no deck played in the format.
+    /// </summary>
+    public CtSpotlightDeck? CtSpotlight { get => _ctSpotlight; private set => Set(ref _ctSpotlight, value); }
+
+    /// <summary>Picks <see cref="CtSpotlight"/> again from the deck families of the format on screen.</summary>
+    private void RefreshCtSpotlight()
+    {
+        if (PageHeroes.SpotlightDeck(_deckFamilies, _ctFormat) is not { } deck)
+        {
+            CtSpotlight = null;
+            return;
+        }
+
+        var record = deck.Record;
+        var few = record.Games < DeckDetails.SmallSample;
+        var archetype = ConstructedStats.ArchetypeOf(deck.Main.DeckCode, deck.PlayerClass, ConstructedMetaFor(_ctFormat), _cards)?.Name ?? string.Empty;
+        CtSpotlight = new CtSpotlightDeck(
+            deck.Key,
+            deck.Name,
+            OverlayViewModel.ClassName(deck.PlayerClass),
+            archetype,
+            record.Games,
+            $"{record.Wins}–{record.Losses}",
+            (record.WinRate ?? 0).ToString("P0", System.Globalization.CultureInfo.CurrentCulture),
+            DisplayRules.WinKey(record.WinRate, few),
+            few ? DeckVersionsText.FewGamesTip : Loc.T("Main.Table.WinRate"));
+    }
 }

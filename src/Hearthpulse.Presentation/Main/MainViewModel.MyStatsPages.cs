@@ -141,10 +141,10 @@ public sealed partial class MainViewModel
         var summary = ConstructedStats.Summary(games);
         // No rank in the period: ranked games show it, or (client not read: another system, or reading off) none comes.
         var noRank = notReadNote.Length > 0 ? notReadNote : Loc.T("Stats.Ct.RankHidden");
+        // The headline strip (Graphite headers): games, win rate, average turns, current streak; the rest under «Подробнее».
         IReadOnlyList<StatTile> tiles =
         [
-            new StatTile(Loc.T("Stats.WinRate"), Percent(summary.Record.WinRate), $"{summary.Record.Wins}–{summary.Record.Losses}"),
-            new StatTile(Loc.T("Stats.TotalGames"), summary.Record.Games.ToString("N0", CultureInfo.CurrentCulture), string.Empty),
+            .. ConstructedKpis(games, summary),
             new StatTile(Loc.T("Stats.Ct.Rank"), summary.LatestRank ?? "—", summary.BestRank is { } best ? Loc.F("Stats.Ct.BestRank", Unbroken(best)) : noRank),
             new StatTile(Loc.T("Stats.TimePlayed"), Hours(summary.TimePlayed),
                 summary.AverageDuration is { } avg ? Loc.F("Stats.Ct.AverageGame", avg.TotalMinutes, summary.AverageTurns) : "—"),
@@ -185,6 +185,29 @@ public sealed partial class MainViewModel
             CtLengths = lengths;
             CtStatsNote = note;
         };
+    }
+
+    /// <summary>
+    /// The Standard and Wild headline strip: games, win rate (coloured by the one win-rate rule, plain with too few games),
+    /// average turns and the current streak, each with its words in the tile's tooltip.
+    /// </summary>
+    internal static IReadOnlyList<StatTile> ConstructedKpis(IReadOnlyList<GameRecord> games, ConstructedSummary summary)
+    {
+        var record = summary.Record;
+        var few = record.Games > 0 && record.Games < DeckDetails.SmallSample;
+        var winSign = few || record.WinRate is not { } rate ? 0 : MetaTiers.WinRateSign(rate);
+        var (streak, result) = ConstructedStats.Streak(games);
+        var won = result == "Win";
+        return
+        [
+            new StatTile(Loc.T("Stats.Ct.Games"), record.Games.ToString("N0", CultureInfo.CurrentCulture),
+                record.Games > 0 ? Loc.F("Stats.Ct.GamesDetail", record.Wins, record.Losses) : string.Empty),
+            new StatTile(Loc.T("Stats.WinRate"), Percent(record.WinRate), few ? DeckVersionsText.FewGamesTip : Loc.T("Stats.Ct.WinRateDetail"), winSign),
+            new StatTile(Loc.T("Stats.Ct.AvgTurns"), summary.AverageTurns is { } turns ? turns.ToString("0.0", CultureInfo.CurrentCulture) : "—",
+                summary.AverageDuration is { } length ? Loc.F("Stats.Ct.AvgTurnsDetail", length.TotalMinutes) : string.Empty),
+            new StatTile(Loc.T("Stats.Ct.Streak"), streak > 0 ? Loc.P(won ? "Stats.Ct.StreakWins" : "Stats.Ct.StreakLosses", streak) : "—",
+                streak > 0 ? Loc.T("Stats.Ct.StreakDetail") : Loc.T("Stats.Ct.StreakNone"), streak > 0 ? (won ? 1 : -1) : 0),
+        ];
     }
 
     private void RebuildArenaStats()

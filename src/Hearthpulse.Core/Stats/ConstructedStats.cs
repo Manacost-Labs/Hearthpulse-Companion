@@ -62,6 +62,22 @@ public static class ConstructedStats
     }
 
     /// <summary>
+    /// The current streak: how many of the newest games in a row ended the same way, and how ("Win" or "Loss"). Ties,
+    /// unknown and abandoned results neither count nor break it; (0, "") without a won or lost game.
+    /// </summary>
+    public static (int Count, string Result) Streak(IEnumerable<GameRecord> games)
+    {
+        var decided = games.Where(g => !g.IsAbandoned && g.Result is "Win" or "Loss").OrderByDescending(g => g.StartedAt).ToList();
+        if (decided.Count == 0)
+        {
+            return (0, string.Empty);
+        }
+
+        var result = decided[0].Result;
+        return (decided.TakeWhile(g => g.Result == result).Count(), result);
+    }
+
+    /// <summary>
     /// Star level of a game's rank at its start: the saved star level, else parsed from the saved rank text
     /// ("Platinum 5", "Legend 1,204"); null when neither is there.
     /// </summary>

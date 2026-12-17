@@ -611,10 +611,14 @@
 
                 <!-- ===== Settings: tabs General / Appearance / Overlay / Tracker / Stream / Account / Data / About (the last one shown is kept in AppSettings.SettingsTab) ===== -->
                 <ScrollViewer Name="PageSettings" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
-                    <!-- The banner takes the page's width; the search and the tabs keep to 780 under it -->
+                    <!-- One 780 column, left-aligned: the banner, the search, the tabs and their sections share both edges -->
+                    <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="780" />
+                    </Grid.ColumnDefinitions>
                     <StackPanel>
                     <c:PageBanner Title="{i:Loc Settings.Title}" Subtitle="{i:Loc Banner.Settings.Subtitle}" Margin="0,0,0,24" />
-                    <StackPanel MaxWidth="780" HorizontalAlignment="Left">
+                    <StackPanel MaxWidth="780">
 
                         <!-- Search over every tab; while a query is typed its matches replace the tabs -->
                         <st:SettingsSearchBox Name="SettingsSearchBar" />
@@ -660,6 +664,7 @@
 
                     </StackPanel>
                     </StackPanel>
+                    </Grid>
                 </ScrollViewer>
 
                 <!-- ===== Setup wizard (D4): over the whole page while open; it opens by itself once for a new player ===== -->

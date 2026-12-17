@@ -46,6 +46,33 @@ public sealed class LocalImage : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>
+/// A mode icon's name ("arena", "standard": Assets/ModeIcons/mode-&lt;name&gt;.png) to its picture, loaded once; null for
+/// an empty name, so the image keeps its size and shows nothing.
+/// </summary>
+public sealed class ModeArtImage : IValueConverter
+{
+    private static readonly Dictionary<string, Avalonia.Media.Imaging.Bitmap> Cache = new(StringComparer.Ordinal);
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not string { Length: > 0 } name)
+        {
+            return null;
+        }
+
+        if (!Cache.TryGetValue(name, out var image))
+        {
+            using var stream = Avalonia.Platform.AssetLoader.Open(new Uri("avares://Hearthpulse.UI/Assets/ModeIcons/mode-" + name + ".png"));
+            Cache[name] = image = new Avalonia.Media.Imaging.Bitmap(stream);
+        }
+
+        return image;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 public sealed class Truthy : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>

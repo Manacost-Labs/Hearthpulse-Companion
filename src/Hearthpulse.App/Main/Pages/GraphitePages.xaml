@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
     <!-- The Graphite pass of the Collection, Achievements, Recap, Arena and Brawl pages (docs/design-identity.md): a few
          page-local looks those pages merge last, kept out of the shared Theme/MainLook/StatsResources files. Same keys as
          the Avalonia GraphitePages.axaml (classes there). Candidates for the shared look once the other pages agree. -->
@@ -46,6 +47,9 @@
     </Style>
 
     <!-- A game mode's small art (Assets/ModeIcons) beside an empty line or a headline number -->
+    <!-- A mode icon's name ("arena") to its picture in Assets/ModeIcons -->
+    <i:ModeArtImage x:Key="ModeArtImage" />
+
     <Style x:Key="ModeArt" TargetType="Image">
         <Setter Property="Width" Value="32" />
         <Setter Property="Height" Value="32" />

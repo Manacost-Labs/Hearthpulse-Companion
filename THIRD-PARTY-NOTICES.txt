@@ -220,12 +220,17 @@ effects, taken for the tier icon too).
 Game mode pictures (Assets/ModeIcons), the small art of the Collection, Achievements, Recap, Arena and Brawl pages.
 They are the game's own mode and menu icons, (c) Blizzard Entertainment, supplied by the owner on 2026-12-17 (the
 Graphite beta design, folder mode-icons) as 256-1024 px PNGs and scaled to 128 px:
-  mode-achievements.png  achievements
-  mode-arena.png         arena
-  mode-arena-trophy.png  arena-trophy (a 12-win Arena run)
-  mode-brawl.png         brawl
-  mode-collection.png    collection
-  mode-recap-reward.png  recap-reward
+  mode-achievements.png           achievements
+  mode-achievements-progress.png  achievements-progress
+  mode-arena.png                  arena
+  mode-arena-trophy.png           arena-trophy (a 12-win Arena run)
+  mode-battlegrounds.png          battlegrounds
+  mode-brawl.png                  brawl
+  mode-casual.png                 casual
+  mode-collection.png             collection
+  mode-journal.png                journal
+  mode-standard.png               standard
+  mode-star.png                   star (the Recap's corner)
 Used by the owner's request of 2026-12-17 (Graphite pages pass), under the same acceptance of Blizzard artwork as the
 tribe emblems above (LEGAL-2026-12-02 2a).
 

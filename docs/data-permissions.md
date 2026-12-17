@@ -26,7 +26,7 @@ Battlegrounds minion-type emblems (Blizzard artwork as published by hs-manacost.
 supplied by the owner, plus `tribe-all.png` for mixed/all types. Naga has no supplied emblem and keeps its portrait
 crop. Same acceptance as above; sources in `THIRD-PARTY-NOTICES.txt`.
 
-Graphite pages (2026-12-17): the game's own mode icons (`Assets/ModeIcons`: collection, achievements, recap reward,
-arena, arena trophy, brawl; Blizzard artwork supplied by the owner, scaled to 128 px) are the small art of the library
-and mode pages (empty states, the Achievements summary, the Recap hero, a 12-win Arena run). Same acceptance as
+Graphite pages (2026-12-17): the game's own mode icons (`Assets/ModeIcons`: collection, achievements and its progress pin,
+arena, arena trophy, battlegrounds, brawl, casual, journal, standard, star; Blizzard artwork supplied by the owner, scaled to 128 px) are the small art of the library
+and mode pages (empty states, the Achievements summary and categories, the Recap hero and mode rows, a 12-win Arena run). Same acceptance as
 above; sources in `THIRD-PARTY-NOTICES.txt`.

@@ -59,6 +59,8 @@ public sealed partial class OverlayViewModel
     private string _lobbyMmrDelta = string.Empty;
     private int _lobbyMmrDeltaValue;
     private bool _lobbyHasStart;
+    private bool _lobbyMmrKnown;
+    private string _lobbyMmrEmpty = string.Empty;
     private IReadOnlyList<GameRecord> _recentGames = [];
     private IReadOnlyList<LobbyGame> _lobbyGames = [];
     private RelayCommand? _toggleLobby;
@@ -149,6 +151,13 @@ public sealed partial class OverlayViewModel
 
     /// <summary>The number behind <see cref="LobbyMmrDelta"/>, for its colour.</summary>
     public int LobbyMmrDeltaValue { get => _lobbyMmrDeltaValue; private set => Set(ref _lobbyMmrDeltaValue, value); }
+
+    /// <summary>A rating is known: the MMR strip shows. Without one the panel shows <see cref="LobbyMmrEmpty"/> instead of dashes.</summary>
+    public bool LobbyMmrKnown { get => _lobbyMmrKnown; private set => Set(ref _lobbyMmrKnown, value); }
+
+    /// <summary>The one muted line in place of the MMR strip while no rating is known; empty when the strip shows or when the
+    /// reading-off reason (<see cref="SessionOffReason"/>) already says why.</summary>
+    public string LobbyMmrEmpty { get => _lobbyMmrEmpty; private set => Set(ref _lobbyMmrEmpty, value); }
 
     /// <summary>The session has a start of its own (Solo): the "Start" cell shows. Duos has none.</summary>
     public bool LobbyHasStart { get => _lobbyHasStart; private set => Set(ref _lobbyHasStart, value); }
@@ -290,6 +299,8 @@ public sealed partial class OverlayViewModel
         LobbyHasStart = !view.IsDuos;
         LobbyMmrStart = start is { } s ? s.ToString("N0", CultureInfo.CurrentCulture) : "—";
         LobbyMmrNow = now > 0 ? now.ToString("N0", CultureInfo.CurrentCulture) : "—";
+        LobbyMmrKnown = now > 0;
+        LobbyMmrEmpty = now > 0 || SessionOffReason.Length > 0 ? string.Empty : Loc.T("Overlay.BgHub.MmrEmpty");
         var delta = start is { } from && now > 0 ? now - from : 0;
         LobbyMmrDeltaValue = delta;
         LobbyMmrDelta = Signed(delta);

@@ -40,8 +40,12 @@
                             <TextBlock Text="{i:Loc Overlay.Lobby.Next}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
                         </Border>
                     </WrapPanel>
-                    <TextBlock x:Name="Tier" Grid.Column="3" Text="{Binding Tier}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <!-- Tavern tier as a square badge in the tier's colour (Graphite, after HSReplay) -->
+                    <Border x:Name="TierBadge" Grid.Column="3" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Background="{Binding Tier, Converter={StaticResource KeyBrush}, ConverterParameter=tavern}">
+                        <TextBlock x:Name="Tier" Text="{Binding Tier}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" Foreground="{StaticResource TierTavernText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
                     <TextBlock x:Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
                                Foreground="{StaticResource Text}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     <TextBlock x:Name="Out" Grid.Column="4" Text="{i:Loc Overlay.Lobby.Out}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
@@ -62,6 +66,7 @@
                     <DataTrigger Binding="{Binding Dead}" Value="True">
                         <Setter TargetName="Portrait" Property="Opacity" Value="0.5" />
                         <Setter TargetName="Name" Property="Foreground" Value="{StaticResource Muted}" />
+                        <Setter TargetName="TierBadge" Property="Background" Value="{StaticResource Surface3}" />
                         <Setter TargetName="Tier" Property="Foreground" Value="{StaticResource Muted}" />
                         <Setter TargetName="Health" Property="Visibility" Value="Collapsed" />
                         <Setter TargetName="Out" Property="Visibility" Value="Visible" />

@@ -5,9 +5,9 @@
          classes). Theme tokens only, no hex: the theme engine recolours Theme.xaml alone. Nothing here loops, blurs or casts a
          shadow: the overlay draws over the game. The one motion is the row flash, started once by the row template. -->
 
-    <!-- Panel header (V3 "gold frame"): no plate, only a gold hairline under it that fades out at both ends -->
+    <!-- Panel header (Graphite): a flat bar one step lighter than the panel, a 1 px line under it -->
     <Style x:Key="OverlayHeader" TargetType="Border">
-        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Background" Value="{StaticResource Surface2}" />
         <Setter Property="BorderBrush" Value="{StaticResource OverlayHeaderRule}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="12,8" />
@@ -23,7 +23,7 @@
     <Style x:Key="OverlayHeaderTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -34,8 +34,7 @@
         <Setter Property="Margin" Value="0,1,0,0" />
     </Style>
 
-    <!-- Section label inside a panel (D5, one frame): the label, then a gold hairline fading to the right - the header's
-         rule, not an ornament -->
+    <!-- Section label inside a panel (Graphite, the mockup's .cap headers): a small muted semibold label, no rule -->
     <Style x:Key="OverlaySection" TargetType="ContentControl">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
@@ -49,37 +48,43 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{TemplateBinding Content}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        <Border Grid.Column="1" Height="1" Margin="8,1,0,0" VerticalAlignment="Center" Background="{StaticResource OverlaySectionRule}" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
-    <!-- Section title band (task 2026-12-04, after HSReplay): the title centred in bold on a lighter strip across the whole
-         panel, so the sections of a tab never run together. Put it at the panel's full width, the section's content under it -->
+    <!-- Section heading (Graphite, the mockup's small caps headers): a small muted semibold label on the left, 12 above and
+         8 above the section's content, no band. Put it at the panel's full width, the section's content under it -->
     <Style x:Key="OverlaySectionBand" TargetType="ContentControl">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
-                    <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="0,1" Padding="12,6">
-                        <TextBlock Text="{TemplateBinding Content}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold" Foreground="{StaticResource Text}"
-                                   TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+                    <Border Background="Transparent" Padding="8,12,8,4">
+                        <TextBlock Text="{TemplateBinding Content}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
+                                   TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
-    <!-- Dark plate for a few key figures under a header -->
+    <!-- Stats strip for a few key figures (Graphite, the mockup's .stats): no frame of its own, 1 px lines above and under it
+         and between its cells (OverlayStatCell); put it at the panel's full width. The cells' left lines sit 1 outside them,
+         so the first one is clipped away. -->
     <Style x:Key="OverlayStatPlate" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource OverlayBadgeShade}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-        <Setter Property="Padding" Value="8,5,8,4" />
+        <Setter Property="BorderThickness" Value="0,1" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style x:Key="OverlayStatCell" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
+        <Setter Property="BorderThickness" Value="1,0,0,0" />
+        <Setter Property="Margin" Value="-1,0,0,0" />
+        <Setter Property="Padding" Value="8,6" />
     </Style>
     <Style x:Key="OverlayStatValue" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
@@ -95,28 +100,26 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
-    <!-- Card row as a capsule (V3): the plate, the art and the flash are clipped to it. RoundClip.Pill keeps it a capsule at
-         any row height (22, compact 18): a fixed 12 drew elliptic ends on the shorter rows in WPF -->
+    <!-- Card row (Graphite): a flat plate, square (8 with rounded corners, which fits the 18 compact rows), the art and the
+         flash clipped to it; 4 kept free on the left for the rarity bar -->
     <Style x:Key="OverlayCapsule" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Row}" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
-        <Setter Property="c:RoundClip.Pill" Value="True" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Padding" Value="4,0,0,0" />
     </Style>
 
-    <!-- Rarity-lit edge around a capsule row: KeyBrush with "edge" gives the rarity colour at 85 % alpha (a card
-         without a rarity gets the faint gold edge) -->
+    <!-- Rarity bar on the left end of a card row (Graphite, after HSReplay): KeyBrush with "edge" gives the rarity colour
+         at 85 % alpha (a card without a rarity gets the faint line colour) -->
     <Style x:Key="OverlayRarityEdge" TargetType="Border">
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
-        <Setter Property="c:RoundClip.Pill" Value="True" />
+        <Setter Property="BorderThickness" Value="3,0,0,0" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
-    <!-- Copy count on a dark pill at the right end of a card row, readable over bright art -->
+    <!-- Copy count on a flat dark chip at the right end of a card row (light text, never accent over art) -->
     <Style x:Key="OverlayCountBadge" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource OverlayBadgeShade}" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-        <Setter Property="c:RoundClip.Pill" Value="True" />
+        <Setter Property="Background" Value="{StaticResource Surface3}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="MinWidth" Value="20" />
         <Setter Property="Height" Value="18" />
         <Setter Property="Padding" Value="5,0" />

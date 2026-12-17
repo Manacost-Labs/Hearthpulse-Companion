@@ -191,6 +191,13 @@
                 <GradientStop Color="#662E1F13" Offset="0.8" />
                 <GradientStop Color="#142E1F13" Offset="1" />
             </LinearGradientBrush>
+            <!-- Overlay card rows: the fade over the art in the row's right end alone (same as the WPF token) -->
+            <LinearGradientBrush x:Key="TileArtFade" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Color="#FF2E1F13" Offset="0" />
+                <GradientStop Color="#FF2E1F13" Offset="0.3" />
+                <GradientStop Color="#662E1F13" Offset="0.75" />
+                <GradientStop Color="#142E1F13" Offset="1" />
+            </LinearGradientBrush>
             <!-- Dark plate under small numbers drawn over card art (same as the WPF token) -->
             <SolidColorBrush x:Key="OverlayBadgeShade" Color="#CC140D08" />
             <!-- Layout-mode stand-in for a panel that is not shown (same as the WPF token) -->
@@ -279,8 +286,9 @@
             <StreamGeometry x:Key="MotifMidnightAlt">M300,274 L303.3,296.7 L326,300 L303.3,303.3 L300,326 L296.7,303.3 L274,300 L296.7,296.7 Z M420,224 L423.3,246.7 L446,250 L423.3,253.3 L420,276 L416.7,253.3 L394,250 L416.7,246.7 Z M560,304 L563.3,326.7 L586,330 L563.3,333.3 L560,356 L556.7,333.3 L534,330 L556.7,326.7 Z M650,234 L653.3,256.7 L676,260 L653.3,263.3 L650,286 L646.7,263.3 L624,260 L646.7,256.7 Z M720,394 L723.3,416.7 L746,420 L723.3,423.3 L720,446 L716.7,423.3 L694,420 L716.7,416.7 Z M600,534 L603.3,556.7 L626,560 L603.3,563.3 L600,586 L596.7,563.3 L574,560 L596.7,556.7 Z M430,574 L433.3,596.7 L456,600 L433.3,603.3 L430,626 L426.7,603.3 L404,600 L426.7,596.7 Z M330,494 L333.3,516.7 L356,520 L333.3,523.3 L330,546 L326.7,523.3 L304,520 L326.7,516.7 Z M200,688 L201.5,698.5 L212,700 L201.5,701.5 L200,712 L198.5,701.5 L188,700 L198.5,698.5 Z M780,708 L781.5,718.5 L792,720 L781.5,721.5 L780,732 L778.5,721.5 L768,720 L778.5,718.5 Z M520,788 L521.5,798.5 L532,800 L521.5,801.5 L520,812 L518.5,801.5 L508,800 L518.5,798.5 Z M830,188 L831.5,198.5 L842,200 L831.5,201.5 L830,212 L828.5,201.5 L818,200 L828.5,198.5 Z</StreamGeometry>
             <StreamGeometry x:Key="MotifMech">M840,500 L896.6,552.2 L886.4,603.5 L814.1,630.1 L794.4,670 L817.3,743.5 L782.8,782.8 L707,769.7 L670,794.4 L653.1,869.6 L603.5,886.4 L544.4,837.1 L500,840 L447.8,896.6 L396.5,886.4 L369.9,814.1 L330,794.4 L256.5,817.3 L217.2,782.8 L230.3,707 L205.6,670 L130.4,653.1 L113.6,603.5 L162.9,544.4 L160,500 L103.4,447.8 L113.6,396.5 L185.9,369.9 L205.6,330 L182.7,256.5 L217.2,217.2 L293,230.3 L330,205.6 L346.9,130.4 L396.5,113.6 L455.6,162.9 L500,160 L552.2,103.4 L603.5,113.6 L630.1,185.9 L670,205.6 L743.5,182.7 L782.8,217.2 L769.7,293 L794.4,330 L869.6,346.9 L886.4,396.5 L837.1,455.6 Z M250,500 A250,250 0 1 0 750,500 A250,250 0 1 0 250,500 Z M390,500 A110,110 0 1 0 610,500 A110,110 0 1 0 390,500 Z M610,500 L750,500 M555,595.3 L625,716.5 M445,595.3 L375,716.5 M390,500 L250,500 M445,404.7 L375,283.5 M555,404.7 L625,283.5</StreamGeometry>
             <StreamGeometry x:Key="MotifMechAlt">M641.9,590 A14,14 0 1 0 669.9,590 A14,14 0 1 0 641.9,590 Z M486,680 A14,14 0 1 0 514,680 A14,14 0 1 0 486,680 Z M330.1,590 A14,14 0 1 0 358.1,590 A14,14 0 1 0 330.1,590 Z M330.1,410 A14,14 0 1 0 358.1,410 A14,14 0 1 0 330.1,410 Z M486,320 A14,14 0 1 0 514,320 A14,14 0 1 0 486,320 Z M641.9,410 A14,14 0 1 0 669.9,410 A14,14 0 1 0 641.9,410 Z M470,500 A30,30 0 1 0 530,500 A30,30 0 1 0 470,500 Z</StreamGeometry>
-            <StreamGeometry x:Key="MotifGraphite">F0 M500,60 L940,500 L500,940 L60,500 Z M500,100 L900,500 L500,900 L100,500 Z M500,260 L740,500 L500,740 L260,500 Z M500,280 L720,500 L500,720 L280,500 Z</StreamGeometry>
-            <StreamGeometry x:Key="MotifGraphiteAlt">M500,440 L560,500 L500,560 L440,500 Z M500,20 L520,40 L500,60 L480,40 Z M500,940 L520,960 L500,980 L480,960 Z M20,500 L40,480 L60,500 L40,520 Z M940,500 L960,480 L980,500 L960,520 Z</StreamGeometry>
+            <!-- Graphite draws no backdrop line art: its motif is empty (the brushes that hold a motif stay, so the engine can swap it) -->
+            <StreamGeometry x:Key="MotifGraphite">M0,0</StreamGeometry>
+            <StreamGeometry x:Key="MotifGraphiteAlt">M0,0</StreamGeometry>
             <!-- motifs:end -->
             <DrawingBrush x:Key="MotifBrush" Stretch="Uniform" SourceRect="0,0,1000,1000">
                 <DrawingBrush.Drawing>
@@ -379,6 +387,16 @@
             <SolidColorBrush x:Key="TierB" Color="#7CC0FF" />
             <SolidColorBrush x:Key="TierC" Color="{StaticResource MutedColor}" />
             <SolidColorBrush x:Key="TierD" Color="{StaticResource NegativeColor}" />
+
+            <!-- Tavern tiers 1-6 (Graphite, after HSReplay): the square badge's fill, the same in every theme (Tier keys are
+                 never recoloured); its number in TierTavernText. KeyBrush with "tavern" picks one by the tier. -->
+            <SolidColorBrush x:Key="TierTavern1" Color="#8C96A3" />
+            <SolidColorBrush x:Key="TierTavern2" Color="#56B36B" />
+            <SolidColorBrush x:Key="TierTavern3" Color="#3D8BFF" />
+            <SolidColorBrush x:Key="TierTavern4" Color="#A65CF0" />
+            <SolidColorBrush x:Key="TierTavern5" Color="#F2A20C" />
+            <SolidColorBrush x:Key="TierTavern6" Color="#F2564D" />
+            <SolidColorBrush x:Key="TierTavernText" Color="#0D0F12" />
 
             <!-- Battlegrounds keyword marks and effects and the triple glow: the game's own colours, the same in every theme
                  (keys start with Keyword or Tier, which the theme engine leaves alone). Same as the WPF tokens. -->

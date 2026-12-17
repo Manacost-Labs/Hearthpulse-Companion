@@ -30,26 +30,33 @@
                     </StackPanel>
                 </Grid>
             </Border>
-        <StackPanel Margin="12,0,12,10">
-            <!-- Hand and deck: the numbers first, on one dark plate -->
-            <Border Style="{StaticResource OverlayStatPlate}" Margin="0,10,0,0">
+        <StackPanel Margin="12,0">
+            <!-- Hand and deck: the numbers first, a stats strip right under the header (its line is the strip's top) -->
+            <Border Style="{StaticResource OverlayStatPlate}" Margin="-12,0" BorderThickness="0,0,0,1">
                 <UniformGrid Columns="2">
-                    <StackPanel>
-                        <TextBlock Text="{Binding OpponentHand}" Style="{StaticResource OverlayStatValue}" FontSize="17" />
-                        <TextBlock Text="{i:Loc Overlay.Opponent.Hand}" Style="{StaticResource OverlayStatLabel}" />
-                    </StackPanel>
-                    <StackPanel>
-                        <TextBlock Text="{Binding OpponentDeck}" Style="{StaticResource OverlayStatValue}" FontSize="17" />
-                        <TextBlock Text="{i:Loc Overlay.Opponent.Deck}" Style="{StaticResource OverlayStatLabel}" />
-                    </StackPanel>
+                    <Border Style="{StaticResource OverlayStatCell}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding OpponentHand}" Style="{StaticResource OverlayStatValue}" FontSize="17" />
+                            <TextBlock Text="{i:Loc Overlay.Opponent.Hand}" Style="{StaticResource OverlayStatLabel}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource OverlayStatCell}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding OpponentDeck}" Style="{StaticResource OverlayStatValue}" FontSize="17" />
+                            <TextBlock Text="{i:Loc Overlay.Opponent.Deck}" Style="{StaticResource OverlayStatLabel}" />
+                        </StackPanel>
+                    </Border>
                 </UniformGrid>
             </Border>
 
-            <ContentControl Style="{StaticResource OverlaySection}" Content="{i:Loc Overlay.Opponent.Played}" Margin="0,12,0,6" Visibility="{Binding Played, Converter={StaticResource Vis}}" />
-            <ItemsControl ItemsSource="{Binding Played}" ItemTemplate="{StaticResource PlayedTemplate}" />
-            <!-- A long game: the oldest played cards fold into this line (named in its tip), so the panel ends above the counters -->
-            <TextBlock Text="{Binding PlayedEarlier}" ToolTip="{Binding PlayedEarlierTip}" Style="{StaticResource OverlayHeaderNote}" Margin="4,2,0,0"
-                       Background="Transparent" o:OverlayHit.Interactive="True" Visibility="{Binding PlayedEarlier, Converter={StaticResource Vis}}" />
+            <!-- Played: its own 10 below, so a panel without it ends on the strip's line -->
+            <StackPanel Margin="0,0,0,10" Visibility="{Binding Played, Converter={StaticResource Vis}}">
+                <ContentControl Style="{StaticResource OverlaySection}" Content="{i:Loc Overlay.Opponent.Played}" Margin="0,12,0,6" />
+                <ItemsControl ItemsSource="{Binding Played}" ItemTemplate="{StaticResource PlayedTemplate}" />
+                <!-- A long game: the oldest played cards fold into this line (named in its tip), so the panel ends above the counters -->
+                <TextBlock Text="{Binding PlayedEarlier}" ToolTip="{Binding PlayedEarlierTip}" Style="{StaticResource OverlayHeaderNote}" Margin="4,2,0,0"
+                           Background="Transparent" o:OverlayHit.Interactive="True" Visibility="{Binding PlayedEarlier, Converter={StaticResource Vis}}" />
+            </StackPanel>
         </StackPanel>
         </StackPanel>
     </Border>

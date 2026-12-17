@@ -123,34 +123,38 @@
 
                     <!-- The session's MMR: start (Solo only) and now with the change -->
                     <ContentControl Style="{StaticResource OverlaySectionBand}" Content="{i:Loc Overlay.BgHub.Mmr}" />
-                    <Grid Margin="8,8,8,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="8" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource OverlayStatPlate}" Visibility="{Binding LobbyHasStart, Converter={StaticResource Vis}}">
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc Overlay.BgHub.Start}" Style="{StaticResource OverlayStatLabel}" FontSize="{StaticResource FontSizeSmall}" />
-                                <TextBlock Text="{Binding LobbyMmrStart}" Style="{StaticResource OverlayStatValue}" FontSize="{StaticResource FontSizeTitle}" />
-                            </StackPanel>
-                        </Border>
-                        <Border Grid.Column="2" Style="{StaticResource OverlayStatPlate}">
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc Overlay.BgHub.Now}" Style="{StaticResource OverlayStatLabel}" FontSize="{StaticResource FontSizeSmall}" />
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="{Binding LobbyMmrNow}" Style="{StaticResource OverlayStatValue}" FontSize="{StaticResource FontSizeTitle}" />
-                                    <TextBlock Text="{Binding LobbyMmrDelta}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0"
-                                               Foreground="{Binding LobbyMmrDeltaValue, Converter={StaticResource SignBrush}}" Visibility="{Binding LobbyMmrDelta, Converter={StaticResource Vis}}" />
+                    <!-- A stats strip at the panel's width (cells split by 1 px lines); none until a rating is known, one muted line then -->
+                    <Border Style="{StaticResource OverlayStatPlate}" Visibility="{Binding LobbyMmrKnown, Converter={StaticResource Vis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource OverlayStatCell}" Visibility="{Binding LobbyHasStart, Converter={StaticResource Vis}}">
+                                <StackPanel>
+                                    <TextBlock Text="{i:Loc Overlay.BgHub.Start}" Style="{StaticResource OverlayStatLabel}" FontSize="{StaticResource FontSizeSmall}" />
+                                    <TextBlock Text="{Binding LobbyMmrStart}" Style="{StaticResource OverlayStatValue}" FontSize="{StaticResource FontSizeTitle}" />
                                 </StackPanel>
-                            </StackPanel>
-                        </Border>
-                    </Grid>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource OverlayStatCell}">
+                                <StackPanel>
+                                    <TextBlock Text="{i:Loc Overlay.BgHub.Now}" Style="{StaticResource OverlayStatLabel}" FontSize="{StaticResource FontSizeSmall}" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding LobbyMmrNow}" Style="{StaticResource OverlayStatValue}" FontSize="{StaticResource FontSizeTitle}" />
+                                        <TextBlock Text="{Binding LobbyMmrDelta}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0"
+                                                   Foreground="{Binding LobbyMmrDeltaValue, Converter={StaticResource SignBrush}}" Visibility="{Binding LobbyMmrDelta, Converter={StaticResource Vis}}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding LobbyMmrEmpty}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="8,0,8,0"
+                               Visibility="{Binding LobbyMmrEmpty, Converter={StaticResource Vis}}" />
                     <TextBlock Text="{Binding SessionOffReason}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="8,4,8,0"
                                Visibility="{Binding SessionOffReason, Converter={StaticResource Vis}}" />
 
                     <!-- The latest games of the mode in play, from the history: a table with its column heads -->
-                    <ContentControl Style="{StaticResource OverlaySectionBand}" Content="{i:Loc Overlay.BgHub.Games}" Margin="0,12,0,0" />
+                    <ContentControl Style="{StaticResource OverlaySectionBand}" Content="{i:Loc Overlay.BgHub.Games}" />
                     <Grid Margin="8,4,8,2" Visibility="{Binding LobbyGames, Converter={StaticResource Vis}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

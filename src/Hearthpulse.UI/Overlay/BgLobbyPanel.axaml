@@ -123,29 +123,34 @@
 
                     <!-- The session's MMR: start (Solo only) and now with the change -->
                     <ContentControl Classes="sectionBand" Content="{i:Loc Overlay.BgHub.Mmr}" />
-                    <Grid ColumnDefinitions="*,8,*" Margin="8,8,8,0">
-                        <Border Classes="statPlate" IsVisible="{Binding LobbyHasStart}">
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc Overlay.BgHub.Start}" Classes="statLabel" FontSize="{StaticResource FontSizeSmall}" />
-                                <TextBlock Text="{Binding LobbyMmrStart}" Classes="statValue" FontSize="{StaticResource FontSizeTitle}" />
-                            </StackPanel>
-                        </Border>
-                        <Border Grid.Column="2" Classes="statPlate">
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc Overlay.BgHub.Now}" Classes="statLabel" FontSize="{StaticResource FontSizeSmall}" />
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="{Binding LobbyMmrNow}" Classes="statValue" FontSize="{StaticResource FontSizeTitle}" />
-                                    <TextBlock Text="{Binding LobbyMmrDelta}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0"
-                                               Foreground="{Binding LobbyMmrDeltaValue, Converter={StaticResource SignBrush}}" IsVisible="{Binding LobbyMmrDelta, Converter={StaticResource Truthy}}" />
+                    <!-- A stats strip at the panel's width (cells split by 1 px lines); none until a rating is known, one muted line then -->
+                    <Border Classes="statPlate" IsVisible="{Binding LobbyMmrKnown}">
+                        <Grid ColumnDefinitions="*,*">
+                            <Border Classes="statCell" IsVisible="{Binding LobbyHasStart}">
+                                <StackPanel>
+                                    <TextBlock Text="{i:Loc Overlay.BgHub.Start}" Classes="statLabel" FontSize="{StaticResource FontSizeSmall}" />
+                                    <TextBlock Text="{Binding LobbyMmrStart}" Classes="statValue" FontSize="{StaticResource FontSizeTitle}" />
                                 </StackPanel>
-                            </StackPanel>
-                        </Border>
-                    </Grid>
+                            </Border>
+                            <Border Grid.Column="1" Classes="statCell">
+                                <StackPanel>
+                                    <TextBlock Text="{i:Loc Overlay.BgHub.Now}" Classes="statLabel" FontSize="{StaticResource FontSizeSmall}" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding LobbyMmrNow}" Classes="statValue" FontSize="{StaticResource FontSizeTitle}" />
+                                        <TextBlock Text="{Binding LobbyMmrDelta}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0"
+                                                   Foreground="{Binding LobbyMmrDeltaValue, Converter={StaticResource SignBrush}}" IsVisible="{Binding LobbyMmrDelta, Converter={StaticResource Truthy}}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding LobbyMmrEmpty}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="8,0,8,0"
+                               IsVisible="{Binding LobbyMmrEmpty, Converter={StaticResource Truthy}}" />
                     <TextBlock Text="{Binding SessionOffReason}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="8,4,8,0"
                                IsVisible="{Binding SessionOffReason, Converter={StaticResource Truthy}}" />
 
                     <!-- The latest games of the mode in play, from the history: a table with its column heads -->
-                    <ContentControl Classes="sectionBand" Content="{i:Loc Overlay.BgHub.Games}" Margin="0,12,0,0" />
+                    <ContentControl Classes="sectionBand" Content="{i:Loc Overlay.BgHub.Games}" />
                     <Grid Margin="8,4,8,2" ColumnDefinitions="*,40,Auto" IsVisible="{Binding LobbyGames, Converter={StaticResource Truthy}}">
                         <TextBlock Text="{i:Loc Overlay.BgHub.Hero}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" />
                         <TextBlock Grid.Column="1" Text="{i:Loc Overlay.BgHub.Place}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}"

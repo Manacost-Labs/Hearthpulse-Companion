@@ -5,9 +5,9 @@
     <!-- Overlay-only look shared by the overlay view and its panels (WPF: Overlay/OverlayLook.xaml, same names as keys).
          Theme tokens only, no hex. Nothing here loops, blurs or casts a shadow: the overlay draws over the game. The one motion is the row flash below. -->
 
-    <!-- Panel header (V3 "gold frame"): no plate, only a gold hairline under it that fades out at both ends -->
+    <!-- Panel header (Graphite): a flat bar one step lighter than the panel, a 1 px line under it -->
     <Style Selector="Border.overlayHeader">
-        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Background" Value="{StaticResource Surface2}" />
         <Setter Property="BorderBrush" Value="{StaticResource OverlayHeaderRule}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="12,8" />
@@ -23,7 +23,7 @@
     <Style Selector="TextBlock.headerTitle">
         <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -34,8 +34,7 @@
         <Setter Property="Margin" Value="0,1,0,0" />
     </Style>
 
-    <!-- Section label inside a panel (D5, one frame): the label, then a gold hairline fading to the right - the header's
-         rule, not an ornament -->
+    <!-- Section label inside a panel (Graphite, the mockup's .cap headers): a small muted semibold label, no rule -->
     <Style Selector="ContentControl.overlaySection">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
@@ -44,34 +43,40 @@
                 <Grid ColumnDefinitions="Auto,*">
                     <TextBlock Text="{TemplateBinding Content}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <Border Grid.Column="1" Height="1" Margin="8,1,0,0" VerticalAlignment="Center" Background="{StaticResource OverlaySectionRule}" />
                 </Grid>
             </ControlTemplate>
         </Setter>
     </Style>
 
-    <!-- Section title band (task 2026-12-04, after HSReplay): the title centred in bold on a lighter strip across the whole
-         panel, so the sections of a tab never run together. Put it at the panel's full width, the section's content under it -->
+    <!-- Section heading (Graphite, the mockup's small caps headers): a small muted semibold label on the left, 12 above and
+         8 above the section's content, no band. Put it at the panel's full width, the section's content under it -->
     <Style Selector="ContentControl.sectionBand">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{StaticResource Surface3}" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="0,1" Padding="12,6">
-                    <TextBlock Text="{TemplateBinding Content}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold" Foreground="{StaticResource Text}"
-                               TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+                <Border Background="Transparent" Padding="8,12,8,4">
+                    <TextBlock Text="{TemplateBinding Content}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
+                               TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" />
                 </Border>
             </ControlTemplate>
         </Setter>
     </Style>
 
-    <!-- Dark plate for a few key figures under a header -->
+    <!-- Stats strip for a few key figures (Graphite, the mockup's .stats): no frame of its own, 1 px lines above and under it
+         and between its cells (statCell); put it at the panel's full width. The cells' left lines sit 1 outside them, so the
+         first one is clipped away. -->
     <Style Selector="Border.statPlate">
-        <Setter Property="Background" Value="{DynamicResource OverlayBadgeShade}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-        <Setter Property="Padding" Value="8,5,8,4" />
+        <Setter Property="BorderThickness" Value="0,1" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.statCell">
+        <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
+        <Setter Property="BorderThickness" Value="1,0,0,0" />
+        <Setter Property="Margin" Value="-1,0,0,0" />
+        <Setter Property="Padding" Value="8,6" />
     </Style>
     <Style Selector="TextBlock.statValue">
         <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
@@ -86,25 +91,26 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
-    <!-- Card row as a capsule (V3): the plate, the art and the flash are clipped to it (radius 12 on a 24 row) -->
+    <!-- Card row (Graphite): a flat plate, square (8 with rounded corners), the art and the flash clipped to it; 4 kept
+         free on the left for the rarity bar -->
     <Style Selector="Border.capsule">
         <Setter Property="Background" Value="{StaticResource Row}" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Padding" Value="4,0,0,0" />
     </Style>
 
-    <!-- Rarity-lit edge around a capsule row: KeyBrush with "edge" gives the rarity colour at 85 % alpha (a card
-         without a rarity gets the faint gold edge) -->
+    <!-- Rarity bar on the left end of a card row (Graphite, after HSReplay): KeyBrush with "edge" gives the rarity colour
+         at 85 % alpha (a card without a rarity gets the faint line colour) -->
     <Style Selector="Border.rarityEdge">
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
+        <Setter Property="BorderThickness" Value="3,0,0,0" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
-    <!-- Copy count on a dark pill at the right end of a card row, readable over bright art -->
+    <!-- Copy count on a flat dark chip at the right end of a card row (light text, never accent over art) -->
     <Style Selector="Border.countBadge">
-        <Setter Property="Background" Value="{DynamicResource OverlayBadgeShade}" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="Background" Value="{StaticResource Surface3}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="MinWidth" Value="20" />
         <Setter Property="Height" Value="18" />
         <Setter Property="Padding" Value="5,0" />
@@ -135,6 +141,15 @@
         </Style.Animations>
     </Style>
 
+    <!-- Figures of one width, so the numbers in a column line up (WPF: Typography.NumeralAlignment) -->
+    <Style Selector="TextBlock.tabular">
+        <Setter Property="FontFeatures">
+            <FontFeatureCollection>
+                <FontFeature Tag="tnum" Value="1" />
+            </FontFeatureCollection>
+        </Setter>
+    </Style>
+
     <!-- The tier letter at the end of a list row (S to E, coloured by the row's tier through KeyBrush) -->
     <Style Selector="TextBlock.tierLetter">
         <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
@@ -155,11 +170,9 @@
         <Setter Property="Width" Value="21" />
         <Setter Property="Height" Value="21" />
     </Style>
+    <!-- Graphite: every card row is 26 high, a 1 px gap between rows draws the separator line -->
     <Style Selector="Grid.cardRow">
-        <Setter Property="Height" Value="24" />
-    </Style>
-    <Style Selector="Grid.cardRow.short">
-        <Setter Property="Height" Value="22" />
+        <Setter Property="Height" Value="26" />
     </Style>
     <!-- Compact lists (the panel's tag button; Border.compactRows in the Settings preview): short rows without art. After the
          full sizes, so these win. -->
@@ -183,7 +196,7 @@
         <Setter Property="Opacity" Value="0.45" />
     </Style>
     <Style Selector="TextBlock.countText">
-        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
     </Style>
     <Style Selector="Grid.tileRow.legendary TextBlock.tileName, Grid.tileRow.legendary TextBlock.countText">
         <Setter Property="Foreground" Value="{StaticResource RarityLegendary}" />
@@ -196,5 +209,13 @@
     </Style>
     <Style Selector="Grid.tileRow.empty TextBlock.tileName">
         <Setter Property="Foreground" Value="{StaticResource Faint}" />
+    </Style>
+
+    <!-- The rounded look (Settings, Appearance) gives the card rows and the count badges back their corners -->
+    <Style Selector=".rounded Border.capsule">
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector=".rounded Border.countBadge">
+        <Setter Property="CornerRadius" Value="4" />
     </Style>
 </Styles>

@@ -14,18 +14,18 @@
 
         <!-- A dead minion: cost gem, name over the art with its rarity strip, "×2" for repeats -->
         <DataTemplate x:Key="DeadRow" x:DataType="o:PoolListRow">
-            <Grid Classes="cardRow short" Margin="0,0,0,2" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
+            <Grid Classes="cardRow short" Margin="0,0,0,1" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
                 <Border Classes="capsule">
                     <Panel>
-                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="120" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                        <Rectangle Classes="tileFade" Fill="{StaticResource TileFade}" />
+                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="56" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                        <Rectangle Classes="tileFade" Width="56" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
                         <DockPanel Margin="1,0,3,0">
                             <c:ManaCost Classes="cost short" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
                             <Border Classes="countBadge" DockPanel.Dock="Right" Height="16" IsVisible="{Binding CountText, Converter={StaticResource Truthy}}">
-                                <TextBlock Text="{Binding CountText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Accent}"
+                                <TextBlock Text="{Binding CountText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Text}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Text="{Binding Name}" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Name}" Margin="0,0,12,0" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </DockPanel>
                     </Panel>
                 </Border>

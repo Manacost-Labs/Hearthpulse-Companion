@@ -28,32 +28,35 @@
                  into the name. A card with no copies left dims (art, gem, edge and name sink back, the capsule stays so the row
                  keeps its place); the row whose count just moved flashes once. -->
             <DataTemplate x:Key="DeckTileTemplate" DataType="{x:Type o:DeckTile}">
-                <Grid x:Name="RowRoot" Height="24" Margin="0,0,0,2" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
+                <Grid x:Name="RowRoot" Height="26" Margin="0,0,0,1" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource OverlayCapsule}">
                         <Grid>
-                            <Image x:Name="Art" i:CardArt.Tile="{Binding CardId}" Width="112" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                            <Rectangle x:Name="Fade" Fill="{StaticResource TileFade}" />
+                            <Image x:Name="Art" i:CardArt.Tile="{Binding CardId}" Width="56" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                            <Rectangle x:Name="Fade" Width="56" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
                             <DockPanel Margin="1,0,3,0">
                                 <c:ManaCost x:Name="Gem" Style="{StaticResource CostChip}" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
                                 <Border x:Name="Copies" Style="{StaticResource OverlayCountBadge}" DockPanel.Dock="Right" Visibility="{Binding ShowCount, Converter={StaticResource Vis}}">
-                                    <TextBlock x:Name="CountText" Text="{Binding Count}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Accent}"
+                                    <TextBlock x:Name="CountText" Text="{Binding Count}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <TextBlock DockPanel.Dock="Left" Text="&#xF0674;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Accent}" Margin="0,0,4,0"
                                            VerticalAlignment="Center" Visibility="{Binding Created, Converter={StaticResource Vis}}" />
-                                <TextBlock x:Name="CardName" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <TextBlock x:Name="CardName" Text="{Binding Name}" Margin="0,0,12,0" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             </DockPanel>
                             <Border x:Name="Flash" Style="{StaticResource OverlayRowFlash}" />
                         </Grid>
                     </Border>
                     <Border x:Name="Edge" Style="{StaticResource OverlayRarityEdge}" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
-                    <TextBlock Grid.Column="1" Text="{Binding Chance}" Width="31" TextAlignment="Right" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
-                               VerticalAlignment="Center"
-                               Visibility="{Binding DataContext.ShowChance, RelativeSource={RelativeSource AncestorType=o:DeckPanel}, Converter={StaticResource Vis}}" />
+                    <!-- The draw chance: the row's right column, on the flat row surface right after the art (Graphite) -->
+                    <Border Grid.Column="1" Background="{StaticResource Row}" Padding="2,0,6,0"
+                            Visibility="{Binding DataContext.ShowChance, RelativeSource={RelativeSource AncestorType=o:DeckPanel}, Converter={StaticResource Vis}}">
+                        <TextBlock Text="{Binding Chance}" Width="31" TextAlignment="Right" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
+                                   VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                    </Border>
                 </Grid>
                 <DataTemplate.Triggers>
                     <!-- Compact lists (the panel's tag button): short rows without art -->

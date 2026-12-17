@@ -135,6 +135,29 @@ public sealed class AppSettingsTests : IDisposable
         Assert.Equal("Grove", AppSettings.Load(FilePath).Theme);
     }
 
+    /// <summary>
+    /// The Graphite beta: a file from before it on the old default theme takes Graphite and square corners once; a theme
+    /// the player chose stays, and a choice made after it stays too.
+    /// </summary>
+    [Fact]
+    public void An_older_file_on_the_old_default_moves_to_graphite_once_and_a_later_choice_stays()
+    {
+        File.WriteAllText(FilePath, """{"Theme":"Tavern","CornerStyle":"Rounded"}""");
+        var moved = AppSettings.Load(FilePath);
+        Assert.Equal(ThemePalette.GraphiteName, moved.Theme);
+        Assert.Equal(ThemeLook.Sharp, moved.CornerStyle);
+
+        File.WriteAllText(FilePath, """{"Theme":"Shadow"}""");
+        Assert.Equal("Shadow", AppSettings.Load(FilePath).Theme);
+
+        moved.Theme = "Shadow";
+        moved.CornerStyle = ThemeLook.Rounded;
+        moved.Save(FilePath);
+        var kept = AppSettings.Load(FilePath);
+        Assert.Equal("Shadow", kept.Theme);
+        Assert.Equal(ThemeLook.Rounded, kept.CornerStyle);
+    }
+
     [Fact]
     public void Older_file_is_normalized_and_migrated_before_saving_in_the_reflection_format()
     {

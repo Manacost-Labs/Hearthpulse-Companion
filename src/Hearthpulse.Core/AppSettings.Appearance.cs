@@ -74,6 +74,7 @@ public sealed partial class AppSettings
         if (AppearanceVersion < 1)
         {
             // The Graphite beta: the old default theme and corners take the new look; Settings, Appearance turns them back.
+            // A theme the player chose (Shadow, Grove...) stays.
             if (string.Equals(Theme, "Tavern", StringComparison.OrdinalIgnoreCase)) Theme = ThemePalette.GraphiteName;
             CornerStyle = ThemeLook.Sharp;
         }

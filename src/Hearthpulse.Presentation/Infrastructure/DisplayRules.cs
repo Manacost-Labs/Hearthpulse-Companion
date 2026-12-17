@@ -51,6 +51,13 @@ internal static class DisplayRules
         BrushKey(rarity) is var key && key.StartsWith("Rarity", StringComparison.Ordinal) ? key + "Edge" : "OverlayBorder";
 
     /// <summary>
+    /// The brush key of a tavern tier's square badge (Graphite): TierTavern1 to TierTavern6, a higher tier (or none) held
+    /// to the nearest of them.
+    /// </summary>
+    public static string TavernKey(string? tier) =>
+        "TierTavern" + Math.Clamp(int.TryParse(tier, NumberStyles.Integer, CultureInfo.InvariantCulture, out var t) ? t : 1, 1, 6).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
     /// The soft fill under a result in its colour (a game row's result pill): PositiveSoft / NegativeSoft, the groove
     /// for anything else.
     /// </summary>
@@ -62,6 +69,7 @@ internal static class DisplayRules
     {
         "edge" => EdgeKey(value),
         "soft" => SoftKey(value),
+        "tavern" => TavernKey(value),
         _ => BrushKey(value),
     };
 

@@ -70,6 +70,18 @@ public sealed class DisplayRulesTests
     }
 
     [Theory]
+    [InlineData("1", "TierTavern1")]
+    [InlineData("4", "TierTavern4")]
+    [InlineData("6", "TierTavern6")]
+    [InlineData("7", "TierTavern6")]
+    [InlineData("0", "TierTavern1")]
+    [InlineData(null, "TierTavern1")]
+    public void Tavern_tiers_take_their_own_badge_colour(string? tier, string key)
+    {
+        Assert.Equal(key, DisplayRules.BrushKey(tier, "tavern"));
+    }
+
+    [Theory]
     [InlineData(1, "4", "Positive")]
     [InlineData(4, "4", "Positive")]
     [InlineData(5, "4", "Negative")]

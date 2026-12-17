@@ -88,8 +88,8 @@ public sealed partial class MatchViewModel
 
     internal static string SafeFileName(string name)
     {
-        var invalid = Path.GetInvalidFileNameChars();
-        var safe = new string(name.Select(c => Array.IndexOf(invalid, c) >= 0 ? '-' : c).ToArray()).Trim();
+        // The Windows set on every OS (Linux allows ':' and '?'), so a picture keeps its name when it is copied to Windows.
+        var safe = new string(name.Select(c => c < ' ' || "<>:\"/\\|?*".Contains(c) ? '-' : c).ToArray()).Trim();
         return (safe.Length > 0 ? safe : "Hearthpulse") + ".png";
     }
 

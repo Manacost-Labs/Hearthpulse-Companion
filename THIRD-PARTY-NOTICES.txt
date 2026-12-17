@@ -223,13 +223,13 @@ Graphite beta design) as PNGs, cut to their visible edges, padded square and sca
   nav-home.png           home-logo (Home)
   nav-battlegrounds.png  battlegrounds
   nav-standard.png       standard
-  nav-wild.png           wild
+  nav-wild.png           wild (brightened 1.5x: the bronze mark was lost on the dark sidebar, review 11)
   nav-arena.png          arena
   nav-brawl.png          brawl (Tavern Brawl)
   nav-history.png        hourglass-item (History)
   nav-collection.png     collection
   nav-achievements.png   achievements
-  nav-wrapped.png        recap-reward (Recap)
+  nav-wrapped.png        star (Recap; review 11, was recap-reward)
 Used by the owner's request of 2026-12-17 (Graphite round 10), under the same acceptance of Blizzard artwork as the
 tribe emblems above (the owner's decisions of 2026-12-03 and 2026-12-05).
 

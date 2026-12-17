@@ -937,16 +937,16 @@
                         </Panel>
                     </Border>
                     <!-- Glyph and label share one column grid, so every item's text starts at the same x whatever its glyph -->
-                    <Grid Name="Face" ColumnDefinitions="24,*" Margin="26,0,0,0" VerticalAlignment="Center" RenderTransformOrigin="0%,50%"
+                    <Grid Name="Face" ColumnDefinitions="26,*" Margin="24,0,0,0" VerticalAlignment="Center" RenderTransformOrigin="0%,50%"
                           RenderTransform="scale(1)">
                         <Grid.Transitions>
                             <Transitions>
                                 <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
                             </Transitions>
                         </Grid.Transitions>
-                        <!-- The page's icon (Graphite, owner's round 10; Tag = a NavIcons picture): the game's own mode icon, 22 px,
-                             untinted, at 75 % at rest and whole under the pointer or for the open page. Same as the WPF NavItem. -->
-                        <Image Name="Picture" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.75"
+                        <!-- The page's icon (Graphite, owner's round 10; Tag = a NavIcons picture): the game's own mode icon, 26 px
+                             (review 11; was 22), untinted, at 90 % at rest and whole under the pointer or for the open page. Same as the WPF NavItem. -->
+                        <Image Name="Picture" Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.9"
                                RenderOptions.BitmapInterpolationMode="HighQuality" Source="{TemplateBinding Tag, Converter={x:Static c:NavIcons.Picture}}">
                             <Image.Transitions>
                                 <Transitions>
@@ -1065,22 +1065,25 @@
         <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
     </Style>
 
-    <!-- ===== Switch (the track stays rounded: it is a toggle). Graphite (owner, round 10): one switch everywhere, a 36x20
-         pill track, a 14 px round knob 3 in from the ends, the accent fill when on; never squared by RadiusLarge ===== -->
+    <!-- ===== Switch (the track stays rounded: it is a toggle). Graphite (owner, round 10; review 11 took the settings pass's
+         look into the theme): one switch everywhere, a 36x20 pill track with a 1 px line, a 14 px round knob 3 in from the
+         ends, the accent fill with a light knob when on; hover lifts the line and the knob; a 32 px row; never squared by
+         RadiusLarge. Same as the WPF Switch. ===== -->
     <Style Selector="CheckBox.switch">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Grid ColumnDefinitions="*,Auto" Background="Transparent">
                     <ContentPresenter Name="Presenter" Content="{TemplateBinding Content}" VerticalAlignment="Center" Margin="0,0,16,0" />
-                    <!-- Same as the WPF switch: a slim pill track, gold with a dark knob when on, dark with a muted knob when off;
-                         a round knob that slides, no tick -->
+                    <!-- Same as the WPF switch: a slim pill track, the accent with a light knob when on, dark with a muted
+                         knob when off; a round knob that slides, no tick -->
                     <Panel Grid.Column="1" Width="36" Height="20" VerticalAlignment="Center">
-                        <Border Name="Track" CornerRadius="10" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Muted}" BorderThickness="1" />
-                        <Border Name="OnFill" CornerRadius="10" Background="{StaticResource PrimaryFill}" Opacity="0">
+                        <Border Name="Track" CornerRadius="10" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Outline}" BorderThickness="1" />
+                        <Border Name="OnFill" CornerRadius="10" Background="{StaticResource Accent}" Opacity="0">
                             <Border.Transitions>
                                 <Transitions>
                                     <DoubleTransition Property="Opacity" Duration="{StaticResource MotionSettle}" Easing="CubicEaseOut" />
@@ -1101,7 +1104,7 @@
         </Setter>
     </Style>
     <Style Selector="CheckBox.switch:pointerover /template/ Border#Track">
-        <Setter Property="BorderBrush" Value="{StaticResource Text}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Muted}" />
     </Style>
     <Style Selector="CheckBox.switch:pointerover /template/ Ellipse#Knob">
         <Setter Property="Fill" Value="{StaticResource Text}" />
@@ -1110,13 +1113,23 @@
         <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="CheckBox.switch:checked /template/ Ellipse#Knob">
-        <Setter Property="Fill" Value="{StaticResource OnAccent}" />
+        <Setter Property="Fill" Value="{StaticResource Text}" />
     </Style>
     <Style Selector="CheckBox.switch:checked /template/ Panel#Thumb">
         <Setter Property="RenderTransform" Value="translate(16px,0px)" />
     </Style>
     <Style Selector="CheckBox.switch:disabled">
         <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <!-- ===== A flat section (Graphite, from the settings pass; review 11 made it the theme's): no box, a 1 px line over it,
+         the muted heading under the line; no corners for .rounded either. Same as the WPF SettingsSection. ===== -->
+    <Style Selector="Border.settingsSection">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="0,16,0,8" />
     </Style>
 
     <!-- ===== List rows (Graphite, the mockup's tables): a 1 px line under each row, a soft highlight on hover ===== -->
@@ -1153,12 +1166,13 @@
         </Setter>
     </Style>
 
-    <!-- ===== Combo boxes and menus (colours come from the Fluent resources above) ===== -->
+    <!-- ===== Combo boxes and menus (colours come from the Fluent resources above). Graphite (review 11, from the settings
+         pass): a 32 px row and a 1 px line for every input, as the WPF theme ===== -->
     <Style Selector="ComboBox">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-        <Setter Property="Padding" Value="12,8" />
-        <Setter Property="MinHeight" Value="36" />
-        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="ComboBox /template/ Border#PopupBorder">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
@@ -1225,7 +1239,9 @@
         <Setter Property="CaretBrush" Value="{StaticResource Accent}" />
         <Setter Property="SelectionBrush" Value="{StaticResource AccentDeep}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="12,6" />
     </Style>
     <!-- Settings → Appearance: the built-in shape is Graphite's (square plates, 2 on small pills, CardPadding 16); the "rounded"
          corners and "dense" density are classes on the main view and the overlay (ThemeLook, ThemeEngine.Dress); the WPF engine

@@ -959,17 +959,17 @@
                         <Border x:Name="Bd" CornerRadius="{StaticResource RadiusMedium}" Margin="12,2" Background="Transparent" SnapsToDevicePixels="True" />
                         <Border x:Name="HoverLayer" CornerRadius="{StaticResource RadiusMedium}" Margin="12,2" Background="{StaticResource Hover}" Opacity="0" SnapsToDevicePixels="True" />
                         <!-- Glyph and label share one column grid, so every item's text starts at the same x whatever its glyph -->
-                        <Grid x:Name="Face" Margin="26,0,0,0" VerticalAlignment="Center" RenderTransformOrigin="0,0.5">
+                        <Grid x:Name="Face" Margin="24,0,0,0" VerticalAlignment="Center" RenderTransformOrigin="0,0.5">
                             <Grid.RenderTransform>
                                 <ScaleTransform />
                             </Grid.RenderTransform>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="24" />
+                                <ColumnDefinition Width="26" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <!-- The page's icon (Graphite, owner's round 10; Tag = a NavIcons picture): the game's own mode icon, 22 px,
-                                 untinted, at 75 % at rest and whole under the pointer or for the open page. Same as the Avalonia nav. -->
-                            <Image x:Name="Picture" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.75"
+                            <!-- The page's icon (Graphite, owner's round 10; Tag = a NavIcons picture): the game's own mode icon, 26 px
+                                 (review 11; was 22), untinted, at 90 % at rest and whole under the pointer or for the open page. Same as the Avalonia nav. -->
+                            <Image x:Name="Picture" Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.9"
                                    RenderOptions.BitmapScalingMode="HighQuality" Source="{TemplateBinding Tag, Converter={x:Static c:NavIcons.Picture}}" />
                             <!-- Or a line icon (Tag = a NavIcons geometry in Tabler's 24 box: Settings): 20 wide, a 1.75 stroke (2.1 in
                                  the box), in BorderBrush; the text colour on hover -->
@@ -1145,13 +1145,16 @@
 
     <!-- ===== Switch: a slim pill track (radius half its height: WPF draws a larger one as an oval), a round knob that slides;
          the accent with a light knob when on, dark with a muted knob when off. No tick: the side says it. Graphite (owner,
-         round 10): one switch everywhere, a 36x20 track, a 14 px knob 3 in from the ends; never squared by RadiusLarge. ===== -->
+         round 10; review 11 took the settings pass's look into the theme): one switch everywhere, a 36x20 track with a 1 px
+         line, a 14 px knob 3 in from the ends, no halo; hover lifts the line and the knob; a 32 px row. Same as the
+         Avalonia CheckBox.switch. ===== -->
     <Style x:Key="Switch" TargetType="CheckBox">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingSwitch}" />
         <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
@@ -1162,48 +1165,27 @@
                         </Grid.ColumnDefinitions>
                         <ContentPresenter VerticalAlignment="Center" Margin="0,0,16,0" />
                         <Grid Grid.Column="1" Width="36" Height="20" VerticalAlignment="Center">
-                            <Border x:Name="Track" CornerRadius="10" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Muted}" BorderThickness="1" />
-                            <Border x:Name="OnFill" CornerRadius="10" Background="{StaticResource PrimaryFill}" Opacity="0" />
-                            <Grid x:Name="Thumb" Width="14" Height="14" HorizontalAlignment="Left" Margin="3,0,0,0" RenderTransformOrigin="0.5,0.5">
+                            <Border x:Name="Track" CornerRadius="10" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Outline}" BorderThickness="1" />
+                            <Border x:Name="OnFill" CornerRadius="10" Background="{StaticResource Accent}" Opacity="0" />
+                            <Grid x:Name="Thumb" Width="14" Height="14" HorizontalAlignment="Left" Margin="3,0,0,0">
                                 <Grid.RenderTransform>
-                                    <TransformGroup>
-                                        <ScaleTransform ScaleX="1" ScaleY="1" />
-                                        <TranslateTransform X="0" />
-                                    </TransformGroup>
+                                    <TranslateTransform X="0" />
                                 </Grid.RenderTransform>
-                                <Ellipse x:Name="Halo" Margin="-8" Fill="{StaticResource Hover}" Opacity="0" />
                                 <Ellipse x:Name="KnobOff" Fill="{StaticResource Muted}" />
-                                <Ellipse x:Name="KnobOn" Fill="{StaticResource OnAccent}" Opacity="0" />
+                                <Ellipse x:Name="KnobOn" Fill="{StaticResource Text}" Opacity="0" />
                             </Grid>
                         </Grid>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource MotionEase}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                            <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource Text}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource Muted}" />
                             <Setter TargetName="KnobOff" Property="Fill" Value="{StaticResource Text}" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Halo" Property="Fill" Value="{StaticResource Pressed}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.X)" To="16" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="16" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
                                         <DoubleAnimation Storyboard.TargetName="OnFill" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
                                         <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
                                     </Storyboard>
@@ -1212,7 +1194,7 @@
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.X)" To="0" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                        <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
                                         <DoubleAnimation Storyboard.TargetName="OnFill" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
                                         <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
                                     </Storyboard>
@@ -1226,6 +1208,17 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- ===== A flat section (Graphite, from the settings pass; review 11 made it the theme's): no box, a 1 px line over it,
+         the muted heading under the line. Same as the Avalonia Border.settingsSection. ===== -->
+    <Style x:Key="SettingsSection" TargetType="Border">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="0,16,0,8" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
 
     <!-- ===== Slider: thin track, round handle, the fill runs to the handle's centre (as in the Avalonia theme) ===== -->
@@ -1363,6 +1356,7 @@
     </Style>
 
     <!-- ===== Inputs ===== -->
+    <!-- Inputs (Graphite review 11, from the settings pass): a 32 px row and a 1 px line, as the Avalonia theme -->
     <Style TargetType="TextBox">
         <Setter Property="Background" Value="{StaticResource GrooveFill}" />
         <Setter Property="Foreground" Value="{StaticResource Text}" />
@@ -1371,12 +1365,13 @@
         <Setter Property="SelectionBrush" Value="{StaticResource AccentDeep}" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
-        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="12,6" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="1.5" CornerRadius="{StaticResource RadiusMedium}">
+                            BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}">
                         <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -1405,7 +1400,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="PasswordBox">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="1.5" CornerRadius="{StaticResource RadiusMedium}">
+                            BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}">
                         <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -1440,8 +1435,8 @@
         <Setter Property="BorderBrush" Value="{StaticResource GhostEdge}" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
-        <Setter Property="Padding" Value="12,8,32,8" />
-        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="12,4,32,4" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="MaxDropDownHeight" Value="320" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -1449,7 +1444,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5" CornerRadius="{StaticResource RadiusMedium}" />
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" />
                         <ToggleButton Style="{StaticResource ComboToggle}"
                                       IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"

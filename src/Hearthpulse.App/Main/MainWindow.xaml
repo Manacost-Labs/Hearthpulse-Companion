@@ -152,7 +152,7 @@
                          not yet; the tip has the live line, its detail, the connection and this session), the overlay switch, and every
                          panel in a menu under a muted link. No card: a 1 px rule above. Arrange and streamer mode live in Settings and
                          the tray. The dot and the switch line up with the nav's icons and labels. Same as the Avalonia MainView. -->
-                    <Border x:Name="OverlayFoot" Margin="12,0,12,4" Padding="14,12,0,4" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
+                    <Border x:Name="OverlayFoot" Margin="12,0,12,4" Padding="14,6,0,4" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
                         <StackPanel>
                             <Grid x:Name="OverlayRow">
                                 <Grid.ColumnDefinitions>
@@ -178,7 +178,7 @@
                                 <CheckBox x:Name="OverlaySwitch" Grid.Column="1" Style="{StaticResource Switch}" Content="{i:Loc Main.Live.Overlay}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold"
                                           Margin="12,0,0,0" IsChecked="{Binding Settings.OverlayEnabled, Mode=OneTime}" Click="OnOverlaySwitch" ToolTip="{i:Loc Main.Live.OverlayTip}" />
                             </Grid>
-                            <Button x:Name="PanelsMenuButton" HorizontalAlignment="Left" Margin="36,8,0,0" Click="OnPanelsMenu"
+                            <Button x:Name="PanelsMenuButton" HorizontalAlignment="Left" Margin="36,2,0,0" Click="OnPanelsMenu"
                                     ToolTip="{i:Loc Main.Live.PanelsTip}" AutomationProperties.Name="{i:Loc Main.Live.Panels}">
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource BareRow}">

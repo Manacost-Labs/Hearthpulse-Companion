@@ -92,12 +92,12 @@
 
         <!-- The sidebar's foot (Graphite, owner's round 10): no card, a 1 px rule over one row (the game's status dot, the
              overlay switch) and a muted link to the panels menu. The dot and the switch line up with the nav's icons and
-             labels (26 in, then a 24 column and 12). Margins are styles, so compact can override them. Same as WPF. -->
+             labels (26 in, then a 24 column and 12; the switch's 32 px row brings its own air). Margins are styles, so compact can override them. Same as WPF. -->
         <Style Selector="Border#OverlayFoot">
             <Setter Property="BorderBrush" Value="{StaticResource Border}" />
             <Setter Property="BorderThickness" Value="0,1,0,0" />
             <Setter Property="Margin" Value="12,0,12,4" />
-            <Setter Property="Padding" Value="14,12,0,4" />
+            <Setter Property="Padding" Value="14,6,0,4" />
         </Style>
         <Style Selector="CheckBox.sideSwitch">
             <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
@@ -108,7 +108,7 @@
             <Setter Property="Foreground" Value="{StaticResource Muted}" />
             <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
             <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="Margin" Value="36,8,0,0" />
+            <Setter Property="Margin" Value="36,2,0,0" />
         </Style>
         <Style Selector="Button.footLink:pointerover">
             <Setter Property="Foreground" Value="{StaticResource Text}" />
@@ -116,7 +116,7 @@
         <!-- Compact: the dot over the bare switch, centred; the link keeps a short "…" -->
         <Style Selector="m|MainView.compact Border#OverlayFoot">
             <Setter Property="Margin" Value="8,0,8,4" />
-            <Setter Property="Padding" Value="0,10,0,4" />
+            <Setter Property="Padding" Value="0,4,0,4" />
         </Style>
         <Style Selector="m|MainView.compact Grid#OverlayRow">
             <Setter Property="HorizontalAlignment" Value="Center" />

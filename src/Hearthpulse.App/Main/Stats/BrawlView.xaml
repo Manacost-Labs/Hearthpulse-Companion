@@ -10,6 +10,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Hearthpulse;component/Main/MainLook.xaml" />
                 <ResourceDictionary Source="StatsResources.xaml" />
+                <ResourceDictionary Source="/Hearthpulse;component/Main/Pages/GraphitePages.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -42,7 +43,7 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,24" Visibility="{Binding BrawlArticleShown, Converter={StaticResource Vis}}">
                 <StackPanel>
                     <c:Ornament Text="{i:Loc Brawl.Article.Title}" Icon="&#xF0219;" Size="13" Margin="0,0,0,8" />
-                    <Border CornerRadius="{StaticResource RadiusMedium}" c:RoundClip.Radius="8" Height="150" Margin="0,0,0,8" Background="{StaticResource Surface3}"
+                    <Border Height="150" Margin="0,0,0,8" Background="{StaticResource Surface3}"
                             Visibility="{Binding BrawlArticleHasCover, Converter={StaticResource Vis}}">
                         <Image Source="{Binding BrawlArticleCover, TargetNullValue={x:Null}}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                     </Border>
@@ -67,10 +68,15 @@
                 <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Class}" Tag="{Binding BrawlMineSort}" Visibility="{Binding BrawlMine, Converter={StaticResource Vis}}" />
                 <ItemsControl ItemsSource="{Binding BrawlMine}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
                 <!-- Empty for most players most weeks: one line, not a big empty card -->
-                <TextBlock Text="{i:Loc Brawl.Mine.Empty}" Style="{StaticResource Caption}" TextWrapping="Wrap"
-                           Visibility="{Binding BrawlMineEmpty, Converter={StaticResource Vis}}" />
-                <TextBlock Text="{i:Loc Brawl.Mine.EmptyOld}" Style="{StaticResource Caption}" TextWrapping="Wrap"
-                           Visibility="{Binding BrawlMineOld, Converter={StaticResource Vis}}" />
+                <!-- Graphite: the brawl's small art beside the line -->
+                <DockPanel Visibility="{Binding BrawlMineEmpty, Converter={StaticResource Vis}}">
+                    <Image DockPanel.Dock="Left" Source="/Hearthpulse;component/Assets/ModeIcons/mode-brawl.png" Style="{StaticResource ModeArt}" Margin="0,0,12,0" />
+                    <TextBlock Text="{i:Loc Brawl.Mine.Empty}" Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+                <DockPanel Visibility="{Binding BrawlMineOld, Converter={StaticResource Vis}}">
+                    <Image DockPanel.Dock="Left" Source="/Hearthpulse;component/Assets/ModeIcons/mode-brawl.png" Style="{StaticResource ModeArt}" Margin="0,0,12,0" />
+                    <TextBlock Text="{i:Loc Brawl.Mine.EmptyOld}" Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
             </StackPanel>
         </Border>
         </StackPanel>

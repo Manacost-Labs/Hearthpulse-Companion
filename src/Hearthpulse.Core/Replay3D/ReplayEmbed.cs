@@ -79,10 +79,14 @@ public static class ReplayEmbed
     public const string ThemeType = "hp-replay-theme";
     public const string GoToType = "hp-replay-goto";
 
-    /// <summary>The page address for the app: <c>embed=app</c> and the theme's tokens (replacing any already there).</summary>
+    /// <summary>
+    /// The page address for the app: <c>embed=app</c>, <c>turnlist=0</c> (the app lists the turns itself, from the page's
+    /// ready message, so the player hides its own list; its turn keys and arrows stay) and the theme's tokens (replacing
+    /// any already there).
+    /// </summary>
     public static Uri Embedded(Uri page, ReplayPlayerTheme? theme)
     {
-        var set = new List<KeyValuePair<string, string?>> { new("embed", Mode) };
+        var set = new List<KeyValuePair<string, string?>> { new("embed", Mode), new("turnlist", "0") };
         if (theme is not null)
         {
             set.AddRange(theme.Tokens.Select(t => new KeyValuePair<string, string?>(t.Key, t.Value)));

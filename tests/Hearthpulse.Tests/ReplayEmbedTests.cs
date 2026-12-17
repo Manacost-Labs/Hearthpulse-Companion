@@ -39,7 +39,7 @@ public sealed class ReplayEmbedTests
     {
         var url = ReplayEmbed.Embedded(Page, Graphite with { Radius = 99 });
         var query = url.Query;
-        Assert.StartsWith("?src=replays%2Fa.hpr&lang=ru&step=3&embed=app&", query, StringComparison.Ordinal);
+        Assert.StartsWith("?src=replays%2Fa.hpr&lang=ru&step=3&embed=app&turnlist=0&", query, StringComparison.Ordinal);
         Assert.Contains("bg=%23101114", query, StringComparison.Ordinal);
         Assert.Contains("border=%23ffffff80", query, StringComparison.Ordinal);
         Assert.Contains("accentText=%23ffffff", query, StringComparison.Ordinal);
@@ -53,10 +53,11 @@ public sealed class ReplayEmbedTests
         var again = ReplayEmbed.Embedded(url, Graphite with { Bg = "#000000" });
         Assert.Single(again.Query.Split('&'), p => p.StartsWith("bg=", StringComparison.Ordinal));
         Assert.Single(again.Query.Split('&'), p => p.StartsWith("embed=", StringComparison.Ordinal));
+        Assert.Single(again.Query.Split('&'), p => p.StartsWith("turnlist=", StringComparison.Ordinal));
         Assert.Contains("bg=%23000000", again.Query, StringComparison.Ordinal);
 
-        // No theme read: embed=app alone, the player's own Graphite.
-        Assert.Equal("?src=replays%2Fa.hpr&lang=ru&step=3&embed=app", ReplayEmbed.Embedded(Page, null).Query);
+        // No theme read: embed=app and the hidden turn list alone, the player's own Graphite.
+        Assert.Equal("?src=replays%2Fa.hpr&lang=ru&step=3&embed=app&turnlist=0", ReplayEmbed.Embedded(Page, null).Query);
     }
 
     [Fact]

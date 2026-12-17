@@ -203,14 +203,57 @@ public partial class App
             page.ShowRounds = true;
             await Task.Delay(2500);
             _main.UpdateLayout();
-            var fullest = page.Rounds.Select((r, i) => (Count: r.Board.Count + r.OpponentBoard.Count + r.Shop.Count, i)).Max().i;
+            var fullest = page.Rounds.Select((r, i) => (Count: r.Round.Board.Count + r.Round.OpponentBoard.Count + r.Round.Shop.Count, i)).Max().i;
             if (Items(_main, page.Rounds) is { } rounds && rounds.ItemContainerGenerator.ContainerFromIndex(fullest) is FrameworkElement round)
             {
                 SaveCard(round, Path.Combine(folder, "main-match-bg-rounds.png"));
             }
 
+            // A round with its saved fight: the forecast against the result, and the fight step by step against the log.
+            if (await FightSceneAsync(page) is { } scene)
+            {
+                await Task.Delay(1500);
+                _main.UpdateLayout();
+                if (Items(_main, page.Rounds) is { } list && list.ItemContainerGenerator.ContainerFromIndex(scene.Index) is FrameworkElement fought)
+                {
+                    SaveCard(fought, Path.Combine(folder, "main-match-bg-round-fight.png"));
+                }
+            }
+
             page.ShowReplay = true;
         }
+    }
+
+    /// <summary>
+    /// The round whose saved fight the render shows step by step, opened: the first one the simulator played otherwise
+    /// than the log (a missed forecast first), else the longest; without a checkable fight, the first fight unopened.
+    /// </summary>
+    private static async Task<(Main.Match.RoundFightViewModel Fight, int Index)?> FightSceneAsync(Main.Match.MatchViewModel page)
+    {
+        var fights = page.Rounds.Select((r, i) => (Fight: r.Fight!, Index: i)).Where(x => x.Fight is not null).ToList();
+        (Main.Match.RoundFightViewModel Fight, int Index)? longest = null;
+        foreach (var scene in fights.Where(x => x.Fight.CanReplay).OrderByDescending(x => x.Fight.Missed).Take(30))
+        {
+            scene.Fight.ToggleSteps.Execute(null);
+            for (var wait = 0; wait < 200 && scene.Fight.Checking; wait++)
+            {
+                await Task.Delay(100);
+            }
+
+            if (scene.Fight.Steps.Count > 1 && scene.Fight.Steps.Any(s => s.Diverged))
+            {
+                return scene;
+            }
+
+            scene.Fight.ToggleSteps.Execute(null);
+            if (longest is null || scene.Fight.Steps.Count > longest.Value.Fight.Steps.Count)
+            {
+                longest = scene;
+            }
+        }
+
+        longest?.Fight.ToggleSteps.Execute(null);
+        return longest ?? (fights.Count > 0 ? fights[0] : null);
     }
 
     /// <summary>The Battlegrounds steps the token scenes show, -1 when the game has none such.</summary>

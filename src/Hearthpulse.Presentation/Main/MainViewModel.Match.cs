@@ -120,6 +120,27 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>
+    /// The fights a History game kept (<see cref="Core.Replay.MatchFights.Load"/>; local files, read on a pool thread);
+    /// tests give their own.
+    /// </summary>
+    internal Func<string, IReadOnlyList<Core.Replay.RoundFight>> LoadFights { get; init; } =
+        static key => Core.Replay.MatchFights.Load(key, AppPaths.CombatCaptures);
+
+    /// <summary>The game's saved fights; none when they cannot be read (the page opens without them).</summary>
+    private IReadOnlyList<Core.Replay.RoundFight> SavedFights(string key)
+    {
+        try
+        {
+            return LoadFights(key);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException or System.Text.Json.JsonException)
+        {
+            Diag.Error("Reading the game's saved fights failed", ex);
+            return [];
+        }
+    }
+
     private async Task<bool> LoadMatchAsync(string key, bool keepPosition, bool keepTab = false)
     {
         var load = ++_matchLoad;
@@ -135,15 +156,24 @@ public sealed partial class MainViewModel
         // A copy for the pool thread: the loaded metas are added on this thread while the page builds.
         var metas = new Dictionary<string, Core.Constructed.ConstructedMeta>(_constructedMetas, StringComparer.Ordinal);
         Core.Replay.MatchPage? page;
+        IReadOnlyList<Core.Replay.RoundFight> fights;
         try
         {
             // A History game's file, else its starred copy; or a library file without a History row (MainViewModel.Library.cs).
-            page = await Background.RunAsync(() => LoadMatch(key, cards, metas)).ConfigureAwait(true);
+            // A History Battlegrounds game also brings the fights this machine kept of it, for the Rounds tab.
+            (page, fights) = await Background.RunAsync(() =>
+            {
+                var built = LoadMatch(key, cards, metas);
+                return (built, built is { IsBattlegrounds: true } && !key.StartsWith(Core.Replay.MatchPage.FileKeyPrefix, StringComparison.Ordinal)
+                    ? SavedFights(key)
+                    : []);
+            }).ConfigureAwait(true);
         }
         catch (Exception ex)
         {
             Diag.Error("Opening the match page failed", ex);
             page = null;
+            fights = [];
         }
 
         if (load != _matchLoad)
@@ -158,6 +188,7 @@ public sealed partial class MainViewModel
         }
 
         MatchPage.Show(page, keepPosition, keepTab);
+        MatchPage.SetFights(fights, cards, Background);
         _openMatchHero = page.Header.Local.HeroCardId;
         RaisePageHero();
         var (replay, card, built) = MatchReplayOf(key);

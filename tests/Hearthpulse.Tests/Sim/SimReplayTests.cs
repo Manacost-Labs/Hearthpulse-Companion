@@ -310,7 +310,7 @@ public sealed class SimReplayTests
     /// Their 5/50 hits our TEST_PICK, whose deathrattle buffs a random other friend: the log says the right one (#13). The
     /// replay must pick it, then our next attacker (#12) attacks; the log stops there.
     /// </summary>
-    private static SavedFight Picking(int buffed)
+    internal static SavedFight Picking(int buffed)
     {
         SimMinion M(int id, int atk, int hp, string card) => Minion(atk, hp, cardId: card) with { EntityId = id };
         MinionState S(int id, string card, int atk, int hp) => new(id, card, atk, hp, Keyword.None);

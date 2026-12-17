@@ -57,7 +57,7 @@ public sealed partial class MatchViewModel : Observable
     private string _tableNote = string.Empty;
     private string _opponentCardsNote = string.Empty;
     private string _opponentCardsEmpty = string.Empty;
-    private IReadOnlyList<MatchRoundView> _rounds = [];
+    private IReadOnlyList<MatchRoundItem> _rounds = [];
     private IReadOnlyList<MatchLobbyRow> _lobby = [];
     private string _localDeckNote = string.Empty;
     private MatchAnalysis? _analysis;
@@ -376,8 +376,6 @@ public sealed partial class MatchViewModel : Observable
     /// <summary>What the opponent card list says when it is empty.</summary>
     public string OpponentCardsEmpty { get => _opponentCardsEmpty; private set => Set(ref _opponentCardsEmpty, value); }
 
-    public IReadOnlyList<MatchRoundView> Rounds { get => _rounds; private set => Set(ref _rounds, value); }
-
     public IReadOnlyList<MatchLobbyRow> Lobby { get => _lobby; private set => Set(ref _lobby, value); }
 
     /// <summary>The analysis tab (Constructed replays).</summary>
@@ -477,7 +475,7 @@ public sealed partial class MatchViewModel : Observable
         OpponentCardsNote = page.OpponentArchetype is { } archetype ? Loc.F("Match.View.OpponentNoteArchetype", cardsNote, archetype) : cardsNote;
         OpponentCardsEmpty = Loc.T(revealed ? "Match.View.NoReveals" : "Match.View.NoPlays");
 
-        Rounds = page.Rounds;
+        Rounds = page.Rounds.Select(r => new MatchRoundItem(r, null)).ToList();
         Lobby = page.Lobby;
         Analysis = page.Analysis;
         // The feed's texts once per game (another language builds the page again): -1 marks no row.

@@ -3,13 +3,12 @@ using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Power;
-using Hearthpulse.Core.Tracking;
 using CombatEvent = Hearthpulse.Core.Tracking.BattlegroundsTracker.CombatEvent;
 using CombatEventKind = Hearthpulse.Core.Tracking.BattlegroundsTracker.CombatEventKind;
 using CombatTranscript = Hearthpulse.Core.Tracking.BattlegroundsTracker.CombatTranscript;
 using MinionState = Hearthpulse.Core.Tracking.BattlegroundsTracker.MinionState;
 
-namespace Hearthpulse.Bench;
+namespace Hearthpulse.Core.Tracking;
 
 /// <summary>The board checks of <see cref="TranscriptChooser"/>: the sim's boards against the log's, and its helpers.</summary>
 internal sealed partial class TranscriptChooser
@@ -113,7 +112,7 @@ internal sealed partial class TranscriptChooser
         {
             if (_toLog[sim[i]] != log[i].Entity)
             {
-                throw Diverge(sim[i], "position", string.Join(" ", log.Select(m => m.Card)), string.Join(" ", sim.Select(u => u.CardId)),
+                throw Diverge(sim[i], "position", string.Join(' ', log.Select(m => m.Card)), string.Join(' ', sim.Select(u => u.CardId)),
                     ReplayCategory.SummonPosition, log[i].Entity, attack);
             }
         }
@@ -248,7 +247,7 @@ internal sealed partial class TranscriptChooser
     {
         var id = entity >= 0 ? entity : unit is not null ? _toLog.GetValueOrDefault(unit) : 0;
         return new ReplayDivergenceException(new Divergence(attack ?? Attacks, id, card ?? unit?.CardId ?? string.Empty, field, expected, actual,
-            category, ActiveEffects(unit)));
+            category, ActiveEffects(unit)) { SimCard = unit?.CardId ?? string.Empty });
     }
 
     /// <summary>The effects around a divergence: the minion's own, then the log's triggered effects in the attack.</summary>

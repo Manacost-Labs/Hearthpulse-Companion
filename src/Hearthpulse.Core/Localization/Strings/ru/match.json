@@ -199,6 +199,7 @@
   "Match.View.ColManaTip": "Потрачено маны / доступно маны игроку, чей это ход",
   "Match.View.ColPlayedTip": "Карты, сыгранные за ход",
   "Match.Reveal.OnTurn": "Раскрыта на ходу {0}",
+  "Match.Reveal.Note": "Ход {0}",
   "Match.Reveal.played": "разыграна",
   "Match.Reveal.summoned": "призвана",
   "Match.Reveal.burned": "сожжена или сброшена",

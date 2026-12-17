@@ -62,7 +62,9 @@ public sealed partial class DeckDetailsViewModel
         ];
         if (archetype is not null && deckRate is { } rate)
         {
-            tiles.Add(new StatTile(Loc.T("Deck.Tile.VsMeta"), Signed((rate - archetype.WinRate) * 100), $"{archetype.Name} {Percent(archetype.WinRate)} · {metaFits!.Source}",
+            tiles.Add(new StatTile(Loc.T("Deck.Tile.VsMeta"), Signed((rate - archetype.WinRate) * 100),
+                // One line in a quarter-width tile: the archetype is named in the banner and the source under the mulligan table.
+                Loc.F("Deck.Tile.VsMetaDetail", Percent(archetype.WinRate)),
                 Math.Sign(Math.Round((rate - archetype.WinRate) * 100))));
         }
 

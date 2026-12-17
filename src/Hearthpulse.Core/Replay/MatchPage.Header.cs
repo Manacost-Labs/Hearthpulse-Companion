@@ -38,7 +38,7 @@ public sealed partial class MatchPage
         // A Battlegrounds title is the hero alone (Graphite, review 6): the mode moved into the subtitle so a long hero
         // name never wraps next to the placement block.
         var title = bg ? cards.NameOf(game.HeroCardId)
-            : Loc.F("Match.Header.Versus", local.Class.Length > 0 ? local.Class : game.DeckName ?? Loc.T("Match.You"),
+            : Loc.F("Match.Header.Versus", local.Class.Length > 0 ? local.Class : game.DeckName is { Length: > 0 } named ? DeckName.Display(named) : Loc.T("Match.You"),
                 opponent.Class.Length > 0 ? opponent.Class : Loc.T("Match.Opponent"));
         var subtitle = string.Join(" · ", new[]
         {
@@ -63,7 +63,7 @@ public sealed partial class MatchPage
             }));
             if (game.DeckName is { Length: > 0 } deck)
             {
-                facts.Add(new MatchFact(Loc.T("Match.Fact.Deck"), deck));
+                facts.Add(new MatchFact(Loc.T("Match.Fact.Deck"), DeckName.Display(deck)));
             }
 
             if (game.OpponentArchetype is { Length: > 0 } archetype)

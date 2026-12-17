@@ -27,7 +27,8 @@ public partial class App
             return;
         }
 
-        foreach (var game in ArenaRunsScene.Games().Concat(ArenaRunsScene.UndergroundGames()).Concat(VisualBaseline.Games))
+        ArenaRunsScene.AddTo(_history);
+        foreach (var game in VisualBaseline.Games)
         {
             _history.Add(game);
         }

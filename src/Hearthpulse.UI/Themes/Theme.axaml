@@ -662,13 +662,16 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
     </Style>
-    <!-- Figures of one width, so the numbers in a column line up (WPF: Typography.NumeralAlignment="Tabular") -->
+    <!-- Figures of one width, so the numbers in a column line up (WPF: Typography.NumeralAlignment="Tabular").
+         Grey-scale smoothing: sub-pixel smoothing gave a thin "1" amber and blue fringes, so a muted "1-2" read amber
+         beside a grey "0-2" (WPF draws them grey). -->
     <Style Selector="TextBlock.tabular">
         <Setter Property="FontFeatures">
             <FontFeatureCollection>
                 <FontFeature Tag="tnum" Value="1" />
             </FontFeatureCollection>
         </Setter>
+        <Setter Property="i:GreyText.IsEnabled" Value="True" />
     </Style>
     <Style Selector="TextBlock.icon">
         <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />

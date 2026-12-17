@@ -296,7 +296,8 @@ public sealed partial class MatchPage
             {
                 Revealed = true,
                 Cost = _cards.Get(id)?.Cost ?? 0,
-                Note = revealedNote,
+                // The caption is as wide as the card: "Turn 4" under it, the whole sentence in the tooltip.
+                Note = Loc.F("Match.Reveal.Note", reveal.Turn),
                 Tooltip = $"{revealedName} · {revealedNote}",
             };
         }

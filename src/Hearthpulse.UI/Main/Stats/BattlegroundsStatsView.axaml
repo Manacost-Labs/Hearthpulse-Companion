@@ -19,6 +19,10 @@
         <Style Selector="Border.statsAll">
             <Setter Property="Grid.ColumnSpan" Value="3" />
         </Style>
+        <!-- Too few rated games for a line: the rating card is only as tall as its one line -->
+        <Style Selector="Border.statsShort">
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
     </UserControl.Styles>
     <StackPanel>
         <!-- The period bar sits in the page's tab row, the headline numbers (BgStatTiles) over the banner (BattlegroundsPage) -->
@@ -31,7 +35,7 @@
                 <ColumnDefinition Width="24" />
                 <ColumnDefinition Width="*" MinWidth="250" />
             </Grid.ColumnDefinitions>
-            <Border Classes="card statsLeft" IsVisible="{Binding BgRatingShown}">
+            <Border Name="BgRatingCard" Classes="card statsLeft" Classes.statsShort="{Binding !BgRatingLine}" IsVisible="{Binding BgRatingShown}">
                 <DockPanel>
                     <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                         <c:Ornament Text="{i:Loc Stats.Bg.RatingTitle}" Icon="&#xF012A;" Size="13" HorizontalAlignment="Left" />
@@ -39,7 +43,8 @@
                     <!-- Reading the game client is off: the earlier games' rating stays under the one reason line, new games add none -->
                     <TextBlock DockPanel.Dock="Top" Text="{Binding RatingOffReason}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
                                IsVisible="{Binding BgRatingOffShown}" />
-                    <!-- No games in the period: one line instead of a tall empty chart, so the tier lists stay in view -->
+                    <!-- No games in the period: one line instead of a tall empty chart, so the tier lists stay in view; the card
+                         then ends under it (statsShort) instead of stretching to the places card's height around nothing -->
                     <ContentControl DockPanel.Dock="Top" Classes="emptyState" Tag="&#xF012A;" Content="{Binding BgRatingNote}"
                                     IsVisible="{Binding !BgRatingLine}" />
                     <c:StatsLineChart x:Name="RatingChart" Height="250" Axis="Number" Points="{Binding BgRatingChart}" HoverTemplate="{StaticResource BgHoverCard}"

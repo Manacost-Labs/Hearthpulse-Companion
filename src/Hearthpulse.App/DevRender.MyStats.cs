@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Hearthpulse.App.Main;
+using Hearthpulse.Core.Arena;
 
 namespace Hearthpulse.App;
 
@@ -12,6 +13,13 @@ public partial class App
 {
     private async Task RenderMyStatsAsync(string folder)
     {
+        // The Arena page's runs with the finished one's rewards, whatever ran before in this data copy (as Avalonia does).
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HEARTHPULSE_DATA")))
+        {
+            ArenaRunsScene.AddTo(_history);
+            await _mainViewModel.RefreshAsync();
+        }
+
         foreach (var page in new[] { "Battlegrounds", "Constructed", "Arena" })
         {
             _main.ShowPage(page);

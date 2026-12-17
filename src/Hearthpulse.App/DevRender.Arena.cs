@@ -58,12 +58,7 @@ public partial class App
         var sample = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HEARTHPULSE_DATA"));
         if (sample)
         {
-            foreach (var game in ArenaRunsScene.Games().Concat(ArenaRunsScene.UndergroundGames()))
-            {
-                _history.Add(game);
-            }
-
-            _history.SetArenaRewards(ArenaRunsScene.FinishedKey, ArenaRunsScene.FinishedRewards);
+            ArenaRunsScene.AddTo(_history);
         }
         else
         {

@@ -243,7 +243,7 @@
                                                 <ProgressBar Grid.Column="1" Classes="flat fill" VerticalAlignment="Center" Value="{Binding Share}" />
                                                 <TextBlock Grid.Column="2" Text="{Binding Games}" Width="96" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center" />
                                                 <TextBlock Grid.Column="3" Text="{Binding Time}" Width="72" Classes="caption wide" TextAlignment="Right" VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="4" Text="{Binding Record}" Width="72" Classes="caption wide" TextAlignment="Right" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="4" Text="{Binding Record}" Width="72" Classes="caption wide tabular" TextAlignment="Right" VerticalAlignment="Center" />
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

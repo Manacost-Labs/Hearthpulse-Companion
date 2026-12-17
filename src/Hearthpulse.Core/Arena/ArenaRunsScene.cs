@@ -19,6 +19,21 @@ public static class ArenaRunsScene
     /// <summary>The finished run's key (<see cref="Stats.ArenaRun.Key"/>).</summary>
     public static string FinishedKey => "deck:" + FinishedDeckId.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
+    /// <summary>
+    /// Writes the runs (and the Underground one) with the finished run's rewards into a history, which must be a data
+    /// copy. Every scene that adds the runs adds the rewards with them, so the chip does not depend on which scene ran
+    /// first in that copy: a fresh copy once gave WPF "+ Add rewards" and Avalonia, run after it, 150/40/1.
+    /// </summary>
+    public static void AddTo(HistoryStore history, bool underground = true)
+    {
+        foreach (var game in underground ? Games().Concat(UndergroundGames()) : Games())
+        {
+            history.Add(game);
+        }
+
+        history.SetArenaRewards(FinishedKey, FinishedRewards);
+    }
+
     /// <summary>The games, oldest first.</summary>
     public static IReadOnlyList<GameRecord> Games()
     {

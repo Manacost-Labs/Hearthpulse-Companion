@@ -26,6 +26,7 @@
   "Deck.Tile.OnCoin": "С монеткой",
   "Deck.Tile.OnCoinDetail": "{0}–{1} вторым ходом",
   "Deck.Tile.VsMeta": "Разница с метой",
+  "Deck.Tile.VsMetaDetail": "Архетип: {0}",
 
   "Deck.Chart.Title": "Винрейт по времени",
   "Deck.Chart.Caption": "После каждой игры",

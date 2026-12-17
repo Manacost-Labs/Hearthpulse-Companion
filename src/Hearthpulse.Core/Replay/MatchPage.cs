@@ -226,7 +226,7 @@ public sealed partial class MatchPage
         if (deck is not null && deck.Cards.Count > 0)
         {
             list = deck.Cards.Select(kv => (cards.Get(kv.Key)?.Id ?? kv.Key.ToString(CultureInfo.InvariantCulture), kv.Value));
-            note = Loc.F("Match.Deck.Note", game.DeckName ?? Loc.T("Match.Deck.Default"), deck.CardCount);
+            note = Loc.F("Match.Deck.Note", game.DeckName is { Length: > 0 } name ? DeckName.Display(name) : Loc.T("Match.Deck.Default"), deck.CardCount);
         }
         else
         {

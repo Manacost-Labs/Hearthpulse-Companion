@@ -20,7 +20,17 @@
                 <ColumnDefinition Width="24" />
                 <ColumnDefinition Width="*" MinWidth="300" />
             </Grid.ColumnDefinitions>
-            <Border Style="{StaticResource Card}" Visibility="{Binding BgRatingShown, Converter={StaticResource Vis}}">
+            <Border x:Name="BgRatingCard" Visibility="{Binding BgRatingShown, Converter={StaticResource Vis}}">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                        <!-- Too few rated games for a line: the rating card is only as tall as its one line -->
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BgRatingLine}" Value="False">
+                                <Setter Property="VerticalAlignment" Value="Top" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <DockPanel>
                     <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                         <c:Ornament Text="{i:Loc Stats.Bg.RatingTitle}" Icon="&#xF012A;" Size="13" HorizontalAlignment="Left" />
@@ -28,7 +38,8 @@
                     <!-- Reading the game client is off: the earlier games' rating stays under the one reason line, new games add none -->
                     <TextBlock DockPanel.Dock="Top" Text="{Binding RatingOffReason}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Visibility="{Binding BgRatingOffShown, Converter={StaticResource Vis}}" />
-                    <!-- No games in the period: one line instead of a tall empty chart, so the tier lists stay in view -->
+                    <!-- No games in the period: one line instead of a tall empty chart, so the tier lists stay in view; the card
+                         then ends under it instead of stretching to the places card's height around nothing -->
                     <ContentControl DockPanel.Dock="Top" Style="{DynamicResource EmptyState}" Tag="&#xF012A;" Content="{Binding BgRatingNote}"
                                     Visibility="{Binding BgRatingLine, Converter={StaticResource Vis}, ConverterParameter=!}" />
                     <c:StatsLineChart x:Name="RatingChart" Height="250" Axis="Number" Points="{Binding BgRatingChart}" HoverTemplate="{StaticResource BgHoverCard}"

@@ -128,11 +128,13 @@ HEARTHPULSE.NET ACCOUNT
   after they end (mode, start time and length, turns, result, place or
   rank, rating, heroes and classes, your deck name, code and archetype, the
   Battlegrounds lobby's tribes and anomaly, tavern tier, final board and
-  fights, the heroes you were offered, who went first, your Arena score and
-  the opponent's archetype once their cards showed it). Never your
+  fights, the heroes you were offered, your Discover, trinket and quest picks
+  with what was offered, who went first, your mulligan, your Arena score and
+  final Arena deck, the opponent's archetype once their cards showed it and
+  the cards they played face up). Never your
   BattleTag, your opponent's name or anything hidden in the game. On by
-  default while you are signed in; turn it off in Settings > Account, "Send
-  games to my profile". On the site's account page you can see, download or
+  default while you are signed in, with no question first; turn it off in
+  Settings > Account, "Send games to my profile". On the site's account page you can see, download or
   delete what the app sent.
 - A replay goes to the site only when you upload it from History and
   confirm. It is kept there for 180 days; delete it in History or on the

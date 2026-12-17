@@ -4,6 +4,8 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using Hearthpulse.App.Infrastructure;
 using Hearthpulse.Core;
+using Hearthpulse.Core.Cards;
+using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
 using Hearthpulse.Core.Replay3D;
@@ -130,6 +132,64 @@ public sealed class Replay3DContractTests : IDisposable
     }
 
     [Fact]
+    public void The_replay_tab_shows_the_3d_board_in_place_of_the_table_and_takes_its_step_back()
+    {
+        Loc.Instance.SetLanguage(Loc.English);
+        BuildPack();
+        _assets = _pack;
+        var history = TestHistory.At(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N") + ".db"));
+        var store = new ReplayStore(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N")));
+        var game = new GameRecord
+        {
+            Key = "replay3d-inline", StartedAt = new DateTime(2026, 12, 17, 11, 0, 0), EndedAt = new DateTime(2026, 12, 17, 11, 6, 0),
+            Mode = "Ranked", GameType = "GT_RANKED", Format = "FT_STANDARD", Result = "Win", PlayerClass = "MAGE", OpponentClass = "WARRIOR", Turns = 3,
+        };
+        game = game with { Replay = store.Save(game.Key, ReplayFile.Write(new ReplayHeader(), MatchStepExportTests.ConstructedEvents)) };
+        Directory.CreateDirectory(Path.Combine(_root, "recent"));
+        File.WriteAllText(Path.Combine(_root, "recent", "a.hpr"), "hpr");
+        var main = new WpfMain(history, new AppSettings(), TestApp.Data) { Background = BackgroundWork.Inline, ReplayPlayer = _server };
+        var model = new Hearthpulse.App.Main.Match.MatchViewModel(main);
+        model.Show(MatchPage.Load(game, store, CardDb.Empty, null));
+        model.Frame = 3;
+        model.SetReplay3D(ReplayShelf.Recent, "a.hpr");
+
+        // The table first; the board takes the page at the step on screen.
+        Assert.True(model.ShowReplay3D);
+        Assert.False(model.Replay3DInline);
+        Assert.True(model.ShowReplay2D);
+        Assert.Null(model.Inline3D);
+        model.Replay3DInline = true;
+        Assert.False(model.ShowReplay2D);
+        Assert.False(model.Replay2DInline);
+        var board = Assert.IsType<WpfReplay3D>(model.Inline3D);
+        Assert.Contains("step=3", board.Url.Query, StringComparison.Ordinal);
+        Assert.True(board.ShowPlayer);
+
+        // The page let go on step 5: the table shows it.
+        board.ReportStep(5);
+        Assert.Equal(5, model.Frame);
+        model.Replay2DInline = true;
+        Assert.Null(model.Inline3D);
+        Assert.True(model.ShowReplay2D);
+
+        // The choice stays for the next game; a game the player cannot play shows the table.
+        model.Replay3DInline = true;
+        model.SetReplay3D(ReplayShelf.Imported, "c.hpr");
+        Assert.False(model.Replay3DInline);
+        Assert.Null(model.Inline3D);
+        Assert.True(model.ShowReplay2D);
+        model.SetReplay3D(ReplayShelf.Recent, "a.hpr");
+        Assert.True(model.Replay3DInline);
+        Assert.NotNull(model.Inline3D);
+
+        // Another game's page letting go does not move this one.
+        var old = model.Inline3D!;
+        model.Clear();
+        old.ReportStep(1);
+        Assert.Null(model.Inline3D);
+    }
+
+    [Fact]
     public void The_settings_card_keeps_a_pack_folder_refuses_another_and_forgets_it()
     {
         Loc.Instance.SetLanguage(Loc.English);
@@ -190,13 +250,13 @@ public sealed class Replay3DContractTests : IDisposable
         Assert.Equal(model.Title, window.Title);
         Assert.Equal(960, window.MinWidth);
         Assert.Equal(600, window.MinHeight);
-        Assert.Equal(Visibility.Collapsed, ((ContentControl)window.FindName("WebHost")).Visibility);
-        var command = (TextBox)window.FindName("BuildCommandBox");
+        Assert.Equal(Visibility.Collapsed, ((ContentControl)window.Player.FindName("WebHost")).Visibility);
+        var command = (TextBox)window.Player.FindName("BuildCommandBox");
         Assert.Equal(Visibility.Visible, command.Visibility);
         Assert.True(command.IsReadOnly);
         Assert.Equal(model.BuildCommand, command.Text);
-        Assert.Equal(Visibility.Visible, ((Button)window.FindName("CheckAgainButton")).Visibility);
-        var browser = (Button)window.FindName("BrowserButton");
+        Assert.Equal(Visibility.Visible, ((Button)window.Player.FindName("CheckAgainButton")).Visibility);
+        var browser = (Button)window.Player.FindName("BrowserButton");
         Assert.Equal(Visibility.Collapsed, browser.Visibility);
         Assert.Equal(Loc.T("Replay3D.OpenInBrowser"), AutomationProperties.GetName(browser));
 

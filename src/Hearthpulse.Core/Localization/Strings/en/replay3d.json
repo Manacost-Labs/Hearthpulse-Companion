@@ -1,6 +1,10 @@
 {
   "Replay3D.Open": "3D replay",
   "Replay3D.OpenTip": "3D replay: the game on the Hearthstone board in a window of its own, from this step",
+  "Replay3D.View2D": "Table",
+  "Replay3D.View3D": "3D board",
+  "Replay3D.ViewTip": "How the replay is shown: as the table of steps or on the 3D Hearthstone board right here",
+  "Replay3D.OpenWindow": "Open the 3D replay in a window of its own",
   "Replay3D.WindowTitle": "{0} — 3D replay",
   "Replay3D.Versus": "{0} vs {1}",
   "Replay3D.Loading": "Loading the 3D replay…",

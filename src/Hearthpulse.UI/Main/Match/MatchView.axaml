@@ -251,6 +251,19 @@
 
             <!-- ===== Replay: the player (timeline over the bar), then the table of the mode ===== -->
             <StackPanel IsVisible="{Binding ShowReplay}" i:Motion.RevealOnShow="True">
+                <!-- Table of steps or the 3D board right here (docs/replay-3d.md); for a game the 3D player can play -->
+                <Border Classes="segmentBar" HorizontalAlignment="Left" Margin="0,0,0,12" ToolTip.Tip="{i:Loc Replay3D.ViewTip}" IsVisible="{Binding ShowReplay3D}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Name="View2D" Classes="segment" Content="{i:Loc Replay3D.View2D}" GroupName="ReplayView" IsChecked="{Binding Replay2DInline}" />
+                        <RadioButton Name="View3D" Classes="segment" Content="{i:Loc Replay3D.View3D}" GroupName="ReplayView" IsChecked="{Binding Replay3DInline}" />
+                    </StackPanel>
+                </Border>
+                <!-- The 3D board, 16:9 at the page's width -->
+                <Border Classes="card" Padding="0" Margin="0,0,0,24" ClipToBounds="True" Background="#FF0B0D12" IsVisible="{Binding Replay3DInline}">
+                    <mt:ReplayPlayerView Name="Inline3D" Inline="True" DataContext="{Binding Inline3D}" WindowRequested="OnInline3DWindow" />
+                </Border>
+
+                <StackPanel IsVisible="{Binding ShowReplay2D}">
                 <Border Classes="card" Padding="16,12" Margin="0,0,0,24">
                     <StackPanel>
                         <!-- "Turn" (G) on the left; the bookmark, ‹ "Bookmarks" › on the right (two lines at phone width) -->
@@ -487,6 +500,7 @@
                     <TextBlock DockPanel.Dock="Left" Text="&#xF05D6;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Negative}" Margin="0,0,6,0" VerticalAlignment="Center" />
                     <TextBlock Text="{i:Loc Match.Player.Truncated}" Classes="caption" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </DockPanel>
+                </StackPanel>
             </StackPanel>
 
             <!-- ===== Decks ===== -->

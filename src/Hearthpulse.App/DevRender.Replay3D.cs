@@ -56,6 +56,27 @@ public partial class App
             }
 
             window.Close();
+
+            // The board in the match page itself (the Replay tab's "3D board"): the page as WPF draws it, and the page's
+            // own picture of the board.
+            page.Replay3DInline = true;
+            await Task.Delay(TimeSpan.FromSeconds(15));
+            _main.UpdateLayout();
+            Save(_main, Path.Combine(folder, "replay3d-inline.png"));
+            report.Add($"inline: {page.Replay3DInline}, model: {page.Inline3D is not null}");
+            if (_main.MatchDetails.FindName("Inline3D") is ReplayPlayerView { Web.CoreWebView2: { } inline } view)
+            {
+                await using var picture = File.Create(Path.Combine(folder, "replay3d-inline-page.png"));
+                await inline.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, picture);
+                report.Add($"inline view: {view.ActualWidth:0} x {view.ActualHeight:0}, step: {await ReplayPlayerView.StepOfAsync(view.Web!)}");
+            }
+            else
+            {
+                var found = _main.MatchDetails.FindName("Inline3D") as ReplayPlayerView;
+                report.Add($"no inline web view (view: {found is not null}, loaded: {found?.IsLoaded}, context: {found?.DataContext?.GetType().Name}, web: {found?.Web is not null})");
+            }
+
+            page.Replay3DInline = false;
             page.Back.Execute(null);
         }
         finally

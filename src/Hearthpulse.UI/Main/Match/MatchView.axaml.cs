@@ -110,6 +110,31 @@ public partial class MatchView : UserControl
         }
     }
 
+    /// <summary>
+    /// The 3D board's "window" button: the game in its own window from the board's step, and the page back on the table
+    /// there (one player drawing at a time).
+    /// </summary>
+    private void OnInline3DWindow(object? sender, int step) => OpenInline3DWindowAsync(step).Forget("3D replay window from the board");
+
+    private async Task OpenInline3DWindowAsync(int step)
+    {
+        if (_model is not { } model)
+        {
+            return;
+        }
+
+        if (step >= 0)
+        {
+            model.Frame = step;
+        }
+
+        model.Replay3DInline = false;
+        if (await model.Replay3DAsync().ConfigureAwait(true) is { } replay)
+        {
+            ReplayPlayerWindow.Open(replay, TopLevel.GetTopLevel(this) as Window);
+        }
+    }
+
     /// <summary>The window hidden to the tray (its <c>Hide()</c>): the playback stops instead of drawing steps nobody sees.</summary>
     private void OnWindowChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
@@ -135,7 +160,8 @@ public partial class MatchView : UserControl
     /// </summary>
     private void OnPlayerKey(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || _model is not { ShowReplay: true } model || model.TurnsOpen || TurnBox.IsDropDownOpen)
+        // On the 3D board the keys are the page's own.
+        if (e.Handled || _model is not { ShowReplay: true, Replay3DInline: false } model || model.TurnsOpen || TurnBox.IsDropDownOpen)
         {
             return;
         }
@@ -419,7 +445,8 @@ public partial class MatchView : UserControl
     /// <summary>The Replay tab on screen: the page takes the keyboard focus (unless a control in it already has it).</summary>
     private void FocusPlayer()
     {
-        if (_model is { ShowReplay: true } && IsVisible && !IsKeyboardFocusWithin)
+        // Not on the 3D board: a click there gives its page the keys.
+        if (_model is { ShowReplay: true, Replay3DInline: false } && IsVisible && !IsKeyboardFocusWithin)
         {
             Dispatcher.UIThread.Post(() => Focus(), DispatcherPriority.Input);
         }

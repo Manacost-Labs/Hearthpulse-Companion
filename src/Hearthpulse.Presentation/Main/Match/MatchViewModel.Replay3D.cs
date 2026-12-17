@@ -39,13 +39,95 @@ public sealed partial class MatchViewModel
         _replay3DName = fileName;
         Raise(nameof(ShowReplay3D));
         Raise(nameof(Replay3DTip));
+        RaiseInline3D();
+        // The next game opens as the last one was shown: on the 3D board when it was, at this game's step.
+        LoadInline3D();
+    }
+
+    private bool _prefer3D;
+    private Replay3DViewModel? _inline3D;
+    private int _inline3DLoad;
+
+    /// <summary>
+    /// The Replay tab's "3D board" (owner 17.12: the replay right in the client): the player's page in place of the
+    /// table of steps, on the match page itself. The choice stays for the next game opened; the window stays for a
+    /// second screen.
+    /// </summary>
+    public bool Replay3DInline
+    {
+        get => _prefer3D && ShowReplay3D;
+        set
+        {
+            if (_prefer3D == value || (value && !ShowReplay3D))
+            {
+                return;
+            }
+
+            _prefer3D = value;
+            RaiseInline3D();
+            LoadInline3D();
+        }
+    }
+
+    /// <summary>The "Table" segment: the other side of <see cref="Replay3DInline"/>.</summary>
+    public bool Replay2DInline { get => !Replay3DInline; set => Replay3DInline = !value; }
+
+    /// <summary>The table of steps (the 2D player and its tables) on the Replay tab: not while the 3D board is there.</summary>
+    public bool ShowReplay2D => !Replay3DInline;
+
+    /// <summary>The page in the Replay tab, at the step on screen when the board was chosen; null on the table.</summary>
+    public Replay3DViewModel? Inline3D { get => _inline3D; private set => Set(ref _inline3D, value); }
+
+    /// <summary>Opens the game on screen on the board, or lets the page go (its web view and its GPU work with it).</summary>
+    private void LoadInline3D()
+    {
+        var load = ++_inline3DLoad;
+        if (!Replay3DInline)
+        {
+            Inline3D = null;
+            return;
+        }
+
+        if (Inline3D is { } shown && string.Equals(shown.Key, _replay3DName, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        Inline3D = null;
+        LoadInline3DAsync(load).Forget("3D replay in the match page");
+    }
+
+    private async Task LoadInline3DAsync(int load)
+    {
+        var name = _replay3DName;
+        // Back on the table at the board's step, when it is still this game.
+        var replay = await Replay3DAsync(step =>
+        {
+            if (string.Equals(_replay3DName, name, StringComparison.Ordinal))
+            {
+                Frame = step;
+            }
+        }).ConfigureAwait(true);
+        if (load == _inline3DLoad && Replay3DInline)
+        {
+            Inline3D = replay;
+        }
+    }
+
+    private void RaiseInline3D()
+    {
+        Raise(nameof(Replay3DInline));
+        Raise(nameof(Replay2DInline));
+        Raise(nameof(ShowReplay2D));
     }
 
     /// <summary>
     /// The window to open for the game on screen, at the step on screen; null when it cannot play (the file went). The
     /// view opens it, or brings up the one already open for this game (<see cref="Replay3DViewModel.Key"/>).
     /// </summary>
-    public async Task<Replay3DViewModel?> Replay3DAsync()
+    public Task<Replay3DViewModel?> Replay3DAsync() => Replay3DAsync(null);
+
+    private async Task<Replay3DViewModel?> Replay3DAsync(Action<int>? left)
     {
         if (_owner.ReplayPlayer is not { } server || _replay3DName is not { } name || Header is not { } header)
         {
@@ -69,6 +151,7 @@ public sealed partial class MatchViewModel
         return new Replay3DViewModel(server, name, TitleOf(header), url, state, _owner.Settings.HearthstonePath)
         {
             Background = _owner.Background,
+            Left = left,
         };
     }
 

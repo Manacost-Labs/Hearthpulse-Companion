@@ -1,7 +1,8 @@
 # 3D replay (match page → "3D replay")
 
 The match page's "3D replay" button plays the game's replay file in the hearthpulse-replay player: the Hearthstone
-board, card frames and models, in a window of its own, starting from the step on screen. Both UIs have it. The window
+board, card frames and models, right in the Replay tab or in a window of its own, starting from the step on screen.
+Both UIs have it. The window
 shows the player's page in the system web view. "Open in browser" shows the same page in the default browser.
 
 ## Pieces
@@ -91,6 +92,19 @@ it, because the page uses its own keys.
 - In both, a link that opens a new window goes to the default browser (http and https only).
 - The native web view draws over everything in its place, so "Open in browser" is a small icon in a bar above the
   page, not a button on it.
+
+### In the match page
+
+The Replay tab has a "Table / 3D board" switch when the player can play the game. On "3D board" the same page
+(`ReplayPlayerView`, the view the window uses) takes the place of the table of steps, 16:9 at the page's width, opened
+at the step on screen. The choice stays for the next game opened. Back on "Table", the view reads the player's
+`data-step` before its web view goes (`Replay3DViewModel.ReportStep`), and the table opens at that step. The table
+lets the page go, with its GPU work.
+
+- WPF: the WebView2 is a native window, drawn over WPF. It is clipped to the page's scroll viewer by hand
+  (`SetWindowRgn`), so it scrolls with the page and never covers the header.
+- Avalonia: `NativeWebView` in the same place.
+- The bar above the page has "Open in a window" for a second screen, and "Open in browser".
 
 The window shows a notice in place of the page when the page cannot play:
 

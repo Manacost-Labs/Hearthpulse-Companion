@@ -1,0 +1,319 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Hearthpulse.App.Infrastructure;
+using Hearthpulse.Core;
+using Hearthpulse.Core.Accounts;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+
+namespace Hearthpulse.App.Main.Match;
+
+/// <summary>
+/// The 3D replay's page (<c>docs/replay-3d.md</c>) for its <see cref="Replay3DViewModel"/> (the DataContext): the
+/// player in WebView2, its profile in the app's cache (<c>cache/webview2</c>), or the notice when the pack or the
+/// runtime is missing. A <see cref="WebView2"/> (a window of its own: the fastest way the page is drawn) in its window
+/// and in the match page (<see cref="Inline"/>); there it is clipped to the page's scroll viewer by hand (a window is
+/// drawn over WPF, so the page would scroll it over the header). The composition control would need the Windows SDK
+/// projection (a ~25 MB assembly) and copies each frame. A new model replaces the page; none lets it go, with its GPU work.
+/// </summary>
+public partial class ReplayPlayerView : UserControl
+{
+    // The player's background (its CSS): the page area stays this colour until the first frame is drawn.
+    private static readonly System.Drawing.Color PageBackground = System.Drawing.Color.FromArgb(0x0B, 0x0D, 0x12);
+    // The player's frame is 16:9; the bar above it (status, window, browser) and the least it is shown at.
+    private const double BarHeight = 40;
+    private const double MinPageHeight = 360;
+
+    private Replay3DViewModel? _model;
+    private FrameworkElement? _web;
+    private int _generation;
+    private ScrollViewer? _scroller;
+    private Int32Rect? _clip;
+
+    public ReplayPlayerView()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, e) => Attach(e.NewValue as Replay3DViewModel);
+        Loaded += (_, _) =>
+        {
+            Watch(Inline ? FindScroller() : null);
+            ShowPage();
+        };
+        Unloaded += (_, _) => Watch(null);
+    }
+
+    /// <summary>In the match page: drawn in its visuals, 16:9 at the page's width, with a "window" button.</summary>
+    public bool Inline
+    {
+        get;
+        set
+        {
+            field = value;
+            WindowCorner.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+            InvalidateMeasure();
+        }
+    }
+
+    /// <summary>The web view on screen (null before the page or without a runtime), for the render check.</summary>
+    internal IWebView2? Web => _web as IWebView2;
+
+    /// <summary>"Open in a window" was pressed in the match page: the page there takes the game from this step.</summary>
+    public event EventHandler<int>? WindowRequested;
+
+    /// <summary>Lets the page go (the window closed): the step it was on goes back to its model.</summary>
+    public void Release() => Attach(null);
+
+    protected override Size MeasureOverride(Size constraint)
+    {
+        var size = base.MeasureOverride(constraint);
+        if (!Inline || double.IsInfinity(constraint.Width))
+        {
+            return size;
+        }
+
+        return new Size(constraint.Width, Math.Max(MinPageHeight, constraint.Width * 9 / 16) + BarHeight);
+    }
+
+    private void Attach(Replay3DViewModel? model)
+    {
+        if (ReferenceEquals(model, _model))
+        {
+            return;
+        }
+
+        if (_model is { } old)
+        {
+            old.PropertyChanged -= OnModelChanged;
+            LetGo(old);
+        }
+
+        _model = model;
+        if (model is not null)
+        {
+            model.PropertyChanged += OnModelChanged;
+            ShowPage();
+        }
+    }
+
+    /// <summary>The page goes: the step it was on is read off it first (the table takes it up), then the web view goes.</summary>
+    private void LetGo(Replay3DViewModel model)
+    {
+        _generation++;
+        var web = _web;
+        _web = null;
+        WebHost.Content = null;
+        if (web is null)
+        {
+            return;
+        }
+
+        LetGoAsync(model, web).Forget("3D replay page");
+    }
+
+    private static async Task LetGoAsync(Replay3DViewModel model, FrameworkElement web)
+    {
+        try
+        {
+            if (web is IWebView2 { CoreWebView2: not null } view)
+            {
+                model.ReportStep(await StepOfAsync(view).ConfigureAwait(true));
+            }
+        }
+        finally
+        {
+            (web as IDisposable)?.Dispose();
+        }
+    }
+
+    /// <summary>The player's step (<c>.hp-player</c>'s <c>data-step</c>); -1 when the page has none yet.</summary>
+    internal static async Task<int> StepOfAsync(IWebView2 view)
+    {
+        try
+        {
+            var json = await view.ExecuteScriptAsync("document.querySelector('.hp-player')?.dataset.step ?? ''").ConfigureAwait(true);
+            var text = json.Trim('"');
+            return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var step) ? step : -1;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or COMException or ObjectDisposedException)
+        {
+            return -1;
+        }
+    }
+
+    private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Replay3DViewModel.ShowPlayer))
+        {
+            // "Check again" found the pack: the page loads now.
+            ShowPage();
+        }
+    }
+
+    private void OnOpenWindow(object sender, RoutedEventArgs e) => OpenWindowAsync().Forget("3D replay window from the match page");
+
+    private async Task OpenWindowAsync()
+    {
+        var step = _web is IWebView2 { CoreWebView2: not null } view ? await StepOfAsync(view).ConfigureAwait(true) : -1;
+        WindowRequested?.Invoke(this, step);
+    }
+
+    private void ShowPage()
+    {
+        if (_web is not null || _model is not { ShowPlayer: true } model || !IsLoaded)
+        {
+            return;
+        }
+
+        ShowPageAsync(model, ++_generation).Forget("3D replay web view");
+    }
+
+    private async Task ShowPageAsync(Replay3DViewModel model, int generation)
+    {
+        var element = new WebView2 { DefaultBackgroundColor = PageBackground };
+        var web = (IWebView2)element;
+        _web = element;
+        _clip = null;
+        element.SizeChanged += (_, _) => ClipToPage();
+        element.LayoutUpdated += (_, _) => ClipToPage();
+        bool Gone() => generation != _generation;
+        try
+        {
+            var folder = Path.Combine(AppPaths.Cache, "webview2");
+            var environment = await CoreWebView2Environment.CreateAsync(null, folder).ConfigureAwait(true);
+            if (Gone())
+            {
+                (element as IDisposable)?.Dispose();
+                return;
+            }
+
+            WebHost.Content = element;
+            await web.EnsureCoreWebView2Async(environment).ConfigureAwait(true);
+            if (Gone())
+            {
+                return;
+            }
+
+            var settings = web.CoreWebView2.Settings;
+            settings.AreDevToolsEnabled = false;
+            settings.IsStatusBarEnabled = false;
+            settings.AreDefaultContextMenusEnabled = false;
+            // A link in the page opens in the browser, not in a second web view window.
+            web.CoreWebView2.NewWindowRequested += (_, e) =>
+            {
+                e.Handled = true;
+                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var link) && (link.Scheme == Uri.UriSchemeHttps || link.Scheme == Uri.UriSchemeHttp))
+                {
+                    SystemBrowser.Open(link);
+                }
+            };
+            web.Source = model.Url;
+            ClipToPage();
+        }
+        catch (Exception ex) when (Gone() && ex is ObjectDisposedException or OperationCanceledException or InvalidOperationException)
+        {
+            // Let go while the web view was starting: nothing to show it in.
+        }
+        catch (WebView2RuntimeNotFoundException ex)
+        {
+            Diag.Info($"3D replay: no WebView2 runtime ({ex.Message})");
+            NoWebView(model, element, generation);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or COMException or IOException or UnauthorizedAccessException)
+        {
+            Diag.Error("3D replay: the web view did not start", ex);
+            NoWebView(model, element, generation);
+        }
+    }
+
+    private void NoWebView(Replay3DViewModel model, FrameworkElement web, int generation)
+    {
+        (web as IDisposable)?.Dispose();
+        if (generation != _generation)
+        {
+            return;
+        }
+
+        WebHost.Content = null;
+        _web = null;
+        model.WebViewMissing = true;
+    }
+
+    /// <summary>The page's scroll viewer (the match page's), whose viewport the inline page is clipped to.</summary>
+    private ScrollViewer? FindScroller()
+    {
+        for (DependencyObject? at = VisualTreeHelper.GetParent(this); at is not null; at = VisualTreeHelper.GetParent(at))
+        {
+            if (at is ScrollViewer scroller)
+            {
+                return scroller;
+            }
+        }
+
+        return null;
+    }
+
+    private void Watch(ScrollViewer? scroller)
+    {
+        if (_scroller is not null)
+        {
+            _scroller.ScrollChanged -= OnScrolled;
+        }
+
+        _scroller = scroller;
+        if (scroller is not null)
+        {
+            scroller.ScrollChanged += OnScrolled;
+        }
+
+        _clip = null;
+        ClipToPage();
+    }
+
+    private void OnScrolled(object sender, ScrollChangedEventArgs e) => ClipToPage();
+
+    /// <summary>
+    /// The web view's window drawn only where the page's viewport shows it (device pixels of the window): none when the
+    /// page has scrolled it out, all of it (no region) when it is all in view. Set only when it changes.
+    /// </summary>
+    private void ClipToPage()
+    {
+        if (_web is not WebView2 { Handle: var hwnd } web || hwnd == IntPtr.Zero || _scroller is not { } scroller || !web.IsVisible
+            || !scroller.IsAncestorOf(web) || web.ActualWidth <= 0 || web.ActualHeight <= 0)
+        {
+            return;
+        }
+
+        var box = web.TransformToAncestor(scroller).TransformBounds(new Rect(web.RenderSize));
+        var view = Rect.Intersect(box, new Rect(0, 0, scroller.ViewportWidth, scroller.ViewportHeight));
+        var dpi = VisualTreeHelper.GetDpi(web);
+        Int32Rect clip;
+        if (view.IsEmpty)
+        {
+            clip = new Int32Rect(0, 0, 0, 0);
+        }
+        else
+        {
+            var left = (int)Math.Floor((view.Left - box.Left) * dpi.DpiScaleX);
+            var top = (int)Math.Floor((view.Top - box.Top) * dpi.DpiScaleY);
+            clip = new Int32Rect(left, top, (int)Math.Ceiling((view.Right - box.Left) * dpi.DpiScaleX) - left, (int)Math.Ceiling((view.Bottom - box.Top) * dpi.DpiScaleY) - top);
+        }
+
+        var whole = view.Width >= box.Width - 0.5 && view.Height >= box.Height - 0.5;
+        if (whole ? _clip is null : _clip == clip)
+        {
+            return;
+        }
+
+        _clip = whole ? null : clip;
+        var region = whole ? IntPtr.Zero : Native.CreateRectRgn(clip.X, clip.Y, clip.X + clip.Width, clip.Y + clip.Height);
+        if (Native.SetWindowRgn(hwnd, region, true) == 0 && region != IntPtr.Zero)
+        {
+            Native.DeleteObject(region);
+        }
+    }
+}

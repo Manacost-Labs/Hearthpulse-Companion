@@ -1,6 +1,10 @@
 {
   "Replay3D.Open": "3D-повтор",
   "Replay3D.OpenTip": "3D-повтор: игра на столе Hearthstone в отдельном окне, с этого шага",
+  "Replay3D.View2D": "Таблица",
+  "Replay3D.View3D": "3D-стол",
+  "Replay3D.ViewTip": "Как показывать повтор: таблицей шагов или на 3D-столе Hearthstone прямо здесь",
+  "Replay3D.OpenWindow": "Открыть 3D-повтор в отдельном окне",
   "Replay3D.WindowTitle": "{0} — 3D-повтор",
   "Replay3D.Versus": "{0} против {1}",
   "Replay3D.Loading": "Загружаем 3D-повтор…",

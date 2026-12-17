@@ -100,6 +100,21 @@ public sealed class Replay3DViewModel : Observable
     /// <summary>The browser plays only with the pack and the page there, like the window.</summary>
     public bool CanOpenInBrowser => _state == ReplayPlayerState.Ready;
 
+    /// <summary>
+    /// The step the page was on when it was let go (the view reads it off the page before its web view goes): the match
+    /// page's table takes it up, so "Table" after "3D board" shows the same moment.
+    /// </summary>
+    internal Action<int>? Left { get; init; }
+
+    /// <summary>The view let the page go on <paramref name="step"/> (the player's <c>data-step</c>).</summary>
+    public void ReportStep(int step)
+    {
+        if (step >= 0)
+        {
+            Left?.Invoke(step);
+        }
+    }
+
     /// <summary>What the last action did ("could not open the browser"), or empty.</summary>
     public string Status { get => _status; private set => Set(ref _status, value); }
 

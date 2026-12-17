@@ -1,0 +1,46 @@
+<UserControl x:Class="Hearthpulse.UI.Main.Match.ReplayPlayerView"
+             x:DataType="mt:Replay3DViewModel"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i="using:Hearthpulse.UI.Infrastructure"
+             xmlns:mt="using:Hearthpulse.UI.Main.Match"
+             Focusable="False">
+    <!-- docs/replay-3d.md: the 3D replay's page (DataContext: Replay3DViewModel), in its window or in the match page's
+         Replay tab. WPF twin: App/Main/Match/ReplayPlayerView.xaml. -->
+    <Grid RowDefinitions="Auto,*">
+        <!-- "Open in browser" above the page (a native web view is drawn over everything in its place): the same replay in a
+             full browser, its own window and screen -->
+        <DockPanel Margin="12,4,8,4" IsVisible="{Binding ShowPlayer}">
+            <Button Name="BrowserCorner" DockPanel.Dock="Right" Classes="icon" Content="&#xF03CC;" Command="{Binding OpenInBrowser}"
+                    ToolTip.Tip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenPageInBrowser}" />
+            <Button Name="WindowCorner" DockPanel.Dock="Right" Classes="icon" Content="&#xF05B2;" Margin="0,0,4,0" Click="OnOpenWindow"
+                    ToolTip.Tip="{i:Loc Replay3D.OpenWindow}" AutomationProperties.Name="{i:Loc Replay3D.OpenWindow}" IsVisible="False" />
+            <TextBlock Text="{Binding Status}" Classes="caption cardNote" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <TextBlock Name="LoadingText" Grid.Row="1" Text="{i:Loc Replay3D.Loading}" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   IsVisible="{Binding ShowPlayer}" />
+        <!-- Created in the code once the page can be shown -->
+        <ContentControl Name="WebHost" Grid.Row="1" Focusable="False" IsVisible="{Binding ShowPlayer}" />
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowNotice}">
+            <Border Classes="card" MaxWidth="720" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="{Binding NoticeTitle}" Classes="h2" FontSize="{StaticResource FontSizeSubhead}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding NoticeText}" Classes="caption" TextWrapping="Wrap" Margin="0,12,0,0" />
+                    <TextBox Name="BuildCommandBox" Text="{Binding BuildCommand, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Margin="0,16,0,0"
+                             FontFamily="Consolas,Menlo,DejaVu Sans Mono,monospace" AutomationProperties.Name="{Binding NoticeTitle}"
+                             IsVisible="{Binding ShowBuildCommand}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Name="CheckAgainButton" Classes="primary" Content="{i:Loc Replay3D.CheckAgain}" Command="{Binding CheckAgain}"
+                                AutomationProperties.Name="{i:Loc Replay3D.CheckAgain}" Margin="0,0,8,0" IsVisible="{Binding ShowBuildCommand}" />
+                        <Button Name="BrowserButton" Classes="ghost" Content="{i:Loc Replay3D.OpenInBrowser}" Command="{Binding OpenInBrowser}"
+                                ToolTip.Tip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenInBrowser}"
+                                IsVisible="{Binding CanOpenInBrowser}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Status}" Classes="caption cardNote" TextWrapping="Wrap" Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

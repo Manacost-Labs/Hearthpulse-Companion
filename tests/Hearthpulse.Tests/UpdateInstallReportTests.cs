@@ -74,7 +74,9 @@ public sealed class UpdateInstallReportTests : IDisposable
         var report = Take("0.14.0");
 
         Assert.Equal(new InstallReport("0.15.0", Succeeded: false, ExitCode: 2, FailedAttempts: 1, RolledBack: true), report);
-        Assert.Equal(Loc.F("Core.Update.InstallFailed", "0.15.0"), report!.Message());
+        // The helper put the old version back: the message says so before the failure itself.
+        Assert.Equal(Loc.F("Core.Update.RolledBack", "0.15.0", UpdateService.CurrentVersion) + " " + Loc.F("Core.Update.InstallFailed", "0.15.0"), report!.Message());
+        Assert.Equal(Loc.F("Core.Update.InstallFailed", "0.15.0"), (report with { RolledBack = false }).Message());
         Assert.False(File.Exists(Path.Combine(State, InstallState.PendingFile)));
         Assert.False(File.Exists(Path.Combine(State, InstallState.ResultFile)));
         // The staged file stays: the install is tried again at the next exit.

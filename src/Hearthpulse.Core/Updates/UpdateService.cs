@@ -237,6 +237,48 @@ public static partial class UpdateService
     internal static async Task<UpdateCheck> CheckForUpdateAsync(HttpClient http, UpdateTarget target, UpdateContext context,
         CancellationToken cancellationToken, bool repair = false)
     {
+        var api = await CheckApiAsync(http, target, context, cancellationToken, repair).ConfigureAwait(false);
+        if (api.Outcome != UpdateCheckOutcome.Failed)
+        {
+            return api;
+        }
+
+        // The API could not be asked: the signed latest.json of the newest release instead. Only a manifest a trusted key
+        // signed counts; anything else leaves the API's failure as the answer. GitHub's limit still decides when the
+        // API is asked next (RetryAfter is kept).
+        var fallback = await CheckFallbackAsync(http, target, context, cancellationToken, repair).ConfigureAwait(false);
+        return fallback is null ? api : fallback with { RetryAfter = api.RetryAfter };
+    }
+
+    /// <summary>The check through the fallback feed; null when it gives no trustworthy answer.</summary>
+    private static async Task<UpdateCheck?> CheckFallbackAsync(HttpClient http, UpdateTarget target, UpdateContext context,
+        CancellationToken cancellationToken, bool repair)
+    {
+        var release = await UpdateManifest.FetchAsync(http, context, cancellationToken).ConfigureAwait(false);
+        if (release is null)
+        {
+            return null;
+        }
+
+        var info = UpdateManifest.ToUpdate(release, target, RuntimeArchitecture(), LinuxFlavor(), CurrentVersion, context.Feed);
+        if (info is null && IsNewer(release.Version))
+        {
+            Diag.Info($"Update check (fallback): {release.Version} lists no {AssetName(release.Version, target, RuntimeArchitecture(), LinuxFlavor())}.");
+            return UpdateCheck.Of(UpdateCheckOutcome.UpToDate, null, () => Loc.F("Core.Update.NoFileYet", release.Version)) with { Source = UpdateSource.Fallback };
+        }
+
+        if (info is null || (!IsNewer(info.Version) && !repair))
+        {
+            return UpdateCheck.Of(UpdateCheckOutcome.UpToDate, null, () => Loc.F("Core.Update.UpToDate", CurrentVersion)) with { Source = UpdateSource.Fallback };
+        }
+
+        Diag.Info($"Update available (fallback feed): {info.Version} ({info.AssetName}).");
+        return UpdateCheck.Of(UpdateCheckOutcome.Available, info, () => Loc.F("Core.Update.Available", info.Version)) with { Source = UpdateSource.Fallback };
+    }
+
+    private static async Task<UpdateCheck> CheckApiAsync(HttpClient http, UpdateTarget target, UpdateContext context,
+        CancellationToken cancellationToken, bool repair)
+    {
         try
         {
             if (http.DefaultRequestHeaders.UserAgent.Count == 0)

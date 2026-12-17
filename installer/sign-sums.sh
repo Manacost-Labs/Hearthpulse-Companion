@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Signs a release's SHA256SUMS.txt with the update key (Ed25519, RFC 8032 pure) and checks the signature against the
-# public keys the app carries. Called by the release workflow after "Checksums", before publishing.
+# public keys the app carries. Called by the release workflow after "Checksums", before publishing. When the folder
+# holds latest.json (the fallback feed, installer/release-manifest.py), it is signed with the same key into
+# latest.json.sig and checked the same way.
 #
 #   sign-sums.sh <dist folder> <update-signing-key.pub>
 #
@@ -19,13 +21,15 @@
 #   no secret, keys in the .pub, publishing -> error: clients with the key would stop updating
 #   no secret otherwise -> warning, no .sig
 # Format (read by src/Hearthpulse.Core/Updates): one line, base64 of the 64-byte signature over the exact bytes of
-# SHA256SUMS.txt.
+# SHA256SUMS.txt (and of latest.json for latest.json.sig).
 set -euo pipefail
 
 DIST="${1:?usage: sign-sums.sh <dist folder> <update-signing-key.pub>}"
 KEYFILE="${2:?usage: sign-sums.sh <dist folder> <update-signing-key.pub>}"
 SUMS="$DIST/SHA256SUMS.txt"
 SIG="$DIST/SHA256SUMS.txt.sig"
+MANIFEST="$DIST/latest.json"
+MANIFEST_SIG="$DIST/latest.json.sig"
 
 error() {
   if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::error::$*"; else echo "error: $*" >&2; fi
@@ -37,6 +41,7 @@ warn() {
 
 [ -s "$SUMS" ] || error "$SUMS is missing"
 [ ! -e "$SIG" ] || error "$SIG already exists"
+[ ! -e "$MANIFEST_SIG" ] || error "$MANIFEST_SIG already exists"
 if [ "${SIGN_SELFTEST:-}" = "true" ] && [ "${PUBLISHING:-}" = "true" ]; then error "the signing selftest is for trial runs only"; fi
 
 TMP="$(mktemp -d)"
@@ -63,9 +68,9 @@ if [ -f "$KEYFILE" ]; then
 fi
 echo "update keys in $(basename "$KEYFILE"): ${#KEYS[@]}"
 
-# sign <private pem> <out .sig>: base64 one line, as the contract says.
+# sign <private pem> <out .sig> [data, default SHA256SUMS.txt]: base64 one line, as the contract says.
 sign() {
-  openssl pkeyutl -sign -inkey "$1" -rawin -in "$SUMS" -out "$TMP/sig.bin"
+  openssl pkeyutl -sign -inkey "$1" -rawin -in "${3:-$SUMS}" -out "$TMP/sig.bin"
   [ "$(wc -c < "$TMP/sig.bin")" -eq 64 ] || error "the signature is not 64 bytes: is the key Ed25519?"
   base64 -w0 "$TMP/sig.bin" > "$2"
   printf '\n' >> "$2"
@@ -85,6 +90,10 @@ if [ -n "${UPDATE_SIGNING_KEY:-}" ]; then
     openssl pkey -in "$TMP/key.pem" -pubout -out "$TMP/own.pem"
     verify "$TMP/own.pem" "$SIG" "$SUMS" || error "SHA256SUMS.txt.sig does not verify with its own key"
     warn "SHA256SUMS.txt signed, but this build carries no update key: clients do not check it yet"
+    if [ -f "$MANIFEST" ]; then
+      sign "$TMP/key.pem" "$MANIFEST_SIG" "$MANIFEST"
+      verify "$TMP/own.pem" "$MANIFEST_SIG" "$MANIFEST" || error "latest.json.sig does not verify with its own key"
+    fi
   else
     ok=""
     for k in "${KEYS[@]}"; do
@@ -92,6 +101,12 @@ if [ -n "${UPDATE_SIGNING_KEY:-}" ]; then
     done
     [ -n "$ok" ] || { rm -f "$SIG"; error "SHA256SUMS.txt.sig verifies with none of the ${#KEYS[@]} keys in $(basename "$KEYFILE"): UPDATE_SIGNING_KEY is not the embedded key"; }
     echo "SHA256SUMS.txt signature verified ($ok)"
+    # The fallback feed: the same key, checked against the same embedded key.
+    if [ -f "$MANIFEST" ]; then
+      sign "$TMP/key.pem" "$MANIFEST_SIG" "$MANIFEST"
+      verify "$TMP/$ok" "$MANIFEST_SIG" "$MANIFEST" || { rm -f "$SIG" "$MANIFEST_SIG"; error "latest.json.sig does not verify with $ok"; }
+      echo "latest.json signature verified ($ok)"
+    fi
     # 0.15.0 parsed the key file wrongly and trusts only the key marked "signs releases" (the backup key of
     # 2026-11-15): a release signed by another embedded key would reach those clients as "download manually".
     case "$ok" in
@@ -99,7 +114,7 @@ if [ -n "${UPDATE_SIGNING_KEY:-}" ]; then
       *)
         if ls "$TMP"/signing-*.pem >/dev/null 2>&1; then
           if [ "${PUBLISHING:-}" = "true" ]; then
-            rm -f "$SIG"
+            rm -f "$SIG" "$MANIFEST_SIG"
             error "UPDATE_SIGNING_KEY is not the key marked \"signs releases\" in $(basename "$KEYFILE"): clients that trust only that key could not update"
           fi
           warn "UPDATE_SIGNING_KEY is not the key marked \"signs releases\" in $(basename "$KEYFILE"): a release would fail"
@@ -129,8 +144,18 @@ if [ "${SIGN_SELFTEST:-}" = "true" ]; then
   openssl pkey -in "$TMP/other.pem" -pubout -out "$TMP/other.pub"
   if verify "$TMP/other.pub" "$TMP/selftest.sig" "$SUMS"; then error "selftest: another key verifies the signature"; fi
   echo "selftest: signature verified, a changed byte and another key rejected"
+  if [ -f "$MANIFEST" ]; then
+    sign "$TMP/selftest.pem" "$TMP/selftest-manifest.sig" "$MANIFEST"
+    verify "$TMP/selftest.pub" "$TMP/selftest-manifest.sig" "$MANIFEST" || error "selftest: the latest.json signature does not verify"
+    if verify "$TMP/selftest.pub" "$TMP/selftest-manifest.sig" "$SUMS"; then error "selftest: the latest.json signature verifies another file"; fi
+    echo "selftest: latest.json signature verified and bound to its file"
+  fi
   if [ -z "$made" ]; then
     cp "$TMP/selftest.sig" "$SIG"
     echo "selftest: left the throwaway SHA256SUMS.txt.sig in $DIST (trial run, nothing is published)"
+    if [ -f "$MANIFEST" ]; then
+      cp "$TMP/selftest-manifest.sig" "$MANIFEST_SIG"
+      echo "selftest: left the throwaway latest.json.sig in $DIST"
+    fi
   fi
 fi

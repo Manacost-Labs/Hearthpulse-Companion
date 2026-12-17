@@ -63,12 +63,35 @@ public enum UpdateCheckOutcome
     Failed,
 }
 
+/// <summary>A download in progress: bytes received of <paramref name="Total"/> (null when the server sent no length).</summary>
+public sealed record UpdateProgress(string Version, long Received, long? Total)
+{
+    /// <summary>0..1, or null when the total is not known.</summary>
+    public double? Fraction => Total is > 0 and var total ? Math.Clamp((double)Received / total, 0, 1) : null;
+}
+
+/// <summary>Which feed answered an update check.</summary>
+public enum UpdateSource
+{
+    /// <summary>GitHub's releases/latest API (the primary source).</summary>
+    Api,
+
+    /// <summary>The release's signed latest.json, read through the releases/latest/download redirect (<see cref="UpdateManifest"/>).</summary>
+    Fallback,
+}
+
 /// <summary>The result of one update check, with a sentence for the settings page.</summary>
 /// <param name="Message">The sentence in the language of the moment of the check (logs, tests).</param>
 public sealed record UpdateCheck(UpdateCheckOutcome Outcome, UpdateInfo? Update, string Message)
 {
     /// <summary>GitHub's limit: no request before this moment (Retry-After / X-RateLimit-Reset); null otherwise.</summary>
     public DateTimeOffset? RetryAfter { get; init; }
+
+    /// <summary>Where the answer came from: the GitHub API, or the signed latest.json when the API could not be asked.</summary>
+    public UpdateSource Source { get; init; } = UpdateSource.Api;
+
+    /// <summary>When the check finished (the loop's clock); null for a check not made by the loop.</summary>
+    public DateTimeOffset? CheckedAt { get; init; }
 
     /// <summary>The same sentence built on each call, so the settings page follows a language switch; by default
     /// <see cref="Message"/> as it is.</summary>

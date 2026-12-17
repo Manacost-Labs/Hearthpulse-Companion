@@ -34,10 +34,14 @@
             <DataTemplate x:Key="CollectionSetTile" x:DataType="m:CollectionSetView">
                 <Border Classes="card setTile" Classes.complete="{Binding Complete}" Padding="16,12" Margin="0,0,12,12" AutomationProperties.Name="{Binding A11y}">
                     <StackPanel>
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="{Binding Name}" Classes="h2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <!-- The game's set symbol (downloaded into the image cache; hidden without one, the name alone) -->
+                            <Border Opacity="{Binding ArtOpacity}" VerticalAlignment="Center">
+                                <Image Classes="setSymbol" RenderOptions.BitmapInterpolationMode="HighQuality" i:SetSymbol.Set="{Binding Set}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="h2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"
                                        ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{Binding Percent}" Classes="setPercent" Classes.done="{Binding Complete}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold"
+                            <TextBlock Grid.Column="2" Text="{Binding Percent}" Classes="setPercent" Classes.done="{Binding Complete}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold"
                                        FontSize="{StaticResource FontSizeHeadline}" Margin="12,0,0,0" VerticalAlignment="Top" />
                         </Grid>
                         <TextBlock Text="{Binding Group}" Classes="caption" IsVisible="{Binding HasGroup}" />
@@ -208,6 +212,16 @@
         </Style>
         <Style Selector="TextBlock.setPercent">
             <Setter Property="Foreground" Value="{StaticResource StatText}" />
+        </Style>
+        <!-- A set's symbol beside its name: 24 units, a little under full strength; hidden until the symbol loads -->
+        <Style Selector="Image.setSymbol">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Opacity" Value="0.9" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector="TextBlock.setPercent.done">
             <Setter Property="Foreground" Value="{StaticResource Positive}" />

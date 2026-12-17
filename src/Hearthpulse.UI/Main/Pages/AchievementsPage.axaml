@@ -92,16 +92,19 @@
         <Style Selector="Button.star.tracked, Button.star.tracked:pointerover">
             <Setter Property="Foreground" Value="{StaticResource Accent}" />
         </Style>
-        <!-- A subcategory of the table of contents (as the tier list's archetype rows): the chosen one keeps the selected plate -->
+        <!-- A subcategory of the table of contents, marked as the sidebar marks its page (Graphite): the chosen one on the
+             selected fill with the accent bar on its left, square, no frame -->
         <Style Selector="Border.row.archetype">
             <Setter Property="Padding" Value="8,4" />
-            <Setter Property="Margin" Value="-8,0,-8,2" />
-            <Setter Property="BorderThickness" Value="1" />
+            <!-- Graphite: inside the column (the button clips a plate that reaches out, and with it the accent bar) -->
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="3,0,0,0" />
             <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
         <Style Selector="Border.row.selected">
             <Setter Property="Background" Value="{StaticResource SelectedFill}" />
-            <Setter Property="BorderBrush" Value="{StaticResource SelectedEdge}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
         </Style>
         <!-- A tracked row's bar, progress and gain: a column of 176 on the right; in compact under the text, the row's width.
              Size and place are style values, so compact can change them (a local value would win). -->
@@ -226,10 +229,9 @@
                                             Click="OnCategory" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{i:Loc Achievements.Category.Tip}">
                                         <Border Classes="row" MinHeight="44">
                                             <Grid ColumnDefinitions="28,8,*,12,Auto,12,Auto">
-                                                <Panel Width="28" Height="28" Opacity="{Binding GraphicsOpacity}" Background="{StaticResource AccentContainer}">
-                                                    <TextBlock Text="{Binding Glyph}" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}"
-                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                </Panel>
+                                                <!-- Graphite: the category's own pin from the game's icons -->
+                                                <Image Source="{Binding Art, Converter={StaticResource ModeArtImage}}" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                       Width="24" Height="24" HorizontalAlignment="Center" Opacity="{Binding GraphicsOpacity}" />
                                                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                     <TextBlock Text="{Binding Line}" Classes="caption" TextWrapping="Wrap" />
@@ -334,6 +336,8 @@
                                         <!-- A section's heading: its name and a 1px rule to the edge, at the bottom of a row's height -->
                                         <DataTemplate x:DataType="m:AchievementSectionRow">
                                             <Grid Height="56" ColumnDefinitions="Auto,*">
+                                                <!-- Graphite: the heading starts at the rows' visible left edge (the list clips their plates at the column) and its rule
+                                                     runs to their right edge -->
                                                 <TextBlock Text="{Binding Title}" Classes="h2" VerticalAlignment="Bottom" Margin="0,0,12,8" TextTrimming="CharacterEllipsis" />
                                                 <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Bottom" Margin="0,0,0,12" IsHitTestVisible="False" />
                                             </Grid>

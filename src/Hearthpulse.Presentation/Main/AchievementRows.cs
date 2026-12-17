@@ -37,7 +37,11 @@ public sealed record AchievementSummaryView(
 /// <param name="Fraction">"4,210 / 9,800" points.</param>
 /// <param name="Name">The row's accessible name: the category with its numbers.</param>
 public sealed record AchievementCategoryRow(
-    string Key, string Title, string Glyph, string Line, string Fraction, double Share, string Name, double GraphicsOpacity) : IImmutableView;
+    string Key, string Title, string Glyph, string Line, string Fraction, double Share, string Name, double GraphicsOpacity) : IImmutableView
+{
+    /// <summary>The category's pin (Assets/ModeIcons/mode-&lt;Art&gt;.png) beside its name.</summary>
+    public string Art { get; init; } = string.Empty;
+}
 
 /// <summary>A subcategory in the browse view's table of contents: the client's name, completed tiers, chosen or not.</summary>
 /// <param name="Count">"12 / 40" completed tiers.</param>

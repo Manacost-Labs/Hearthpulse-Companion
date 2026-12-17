@@ -355,7 +355,7 @@ public sealed partial class MainViewModel
                 Loc.F("Achievements.Fraction", c.PointsEarned, c.PointsTotal),
                 AchShare(c.PointsEarned, c.PointsTotal),
                 Loc.F("Achievements.Category.A11y", c.Category.Name, c.PointsEarned, c.PointsTotal, c.Completed, c.Total),
-                opacity))],
+                opacity) { Art = CategoryArt(c.Category.Icon) })],
             opacity);
 
         RecentAchievementRows = [.. data.Recent.Select(c => RecentRow(data, c))];
@@ -516,6 +516,17 @@ public sealed partial class MainViewModel
         "adventures" => "\U000F034D",
         "game_modes" => "\U000F0297",
         _ => "\U000F0538",
+    };
+
+    /// <summary>The category's pin among the mode icons (display only), the achievements pin for an unknown one.</summary>
+    internal static string CategoryArt(string icon) => icon switch
+    {
+        "gameplay" => "standard",
+        "collection" => "collection",
+        "adventures" => "journal",
+        "game_modes" => "battlegrounds",
+        "general" => "achievements-progress",
+        _ => "achievements",
     };
 
     private static double AchShare(long part, long whole) => whole > 0 ? Math.Clamp((double)part / whole, 0, 1) : 0;

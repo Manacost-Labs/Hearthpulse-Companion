@@ -61,4 +61,29 @@ public sealed partial class LocBindingTests
             Dispatcher.UIThread.RunJobs();
         }
     });
+
+    /// <summary>
+    /// The deck rows have no draw-chance column by default (the names keep the width): the hover card's caption carries
+    /// the chance, and a drawn-out card (no chance) shows the card alone.
+    /// </summary>
+    [Fact]
+    public void Deck_row_puts_the_draw_chance_in_the_hover_caption() => Headless.Run(() =>
+    {
+        var template = Assert.IsAssignableFrom<IDataTemplate>(new DeckPanel().Resources["DeckTileTemplate"]);
+        Control Row(DeckTile tile)
+        {
+            var row = template.Build(tile)!;
+            row.DataContext = tile;
+            return row;
+        }
+
+        var drawable = new DeckTile("CS2_029", "Fireball", 4, "2", true, false, "COMMON", "6 %", false);
+        var caption = Hearthpulse.UI.Controls.CardPreview.GetCaption(Row(drawable));
+        Assert.Equal(drawable.ChanceTip, caption);
+        Assert.Contains("6 %", caption, StringComparison.Ordinal);
+
+        var drawnOut = new DeckTile("CS2_029", "Fireball", 4, "0", true, true, "COMMON", string.Empty, false);
+        Assert.Null(drawnOut.ChanceTip);
+        Assert.Null(Hearthpulse.UI.Controls.CardPreview.GetCaption(Row(drawnOut)));
+    });
 }

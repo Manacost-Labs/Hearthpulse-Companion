@@ -24,17 +24,18 @@
             </Style>
 
             <!-- Deck row (V3 "gold frame"): a capsule with the cost gem at its left end, the name over card art, the copy count
-                 (or the legendary star) on a dark pill, and a rarity-lit edge; the draw chance in its own column so it never runs
-                 into the name. A card with no copies left dims (art, gem, edge and name sink back, the capsule stays so the row
+                 (or the legendary star) on a dark pill, and a rarity-lit edge. The draw chance sits in the hover card's caption;
+                 its own column at the right only when the player turns it on (Settings, off by default), so the names keep the
+                 width. A card with no copies left dims (art, gem, edge and name sink back, the capsule stays so the row
                  keeps its place); the row whose count just moved flashes once. -->
             <DataTemplate x:Key="DeckTileTemplate" DataType="{x:Type o:DeckTile}">
-                <Grid x:Name="RowRoot" Height="26" Margin="0,0,0,1" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
+                <Grid x:Name="RowRoot" Height="26" Margin="0,0,0,1" Background="Transparent" c:CardPreview.CardId="{Binding CardId}" c:CardPreview.Caption="{Binding ChanceTip}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource OverlayCapsule}">
-                        <!-- [gem][name running over the art] 4 [count chip column, 16 wide, kept even with no chip] 4 [%] - the art ends
+                        <!-- [gem][name running over the art] 4 [count chip column, 16 wide, kept even with no chip] - the art ends
                              before the chip. The deck tile at its own shape (256x59: 113 wide at 26 high), as HSReplay's deck lists. -->
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -65,7 +66,7 @@
                         </Grid>
                     </Border>
                     <Border x:Name="Edge" Style="{StaticResource OverlayRarityEdge}" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
-                    <!-- The draw chance: the row's right column, on the flat row surface right after the art (Graphite) -->
+                    <!-- The draw chance column, only with the setting on (ShowDrawChance): the row's right column, on the flat row surface right after the art -->
                     <Border Grid.Column="1" Background="{StaticResource Row}" Padding="4,0,4,0"
                             Visibility="{Binding DataContext.ShowChance, RelativeSource={RelativeSource AncestorType=o:DeckPanel}, Converter={StaticResource Vis}}">
                         <TextBlock Text="{Binding Chance}" Width="30" TextAlignment="Right" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}"

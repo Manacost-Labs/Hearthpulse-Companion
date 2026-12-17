@@ -43,10 +43,12 @@ public sealed class LiveBarPanelToggleTests
             var property = Assert.Single(bools, p => p.Name == toggle.Id);
             // Every panel starts shown but the Graveyard and the Likely deck, new panels over the game that wait to be turned on (docs/graveyard.md,
             // docs/opponent-deck.md), and the panels that repeat what the game shows: the turn timers, the end-of-game
-            // toast and the lobby list (AppSettings.OverlayDefaultsVersion).
+            // toast and the lobby list (AppSettings.OverlayDefaultsVersion); and the deck rows' draw-chance column, whose
+            // chance the row's hover caption shows (version 4).
             var initial = toggle.IsOn;
             Assert.Equal(toggle.Id is not (nameof(AppSettings.ShowGraveyard) or nameof(AppSettings.ShowLikelyDeck)
-                or nameof(AppSettings.ShowTurnTimer) or nameof(AppSettings.ShowGameToasts) or nameof(AppSettings.ShowLobbyPanel)), initial);
+                or nameof(AppSettings.ShowTurnTimer) or nameof(AppSettings.ShowGameToasts) or nameof(AppSettings.ShowLobbyPanel)
+                or nameof(AppSettings.ShowDrawChance)), initial);
             var before = bools.ToDictionary(p => p.Name, p => (bool)p.GetValue(wpf.Settings)!);
 
             toggle.Toggle.Execute(null);

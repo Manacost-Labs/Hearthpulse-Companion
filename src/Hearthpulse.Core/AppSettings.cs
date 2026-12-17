@@ -110,7 +110,12 @@ public sealed partial class AppSettings
     /// </summary>
     public bool ShowTurnTimer { get; set; }
 
-    public bool ShowDrawChance { get; set; } = true;
+    /// <summary>
+    /// The draw-chance column at the right of the overlay deck rows. Off by default: the column took the width the card
+    /// names need, and each row's tooltip says the same (<see cref="OverlayDefaultsVersion"/> 4 turns it off once in older
+    /// files).
+    /// </summary>
+    public bool ShowDrawChance { get; set; }
 
     /// <summary>Keep rate and win rate over your opening hand while you mulligan.</summary>
     public bool ShowMulligan { get; set; } = true;
@@ -476,8 +481,9 @@ public sealed partial class AppSettings
     /// Battlegrounds bar went away, the hub became the tab strip (all tabs folded) and the lobby panel moved left of the
     /// leaderboard, on by default.
     /// 3: a card in hand shows its pool on any hover, not only with Ctrl (<see cref="CardPoolHover"/>).
+    /// 4: the deck rows lost their draw-chance column (<see cref="ShowDrawChance"/>); the row's tooltip shows the chance.
     /// </summary>
-    private const int CurrentOverlayDefaults = 3;
+    private const int CurrentOverlayDefaults = 4;
 
     /// <summary>
     /// Bumped when the overlay density presets take in new panels (<see cref="OverlayDensity.CompactPanels"/>), so a

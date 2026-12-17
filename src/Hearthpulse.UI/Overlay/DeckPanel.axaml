@@ -6,7 +6,7 @@
              x:Class="Hearthpulse.UI.Overlay.DeckPanel"
              x:DataType="o:OverlayViewModel">
     <!-- Your deck (MovablePanel "deck" and the OBS window "Hearthpulse — Deck", docs/streaming.md): the deck name and its
-         record (no line without one), a row per card with its draw chance, and the cards left in the deck. Row sizes,
+         record (no line without one), a row per card (its draw chance in the hover card's caption), and the cards left in the deck. Row sizes,
          compact and the empty row come from
          OverlayLook (included by the overlay view and the OBS window's StreamView); compact needs a compact MovablePanel, so
          the OBS window's rows stay full. DataContext: OverlayViewModel (inherited). Tokens only. -->
@@ -15,14 +15,15 @@
         <i:KeyBrush x:Key="KeyBrush" />
 
         <!-- Deck row (V3 "gold frame"): a capsule with the cost gem at its left end, the name over card art, the copy count
-             (or the legendary star) on a dark pill, and a rarity-lit edge; the draw chance in its own column so it never runs
-             into the name. A card with no copies left dims (art, gem, edge and name sink back, the capsule stays so the row
+             (or the legendary star) on a dark pill, and a rarity-lit edge. The draw chance sits in the hover card's caption;
+             its own column at the right only when the player turns it on (Settings, off by default), so the names keep the
+             width. A card with no copies left dims (art, gem, edge and name sink back, the capsule stays so the row
              keeps its place); the row whose count just moved flashes once (OverlayLook: rowFlash). -->
         <DataTemplate x:Key="DeckTileTemplate" x:DataType="o:DeckTile">
             <Grid Classes="tileRow cardRow" Classes.empty="{Binding Empty}" Classes.changed="{Binding Changed}" Classes.legendary="{Binding Legendary}"
-                  Margin="0,0,0,1" ColumnDefinitions="*,Auto" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
+                  Margin="0,0,0,1" ColumnDefinitions="*,Auto" Background="Transparent" c:CardPreview.CardId="{Binding CardId}" c:CardPreview.Caption="{Binding ChanceTip}">
                 <Border Classes="capsule">
-                    <!-- [gem][name running over the art] 4 [count chip column, 16 wide, kept even with no chip] 4 [%] - the art ends
+                    <!-- [gem][name running over the art] 4 [count chip column, 16 wide, kept even with no chip] - the art ends
                          before the chip. The deck tile at its own shape (256x59: 113 wide at 26 high), as HSReplay's deck lists. -->
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -52,9 +53,9 @@
                     </Grid>
                 </Border>
                 <Border Classes="rarityEdge" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
-                <!-- The draw chance: the row's right column, on the flat row surface right after the art (Graphite) -->
+                <!-- The draw chance column, only with the setting on (ShowDrawChance): the row's right column, on the flat row surface right after the art -->
                 <Border Grid.Column="1" Background="{StaticResource Row}" Padding="4,0,4,0"
-                        IsVisible="{Binding $parent[ItemsControl].((o:OverlayViewModel)DataContext).ShowChance, FallbackValue=True}">
+                        IsVisible="{Binding $parent[ItemsControl].((o:OverlayViewModel)DataContext).ShowChance, FallbackValue=False}">
                     <TextBlock Classes="tabular" Text="{Binding Chance}" Width="30" TextAlignment="Right" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}"
                                VerticalAlignment="Center" />
                 </Border>

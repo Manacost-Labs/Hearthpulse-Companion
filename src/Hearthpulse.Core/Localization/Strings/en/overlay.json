@@ -49,6 +49,7 @@
 
   "Overlay.Deck.Fallback": "Deck",
   "Overlay.Deck.Counts": "{0} in deck",
+  "Overlay.Deck.ChanceTip": "Draw chance: {0}",
 
   "Overlay.Opponent.Hand": "Hand",
   "Overlay.Opponent.Deck": "Deck",

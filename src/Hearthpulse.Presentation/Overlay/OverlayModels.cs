@@ -1,4 +1,5 @@
 using Hearthpulse.Core;
+using Hearthpulse.Core.Localization;
 #if HEARTHPULSE_WPF
 namespace Hearthpulse.App.Overlay;
 #else
@@ -10,6 +11,13 @@ public sealed record DeckTile(string CardId, string Name, int Cost, string Count
 {
     /// <summary>Legendary rows draw the name and the star in the legendary colour.</summary>
     public bool Legendary => Rarity == "LEGENDARY";
+
+    /// <summary>
+    /// The draw chance in the row's tooltip ("Draw chance: 6%"): the rows have no chance column unless the player turns
+    /// it on (<see cref="AppSettings.ShowDrawChance"/>), so the names keep the width. Null for a drawn-out card, so the
+    /// row shows no tooltip.
+    /// </summary>
+    public string? ChanceTip => Chance.Length == 0 ? null : Loc.F("Overlay.Deck.ChanceTip", Chance);
 }
 
 public sealed record PlayedTile(string CardId, string Name, int Cost, string Count, string Turn, bool Created) : IImmutableView;

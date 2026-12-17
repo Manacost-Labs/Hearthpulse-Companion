@@ -15,16 +15,21 @@
         <Border Classes="kpiTile" Margin="0,0,-1,0" ToolTip.Tip="{Binding Detail}">
             <StackPanel>
                 <TextBlock Text="{Binding Label}" Classes="label" />
+                <!-- Colour only for a result: the value by Sign, the line under it by DetailSign (a change); a figure with
+                     nothing behind it (Missing) is a muted "—" over its hint -->
                 <TextBlock Text="{Binding Value}" Classes="stat" FontSize="{StaticResource FontSizeHeadline}" Margin="0,4,0,4" TextTrimming="CharacterEllipsis"
-                           Foreground="{Binding Sign, Converter={StaticResource SignBrush}, ConverterParameter=text}" />
-                <TextBlock Text="{Binding Detail}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                           IsVisible="{Binding !Missing}" Foreground="{Binding Sign, Converter={StaticResource SignBrush}, ConverterParameter=text}" />
+                <TextBlock Text="{Binding Value}" Classes="stat" FontSize="{StaticResource FontSizeHeadline}" Margin="0,4,0,4" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding Missing}" Foreground="{StaticResource Muted}" />
+                <TextBlock Text="{Binding Detail}" Classes="caption" TextTrimming="CharacterEllipsis" Foreground="{Binding DetailSign, Converter={StaticResource SignBrush}}" />
             </StackPanel>
         </Border>
     </DataTemplate>
 
     <!-- A recent game (Graphite): the hero's portrait in a square, its name over the mode and one line of details, then the
-         facts: the date, the result on a filled chip in its own colour and the rating change. A row of 560 and more has the facts in fixed cells
-         (120, 112, 56) beside the name, so Battlegrounds and Constructed rows line up; the details wrap under the name
+         facts as table cells: the rating change, the date (muted, right-aligned) and the result on a tinted pill (the mockup's
+         .pill: its colour at about 15 % under text in its colour, one width for all) at the row's right end. A row of 560 and
+         more has the facts in fixed cells (56, 120, 96) beside the name, so Battlegrounds and Constructed rows line up; the details wrap under the name
          rather than end in an ellipsis. Narrower (tight, i:Tight: compact, or the narrowest wide window), the facts flow on
          a line under the name and the details and wrap rather than run the date into the result (bug-hunt #4). The places
          and widths are styles (Grid.gameRow in Pages/OverviewPage.axaml, the list that shows this row). -->
@@ -38,17 +43,18 @@
                     <TextBlock Text="{Binding Summary}" Classes="caption gameSummary" ToolTip.Tip="{Binding Summary}" />
                 </StackPanel>
                 <WrapPanel Classes="gameFacts" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding When}" Classes="caption gameWhen tabular" VerticalAlignment="Center" />
-                    <Panel Classes="gameResult" VerticalAlignment="Center">
-                        <Border CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                Background="{Binding ResultKey, Converter={StaticResource KeyBrush}}">
-                            <TextBlock Text="{Binding Result}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Ink}" />
-                        </Border>
-                    </Panel>
                     <!-- .none: no rating change (most Constructed games); a tight row leaves the empty cell out of its line -->
                     <TextBlock Text="{Binding Rating}" Classes="gameRating tabular" Classes.none="{Binding Rating, Converter={StaticResource Truthy}, ConverterParameter=!}"
                                FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center"
                                Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip.Tip="{i:Loc Main.Game.RatingChange}" />
+                    <TextBlock Text="{Binding When}" Classes="caption gameWhen tabular" TextAlignment="Right" VerticalAlignment="Center" />
+                    <Panel Classes="gameResult" VerticalAlignment="Center">
+                        <Border Classes="resultPill" CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" MinWidth="72" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                Background="{Binding ResultKey, Converter={StaticResource KeyBrush}, ConverterParameter=soft}">
+                            <TextBlock Text="{Binding Result}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center"
+                                       Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
+                        </Border>
+                    </Panel>
                 </WrapPanel>
             </Grid>
         </Border>

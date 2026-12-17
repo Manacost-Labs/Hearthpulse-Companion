@@ -86,10 +86,12 @@ public sealed class ViewModelContractTests
             ava.Recent.Select(r => (r.Key, r.Hero, r.Result, r.Detail)));
         // Tile labels are sentence case in both hosts (the Avalonia capitals are gone); captions do not repeat the label.
         Assert.Equal(wpf.OverviewTiles.Select(t => (t.Label, t.Detail)), ava.OverviewTiles.Select(t => (t.Label, t.Detail)));
-        // No rating read: no "Solo rating —" tile (G-4); today's games lead and the tiles share the row.
+        // No rating read: no "Solo rating —" tile (G-4). Graphite (design review 3): the strip keeps its four cells like the
+        // mockup - the games lead, the rating cell is a muted "—" with a short hint instead of a large number.
         Assert.DoesNotContain(wpf.OverviewTiles, t => t.Label == Loc.T("Main.Tile.SoloRating"));
-        Assert.Equal(Loc.T("Main.Tile.Today"), wpf.OverviewTiles[0].Label);
-        Assert.Equal(string.Empty, wpf.OverviewTiles[0].Detail);
+        Assert.Equal(4, wpf.OverviewTiles.Count);
+        Assert.Equal((Loc.T("Main.Tile.Games"), 401.ToString("N0", CultureInfo.CurrentCulture)), (wpf.OverviewTiles[0].Label, wpf.OverviewTiles[0].Value));
+        Assert.Equal((Loc.T("Main.Tile.BgRating"), Loc.T("Main.Tile.NoRating"), true), (wpf.OverviewTiles[3].Label, wpf.OverviewTiles[3].Detail, wpf.OverviewTiles[3].Missing));
     }
 
     [Fact]

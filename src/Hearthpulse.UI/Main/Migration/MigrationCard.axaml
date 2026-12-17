@@ -31,20 +31,36 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Classes="card">
+    <!-- Home (Graphite): a one-line promo strip - the glyph, the offer and what was found (what moves over in its tip), the
+         buttons at the right end; the progress and the result open under it after "Transfer" -->
+    <Border Classes="card" Classes.promoStrip="{Binding !#Root.Full}">
         <StackPanel>
             <!-- Home: what was found, the offer -->
-            <StackPanel IsVisible="{Binding !#Root.Full}">
-                <c:Ornament Text="{Binding HomeTitle}" Icon="&#xF01BC;" Size="13" Margin="0,0,0,12" />
-                <ItemsControl ItemsSource="{Binding HomeFoundLines}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="x:String">
-                            <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Text="{i:Loc Migration.What}" Classes="caption" TextWrapping="Wrap" Margin="0,4,0,12" />
-            </StackPanel>
+            <Grid Name="HomeStrip" ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding !#Root.Full}">
+                <TextBlock Text="&#xF01BC;" Classes="icon promoIcon" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True" Background="Transparent" ToolTip.Tip="{i:Loc Migration.What}">
+                    <TextBlock Text="{Binding HomeTitle}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <ItemsControl ItemsSource="{Binding HomeFoundLines}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="12" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding}" Classes="caption" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <Button Classes="ghost primary" Content="{Binding MigrateLabel}" Command="{Binding Migrate}" CommandParameter="home"
+                            IsEnabled="{Binding CanMigrate}" IsVisible="{Binding HomeShowMigrate}" />
+                    <Button Classes="ghost" Content="{i:Loc Migration.Action.NotNow}" Command="{Binding NotNow}"
+                            ToolTip.Tip="{i:Loc Migration.Action.NotNowTip}" IsVisible="{Binding HomeShowNotNow}" />
+                    <Button Classes="ghost" Content="{i:Loc Migration.Action.Hide}" Command="{Binding Hide}" IsVisible="{Binding HomeShowHide}" />
+                </StackPanel>
+            </Grid>
 
             <!-- Settings: every source, found or not -->
             <StackPanel IsVisible="{Binding #Root.Full}">
@@ -60,7 +76,7 @@
             </StackPanel>
 
             <!-- Progress -->
-            <Grid ColumnDefinitions="28,*" Margin="0,0,0,8" IsVisible="{Binding IsBusy}">
+            <Grid ColumnDefinitions="28,*" Margin="0,8,0,8" IsVisible="{Binding IsBusy}">
                 <TextBlock Text="&#xF051F;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" VerticalAlignment="Top" />
                 <StackPanel Grid.Column="1">
                     <TextBlock Text="{Binding ProgressText}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
@@ -71,14 +87,7 @@
             <!-- Found, but the cards or the game's logs are still loading: Transfer waits -->
             <TextBlock Text="{i:Loc Migration.Waiting}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding Waiting}" />
 
-            <!-- Buttons: the home offer (Transfer / Not now, then Hide), or Transfer and the folder choice in Settings -->
-            <WrapPanel IsVisible="{Binding !#Root.Full}">
-                <Button Classes="ghost primary" Content="{Binding MigrateLabel}" Command="{Binding Migrate}" CommandParameter="home" Margin="0,0,8,8"
-                        IsEnabled="{Binding CanMigrate}" IsVisible="{Binding HomeShowMigrate}" />
-                <Button Classes="ghost" Content="{i:Loc Migration.Action.NotNow}" Command="{Binding NotNow}" Margin="0,0,8,8"
-                        ToolTip.Tip="{i:Loc Migration.Action.NotNowTip}" IsVisible="{Binding HomeShowNotNow}" />
-                <Button Classes="ghost" Content="{i:Loc Migration.Action.Hide}" Command="{Binding Hide}" Margin="0,0,8,8" IsVisible="{Binding HomeShowHide}" />
-            </WrapPanel>
+            <!-- Buttons: Transfer and the folder choice in Settings (home has its own in the strip) -->
             <WrapPanel IsVisible="{Binding #Root.Full}">
                 <Button Classes="ghost primary" Content="{Binding MigrateLabel}" Command="{Binding Migrate}" Margin="0,0,8,8"
                         IsEnabled="{Binding CanMigrate}" ToolTip.Tip="{i:Loc Migration.Action.AgainTip}" IsVisible="{Binding ShowMigrate}" />

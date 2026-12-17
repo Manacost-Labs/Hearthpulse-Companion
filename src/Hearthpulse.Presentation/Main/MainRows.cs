@@ -79,4 +79,4 @@ public sealed record DeckRow(
     public string Caption => Class.Length == 0 || RowText.NameHasClass(Name, Class) ? LastPlayed : $"{Class} · {LastPlayed}";
 }
 
-public sealed record StatTile(string Label, string Value, string Detail, int Sign = 0) : IImmutableView;
+public sealed record StatTile(string Label, string Value, string Detail, int Sign = 0, int DetailSign = 0, bool Missing = false) : IImmutableView;

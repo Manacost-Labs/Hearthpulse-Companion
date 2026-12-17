@@ -38,20 +38,52 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Style="{StaticResource Card}">
+    <!-- Home (Graphite): a one-line promo strip - the glyph, the offer and what was found (what moves over in its tip), the
+         buttons at the right end; the progress and the result open under it after "Transfer" -->
+    <Border>
+        <Border.Style>
+            <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Full, ElementName=Root}" Value="False">
+                        <Setter Property="Padding" Value="12,6" />
+                        <Setter Property="MinHeight" Value="44" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
         <StackPanel>
             <!-- Home: what was found, the offer -->
-            <StackPanel Visibility="{Binding Full, ElementName=Root, Converter={StaticResource Vis}, ConverterParameter=!}">
-                <c:Ornament Text="{Binding HomeTitle}" Icon="&#xF01BC;" Size="13" Margin="0,0,0,12" />
-                <ItemsControl ItemsSource="{Binding HomeFoundLines}" Focusable="False">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Text="{i:Loc Migration.What}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,12" />
-            </StackPanel>
+            <Grid x:Name="HomeStrip" Visibility="{Binding Full, ElementName=Root, Converter={StaticResource Vis}, ConverterParameter=!}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="&#xF01BC;" Style="{StaticResource PromoIcon}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True" Background="Transparent" ToolTip="{i:Loc Migration.What}">
+                    <TextBlock Text="{Binding HomeTitle}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <ItemsControl ItemsSource="{Binding HomeFoundLines}" Focusable="False" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{StaticResource Caption}" Margin="0,0,12,0" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding MigrateLabel}" Command="{Binding Migrate}" CommandParameter="home"
+                            IsEnabled="{Binding CanMigrate}" Visibility="{Binding HomeShowMigrate, Converter={StaticResource Vis}}" />
+                    <Button Style="{StaticResource GhostButton}" Content="{i:Loc Migration.Action.NotNow}" Command="{Binding NotNow}" Margin="8,0,0,0"
+                            ToolTip="{i:Loc Migration.Action.NotNowTip}" Visibility="{Binding HomeShowNotNow, Converter={StaticResource Vis}}" />
+                    <Button Style="{StaticResource GhostButton}" Content="{i:Loc Migration.Action.Hide}" Command="{Binding Hide}"
+                            Margin="8,0,0,0" Visibility="{Binding HomeShowHide, Converter={StaticResource Vis}}" />
+                </StackPanel>
+            </Grid>
 
             <!-- Settings: every source, found or not -->
             <StackPanel Visibility="{Binding Full, ElementName=Root, Converter={StaticResource Vis}}">
@@ -76,7 +108,7 @@
             </StackPanel>
 
             <!-- Progress -->
-            <Grid Margin="0,0,0,8" Visibility="{Binding IsBusy, Converter={StaticResource Vis}}">
+            <Grid Margin="0,8,0,8" Visibility="{Binding IsBusy, Converter={StaticResource Vis}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="28" />
                     <ColumnDefinition Width="*" />
@@ -92,16 +124,7 @@
             <TextBlock Text="{i:Loc Migration.Waiting}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
                        Visibility="{Binding Waiting, Converter={StaticResource Vis}}" />
 
-            <!-- Buttons: the home offer (Transfer / Not now, then Hide), or Transfer and the folder choice in Settings; they
-                 wrap on a narrow window -->
-            <WrapPanel Visibility="{Binding Full, ElementName=Root, Converter={StaticResource Vis}, ConverterParameter=!}">
-                <Button Style="{StaticResource PrimaryButton}" Content="{Binding MigrateLabel}" Command="{Binding Migrate}" CommandParameter="home" Margin="0,0,8,8"
-                        IsEnabled="{Binding CanMigrate}" Visibility="{Binding HomeShowMigrate, Converter={StaticResource Vis}}" />
-                <Button Style="{StaticResource GhostButton}" Content="{i:Loc Migration.Action.NotNow}" Command="{Binding NotNow}" Margin="0,0,8,8"
-                        ToolTip="{i:Loc Migration.Action.NotNowTip}" Visibility="{Binding HomeShowNotNow, Converter={StaticResource Vis}}" />
-                <Button Style="{StaticResource GhostButton}" Content="{i:Loc Migration.Action.Hide}" Command="{Binding Hide}"
-                        Margin="0,0,8,8" Visibility="{Binding HomeShowHide, Converter={StaticResource Vis}}" />
-            </WrapPanel>
+            <!-- Buttons: Transfer and the folder choice in Settings (home has its own in the strip); they wrap on a narrow window -->
             <WrapPanel Visibility="{Binding Full, ElementName=Root, Converter={StaticResource Vis}}">
                 <Button Style="{StaticResource PrimaryButton}" Content="{Binding MigrateLabel}" Command="{Binding Migrate}" Margin="0,0,8,8"
                         IsEnabled="{Binding CanMigrate}" ToolTip="{i:Loc Migration.Action.AgainTip}" Visibility="{Binding ShowMigrate, Converter={StaticResource Vis}}" />

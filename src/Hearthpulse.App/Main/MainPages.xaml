@@ -38,10 +38,21 @@
                         <TextBlock x:Name="Value" Text="{Binding Value}" Style="{StaticResource Stat}" FontSize="{StaticResource FontSizeHeadline}" />
                     </Viewbox>
                 </Grid>
-                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="Detail" Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </Border>
+        <!-- Colour only for a result: the value by Sign, the line under it by DetailSign (a change); a figure with nothing
+             behind it (Missing) is a muted "—" over its hint -->
         <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Missing}" Value="True">
+                <Setter TargetName="Value" Property="Foreground" Value="{StaticResource Muted}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding DetailSign}" Value="1">
+                <Setter TargetName="Detail" Property="Foreground" Value="{StaticResource Positive}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding DetailSign}" Value="-1">
+                <Setter TargetName="Detail" Property="Foreground" Value="{StaticResource Negative}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding Sign}" Value="1">
                 <Setter TargetName="Value" Property="Foreground" Value="{StaticResource Positive}" />
             </DataTrigger>
@@ -51,18 +62,19 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- A recent game (Graphite): the hero's portrait in a square, its name over the mode and one line of details, the date,
-         the result on a filled chip in its own colour and the rating change. Fixed columns, so Battlegrounds and Constructed
-         rows line up. -->
+    <!-- A recent game (Graphite): the hero's portrait in a square, its name over the mode and one line of details, then the
+         facts as table cells: the rating change, the date (muted, right-aligned) and the result on a tinted pill (the mockup's
+         .pill: its colour at about 15 % under text in its colour, one width for all) at the row's right end. Fixed columns, so
+         Battlegrounds and Constructed rows line up. -->
     <DataTemplate x:Key="GameRowTemplate" DataType="{x:Type m:GameRow}">
         <Border Style="{StaticResource RowBorder}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="44" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="120" />
-                    <ColumnDefinition Width="112" />
                     <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="96" />
                 </Grid.ColumnDefinitions>
                 <Border Width="32" Height="32" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
                         HorizontalAlignment="Left" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
@@ -70,12 +82,13 @@
                     <TextBlock Text="{Binding Hero}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Hero}" />
                     <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}" />
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{Binding When}" Style="{StaticResource Caption}" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
-                <Border Grid.Column="3" CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center"
-                        Background="{Binding ResultKey, Converter={StaticResource KeyBrush}}">
-                    <TextBlock Text="{Binding Result}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Ink}" />
+                <TextBlock Grid.Column="3" Text="{Binding When}" Style="{StaticResource Caption}" TextAlignment="Right" Margin="0,0,12,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                <Border Grid.Column="4" CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                        Background="{Binding ResultKey, Converter={StaticResource KeyBrush}, ConverterParameter=soft}">
+                    <TextBlock Text="{Binding Result}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center"
+                               Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
                 </Border>
-                <TextBlock Grid.Column="4" Text="{Binding Rating}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"
+                <TextBlock Grid.Column="2" Text="{Binding Rating}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"
                            Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip="{i:Loc Main.Game.RatingChange}" />
             </Grid>
         </Border>

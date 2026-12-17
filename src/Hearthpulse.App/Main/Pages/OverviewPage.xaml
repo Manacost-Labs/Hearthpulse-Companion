@@ -43,9 +43,6 @@
             <mg:MigrationCard DataContext="{Binding Migration}" Margin="0,0,0,24"
                               Visibility="{Binding ShowOnHome, Converter={StaticResource Vis}}" />
 
-            <!-- December and January: the year in review is ready (Main/Share) -->
-            <sh:YearReviewBanner />
-
             <!-- Until the first game is recorded: three steps (the first two follow the app's state) and the two things
                  worth doing before a match. The buttons are the existing import and layout actions. -->
             <Border x:Name="GettingStartedCard" Style="{StaticResource Card}" Margin="0,0,0,24" Visibility="{Binding ShowGettingStarted, Converter={StaticResource Vis}}">
@@ -149,6 +146,9 @@
                 </StackPanel>
             </Border>
 
+            <!-- December and January: the year in review is ready (Main/Share); a strip under the games, which come first -->
+            <sh:YearReviewBanner />
+
             <!-- Your decks (V3): the three decks played last as banners over their class hero's art; a click opens the deck -->
             <Border Style="{StaticResource Card}" Margin="0,24,0,0" Visibility="{Binding HomeDecks, Converter={StaticResource Vis}}">
                 <StackPanel>
@@ -182,7 +182,10 @@
                                                     <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis"
                                                                VerticalAlignment="Center" ToolTip="{Binding Name}" />
                                                 </DockPanel>
-                                                <TextBlock Text="{Binding Line}" Style="{StaticResource Caption}" Margin="0,4,0,8" />
+                                                <!-- The win rate in its result colour, the games muted -->
+                                                <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,8" TextTrimming="CharacterEllipsis" Typography.NumeralAlignment="Tabular" ToolTip="{Binding Line}">
+                                                    <Run Text="{Binding WinRate, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding WinSign, Converter={StaticResource SignBrush}}" /><Run Text="{Binding Games, Mode=OneWay}" />
+                                                </TextBlock>
                                                 <!-- The mana curve, 0 to 7+ -->
                                                 <ItemsControl ItemsSource="{Binding Curve}" Height="24" HorizontalAlignment="Left" Focusable="False">
                                                     <ItemsControl.ItemsPanel>
@@ -213,7 +216,14 @@
                     <!-- Reading the game client is off: one reason line over the earlier games' rating; without them the chart says it -->
                     <TextBlock DockPanel.Dock="Top" Text="{Binding RatingOffReason}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Visibility="{Binding HomeRatingOffShown, Converter={StaticResource Vis}}" />
-                    <c:RatingChart Points="{Binding RatingPoints}" EmptyText="{Binding BgRatingEmpty}" Height="200" />
+                    <!-- Fewer than two points (Graphite): a compact box with the glyph and why there is no line, not 200 empty pixels -->
+                    <Border x:Name="BgRatingEmptyBox" Style="{StaticResource EmptyBox}" DockPanel.Dock="Top" Visibility="{Binding HasRatingLine, Converter={StaticResource Vis}, ConverterParameter=!}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="&#xF012A;" Style="{StaticResource Icon}" FontSize="20" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding BgRatingEmpty}" Style="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="440" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <c:RatingChart Points="{Binding RatingPoints}" EmptyText="{Binding BgRatingEmpty}" Height="200" Visibility="{Binding HasRatingLine, Converter={StaticResource Vis}}" />
                 </DockPanel>
             </Border>
         </StackPanel>

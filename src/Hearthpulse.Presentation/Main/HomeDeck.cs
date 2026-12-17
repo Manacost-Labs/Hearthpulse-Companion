@@ -18,7 +18,8 @@ public sealed record HomeDeckBar(double Height, string Tip) : IImmutableView;
 /// legendary, else its priciest card, never the one an earlier banner shows), the class hero as a small round icon, the
 /// deck's name, "56 % · 41 games" and its mana curve.
 /// </summary>
-public sealed record HomeDeck(string Key, string Name, string HeroCardId, string ArtCardId, string Line, IReadOnlyList<HomeDeckBar> Curve) : IImmutableView
+public sealed record HomeDeck(string Key, string Name, string HeroCardId, string ArtCardId, string Line, IReadOnlyList<HomeDeckBar> Curve,
+    string WinRate = "", string Games = "", int WinSign = 0) : IImmutableView
 {
     /// <summary>The tallest bar of the curve, in pixels.</summary>
     public const double CurveHeight = 24;
@@ -51,13 +52,20 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
                 var art = deck.Select(c => c.Card!)
                     .OrderByDescending(c => c.IsLegendary).ThenByDescending(c => c.Cost).ThenBy(c => c.Name, StringComparer.Ordinal)
                     .FirstOrDefault(c => shown.Add(c.Id))?.Id ?? classHero(f.PlayerClass);
+                // Graphite: the win rate in its result colour (50 % and over green, under red), the games muted beside it
+                var rate = f.Record.WinRate ?? 0;
+                var winRate = rate.ToString("P0", CultureInfo.CurrentCulture);
+                var games = Loc.P("Stats.Games", f.Record.Games);
                 return new HomeDeck(
                     f.Key,
                     f.Name,
                     classHero(f.PlayerClass),
                     art,
-                    (f.Record.WinRate ?? 0).ToString("P0", CultureInfo.CurrentCulture) + " · " + Loc.P("Stats.Games", f.Record.Games),
-                    CurveOf(deck.Select(c => (c.Card!.Cost, c.Copies))));
+                    winRate + " · " + games,
+                    CurveOf(deck.Select(c => (c.Card!.Cost, c.Copies))),
+                    winRate,
+                    " · " + games,
+                    rate >= 0.5 ? 1 : -1);
             })
             .ToList();
     }

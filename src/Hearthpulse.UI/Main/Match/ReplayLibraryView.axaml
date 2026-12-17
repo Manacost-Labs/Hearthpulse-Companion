@@ -80,7 +80,7 @@
                             IsVisible="{Binding CanUpload}"
                             Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).SiteAction}" CommandParameter="{Binding}" />
                     <!-- The "no replay" mark in a button's 30 px slot: it sits where the last button of a card with a file does -->
-                    <TextBlock Text="&#xF1036;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Width="30"
+                    <TextBlock Text="&#xF1036;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Width="30" Background="Transparent"
                                TextAlignment="Center" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Library.NoReplay}" IsVisible="{Binding NoReplay}" />
                     <Button Classes="icon cardIcon delete" Content="&#xF09E7;" ToolTip.Tip="{i:Loc Library.Delete}" AutomationProperties.Name="{i:Loc Library.Delete}"
                             IsVisible="{Binding CanDelete}"
@@ -152,12 +152,20 @@
                             </Grid>
 
                             <!-- Constructed, Arena and the rest: heroes · deck and caption · opponent · result · actions. The caption
-                                 takes the room; the opponent column (Graphite: 148 wide, left-aligned, so its class portrait and
-                                 name line up down the list; "Охотник на демонов" and the archetype trim with a tooltip).
-                                 The longest caption ("Паладин · Рейтинговая · Стандартный · 12 ходов · Платина 4", about 366 px)
-                                 fits at 1260 (about 394 px); at 1040 (about 174) it trims from the end, the rank first, whole in
-                                 the tooltip. -->
-                            <Grid Classes="ctCard" ColumnDefinitions="56,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" IsVisible="{Binding IsConstructed}">
+                                 and the opponent share the room 3 : 2 (the opponent at least 160), so the opponent column sits
+                                 midway rather than against the result, its head ("Opponent") above it; the opponent itself is
+                                 148 wide and left-aligned, so its class portrait and name line up down the list ("Охотник на
+                                 демонов" and the archetype trim with a tooltip). The caption has about 320 px at 1260 and 174 at
+                                 1040; a longer one ("Паладин · Рейтинговая · Стандартный · 12 ходов · Платина 4", about 366 px)
+                                 trims from the end, the rank first, whole in the tooltip. -->
+                            <Grid Classes="ctCard" RowDefinitions="Auto,Auto,Auto" IsVisible="{Binding IsConstructed}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="3*" />
+                                    <ColumnDefinition Width="2*" MinWidth="160" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
                                 <Panel Width="48" Height="42" HorizontalAlignment="Left" VerticalAlignment="Center">
                                     <Border Width="40" Height="40" CornerRadius="20" ClipToBounds="True" Background="{StaticResource Surface4}" HorizontalAlignment="Left"
                                             VerticalAlignment="Top" i:CardArt.Portrait="{Binding HeroCardId}" />
@@ -165,11 +173,11 @@
                                             VerticalAlignment="Bottom" BorderBrush="{StaticResource Accent2Line}" BorderThickness="1" i:CardArt.Portrait="{Binding OpponentHeroCardId}"
                                             ToolTip.Tip="{Binding Opponent}" IsVisible="{Binding OpponentHeroCardId, Converter={StaticResource Truthy}}" />
                                 </Panel>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <StackPanel Grid.Column="1" Classes="ctName" VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
                                     <TextBlock Text="{Binding Caption}" Classes="caption" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Caption}" />
                                 </StackPanel>
-                                <DockPanel Grid.Column="2" Classes="wide" Width="148" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip.Tip="{Binding Opponent}">
+                                <DockPanel Grid.Column="2" Classes="wide" Width="148" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip.Tip="{Binding Opponent}">
                                     <Border DockPanel.Dock="Left" Width="20" Height="20" CornerRadius="10" ClipToBounds="True" Margin="0,0,8,0" VerticalAlignment="Center"
                                             Background="{StaticResource Surface4}" i:CardArt.Portrait="{Binding OpponentHeroCardId}"
                                             IsVisible="{Binding OpponentHeroCardId, Converter={StaticResource Truthy}}" />
@@ -263,6 +271,10 @@
         </Style>
         <!-- Compact: the name takes the row; the result, then the buttons, each on a line of its own under it (and under
              a Battlegrounds board), instead of columns the name had no room left beside -->
+        <!-- Compact: the Constructed name also takes the opponent's column, which keeps its 160 with nothing in it -->
+        <Style Selector="m|MainView.compact StackPanel.ctName">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
         <Style Selector="m|MainView.compact StackPanel.bgName">
             <Setter Property="Width" Value="NaN" />
             <Setter Property="Grid.ColumnSpan" Value="2" />
@@ -390,13 +402,22 @@
 
         <Border Grid.Row="3" Classes="card" Padding="16,12">
             <Grid RowDefinitions="Auto,*">
-                <!-- The column heads (the shared tableHeadRow) on the rows' outer columns: the game, then result and date
-                     (compact: the result goes under the name, so its head goes) -->
+                <!-- The column heads (the shared tableHeadRow) on the rows' columns: the game, the opponent (the Constructed
+                     rows' column), then result and date (compact: the opponent goes and the result goes under the name, so
+                     their heads go) -->
                 <Panel IsVisible="{Binding !IsEmpty}">
                     <Border Classes="tableHeadRow">
-                        <Grid ColumnDefinitions="56,*,150,128">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="3*" />
+                                <ColumnDefinition Width="2*" MinWidth="160" />
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="128" />
+                            </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="1" Text="{i:Loc Library.Table.Game}" Classes="tableHead" />
-                            <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Result}" Classes="tableHead wide" />
+                            <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Opponent}" Classes="tableHead wide" />
+                            <TextBlock Grid.Column="3" Text="{i:Loc Library.Table.Result}" Classes="tableHead wide" />
                         </Grid>
                     </Border>
                 </Panel>

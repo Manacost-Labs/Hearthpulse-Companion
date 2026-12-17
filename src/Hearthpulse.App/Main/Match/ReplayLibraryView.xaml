@@ -117,7 +117,7 @@
                             Command="{Binding DataContext.SiteAction, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                             Visibility="{Binding CanUpload, Converter={StaticResource Vis}}" />
                     <!-- The "no replay" mark in a button's 30 px slot: it sits where the last button of a card with a file does -->
-                    <TextBlock Text="&#xF1036;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Width="30"
+                    <TextBlock Text="&#xF1036;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Width="30" Background="Transparent"
                                TextAlignment="Center" VerticalAlignment="Center" ToolTip="{i:Loc Library.NoReplay}" Visibility="{Binding NoReplay, Converter={StaticResource Vis}}" />
                     <Button x:Name="Delete" Style="{StaticResource CardIcon}" Content="&#xF09E7;" ToolTip="{i:Loc Library.Delete}" AutomationProperties.Name="{i:Loc Library.Delete}"
                             Command="{Binding DataContext.Delete, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
@@ -208,16 +208,17 @@
                             </Grid>
 
                             <!-- Constructed, Arena and the rest: heroes · deck and caption · opponent · result · actions. The caption
-                                 takes the room; the opponent column (Graphite: 148 wide, left-aligned, so its class portrait and
-                                 name line up down the list; "Охотник на демонов" and the archetype trim with a tooltip).
-                                 The longest caption ("Паладин · Рейтинговая · Стандартный · 12 ходов · Платина 4", about 366 px)
-                                 fits at 1260 (about 384 px); at 1040 (about 164) it trims from the end, the rank first, whole in
-                                 the tooltip. -->
+                                 and the opponent share the room 3 : 2 (the opponent at least 160), so the opponent column sits
+                                 midway rather than against the result, its head ("Opponent") above it; the opponent itself is
+                                 148 wide and left-aligned, so its class portrait and name line up down the list ("Охотник на
+                                 демонов" and the archetype trim with a tooltip). The caption has about 320 px at 1260 and 164 at
+                                 1040; a longer one ("Паладин · Рейтинговая · Стандартный · 12 ходов · Платина 4", about 366 px)
+                                 trims from the end, the rank first, whole in the tooltip. -->
                             <Grid Visibility="{Binding IsConstructed, Converter={StaticResource Vis}}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="56" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="3*" />
+                                    <ColumnDefinition Width="2*" MinWidth="160" />
                                     <ColumnDefinition Width="150" />
                                     <ColumnDefinition Width="128" />
                                 </Grid.ColumnDefinitions>
@@ -231,7 +232,7 @@
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
                                     <TextBlock Text="{Binding Caption}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Caption}" />
                                 </StackPanel>
-                                <DockPanel Grid.Column="2" Width="148" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Opponent}">
+                                <DockPanel Grid.Column="2" Width="148" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Opponent}">
                                     <Border DockPanel.Dock="Left" Width="20" Height="20" Style="{StaticResource StatsPortrait}" Margin="0,0,8,0" VerticalAlignment="Center"
                                             i:CardArt.Portrait="{Binding OpponentHeroCardId}" Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}" />
                                     <StackPanel VerticalAlignment="Center">
@@ -364,17 +365,20 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <!-- The column heads (the shared TableHeadRow) on the rows' outer columns: the game, then result and date -->
+                <!-- The column heads (the shared TableHeadRow) on the rows' columns: the game, the opponent (the Constructed
+                     rows' column), then result and date -->
                 <Border Style="{StaticResource TableHeadRow}" Visibility="{Binding IsEmpty, Converter={StaticResource Vis}, ConverterParameter=!}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="56" />
-                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="2*" MinWidth="160" />
                             <ColumnDefinition Width="150" />
                             <ColumnDefinition Width="128" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="1" Text="{i:Loc Library.Table.Game}" Style="{StaticResource TableHead}" />
-                        <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Result}" Style="{StaticResource TableHead}" />
+                        <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Opponent}" Style="{StaticResource TableHead}" />
+                        <TextBlock Grid.Column="3" Text="{i:Loc Library.Table.Result}" Style="{StaticResource TableHead}" />
                     </Grid>
                 </Border>
                 <!-- One cell: the empty state, the tab's loading state and the cards. The one that comes in fades in once laid

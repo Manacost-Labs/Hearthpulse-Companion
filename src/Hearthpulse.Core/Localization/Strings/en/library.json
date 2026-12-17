@@ -4,6 +4,7 @@
   "Library.Tab.Imported": "Imported",
   "Library.Import": "Import",
   "Library.Table.Game": "Game",
+  "Library.Table.Opponent": "Opponent",
   "Library.Table.Result": "Result and date",
   "Library.CardTip": "Open the match: replay, decks and analysis.\nKeys: ↑ ↓ — games, Enter — open, → — the card's buttons, ← or Esc — back, S — star, Shift+S — Share, Delete — delete an imported game, O — open on the site.",
   "Library.ImportTip": "Open a .hpr replay or a Power.log. You can also paste a file or its path: Ctrl+V",

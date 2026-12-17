@@ -117,7 +117,8 @@ public sealed partial class Fight
         _chooser = chooser;
         _log = trace ? new List<string>() : null;
         _queuedAttacks = null;
-        _batch = null;
+        _batch = scratch?.DamageBatch;
+        _batch?.Clear();
         _batchDepth = 0;
         _inDeathPhase = false;
         _depth = 0;
@@ -261,6 +262,9 @@ public sealed partial class Fight
 
         /// <summary>Lists <see cref="RentAlive"/> lends and takes back empty; all are here between fights.</summary>
         internal Stack<List<Unit>> FreeLists { get; } = new();
+
+        /// <summary>The damage events of the outermost batch (<c>Emit</c>), empty between fights.</summary>
+        internal List<DamageEvent> DamageBatch { get; } = new();
     }
 
     /// <summary>The local player's side.</summary>

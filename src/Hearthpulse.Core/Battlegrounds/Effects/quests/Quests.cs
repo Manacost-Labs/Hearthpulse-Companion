@@ -144,7 +144,8 @@ internal sealed class PressureTheAuthorities : QuestEffect
     private static void Check(Fight fight, Unit self)
     {
         var total = 0L;
-        foreach (var unit in fight.Alive(self.Side))
+        using var aliveUnit = fight.RentAlive(self.Side);
+        foreach (var unit in aliveUnit.Units)
         {
             total += Math.Max(0, unit.Attack);
         }

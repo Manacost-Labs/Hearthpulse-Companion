@@ -8,7 +8,8 @@ internal static class TribeArmy
 {
     public static void Give(Fight fight, Side side, Tribe tribe, int attack, int health)
     {
-        foreach (var unit in fight.Alive(side, tribe))
+        using var aliveUnit = fight.RentAlive(side, tribe);
+        foreach (var unit in aliveUnit.Units)
         {
             fight.Buff(unit, attack, health);
         }

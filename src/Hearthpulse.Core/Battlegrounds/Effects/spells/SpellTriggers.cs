@@ -8,7 +8,8 @@ internal static class SpellTriggers
     /// <summary>Gives every living minion of <paramref name="side"/> (of <paramref name="tribe"/>) +attack/+health.</summary>
     public static void BuffAll(Fight fight, Side side, int attack, int health, Tribe tribe = Tribe.All)
     {
-        foreach (var unit in fight.Alive(side, tribe))
+        using var aliveUnit = fight.RentAlive(side, tribe);
+        foreach (var unit in aliveUnit.Units)
         {
             fight.Buff(unit, attack, health);
         }

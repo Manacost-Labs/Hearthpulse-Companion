@@ -10,7 +10,7 @@ public sealed partial class Side
     private readonly List<Unit> _board = new(MaxMinions);
     private readonly List<Unit> _extras = new();
     private readonly List<Unit> _dead = new(MaxMinions);
-    private Dictionary<string, int>? _counters;
+    private readonly Dictionary<string, int> _counters = new(StringComparer.Ordinal);
     // Kept and emptied between fights like the lists above. A buff of a tribe has no delegate (Applies null): most do.
     private readonly List<(Func<Unit, bool>? Applies, Tribe Tribe, int Attack, int Health, bool BeforeFight)> _summonBuffs = new();
     private List<SimMinion>? _hand;
@@ -33,7 +33,7 @@ public sealed partial class Side
         _board.Clear();
         _extras.Clear();
         _dead.Clear();
-        _counters = null;
+        _counters.Clear();
         _summonBuffs.Clear();
         _hand = null;
         // Empty board and no holders: no hooks, exactly (units entering add theirs).
@@ -147,9 +147,9 @@ public sealed partial class Side
     /// player tag of the same name, else 0.
     /// </summary>
     public int Counter(string key) =>
-        _counters is not null && _counters.TryGetValue(key, out var value) ? value : Info.Tags.GetValueOrDefault(key);
+        _counters.Count > 0 && _counters.TryGetValue(key, out var value) ? value : Info.Tags.GetValueOrDefault(key);
 
-    public void SetCounter(string key, int value) => (_counters ??= new Dictionary<string, int>(StringComparer.Ordinal))[key] = value;
+    public void SetCounter(string key, int value) => _counters[key] = value;
 
     public int AddCounter(string key, int delta)
     {

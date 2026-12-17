@@ -75,7 +75,8 @@ internal static class Beetles
     /// <summary>"Your Beetles have +X/+Y this game": living Beetles now, and Beetles summoned later this fight.</summary>
     public static void Improve(Fight fight, Side side, int attack, int health)
     {
-        foreach (var unit in fight.Alive(side))
+        using var aliveUnit = fight.RentAlive(side);
+        foreach (var unit in aliveUnit.Units)
         {
             if (IsBeetle(unit))
             {

@@ -19,7 +19,7 @@ public sealed partial class Side
         Info = teammate;
         TeammateEntered = true;
         _extras.Clear();
-        _counters = null;
+        _counters.Clear();
         _summonBuffs.Clear();
         _hand = null;
         ExtraDeathrattles = 0;

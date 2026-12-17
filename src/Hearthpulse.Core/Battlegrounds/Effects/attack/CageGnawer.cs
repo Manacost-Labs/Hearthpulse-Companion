@@ -16,7 +16,8 @@ internal sealed class CageGnawer : CombatEffect
         }
 
         var (attack, health) = Deaths.DeathKit.Shown(self, (2, 1), (4, 2));
-        foreach (var beast in fight.Alive(self.Side, Tribe.Beast))
+        using var aliveBeast = fight.RentAlive(self.Side, Tribe.Beast);
+        foreach (var beast in aliveBeast.Units)
         {
             fight.Buff(beast, attack, health);
         }

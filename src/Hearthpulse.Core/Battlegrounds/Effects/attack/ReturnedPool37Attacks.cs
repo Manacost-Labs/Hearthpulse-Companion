@@ -18,7 +18,8 @@ internal sealed class BloodsnoutWarlord : CombatEffect
             return;
         }
 
-        foreach (var unit in fight.Alive(self.Side))
+        using var aliveUnit = fight.RentAlive(self.Side);
+        foreach (var unit in aliveUnit.Units)
         {
             BloodGems.Play(fight, self, unit, self.Pick(3, 6));
         }

@@ -20,7 +20,8 @@ internal static class Sanctify
     private static void Resolve(Fight fight, in SpellCast spell)
     {
         var (attack, health) = TavernSpells.Stats(spell.Caster, 4, 2);
-        foreach (var unit in fight.Alive(spell.Caster))
+        using var aliveUnit = fight.RentAlive(spell.Caster);
+        foreach (var unit in aliveUnit.Units)
         {
             if (unit.DivineShield)
             {

@@ -33,6 +33,7 @@ public sealed class SimPoolResetTests
     {
         ["Fight._dead"] = "list: the scratch's death list, emptied",
         ["Fight._targets"] = "list: the scratch's target candidates, emptied",
+        ["Fight._batch"] = "list: the scratch's damage batch, emptied",
         ["Fight._buffers"] = "scratch: observer buffers, read only up to the count a snapshot just copied",
         ["Fight._scratch"] = "scratch: the thread's scratch itself",
         ["Fight.<Ours>k__BackingField"] = "side: the reused side, set up again (its own fields are checked)",
@@ -41,6 +42,7 @@ public sealed class SimPoolResetTests
         ["Side._extras"] = "list: the side's player-level holders, emptied",
         ["Side._dead"] = "list: the side's dead, emptied",
         ["Side._summonBuffs"] = "list: the side's summon buffs, emptied",
+        ["Side._counters"] = "map: the side's counters, emptied",
     };
 
     private static SimMinion M(string id, int attack, int health, Keyword keywords = Keyword.None, bool golden = false,
@@ -180,6 +182,10 @@ public sealed class SimPoolResetTests
                     var list = (System.Collections.IList)value!;
                     var item = field.FieldType.GetGenericArguments()[0];
                     list.Add(item == typeof(Unit) ? DummyUnit.Value : Activator.CreateInstance(item));
+                }
+                else if (reason.StartsWith("map:", StringComparison.Ordinal))
+                {
+                    ((IDictionary)value!)["dirtied"] = 1;
                 }
 
                 continue;

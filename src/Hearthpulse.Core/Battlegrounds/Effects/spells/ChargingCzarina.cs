@@ -16,7 +16,8 @@ internal sealed class ChargingCzarina : CombatEffect
         }
 
         var attack = SpellTriggers.Shown1(self, 4, 8);
-        foreach (var unit in fight.Alive(self.Side))
+        using var aliveUnit = fight.RentAlive(self.Side);
+        foreach (var unit in aliveUnit.Units)
         {
             if (unit.DivineShield)
             {

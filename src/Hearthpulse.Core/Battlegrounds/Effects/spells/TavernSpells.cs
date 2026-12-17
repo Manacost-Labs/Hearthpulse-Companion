@@ -174,7 +174,8 @@ internal static class TavernSpells
 
     private static void BuffAll(Fight fight, Side side, int attack, int health, Func<Unit, bool> which)
     {
-        foreach (var unit in fight.Alive(side))
+        using var aliveUnit = fight.RentAlive(side);
+        foreach (var unit in aliveUnit.Units)
         {
             if (which(unit))
             {

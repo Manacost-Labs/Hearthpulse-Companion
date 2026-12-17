@@ -65,7 +65,8 @@ internal sealed class AdvancedBallistics : CombatEffect
     public override void OnAttack(Fight fight, Unit self, Unit target)
     {
         var (attack, _) = UpgradeNumber.Next(self, Id, (2, 0));
-        foreach (var unit in fight.Alive(self.Side, except: self))
+        using var aliveUnit = fight.RentAlive(self.Side, except: self);
+        foreach (var unit in aliveUnit.Units)
         {
             fight.Buff(unit, attack, 0);
         }

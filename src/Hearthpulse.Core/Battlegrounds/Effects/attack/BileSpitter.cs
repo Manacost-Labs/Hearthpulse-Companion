@@ -14,8 +14,9 @@ internal sealed class BileSpitter : CombatEffect
 {
     public override void OnAttack(Fight fight, Unit self, Unit target)
     {
-        var candidates = fight.Alive(self.Side, Tribe.Murloc, except: self).Where(u => !u.Venomous).ToList();
-        foreach (var murloc in fight.RandomDistinct(candidates, self.Pick(1, 2), self))
+        using var candidates = fight.RentAlive(self.Side, Tribe.Murloc, except: self);
+        candidates.Units.RemoveAll(u => u.Venomous);
+        foreach (var murloc in fight.RandomDistinct(candidates.Units, self.Pick(1, 2), self))
         {
             fight.GiveKeywords(murloc, Keyword.Venomous);
         }

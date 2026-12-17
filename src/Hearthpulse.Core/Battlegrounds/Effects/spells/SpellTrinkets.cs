@@ -127,7 +127,8 @@ internal sealed class FlightyPortrait : CombatEffect
         }
 
         var (attack, health) = (SpellTriggers.TrinketShown(self, 1, 3), SpellTriggers.TrinketShown(self, 2, 3));
-        foreach (var unit in fight.Alive(self.Side))
+        using var aliveUnit = fight.RentAlive(self.Side);
+        foreach (var unit in aliveUnit.Units)
         {
             if (unit.CardId == FlightyScoutId)
             {

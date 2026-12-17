@@ -203,7 +203,8 @@ internal sealed class MugOfTheSire : CombatEffect
 
     public override void OnSummonDidNotFit(Fight fight, Unit self)
     {
-        foreach (var minion in fight.Alive(self.Side))
+        using var aliveMinion = fight.RentAlive(self.Side);
+        foreach (var minion in aliveMinion.Units)
         {
             fight.Buff(minion, self.Counter, 0);
         }
@@ -227,7 +228,8 @@ internal sealed class ScrapsmithPortrait : CombatEffect
             return;
         }
 
-        foreach (var unit in fight.Alive(self.Side))
+        using var aliveUnit = fight.RentAlive(self.Side);
+        foreach (var unit in aliveUnit.Units)
         {
             if (unit.CardId == ScrapsmithId)
             {

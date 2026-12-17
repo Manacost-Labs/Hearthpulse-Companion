@@ -177,7 +177,8 @@ internal sealed class DeathwhisperSticker : CombatEffect
 
     public override void AfterFriendlyReborn(Fight fight, Unit self, Unit reborn)
     {
-        foreach (var minion in fight.Alive(self.Side))
+        using var aliveMinion = fight.RentAlive(self.Side);
+        foreach (var minion in aliveMinion.Units)
         {
             fight.Buff(minion, self.Counter, self.Counter2);
         }
@@ -281,7 +282,8 @@ internal sealed class BirdFeeder : PlayerAvengeEffect
     protected override void Avenge(Fight fight, Unit self)
     {
         var bonus = self.CardId.EndsWith('t') ? 4 : 1;
-        foreach (var minion in fight.Alive(self.Side))
+        using var aliveMinion = fight.RentAlive(self.Side);
+        foreach (var minion in aliveMinion.Units)
         {
             fight.Buff(minion, bonus, bonus);
         }
@@ -382,7 +384,8 @@ internal sealed class BewitchedRibbon : CombatEffect
 {
     public override void AfterFriendlySpellCast(Fight fight, Unit self, string spellCardId, Unit? target)
     {
-        foreach (var minion in fight.Alive(self.Side))
+        using var aliveMinion = fight.RentAlive(self.Side);
+        foreach (var minion in aliveMinion.Units)
         {
             fight.Buff(minion, 2, 2);
         }

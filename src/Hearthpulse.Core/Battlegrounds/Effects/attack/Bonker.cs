@@ -11,7 +11,8 @@ internal sealed class Bonker : CombatEffect
     public override void OnAttack(Fight fight, Unit self, Unit target)
     {
         var gems = Deaths.DeathKit.Shown1(self, 1, 2);
-        foreach (var unit in fight.Alive(self.Side, except: self))
+        using var aliveUnit = fight.RentAlive(self.Side, except: self);
+        foreach (var unit in aliveUnit.Units)
         {
             BloodGems.Play(fight, self, unit, gems);
         }

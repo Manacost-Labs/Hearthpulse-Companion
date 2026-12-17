@@ -53,7 +53,8 @@ internal sealed class VoidtouchedGeopriestess : CombatEffect
     public override void OnFriendlyGainedBonusKeyword(Fight fight, Unit self, Unit unit, Keyword keyword)
     {
         var count = DeathKit.Shown1(self, 2, 4);
-        foreach (var minion in fight.Alive(self.Side))
+        using var aliveMinion = fight.RentAlive(self.Side);
+        foreach (var minion in aliveMinion.Units)
         {
             if (minion == self)
             {

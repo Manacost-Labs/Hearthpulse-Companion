@@ -36,7 +36,8 @@ internal sealed class Hackerfin : CombatEffect
         var times = 1 + BonusKeywords.Distinct(self.Side);
         for (var i = 0; i < times; i++)
         {
-            foreach (var unit in fight.Alive(self.Side, except: self))
+            using var aliveUnit = fight.RentAlive(self.Side, except: self);
+            foreach (var unit in aliveUnit.Units)
             {
                 fight.Buff(unit, attack, health);
             }
@@ -70,7 +71,8 @@ internal sealed class ElectricSynthesizer : CombatEffect
     public override void Battlecry(Fight fight, Unit self)
     {
         var amount = self.Pick(1, 2);
-        foreach (var unit in fight.Alive(self.Side, Tribe.Dragon, except: self))
+        using var aliveUnit = fight.RentAlive(self.Side, Tribe.Dragon, except: self);
+        foreach (var unit in aliveUnit.Units)
         {
             fight.Buff(unit, amount, amount);
         }

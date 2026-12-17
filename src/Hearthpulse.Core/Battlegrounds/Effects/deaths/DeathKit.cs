@@ -21,7 +21,8 @@ internal static class DeathKit
     /// <summary>Buffs every living friendly minion of <paramref name="tribe"/> (<see cref="Tribe.All"/>: every one).</summary>
     public static void BuffAll(Fight fight, Side side, Tribe tribe, int attack, int health)
     {
-        foreach (var unit in fight.Alive(side, tribe))
+        using var aliveUnit = fight.RentAlive(side, tribe);
+        foreach (var unit in aliveUnit.Units)
         {
             fight.Buff(unit, attack, health);
         }

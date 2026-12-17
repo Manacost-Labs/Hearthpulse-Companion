@@ -162,5 +162,5 @@ public sealed partial class Fight
         }
     }
 
-    private readonly record struct DamageEvent(Unit? Source, Unit Target, int Amount, bool Killed, bool ShieldLost, bool VenomLost = false);
+    internal readonly record struct DamageEvent(Unit? Source, Unit Target, int Amount, bool Killed, bool ShieldLost, bool VenomLost = false);
 }

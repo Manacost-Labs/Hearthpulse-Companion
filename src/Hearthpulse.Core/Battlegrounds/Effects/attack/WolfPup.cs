@@ -10,7 +10,8 @@ internal sealed class WolfPup : CombatEffect
     public override void OnAttack(Fight fight, Unit self, Unit target)
     {
         var (attack, health) = Deaths.DeathKit.Shown(self, (4, 1), (8, 2));
-        foreach (var unit in fight.Alive(self.Side, except: self))
+        using var aliveUnit = fight.RentAlive(self.Side, except: self);
+        foreach (var unit in aliveUnit.Units)
         {
             fight.Buff(unit, attack, health);
         }

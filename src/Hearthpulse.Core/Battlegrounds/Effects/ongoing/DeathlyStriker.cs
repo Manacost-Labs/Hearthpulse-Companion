@@ -47,6 +47,11 @@ internal sealed class DeathlyStriker : AvengeEffect
     public override void Deathrattle(Fight fight, Unit self)
     {
         var state = UnitState<State>.Of(self);
+        if (state.Got.Count == 0)
+        {
+            return;
+        }
+
         var hand = self.Side.Hand;
         var summons = new List<SimMinion>(state.Got.Count);
         foreach (var undead in state.Got)
@@ -60,13 +65,31 @@ internal sealed class DeathlyStriker : AvengeEffect
 
         foreach (var summoned in SummonOrder.SummonAll(fight, self, summons))
         {
-            var index = hand.FindIndex(m => ReferenceEquals(m, summoned.Spec));
+            // Loops, not FindIndex/RemoveAll with a lambda: the closure over the summon was allocated per summon.
+            var index = IndexOf(hand, summoned.Spec);
             if (index >= 0)
             {
                 hand.RemoveAt(index);
             }
 
-            state.Got.RemoveAll(m => ReferenceEquals(m, summoned.Spec));
+            while ((index = IndexOf(state.Got, summoned.Spec)) >= 0)
+            {
+                state.Got.RemoveAt(index);
+            }
         }
+    }
+
+    // By reference: SimMinion is a record, so List.IndexOf would match an equal copy.
+    private static int IndexOf(List<SimMinion> minions, SimMinion minion)
+    {
+        for (var i = 0; i < minions.Count; i++)
+        {
+            if (ReferenceEquals(minions[i], minion))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 }

@@ -53,8 +53,9 @@ internal sealed class DefenseMechanism : CombatEffect
             return;
         }
 
-        var candidates = fight.Alive(self.Side, except: self).Where(u => !u.DivineShield).ToList();
-        foreach (var minion in DeathKit.Choose(fight, candidates, self.Pick(1, 2), self))
+        using var candidates = fight.RentAlive(self.Side, except: self);
+        candidates.Units.RemoveAll(u => u.DivineShield);
+        foreach (var minion in DeathKit.Choose(fight, candidates.Units, self.Pick(1, 2), self))
         {
             fight.GiveKeywords(minion, Keyword.DivineShield);
         }

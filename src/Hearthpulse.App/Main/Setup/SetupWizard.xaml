@@ -5,105 +5,98 @@
              xmlns:c="clr-namespace:Hearthpulse.App.Controls"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
              xmlns:mg="clr-namespace:Hearthpulse.App.Main.Migration">
-    <!-- The setup wizard (D4, MainViewModel.Setup.cs) over the page: a card with round gold step numbers, the step's
-         engraved glyph, its few words and one action, then Back / Next. Same tree as the Avalonia SetupWizard.axaml. -->
+    <!-- The setup wizard (D4, MainViewModel.Setup.cs) over the page (Graphite): a flat card with a bar per step, the step's
+         big title, a muted line and one action, then Back at the bottom left and Next at the bottom right under a line.
+         Same tree as the Avalonia SetupWizard.axaml. -->
     <!-- Its own resources: it is built before the window takes it in, so the window's dictionaries (the logo) are not found yet -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
+                <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
                 <ResourceDictionary Source="/Hearthpulse;component/Main/Logo.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- A step's title: big and friendly, in the display font -->
+            <Style x:Key="SetupStepTitle" TargetType="TextBlock" BasedOn="{StaticResource H2}">
+                <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+                <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+            </Style>
+            <!-- Its short explanation under it -->
+            <Style x:Key="SetupStepText" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="MaxWidth" Value="560" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Margin" Value="0,8,0,24" />
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
     <!-- Tab stays inside the wizard while it covers the page (Esc closes it: MainWindow.OnKeyDown) -->
     <Grid Background="{StaticResource SetupScrim}" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <Border Style="{StaticResource Card}" MaxWidth="760" Margin="40,32" Padding="32,24" VerticalAlignment="Center">
+            <Border Style="{StaticResource Card}" MaxWidth="760" Margin="40,32" Padding="32" VerticalAlignment="Center">
                 <StackPanel>
                     <!-- Header: Skip on the right, the logo on the left, the wizard's name and its line wrap in what is left -->
                     <DockPanel>
-                        <Button x:Name="SkipButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{i:Loc Setup.Skip}" Command="{Binding CloseSetup}" VerticalAlignment="Top" />
-                        <Image DockPanel.Dock="Left" Source="{StaticResource HearthpulseLogo}" Width="40" Height="40" VerticalAlignment="Center" />
+                        <Button x:Name="SkipButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{i:Loc Setup.Skip}" Command="{Binding CloseSetup}"
+                                Padding="12,0" MinHeight="32" VerticalAlignment="Center" />
+                        <Image DockPanel.Dock="Left" Source="{StaticResource HearthpulseLogo}" Width="32" Height="32" VerticalAlignment="Center" />
                         <StackPanel Margin="12,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="{i:Loc Setup.Title}" Style="{StaticResource H2}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" Foreground="{StaticResource GildedText}" />
+                            <TextBlock Text="{i:Loc Setup.Title}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextWrapping="Wrap"
+                                       AutomationProperties.HeadingLevel="Level1" />
                             <TextBlock Text="{i:Loc Setup.Subtitle}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                         </StackPanel>
                     </DockPanel>
 
-                    <!-- Round gold step numbers on one hairline: the open one lit, the passed ones ticked; each opens its step -->
-                    <Grid Margin="0,24,0,24">
-                        <!-- Ten equal halves of the five step cells: the hairline runs from the first marker's centre to the last's -->
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
-                            <ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="1" Grid.ColumnSpan="8" Height="36" VerticalAlignment="Top">
-                            <Border Height="1" VerticalAlignment="Center" Background="{StaticResource AccentLine}" />
-                        </Border>
-                        <ItemsControl Grid.ColumnSpan="10" ItemsSource="{Binding SetupSteps}" Focusable="False">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid Rows="1" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type m:SetupStepItem}">
-                                    <Button Style="{StaticResource BareRow}" HorizontalAlignment="Center" CommandParameter="{Binding Index}"
-                                            Command="{Binding DataContext.SetupGo, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                            AutomationProperties.Name="{Binding AccessibleName}">
-                                        <StackPanel>
-                                            <Grid Width="36" Height="36" HorizontalAlignment="Center">
-                                                <Ellipse x:Name="Dot" Fill="{StaticResource Surface3}" Stroke="{StaticResource AccentLine}" StrokeThickness="1.5" />
-                                                <TextBlock x:Name="Number" Text="{Binding Number}" FontWeight="Bold" Foreground="{StaticResource Muted}"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                <TextBlock x:Name="Tick" Text="&#xF012C;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource OnAccentContainer}"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
-                                            </Grid>
-                                            <TextBlock x:Name="Name" Text="{Binding Title}" Style="{StaticResource Caption}" HorizontalAlignment="Center" TextAlignment="Center"
-                                                       TextWrapping="Wrap" Margin="0,8,0,0" />
+                    <!-- A bar per step: the open one in the accent, the passed ones a dimmer accent, the rest a line; the number and
+                         name under each, left-aligned. Each opens its step. -->
+                    <ItemsControl ItemsSource="{Binding SetupSteps}" Focusable="False" Margin="0,24,-4,32">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type m:SetupStepItem}">
+                                <Button Style="{StaticResource BareRow}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,4,0" CommandParameter="{Binding Index}"
+                                        Command="{Binding DataContext.SetupGo, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        AutomationProperties.Name="{Binding AccessibleName}">
+                                    <StackPanel Background="Transparent">
+                                        <Border x:Name="Bar" Height="4" Background="{StaticResource Surface4}" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <TextBlock x:Name="Number" Text="{Binding Number}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}"
+                                                       Foreground="{StaticResource Muted}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="Name" Text="{Binding Title}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                         </StackPanel>
-                                    </Button>
-                                    <DataTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding Done}" Value="True">
-                                            <Setter TargetName="Dot" Property="Fill" Value="{StaticResource AccentContainer}" />
-                                            <Setter TargetName="Number" Property="Visibility" Value="Collapsed" />
-                                            <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding Current}" Value="True">
-                                            <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Accent}" />
-                                            <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource GlyphGoldLit}" />
-                                            <Setter TargetName="Number" Property="Foreground" Value="{StaticResource OnAccent}" />
-                                            <!-- The open step shows its number, done or not -->
-                                            <Setter TargetName="Number" Property="Visibility" Value="Visible" />
-                                            <Setter TargetName="Tick" Property="Visibility" Value="Collapsed" />
-                                            <Setter TargetName="Name" Property="Foreground" Value="{StaticResource Text}" />
-                                        </DataTrigger>
-                                    </DataTemplate.Triggers>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Grid>
+                                    </StackPanel>
+                                </Button>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Done}" Value="True">
+                                        <Setter TargetName="Bar" Property="Background" Value="{StaticResource Accent}" />
+                                        <Setter TargetName="Bar" Property="Opacity" Value="0.4" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Current}" Value="True">
+                                        <Setter TargetName="Bar" Property="Background" Value="{StaticResource Accent}" />
+                                        <Setter TargetName="Bar" Property="Opacity" Value="1" />
+                                        <Setter TargetName="Number" Property="Foreground" Value="{StaticResource Accent}" />
+                                        <Setter TargetName="Name" Property="Foreground" Value="{StaticResource Text}" />
+                                        <Setter TargetName="Name" Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
 
-                    <!-- The step: its engraved glyph on a soft glow, then its words and action -->
+                    <!-- The step: its title, a line on it, its action -->
                     <Grid Height="320">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid Width="96" Height="96" Margin="0,0,24,0" VerticalAlignment="Top">
-                            <Ellipse Fill="{StaticResource Glow}" />
-                            <c:GoldGlyph Width="64" Height="64" Glyph="{x:Static c:GameIcons.Settings}" Visibility="{Binding SetupOnLogs, Converter={StaticResource Vis}}" />
-                            <c:GoldGlyph Width="64" Height="64" Glyph="{x:Static c:GameIcons.History}" Visibility="{Binding SetupOnMigration, Converter={StaticResource Vis}}" />
-                            <c:GoldGlyph Width="64" Height="64" Glyph="{x:Static c:GameIcons.Standard}" Visibility="{Binding SetupOnLayout, Converter={StaticResource Vis}}" />
-                            <c:GoldGlyph Width="64" Height="64" Glyph="{x:Static c:GameIcons.Wild}" Visibility="{Binding SetupOnLook, Converter={StaticResource Vis}}" />
-                            <c:GoldGlyph Width="64" Height="64" Glyph="{x:Static c:GameIcons.Home}" Visibility="{Binding SetupOnDone, Converter={StaticResource Vis}}" />
-                        </Grid>
-
                         <!-- 1. Game logs: what they are for, whether they are on, one button that turns them on -->
-                        <StackPanel Grid.Column="1" Visibility="{Binding SetupOnLogs, Converter={StaticResource Vis}}">
-                            <TextBlock Text="{i:Loc Setup.Logs.Title}" Style="{StaticResource H2}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-                            <TextBlock Text="{i:Loc Setup.Logs.Text}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,16" />
+                        <StackPanel Visibility="{Binding SetupOnLogs, Converter={StaticResource Vis}}">
+                            <TextBlock Text="{i:Loc Setup.Logs.Title}" Style="{StaticResource SetupStepTitle}" />
+                            <TextBlock Text="{i:Loc Setup.Logs.Text}" Style="{StaticResource SetupStepText}" />
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                                 <TextBlock Text="&#xF05E0;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Positive}" Margin="0,0,8,0"
                                            Visibility="{Binding SetupLogsOk, Converter={StaticResource Vis}}" />
@@ -118,30 +111,30 @@
                         </StackPanel>
 
                         <!-- 2. Moving from HDT or Firestone: the existing migration card, as in Settings > Data -->
-                        <StackPanel Grid.Column="1" Visibility="{Binding SetupOnMigration, Converter={StaticResource Vis}}">
-                            <TextBlock Text="{i:Loc Setup.Migration.Title}" Style="{StaticResource H2}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-                            <TextBlock Text="{i:Loc Setup.Migration.Text}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,16" />
+                        <StackPanel Visibility="{Binding SetupOnMigration, Converter={StaticResource Vis}}">
+                            <TextBlock Text="{i:Loc Setup.Migration.Title}" Style="{StaticResource SetupStepTitle}" />
+                            <TextBlock Text="{i:Loc Setup.Migration.Text}" Style="{StaticResource SetupStepText}" />
                             <mg:MigrationCard DataContext="{Binding Migration}" Full="True" Embedded="True" />
                         </StackPanel>
 
                         <!-- 3. The overlay panels: what they show, one button into the layout mode -->
-                        <StackPanel Grid.Column="1" Visibility="{Binding SetupOnLayout, Converter={StaticResource Vis}}">
-                            <TextBlock Text="{i:Loc Setup.Layout.Title}" Style="{StaticResource H2}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-                            <TextBlock Text="{i:Loc Setup.Layout.Text}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,16" />
+                        <StackPanel Visibility="{Binding SetupOnLayout, Converter={StaticResource Vis}}">
+                            <TextBlock Text="{i:Loc Setup.Layout.Title}" Style="{StaticResource SetupStepTitle}" />
+                            <TextBlock Text="{i:Loc Setup.Layout.Text}" Style="{StaticResource SetupStepText}" />
                             <Button x:Name="ArrangeButton" Style="{StaticResource PrimaryButton}" Content="{i:Loc Settings.Layout.Arrange}" Click="OnArrange" HorizontalAlignment="Left" />
                         </StackPanel>
 
                         <!-- 4. The look: the theme presets and the background characters -->
                         <!-- The gallery scrolls inside the step's fixed height (thirteen themes take four rows), the switch stays under it -->
-                        <Grid Grid.Column="1" Visibility="{Binding SetupOnLook, Converter={StaticResource Vis}}">
+                        <Grid Visibility="{Binding SetupOnLook, Converter={StaticResource Vis}}">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="{i:Loc Setup.Look.Title}" Style="{StaticResource H2}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-                            <TextBlock Grid.Row="1" Text="{i:Loc Setup.Look.Text}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,16" />
+                            <TextBlock Text="{i:Loc Setup.Look.Title}" Style="{StaticResource SetupStepTitle}" />
+                            <TextBlock Grid.Row="1" Text="{i:Loc Setup.Look.Text}" Style="{StaticResource SetupStepText}" />
                             <ScrollViewer x:Name="LookGallery" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,0,0,8">
                             <ItemsControl ItemsSource="{Binding Themes}" Focusable="False" Margin="0,0,-10,0">
                                 <ItemsControl.ItemsPanel>
@@ -163,21 +156,23 @@
                         </Grid>
 
                         <!-- 5. Done: what happens next -->
-                        <StackPanel Grid.Column="1" Visibility="{Binding SetupOnDone, Converter={StaticResource Vis}}">
-                            <TextBlock Text="{i:Loc Setup.Done.Title}" Style="{StaticResource H2}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
-                            <TextBlock Text="{i:Loc Setup.Done.Text}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,16" />
+                        <StackPanel Visibility="{Binding SetupOnDone, Converter={StaticResource Vis}}">
+                            <TextBlock Text="{i:Loc Setup.Done.Title}" Style="{StaticResource SetupStepTitle}" />
+                            <TextBlock Text="{i:Loc Setup.Done.Text}" Style="{StaticResource SetupStepText}" />
                         </StackPanel>
                     </Grid>
 
-                    <!-- Back / Next, and Start on the last step -->
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
-                        <Button Style="{StaticResource GhostButton}" Content="{i:Loc Setup.Back}" Command="{Binding SetupBack}" Margin="0,0,8,0"
-                                Visibility="{Binding SetupCanGoBack, Converter={StaticResource Vis}}" />
-                        <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" Content="{i:Loc Setup.Next}" Command="{Binding SetupNext}"
-                                Visibility="{Binding SetupOnDone, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                        <Button x:Name="StartButton" Style="{StaticResource PrimaryButton}" Content="{i:Loc Setup.Start}" Command="{Binding CloseSetup}"
-                                Visibility="{Binding SetupOnDone, Converter={StaticResource Vis}}" />
-                    </StackPanel>
+                    <!-- Under a line: Back at the left; Next, and Start on the last step, at the right -->
+                    <Border BorderBrush="{StaticResource CardEdge}" BorderThickness="0,1,0,0" Margin="0,24,0,0" Padding="0,16,0,0">
+                        <DockPanel LastChildFill="False">
+                            <Button DockPanel.Dock="Left" Style="{StaticResource GhostButton}" Content="{i:Loc Setup.Back}" Command="{Binding SetupBack}"
+                                    Visibility="{Binding SetupCanGoBack, Converter={StaticResource Vis}}" />
+                            <Button x:Name="StartButton" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="{i:Loc Setup.Start}" Command="{Binding CloseSetup}"
+                                    Visibility="{Binding SetupOnDone, Converter={StaticResource Vis}}" />
+                            <Button x:Name="NextButton" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="{i:Loc Setup.Next}" Command="{Binding SetupNext}"
+                                    Visibility="{Binding SetupOnDone, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                        </DockPanel>
+                    </Border>
                 </StackPanel>
             </Border>
         </ScrollViewer>

@@ -26,9 +26,9 @@
     <UserControl.Styles>
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
-    <Border Classes="card">
+    <Border Classes="settingsSection">
         <StackPanel>
-            <c:Ornament Text="{i:Loc Settings.Account.Title}" Icon="&#xF0004;" Size="13" Margin="0,0,0,14" />
+            <c:Ornament Text="{i:Loc Settings.Account.Title}" Size="12" Margin="0,0,0,14" />
             <!-- Signed in -->
             <StackPanel IsVisible="{Binding AccountShowProfile}">
                 <TextBlock Text="{i:Loc Settings.Account.SignedInAs}" Classes="caption" Margin="0,4,0,2" />

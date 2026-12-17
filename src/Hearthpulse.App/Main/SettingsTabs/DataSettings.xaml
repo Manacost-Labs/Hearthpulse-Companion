@@ -18,11 +18,11 @@
     <StackPanel>
         <!-- Each sending switch has a one-line hint; its full notice (what goes, how long it is kept, how it is deleted) is
              one click away under it, in a disclosure that names what it opens -->
-        <Border Style="{StaticResource Card}" Margin="0,0,0,24">
+        <Border Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Data.Title}" Icon="&#xF01BC;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Data.Title}" Size="12" Margin="0,0,0,14" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Data.PoolSharing}" IsChecked="{Binding PoolSharing}"
-                          Visibility="{Binding PoolAvailable, Converter={StaticResource Vis}}" Margin="0,0,0,16"
+                          Visibility="{Binding PoolAvailable, Converter={StaticResource Vis}}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Data.PoolSharingTip}" />
                 <!-- Game records of every mode for Hearthpulse's statistics (docs/game-stats.md) -->
                 <StackPanel Margin="0,0,0,16" Visibility="{Binding GameStatsAvailable, Converter={StaticResource Vis}}">
@@ -57,9 +57,9 @@
         <!-- Reading the game client (AppSettings.ReadGameMemory, docs/adr/0006-client-read-only.md): on by default; off, the
              pages that need it say so and send the player here. A system that cannot read it (Windows only) gets the card as
              a read-only list of what it does not get. -->
-        <Border x:Name="GameClientCard" Style="{StaticResource Card}" Margin="0,0,0,24">
+        <Border x:Name="GameClientCard" Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Data.ClientTitle}" Icon="&#xF0208;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Data.ClientTitle}" Size="12" Margin="0,0,0,14" />
                 <TextBlock x:Name="GameMemoryUnsupportedNote" Text="{i:Loc Settings.Data.GameMemoryUnsupported}" Style="{StaticResource Caption}" TextWrapping="Wrap"
                            Visibility="{Binding GameMemoryUnsupported, Converter={StaticResource Vis}}" />
                 <StackPanel x:Name="GameMemorySwitchBlock" Visibility="{Binding GameMemorySwitchShown, Converter={StaticResource Vis}}">
@@ -75,9 +75,9 @@
         </Border>
 
         <!-- How current the numbers from the data API are, by part of the app (Core/Api/DataHealth.cs) -->
-        <Border x:Name="DataHealthCard" Style="{StaticResource Card}" Margin="0,0,0,24">
+        <Border x:Name="DataHealthCard" Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Source.Health.Title}" Icon="&#xF0450;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Source.Health.Title}" Size="12" Margin="0,0,0,14" />
                 <TextBlock Text="{i:Loc Source.Health.Caption}" Style="{StaticResource CardNote}" TextWrapping="Wrap" />
                 <!-- The date and state columns are as wide as their longest text in any row (shared size), so a long
                      Russian state or month is never cut; the section name takes the rest and wraps -->
@@ -106,9 +106,9 @@
         </Border>
 
         <!-- The settings file (export / import) and "reset everything", which asks first in place -->
-        <Border x:Name="SettingsFileCard" Style="{StaticResource Card}" Margin="0,0,0,24">
+        <Border x:Name="SettingsFileCard" Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.File.Title}" Icon="&#xF0219;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.File.Title}" Size="12" Margin="0,0,0,14" />
                 <TextBlock Text="{i:Loc Settings.File.Caption}" Style="{StaticResource CardNote}" />
                 <WrapPanel>
                     <Button Style="{StaticResource GhostButton}" Content="{i:Loc Settings.File.Export}" Click="RaiseExportSettingsClicked" Margin="0,0,8,8" />

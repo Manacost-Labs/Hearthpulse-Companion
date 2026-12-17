@@ -13,12 +13,12 @@
              xmlns:st="clr-namespace:Hearthpulse.App.Main.SettingsTabs">
     <!-- Settings, About: version, updates, licences; feedback. Same tree as the Avalonia AboutSettings.axaml. -->
     <UserControl.Resources>
-        <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
+        <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <Border Style="{StaticResource Card}" Margin="0,0,0,24">
+        <Border Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.About.Title}" Icon="&#xF02FD;" Size="13" Margin="0,0,0,10" />
+                <c:Ornament Text="{i:Loc Settings.About.Title}" Size="12" Margin="0,0,0,10" />
                 <!-- The version and updates first: what players come here for; the description and credits under them -->
                 <TextBlock Text="{Binding VersionText}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" />
                 <TextBlock x:Name="UpdateStatusLine" Text="{Binding UpdateStatus}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" Margin="0,2,0,0" TextWrapping="Wrap" />
@@ -55,9 +55,9 @@
             </StackPanel>
         </Border>
         <!-- "Report a problem" (docs/report-a-problem.md); Avalonia twin: AboutSettings.axaml -->
-        <Border x:Name="FeedbackCard" Style="{StaticResource Card}">
+        <Border x:Name="FeedbackCard" Style="{StaticResource SettingsSection}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Report.Card.Title}" Icon="&#xF0A30;" Size="13" Margin="0,0,0,12" />
+                <c:Ornament Text="{i:Loc Report.Card.Title}" Size="12" Margin="0,0,0,12" />
                 <TextBlock Text="{i:Loc Report.Card.Text}" TextWrapping="Wrap" Style="{StaticResource Caption}" />
                 <Button x:Name="ReportProblemButton" Style="{StaticResource GhostButton}" Content="{i:Loc Report.Open}" Click="OnReportProblem"
                         ToolTip="{i:Loc Report.OpenTip}" HorizontalAlignment="Left" Margin="0,12,0,0" />

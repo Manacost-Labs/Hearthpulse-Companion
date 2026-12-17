@@ -9,6 +9,9 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
+    <!-- Graphite settings: the flat section (SettingsSection), the pill Switch and the 32 px inputs live in the theme
+         (Themes/Theme.xaml; review 11 promoted them from here), so the sidebar and the settings share one look -->
+
     <!-- "Дополнительно": a muted chevron line that opens the rare options of a card under it -->
     <Style x:Key="AdvancedToggle" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand" />
@@ -50,7 +53,8 @@
 
     <!-- "Сбросить" at the right of a card's heading: puts that card's settings back to their defaults -->
     <Style x:Key="ResetButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
-        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="VerticalAlignment" Value="Top" />

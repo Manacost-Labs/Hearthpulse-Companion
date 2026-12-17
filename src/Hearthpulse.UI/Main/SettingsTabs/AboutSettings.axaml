@@ -21,10 +21,13 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
+    </UserControl.Styles>
     <StackPanel>
-        <Border Classes="card" Margin="0,0,0,24">
+        <Border Classes="settingsSection" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.About.Title}" Icon="&#xF02FD;" Size="13" Margin="0,0,0,10" />
+                <c:Ornament Text="{i:Loc Settings.About.Title}" Size="12" Margin="0,0,0,10" />
                 <!-- The version and updates first: what players come here for; the description and credits under them -->
                 <TextBlock Text="{Binding VersionText}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" />
                 <TextBlock x:Name="UpdateStatusLine" Text="{Binding UpdateStatus}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="0,2,0,0" TextWrapping="Wrap" />
@@ -74,9 +77,9 @@
             </StackPanel>
         </Border>
         <!-- "Report a problem" (docs/report-a-problem.md); WPF twin: AboutSettings.xaml -->
-        <Border Name="FeedbackCard" Classes="card">
+        <Border Name="FeedbackCard" Classes="settingsSection">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Report.Card.Title}" Icon="&#xF0A30;" Size="13" Margin="0,0,0,12" />
+                <c:Ornament Text="{i:Loc Report.Card.Title}" Size="12" Margin="0,0,0,12" />
                 <TextBlock Text="{i:Loc Report.Card.Text}" TextWrapping="Wrap" Classes="caption" />
                 <Button Name="ReportProblemButton" Classes="ghost" Content="{i:Loc Report.Open}" Click="OnReportProblem"
                         ToolTip.Tip="{i:Loc Report.OpenTip}" HorizontalAlignment="Left" Margin="0,12,0,0" />

@@ -10,7 +10,7 @@
     </UserControl.Resources>
     <StackPanel>
         <Grid Width="420" HorizontalAlignment="Left" Margin="0,0,0,16">
-            <TextBox x:Name="Query" Text="{Binding SettingsQuery, UpdateSourceTrigger=PropertyChanged, Delay=120}" Padding="24,8,40,8" MinWidth="320"
+            <TextBox x:Name="Query" Text="{Binding SettingsQuery, UpdateSourceTrigger=PropertyChanged, Delay=120}" Padding="24,6,40,6" Height="32" MinWidth="320"
                      AutomationProperties.Name="{i:Loc Settings.Search.Name}" PreviewKeyDown="OnQueryKey" />
             <TextBlock Text="&#xF0349;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Muted}"
                        Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" />

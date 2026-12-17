@@ -17,10 +17,10 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <Border Style="{StaticResource Card}" Margin="0,0,0,24">
+        <Border Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
             <StackPanel>
                 <Grid Margin="0,0,0,12">
-                    <c:Ornament Text="{i:Loc Stream.Mode.Title}" Icon="&#xF05E9;" Size="13" />
+                    <c:Ornament Text="{i:Loc Stream.Mode.Title}" Size="12" />
                     <Button Style="{StaticResource ResetButton}" CommandParameter="{x:Static core:SettingsGroups.Stream}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
                             Command="{Binding DataContext.ResetSettingsGroup, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 </Grid>
@@ -57,16 +57,16 @@
         </Border>
 
         <st:TwitchSettingsCard Margin="0,0,0,24" Visibility="{Binding ShowTwitchCard, Converter={StaticResource Vis}}" />
-        <Border Style="{StaticResource Card}">
+        <Border Style="{StaticResource SettingsSection}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Stream.Windows.Title}" Icon="&#xF0379;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Stream.Windows.Title}" Size="12" Margin="0,0,0,14" />
                 <TextBlock Text="{i:Loc Stream.Windows.Note}" Style="{StaticResource CardNote}" />
                 <TextBlock Text="{i:Loc Stream.Windows.Group}" Style="{StaticResource SettingGroup}" />
-                <CheckBox x:Name="StreamDeckSetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Window.Deck}" IsChecked="{Binding StreamDeckWindow}" Margin="0,0,0,14"
+                <CheckBox x:Name="StreamDeckSetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Window.Deck}" IsChecked="{Binding StreamDeckWindow}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Stream.Window.DeckTip}" />
-                <CheckBox x:Name="StreamLobbySetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Window.Lobby}" IsChecked="{Binding StreamLobbyWindow}" Margin="0,0,0,14"
+                <CheckBox x:Name="StreamLobbySetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Window.Lobby}" IsChecked="{Binding StreamLobbyWindow}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Stream.Window.LobbyTip}" />
-                <CheckBox x:Name="StreamOddsSetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Window.Odds}" IsChecked="{Binding StreamOddsWindow}" Margin="0,0,0,14"
+                <CheckBox x:Name="StreamOddsSetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Window.Odds}" IsChecked="{Binding StreamOddsWindow}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Stream.Window.OddsTip}" />
                 <st:StreamSessionSettings />
                 <TextBlock Text="{i:Loc Stream.Look.Group}" Style="{StaticResource SettingGroup}" />

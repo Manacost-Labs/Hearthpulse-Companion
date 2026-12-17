@@ -179,6 +179,12 @@ internal static partial class WpfBench
         }
 
         var fromMain = Stopwatch.StartNew();
+        // As App.OnStartup (HP_BENCH_NO_PREWARM=1: the order before stage 17, SQLite loaded by the history's open).
+        if (Environment.GetEnvironmentVariable("HP_BENCH_NO_PREWARM") != "1")
+        {
+            HistoryStore.Prewarm();
+        }
+
         var (app, settings) = NewApplication();
         Step("Application + settings + theme");
         // The app's order since stage 6: the game and the cards are looked up while the windows are built

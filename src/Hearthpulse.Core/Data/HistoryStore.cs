@@ -35,6 +35,20 @@ public sealed partial class HistoryStore
     }
 
     /// <summary>
+    /// Loads SQLite's native library and runs the provider's first connection and statement on the thread pool, so that
+    /// opening the history later on the UI thread does not pay for them. Hosts call it first thing at start-up, before the
+    /// settings and the theme (docs/perf-architecture-audit.md, stage 17). A failure is only logged: the history's own
+    /// open meets it again and reports it.
+    /// </summary>
+    public static void Prewarm() =>
+        Task.Run(static () =>
+        {
+            using var connection = new SqliteConnection("Data Source=:memory:");
+            connection.Open();
+            Execute(connection, "CREATE TABLE IF NOT EXISTS prewarm (x INTEGER)");
+        }).Forget("SQLite prewarm");
+
+    /// <summary>
     /// The open connections that keep test histories alive (<see cref="InMemory"/>): a shared in-memory database lives
     /// while one connection to it is open, and pooled ones may be cleared at any time.
     /// </summary>

@@ -37,7 +37,8 @@ internal static class Program
                     the temp folder and reused by the next run)
           startup   WPF start-up steps up to the first rendered main window and until the log watcher can start
                     (HP_BENCH_SERIAL=1: game and cards looked up after the first frame, the order before stage 6;
-                    HP_BENCH_SQLITE_SPLIT=1: SQLite's first connection timed apart from opening the history)
+                    HP_BENCH_SQLITE_SPLIT=1: SQLite's first connection timed apart from opening the history;
+                    HP_BENCH_NO_PREWARM=1: SQLite not loaded ahead on the thread pool, the order before stage 17)
           ram       working set step by step (cards, meta, window, every page and tab), image cache bytes, page times
           games     memory after every game of the kept logs replayed into the main window and the shown 4K overlay
                     (--rounds n: the logs n times over; HP_BENCH_ONSCREEN=1: the overlay on the primary screen at 2 %;

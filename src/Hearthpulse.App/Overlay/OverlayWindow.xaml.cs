@@ -189,6 +189,7 @@ public partial class OverlayWindow : Window
                 ViewModel.HoverLeaderboard(0);
             }
 
+            ReleaseSurface();
             // Ctrl held in another window is not meant for the game: no card pool read for it.
             ViewModel.UpdateCardPoolKeys(false, now);
             return;
@@ -248,6 +249,23 @@ public partial class OverlayWindow : Window
         UpdateLeaderboardHover(cursor, r);
         UpdateGuides(r);
         ViewModel.ArrangeLeaderboard(Surface.Width, Surface.Height, _settings);
+    }
+
+    /// <summary>
+    /// Once the game has closed, the window goes back to the 1×1 it starts with: sized to the game it keeps a transparent
+    /// surface of the game's size and the render memory behind it (about 68 MB working set and 30-35 MB private for 4K,
+    /// docs/perf-architecture-audit.md, stages 11 and 17). A minimized game keeps it: the player comes back to it soon.
+    /// The next game window found is followed again from scratch (<see cref="_lastRect"/> reset).
+    /// </summary>
+    private void ReleaseSurface()
+    {
+        if (_hearthstone != IntPtr.Zero || _lastRect.Equals(default(Native.RECT)))
+        {
+            return;
+        }
+
+        _lastRect = default;
+        Native.SetWindowPos(_hwnd, IntPtr.Zero, 0, 0, 1, 1, Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
     }
 
     /// <summary>

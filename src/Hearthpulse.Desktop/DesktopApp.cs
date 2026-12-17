@@ -126,6 +126,8 @@ internal sealed partial class DesktopApp : HearthpulseApp
             e.SetObserved();
         };
 
+        // SQLite's native library and first connection load while the settings are read on this thread.
+        Core.Data.HistoryStore.Prewarm();
         var settings = AppSettings.Load();
         // Crash reports (plan 0.5) from here on: a crash in the host's constructor is reported too.
         _crashReporter = Core.Diagnostics.CrashReporter.ForApp(settings, "avalonia", AppHost.Version);

@@ -116,6 +116,15 @@ internal sealed class OverlayWindow : Window
                 vm.HoverLeaderboard(0);
             }
 
+            // No game window (closed, or minimized where the platform reports none): back to the 1×1 the window starts
+            // with, instead of keeping a transparent surface of the game's size (WPF twin: OverlayWindow.ReleaseSurface).
+            if (area is null && _lastArea != default)
+            {
+                _lastArea = default;
+                Width = 1;
+                Height = 1;
+            }
+
             _platform.SetClickThrough(true);
             _view.UpdateCardPoolPointer(null);
             // Ctrl held in another window is not meant for the game: no card pool read for it.

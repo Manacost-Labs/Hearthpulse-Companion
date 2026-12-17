@@ -95,6 +95,8 @@ public partial class App : Application
         }
 
         WatchForErrors();
+        // SQLite's native library and first connection load while the settings and the theme are read on this thread.
+        HistoryStore.Prewarm();
 
         _settings = AppSettings.Load();
         if (_renderDir is null)

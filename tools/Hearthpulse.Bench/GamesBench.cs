@@ -170,7 +170,8 @@ internal static class GamesBench
         Memory($"after {games} games, quiet");
         WpfBench.ImageCaches();
 
-        // Hearthstone closed: OverlayWindow.Tick hides the content (Root) and leaves the window at the game's size.
+        // Hearthstone closed: OverlayWindow.Tick hides the content (Root) at once; until stage 17 the window then stayed at
+        // the game's size, now ReleaseSurface brings it back to 1x1 on the next idle tick (the second count below).
         var root = (Grid)typeof(OverlayWindow).GetField("Root", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(overlay)!;
         root.Visibility = Visibility.Hidden;
         WindowBench.Run(TimeSpan.FromSeconds(3));

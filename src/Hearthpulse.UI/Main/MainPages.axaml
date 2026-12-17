@@ -26,25 +26,47 @@
         </Border>
     </DataTemplate>
 
-    <!-- A recent game (Graphite): the hero's portrait in a square, its name over the mode and one line of details, then the
-         facts as table cells: the rating change, the date (muted, right-aligned) and the result on a tinted pill (the mockup's
-         .pill: its colour at about 15 % under text in its colour, one width for all) at the row's right end. A row of 560 and
-         more has the facts in fixed cells (56, 120, 96) beside the name, so Battlegrounds and Constructed rows line up; the details wrap under the name
-         rather than end in an ellipsis. Narrower (tight, i:Tight: compact, or the narrowest wide window), the facts flow on
-         a line under the name and the details and wrap rather than run the date into the result (bug-hunt #4). The places
-         and widths are styles (Grid.gameRow in Pages/OverviewPage.axaml, the list that shows this row). -->
+    <!-- A recent game (Graphite, HSReplay's dense table): one 44 px row (Border.tableRow.dense, Theme.axaml) with the hero's
+         portrait, its name over the mode and the deck (or the tavern tier), then fixed cells: the opponent's class as its
+         hero's portrait, the rank, the turns (the number alone), the rating change (a muted "—" without one), the date (muted) and the result on a tinted pill (its
+         colour at about 15 % under text in its colour, one width for all). Numbers right-aligned in tabular figures; the
+         columns match the head (GameHeadTemplate below).
+         Narrower than the table (gameTable.tight, under 800 with the padding) the opponent, rank and turns cells go and
+         the line under the name carries them again (GameRow.Summary), wrapping rather than ending in an ellipsis; a row
+         of 560 and less (Grid.gameRow.tight, i:Tight: compact, or the narrowest wide window) has the facts flow on a line
+         under the name rather than run the date into the result (bug-hunt #4). The places, widths and the line's text are
+         styles (Grid.gameRow in Pages/OverviewPage.axaml, the list that shows this row). -->
     <DataTemplate x:Key="GameRowTemplate" x:DataType="m:GameRow">
-        <Border Classes="row">
-            <Grid Classes="gameRow" i:Tight.Below="560" ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto">
-                <Border Classes="gamePortrait" Width="32" Height="32" CornerRadius="16" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        HorizontalAlignment="Left" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
+        <Border Classes="tableRow dense gameTable" i:Tight.Below="800">
+            <Grid Classes="gameRow" i:Tight.Below="560" ColumnDefinitions="36,*,Auto" RowDefinitions="Auto,Auto">
+                <Border Classes="gamePortrait" Width="28" Height="28" CornerRadius="14" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
                 <StackPanel Classes="gameTitle" Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Hero}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Hero}" />
-                    <TextBlock Text="{Binding Summary}" Classes="caption gameSummary" ToolTip.Tip="{Binding Summary}" />
+                    <TextBlock Text="{Binding Hero}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Hero}" />
+                    <!-- The mode and the deck; narrower than the table, the whole summary (the cells it drops included) -->
+                    <TextBlock Classes="caption gameSummary">
+                        <TextBlock.Styles>
+                            <Style Selector="TextBlock.gameSummary" x:DataType="m:GameRow">
+                                <Setter Property="Text" Value="{Binding Subtitle}" />
+                                <Setter Property="ToolTip.Tip" Value="{Binding Subtitle}" />
+                            </Style>
+                            <Style Selector="Border.gameTable.tight TextBlock.gameSummary" x:DataType="m:GameRow">
+                                <Setter Property="Text" Value="{Binding Summary}" />
+                                <Setter Property="ToolTip.Tip" Value="{Binding Summary}" />
+                            </Style>
+                        </TextBlock.Styles>
+                    </TextBlock>
                 </StackPanel>
                 <WrapPanel Classes="gameFacts" VerticalAlignment="Center">
-                    <!-- .none: no rating change (most Constructed games); a tight row leaves the empty cell out of its line -->
-                    <TextBlock Text="{Binding Rating}" Classes="gameRating tabular" Classes.none="{Binding Rating, Converter={StaticResource Truthy}, ConverterParameter=!}"
+                    <Panel Classes="gameOpponent gameExtra" VerticalAlignment="Center">
+                        <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True" i:CardArt.Portrait="{Binding OpponentHeroCardId}"
+                                ToolTip.Tip="{Binding Opponent}" IsVisible="{Binding OpponentHeroCardId, Converter={StaticResource Truthy}}" />
+                    </Panel>
+                    <TextBlock Text="{Binding Rank}" Classes="gameRank gameExtra tableNum" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Rank}" />
+                    <TextBlock Text="{Binding Turns}" Classes="caption gameTurns gameExtra tableNum" />
+                    <!-- .none: no rating change (most Constructed games), a muted "—" in the table; a tight row leaves it out of its line -->
+                    <TextBlock Text="{Binding RatingCell}" Classes="gameRating tabular" Classes.none="{Binding Rating, Converter={StaticResource Truthy}, ConverterParameter=!}"
                                FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center"
                                Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip.Tip="{i:Loc Main.Game.RatingChange}" />
                     <TextBlock Text="{Binding When}" Classes="caption gameWhen tabular" TextAlignment="Right" VerticalAlignment="Center" />
@@ -60,9 +82,24 @@
         </Border>
     </DataTemplate>
 
+    <!-- The head over the recent games: the same columns as a wide GameRowTemplate; hidden where the row drops them -->
+    <DataTemplate x:Key="GameHeadTemplate">
+        <Border Classes="tableHeadRow gameHead" i:Tight.Below="800">
+            <Grid ColumnDefinitions="36,*,72,104,48,64,120,96">
+                <TextBlock Grid.Column="1" Text="{i:Loc Main.Home.Col.Game}" Classes="tableHead" />
+                <TextBlock Grid.Column="2" Text="{i:Loc Main.Home.Col.Opponent}" Classes="tableHead" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{i:Loc Main.Home.Col.Rank}" Classes="tableHead num" Margin="0,0,12,0" />
+                <TextBlock Grid.Column="4" Text="{i:Loc Main.Home.Col.Turns}" Classes="tableHead num" />
+                <TextBlock Grid.Column="5" Text="{i:Loc Main.Home.Col.Rating}" Classes="tableHead num" />
+                <TextBlock Grid.Column="6" Text="{i:Loc Main.Home.Col.When}" Classes="tableHead num" Margin="0,0,12,0" />
+                <TextBlock Grid.Column="7" Text="{i:Loc Main.Home.Col.Result}" Classes="tableHead" HorizontalAlignment="Center" />
+            </Grid>
+        </Border>
+    </DataTemplate>
+
     <!-- A game row that opens the match page (History, recent games) -->
     <DataTemplate x:Key="OpenGameRow" x:DataType="m:GameRow">
-        <Button Classes="bare" ClipToBounds="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Match.View.OpenTip}"
+        <Button Classes="bare tableOpen" ClipToBounds="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Match.View.OpenTip}"
                 Command="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).OpenMatch}" CommandParameter="{Binding}"
                 Content="{Binding}" ContentTemplate="{StaticResource GameRowTemplate}" />
     </DataTemplate>

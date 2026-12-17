@@ -33,12 +33,6 @@
             <Setter Property="Background" Value="{StaticResource SelectedFill}" />
             <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         </Style>
-        <Style Selector="TextBlock.tableHead">
-            <Setter Property="FontSize" Value="11.5" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource Muted}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
         <Style Selector="Border.tierBadge">
             <Setter Property="Width" Value="30" />
             <Setter Property="Height" Value="26" />
@@ -339,8 +333,8 @@
                 Margin="-1,0,0,0" ClipToBounds="True">
             <!-- The page's hero (MainViewModel.PageHero) and its strength reach every page's PageBanner from here: each
                  banner finds this grid when attached and follows it (not inherited: AC13). Same as the WPF MainWindow. -->
-            <Grid RowDefinitions="52,*" c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}">
-                <!-- Top bar: what runs in the background on the left (only while something does), the update and the site link on the right -->
+            <Grid RowDefinitions="52,*" c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}" c:PageBanner.Busy="{Binding BannerBusy}">
+                <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
                 <!-- A dock, not a horizontal stack: the stack measures the line at infinite width, so the ellipsis never showed.
                      A long message (Hearthstone not found, startup problem) is read in full in the tip. -->
                 <DockPanel Name="BusyLine" Margin="40,0,320,0" VerticalAlignment="Center" IsVisible="{Binding BusyInTopBar}">
@@ -420,15 +414,7 @@
                 <!-- ===== Tavern Brawl ===== -->
                 <ScrollViewer Name="PageBrawl" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
                     <StackPanel>
-                        <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24">
-                            <!-- The busy line ("Loading card data…") under the subtitle, not floating in the top bar over the banner's
-                                 art (MainViewModel.BusyInBanner): keeps its room inside the banner, lit only while something runs -->
-                            <DockPanel Name="BrawlBusy" Height="20" i:ContentMotion.Lit="{Binding BusyInBanner}" AutomationProperties.LiveSetting="Polite"
-                                       Background="Transparent" ToolTip.Tip="{Binding Busy}">
-                                <TextBlock Text="&#xF04E6;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                <TextBlock Text="{Binding Busy}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            </DockPanel>
-                        </c:PageBanner>
+                        <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24" />
                         <s:BrawlView />
                     </StackPanel>
                 </ScrollViewer>

@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:c="using:Hearthpulse.UI.Controls"
+        xmlns:i="using:Hearthpulse.UI.Infrastructure"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:sys="using:System">
 
@@ -537,6 +538,22 @@
                                             </DockPanel>
                                             <TextBlock Name="PART_Subtitle" TextWrapping="Wrap" Margin="0,4,0,0" />
                                             <ContentPresenter Name="PART_SubtitleContent" Margin="0,4,0,0" />
+                                            <!-- What runs in the background ("Loading card data…", MainViewModel.BannerBusy shared from the
+                                                 view's grid): a small muted line under the subtitle, not floating in the top bar over the art.
+                                                 The tip carries a long message whole. Hidden while nothing runs. -->
+                                            <!-- Its data is the banner itself: the tip, built apart from the tree, reads the line from it -->
+                                            <DockPanel Name="PART_Busy" Margin="0,8,0,0" Background="Transparent" AutomationProperties.LiveSetting="Polite"
+                                                       DataContext="{Binding $parent[c:PageBanner]}" x:DataType="c:PageBanner"
+                                                       IsVisible="{Binding (c:PageBanner.Busy), Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                <ToolTip.Tip>
+                                                    <StackPanel MaxWidth="420">
+                                                        <TextBlock Text="{Binding (c:PageBanner.Busy)}" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{i:Loc Main.Busy.Tip}" Classes="caption" Margin="0,4,0,0" />
+                                                    </StackPanel>
+                                                </ToolTip.Tip>
+                                                <TextBlock Text="&#xF04E6;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                <TextBlock Text="{Binding (c:PageBanner.Busy)}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DockPanel>
                                             <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Margin="0,12,0,0"
                                                               IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         </StackPanel>
@@ -859,6 +876,23 @@
                                   HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                   VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
             </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- A table row in a bare button (History, the recent games): a square ring, as square as the row; .tableOpen reaches
+         past the button by the row's -12 margin, so it outlines the row's full width. -->
+    <Style Selector="Button.bare.tableRing">
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border CornerRadius="0" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.bare.tableOpen">
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border CornerRadius="0" Margin="-12,0" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+            </FocusAdornerTemplate>
         </Setter>
     </Style>
 
@@ -1214,6 +1248,61 @@
     </Style>
     <Style Selector="Border.row:pointerover">
         <Setter Property="Background" Value="{StaticResource Hover}" />
+    </Style>
+
+    <!-- ===== Tables (Graphite, HSReplay's lists): one row for History, Achievements and the home feed. A square row with
+         a 1 px line under it, 12 in from the card's text on each side so its hover fill reaches past the columns while
+         its content stays on them; 56 high (.dense: 44, the home feed). The head row: 32 high, the muted label over each
+         column, the same line. Same keys in the WPF theme (TableRow, TableRowDense, TableHeadRow, TableHead, TableNum). ===== -->
+    <Style Selector="Border.tableRow">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="Margin" Value="-12,0" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.tableRow.dense">
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="MinHeight" Value="44" />
+    </Style>
+    <Style Selector="Border.tableRow:pointerover">
+        <Setter Property="Background" Value="{StaticResource Hover}" />
+    </Style>
+    <Style Selector="Border.tableHeadRow">
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Margin" Value="-12,0" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <!-- A column's name in the head row; .num for a numeric column, right on the numbers' edge -->
+    <Style Selector="TextBlock.tableHead">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.tableHead.num">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <!-- A number in a table cell: right-aligned, figures of one width so the column lines up -->
+    <Style Selector="TextBlock.tableNum">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontFeatures">
+            <FontFeatureCollection>
+                <FontFeature Tag="tnum" Value="1" />
+            </FontFeatureCollection>
+        </Setter>
     </Style>
 
     <!-- List boxes draw no chrome: rows style themselves. -->

@@ -49,11 +49,14 @@
   "Achievements.Gain.DateYear": "{0:d MMMM yyyy}",
   "Achievements.Gain.Tip": "Последнее изменение по сравнению с прошлым чтением из игры",
   "Achievements.Recent.Title": "Недавно выполненные",
-  "Achievements.Recent.Empty": "Выполненных достижений пока нет.",
+  "Achievements.Recent.Empty": "Выполненных достижений пока нет. Выполните любое в Hearthstone — оно появится здесь; ближайшие к выполнению — в списке ниже.",
   "Achievements.Browse.Title": "Все достижения",
   "Achievements.Browse.Categories": "Категории",
   "Achievements.Browse.Subcategories": "Подразделы",
-  "Achievements.Browse.Empty": "В этом подразделе нет достижений.",
+  "Achievements.Browse.Empty": "В этом подразделе нет достижений. Выберите другой слева.",
+  "Achievements.Table.Name": "Достижение",
+  "Achievements.Table.Progress": "Прогресс",
+  "Achievements.Table.Points": "Очки",
   "Achievements.Browse.SubA11y": "{0}: выполнено {1:N0} из {2:N0}",
   "Achievements.Browse.Chip": "{0} · {1:N0}/{2:N0}"
 }

@@ -57,7 +57,7 @@ public sealed partial class LocBindingTests
             Assert.Contains(game.Result, texts);
             Assert.Contains(game.Rating, texts);
             Assert.DoesNotContain(game.ToString(), texts);
-            var row = Assert.Single(button.GetVisualDescendants().OfType<Border>(), border => border.Classes.Contains("row"));
+            var row = Assert.Single(button.GetVisualDescendants().OfType<Border>(), border => border.Classes.Contains("tableRow"));
             Assert.True(row.Bounds.Width > 0);
             Assert.Equal(button.Bounds.Width, row.Bounds.Width + row.Margin.Left + row.Margin.Right);
         }

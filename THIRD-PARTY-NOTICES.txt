@@ -217,6 +217,18 @@ hearthstone.wiki.gg, downloaded 2026-12-03:
 Used by the owner's decision of 2026-12-03 (task TASK-2026-12-03-bg-hub-icons-reconnect: the decision on the keyword
 effects, taken for the tier icon too).
 
+Game mode pictures (Assets/ModeIcons), the small art of the Collection, Achievements, Recap, Arena and Brawl pages.
+They are the game's own mode and menu icons, (c) Blizzard Entertainment, supplied by the owner on 2026-12-17 (the
+Graphite beta design, folder mode-icons) as 256-1024 px PNGs and scaled to 128 px:
+  mode-achievements.png  achievements
+  mode-arena.png         arena
+  mode-arena-trophy.png  arena-trophy (a 12-win Arena run)
+  mode-brawl.png         brawl
+  mode-collection.png    collection
+  mode-recap-reward.png  recap-reward
+Used by the owner's request of 2026-12-17 (Graphite pages pass), under the same acceptance of Blizzard artwork as the
+tribe emblems above (LEGAL-2026-12-02 2a).
+
 ==============================================================================
 MIT License - Avalonia
 ==============================================================================

@@ -25,3 +25,8 @@ Graphite round 5 (2026-12-17): at the owner's request the portrait crops are rep
 Battlegrounds minion-type emblems (Blizzard artwork as published by hs-manacost.ru, sourced from HSReplay.net),
 supplied by the owner, plus `tribe-all.png` for mixed/all types. Naga has no supplied emblem and keeps its portrait
 crop. Same acceptance as above; sources in `THIRD-PARTY-NOTICES.txt`.
+
+Graphite pages (2026-12-17): the game's own mode icons (`Assets/ModeIcons`: collection, achievements, recap reward,
+arena, arena trophy, brawl; Blizzard artwork supplied by the owner, scaled to 128 px) are the small art of the library
+and mode pages (empty states, the Achievements summary, the Recap hero, a 12-win Arena run). Same acceptance as
+above; sources in `THIRD-PARTY-NOTICES.txt`.

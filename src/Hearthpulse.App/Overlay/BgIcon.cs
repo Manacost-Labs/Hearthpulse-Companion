@@ -284,7 +284,7 @@ public sealed class TavernTierShield : FrameworkElement
 
         var family = TryFindResource("DisplayFont") as FontFamily ?? TextFont.Family;
         var digit = new FormattedText(Tier.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(family, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), height * BgIconSet.TierNumberSize, Brushes.White,
+            new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), height * BgIconSet.TierNumberSize, Brushes.White,
             VisualTreeHelper.GetDpi(this).PixelsPerDip);
         var glyphs = digit.BuildGeometry(new Point((ActualWidth - digit.Width) / 2, (height * BgIconSet.TierNumberMiddle) - (digit.Height / 2)));
 
@@ -399,7 +399,7 @@ public sealed class TierMark : Decorator
         var value = new TextBlock { Text = Value, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         if (graded)
         {
-            value.FontWeight = FontWeights.ExtraBold;
+            value.FontWeight = FontWeights.SemiBold;
             System.Windows.Documents.Typography.SetNumeralAlignment(value, FontNumeralAlignment.Tabular);
             value.SetResourceReference(TextBlock.FontFamilyProperty, "DisplayFont");
             value.SetResourceReference(TextBlock.FontSizeProperty, size.NumberSize);
@@ -468,7 +468,7 @@ public sealed class TierMark : Decorator
         var letter = new TextBlock
         {
             Text = graded ? Letter : "–",
-            FontWeight = size.CapsuleWidth > 0 ? FontWeights.ExtraBold : FontWeights.Bold,
+            FontWeight = FontWeights.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };

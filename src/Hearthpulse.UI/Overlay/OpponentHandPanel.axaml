@@ -25,7 +25,7 @@
                         o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding Hint}" c:CardPreview.CardId="{Binding PreviewCardId}" c:CardPreview.ShowRelated="False"
                         c:CardPreview.Placement="Below">
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="{Binding Label}" Classes="number" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center"
+                        <TextBlock Text="{Binding Label}" Classes="number" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center"
                                    IsVisible="{Binding Label, Converter={StaticResource Truthy}}" />
                         <Panel Width="20" Height="20" Margin="0,1,0,0" IsVisible="{Binding PortraitId, Converter={StaticResource Truthy}}">
                             <Border Margin="1.5" CornerRadius="8.5" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding PortraitId}" />

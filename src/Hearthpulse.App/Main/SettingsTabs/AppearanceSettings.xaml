@@ -22,10 +22,12 @@
                 <TextBlock Text="{i:Loc Settings.Gallery.Hint}" Style="{StaticResource CardNote}" Margin="0,0,0,12" />
                 <ContentControl x:Name="Preview" Content="{Binding PreviewTheme}" ContentTemplate="{StaticResource GalleryPreview}" Focusable="False" Margin="0,0,0,16"
                                 AutomationProperties.Name="{i:Loc Settings.Gallery.Preview}" />
-                <ItemsControl x:Name="Gallery" ItemsSource="{Binding Themes}" Focusable="False" Margin="0,0,-8,0" MouseLeave="OnGalleryLeave">
+                <ItemsControl x:Name="Gallery" ItemsSource="{Binding Themes}" Focusable="False" Margin="0,0,-8,0" MouseLeave="OnGalleryLeave"
+                              SizeChanged="OnGallerySizeChanged">
+                    <!-- As many columns as keep a tile 172 wide, the tiles stretched over the row (ThemeChoice.GalleryColumns) -->
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <WrapPanel />
+                            <UniformGrid Loaded="OnGalleryPanelLoaded" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>

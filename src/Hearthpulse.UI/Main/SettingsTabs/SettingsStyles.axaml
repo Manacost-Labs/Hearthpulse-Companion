@@ -62,7 +62,7 @@
         <Setter Property="Grid.Row" Value="1" />
         <Setter Property="Grid.Column" Value="0" />
         <Setter Property="Grid.ColumnSpan" Value="3" />
-        <Setter Property="Width" Value="256" />
+        <Setter Property="Width" Value="272" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Margin" Value="0,16,0,0" />
     </Style>

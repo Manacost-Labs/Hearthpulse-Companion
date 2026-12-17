@@ -149,13 +149,14 @@
     </DataTemplate>
 
     <!-- Theme picker: each theme is a small window in its own colours - its backdrop and motif, a sidebar whose first
-         item is lit, a page plate with a title line, a button in its accent and a gem of its second accent.
+         item is lit, a page plate with a title line, a button in its accent and a gem of its second accent. Short enough
+         that two rows with their names fit the setup wizard's look step.
          The Avalonia twin is the ThemeTile template in MainView.axaml. -->
     <DataTemplate x:Key="ThemeTile" DataType="{x:Type m:ThemeChoice}">
         <Border x:Name="Tile" Width="132" CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}" BorderBrush="{StaticResource Border}"
-                BorderThickness="1.5" Padding="8" SnapsToDevicePixels="True">
+                BorderThickness="1.5" Padding="8,6" SnapsToDevicePixels="True">
             <StackPanel>
-                <Grid Height="66" ClipToBounds="True">
+                <Grid Height="52" ClipToBounds="True">
                     <Path Data="{Binding Motif}" Stretch="Uniform" Width="70" Height="70" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                           Margin="0,0,-18,-20" Stroke="{Binding Accent}" StrokeThickness="1" Opacity="0.3" />
                     <Grid>
@@ -183,7 +184,7 @@
                         </Border>
                     </Grid>
                 </Grid>
-                <DockPanel Margin="2,8,0,0">
+                <DockPanel Margin="2,4,0,0">
                     <TextBlock x:Name="Check" DockPanel.Dock="Right" Text="&#xF012C;" Style="{StaticResource Icon}" FontSize="15" Foreground="{Binding Accent}"
                                Visibility="Collapsed" />
                     <TextBlock Text="{Binding Name}" Foreground="{Binding Text}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"

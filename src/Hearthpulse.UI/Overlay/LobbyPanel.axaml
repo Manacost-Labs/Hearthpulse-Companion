@@ -38,7 +38,7 @@
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Panel>
                 </Border>
-                <TextBlock Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
+                <TextBlock Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
                            HorizontalAlignment="Right" VerticalAlignment="Center" />
                 <TextBlock Name="Out" Grid.Column="4" Text="{i:Loc Overlay.Lobby.Out}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
                            HorizontalAlignment="Right" VerticalAlignment="Center" />

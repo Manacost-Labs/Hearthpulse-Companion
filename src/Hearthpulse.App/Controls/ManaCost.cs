@@ -57,7 +57,7 @@ public sealed class ManaCost : FrameworkElement
 
         var family = TryFindResource("DisplayFont") as FontFamily ?? FallbackFont;
         var digit = new FormattedText(Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(family, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal),
+            new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal),
             d * (Text.Length > 1 ? 0.54 : 0.62), Brushes.White, VisualTreeHelper.GetDpi(this).PixelsPerDip);
         var glyphs = digit.BuildGeometry(new Point(x + ((d - digit.Width) / 2), y + ((d - digit.Height) / 2)));
 

@@ -51,20 +51,25 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="16" />
-                        <ColumnDefinition Width="256" />
+                        <ColumnDefinition Width="272" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
+                    <!-- One label column (LookLabel, as wide as the longest label) and one 264 control column on the right for
+                         the three rows: the density bar and both sliders' tracks start and end on the same lines, the value
+                         inside the column's last 44. The slider's template insets its groove by half the handle (10): the
+                         negative margin puts the groove on the column's edges. -->
                     <StackPanel x:Name="LookControls" Grid.IsSharedSizeScope="True">
-                        <Grid Margin="0,0,0,14">
+                        <Grid MinHeight="32" Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="264" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{i:Loc Settings.Overlay.Density}" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" ToolTip="{i:Loc Settings.Overlay.DensityTip}" />
-                            <Border Grid.Column="1" x:Name="DensityChoice" Style="{StaticResource SegmentBar}" Width="280" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DensityTip}">
+                            <TextBlock Text="{i:Loc Settings.Overlay.Density}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.DensityTip}" />
+                            <Border Grid.Column="2" x:Name="DensityChoice" Style="{StaticResource SegmentBar}" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DensityTip}">
                                 <UniformGrid Rows="1">
                                     <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Compact}" GroupName="OverlayDensity" Tag="Compact" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
@@ -75,38 +80,41 @@
                                 </UniformGrid>
                             </Border>
                         </Grid>
-                        <Grid Margin="0,0,0,12">
+                        <Grid MinHeight="32" Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="228" />
-                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="44" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="SizeLabel" Text="{i:Loc Settings.Overlay.Size}" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" ToolTip="{i:Loc Settings.Overlay.SizeTip}" />
-                            <Slider x:Name="SizeSlider" Grid.Column="2" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
-                            <TextBlock Grid.Column="3" Text="{Binding OverlayScale, StringFormat={}{0:P0}}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                            <TextBlock x:Name="SizeLabel" Text="{i:Loc Settings.Overlay.Size}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.SizeTip}" />
+                            <Slider x:Name="SizeSlider" Grid.Column="2" Margin="-10,0" VerticalAlignment="Center" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
+                            <TextBlock Grid.Column="3" Text="{Binding OverlayScale, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                         </Grid>
-                        <Grid>
+                        <Grid MinHeight="32">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="228" />
-                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="44" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="OpacityLabel" Text="{i:Loc Settings.Overlay.Opacity}" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" ToolTip="{i:Loc Settings.Overlay.OpacityTip}" />
-                            <Slider x:Name="OpacitySlider" Grid.Column="2" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
-                            <TextBlock Grid.Column="3" Text="{Binding OverlayOpacity, StringFormat={}{0:P0}}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                            <TextBlock x:Name="OpacityLabel" Text="{i:Loc Settings.Overlay.Opacity}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.OpacityTip}" />
+                            <Slider x:Name="OpacitySlider" Grid.Column="2" Margin="-10,0" VerticalAlignment="Center" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
+                            <TextBlock Grid.Column="3" Text="{Binding OverlayOpacity, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                         </Grid>
                     </StackPanel>
                     <StackPanel x:Name="LookPreview" Grid.Column="2">
                         <TextBlock Text="{i:Loc Settings.Overlay.Preview}" Style="{StaticResource Caption}" Margin="0,0,0,8" />
-                        <!-- The board under the panel: a card's art, so the panel's opacity shows; the panel at the overlay's size,
-                             cut at the box's edge like a panel at the screen's edge -->
-                        <Border x:Name="OverlayPreviewBox" Height="236" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Background="{StaticResource Surface4}"
+                        <!-- The board under the panel: a card's art, so the panel's opacity shows; the panel at the overlay's size
+                             with 10 around it at 100 %, cut at the box's edge like a panel at the screen's edge when larger. The
+                             tall host measures the panel whole, so its list is never squeezed into a half row. -->
+                        <Border x:Name="OverlayPreviewBox" Height="264" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Background="{StaticResource Surface4}"
                                 i:CardArt.Splash="CS2_032" AutomationProperties.Name="{i:Loc Settings.Overlay.Preview}">
-                            <o:DeckPanel x:Name="OverlayPreviewPanel" DataContext="{Binding DataContext.OverlayPreviewModel, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                         o:MovablePanel.Compact="{Binding DataContext.PreviewCompact, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                         HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" IsHitTestVisible="False" Focusable="False" />
+                            <Grid Height="1000" VerticalAlignment="Top">
+                                <o:DeckPanel x:Name="OverlayPreviewPanel" DataContext="{Binding DataContext.OverlayPreviewModel, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                             o:MovablePanel.Compact="{Binding DataContext.PreviewCompact, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                             HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" IsHitTestVisible="False" Focusable="False" />
+                            </Grid>
                         </Border>
                     </StackPanel>
                 </Grid>

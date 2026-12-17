@@ -224,7 +224,7 @@ public sealed class MinionToken : FrameworkElement
     private static Geometry Number(FontFamily family, string text, double pixelsPerDip)
     {
         var number = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(family, FontStyles.Normal, FontWeights.ExtraBold, FontStretches.Normal), TokenGeometry.NumberSize(text), Brushes.Black, pixelsPerDip);
+            new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), TokenGeometry.NumberSize(text), Brushes.Black, pixelsPerDip);
         var glyphs = number.BuildGeometry(default);
         var bounds = glyphs.Bounds;
         if (!bounds.IsEmpty)

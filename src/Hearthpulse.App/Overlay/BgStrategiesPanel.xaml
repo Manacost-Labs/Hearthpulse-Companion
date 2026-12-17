@@ -256,7 +256,7 @@
                                 Command="{Binding DataContext.ToggleStrategyPin, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}"
                                 ToolTip="{Binding PinTip}" AutomationProperties.Name="{Binding PinTip}" o:OverlayHit.Interactive="True" />
                     </Grid>
-                    <TextBlock x:Name="PageName" Text="{Binding Row.Name}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold"
+                    <TextBlock x:Name="PageName" Text="{Binding Row.Name}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold"
                                Foreground="{StaticResource Text}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineStackingStrategy="BlockLineHeight" LineHeight="20" MaxHeight="60"
                                Margin="0,4,0,0" />
                     <TextBlock Text="{Binding Facts}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"

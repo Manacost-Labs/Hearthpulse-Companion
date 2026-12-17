@@ -145,13 +145,13 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
                         <TextBlock Text="{i:Loc Stats.Bg.Place}" Classes="label" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Right" />
-                        <TextBlock Text="{Binding Place}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Right"
+                        <TextBlock Text="{Binding Place}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Right"
                                    Foreground="{Binding PlaceKey, Converter={StaticResource KeyBrush}}" />
                     </StackPanel>
                 </Grid>
                 <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                     <TextBlock Text="MMR" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <TextBlock Text="{Binding ChartLabel}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeIcon}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ChartLabel}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeIcon}" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding Delta}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" Margin="8,0,0,0" VerticalAlignment="Center"
                                Foreground="{Binding DeltaValue, Converter={StaticResource SignBrush}}" />
                 </StackPanel>

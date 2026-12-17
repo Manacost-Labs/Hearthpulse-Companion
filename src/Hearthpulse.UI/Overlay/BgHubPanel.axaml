@@ -191,7 +191,7 @@
                             ToolTip.Tip="{Binding HubTurnTip}" AutomationProperties.Name="{Binding HubTurnTip}">
                     <TextBlock Text="&#xF051F;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,4,0"
                                AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock Classes="tnum" Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold"
+                    <TextBlock Classes="tnum" Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold"
                                Foreground="{StaticResource Text}" VerticalAlignment="Center" />
                 </StackPanel>
             </DockPanel>

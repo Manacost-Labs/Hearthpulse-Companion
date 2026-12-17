@@ -51,7 +51,7 @@
         <Style Selector="TextBlock.stepTitle">
             <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
             <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
-            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{StaticResource Text}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
@@ -132,7 +132,7 @@
                                         <Border Classes="stepBar" Classes.current="{Binding Current}" Classes.done="{Binding Done}" Height="4" />
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                             <TextBlock Classes="stepNumber" Classes.current="{Binding Current}" Text="{Binding Number}" FontFamily="{StaticResource DisplayFont}"
-                                                       FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                       FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                             <TextBlock Classes="caption stepName wide" Classes.current="{Binding Current}" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
                                                        VerticalAlignment="Center" />
                                         </StackPanel>
@@ -188,10 +188,11 @@
                         </Grid>
 
                         <!-- 4. The look: the theme presets and the background characters -->
-                        <!-- The gallery scrolls inside the step's fixed height (thirteen themes take four rows), the switch stays under it -->
+                        <!-- The gallery scrolls inside the step's fixed height (thirteen themes take three rows, two in sight), the switch stays under it -->
                         <Grid RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding SetupOnLook}">
                             <TextBlock Text="{i:Loc Setup.Look.Title}" Classes="stepTitle" AutomationProperties.HeadingLevel="2" />
-                            <TextBlock Grid.Row="1" Text="{i:Loc Setup.Look.Text}" Classes="stepText" />
+                            <!-- A shorter gap under the text: two rows of tiles with their names fit, the rest scrolls -->
+                            <TextBlock Grid.Row="1" Text="{i:Loc Setup.Look.Text}" Classes="stepText" Margin="0,8,0,16" />
                             <ScrollViewer Name="LookGallery" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,8">
                             <ItemsControl ItemsSource="{Binding Themes}" Margin="0,0,-10,0">
                                 <ItemsControl.ItemsPanel>

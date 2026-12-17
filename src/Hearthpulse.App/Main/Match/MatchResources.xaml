@@ -88,11 +88,11 @@
                     <Image i:CardArt.Card="{Binding CardId}" Stretch="Uniform" />
                     <Border Width="24" Height="24" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1.5"
                             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,103,0,0" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
-                        <TextBlock Text="{Binding Attack}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Attack}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <Border Width="24" Height="24" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1.5"
                             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,103,0,0" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
-                        <TextBlock x:Name="Hp" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock x:Name="Hp" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </Grid>
                 <Border x:Name="Frame" Margin="-2,3,-2,-1" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="2.5" BorderBrush="{StaticResource Accent2}"
@@ -108,7 +108,7 @@
                 <Border MinWidth="30" Height="22" CornerRadius="11" Padding="6,0" BorderThickness="1.5" Background="{StaticResource OverlayBadgeShade}"
                         BorderBrush="{Binding Change, Converter={StaticResource SignBrush}}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,34,0,0"
                         ToolTip="{Binding ChangeTip}" AutomationProperties.Name="{Binding ChangeTip}" Visibility="{Binding ChangeText, Converter={StaticResource Vis}}">
-                    <TextBlock Text="{Binding ChangeText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}"
+                    <TextBlock Text="{Binding ChangeText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeBody}"
                                Foreground="{Binding Change, Converter={StaticResource SignBrush}}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
             </Grid>
@@ -287,11 +287,11 @@
             <Ellipse x:Name="Ring" Margin="-3" StrokeThickness="2" Stroke="{StaticResource Accent2}" Visibility="Collapsed" />
             <Border x:Name="Face" CornerRadius="20" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1.5" i:CardArt.Portrait="{Binding CardId}" />
             <Border x:Name="Back" CornerRadius="20" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Accent}" BorderThickness="1.5" Visibility="Collapsed">
-                <TextBlock Text="?" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <TextBlock Text="?" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
-            <TextBlock Text="{Binding Attack}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+            <TextBlock Text="{Binding Attack}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Left" VerticalAlignment="Bottom"
                        Margin="-2,0,0,-4" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}" />
-            <TextBlock Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+            <TextBlock Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                        Margin="0,0,-2,-4" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}" />
         </Grid>
         <DataTemplate.Triggers>
@@ -354,10 +354,10 @@
                             AutomationProperties.Name="{Binding HealthTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xF02D1;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" Margin="0,0,2,0" />
-                            <TextBlock Text="{Binding HealthText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding HealthText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
                             <TextBlock Text="&#xF0498;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="6,0,2,0"
                                        Visibility="{Binding ArmorText, Converter={StaticResource Vis}}" />
-                            <TextBlock Text="{Binding ArmorText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
+                            <TextBlock Text="{Binding ArmorText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
                                        Visibility="{Binding ArmorText, Converter={StaticResource Vis}}" />
                         </StackPanel>
                     </Border>
@@ -369,7 +369,7 @@
                             BorderBrush="{Binding HealthChange, Converter={StaticResource SignBrush}}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,-12,0"
                             ToolTip="{Binding HealthChangeTip}" AutomationProperties.Name="{Binding HealthChangeTip}"
                             Visibility="{Binding HealthChangeText, Converter={StaticResource Vis}}">
-                        <TextBlock Text="{Binding HealthChangeText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}"
+                        <TextBlock Text="{Binding HealthChangeText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeBody}"
                                    Foreground="{Binding HealthChange, Converter={StaticResource SignBrush}}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </Grid>
@@ -749,10 +749,10 @@
                             AutomationProperties.Name="{Binding HealthTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xF02D1;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" Margin="0,0,2,0" />
-                            <TextBlock Text="{Binding HealthText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding HealthText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
                             <TextBlock Text="&#xF0498;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="6,0,2,0"
                                        Visibility="{Binding ArmorText, Converter={StaticResource Vis}}" />
-                            <TextBlock Text="{Binding ArmorText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
+                            <TextBlock Text="{Binding ArmorText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
                                        Visibility="{Binding ArmorText, Converter={StaticResource Vis}}" />
                         </StackPanel>
                     </Border>
@@ -766,7 +766,7 @@
                     <Border Style="{StaticResource Pill}" Background="{StaticResource SecondaryContainer}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Match.Player.Table.Tavern}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,5,0" />
-                            <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" Foreground="{StaticResource OnSecondaryContainer}" />
+                            <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Pill}" Background="{StaticResource AccentContainer}" Margin="8,0,0,0"
@@ -774,7 +774,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Match.Player.Table.Gold}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,5,0" />
                             <TextBlock Text="{Binding DataContext.BgTable.Gold, RelativeSource={RelativeSource AncestorType=UserControl}}" FontFamily="{StaticResource DisplayFont}"
-                                       FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" Foreground="{StaticResource OnAccentContainer}" />
+                                       FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -800,14 +800,14 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="Place" Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}"
+                <TextBlock x:Name="Place" Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}"
                            VerticalAlignment="Center" />
                 <Border Grid.Column="1" Width="26" Height="26" Margin="6,0,8,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
                 <TextBlock x:Name="Name" Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 <!-- The tier plate stays empty space before the first tavern (no tier 0) -->
                 <Grid Grid.Column="3" Width="20" Height="20" Margin="8,0">
                     <Border CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}" Visibility="{Binding Tier, Converter={StaticResource Vis}}">
-                        <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </Grid>
                 <!-- Health, then armor by a shield; the tooltip says both in words -->

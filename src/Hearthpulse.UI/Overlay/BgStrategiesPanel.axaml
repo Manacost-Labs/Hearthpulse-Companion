@@ -240,7 +240,7 @@
                                 Command="{Binding $parent[UserControl].((o:OverlayViewModel)DataContext).ToggleStrategyPin}" CommandParameter="{Binding Row.Id}"
                                 ToolTip.Tip="{Binding Row.PinTip}" AutomationProperties.Name="{Binding Row.PinTip}" Focusable="False" o:OverlayHit.Interactive="True" />
                     </Grid>
-                    <TextBlock Name="PageName" Text="{Binding Row.Name}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold"
+                    <TextBlock Name="PageName" Text="{Binding Row.Name}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold"
                                Foreground="{StaticResource Text}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3" LineHeight="20" Margin="0,4,0,0" />
                     <TextBlock Text="{Binding Facts}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
                                IsVisible="{Binding HasFacts}" />

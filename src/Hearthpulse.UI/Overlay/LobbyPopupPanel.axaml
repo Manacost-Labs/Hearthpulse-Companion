@@ -43,7 +43,7 @@
         <Style Selector="TextBlock.number">
             <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
             <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
-            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{StaticResource Text}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
@@ -92,7 +92,7 @@
                                VerticalAlignment="Center" IsVisible="{Binding Dead}" />
                     <Border Name="Place" Classes.first="{Binding FirstPlace}" Width="22" Height="22" CornerRadius="11" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                             Margin="0,0,-4,-4" Background="{DynamicResource OverlayBadgeShade}" BorderThickness="1.5" IsVisible="{Binding HasPlace}">
-                        <TextBlock Classes="num" Text="{Binding Place}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold"
+                        <TextBlock Classes="num" Text="{Binding Place}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
                                    Foreground="{StaticResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </Panel>

@@ -42,30 +42,30 @@ public partial class OverlaySettings : UserControl
     }
 
     /// <summary>
-    /// Narrow: the preview's columns close (fixed widths would keep the grid 296 wide however narrow the page is) and the
+    /// Narrow: the preview's columns close (fixed widths would keep the grid 288 wide however narrow the page is) and the
     /// styles of <c>lookNarrow</c> span the controls over the width and put the preview under them.
     /// </summary>
     private void PlaceLook(bool narrow)
     {
         LookGrid.Classes.Set("lookNarrow", narrow);
         LookGrid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : 16);
-        LookGrid.ColumnDefinitions[2].Width = new GridLength(narrow ? 0 : 256);
+        LookGrid.ColumnDefinitions[2].Width = new GridLength(narrow ? 0 : 272);
     }
 
     /// <summary>
-    /// Below this width the look block puts its preview under the controls: beside a 256 preview the controls would get
-    /// less than the sliders' one-line label column (about 216 in Russian) and the 280 control column.
+    /// Below this width the look block puts its preview under the controls: beside a 272 preview the controls would get
+    /// less than the sliders' one-line label column (about 216 in Russian) and the 264 control column.
     /// </summary>
     internal const double NarrowLook = 680;
 
     /// <summary>
     /// Too narrow for the preview beside the controls: under <see cref="NarrowLook"/>, or when the sliders' label column (a
-    /// longer translation, a larger font) would leave a label no room beside the 280 control column.
+    /// longer translation, a larger font) would leave a label no room beside the 264 control column.
     /// </summary>
     private bool IsNarrowLook(double width)
     {
         var label = Math.Max(SizeLabel.DesiredSize.Width, OpacityLabel.DesiredSize.Width);
-        return width < NarrowLook || width - 16 - 256 < label + 280; // the label's own right margin is the gap
+        return width < NarrowLook || width - 16 - 272 < label + 264; // the label's own right margin is the gap
     }
 
     /// <summary>The window saves the settings after a density preset (D5).</summary>

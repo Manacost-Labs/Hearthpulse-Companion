@@ -20,7 +20,7 @@
             <Style x:Key="SetupStepTitle" TargetType="TextBlock" BasedOn="{StaticResource H2}">
                 <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
                 <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
-                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{StaticResource Text}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
@@ -69,7 +69,7 @@
                                     <StackPanel Background="Transparent">
                                         <Border x:Name="Bar" Height="4" Background="{StaticResource Surface4}" />
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                            <TextBlock x:Name="Number" Text="{Binding Number}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}"
+                                            <TextBlock x:Name="Number" Text="{Binding Number}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}"
                                                        Foreground="{StaticResource Muted}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                             <TextBlock x:Name="Name" Text="{Binding Title}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                         </StackPanel>
@@ -148,7 +148,7 @@
                         </Grid>
 
                         <!-- 4. The look: the theme presets and the background characters -->
-                        <!-- The gallery scrolls inside the step's fixed height (thirteen themes take four rows), the switch stays under it -->
+                        <!-- The gallery scrolls inside the step's fixed height (thirteen themes take three rows, two in sight), the switch stays under it -->
                         <Grid Visibility="{Binding SetupOnLook, Converter={StaticResource Vis}}">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -157,7 +157,8 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <TextBlock Text="{i:Loc Setup.Look.Title}" Style="{StaticResource SetupStepTitle}" />
-                            <TextBlock Grid.Row="1" Text="{i:Loc Setup.Look.Text}" Style="{StaticResource SetupStepText}" />
+                            <!-- A shorter gap under the text: two rows of tiles with their names fit, the rest scrolls -->
+                            <TextBlock Grid.Row="1" Text="{i:Loc Setup.Look.Text}" Style="{StaticResource SetupStepText}" Margin="0,8,0,16" />
                             <ScrollViewer x:Name="LookGallery" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,0,0,8">
                             <ItemsControl ItemsSource="{Binding Themes}" Focusable="False" Margin="0,0,-10,0">
                                 <ItemsControl.ItemsPanel>

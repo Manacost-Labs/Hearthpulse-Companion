@@ -96,7 +96,7 @@
             <DataTemplate x:Key="ArenaCardLineTemplate" x:DataType="m:ArenaCardLine">
                 <Grid Margin="0,0,0,4" ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="{Binding Score}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" Margin="8,0,0,0"
+                    <TextBlock Grid.Column="1" Text="{Binding Score}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" Margin="8,0,0,0"
                                Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" VerticalAlignment="Center" />
                 </Grid>
             </DataTemplate>
@@ -188,7 +188,7 @@
                                             <Image Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-arena-trophy.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
                                                    Width="24" Height="24" Margin="0,0,4,0" IsVisible="{Binding Perfect}" />
                                             <Border Classes="resultPill" MinWidth="56" Background="{Binding ResultKey, Converter={StaticResource KeyBrush}, ConverterParameter=soft}">
-                                                <TextBlock Text="{Binding Record}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" TextAlignment="Center"
+                                                <TextBlock Text="{Binding Record}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" TextAlignment="Center"
                                                            Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
                                             </Border>
                                         </StackPanel>
@@ -243,7 +243,7 @@
                             <Grid ColumnDefinitions="Auto,*">
                                 <!-- Graphite: the tier as a flat square badge in its colour -->
                                 <Panel Width="48" Height="48" VerticalAlignment="Center" Background="{Binding ArenaDeckTier, Converter={StaticResource KeyBrush}}">
-                                    <TextBlock Text="{Binding ArenaDeckTier}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="Bold" Foreground="{StaticResource Ink}"
+                                    <TextBlock Text="{Binding ArenaDeckTier}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Panel>
                                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">

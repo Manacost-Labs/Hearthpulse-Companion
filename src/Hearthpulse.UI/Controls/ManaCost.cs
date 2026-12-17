@@ -50,7 +50,7 @@ public sealed class ManaCost : Control
         }
 
         var digit = new FormattedText(Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(Font("DisplayFont"), FontStyle.Normal, FontWeight.Bold),
+            new Typeface(Font("DisplayFont"), FontStyle.Normal, FontWeight.SemiBold),
             d * (Text.Length > 1 ? 0.54 : 0.62), Brushes.White);
         if (digit.BuildGeometry(new Point(x + ((d - digit.Width) / 2), y + ((d - digit.Height) / 2))) is not { } glyphs)
         {

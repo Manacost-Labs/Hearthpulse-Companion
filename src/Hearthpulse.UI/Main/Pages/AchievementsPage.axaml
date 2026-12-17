@@ -213,7 +213,7 @@
                                 <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-achievements.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
                                        Width="56" Height="56" Margin="0,0,12,0" />
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Name="PointsEarned" Text="{Binding AchievementSummary.Points}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold"
+                                    <TextBlock Name="PointsEarned" Text="{Binding AchievementSummary.Points}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold"
                                                FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource StatText}" />
                                     <TextBlock Text="{Binding AchievementSummary.Of}" Foreground="{StaticResource Muted}" />
                                 </StackPanel>

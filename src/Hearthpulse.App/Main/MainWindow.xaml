@@ -96,12 +96,12 @@
                                     Click="OnReportProblem" ToolTip="{i:Loc Main.BetaTip}" AutomationProperties.Name="{i:Loc Main.BetaReport}">
                                 <Border x:Name="BetaBadge" Background="{StaticResource SidebarFill}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusSmall}"
                                         Padding="3,0" SnapsToDevicePixels="True" UseLayoutRounding="True">
-                                    <TextBlock Text="{i:Loc Main.Beta}" FontFamily="{StaticResource DisplayFont}" FontSize="8" FontWeight="Bold"
+                                    <TextBlock Text="{i:Loc Main.Beta}" FontFamily="{StaticResource DisplayFont}" FontSize="8" FontWeight="SemiBold"
                                                Foreground="{StaticResource Accent}" TextOptions.TextFormattingMode="Display" />
                                 </Border>
                             </Button>
                         </Grid>
-                        <TextBlock x:Name="Wordmark" Text="Hearthpulse" Style="{StaticResource H2}" FontSize="21" FontWeight="ExtraBold" Foreground="{StaticResource GildedText}"
+                        <TextBlock x:Name="Wordmark" Text="Hearthpulse" Style="{StaticResource H2}" FontSize="21" FontWeight="SemiBold" Foreground="{StaticResource GildedText}"
                                    Margin="12,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </StackPanel>

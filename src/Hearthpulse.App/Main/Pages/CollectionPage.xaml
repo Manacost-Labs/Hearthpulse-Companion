@@ -57,7 +57,7 @@
                             </Border>
                             <TextBlock Grid.Column="1" Text="{Binding Name, Mode=OneTime}" Style="{StaticResource H2}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                                        MaxHeight="44" LineStackingStrategy="BlockLineHeight" LineHeight="22" ToolTip="{Binding Name, Mode=OneTime}" VerticalAlignment="Center" />
-                            <TextBlock x:Name="Percent" Grid.Column="2" Text="{Binding Percent, Mode=OneTime}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeHeadline}"
+                            <TextBlock x:Name="Percent" Grid.Column="2" Text="{Binding Percent, Mode=OneTime}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}"
                                        Foreground="{StaticResource StatText}" Margin="12,0,0,0" VerticalAlignment="Top" />
                         </Grid>
                         <TextBlock Text="{Binding Group, Mode=OneTime}" Style="{StaticResource Caption}" Visibility="{Binding HasGroup, Mode=OneTime, Converter={StaticResource Vis}}" />
@@ -66,11 +66,11 @@
                         <UniformGrid Columns="2" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc CollectionPage.Set.Playable}" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Playable, Mode=OneTime}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" />
+                                <TextBlock Text="{Binding Playable, Mode=OneTime}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" />
                             </StackPanel>
                             <StackPanel>
                                 <TextBlock Text="{i:Loc CollectionPage.Set.Unique}" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Unique, Mode=OneTime}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" />
+                                <TextBlock Text="{Binding Unique, Mode=OneTime}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" />
                             </StackPanel>
                         </UniformGrid>
                         <Grid Margin="0,12,0,0">
@@ -254,7 +254,7 @@
                     <Border Grid.RowSpan="2" Width="48" Height="48" Margin="0,0,12,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding HeroCardId}"
                             Opacity="{Binding ArtOpacity}" Visibility="{Binding HasPortrait, Converter={StaticResource Vis}}" />
                     <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource H2}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding Count}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}"
+                    <TextBlock Grid.Column="2" Text="{Binding Count}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}"
                                Margin="12,0,0,0" VerticalAlignment="Center" />
                     <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource FlatBar}"
                                  Value="{Binding Fraction, Mode=OneWay}" Margin="0,8,0,0" Opacity="{Binding ArtOpacity}" />

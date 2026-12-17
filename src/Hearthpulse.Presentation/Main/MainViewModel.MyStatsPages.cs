@@ -116,6 +116,7 @@ public sealed partial class MainViewModel
             : meta is null
                 ? Loc.T(metaFailed ? "Main.Bg.CommunityUnavailable" : "Stats.Bg.NoteLoading")
                 : string.Empty;
+        var (accuracy, accuracyTip) = SimAccuracyLine(BattlegroundsStats.SimAccuracy(games));
         return () =>
         {
             BgStatTiles = tiles;
@@ -123,7 +124,27 @@ public sealed partial class MainViewModel
             BgRatingChart = chart;
             BgHeroPerf = rows;
             BgStatsNote = note;
+            BgSimAccuracy = accuracy;
+            BgSimAccuracyTip = accuracyTip;
         };
+    }
+
+    /// <summary>The Battlegrounds page's forecast line and its tip; empty without a fight that had a forecast.</summary>
+    internal static (string Line, string Tip) SimAccuracyLine(Core.Stats.BgSimAccuracy accuracy)
+    {
+        if (accuracy.ResultRate is not { } rate)
+        {
+            return (string.Empty, string.Empty);
+        }
+
+        var line = Loc.P("Stats.Bg.SimAccuracy", accuracy.Fights, rate.ToString("P0", CultureInfo.CurrentCulture));
+        var tip = Loc.T("Stats.Bg.SimAccuracyTip");
+        if (accuracy.DamageFights > 0)
+        {
+            tip += "\n" + Loc.F("Stats.Bg.SimAccuracyDamage", accuracy.DamageHits, accuracy.DamageFights);
+        }
+
+        return (line, tip);
     }
 
     private void RebuildConstructedStats()

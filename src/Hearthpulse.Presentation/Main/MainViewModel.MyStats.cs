@@ -222,6 +222,8 @@ public sealed partial class MainViewModel
     private IReadOnlyList<IChartValue> _bgRatingChart = [];
     private IReadOnlyList<BgHeroPerfRow> _bgHeroPerf = [];
     private string _bgStatsNote = string.Empty;
+    private string _bgSimAccuracy = string.Empty;
+    private string _bgSimAccuracyTip = string.Empty;
 
     private string _ctFormat = "FT_STANDARD";
     private StatsPeriod _ctPeriod = StatsPeriod.All;
@@ -386,6 +388,14 @@ public sealed partial class MainViewModel
     public IReadOnlyList<BgHeroPerfRow> BgHeroPerf { get => _bgHeroPerf; private set => Set(ref _bgHeroPerf, value); }
 
     public string BgStatsNote { get => _bgStatsNote; private set => Set(ref _bgStatsNote, value); }
+
+    /// <summary>
+    /// "Fight forecast right in 64% of fights, over 120 fights": the forecasts the overlay showed in the period's games
+    /// against the results (<see cref="BattlegroundsStats.SimAccuracy"/>, local); empty without a forecast fight.
+    /// </summary>
+    public string BgSimAccuracy { get => _bgSimAccuracy; private set => Set(ref _bgSimAccuracy, value); }
+
+    public string BgSimAccuracyTip { get => _bgSimAccuracyTip; private set => Set(ref _bgSimAccuracyTip, value); }
 
     /// <summary>The page's headline numbers: win rate, games, rank, time played (at most four at the top of a page).</summary>
     public IReadOnlyList<StatTile> CtStatTiles { get => _ctStatTiles; private set => Set(ref _ctStatTiles, value); }

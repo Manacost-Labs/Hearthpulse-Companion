@@ -933,15 +933,88 @@
             <!-- ===== Battlegrounds rounds ===== -->
             <ItemsControl x:Name="ShotRounds" ItemsSource="{Binding Rounds}" i:Motion.RevealOnShow="True" Visibility="{Binding ShowRounds, Converter={StaticResource Vis}}">
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type r:MatchRoundView}">
+                    <DataTemplate DataType="{x:Type mt:MatchRoundItem}">
                         <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,14">
                             <StackPanel>
-                                <DockPanel Margin="0,0,0,10">
+                                <DockPanel Margin="0,0,0,10" DataContext="{Binding Round}">
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Result}" FontWeight="Bold" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center" />
                                 </DockPanel>
-                                <Grid>
+                                <!-- The round's fight: the forecast the app showed against what happened (MatchRoundItem.Fight) -->
+                                <Border x:Name="Fight" DataContext="{Binding Fight}" Visibility="{Binding Converter={StaticResource Vis}}" Margin="0,0,0,12" Padding="14,10"
+                                        Background="{StaticResource Surface2}" BorderBrush="{StaticResource Border}" BorderThickness="1">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Verdict}" FontWeight="SemiBold" Margin="12,0,0,0" Cursor="Help"
+                                                       Foreground="{Binding VerdictKey, Converter={StaticResource KeyBrush}}" ToolTip="{Binding VerdictTip}"
+                                                       Visibility="{Binding Verdict, Converter={StaticResource Vis}}" />
+                                            <TextBlock Text="{Binding Forecast}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        </DockPanel>
+                                        <WrapPanel Margin="0,4,0,0">
+                                            <TextBlock Text="{Binding Actual}" Margin="0,0,16,0" />
+                                            <TextBlock Text="{Binding Lethal}" Style="{StaticResource Caption}" Margin="0,0,16,0" Visibility="{Binding Lethal, Converter={StaticResource Vis}}" />
+                                            <TextBlock Text="{Binding Unsimulated}" Style="{StaticResource Caption}" Foreground="{StaticResource Accent}" Cursor="Help"
+                                                       ToolTip="{Binding UnsimulatedTip}" Visibility="{Binding Unsimulated, Converter={StaticResource Vis}}" />
+                                        </WrapPanel>
+                                        <WrapPanel Margin="0,6,0,0" Visibility="{Binding Today, Converter={StaticResource Vis}}">
+                                            <TextBlock Text="{Binding Today}" FontWeight="SemiBold" Margin="0,0,12,0" />
+                                            <TextBlock Text="{Binding TodayNote}" Foreground="{Binding TodayKey, Converter={StaticResource KeyBrush}}" Cursor="Help"
+                                                       ToolTip="{Binding TodayTip}" Visibility="{Binding TodayNote, Converter={StaticResource Vis}}" />
+                                        </WrapPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <Button Style="{StaticResource GhostButton}" Command="{Binding Recompute}" Content="{Binding RecomputeLabel}" Padding="10,5"
+                                                    ToolTip="{i:Loc Match.Fight.RecomputeTip}" />
+                                            <Button Style="{StaticResource GhostButton}" Command="{Binding ToggleSteps}" Content="{Binding StepsLabel}" Padding="10,5" Margin="8,0,0,0"
+                                                    ToolTip="{i:Loc Match.Fight.StepsTip}" Visibility="{Binding CanReplay, Converter={StaticResource Vis}}" />
+                                            <TextBlock Text="{Binding NoReplayNote}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                       Visibility="{Binding NoReplayNote, Converter={StaticResource Vis}}" />
+                                        </StackPanel>
+                                        <StackPanel x:Name="FightSteps" Margin="0,12,0,0" Visibility="{Binding StepsShown, Converter={StaticResource Vis}}">
+                                            <TextBlock Text="{Binding StepsSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{i:Loc Match.Fight.StepsNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,8" />
+                                            <Grid Margin="0,0,0,4" Visibility="{Binding Steps, Converter={StaticResource Vis}}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="36" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="96" />
+                                                    <ColumnDefinition Width="112" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="#" Style="{StaticResource Label}" Margin="8,0,0,0" />
+                                                <TextBlock Grid.Column="1" Text="{i:Loc Match.Fight.Column.Fight}" Style="{StaticResource Label}" />
+                                                <TextBlock Grid.Column="3" Text="{i:Loc Match.Fight.Column.Sim}" Style="{StaticResource Label}" />
+                                            </Grid>
+                                            <ItemsControl ItemsSource="{Binding Steps}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="{x:Type mt:FightStepRow}">
+                                                        <Grid>
+                                                            <!-- The first attack the simulator made otherwise: outlined in the loss colour -->
+                                                            <Border Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}" BorderThickness="1"
+                                                                    Visibility="{Binding Diverged, Converter={StaticResource Vis}}" />
+                                                            <StackPanel Margin="8,4">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="28" />
+                                                                        <ColumnDefinition Width="*" />
+                                                                        <ColumnDefinition Width="96" />
+                                                                        <ColumnDefinition Width="104" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBlock Text="{Binding Number}" Style="{StaticResource Caption}" />
+                                                                    <TextBlock Grid.Column="1" Text="{Binding Attack}" TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock Grid.Column="2" Text="{Binding Side}" Style="{StaticResource Caption}" />
+                                                                    <TextBlock Grid.Column="3" Text="{Binding State}" FontWeight="SemiBold" Foreground="{Binding StateKey, Converter={StaticResource KeyBrush}}" />
+                                                                </Grid>
+                                                                <TextBlock Text="{Binding Detail}" Margin="28,2,0,0" TextWrapping="Wrap" Cursor="Help" ToolTip="{Binding Tip}"
+                                                                           Visibility="{Binding Detail, Converter={StaticResource Vis}}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <Grid DataContext="{Binding Round}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -961,7 +1034,7 @@
                                         <ItemsControl ItemsSource="{Binding OpponentBoard}" ItemTemplate="{StaticResource BgMinion}" ItemsPanel="{StaticResource Wrap}" />
                                     </StackPanel>
                                 </Grid>
-                                <StackPanel Margin="0,10,0,0" Visibility="{Binding Shop, Converter={StaticResource Vis}}">
+                                <StackPanel Margin="0,10,0,0" DataContext="{Binding Round}" Visibility="{Binding Shop, Converter={StaticResource Vis}}">
                                     <TextBlock Text="{i:Loc Match.View.TavernOffers}" Style="{StaticResource Label}" Margin="0,0,0,6" />
                                     <ItemsControl ItemsSource="{Binding Shop}" ItemTemplate="{StaticResource BgMinion}" ItemsPanel="{StaticResource Wrap}" />
                                 </StackPanel>

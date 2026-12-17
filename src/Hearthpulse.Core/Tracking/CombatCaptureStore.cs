@@ -251,8 +251,10 @@ internal sealed record SavedCaptures
 /// <summary>
 /// The fights of the player's own Battlegrounds games, kept on this machine so the combat simulator can be measured
 /// against them later (<c>Hearthpulse.Bench simcover --captures</c>, docs/bg-combat-sim.md): one gzip JSON file per
-/// game in <c>&lt;data&gt;/combat-captures</c>. Nothing reads these files but that measurement: they are not part of a
-/// replay, a shared game, a profile upload, a source capture or a crash report, and no code sends them anywhere. They
+/// game in <c>&lt;data&gt;/combat-captures</c>. Nothing reads these files but that measurement and the match page's
+/// "Rounds" tab on the same machine (<see cref="Replay.MatchFights"/>: the forecast beside the result, the fight simulated
+/// again or replayed step by step on the player's request): they are not part of a replay, a shared game, a profile
+/// upload, a source capture or a crash report, and no code sends them anywhere. They
 /// hold what the simulator was given, which is only what the player saw (the opponent's hand never reaches it).
 /// The folder is trimmed to <see cref="MaxFiles"/> games and <see cref="MaxBytes"/>, oldest games first.
 /// </summary>

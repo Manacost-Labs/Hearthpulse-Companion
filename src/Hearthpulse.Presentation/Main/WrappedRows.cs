@@ -56,7 +56,11 @@ public sealed record RecapTile(string Label, string Value, string Detail, string
 
 /// <summary>A mode of the period: its name, its share of the most played mode, games, time and wins–losses ("—" without).</summary>
 /// <param name="Name">The row as one sentence, for a screen reader and the tooltip.</param>
-public sealed record RecapModeRow(string Title, double Share, string Games, string Time, string Record, string Name) : IImmutableView;
+public sealed record RecapModeRow(string Title, double Share, string Games, string Time, string Record, string Name) : IImmutableView
+{
+    /// <summary>The mode's icon (Assets/ModeIcons/mode-&lt;Art&gt;.png) before its name; empty for a mode without one.</summary>
+    public string Art { get; init; } = string.Empty;
+}
 
 /// <summary>
 /// A bar of "When you play": its label under it ("Mon", "21"; empty for most hours), the count over it (days only, not

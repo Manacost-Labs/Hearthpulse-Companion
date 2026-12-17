@@ -397,11 +397,22 @@ public sealed partial class MainViewModel
             var games = Loc.P("Stats.Games", m.Games);
             var time = Hours(m.TimePlayed);
             var record = NoRecord(m.Mode) ? "—" : Loc.F("Wrapped.Modes.Record", m.Record.Wins, m.Record.Losses);
-            return new RecapModeRow(title, (double)m.Games / most, games, time, record, Loc.F("Wrapped.Modes.A11y", title, games, time, record));
+            return new RecapModeRow(title, (double)m.Games / most, games, time, record, Loc.F("Wrapped.Modes.A11y", title, games, time, record)) { Art = ModeArt(m.Mode) };
         })];
     }
 
     /// <summary>Modes whose games end in a place, not a win or a loss.</summary>
+    /// <summary>The icon of a recap's mode (display only): ranked play the Standard one, casual its own, the rest by mode.</summary>
+    internal static string ModeArt(string? mode) => mode switch
+    {
+        "GT_RANKED" or "Ranked" => "standard",
+        "GT_CASUAL" or "Casual" => "casual",
+        "GT_ARENA" or "Arena" or "GT_UNDERGROUND_ARENA" => "arena",
+        "GT_BATTLEGROUNDS" or "Battlegrounds" or "GT_BATTLEGROUNDS_DUO" or "Duos" => "battlegrounds",
+        "GT_TAVERNBRAWL" or "Brawl" => "brawl",
+        _ => string.Empty,
+    };
+
     private static bool NoRecord(string mode) => mode is "Battlegrounds" or "Duos" or "Mercenaries";
 
     private static string DayName(int mondayFirst)

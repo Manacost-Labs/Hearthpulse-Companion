@@ -23,7 +23,7 @@ public sealed class RelevanceTests
         Assert.Equal(Relevance.Relevant, CombatRelevance.Find("BG26_350")?.Relevance);
         Assert.Equal(Relevance.Relevant, CombatRelevance.Find("BG25_013_G")?.Relevance);
         Assert.All(pool, r => Assert.NotEqual(string.Empty, r.GoldenCardId));
-        Assert.Equal("37.2.0.258741", CombatRelevance.Patch);
+        Assert.Equal("37.2.2.260747", CombatRelevance.Patch);
     }
 
     [Theory]
@@ -31,13 +31,14 @@ public sealed class RelevanceTests
     [InlineData("BG37_887_G", Relevance.Relevant, "BONUS_KEYWORD_TRIGGER")] // golden Driftaway Djinni [бой]
     [InlineData("BG37_018", Relevance.Relevant, "SOC_PERSISTENT")] // Prototype Builder: once you have space each combat
     [InlineData("BG37_006", Relevance.None, "ATTACKED_TAVERN")] // Nonchalant Napper [рука]
-    [InlineData("BG37_863", Relevance.None, "MISSION_TAVERN")] // Greymist Infiltrator [рука]
+    [InlineData("BG37_863", Relevance.None, "MISSION_TAVERN")] // Greymist Infiltrator [рука] (37.2.2: "deals 15", reward a card)
     [InlineData("BG37_005", Relevance.Keywords, "KEYWORDS")] // Hardy Felhound: Resilient only
     [InlineData("BG37_325", Relevance.None, "BATTLECRY")] // Young Mukla: out of scope
     [InlineData("BG22_402", Relevance.Resolved, "SOC")] // Mantid Queen: back in the pool, Start of Combat
     [InlineData("BG37_Giant_811", Relevance.Relevant, "BLOOD_GEM_KEYWORD")] // Timewarped Endurer: hand label over the heuristic
     [InlineData("BG37_Giant_302", Relevance.None, "DR_TAVERN")] // Timewarped Cub [рука]
     [InlineData("BGFYM_009", Relevance.Relevant, "TOKEN")] // N'Zoth, the season's Deity
+    [InlineData("BG37_Giant_521", Relevance.None, "TAVERN")] // Timewarped Soldier: "outside combat" since 37.2.2
     public void Patch_37_2_cards_carry_their_hand_labels(string cardId, Relevance relevance, string category)
     {
         var row = CombatRelevance.Find(cardId);

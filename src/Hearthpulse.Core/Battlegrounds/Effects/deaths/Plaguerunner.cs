@@ -2,7 +2,7 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Deaths;
 
 /// <summary>
 /// Plaguerunner (BG34_690): "Deathrattle: Your Undead have +{0} Attack this game, wherever they are. (+{1} if triggered
-/// outside combat!)" (+2 in combat; golden +4.)
+/// outside combat!)" (+3 in combat; golden +6; patch 37.2.2, it was +2 and +4.)
 /// </summary>
 /// <remarks>
 /// In combat: living friendly Undead get the Attack now, and Undead summoned later this fight (tokens, reborn copies)
@@ -13,7 +13,7 @@ internal sealed class Plaguerunner : CombatEffect
 {
     public override void Deathrattle(Fight fight, Unit self)
     {
-        var attack = DeathKit.Shown1(self, 2, 4);
+        var attack = DeathKit.Shown1(self, 3, 6);
         DeathKit.BuffAll(fight, self.Side, Tribe.Undead, attack, 0);
         self.Side.AddSummonBuff(Tribe.Undead, attack, 0);
     }

@@ -3,7 +3,7 @@ using Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 namespace Hearthpulse.Core.Battlegrounds.Effects.Spells;
 
 /// <summary>
-/// Goldrinn's Blessing (BG37_320, Tavern spell): "Your Beasts have +1/+1 this game (wherever they are)." Cast in combat by
+/// Goldrinn's Blessing (BG37_320, Tavern spell): "Your Beasts have +2/+2 this game (wherever they are)." (Patch 37.2.2; it was +1/+1.) Cast in combat by
 /// Timewarped Goldrinn (its Deathrattle) and Timewarped Cage Gnawer; HearthstoneJSON enUS build 258741.
 /// </summary>
 /// <remarks>
@@ -29,7 +29,7 @@ internal static class GoldrinnsBlessing
 
     private static void Resolve(Fight fight, in SpellCast spell)
     {
-        var (attack, health) = TavernSpells.Stats(spell.Caster, 1, 1);
+        var (attack, health) = TavernSpells.Stats(spell.Caster, 2, 2);
         TribeArmy.Give(fight, spell.Caster, Tribe.Beast, attack, health);
     }
 }

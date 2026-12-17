@@ -13,8 +13,8 @@ namespace Hearthpulse.Tests.Sim.Deaths;
 /// </summary>
 public sealed class SummonCopyTests
 {
-    // Pool minions of patch 37.2 the draws below name (Buzzing Vermin and Caretaker left the pool).
-    private const string Bully = "BG35_432"; // Bristleback Bully 3/2 Taunt
+    // Pool minions of patch 37.2.2 the draws below name (Buzzing Vermin and Caretaker left the pool at 37.2).
+    private const string Bully = "BG35_432"; // Bristleback Bully 4/3 Taunt (37.2.2; it was 3/2)
     private const string Manasaber = "BG26_800"; // Manasaber 4/1
 
     private static int Pool(string cardId)
@@ -44,8 +44,8 @@ public sealed class SummonCopyTests
         var result = Fight(Side(Minion(14, 14, cardId: Ids.Ghastcoiler, tribes: Tribe.Beast, golden: true)), Side(Killer(14, 14), Wall), false,
                            Only(typeof(Ghastcoiler)), 0, Pool(Ids.Bonehead), Pool(Ids.CordPuller), Pool(Bully), Pool(Ids.Goldrinn));
 
-        // Goldrinn prints 5/5 at 37.2.
-        Assert.Equal(["BG28_300 1/1", "BG29_611 1/1 DivineShield", "BG35_432 3/2 Taunt", "BGS_018 5/5"], Board(result.Ours));
+        // Bristleback Bully prints 4/3 and Goldrinn 6/6 at 37.2.2 (they were 3/2 and 5/5).
+        Assert.Equal(["BG28_300 1/1", "BG29_611 1/1 DivineShield", "BG35_432 4/3 Taunt", "BGS_018 6/6"], Board(result.Ours));
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class SummonCopyTests
     {
         var pool = GhastcoilerPool.Minions;
         Assert.Equal(GhastcoilerPool.Patch, CombatRelevance.Patch);
-        Assert.Equal(45, pool.Count);
+        Assert.Equal(46, pool.Count); // 37.2.2: Leyline Surfacer (BG35_881) joined
         Assert.Equal(pool.Count, pool.Select(m => m.CardId).Distinct().Count());
         Assert.DoesNotContain(pool, m => m.CardId == Ids.Ghastcoiler);
         Assert.All(pool, m =>

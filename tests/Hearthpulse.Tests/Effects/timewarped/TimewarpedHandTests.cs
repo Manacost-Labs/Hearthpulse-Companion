@@ -51,36 +51,38 @@ public sealed class TimewarpedHandTests
     [Fact]
     public void Murcules_buffs_the_left_most_minion_in_hand_which_a_bassgill_then_picks()
     {
-        // Our Murcules 10/5 attacks first (pick 0: E 1/1) and kills it: the left-most minion in hand, A 1/3, becomes 5/7.
+        // Our Murcules 10/5 attacks first (pick 0: E 1/1) and kills it: the left-most minion in hand, A 1/3, becomes 7/9
+        // (+6/+6 since patch 37.2.2; it was +4/+4).
         // Their Killer 7/1 then hits our Taunt Bassgill (pick 0); both die. The Bassgill takes the highest Health in
-        // hand: A 5/7 (without the buff it would have been B 1/5). Their board is empty: we win.
+        // hand: A 7/9 (without the buff it would have been B 1/5). Their board is empty: we win.
         var ours = Side(Minion(10, 5, cardId: Murcules, tribes: Tribe.Murloc), Dr(7, 4, Bassgill, Tribe.Murloc))
             with { Hand = [Minion(1, 3, cardId: "A"), Minion(1, 5, cardId: "B")] };
         var result = Fight(ours, Side(Minion(1, 1, cardId: "E"), Killer(7, 1)), oursFirst: true,
                            Only(typeof(TimewarpedMurcules), typeof(TimewarpedBassgill)), 0, 0);
 
         Assert.Equal(1, result.Outcome);
-        Assert.Equal(["BG34_Giant_207 10/4", "A 5/7 DivineShield"], Board(result.Ours));
+        Assert.Equal(["BG34_Giant_207 10/4", "A 7/9 DivineShield"], Board(result.Ours));
     }
 
     [Fact]
     public void Scourfin_buffs_a_random_minion_of_the_hand_and_summons_it()
     {
         // Killer 7/1 (its target is pick 0) and the Scourfin 7/7 trade. The random hand minion is pick 1: B 2/2 gets
-        // +7/+7 and comes in as 9/9.
+        // +10/+10 (patch 37.2.2; it was +7/+7) and comes in as 12/12.
         var ours = Side(Dr(7, 7, Scourfin, Tribe.Murloc)) with { Hand = [Minion(1, 1, cardId: "A"), Minion(2, 2, cardId: "B")] };
         var result = Fight(ours, Side(Killer(7, 1), Wall), oursFirst: false, Only(typeof(TimewarpedScourfin)), 0, 1);
 
-        Assert.Equal(["B 9/9"], Board(result.Ours));
+        Assert.Equal(["B 12/12"], Board(result.Ours));
     }
 
     [Fact]
-    public void Golden_scourfin_gives_fourteen()
+    public void Golden_scourfin_gives_twenty()
     {
+        // Golden: +20/+20 (patch 37.2.2; it was +14/+14).
         var ours = Side(Dr(14, 14, Scourfin, Tribe.Murloc, golden: true)) with { Hand = [Minion(1, 1, cardId: "A")] };
         var result = Fight(ours, Side(Killer(14, 1), Wall), oursFirst: false, Only(typeof(TimewarpedScourfin)));
 
-        Assert.Equal(["A 15/15"], Board(result.Ours));
+        Assert.Equal(["A 21/21"], Board(result.Ours));
     }
 
     [Theory]

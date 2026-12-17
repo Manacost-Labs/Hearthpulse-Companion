@@ -89,21 +89,21 @@ public sealed class ExcessSummonTests
     }
 
     /// <summary>
-    /// A full board after the deathrattle minion's own summon took its slot: its Unholy Ritual ("Summon two 1/1 Skeletons")
-    /// then summons two excess Undead.
+    /// A full board after the deathrattle minion's own summon took its slot: its two Unholy Rituals ("Summon one 1/1
+    /// Skeleton" each since patch 37.2.2; one ritual summoned two before) then summon two excess Undead.
     /// </summary>
     private static SimSide FullAfterRitual(SimMinion watched, string ritual = "BG37_900e", params string[] extras) =>
-        Side([Minion(1, 1, cardId: "TEST_DR_A") with { Enchantments = [ritual] }, watched,
+        Side([Minion(1, 1, cardId: "TEST_DR_A") with { Enchantments = [ritual, ritual] }, watched,
               .. Enumerable.Range(1, 5).Select(i => Minion(1, 10, cardId: "F" + i))]) with { Extras = extras };
 
     private static readonly Type[] RitualEffects = [typeof(DeathrattleSummonToken), typeof(UnholyRitual), typeof(TwoBeastsEnchantment)];
 
     [Theory]
-    [InlineData(false, "BG30_129 8/14", "F1 5/14")]
-    [InlineData(true, "BG30_129(G) 16/28", "F1 9/18")]
-    public void Catacomb_crasher_counts_both_skeletons_of_an_unholy_ritual_that_do_not_fit(bool golden, string crasher, string filler)
+    [InlineData(false, "BG30_129 10/14", "F1 7/14")]
+    [InlineData(true, "BG30_129(G) 20/28", "F1 13/18")]
+    public void Catacomb_crasher_counts_both_skeletons_of_the_unholy_rituals_that_do_not_fit(bool golden, string crasher, string filler)
     {
-        // Two excess Skeletons: two triggers of +2/+2 (golden +4/+4) on every minion (one trigger gave 6/12 before).
+        // Two excess Skeletons: two triggers of +3/+2 (golden +6/+4, patch 37.2.2) on every minion.
         var watched = Minion(golden ? 8 : 4, golden ? 20 : 10, cardId: "BG30_129", tribes: Tribe.Undead, golden: golden);
         var result = Fight(FullAfterRitual(watched), Side(Killer(20, 1), Wall), oursFirst: false, Only([typeof(CatacombCrasher), .. RitualEffects]));
 
@@ -113,12 +113,12 @@ public sealed class ExcessSummonTests
     }
 
     [Theory]
-    [InlineData(false, "BG37_900e", "BG30_124 14/18")]
-    [InlineData(true, "BG37_900e", "BG30_124(G) 28/36")]
+    [InlineData(false, "BG37_900e", "BG30_124 20/24")]
+    [InlineData(true, "BG37_900e", "BG30_124(G) 40/48")]
     [InlineData(false, "TEST_ENCH_TWO_BEASTS", "BG30_124 2/6")]
     public void Thundering_abomination_counts_each_undead_that_does_not_fit(bool golden, string ritual, string abomination)
     {
-        // Two excess Skeletons: +6/+6 twice (golden +12/+12 twice). Two excess Beasts: nothing.
+        // Two excess Skeletons: +9/+9 twice (golden +18/+18 twice, patch 37.2.2). Excess Beasts: nothing.
         var watched = Minion(golden ? 4 : 2, golden ? 12 : 6, cardId: "BG30_124", tribes: Tribe.Undead, golden: golden);
         var result = Fight(FullAfterRitual(watched, ritual), Side(Killer(20, 1), Wall), oursFirst: false,
                            Only([typeof(ThunderingAbomination), .. RitualEffects]));
@@ -127,11 +127,11 @@ public sealed class ExcessSummonTests
     }
 
     [Theory]
-    [InlineData(false, "H 21/120")]
-    [InlineData(true, "H 41/140")]
+    [InlineData(false, "H 25/124")]
+    [InlineData(true, "H 49/148")]
     public void Saronite_colossus_buffs_the_highest_health_minion_once_per_minion_that_does_not_fit(bool golden, string highest)
     {
-        // Two excess Skeletons: H, the minion with the most Health, gets +10/+10 twice (golden +20/+20 twice).
+        // Two excess Skeletons: H, the minion with the most Health, gets +12/+12 twice (golden +24/+24 twice, patch 37.2.2).
         var board = FullAfterRitual(Minion(golden ? 8 : 4, golden ? 12 : 6, cardId: "BG37_039", tribes: Tribe.Undead, golden: golden));
         var ours = board with { Minions = [.. board.Minions.Take(6), Minion(1, 100, cardId: "H")] };
         var result = Fight(ours, Side(Killer(20, 1), Wall), oursFirst: false, Only([typeof(SaroniteColossus), .. RitualEffects]));

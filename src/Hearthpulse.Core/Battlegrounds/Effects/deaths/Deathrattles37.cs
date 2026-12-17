@@ -48,8 +48,8 @@ internal static class PlayerCount
 }
 
 /// <summary>
-/// Land Upheaver (BG37_014): "Deathrattle: Give your Elementals +2/+2. (Improved by each Elemental you played this game!)"
-/// Golden: "+2/+2 twice". The improved value is the captured TAG_SCRIPT_DATA_NUM_1/2 (2/2, 16/16 and 18/18 in the log of
+/// Land Upheaver (BG37_014): "Deathrattle: Give your Elementals +3/+2. (Improved by each Elemental you played this game!)"
+/// Golden: "+3/+2 twice" (patch 37.2.2; it was +2/+2). The improved value is the captured TAG_SCRIPT_DATA_NUM_1/2 (2/2, 16/16 and 18/18 in the log of
 /// 2026-12-02), kept in <see cref="Unit.Counter"/> / <see cref="Unit.Counter2"/>, else the text; Elementals are played
 /// only in the Tavern, so it does not grow in combat. A copy takes it over (<see cref="PlayerCount"/>).
 /// </summary>
@@ -60,7 +60,7 @@ internal sealed class LandUpheaver : CombatEffect
 
     public override void Deathrattle(Fight fight, Unit self)
     {
-        var (attack, health) = self.Counter > 0 || self.Counter2 > 0 ? (self.Counter, self.Counter2) : (2, 2);
+        var (attack, health) = self.Counter > 0 || self.Counter2 > 0 ? (self.Counter, self.Counter2) : (3, 2);
         for (var i = 0; i < self.Pick(1, 2); i++)
         {
             DeathKit.BuffAll(fight, self.Side, Tribe.Elemental, attack, health);
@@ -127,11 +127,11 @@ internal sealed class UchaTheMighty : CombatEffect
 
 /// <summary>
 /// Unholy Ritual (BG37_900e), the enchantment of the Tavern spell Unholy Ritual (BG37_900: "Give an Undead 'Deathrattle:
-/// Summon two 1/1 Skeletons.'"): "Deathrattle: Summon two 1/1 Skeletons." Plain Skeletons from any minion; each copy of
-/// the enchantment is a deathrattle of its own.
+/// Summon one 1/1 Skeleton.'"): "Deathrattle: Summon one 1/1 Skeleton." (Patch 37.2.2; it was two.) A plain Skeleton
+/// from any minion; each copy of the enchantment is a deathrattle of its own.
 /// </summary>
 [CardEffect("BG37_900e")]
 internal sealed class UnholyRitual : CombatEffect
 {
-    public override void Deathrattle(Fight fight, Unit self) => fight.SummonAt(self, Tokens.Skeleton(), 2);
+    public override void Deathrattle(Fight fight, Unit self) => fight.SummonAt(self, Tokens.Skeleton(), 1);
 }

@@ -42,8 +42,8 @@ internal sealed class DesertDuelist : CombatEffect
 }
 
 /// <summary>
-/// Voidtouched Geopriestess (BG37_034): "Whenever a friendly minion gains a Bonus Keyword, this plays 2 Blood Gems on all
-/// your minions." Golden: "4 Blood Gems". Each gem uses the owner's Blood Gem value (<see cref="BloodGems.Play"/>), all of
+/// Voidtouched Geopriestess (BG37_034): "Whenever a friendly minion gains a Bonus Keyword, this plays 2 Blood Gems on your
+/// other minions." Golden: "4 Blood Gems" (patch 37.2.2; it was "all your minions"). Each gem uses the owner's Blood Gem value (<see cref="BloodGems.Play"/>), all of
 /// them on one minion before the next, left to right. The count is the captured TAG_SCRIPT_DATA_NUM_1 (2 in the log of
 /// 2026-12-02), else the text.
 /// </summary>
@@ -55,6 +55,11 @@ internal sealed class VoidtouchedGeopriestess : CombatEffect
         var count = DeathKit.Shown1(self, 2, 4);
         foreach (var minion in fight.Alive(self.Side))
         {
+            if (minion == self)
+            {
+                continue;
+            }
+
             BloodGems.Play(fight, self, minion, count);
         }
     }

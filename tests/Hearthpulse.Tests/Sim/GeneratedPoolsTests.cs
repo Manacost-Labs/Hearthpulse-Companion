@@ -10,15 +10,16 @@ namespace Hearthpulse.Tests.Sim;
 
 /// <summary>
 /// The generated minion pools against the card data of the patch they name (Fixtures/BgPools: cards of HearthstoneJSON
-/// 258741, patch 37.2). Battlegrounds stats change server-side without a client build: the pools were once left at
-/// 37.0.0.255130 stats (Eudora 8/3, The Last One Standing 15/15) and without Rot Hide Gnoll. HearthstoneJSON 258741 gives
-/// the season's Resilient minions no RESILIENT mechanic, so the generators read it from the text (bgdata.printed_resilient).
+/// 260747, patch 37.2.2). Battlegrounds stats change server-side without a client build: the pools were once left at
+/// 37.0.0.255130 stats (Eudora 8/3, The Last One Standing 15/15) and without Rot Hide Gnoll. HearthstoneJSON gives the
+/// season's Resilient minions no RESILIENT mechanic (258741: none, 260747: KEYWORD_RESILIENT), so the generators read it
+/// from the text (bgdata.printed_resilient).
 /// </summary>
 public sealed class GeneratedPoolsTests
 {
     private static readonly Lazy<CardDb> Cards = new(() =>
     {
-        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures", "BgPools", "cards-258741.json"));
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures", "BgPools", "cards-260747.json"));
         return CardDb.Parse("enUS", stream);
     });
 
@@ -32,7 +33,7 @@ public sealed class GeneratedPoolsTests
     [Fact]
     public void Every_pool_names_the_patch_of_the_relevance_table()
     {
-        Assert.Equal("37.2.0.258741", CombatRelevance.Patch);
+        Assert.Equal("37.2.2.260747", CombatRelevance.Patch);
         Assert.Equal(GhastcoilerPool.Patch, CombatRelevance.Patch);
         Assert.Equal(UndeadPool.Patch, CombatRelevance.Patch);
         Assert.Equal(PiratePool.Patch, CombatRelevance.Patch);
@@ -46,11 +47,15 @@ public sealed class GeneratedPoolsTests
     [InlineData("BG25_022")] // Scarlet Skull
     [InlineData("BG26_800")] // Manasaber: back in the pool at 37.2
     [InlineData("BG37_051")] // Underrot Infestor: new at 37.2
+    [InlineData("BG34_690")] // Plaguerunner: 6/3 at 37.2.2 (4/2)
+    [InlineData("BGS_018")] // Goldrinn: 6/6 at 37.2.2 (5/5)
+    [InlineData("BG35_881")] // Leyline Surfacer: back in the pool at 37.2.2
     public void Ghastcoiler_pool_prints_the_card_data(string cardId) =>
         AssertPrinted(GhastcoilerPool.Minions, cardId);
 
     [Theory]
-    [InlineData("BG34_320")] // The Last One Standing: 10/10 (15/15)
+    [InlineData("BG34_320")] // The Last One Standing: 8/8 at 37.2.2 (10/10; 15/15 in 37.0.0.255130)
+    [InlineData("BG34_690")] // Plaguerunner
     [InlineData("BG25_013")] // Rot Hide Gnoll
     [InlineData("BG28_300")] // Harmless Bonehead
     [InlineData("BG25_022")] // Scarlet Skull
@@ -95,6 +100,14 @@ public sealed class GeneratedPoolsTests
         Assert.True(Cards.Value.Get("BG36_362") is { IsBattlegroundsPoolMinion: false });
         Assert.Equal(-1, GhastcoilerPool.IndexOf("BG36_362"));
         Assert.DoesNotContain(MinionPool.Minions, m => m.CardId == "BG36_362");
+    }
+
+    [Fact]
+    public void A_minion_that_left_the_pool_at_37_2_2_is_in_no_pool()
+    {
+        // Crimson Vindicator: a Rally Dragon of 37.2, out of the pool at 37.2.2.
+        Assert.True(Cards.Value.Get("BG36_241") is { IsBattlegroundsPoolMinion: false });
+        Assert.DoesNotContain(MinionPool.Minions, m => m.CardId == "BG36_241");
     }
 
     private static SimMinion AssertPrinted(IReadOnlyList<SimMinion> pool, string cardId)

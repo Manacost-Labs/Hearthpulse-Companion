@@ -73,38 +73,38 @@ public sealed class HandAndBloodGemTests
     [Fact]
     public void Shadow_of_doubt_gives_the_deity_stats_for_a_card_got_by_a_rally()
     {
-        // Bronze Timewalker's "Rally: Get a random Chromadrake" adds a card: the sleeping Y'Shaarj 3/2 → 7/7.
+        // Bronze Timewalker's "Rally: Get a random Chromadrake" adds a card: the sleeping Y'Shaarj 3/2 → 8/7 (+5/+5 since patch 37.2.2; it was +4/+5).
         var ours = WithDeity(Side(Minion(4, 5, cardId: "BG36_242", tribes: Tribe.Dragon, mechanics: CardMechanic.Rally),
             Minion(6, 8, cardId: "BG36_109", tribes: Tribe.Aberration)), 3, 2);
         var result = Fight(ours, Wall(4), true, Effects(typeof(GetOnRally), typeof(TheShadowOfDoubt), typeof(YShaarj)));
 
         Assert.Single(result.Lines("we get a random card"));
-        Assert.Single(result.Lines("our Deity gets +4/+5 (7/7)"));
+        Assert.Single(result.Lines("our Deity gets +5/+5 (8/7)"));
     }
 
     [Fact]
-    public void Golden_shadow_of_doubt_gives_eight_ten_per_card()
+    public void Golden_shadow_of_doubt_gives_ten_ten_per_card()
     {
-        // Golden Timewalker gets two cards; golden Shadow gives +8/+10 for each: 3/2 → 11/12 → 19/22.
+        // Golden Timewalker gets two cards; golden Shadow gives +10/+10 for each (patch 37.2.2; it was +8/+10): 3/2 → 13/12 → 23/22.
         var ours = WithDeity(Side(Minion(8, 10, cardId: "BG36_242", tribes: Tribe.Dragon, golden: true, mechanics: CardMechanic.Rally),
             Minion(12, 16, cardId: "BG36_109", tribes: Tribe.Aberration, golden: true)), 3, 2);
         var result = Fight(ours, Wall(8), true, Effects(typeof(GetOnRally), typeof(TheShadowOfDoubt), typeof(YShaarj)));
 
         Assert.Equal(2, result.Lines("we get a random card").Count);
-        Assert.Equal(["our Deity gets +8/+10 (11/12)", "our Deity gets +8/+10 (19/22)"], result.Lines("our Deity gets"));
+        Assert.Equal(["our Deity gets +10/+10 (13/12)", "our Deity gets +10/+10 (23/22)"], result.Lines("our Deity gets"));
     }
 
     [Fact]
     public void Shadow_of_doubt_sees_a_card_from_a_deathrattle_like_the_real_log()
     {
-        // Their 5/100 kills N'raqi Sapper 5/4 (pick 0): "Deathrattle: Get an Energizing Chamber" → Deity 3/2 → 7/7.
+        // Their 5/100 kills N'raqi Sapper 5/4 (pick 0): "Deathrattle: Get an Energizing Chamber" → Deity 3/2 → 8/7.
         var ours = WithDeity(Side(Minion(5, 4, cardId: "BG36_103", tribes: Tribe.Aberration, mechanics: CardMechanic.Deathrattle),
             Minion(6, 8, cardId: "BG36_109", tribes: Tribe.Aberration)), 3, 2);
         var result = Fight(ours, Side(Minion(5, 100, cardId: "K")), false, Effects(typeof(GetOnDeathrattle), typeof(TheShadowOfDoubt), typeof(YShaarj)));
 
         var dies = result.IndexOf("our BG36_103 5/-1 dies");
         Assert.True(dies >= 0 && dies < result.IndexOf("we get BG36_371"));
-        Assert.Single(result.Lines("our Deity gets +4/+5 (7/7)"));
+        Assert.Single(result.Lines("our Deity gets +5/+5 (8/7)"));
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class HandAndBloodGemTests
             Minion(6, 8, cardId: "BG36_109", tribes: Tribe.Aberration)), 3, 2);
         var result = Fight(Side(Minion(0, 50, cardId: "W")), theirs, false, Effects(typeof(GetOnRally), typeof(TheShadowOfDoubt), typeof(YShaarj)));
 
-        Assert.True(result.Lines("their Deity gets +4/+5").Count >= 1);
+        Assert.True(result.Lines("their Deity gets +5/+5").Count >= 1);
     }
 
     [Fact]

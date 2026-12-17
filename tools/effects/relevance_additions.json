@@ -2909,11 +2909,11 @@
       "id": "BG37_Giant_521",
       "golden_id": "BG37_Giant_521_G",
       "name": "Timewarped Soldier",
-      "category": "STATS_GAINED_DEITY",
-      "combat_relevant": "y",
-      "text": "Whenever this gains stats, also give the stats to your Deity.",
-      "added": "2026-12-02",
-      "why": "patch 37.2 card P4 Timewarped [бой]; the text heuristic misses it",
+      "category": "TAVERN",
+      "combat_relevant": "n",
+      "text": "Whenever this gains stats outside combat, also give the stats to your Deity.",
+      "added": "2026-12-17",
+      "why": "patch 37.2.2: outside combat only (it was any stats gain, P4 Timewarped [бой])",
       "origin": "heuristic"
     },
     {

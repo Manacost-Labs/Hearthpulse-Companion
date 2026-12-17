@@ -147,8 +147,8 @@ internal sealed class TimewarpedGemsplitter : CombatEffect
 }
 
 /// <summary>
-/// Timewarped Hyena (BG34_Giant_581): "Whenever a friendly Beast dies, gain +2/+3 permanently." Golden: +4/+6 (patch 37.2,
-/// build 258741).
+/// Timewarped Hyena (BG34_Giant_581): "Whenever a friendly Beast dies, gain +3/+4 permanently." Golden: +6/+8 (patch 37.2.2,
+/// build 260263; 37.2 had +2/+3 and +4/+6).
 /// </summary>
 [CardEffect("BG34_Giant_581")]
 internal sealed class TimewarpedHyena : CombatEffect
@@ -157,21 +157,21 @@ internal sealed class TimewarpedHyena : CombatEffect
     {
         if (self.IsAlive && dead.Is(Tribe.Beast))
         {
-            fight.Buff(self, self.Pick(2, 4), self.Pick(3, 6));
+            fight.Buff(self, self.Pick(3, 6), self.Pick(4, 8));
         }
     }
 }
 
 /// <summary>
-/// Timewarped Jungle King (BG34_PreMadeChamp_004): "Stealth. After you summon a Beast, give it +4/+3. Improves after you
-/// cast a spell." Golden: +8/+6.
+/// Timewarped Jungle King (BG34_PreMadeChamp_004): "Stealth. After you summon a Beast, give it +4/+4. Improves after you
+/// cast a spell." Golden: +8/+8 (patch 37.2.2; it was +4/+3 and +8/+6).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
 /// <item>The bonus grown from the spells cast this game is the King's captured TAG_SCRIPT_DATA_NUM_1/2: cards that
 /// "improve" keep their current value there even when HearthstoneJSON prints a literal number (The Last One Standing,
-/// BG34_320: "+10/+10" in the text, NUM_1/2 10/20/30 in real logs of 2026-11-15). Without script data (a King made in
-/// combat, or a log that sent none) the printed +4/+3 (golden +8/+6) is used.</item>
+/// BG34_320: "+10/+10" in the text then, NUM_1/2 10/20/30 in real logs of 2026-11-15). Without script data (a King made in
+/// combat, or a log that sent none) the printed +4/+4 (golden +8/+8) is used.</item>
 /// <item>"Improves after you cast a spell" during the fight: the step of one improvement is not in the text or a kept log,
 /// so a spell cast in combat leaves the bonus unchanged for the rest of the fight (a lower bound).</item>
 /// <item>No real log with the King was available (2026-11-19). Stealth is a keyword the engine handles.</item>
@@ -184,7 +184,7 @@ internal sealed class TimewarpedJungleKing : CombatEffect
     {
         if (summoned.Is(Tribe.Beast))
         {
-            var (attack, health) = Deaths.DeathKit.Shown(self, (4, 3), (8, 6));
+            var (attack, health) = Deaths.DeathKit.Shown(self, (4, 4), (8, 8));
             fight.Buff(summoned, attack, health);
         }
     }

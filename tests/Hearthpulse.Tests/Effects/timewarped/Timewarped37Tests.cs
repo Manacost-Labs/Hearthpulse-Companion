@@ -36,12 +36,12 @@ public sealed class Timewarped37Tests
     private static int Count(FightResult result, string prefix) => result.Lines(prefix).Count;
 
     [Theory]
-    [InlineData(false, "B 7/14")]
-    [InlineData(true, "B 13/18")]
+    [InlineData(false, "B 9/16")]
+    [InlineData(true, "B 17/22")]
     public void Timewarped_goldrinn_casts_goldrinns_blessing_with_the_tavern_spell_bonus(bool golden, string beast)
     {
-        // AC12: the Tavern spell bonus is +2/+1, so each Goldrinn's Blessing gives the Beasts +3/+2: twice → B 7/14; the
-        // golden one casts it four times → 13/18. The plain minion N gets nothing.
+        // AC12: the Tavern spell bonus is +2/+1, so each Goldrinn's Blessing (+2/+2 since patch 37.2.2) gives the Beasts
+        // +4/+3: twice → B 9/16; the golden one casts it four times → 17/22. The plain minion N gets nothing.
         var ours = Side(Card("BG34_Giant_362", 6, 6, Tribe.Beast, golden, CardMechanic.Deathrattle),
                         Minion(1, 10, cardId: "B", tribes: Tribe.Beast), Minion(1, 10, cardId: "N")) with { Tags = SpellBonus(2, 1) };
         var result = Fight(ours, Side(Killer(20, 1), Wall), oursFirst: false, Only(typeof(TimewarpedGoldrinn)));
@@ -51,50 +51,45 @@ public sealed class Timewarped37Tests
     }
 
     [Theory]
-    [InlineData(false, "B 2/11", "BG37_Giant_303 5/13")]
-    [InlineData(true, "B 3/12", "BG37_Giant_303(G) 10/26")]
-    public void Cage_gnawer_casts_goldrinns_blessing_when_another_beast_attacks(bool golden, string beast, string gnawer)
+    [InlineData(false, 1)]
+    [InlineData(true, 2)]
+    public void Cage_gnawer_casts_goldrinns_blessing_on_avenge_3(bool golden, int casts)
     {
-        // B attacks their 0/1 first: the Gnawer casts the Blessing (golden twice), +1/+1 to both Beasts, then B kills it.
-        var ours = Side(Minion(1, 10, cardId: "B", tribes: Tribe.Beast), Card("BG37_Giant_303", 4, 12, Tribe.Beast, golden));
-        var result = Fight(ours, Side(Minion(0, 1, cardId: "W")), oursFirst: true, Only(typeof(TimewarpedCageGnawer)));
+        // Patch 37.2.2: "Avenge (3): Cast Goldrinn's Blessing" (golden twice). Their 5/100 kills our three 0/1 Taunts first;
+        // the third death casts the Blessing. B and the Gnawer die later: two more deaths, no second Avenge.
+        var ours = Side(Minion(0, 1, Keyword.Taunt, "F1"), Minion(0, 1, Keyword.Taunt, "F2"), Minion(0, 1, Keyword.Taunt, "F3"),
+                        Minion(1, 10, cardId: "B", tribes: Tribe.Beast), Card("BG37_Giant_303", 4, 12, Tribe.Beast, golden));
+        var result = Fight(ours, Side(Minion(5, 100, cardId: "E")), oursFirst: false, Only(typeof(TimewarpedCageGnawer)));
 
-        Assert.Equal([beast, gnawer], Board(result.Ours));
+        Assert.Equal(casts, Count(result, "we cast BG37_320"));
     }
 
     [Fact]
-    public void Cage_gnawer_attacking_casts_nothing()
+    public void Cage_gnawer_casts_nothing_when_a_beast_attacks()
     {
-        var result = Fight(Side(Card("BG37_Giant_303", 4, 12, Tribe.Beast, false)), Side(Minion(0, 1, cardId: "W")), oursFirst: true,
-                           Only(typeof(TimewarpedCageGnawer)));
+        // Before 37.2.2 a Beast's attack cast the Blessing; now only Avenge (3) does.
+        var ours = Side(Minion(1, 10, cardId: "B", tribes: Tribe.Beast), Card("BG37_Giant_303", 4, 12, Tribe.Beast, false));
+        var result = Fight(ours, Side(Minion(0, 1, cardId: "W")), oursFirst: true, Only(typeof(TimewarpedCageGnawer)));
 
-        Assert.Equal(["BG37_Giant_303 4/12"], Board(result.Ours));
+        Assert.Equal(["B 1/10", "BG37_Giant_303 4/12"], Board(result.Ours));
         Assert.Empty(result.Lines("we cast "));
     }
 
-    [Theory]
-    [InlineData(false, "summoned our BGFYM_011 5/3")]
-    [InlineData(true, "summoned our BGFYM_011 7/4")]
-    public void Soldier_gives_the_stats_it_gains_to_the_deity(bool golden, string deity)
+    [Fact]
+    public void Soldier_has_no_combat_effect_since_patch_37_2_2()
     {
-        // Their 20/100 kills the first Aberration, whose deathrattle gives our minions +2/+1: the Soldier passes +2/+1
-        // (golden double, +4/+2) to the sleeping Y'Shaarj 3/2. The other three Aberrations die after it: Y'Shaarj awakens
-        // with 5/3 (golden 7/4).
-        var ours = DeitySide(Aberration("TEST_DR_BUFF_ALL"), Card("BG37_Giant_521", 4, 6, Tribe.Aberration, golden),
-                             Aberration("AB3"), Aberration("AB4"));
-        var result = Fight(ours, Side(Minion(20, 100, cardId: "E")), oursFirst: false,
-                           Only(typeof(TimewarpedSoldier), typeof(YShaarj), typeof(DeathrattleBuffAll)));
-
-        Assert.Single(result.Log, l => l.StartsWith(deity, StringComparison.Ordinal));
+        // "Whenever this gains stats outside combat, also give the stats to your Deity."
+        Assert.False(EffectRegistry.Default.Implements("BG37_Giant_521", golden: false));
+        Assert.False(EffectRegistry.Default.Implements("BG37_Giant_521", golden: true));
     }
 
     [Theory]
-    [InlineData(false, 0, 0, "summoned our BGFYM_011 7/6")]
-    [InlineData(true, 0, 0, "summoned our BGFYM_011 11/10")]
+    [InlineData(false, 0, 0, "summoned our BGFYM_011 6/5")]
+    [InlineData(true, 0, 0, "summoned our BGFYM_011 9/8")]
     [InlineData(false, 6, 5, "summoned our BGFYM_011 9/7")]
     public void Converter_gives_the_deity_its_shown_bonus(bool golden, int scriptAttack, int scriptHealth, string deity)
     {
-        // The Converter dies first: Y'Shaarj 3/2 gets +4/+4 (golden +8/+8; improved +6/+5 from its script data), then the
+        // The Converter dies first: Y'Shaarj 3/2 gets +3/+3 (golden +6/+6; improved +6/+5 from its script data), then the
         // other three Aberrations die and it awakens.
         var converter = Card("BG37_Giant_528", 7, 5, Tribe.Aberration, golden, CardMechanic.Deathrattle)
             with { ScriptData1 = scriptAttack, ScriptData2 = scriptHealth };
@@ -105,13 +100,13 @@ public sealed class Timewarped37Tests
     }
 
     [Theory]
-    [InlineData(false, false, "summoned our BGFYM_011 10/9")]
-    [InlineData(true, false, "summoned our BGFYM_011 31/30")]
-    [InlineData(false, true, "summoned our BGFYM_011 12/14")]
-    public void Spawn_of_nzoth_gives_its_maximum_stats_to_the_deity(bool golden, bool buffedAndDamaged, string deity)
+    [InlineData(false, false, "summoned our BGFYM_011 10/2")]
+    [InlineData(true, false, "summoned our BGFYM_011 31/2")]
+    [InlineData(false, true, "summoned our BGFYM_011 12/2")]
+    public void Spawn_of_nzoth_gives_its_maximum_attack_to_the_deity(bool golden, bool buffedAndDamaged, string deity)
     {
-        // The Spawn 7/7 dies first: Y'Shaarj 3/2 gets +7/+7 (golden 14/14 doubled: +28/+28). A Spawn at 9 Attack and 5 of 12
-        // Health gives its maximum, +9/+12.
+        // Patch 37.2.2: Attack only (it gave its maximum stats). The Spawn 7/7 dies first: Y'Shaarj 3/2 gets +7 Attack
+        // (golden 14 doubled: +28). A Spawn at 9 Attack and 5 of 12 Health gives +9; its Health does not count.
         var spawn = Card("BG37_Giant_531", 7, 7, Tribe.Aberration, golden, CardMechanic.Deathrattle);
         if (buffedAndDamaged)
         {
@@ -408,11 +403,12 @@ public sealed class Timewarped37Tests
     // ------------------------------------------------------------------ QA and review round (P4: M1, m1, m2, m5, Q3-Q6)
 
     [Theory]
-    [InlineData(false, "bonus 1/0 gems 0/0")]
-    [InlineData(true, "bonus 2/0 gems 0/0")]
+    [InlineData(false, "bonus 2/0 gems 0/0")]
+    [InlineData(true, "bonus 4/0 gems 0/0")]
     public void Sabercat_raises_the_tavern_spell_attack_when_a_friendly_deathrattle_minion_dies(bool golden, string bonus)
     {
-        // Their 5/100 kills D (a Deathrattle minion): +1 Attack to the Tavern spell bonus (golden +2). N, without a
+        // Their 5/100 kills D (a Deathrattle minion): +2 Attack to the Tavern spell bonus (golden +4; patch 37.2.2, it was +1
+        // and +2). N, without a
         // Deathrattle, dies next attacking it: nothing more.
         var ours = Side(Minion(1, 1, cardId: "D", mechanics: CardMechanic.Deathrattle), Minion(1, 1, cardId: "N"),
                         Card("BG37_Giant_823", 10, 6, Tribe.Beast, golden), Minion(0, 100, cardId: "TEST_PROBE_BONUS"));
@@ -447,10 +443,11 @@ public sealed class Timewarped37Tests
     }
 
     [Theory]
-    [InlineData(false, "BG34_Giant_581 5/8")]
-    [InlineData(true, "BG34_Giant_581(G) 10/16")]
-    public void Hyena_gains_two_three_or_four_six_golden_when_a_friendly_beast_dies(bool golden, string hyena)
+    [InlineData(false, "BG34_Giant_581 6/9")]
+    [InlineData(true, "BG34_Giant_581(G) 12/18")]
+    public void Hyena_gains_three_four_or_six_eight_golden_when_a_friendly_beast_dies(bool golden, string hyena)
     {
+        // Patch 37.2.2: +3/+4 (golden +6/+8); it was +2/+3 and +4/+6.
         var ours = Side(Minion(1, 1, Keyword.Taunt, "B", Tribe.Beast), Card("BG34_Giant_581", 3, 5, Tribe.Beast, golden));
         var result = Fight(ours, Side(Killer(5, 1), Wall), oursFirst: false, Only(typeof(TimewarpedHyena)));
 
@@ -458,11 +455,12 @@ public sealed class Timewarped37Tests
     }
 
     [Theory]
-    [InlineData(false, 4, 23)]
-    [InlineData(true, 8, 26)]
-    public void Saurolisk_grows_four_three_or_eight_six_golden_after_a_friendly_deathrattle(bool golden, int attack, int health)
+    [InlineData(false, 5, 24)]
+    [InlineData(true, 10, 28)]
+    public void Saurolisk_grows_five_four_or_ten_eight_golden_after_a_friendly_deathrattle(bool golden, int attack, int health)
     {
-        // The Sewer Rat trades with the 1/1: its Deathrattle triggers once and the Saurolisk 0/20 grows once.
+        // The Sewer Rat trades with the 1/1: its Deathrattle triggers once and the Saurolisk 0/20 grows once, by +5/+4
+        // (golden +10/+8; patch 37.2.2, it was +4/+3 and +8/+6).
         var rat = Minion(1, 1, cardId: Tokens.SewerRatId, tribes: Tribe.Beast, mechanics: CardMechanic.Deathrattle);
         var result = Fight(Side(rat, Minion(0, 20, cardId: "BG34_Giant_202", tribes: Tribe.Beast, golden: golden)), Side(Minion(1, 1, cardId: "W")));
 
@@ -523,16 +521,6 @@ public sealed class Timewarped37Tests
     }
 
     [Fact]
-    public void Cage_gnawer_casts_nothing_when_a_minion_that_is_not_a_beast_attacks()
-    {
-        var ours = Side(Minion(1, 10, cardId: "M", tribes: Tribe.Mech), Card("BG37_Giant_303", 4, 12, Tribe.Beast, false));
-        var result = Fight(ours, Side(Minion(0, 1, cardId: "W")), oursFirst: true, Only(typeof(TimewarpedCageGnawer)));
-
-        Assert.Empty(result.Lines("we cast "));
-        Assert.Equal(["M 1/10", "BG37_Giant_303 4/12"], Board(result.Ours));
-    }
-
-    [Fact]
     public void Rot_gets_nothing_for_a_spell_on_another_minion()
     {
         // The caster's spell goes to T, right of it; the Rot further right gets nothing.
@@ -546,9 +534,9 @@ public sealed class Timewarped37Tests
     public void A_beast_summoned_after_the_blessing_gets_it_and_the_bonus_made_before_the_fight_once()
     {
         // The player's "Your Beasts have +4/+3 this game" (BG34_Giant_362pe) was made before the fight: the captured Beast B
-        // shows it already. Timewarped Goldrinn dies (taunt, pick 0) and casts Goldrinn's Blessing twice: B +2/+2 → 3/12, not
-        // +4/+3 again. Then K2 kills the Taunt T, whose deathrattle summons a 1/1 Beast: it gets the bonus made before the
-        // fight and the two casts, 1+4+2 / 1+3+2 = 7/6.
+        // shows it already. Timewarped Goldrinn dies (taunt, pick 0) and casts Goldrinn's Blessing (+2/+2 since patch 37.2.2)
+        // twice: B +4/+4 → 5/14, not +4/+3 again. Then K2 kills the Taunt T, whose deathrattle summons a 1/1 Beast: it gets
+        // the bonus made before the fight and the two casts, 1+4+4 / 1+3+4 = 9/8.
         var ours = Side(Card("BG34_Giant_362", 6, 6, Tribe.Beast, false, CardMechanic.Deathrattle, Keyword.Taunt),
                         Minion(1, 10, cardId: "B", tribes: Tribe.Beast),
                         Minion(1, 3, Keyword.Taunt, "TEST_DR_A", Tribe.Beast)) with
@@ -558,8 +546,8 @@ public sealed class Timewarped37Tests
         var result = Fight(ours, Side(Killer(20, 1), Minion(5, 100, cardId: "K2")), oursFirst: false,
                            Only(typeof(TimewarpedGoldrinn), typeof(DeathrattleSummonToken)));
 
-        Assert.Contains(result.Log, l => l.StartsWith("our B 3/12 attacks", StringComparison.Ordinal));
-        Assert.Single(result.Lines("summoned our TEST_DR_A_T 7/6"));
+        Assert.Contains(result.Log, l => l.StartsWith("our B 5/14 attacks", StringComparison.Ordinal));
+        Assert.Single(result.Lines("summoned our TEST_DR_A_T 9/8"));
     }
 
     [Fact]
@@ -574,7 +562,6 @@ public sealed class Timewarped37Tests
     [InlineData("BG37_Giant_172")]
     [InlineData("BG37_Giant_300")]
     [InlineData("BG37_Giant_303")]
-    [InlineData("BG37_Giant_521")]
     [InlineData("BG37_Giant_528")]
     [InlineData("BG37_Giant_531")]
     [InlineData("BG37_Giant_806")]

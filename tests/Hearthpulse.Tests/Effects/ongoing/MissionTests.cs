@@ -87,8 +87,8 @@ public sealed class MissionTests
     // ------------------------------------------------------------------------------------------- Tenacious Thorn-witch
 
     [Theory]
-    [InlineData(false, "our Blood Gems now +2/+3 extra")]
-    [InlineData(true, "our Blood Gems now +4/+6 extra")]
+    [InlineData(false, "our Blood Gems now +2/+2 extra")]   // patch 37.2.2; it was +2/+3
+    [InlineData(true, "our Blood Gems now +4/+4 extra")]    // it was +4/+6
     public void Thorn_witch_improves_blood_gems_once_enough_spells_were_cast_on_it(bool golden, string line)
     {
         // The test Rally casts a spell on the Thorn-witch on every attack; 2 left: the second cast completes it, once.
@@ -181,16 +181,27 @@ public sealed class MissionTests
     // ------------------------------------------------------------------------------------------- Greymist Infiltrator
 
     [Theory]
-    [InlineData(false, 1)]
-    [InlineData(true, 2)]
-    public void Greymist_infiltrator_counts_the_damage_it_takes(bool golden, int cards)
+    [InlineData(false, 15, 1)]
+    [InlineData(true, 15, 2)]
+    [InlineData(false, 0, 0)]
+    public void Greymist_infiltrator_counts_the_damage_it_deals(bool golden, int left, int cards)
     {
-        // 5 left. Their 3/100 hits it (2 left), it attacks and takes 3 back: done. It keeps fighting; the count stays done.
-        var infiltrator = Left(Minion(golden ? 8 : 4, golden ? 12 : 6, cardId: "BG37_863", tribes: Tribe.Murloc, golden: golden), 5)
-            with { Health = 20, MaxHealth = 20 };
-        var result = Fight(Side(infiltrator), Side(Minion(3, 100, cardId: "A")), oursFirst: false, Effects(typeof(GreymistInfiltrator)));
+        // Patch 37.2.2: "Once this deals 15 damage" (it was "takes 20"). The 4/20 deals 4 a hit to their wall: 15 left takes
+        // four hits (the golden 8/20 two), then the count stays done. 0 left: done before this combat, nothing.
+        var infiltrator = Left(Minion(golden ? 8 : 4, 20, cardId: "BG37_863", tribes: Tribe.Murloc, golden: golden), left);
+        var result = Fight(Side(infiltrator), Side(Wall), oursFirst: true, Effects(typeof(GreymistInfiltrator)));
 
         Assert.Equal(cards, result.Lines("we get BGS_Treasures_030").Count);
+    }
+
+    [Fact]
+    public void Greymist_infiltrator_does_not_count_the_damage_it_takes()
+    {
+        // A 0/30 Infiltrator with 5 left is hit by their 3/100 until it dies (30 damage taken): it deals none, no card.
+        var infiltrator = Left(Minion(0, 30, cardId: "BG37_863", tribes: Tribe.Murloc), 5);
+        var result = Fight(Side(infiltrator), Side(Minion(3, 100, cardId: "A")), oursFirst: false, Effects(typeof(GreymistInfiltrator)));
+
+        Assert.Empty(result.Lines("we get"));
     }
 
     // ------------------------------------------------------------------------------------------- Loti, Treasure Parrot
@@ -244,8 +255,9 @@ public sealed class MissionTests
     [Fact]
     public void A_mission_minion_summoned_in_combat_starts_at_its_printed_count()
     {
-        // A Loti summoned mid-fight carries no script data: its Mission starts at the printed 60. It kills their 0/60 in six
-        // hits of 10, which completes it (a count of 0 would have meant "done" and given nothing).
+        // A Loti summoned mid-fight carries no script data: its Mission starts at the printed 40 (patch 37.2.2; it was 60). Its
+        // fourth hit of 10 on their 0/60 completes it (a count of 0 would have meant "done" and given nothing); it kills the
+        // 0/60 on the sixth.
         var result = Fight(Side(Minion(1, 1, cardId: DrSummonLoti.Id)), Side(Minion(1, 1, cardId: "K"), Minion(0, 60, cardId: "W")),
                            oursFirst: false, Effects(typeof(LotiDevilsaurForm), typeof(DrSummonLoti)));
 

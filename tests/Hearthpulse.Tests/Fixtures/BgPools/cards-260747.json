@@ -25,8 +25,8 @@
   "name": "The Last One Standing",
   "type": "MINION",
   "set": "BATTLEGROUNDS",
-  "attack": 10,
-  "health": 10,
+  "attack": 8,
+  "health": 8,
   "techLevel": 7,
   "races": [
    "ALL"
@@ -34,7 +34,7 @@
   "mechanics": [
    "BACON_RALLY"
   ],
-  "text": "[x]<b>Rally:</b> Give a friendly\nminion of each type\n+10/+10 permanently\nand improve this.",
+  "text": "[x]<b>Rally:</b> Give a friendly\nminion of each type\n+8/+8 permanently\nand improve this.",
   "isBattlegroundsPoolMinion": true,
   "battlegroundsPremiumDbfId": 127110
  },
@@ -147,9 +147,10 @@
    "UNDEAD"
   ],
   "mechanics": [
+   "BACON_MISSION",
    "TRIGGER_VISUAL"
   ],
-  "text": "[x]<b>Mission:</b> Once 18 friendly\nminions die, your Undead have\n+10 Attack this game, wherever\nthey are. <i>(18 left!)</i>",
+  "text": "[x]<b>Mission:</b> Once 15 friendly\nminions die, your Undead have\n+10 Attack this game, wherever\nthey are. <i>(15 left!)</i>",
   "isBattlegroundsPoolMinion": true,
   "battlegroundsPremiumDbfId": 134596
  },
@@ -168,7 +169,7 @@
   "mechanics": [
    "TRIGGER_VISUAL"
   ],
-  "text": "[x]Whenever you summon an\nUndead, gain +2/+2\npermanently. <i>(+6/+6\nif it doesn't fit!)</i>",
+  "text": "[x]Whenever you summon an\nUndead, gain +3/+3\npermanently. <i>(+9/+9\nif it doesn't fit!)</i>",
   "isBattlegroundsPoolMinion": true,
   "battlegroundsPremiumDbfId": 113157
  },
@@ -197,11 +198,14 @@
   "name": "Hardy Felhound",
   "type": "MINION",
   "set": "BATTLEGROUNDS",
-  "attack": 1,
+  "attack": 2,
   "health": 4,
   "techLevel": 2,
   "races": [
    "DEMON"
+  ],
+  "mechanics": [
+   "KEYWORD_RESILIENT"
   ],
   "text": "<b>Resilient</b>",
   "isBattlegroundsPoolMinion": true,
@@ -220,6 +224,7 @@
    "DEMON"
   ],
   "mechanics": [
+   "KEYWORD_RESILIENT",
    "TRIGGER_VISUAL"
   ],
   "text": "<b>Resilient</b>\nWhenever this is attacked,\nget a random Tavern spell.",
@@ -232,13 +237,15 @@
   "name": "Imp-erial",
   "type": "MINION",
   "set": "BATTLEGROUNDS",
-  "attack": 4,
-  "health": 6,
+  "attack": 3,
+  "health": 5,
   "techLevel": 3,
   "races": [
    "DEMON"
   ],
   "mechanics": [
+   "BACON_MISSION",
+   "KEYWORD_RESILIENT",
    "TAUNT",
    "TRIGGER_VISUAL"
   ],
@@ -263,5 +270,83 @@
   ],
   "text": "[x]<b>Deathrattle:</b> Give minions in\nthe Tavern +2/+1 this\ngame. <b>Activate (1):</b>\nImprove this.",
   "battlegroundsPremiumDbfId": 134406
+ },
+ {
+  "id": "BG34_690",
+  "dbfId": 126451,
+  "name": "Plaguerunner",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 6,
+  "health": 3,
+  "techLevel": 4,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "[x]<b>Deathrattle:</b> Your Undead have\n+3 Attack this game, wherever\nthey are. <i>(+6 if triggered\noutside combat!)</i>",
+  "isBattlegroundsPoolMinion": true,
+  "battlegroundsPremiumDbfId": 126452
+ },
+ {
+  "id": "BGS_018",
+  "dbfId": 59955,
+  "name": "Goldrinn, the Great Wolf",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 6,
+  "health": 6,
+  "techLevel": 6,
+  "races": [
+   "BEAST"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "[x]<b>Deathrattle:</b> Your Beasts\nhave +6/+6 this game\n<i>(wherever they are)</i>.",
+  "isBattlegroundsPoolMinion": true,
+  "battlegroundsPremiumDbfId": 59956
+ },
+ {
+  "id": "BG35_881",
+  "dbfId": 130294,
+  "name": "Leyline Surfacer",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 4,
+  "health": 6,
+  "techLevel": 4,
+  "races": [
+   "ELEMENTAL"
+  ],
+  "mechanics": [
+   "BATTLECRY",
+   "DEATHRATTLE"
+  ],
+  "text": "<b>Battlecry and Deathrattle:</b> Get an Arcane Absorption.",
+  "isBattlegroundsPoolMinion": true,
+  "battlegroundsPremiumDbfId": 130295
+ },
+ {
+  "id": "BG36_241",
+  "dbfId": 132953,
+  "name": "Crimson Vindicator",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 9,
+  "health": 7,
+  "techLevel": 6,
+  "races": [
+   "DRAGON"
+  ],
+  "mechanics": [
+   "BACON_RALLY",
+   "DIVINE_SHIELD",
+   "WINDFURY"
+  ],
+  "text": "<b>Divine Shield</b>. <b><b>Windfury</b>.</b>\n<b>Rally:</b> Cast Mighty Dragonbreath.",
+  "battlegroundsPremiumDbfId": 132954
  }
 ]

@@ -7,8 +7,8 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Spells;
 // Sanctify, the Tavern spell Surging Sanctifier casts.
 
 /// <summary>
-/// Sanctify (BG33_817), Tavern spell: "Give your minions with Divine Shield +4 Attack." The Tavern spell bonus adds to both
-/// parts, Health included: the log of 2026-12-02 shows a Sanctify cast at a bonus of +1/+1 (L1291197) giving +5/+1
+/// Sanctify (BG33_817), Tavern spell: "Give your minions with Divine Shield +4/+2." (Patch 37.2.2; it was "+4 Attack".) The
+/// Tavern spell bonus adds to both parts: the log of 2026-12-02 shows a Sanctify cast at a bonus of +1/+1 (L1291197) giving +5/+1
 /// (its enchantment BG33_817e, TAG_SCRIPT_DATA_NUM_1/2 = 5/1, L1295416). "With Divine Shield" is checked when it resolves.
 /// </summary>
 internal static class Sanctify
@@ -19,7 +19,7 @@ internal static class Sanctify
 
     private static void Resolve(Fight fight, in SpellCast spell)
     {
-        var (attack, health) = TavernSpells.Stats(spell.Caster, 4, 0);
+        var (attack, health) = TavernSpells.Stats(spell.Caster, 4, 2);
         foreach (var unit in fight.Alive(spell.Caster))
         {
             if (unit.DivineShield)
@@ -89,9 +89,9 @@ internal sealed class Ossifier : CombatEffect
 }
 
 /// <summary>
-/// Elder Moonbeast (BG37_328): "Whenever you cast a spell on this, give your Beasts +2/+2 this game (wherever they are)."
-/// Golden: "+4/+4". Living Beasts get it now, Beasts summoned later this fight on arrival (<see cref="TribeArmy.Give"/>).
-/// Script data 2/2 in the log of 2026-12-02, else the text.
+/// Elder Moonbeast (BG37_328): "Whenever you cast a spell on this, give your Beasts +3/+3 this game (wherever they are)."
+/// Golden: "+6/+6" (patch 37.2.2; it was +2/+2 and +4/+4). Living Beasts get it now, Beasts summoned later this fight on arrival (<see cref="TribeArmy.Give"/>).
+/// Script data 2/2 in the log of 2026-12-02 (before 37.2.2), else the text.
 /// </summary>
 [CardEffect("BG37_328")]
 internal sealed class ElderMoonbeast : CombatEffect
@@ -100,7 +100,7 @@ internal sealed class ElderMoonbeast : CombatEffect
     {
         if (spell.Target == self)
         {
-            var (attack, health) = DeathKit.Shown(self, (2, 2), (4, 4));
+            var (attack, health) = DeathKit.Shown(self, (3, 3), (6, 6));
             TribeArmy.Give(fight, self.Side, Tribe.Beast, attack, health);
         }
     }

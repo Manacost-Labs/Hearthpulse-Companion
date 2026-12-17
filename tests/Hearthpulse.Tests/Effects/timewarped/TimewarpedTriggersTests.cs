@@ -103,26 +103,26 @@ public sealed class TimewarpedTriggersTests
     [Fact]
     public void Hyena_grows_when_a_friendly_beast_dies_only()
     {
-        // Their Killer kills our Taunt Beast: the Hyena 3/5 becomes 5/8 (+2/+3, patch 37.2). A Taunt Mech dying instead changes nothing.
+        // Their Killer kills our Taunt Beast: the Hyena 3/5 becomes 6/9 (+3/+4, patch 37.2.2; it was +2/+3). A Taunt Mech dying instead changes nothing.
         var beast = Fight(Side(Minion(1, 1, Keyword.Taunt, "B", Tribe.Beast), Minion(3, 5, cardId: "BG34_Giant_581", tribes: Tribe.Beast)),
                           Side(Killer(5, 1), Wall), oursFirst: false, Only(typeof(TimewarpedHyena)));
         var mech = Fight(Side(Minion(1, 1, Keyword.Taunt, "M", Tribe.Mech), Minion(3, 5, cardId: "BG34_Giant_581", tribes: Tribe.Beast)),
                          Side(Killer(5, 1), Wall), oursFirst: false, Only(typeof(TimewarpedHyena)));
 
-        Assert.Equal(["BG34_Giant_581 5/8"], Board(beast.Ours));
+        Assert.Equal(["BG34_Giant_581 6/9"], Board(beast.Ours));
         Assert.Equal(["BG34_Giant_581 3/5"], Board(mech.Ours));
     }
 
     [Fact]
     public void Jungle_king_buffs_summoned_beasts_with_its_printed_bonus_without_script_data()
     {
-        // The Sewer Rat dies to Killer 5/1 and summons a 2/3 Taunt Half-Shell (a Beast): +4/+3 → 6/6. Skeletons (Undead)
+        // The Sewer Rat dies to Killer 5/1 and summons a 2/3 Taunt Half-Shell (a Beast): +4/+4 (patch 37.2.2) → 6/7. Skeletons (Undead)
         // would get nothing. The King's grown bonus is its script data (E5, LeftoverTimewarpedTests); without it the printed one.
         var ours = Side(Minion(3, 2, Keyword.Taunt, Tokens.SewerRatId, Tribe.Beast, mechanics: CardMechanic.Deathrattle),
                         Minion(8, 12, cardId: "BG34_PreMadeChamp_004", tribes: Tribe.Beast));
         var result = Fight(ours, Side(Killer(5, 1), Wall), oursFirst: false, Only(typeof(SewerRat), typeof(TimewarpedJungleKing)));
 
-        Assert.Equal(["BG19_010t 6/6 Taunt", "BG34_PreMadeChamp_004 8/12"], Board(result.Ours));
+        Assert.Equal(["BG19_010t 6/7 Taunt", "BG34_PreMadeChamp_004 8/12"], Board(result.Ours));
         Assert.Equal(CoverageStatus.Implemented, SimCoverage.Classify("BG34_PreMadeChamp_004", CoverageKind.Minion).Status);
     }
 

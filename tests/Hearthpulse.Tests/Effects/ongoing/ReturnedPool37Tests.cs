@@ -70,11 +70,11 @@ public sealed class ReturnedPool37Tests
     }
 
     [Theory]
-    [InlineData(false, "BG30_124 4/8")]
-    [InlineData(true, "BG30_124(G) 8/16")]
+    [InlineData(false, "BG30_124 5/9")]
+    [InlineData(true, "BG30_124(G) 10/18")]
     public void Thundering_abomination_grows_when_an_undead_is_summoned(bool golden, string abomination)
     {
-        // The dying Undead summons a 1/1 Undead: +2/+2 (golden +4/+4).
+        // The dying Undead summons a 1/1 Undead: +3/+3 (golden +6/+6; patch 37.2.2, it was +2/+2 and +4/+4).
         var ours = Side(Minion(1, 1, cardId: "TEST_DR_A", tribes: Tribe.Undead), Card("BG30_124", 2, 6, Tribe.Undead, golden));
         var result = Fight(ours, Side(Killer(20, 1), Wall), oursFirst: false, Only(typeof(ThunderingAbomination), typeof(DeathrattleSummonToken)));
 
@@ -82,14 +82,14 @@ public sealed class ReturnedPool37Tests
     }
 
     [Theory]
-    [InlineData(false, Tribe.Undead, "BG30_124 10/14")]
-    [InlineData(true, Tribe.Undead, "BG30_124(G) 20/28")]
+    [InlineData(false, Tribe.Undead, "BG30_124 14/18")]
+    [InlineData(true, Tribe.Undead, "BG30_124(G) 28/36")]
     [InlineData(false, Tribe.Beast, "BG30_124 2/6")]
     [InlineData(true, Tribe.Beast, "BG30_124(G) 4/12")]
     public void Thundering_abomination_grows_more_for_an_undead_that_does_not_fit(bool golden, Tribe summoned, string abomination)
     {
-        // A full board: the dying minion summons two of its tribe; the first fits (an Undead: +2/+2), the second does not
-        // (an Undead: +6/+6). Golden: +4/+4 and +12/+12. Two Beasts give nothing, the one that does not fit included.
+        // A full board: the dying minion summons two of its tribe; the first fits (an Undead: +3/+3), the second does not
+        // (an Undead: +9/+9). Golden: +6/+6 and +18/+18 (patch 37.2.2). Two Beasts give nothing, the one that does not fit included.
         var ours = Side(Minion(1, 1, cardId: "TEST_DR_TWO", tribes: summoned), Card("BG30_124", 2, 6, Tribe.Undead, golden),
                         Filler("F1"), Filler("F2"), Filler("F3"), Filler("F4"), Filler("F5"));
         var result = Fight(ours, Side(Killer(20, 1), Wall), oursFirst: false, Only(typeof(ThunderingAbomination), typeof(DeathrattleSummonToken)));
@@ -98,11 +98,11 @@ public sealed class ReturnedPool37Tests
     }
 
     [Theory]
-    [InlineData(false, "BG30_129 6/12", "F1 3/12")]
-    [InlineData(true, "BG30_129(G) 12/24", "F1 5/14")]
+    [InlineData(false, "BG30_129 7/12", "F1 4/12")]
+    [InlineData(true, "BG30_129(G) 14/24", "F1 7/14")]
     public void Catacomb_crasher_buffs_the_warband_for_a_summon_that_does_not_fit(bool golden, string crasher, string filler)
     {
-        // A full board: of the two summons the second does not fit, so every minion gets +2/+2 (golden +4/+4).
+        // A full board: of the two summons the second does not fit, so every minion gets +3/+2 (golden +6/+4; patch 37.2.2, it was +2/+2 and +4/+4).
         var ours = Side(Minion(1, 1, cardId: "TEST_DR_TWO"), Card("BG30_129", 4, 10, Tribe.Undead, golden),
                         Filler("F1"), Filler("F2"), Filler("F3"), Filler("F4"), Filler("F5"));
         var result = Fight(ours, Side(Killer(20, 1), Wall), oursFirst: false, Only(typeof(CatacombCrasher), typeof(DeathrattleSummonToken)));

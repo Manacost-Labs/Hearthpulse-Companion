@@ -8,7 +8,7 @@ public sealed partial class EffectCardTextGuardTests
     private static (string Id, string Normal, string? Golden)[] Engine37Rows() =>
     [
         ("BG37_018", "Once you have space each combat, summon an Ancestral Automaton. Give it this minion's Bonus Keywords.", "Once you have space each combat, summon a Golden Ancestral Automaton. Give it this minion's Bonus Keywords."),
-        ("BG_TTN_401", "Has +3/+2 for each other Ancestral Automaton you've summoned this game", "Has +6/+4 for each other Ancestral Automaton you've summoned this game"),
+        ("BG_TTN_401", "Has +4/+2 for each other Ancestral Automaton you've summoned this game (wherever this is).", "Has +8/+4 for each other Ancestral Automaton you've summoned this game (wherever this is)."),
         ("BG32_172", "Deathrattle: Summon an Ancestral Automaton.", "Deathrattle: Summon a Golden Ancestral Automaton."),
         ("BG32_172e", "Deathrattle: Summon an Ancestral Automaton.", null),
         ("BG32_172_Ge", "Deathrattle: Summon a Golden Ancestral Automaton.", null),

@@ -198,6 +198,9 @@ public sealed class BgGiantsCharacterizationTests(ITestOutputHelper output)
         // 2026-12-02 (TASK-2026-12-02 P4, excess summons): on a full board every minion of a multi-summon is tried, each refused
         // one a separate "would summon an excess minion" (real log 2026-12-02, L1364267: Catacomb Crasher twice per Unholy
         // Ritual); with the old stop at the first refused minion (P4 at b22ec28e) the fingerprint is 378D083F27EA7AC6.
-        Assert.Equal("fights 021D94F220E454B0", actual);
+        // 2026-12-17 (patch 37.2.2, build 260747): balance changes of effect numbers and behaviour (Sin'dorei Straight Shot,
+        // Geopriestess, Humming Bird, Timewarped Cage Gnawer's Avenge (3), Timewarped Soldier no longer in combat) and the
+        // pools regenerated from 260747 change these fights on purpose; before (main at 959e4db7) it was 021D94F220E454B0.
+        Assert.Equal("fights 6C5EDA6322C53EAA", actual);
     }
 }

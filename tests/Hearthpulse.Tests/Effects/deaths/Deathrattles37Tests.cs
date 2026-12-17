@@ -16,13 +16,13 @@ public sealed class Deathrattles37Tests
     // ------------------------------------------------------------------------------------------- Land Upheaver
 
     [Theory]
-    [InlineData(false, 0, 0, "E 3/3")]
-    [InlineData(true, 0, 0, "E 5/5")]
+    [InlineData(false, 0, 0, "E 4/3")]
+    [InlineData(true, 0, 0, "E 7/5")]
     [InlineData(false, 5, 4, "E 6/5")]
     [InlineData(true, 5, 4, "E 11/9")]
     public void Land_upheaver_gives_elementals_its_shown_stats(bool golden, int shownAttack, int shownHealth, string elemental)
     {
-        // +2/+2 to the Elemental (golden: twice); a Upheaver improved to 5/4 gives +5/+4 (golden twice). X is no Elemental.
+        // The printed +3/+2 (patch 37.2.2; it was +2/+2) to the Elemental (golden: twice); a Upheaver improved to 5/4 gives +5/+4 (golden twice). X is no Elemental.
         var upheaver = Minion(golden ? 16 : 8, golden ? 6 : 3, cardId: "BG37_014", tribes: Tribe.Elemental, golden: golden)
             with { ScriptData1 = shownAttack, ScriptData2 = shownHealth };
         var result = Fight(Side(upheaver, Minion(1, 1, cardId: "E", tribes: Tribe.Elemental), Minion(1, 1, cardId: "X")),
@@ -35,7 +35,7 @@ public sealed class Deathrattles37Tests
     public void A_reborn_land_upheaver_keeps_the_players_improved_value()
     {
         // Log 2026-12-02: the reborn copy shows the same 18/18 as its source. Here 5/5: K1 trades with the Upheaver (E 6/6),
-        // its reborn copy trades with K2: +5/+5 again, E 11/11 (the printed 2/2 would give 8/8).
+        // its reborn copy trades with K2: +5/+5 again, E 11/11 (the printed 3/2 would give 7/5).
         var upheaver = Minion(8, 3, Keyword.Reborn, "BG37_014", Tribe.Elemental) with { ScriptData1 = 5, ScriptData2 = 5 };
         var result = Fight(Side(upheaver, Minion(1, 1, cardId: "E", tribes: Tribe.Elemental)),
                            Side(Killer(8, 3), Killer(8, 1), Wall), false, Only(typeof(LandUpheaver)));
@@ -115,10 +115,11 @@ public sealed class Deathrattles37Tests
     // ------------------------------------------------------------------------------------------- Unholy Ritual
 
     [Theory]
-    [InlineData(1, 2)]
-    [InlineData(2, 4)]
-    public void Unholy_ritual_gives_two_skeletons_per_enchantment(int enchantments, int skeletons)
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    public void Unholy_ritual_gives_one_skeleton_per_enchantment(int enchantments, int skeletons)
     {
+        // Patch 37.2.2: "Summon one 1/1 Skeleton" (it was two).
         var undead = Minion(1, 1, cardId: "U", tribes: Tribe.Undead) with { Enchantments = [.. Enumerable.Repeat("BG37_900e", enchantments)] };
         var result = Fight(Side(undead, Minion(1, 1, cardId: "X")), Side(Killer(1, 1), Wall), false, Only(typeof(UnholyRitual)));
 

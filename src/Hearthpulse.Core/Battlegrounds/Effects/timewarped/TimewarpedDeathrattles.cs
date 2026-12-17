@@ -59,13 +59,14 @@ internal sealed class TimewarpedIckyImp : CombatEffect
 }
 
 /// <summary>
-/// Timewarped Jazzer (BG34_Giant_306): "Deathrattle: Your Blood Gems give an extra +2 Health this game." Golden: +4.
+/// Timewarped Jazzer (BG34_Giant_306): "Deathrattle: Your Blood Gems give an extra +3 Health this game." Golden: +6 (patch
+/// 37.2.2; it was +2 and +4).
 /// Changes the fight only through Blood Gems played later in it.
 /// </summary>
 [CardEffect("BG34_Giant_306")]
 internal sealed class TimewarpedJazzer : CombatEffect
 {
-    public override void Deathrattle(Fight fight, Unit self) => TimewarpedKit.ImproveBloodGems(self.Side, 0, self.Pick(2, 4));
+    public override void Deathrattle(Fight fight, Unit self) => TimewarpedKit.ImproveBloodGems(self.Side, 0, self.Pick(3, 6));
 }
 
 /// <summary>

@@ -43,10 +43,11 @@ public sealed class Pool37TriggerTests
     }
 
     [Theory]
-    [InlineData(false, "our Tavern spells now give +1 Attack extra")]
-    [InlineData(true, "our Tavern spells now give +2 Attack extra")]
+    [InlineData(false, "our Tavern spells now give +2 Attack extra")]
+    [InlineData(true, "our Tavern spells now give +4 Attack extra")]
     public void Light_generator_raises_the_tavern_spell_attack_bonus_after_a_shield_breaks(bool golden, string line)
     {
+        // Patch 37.2.2: +2 Attack (golden +4); it was +1 and +2.
         var generator = Minion(golden ? 12 : 6, golden ? 12 : 6, cardId: "BG37_178", tribes: Tribe.Mech, golden: golden);
         var result = Fight(Side(Minion(1, 1, Keyword.DivineShield, "S"), generator), Side(Minion(1, 3, cardId: "A")), oursFirst: false,
                            Effects(typeof(LightGenerator)));
@@ -57,12 +58,12 @@ public sealed class Pool37TriggerTests
     // ------------------------------------------------------------------------------------------- Saronite Colossus
 
     [Theory]
-    [InlineData(false, 11, 110)]
-    [InlineData(true, 21, 120)]
+    [InlineData(false, 13, 112)]
+    [InlineData(true, 25, 124)]
     public void Saronite_colossus_buffs_the_highest_health_minion_when_a_summon_does_not_fit(bool golden, int attack, int health)
     {
-        // Seven minions: the test Rally's summon does not fit. The 1/100 summoner has the most Health: +10/+10 → 11/110, and
-        // its hit then kills their 0/11 (golden +20/+20 → 21/120 kills a 0/21).
+        // Seven minions: the test Rally's summon does not fit. The 1/100 summoner has the most Health: +12/+12 → 13/112
+        // (patch 37.2.2; it was +10/+10), and its hit then kills their 0/13 (golden +24/+24 → 25/124 kills a 0/25).
         var colossus = Minion(golden ? 8 : 4, golden ? 12 : 6, cardId: "BG37_039", tribes: Tribe.Undead, golden: golden);
         var ours = Side(Minion(1, 100, cardId: Pool37Test.RallySummon), colossus, Minion(1, 1), Minion(1, 1), Minion(1, 1), Minion(1, 1), Minion(1, 1));
         var result = Fight(ours, Side(Minion(0, attack, cardId: "W")), oursFirst: true, Effects(typeof(SaroniteColossus), typeof(RallySummonToken)));
@@ -139,11 +140,12 @@ public sealed class Pool37TriggerTests
     }
 
     [Theory]
-    [InlineData(false, "our Tavern spells now give +1/+2 extra")]
-    [InlineData(true, "our Tavern spells now give +2/+4 extra")]
+    [InlineData(false, "our Tavern spells now give +2/+1 extra")]
+    [InlineData(true, "our Tavern spells now give +4/+2 extra")]
     public void Ribbiting_magician_raises_the_tavern_spell_bonus_on_avenge(bool golden, string line)
     {
-        var magician = Minion(golden ? 8 : 4, golden ? 16 : 8, cardId: "BG37_323", tribes: Tribe.Beast, golden: golden) with { FriendlyDeathsBeforeCapture = 3 };
+        // Patch 37.2.2: Avenge (3), +2/+1 (golden +4/+2); it was Avenge (4), +1/+2. Two deaths before capture, F the third.
+        var magician = Minion(golden ? 8 : 4, golden ? 16 : 8, cardId: "BG37_323", tribes: Tribe.Beast, golden: golden) with { FriendlyDeathsBeforeCapture = 2 };
         var result = AvengeFight(Side(Minion(1, 1, cardId: "F"), magician), typeof(RibbitingMagician));
 
         Assert.Equal([line], result.Lines("our Tavern spells"));
@@ -192,12 +194,13 @@ public sealed class Pool37TriggerTests
     // ------------------------------------------------------------------------------------------- Shackled Shade
 
     [Theory]
-    [InlineData(false, CardMechanic.Deathrattle, "U 3/1", "BG37_876 6/8")]
-    [InlineData(true, CardMechanic.Deathrattle, "U 5/1", "BG37_876(G) 12/16")]
+    [InlineData(false, CardMechanic.Deathrattle, "U 4/1", "BG37_876 7/8")]
+    [InlineData(true, CardMechanic.Deathrattle, "U 7/1", "BG37_876(G) 14/16")]
     [InlineData(false, CardMechanic.None, "U 1/1", "BG37_876 4/8")]
     public void Shackled_shade_gives_undead_attack_when_a_deathrattle_minion_dies(bool golden, CardMechanic dead, string undead, string shade)
     {
-        // Their K trades with D: a Deathrattle minion, so Undead +2 Attack (golden +4); a plain D gives nothing.
+        // Their K trades with D: a Deathrattle minion, so Undead +3 Attack (golden +6; patch 37.2.2, it was +2 and +4); a
+        // plain D gives nothing.
         var ours = Side(Minion(1, 1, cardId: "D", mechanics: dead), Minion(1, 1, cardId: "U", tribes: Tribe.Undead),
                         Minion(golden ? 8 : 4, golden ? 16 : 8, cardId: "BG37_876", tribes: Tribe.Undead, golden: golden));
         var result = Fight(ours, Side(Minion(1, 1, cardId: "K"), Wall), oursFirst: false, Effects(typeof(ShackledShade)));

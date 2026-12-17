@@ -52,10 +52,10 @@ public sealed class RallyKeywordTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Sindorei_straight_shot_removes_all_six_bonus_keywords(bool golden)
+    public void Sindorei_straight_shot_removes_taunt_reborn_and_resilient_only(bool golden)
     {
-        // Patch 37.2: "Remove all Bonus Keywords" = Taunt, Divine Shield, Windfury, Venomous, Reborn and Resilient. Their wall
-        // keeps Poisonous (not a Bonus Keyword) and never attacks (0 Attack).
+        // Patch 37.2.2: "Remove Taunt, Reborn, and Resilient" (37.2 removed all six Bonus Keywords). Their wall keeps Windfury,
+        // Venomous and Poisonous and never attacks (0 Attack); it keeps Divine Shield through the Rally and loses it to the hit.
         var all = Keyword.Taunt | Keyword.DivineShield | Keyword.Windfury | Keyword.Venomous | Keyword.Reborn | Keyword.Poisonous;
         var result = Fight(
             Side(Minion(golden ? 6 : 3, golden ? 8 : 4, Keyword.DivineShield | Keyword.Windfury, "BG25_016", golden: golden)),
@@ -63,21 +63,21 @@ public sealed class RallyKeywordTests
             true, Effects(typeof(SindoreiStraightShot)));
 
         var target = Assert.Single(result.Theirs);
-        Assert.Equal(Keyword.Poisonous, target.Keywords);
+        Assert.Equal(Keyword.Poisonous | Keyword.Venomous | Keyword.Windfury, target.Keywords);
         Assert.False(target.Resilient);
     }
 
     [Fact]
-    public void A_shield_sindorei_removes_is_not_lost_for_shield_loss_triggers()
+    public void The_target_keeps_its_divine_shield_through_the_rally_and_loses_it_to_the_hit()
     {
-        // Assumption (no Sin'dorei fought in the log of 2026-12-02): the Rally takes T's shield without "loses Divine Shield",
-        // so their Hammer Hero gives nothing and T keeps 0 Attack (the Hero later trades with our Straight Shot).
+        // Patch 37.2.2: the Rally no longer removes Divine Shield. Our hit breaks T's shield, so their Hammer Hero gives their
+        // minions +1/+1 and T gets 1 Attack.
         var result = Fight(
             Side(Minion(3, 4, Keyword.DivineShield | Keyword.Windfury, "BG25_016")),
             Side(Minion(0, 100, Keyword.DivineShield, "T"), Minion(4, 4, cardId: "BG37_019", tribes: Tribe.Mech)),
             true, Effects(typeof(SindoreiStraightShot), typeof(HammerHero)));
 
-        Assert.Equal(0, result.Theirs.Single(m => m.CardId == "T").Attack);
+        Assert.Equal(1, result.Theirs.Single(m => m.CardId == "T").Attack);
     }
 
     // ------------------------------------------------------------------------------------------- Bile Spitter

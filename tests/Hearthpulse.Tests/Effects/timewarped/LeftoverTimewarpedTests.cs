@@ -55,7 +55,7 @@ public sealed class LeftoverTimewarpedTests
     {
         // Their 10/100 kills MAKER (the Stealth King cannot be attacked), whose deathrattle summons a 1/1 Beast. The King's
         // script data 7/5 (its bonus improved by spells this game) makes it 8/6, and it attacks next as that; with no script
-        // data the printed +4/+3 makes it 5/4.
+        // data the printed +4/+4 (patch 37.2.2; it was +4/+3) makes it 5/5.
         var king = Minion(8, 12, Keyword.Stealth, "BG34_PreMadeChamp_004", Tribe.Beast) with { ScriptData1 = 7, ScriptData2 = 5 };
         var beastMaker = Minion(0, 1, cardId: "MAKER");
         var registry = Effects(typeof(TimewarpedJungleKing), typeof(BeastOnDeath));
@@ -64,7 +64,7 @@ public sealed class LeftoverTimewarpedTests
         Assert.Contains(result.Log, l => l.StartsWith("our BEAST 8/6 attacks", StringComparison.Ordinal));
 
         var plain = Fight(Side(beastMaker, king with { ScriptData1 = 0, ScriptData2 = 0 }), Side(Minion(10, 100, cardId: "E")), false, registry);
-        Assert.Contains(plain.Log, l => l.StartsWith("our BEAST 5/4 attacks", StringComparison.Ordinal));
+        Assert.Contains(plain.Log, l => l.StartsWith("our BEAST 5/5 attacks", StringComparison.Ordinal));
     }
 
     [Fact]

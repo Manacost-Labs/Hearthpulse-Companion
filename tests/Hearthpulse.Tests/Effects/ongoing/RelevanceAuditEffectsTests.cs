@@ -43,8 +43,8 @@ public sealed class RelevanceAuditEffectsTests
     }
 
     [Theory]
-    [InlineData("BG34_Giant_609", 3, 22)] // Ghoul-acabra 0/20: "give your minions +3/+2"
-    [InlineData("BG34_Giant_202", 4, 23)] // Saurolisk 0/20: "gain +4/+3" (patch 37.2)
+    [InlineData("BG34_Giant_609", 4, 23)] // Ghoul-acabra 0/20: "give your minions +4/+3" (patch 37.2.2; it was +3/+2)
+    [InlineData("BG34_Giant_202", 5, 24)] // Saurolisk 0/20: "gain +5/+4" (patch 37.2.2; it was +4/+3)
     public void After_a_friendly_deathrattle_the_timewarped_minion_grows(string cardId, int attack, int health)
     {
         // The Sewer Rat 1/1 trades with the 1/1: its Deathrattle triggers (a Half-Shell) and the minion grows once.
@@ -65,20 +65,21 @@ public sealed class RelevanceAuditEffectsTests
     [Fact]
     public void A_card_got_in_combat_makes_timewarped_peggy_buff_the_pirates()
     {
-        // Timewarped Kil'rek trades and its Deathrattle gets a card: Peggy gives the Pirate +1/+1, not herself (not a Pirate).
+        // Timewarped Kil'rek trades and its Deathrattle gets a card: Peggy gives the Pirate +2/+3 (patch 37.2.2; it was +1/+1),
+        // not herself (not a Pirate).
         var result = Fight(Side(Minion(1, 1, cardId: "BG34_Giant_584"), Minion(0, 5, cardId: Peggy), Pirate), Side(Minion(1, 1, cardId: "W")));
-        Assert.Equal((1, 6), Stats(result.Ours, "P"));
+        Assert.Equal((2, 8), Stats(result.Ours, "P"));
         Assert.Equal((0, 5), Stats(result.Ours, Peggy));
     }
 
     [Fact]
     public void Timewarped_henchman_gets_a_card_for_the_second_kill_only()
     {
-        // 10/10 kills three 0/1s; the second kill adds a card (Pirate +1/+1 by Peggy), the first and third do not.
+        // 10/10 kills three 0/1s; the second kill adds a card (Pirate +2/+3 by Peggy), the first and third do not.
         var result = Fight(Side(Minion(10, 10, cardId: "BG34_Giant_593"), Minion(0, 5, cardId: Peggy), Pirate),
             Side(Minion(0, 1, cardId: "W"), Minion(0, 1, cardId: "W"), Minion(0, 1, cardId: "W")));
         Assert.Equal(1, result.Outcome);
-        Assert.Equal((1, 6), Stats(result.Ours, "P"));
+        Assert.Equal((2, 8), Stats(result.Ours, "P"));
     }
 
     [Fact]
@@ -106,17 +107,19 @@ public sealed class RelevanceAuditEffectsTests
     [Fact]
     public void The_eye_of_dalaran_gets_a_card_when_a_minion_with_no_type_dies()
     {
+        // One card: Peggy gives the Pirate 0/5 +2/+3.
         var result = Fight(Side(Minion(1, 1, cardId: "A"), Minion(0, 5, cardId: Peggy), Pirate) with { Extras = ["BG30_MagicItem_981"] },
             Side(Minion(1, 1, cardId: "W")));
-        Assert.Equal((1, 6), Stats(result.Ours, "P"));
+        Assert.Equal((2, 8), Stats(result.Ours, "P"));
     }
 
     [Fact]
     public void Funeral_wreath_gets_a_copy_of_a_reborn_minion()
     {
+        // One card: Peggy gives the Pirate 0/5 +2/+3.
         var result = Fight(Side(Minion(1, 1, Keyword.Reborn, cardId: "R"), Minion(0, 5, cardId: Peggy), Pirate) with { Extras = ["BG36_MagicItem_217"] },
             Side(Minion(1, 1, cardId: "W")));
-        Assert.Equal((1, 6), Stats(result.Ours, "P"));
+        Assert.Equal((2, 8), Stats(result.Ours, "P"));
     }
 
     [Fact]
@@ -151,8 +154,9 @@ public sealed class RelevanceAuditEffectsTests
     [Fact]
     public void Hoggy_bank_deathrattle_gets_two_blood_gems()
     {
+        // Two cards: Peggy gives the Pirate 0/5 +2/+3 twice: 4/11.
         var result = Fight(Side(Enchanted(1, 1, "BG30_MagicItem_411e"), Minion(0, 5, cardId: Peggy), Pirate), Side(Minion(1, 1, cardId: "W")));
-        Assert.Equal((2, 7), Stats(result.Ours, "P"));
+        Assert.Equal((4, 11), Stats(result.Ours, "P"));
     }
 
     [Fact]

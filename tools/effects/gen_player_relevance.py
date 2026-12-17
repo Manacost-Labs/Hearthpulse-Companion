@@ -55,8 +55,9 @@ TAVERN_QUEST = re.compile(r"^Quest: (Buy|Spend|Sell|Add|Play|End your turn|Have 
 CAST = re.compile(r"\b[Cc]asts? ((?:[A-Z][A-Za-z'-]*)(?: (?:[A-Z][A-Za-z'-]*|of|the|a|in))*)")
 PLAYS_GEM = re.compile(r"\bplays? (\d+ |a |an |two |three )?(extra )?Blood Gems?\b", re.IGNORECASE)
 SECRET_IN_COMBAT = re.compile(r"\b(is attacked|dies|deals \d+ or more damage|fatal damage)\b", re.IGNORECASE)
-# "After you cast a spell on this, cast Sanctify." (Surging Sanctifier, 37.2) reads the same way.
-SPELL_ON_THIS = re.compile(r"^(Whenever|After) you cast a spell on (this|a [A-Za-z]+), (it )?casts?\b", re.IGNORECASE)
+# "After you cast a spell on this, cast Sanctify." (Surging Sanctifier, 37.2) reads the same way. Not anchored at the
+# sentence start: 37.2.2 prints "Divine Shield" before it on the same line, with no full stop between.
+SPELL_ON_THIS = re.compile(r"\b(Whenever|After) you cast a spell on (this|a [A-Za-z]+), (it )?casts?\b", re.IGNORECASE)
 
 
 def sentences(text):

@@ -22,8 +22,8 @@ internal sealed class HammerHero : CombatEffect
 }
 
 /// <summary>
-/// Light Generator (BG37_178): "After a friendly minion loses Divine Shield, your Tavern spells give an extra +1 Attack this
-/// game." Golden: "+2 Attack". Raises the owner's Tavern spell Attack bonus (<see cref="TavernSpells.SpellAttackTag"/>) for
+/// Light Generator (BG37_178): "After a friendly minion loses Divine Shield, your Tavern spells give an extra +2 Attack this
+/// game." Golden: "+4 Attack" (patch 37.2.2; it was +1 and +2). Raises the owner's Tavern spell Attack bonus (<see cref="TavernSpells.SpellAttackTag"/>) for
 /// the spells cast later in the fight, as Wicked Tome does. The amount is the captured TAG_SCRIPT_DATA_NUM_1, else the
 /// text (no Light Generator in the log of 2026-12-02).
 /// </summary>
@@ -32,7 +32,7 @@ internal sealed class LightGenerator : CombatEffect
 {
     public override void OnFriendlyShieldLost(Fight fight, Unit self, Unit unit)
     {
-        var bonus = self.Side.AddCounter(TavernSpells.SpellAttackTag, DeathKit.Shown1(self, 1, 2));
+        var bonus = self.Side.AddCounter(TavernSpells.SpellAttackTag, DeathKit.Shown1(self, 2, 4));
         if (fight.Tracing) fight.Trace($"{(self.Side.IsOpponent ? "their" : "our")} Tavern spells now give +{bonus} Attack extra");
     }
 }

@@ -91,38 +91,19 @@ internal sealed class ExtraShieldHits : CombatEffect
 }
 
 /// <summary>
-/// Timewarped Cage Gnawer (BG37_Giant_303): "Whenever another friendly Beast attacks, cast Goldrinn's Blessing." Golden:
-/// "twice". Before the attack's damage, so the attacking Beast hits with the Blessing already on it.
+/// Timewarped Cage Gnawer (BG37_Giant_303): "Avenge (3): Cast Goldrinn's Blessing." Golden: "twice". Patch 37.2.2 (build
+/// 260263) changed it from "Whenever another friendly Beast attacks".
 /// </summary>
 [CardEffect("BG37_Giant_303")]
-internal sealed class TimewarpedCageGnawer : CombatEffect
+internal sealed class TimewarpedCageGnawer : AvengeEffect
 {
-    public override void OnFriendlyAttack(Fight fight, Unit self, Unit attacker, Unit target)
-    {
-        if (attacker != self && self.IsAlive && attacker.Is(Tribe.Beast))
-        {
-            GoldrinnsBlessing.Cast(fight, self, self.Pick(1, 2));
-        }
-    }
+    protected override int Threshold(Unit self) => 3;
+
+    protected override void Avenge(Fight fight, Unit self) => GoldrinnsBlessing.Cast(fight, self, self.Pick(1, 2));
 }
 
-/// <summary>
-/// Timewarped Soldier (BG37_Giant_521): "Whenever this gains stats, also give the stats to your Deity." Golden: "double
-/// the stats". Each buff it gets (<see cref="Fight.Buff"/>, the gained part) goes to the Deity: its sleeping stats, or the
-/// awakened minion (<see cref="Deity.Give"/>).
-/// </summary>
-[CardEffect("BG37_Giant_521")]
-internal sealed class TimewarpedSoldier : CombatEffect
-{
-    public override void AfterFriendlyGainedStats(Fight fight, Unit self, Unit unit, int attack, int health)
-    {
-        if (unit == self)
-        {
-            var factor = self.Pick(1, 2);
-            Deity.Give(fight, self.Side, attack * factor, health * factor);
-        }
-    }
-}
+// Timewarped Soldier (BG37_Giant_521): "Whenever this gains stats outside combat, also give the stats to your Deity." Since
+// patch 37.2.2 it does nothing in combat, so it has no effect here (it had one in 37.2).
 
 /// <summary>
 /// Timewarped Contortionist (BG37_Giant_806): "Rally: Your Tavern spells give an extra +1/+1 this game." Golden: "+2/+2".
@@ -173,8 +154,8 @@ internal sealed class TimewarpedEndurer : CombatEffect
 }
 
 /// <summary>
-/// Timewarped Sabercat (BG37_Giant_823): "Whenever a friendly Deathrattle minion dies, your Tavern spells give an extra +1
-/// Attack this game." Golden: "+2 Attack". The Sabercat alive; a minion that gained a Deathrattle counts.
+/// Timewarped Sabercat (BG37_Giant_823): "Whenever a friendly Deathrattle minion dies, your Tavern spells give an extra +2
+/// Attack this game." Golden: "+4 Attack" (patch 37.2.2; it was +1 and +2). The Sabercat alive; a minion that gained a Deathrattle counts.
 /// </summary>
 [CardEffect("BG37_Giant_823")]
 internal sealed class TimewarpedSabercat : CombatEffect
@@ -183,7 +164,7 @@ internal sealed class TimewarpedSabercat : CombatEffect
     {
         if (self.IsAlive && dead.HasDeathrattle)
         {
-            TavernBonus.Raise(self.Side, self.Pick(1, 2), 0);
+            TavernBonus.Raise(self.Side, self.Pick(2, 4), 0);
         }
     }
 }

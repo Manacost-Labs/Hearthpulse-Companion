@@ -100,14 +100,15 @@ public sealed class TimewarpedDeathrattlesTests
     [Fact]
     public void Jazzer_makes_later_blood_gems_give_more_health()
     {
-        // Their A attacks first and picks the first Taunt, the Jazzer (5/3): both die, Blood Gems now give +1/+3. Our
-        // Lil' Quilboar then attacks B (pick 0): both die, three Gems on Q 1/10: +3/+9 → 4/19.
+        // Their A attacks first and picks the first Taunt, the Jazzer (5/3): both die, Blood Gems now give +1/+4 (+3
+        // Health, patch 37.2.2; it was +2). Our Lil' Quilboar then attacks B (pick 0): both die, three Gems on Q 1/10:
+        // +3/+12 → 4/22.
         var ours = Side(Dr(5, 3, "BG34_Giant_306", Tribe.Quilboar), Dr(5, 5, "BG34_Giant_608", Tribe.Quilboar),
                         Minion(1, 10, cardId: "Q", tribes: Tribe.Quilboar));
         var result = Fight(ours, Side(Minion(5, 1, cardId: "A"), Minion(5, 1, cardId: "B"), Wall), oursFirst: false,
                            Only(typeof(TimewarpedJazzer), typeof(TimewarpedLilQuilboar)), 0, 0);
 
-        Assert.Equal(["Q 4/19"], Board(result.Ours));
+        Assert.Equal(["Q 4/22"], Board(result.Ours));
         Assert.True(result.IndexOf("deathrattle of our BG34_Giant_306") < result.IndexOf("deathrattle of our BG34_Giant_608"));
     }
     private static SimMinion Bonehead => Minion(1, 1, cardId: Ids.Bonehead, tribes: Tribe.Undead, mechanics: CardMechanic.Deathrattle);

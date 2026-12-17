@@ -99,25 +99,27 @@ public sealed class BattlecryTriggerTests
     public void Kalecgos_buffs_dragons_after_each_battlecry_trigger()
     {
         // Keeper (Dragon) triggers the right-most Battlecry, a 1/1 whose Battlecry does nothing in combat: it still counts.
-        // Kalecgos: Dragons +2/+2 → Keeper 7/11, Kalecgos 6/14. The Keeper then deals 7: the 0/7 dies.
+        // Kalecgos: Dragons +3/+3 (patch 37.2.2; it was +2/+2) → Keeper 8/12, Kalecgos 7/15. The Keeper then deals 8: the
+        // 0/8 dies.
         var ours = Side(Keeper(), Minion(4, 12, cardId: Kalecgos, tribes: Tribe.Dragon), Minion(1, 1, cardId: "BC", mechanics: CardMechanic.Battlecry));
-        var result = Fight(ours, Side(Minion(0, 7, cardId: "W")), oursFirst: true, Registry);
+        var result = Fight(ours, Side(Minion(0, 8, cardId: "W")), oursFirst: true, Registry);
 
         Assert.Equal(1, result.Outcome);
-        Assert.Equal([(7, 11), (6, 14), (1, 1)], Stats(result.Ours));
+        Assert.Equal([(8, 12), (7, 15), (1, 1)], Stats(result.Ours));
         Assert.Single(result.Lines("battlecry of our BC"));
     }
 
     [Fact]
     public void Golden_kalecgos_reacts_to_every_trigger_brann_makes()
     {
-        // Brann doubles the trigger; golden Kalecgos gives +4/+4 per trigger: +8/+8 to each Dragon. Keeper 13/17 kills a 0/13.
+        // Brann doubles the trigger; golden Kalecgos gives +6/+6 per trigger (patch 37.2.2; it was +4/+4): +12/+12 to each
+        // Dragon. Keeper 17/21 kills a 0/17.
         var ours = Side(Keeper(), Minion(8, 24, cardId: Kalecgos, tribes: Tribe.Dragon, golden: true),
                         Minion(1, 1, cardId: "BC", mechanics: CardMechanic.Battlecry), Minion(2, 4, cardId: Brann));
-        var result = Fight(ours, Side(Minion(0, 13, cardId: "W")), oursFirst: true, Registry);
+        var result = Fight(ours, Side(Minion(0, 17, cardId: "W")), oursFirst: true, Registry);
 
         Assert.Equal(1, result.Outcome);
-        Assert.Equal([(13, 17), (16, 32), (1, 1), (2, 4)], Stats(result.Ours));
+        Assert.Equal([(17, 21), (20, 36), (1, 1), (2, 4)], Stats(result.Ours));
     }
 
     [Fact]
@@ -136,14 +138,14 @@ public sealed class BattlecryTriggerTests
     public void A_multiplier_repeats_each_battlecry_in_a_row()
     {
         // A minion with two Battlecries (its card's A and an enchantment's B) under Brann: A, A, B, B (the order real logs
-        // show for deathrattles with extra triggers), each one a trigger Kalecgos reacts to (4 × +2/+2).
+        // show for deathrattles with extra triggers), each one a trigger Kalecgos reacts to (4 × +3/+3).
         var both = Minion(1, 1, cardId: BattlecryA.Id) with { Enchantments = [BattlecryB.Id] };
         var ours = Side(Keeper(), Minion(4, 12, cardId: Kalecgos, tribes: Tribe.Dragon), both, Minion(2, 4, cardId: Brann));
         var registry = Effects(typeof(TimewarpedGreenskeeper), typeof(BrannBronzebeard), typeof(KalecgosArcaneAspect), typeof(BattlecryA), typeof(BattlecryB));
         var result = Fight(ours, Side(Minion(0, 13, cardId: "W")), oursFirst: true, registry);
 
         Assert.Equal(["A", "A", "B", "B"], result.Log.Where(l => l is "A" or "B"));
-        Assert.Equal((12, 20), Stats(result.Ours)[1]);
+        Assert.Equal((16, 24), Stats(result.Ours)[1]);
     }
 
     [Fact]

@@ -102,50 +102,50 @@ public sealed class BuffDeathrattleTests
     [Fact]
     public void Plaguerunner_gives_undead_attack_now_and_to_undead_summoned_later()
     {
-        // 1. Their K1 2/4 → Plaguerunner (pick 0): both die. Undead +2 Attack: U 1/1 Reborn → 3/1. X (Beast) unchanged.
-        // 2. Our U attacks K2 1/1 (pick 0): both die. U's reborn copy (printed 1/1) gets the +2 too: 3/1.
+        // 1. Their K1 2/4 → Plaguerunner (pick 0): both die. Undead +3 Attack (patch 37.2.2; it was +2): U 1/1 Reborn → 4/1. X (Beast) unchanged.
+        // 2. Our U attacks K2 1/1 (pick 0): both die. U's reborn copy (printed 1/1) gets the +3 too: 4/1.
         var result = Fight(
             Side(Minion(4, 2, cardId: Ids.Plaguerunner, tribes: Tribe.Undead), Minion(1, 1, Keyword.Reborn, "U", Tribe.Undead),
                  Minion(2, 2, cardId: "X", tribes: Tribe.Beast)),
             Side(Killer(2, 4), Killer(1, 1), Wall), false, Only(typeof(Plaguerunner)));
 
-        Assert.Equal(["U 3/1", "X 2/2"], Board(result.Ours));
-        Assert.Contains("reborn our U 3/1 at 0", result.Log);
+        Assert.Equal(["U 4/1", "X 2/2"], Board(result.Ours));
+        Assert.Contains("reborn our U 4/1 at 0", result.Log);
     }
 
     [Fact]
-    public void Golden_plaguerunner_gives_four_attack()
+    public void Golden_plaguerunner_gives_six_attack()
     {
-        // Golden text: "+4 Attack". U 1/1 → 5/1.
+        // Golden text: "+6 Attack" (patch 37.2.2; it was +4). U 1/1 → 7/1.
         var result = Fight(Side(Minion(8, 4, cardId: Ids.Plaguerunner, tribes: Tribe.Undead, golden: true), Minion(1, 1, cardId: "U", tribes: Tribe.Undead)),
                            Side(Killer(4, 8), Wall), false, Only(typeof(Plaguerunner)), 0);
 
-        Assert.Equal(["U 5/1"], Board(result.Ours));
+        Assert.Equal(["U 7/1"], Board(result.Ours));
     }
 
     // ------------------------------------------------------------------------------------------- Goldrinn
 
     [Fact]
-    public void Goldrinn_gives_beasts_five_five_this_game_including_beasts_summoned_later()
+    public void Goldrinn_gives_beasts_six_six_this_game_including_beasts_summoned_later()
     {
-        // 1. Their K1 5/5 → Goldrinn (pick 0): both die. Beasts +5/+5 this game: B 1/1 Reborn → 6/6; X unchanged.
-        // 2. Our B attacks K2 6/6 (pick 0): both die. B's reborn copy (printed 1/1) gets +5/+5 on arrival: 6/6.
+        // 1. Their K1 5/5 → Goldrinn (pick 0): both die. Beasts +6/+6 this game (patch 37.2.2; it was +5/+5): B 1/1 Reborn → 7/7; X unchanged.
+        // 2. Our B attacks K2 7/7 (pick 0): both die. B's reborn copy (printed 1/1) gets +6/+6 on arrival: 7/7.
         var result = Fight(
             Side(Minion(5, 5, cardId: Ids.Goldrinn, tribes: Tribe.Beast), Minion(1, 1, Keyword.Reborn, "B", Tribe.Beast), Minion(1, 1, cardId: "X")),
-            Side(Killer(5, 5), Killer(6, 6), Wall), false, Only(typeof(Goldrinn)));
+            Side(Killer(5, 5), Killer(7, 7), Wall), false, Only(typeof(Goldrinn)));
 
-        Assert.Equal(["B 6/6", "X 1/1"], Board(result.Ours));
-        Assert.Contains("reborn our B 6/6 at 0", result.Log);
+        Assert.Equal(["B 7/7", "X 1/1"], Board(result.Ours));
+        Assert.Contains("reborn our B 7/7 at 0", result.Log);
     }
 
     [Fact]
-    public void Golden_goldrinn_gives_ten_ten()
+    public void Golden_goldrinn_gives_twelve_twelve()
     {
-        // Golden text: "+10/+10". B 1/1 → 11/11.
+        // Golden text: "+12/+12" (patch 37.2.2; it was +10/+10). B 1/1 → 13/13.
         var result = Fight(Side(Minion(10, 10, cardId: Ids.Goldrinn, tribes: Tribe.Beast, golden: true), Minion(1, 1, cardId: "B", tribes: Tribe.Beast)),
                            Side(Killer(10, 10), Wall), false, Only(typeof(Goldrinn)), 0);
 
-        Assert.Equal(["B 11/11"], Board(result.Ours));
+        Assert.Equal(["B 13/13"], Board(result.Ours));
     }
 
     [Fact]

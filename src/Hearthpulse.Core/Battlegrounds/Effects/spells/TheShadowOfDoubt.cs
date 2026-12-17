@@ -1,7 +1,8 @@
 namespace Hearthpulse.Core.Battlegrounds.Effects.Spells;
 
 /// <summary>
-/// The Shadow of Doubt (BG36_109): "Whenever a card is added to your hand, give your Deity +4/+5." Golden: "+8/+10".
+/// The Shadow of Doubt (BG36_109): "Whenever a card is added to your hand, give your Deity +5/+5." Golden: "+10/+10"
+/// (patch 37.2.2; it was +4/+5 and +8/+10).
 /// </summary>
 /// <remarks>
 /// In combat, cards come to the hand from "Get ..." deathrattles, Rallies and Avenges (<see cref="CardToHand"/>), Deathly
@@ -14,5 +15,5 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Spells;
 internal sealed class TheShadowOfDoubt : CombatEffect
 {
     public override void AfterCardAddedToHand(Fight fight, Unit self, string cardId) =>
-        SpellTriggers.GiveDeity(fight, self.Side, SpellTriggers.Shown1(self, 4, 8), SpellTriggers.Shown2(self, 5, 10));
+        SpellTriggers.GiveDeity(fight, self.Side, SpellTriggers.Shown1(self, 5, 10), SpellTriggers.Shown2(self, 5, 10));
 }

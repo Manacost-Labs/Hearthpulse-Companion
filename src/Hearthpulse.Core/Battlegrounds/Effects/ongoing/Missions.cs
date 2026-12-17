@@ -3,7 +3,8 @@ using Hearthpulse.Core.Battlegrounds.Effects.Spells;
 
 namespace Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 
-// Season 15 Missions whose progress moves in combat (patch 37.2, card text of build 258741). Scarlet Survivor's Mission
+// Season 15 Missions whose progress moves in combat (patch 37.2, card text of build 258741; patch 37.2.2 numbers from build
+// 260747). Scarlet Survivor's Mission
 // (a threshold, no count) is in ScarletSurvivor.cs.
 
 /// <summary>
@@ -50,15 +51,15 @@ internal static class Mission
 }
 
 /// <summary>
-/// Crypt Crawler (BG37_042): "Mission: Once 18 friendly minions die, your Undead have +10 Attack this game, wherever they
-/// are. (18 left!)" Golden: "+20 Attack". Each friendly death while it is on the board counts; on completion
+/// Crypt Crawler (BG37_042): "Mission: Once 15 friendly minions die, your Undead have +10 Attack this game, wherever they
+/// are. (15 left!)" Golden: "+20 Attack" (patch 37.2.2; it was 18). Each friendly death while it is on the board counts; on completion
 /// <see cref="TribeArmy.Give"/> gives living Undead the Attack and Undead summoned later this fight get it on arrival. The
 /// reward is the captured TAG_SCRIPT_DATA_NUM_2 (10 in the log of 2026-12-02), else the text.
 /// </summary>
 [CardEffect("BG37_042")]
 internal sealed class CryptCrawler : CombatEffect
 {
-    public override void OnSummoned(Fight fight, Unit self) => Mission.Start(self, 18);
+    public override void OnSummoned(Fight fight, Unit self) => Mission.Start(self, 15);
 
     public override void AfterFriendlyDeath(Fight fight, Unit self, Unit dead)
     {
@@ -70,8 +71,8 @@ internal sealed class CryptCrawler : CombatEffect
 }
 
 /// <summary>
-/// Tenacious Thorn-witch (BG37_037): "Mission: Once 8 spells are cast on this, your Blood Gems give an extra +2/+3 this
-/// game. (8 left!)" Golden: "+4/+6". Each spell cast on it in combat counts once it resolved (every cast of a multiplied
+/// Tenacious Thorn-witch (BG37_037): "Mission: Once 8 spells are cast on this, your Blood Gems give an extra +2/+2 this
+/// game. (8 left!)" Golden: "+4/+4" (patch 37.2.2; it was +2/+3 and +4/+6). Each spell cast on it in combat counts once it resolved (every cast of a multiplied
 /// spell counts); on completion the owner's Blood Gem bonus grows for the Blood Gems played later in the fight
 /// (<see cref="BloodGemBonus"/>). A Blood Gem a minion plays is not a spell cast (<see cref="Fight.PlayBloodGem"/>).
 /// </summary>
@@ -84,7 +85,7 @@ internal sealed class TenaciousThornWitch : CombatEffect
     {
         if (target == self && Mission.Advance(fight, self))
         {
-            BloodGemBonus.Add(fight, self.Side, self.Pick(2, 4), self.Pick(3, 6));
+            BloodGemBonus.Add(fight, self.Side, self.Pick(2, 4), self.Pick(2, 4));
         }
     }
 }
@@ -148,19 +149,19 @@ internal sealed class CraftyCookfire : CombatEffect
 }
 
 /// <summary>
-/// Greymist Infiltrator (BG37_863): "Mission: Once this takes 20 damage, get a Big Brann Play. (20 left!)" Golden: "two".
-/// Damage a Divine Shield absorbs is not taken; the hit that completes it counts even when it kills the Infiltrator.
+/// Greymist Infiltrator (BG37_863): "Mission: Once this deals 15 damage, get a Big Brann Play. (15 left!)" Golden: "two".
+/// Patch 37.2.2 changed it from "takes 20 damage". The damage it deals (attacks and effects) counts in full, as for Loti.
 /// </summary>
 [CardEffect("BG37_863")]
 internal sealed class GreymistInfiltrator : CombatEffect
 {
     public const string BigBrannPlay = "BGS_Treasures_030";
 
-    public override void OnSummoned(Fight fight, Unit self) => Mission.Start(self, 20);
+    public override void OnSummoned(Fight fight, Unit self) => Mission.Start(self, 15);
 
-    public override void OnDamaged(Fight fight, Unit self, Unit? source, int amount)
+    public override void AfterFriendlyDealtDamage(Fight fight, Unit self, Unit dealer, Unit victim, int amount)
     {
-        if (Mission.Advance(fight, self, amount))
+        if (dealer == self && Mission.Advance(fight, self, amount))
         {
             Get37.Cards(fight, self, BigBrannPlay, self.Pick(1, 2));
         }
@@ -168,13 +169,13 @@ internal sealed class GreymistInfiltrator : CombatEffect
 }
 
 /// <summary>
-/// Loti, Devilsaur Form (BG37_324): "Mission: Once this deals 60 damage, get a random Tier 7 minion. (60 left!)" Golden:
-/// "two". The damage it deals (attacks and effects) counts in full; the minion only counts as a card added to the hand.
+/// Loti, Devilsaur Form (BG37_324): "Mission: Once this deals 40 damage, get a random Tier 7 minion. (40 left!)" Golden:
+/// "two" (patch 37.2.2; it was 60). The damage it deals (attacks and effects) counts in full; the minion only counts as a card added to the hand.
 /// </summary>
 [CardEffect("BG37_324")]
 internal sealed class LotiDevilsaurForm : CombatEffect
 {
-    public override void OnSummoned(Fight fight, Unit self) => Mission.Start(self, 60);
+    public override void OnSummoned(Fight fight, Unit self) => Mission.Start(self, 40);
 
     public override void AfterFriendlyDealtDamage(Fight fight, Unit self, Unit dealer, Unit victim, int amount)
     {
@@ -186,15 +187,15 @@ internal sealed class LotiDevilsaurForm : CombatEffect
 }
 
 /// <summary>
-/// Treasure Parrot (BG36_763): "Mission: Once this deals 35 damage, get a Golden Touch. (35 left!)" Golden: "two Golden
-/// Touches". The damage it deals counts in full (35, 20, 15 in the log of 2026-12-02).
+/// Treasure Parrot (BG36_763): "Mission: Once this deals 30 damage, get a Golden Touch. (30 left!)" Golden: "two Golden
+/// Touches" (patch 37.2.2; it was 35). The damage it deals counts in full (35, 20, 15 in the log of 2026-12-02).
 /// </summary>
 [CardEffect("BG36_763")]
 internal sealed class TreasureParrot : CombatEffect
 {
     public const string GoldenTouch = "BG28_830";
 
-    public override void OnSummoned(Fight fight, Unit self) => Mission.Start(self, 35);
+    public override void OnSummoned(Fight fight, Unit self) => Mission.Start(self, 30);
 
     public override void AfterFriendlyDealtDamage(Fight fight, Unit self, Unit dealer, Unit victim, int amount)
     {

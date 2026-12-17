@@ -101,13 +101,13 @@ internal sealed class TheSmokingGun : CombatEffect
 }
 
 /// <summary>
-/// Tumbling Disaster (BG28_Reward_505): "Whenever you summon a minion in combat, give it +4/+4. Avenge (4): Improve this
-/// permanently."
+/// Tumbling Disaster (BG28_Reward_505): "Whenever you summon a minion in combat, give it +1/+1. Avenge (4): Improve this
+/// permanently." (HearthstoneJSON builds 258741 and 260747 print +1/+1; it was +4/+4.)
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
 /// <item>The current "+X/+Y" is the card's captured NUM_1/2 (it grows over the game). The opponent's is hidden from the
-/// player: the printed +4/+4 stands in, listed as an estimate (Tracking/SimEstimates).</item>
+/// player: the printed +1/+1 stands in, listed as an estimate (Tracking/SimEstimates).</item>
 /// <item>Assumption (no log, the text names no step): each Avenge improves it by +1/+1 for the rest of the fight.</item>
 /// <item>Every minion summoned in the fight gets it, reborn copies included. X and the progress of Avenge come from
 /// SCORE_VALUE_1/2 (<see cref="PlayerAvengeEffect"/>).</item>
@@ -125,7 +125,7 @@ internal sealed class TumblingDisaster : PlayerAvengeEffect
     public override void OnFightStart(Fight fight, Unit self)
     {
         base.OnFightStart(fight, self);
-        (self.Counter, self.Counter2) = GrowingValue.Current(self.Side.Info, Id, 4, 4);
+        (self.Counter, self.Counter2) = GrowingValue.Current(self.Side.Info, Id, 1, 1);
     }
 
     public override void AfterFriendlySummoned(Fight fight, Unit self, Unit summoned) => fight.Buff(summoned, self.Counter, self.Counter2);

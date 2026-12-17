@@ -51,8 +51,22 @@ def token_ids(root):
     return dict(re.findall(r'public const string (\w+Id) = "([^"]+)";', source))
 
 
+def class_consts(root):
+    """Class.Const -> id for every const string in Effects/ ([CardEffect(Deity.NZothId)])."""
+    found = {}
+    for folder, _, files in os.walk(os.path.join(root, EFFECTS)):
+        for name in files:
+            if name.endswith(".cs"):
+                source = open(os.path.join(folder, name), encoding="utf-8").read()
+                for cls in re.findall(r"\bclass (\w+)", source):
+                    for const, value in re.findall(r'const string (\w+) = "([^"]+)";', source):
+                        found[f"{cls}.{const}"] = value
+    return found
+
+
 def effect_ids(root, tokens):
     ids = set()
+    qualified = class_consts(root)
     for folder in EFFECT_DIRS:
         path = os.path.join(root, EFFECTS, folder)
         for name in sorted(os.listdir(path)):
@@ -68,6 +82,8 @@ def effect_ids(root, tokens):
                     ids.add(tokens[arg[len("Tokens."):]])
                 elif arg in consts:
                     ids.add(consts[arg])
+                elif arg in qualified:
+                    ids.add(qualified[arg])
                 else:
                     raise SystemExit(f"{folder}/{name}: cannot resolve [CardEffect({arg})]")
     return ids

@@ -25,8 +25,8 @@ internal sealed class TimewarpedBonker : CombatEffect
 }
 
 /// <summary>
-/// Timewarped Sea Glass (BG34_Giant_110): "Divine Shield. Rally: Double this minion's stats. (2 times per combat.)" Golden:
-/// "Triple". Its current Attack and Health are what it doubles; Counter = uses spent this fight.
+/// Timewarped Sea Glass (BG34_Giant_110): "Rally: Double this minion's stats. (2 times per combat.)" Golden: "Triple".
+/// (Patch 37.2.2 took its Divine Shield away; a captured one shows its keywords as they are.) Its current Attack and Health are what it doubles; Counter = uses spent this fight.
 /// </summary>
 [CardEffect("BG34_Giant_110")]
 internal sealed class TimewarpedSeaGlass : CombatEffect
@@ -47,8 +47,8 @@ internal sealed class TimewarpedSeaGlass : CombatEffect
 }
 
 /// <summary>
-/// Timewarped Ghoul-acabra (BG34_Giant_609): "After you trigger a Deathrattle, give your minions +3/+2 permanently."
-/// Golden: "+6/+4". Each friendly Deathrattle triggered in the fight, while it lives.
+/// Timewarped Ghoul-acabra (BG34_Giant_609): "After you trigger a Deathrattle, give your minions +4/+3 permanently."
+/// Golden: "+8/+6" (patch 37.2.2; it was +3/+2 and +6/+4). Each friendly Deathrattle triggered in the fight, while it lives.
 /// </summary>
 [CardEffect("BG34_Giant_609")]
 internal sealed class TimewarpedGhoulAcabra : CombatEffect
@@ -57,15 +57,15 @@ internal sealed class TimewarpedGhoulAcabra : CombatEffect
     {
         if (self.IsAlive)
         {
-            TimewarpedKit.BuffAll(fight, self.Side, Tribe.All, self.Pick(3, 6), self.Pick(2, 4));
+            TimewarpedKit.BuffAll(fight, self.Side, Tribe.All, self.Pick(4, 8), self.Pick(3, 6));
         }
     }
 }
 
 /// <summary>
-/// Timewarped Saurolisk (BG34_Giant_202): "After you trigger a Deathrattle, gain +4/+3 permanently." Golden: "+8/+6" (patch
-/// 37.2, build 258741). The number is the captured TAG_SCRIPT_DATA_NUM_1/2 when present (4/3 in the real log of 2026-12-02,
-/// a Saurolisk offered in the Timewarped Tavern), else the printed one.
+/// Timewarped Saurolisk (BG34_Giant_202): "After you trigger a Deathrattle, gain +5/+4 permanently." Golden: "+10/+8" (patch
+/// 37.2.2, build 260263; 37.2 had +4/+3 and +8/+6). The number is the captured TAG_SCRIPT_DATA_NUM_1/2 when present (4/3
+/// in the real log of 2026-12-02, a Saurolisk offered in the Timewarped Tavern), else the printed one.
 /// </summary>
 [CardEffect("BG34_Giant_202")]
 internal sealed class TimewarpedSaurolisk : CombatEffect
@@ -74,7 +74,7 @@ internal sealed class TimewarpedSaurolisk : CombatEffect
     {
         if (self.IsAlive)
         {
-            var (attack, health) = Deaths.DeathKit.Shown(self, (4, 3), (8, 6));
+            var (attack, health) = Deaths.DeathKit.Shown(self, (5, 4), (10, 8));
             fight.Buff(self, attack, health);
         }
     }
@@ -97,7 +97,8 @@ internal sealed class TimewarpedWhelpSmuggler : CombatEffect
 }
 
 /// <summary>
-/// Timewarped Peggy (BG34_Giant_327): "Whenever a card is added to your hand, give your Pirates +1/+1." Golden: "… twice."
+/// Timewarped Peggy (BG34_Giant_327): "Whenever a card is added to your hand, give your Pirates +2/+3." Golden: "… twice."
+/// (Patch 37.2.2; it was +1/+1.)
 /// In combat the cards come from "Get ..." effects (<see cref="CardToHand"/>), as for The Shadow of Doubt.
 /// </summary>
 [CardEffect("BG34_Giant_327")]
@@ -112,7 +113,7 @@ internal sealed class TimewarpedPeggy : CombatEffect
 
         for (var n = self.Pick(1, 2); n > 0; n--)
         {
-            TimewarpedKit.BuffAll(fight, self.Side, Tribe.Pirate, 1, 1);
+            TimewarpedKit.BuffAll(fight, self.Side, Tribe.Pirate, 2, 3);
         }
     }
 }
@@ -179,8 +180,8 @@ internal sealed class TimewarpedCalligrapher : CombatEffect
 
 /// <summary>
 /// "Avenge (X): Get ...": Timewarped Copter (BG34_Giant_302, X = 3, a random Mech), Mothership (BG34_Giant_598, 4, a Protoss
-/// minion), Pashmar (BG34_Giant_211, 3, a Spellcraft spell and a Tavern spell), Traveler (BG34_Giant_605, 4, a Minor
-/// Timewarp card). Timewarped Prismscale (BG34_PreMadeChamp_022) left this list in patch 37.2: it now casts Azerite
+/// minion), Pashmar (BG34_Giant_211, 3, a Spellcraft spell and a Tavern spell), Traveler (BG34_Giant_605, 3 since
+/// patch 37.2.2, it was 4; a Minor Timewarp card). Timewarped Prismscale (BG34_PreMadeChamp_022) left this list in patch 37.2: it now casts Azerite
 /// Empowerment at the end of the turn, in the Tavern only (build 258741).
 /// </summary>
 [CardEffect("BG34_Giant_302")]
@@ -191,7 +192,7 @@ internal sealed class TimewarpedGetOnAvenge : AvengeEffect
 {
     protected override int Threshold(Unit self) => self.CardId switch
     {
-        "BG34_Giant_598" or "BG34_Giant_605" => 4,
+        "BG34_Giant_598" => 4,
         _ => 3,
     };
 

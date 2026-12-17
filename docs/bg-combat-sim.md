@@ -609,6 +609,37 @@ Bassgill (S2, с обновлением таблицы релевантност�
   Assistant, Timewarped Graverobber и Unholy Ritual получили обоснование в `ByCard`. Признак «space» читает и «Once you have
   space».
 
+## Патч 37.2.2 (17.12.2026): балансные правки
+
+Источники: [патчноуты hsbg.cards](https://hsbg.cards/patch-notes/37.2.2), [блог Blizzard](https://hearthstone.blizzard.com/en-us/blog/24323167/),
+[вики](https://hearthstone.wiki.gg/wiki/Patch_37.2.2.260263); тексты и статы — HearthstoneJSON enUS 260747 (15.12) и снимок
+API данных от 17.12 (метка таблиц и пулов `37.2.2.260747`).
+
+- **Числа эффектов** (печатный текст 260747, в каждом классе пометка «patch 37.2.2; it was …»): Plaguerunner +3/+6,
+  Goldrinn +6/+6, Land Upheaver 3/2, Unholy Ritual — один Skeleton, Lurking Leviathan и Kalecgos +3, Saronite Colossus
+  +12/+12, Shackled Shade +3, Ancestral Automaton +4/+2 за каждого, Thorn-witch +2/+2 к Blood Gem, Light Generator +2,
+  Ribbiting Magician Avenge (3) +2/+1, Thundering Abomination +3 (+9), Catacomb Crasher +3/+2, Goldrinn's Blessing
+  +2/+2, The Shadow of Doubt +5/+5, Sanctify +4/+2, Elder Moonbeast +3/+3, The Last One Standing +8/+8, Tumbling Disaster
+  +1/+1; Timewarped: Murcules +6, Scourfin +10, Jazzer +3, Hyena +3/+4, Jungle King +4/+4, Ghoul-acabra +4/+3,
+  Saurolisk +5/+4, Peggy +2/+3 Пиратам, Sabercat +2, Converter +3/+3, Traveler порог 3 (кроме `BG34_Giant_598`).
+- **Поведение**: Sin'dorei Straight Shot снимает только Taunt, Reborn и Resilient; Geopriestess — «other minions» (себя
+  не считает); Humming Bird баффает всех существ; Greymist Infiltrator считает урон, который наносит сам (15); миссии
+  Crypt Crawler 15, Loti 40, Treasure Parrot 30; Timewarped Cage Gnawer — Avenge (3): Goldrinn's Blessing (атака Зверя
+  больше ничего не кастует); Timewarped Spawn of N'Zoth даёт только Attack.
+- **Timewarped Soldier** (`BG37_Giant_521`) теперь «outside combat»: эффект снят, в `relevance_additions.json` — `TAVERN`,
+  `n`; строка guard убрана.
+- **Таблицы и пулы** перегенерированы из снимка 17.12: релевантность, пять `*Pool.g.cs`, `PlayerCardRelevance.g.cs`.
+  Surging Sanctifier печатает «Divine Shield» перед «After you cast a spell on this», и `gen_player_relevance.py` ищет
+  фразу не только с начала предложения (иначе Sanctify терял кастера). Crimson Vindicator и Prodigious Tusker вне пула:
+  Mighty Dragonbreath — `SP_NONE`, Blood Gem — без Tusker. Leyline Surfacer и Air Baller вернулись в пул.
+  HearthstoneJSON 260747 даёт Resilient-существам механику `KEYWORD_RESILIENT`; генераторы по-прежнему читают текст.
+- **Фикстуры**: `effect-card-texts.json` и guard-строки (41) — по тексту 260747; `Fixtures/BgPools/cards-260747.json`
+  (+ Plaguerunner, Goldrinn, Leyline Surfacer, Crimson Vindicator).
+- **Матрица** (`simmatrix` 17.12, hsbg.cards обновлён в копии данных): 1781 строка, «Без «вне пула»» — 1475: `no_effect`
+  1039, `resolved` 73, `implemented` 358, `missing_effect` 2 (Festergut и Timewarped Festergut, как раньше),
+  `missing_input` 3, `unknown` 0. Строк меньше, потому что статистика API «на досках этого патча» теперь собрана по
+  37.2.2, и существа прошлых сезонов из неё ушли.
+
 ## Что покрыто
 
 - **Существа пула**: 302 существа патча 37.0 и два добавленных вручную (S2: Murcules, Bassgill —

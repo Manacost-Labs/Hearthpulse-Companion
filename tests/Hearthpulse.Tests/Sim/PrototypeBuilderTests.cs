@@ -63,8 +63,8 @@ public sealed class PrototypeBuilderTests
     [Fact]
     public void An_automaton_counts_the_ones_summoned_before_and_the_others_grow()
     {
-        // The player enchantment counts 2 Automatons this game: the new one is 3/4 + 2 x 3/2 = 9/8, and the captured one
-        // (shown 9/8 already) gets +3/+2 when it arrives (Power.log 2026-12-02 L1226743: 3/4 then 6/6 at a count of 1, and
+        // The player enchantment counts 2 Automatons this game: the new one is 3/4 + 2 x 4/2 = 11/8 (+4/+2 a step since patch 37.2.2; it was +3/+2), and the captured one
+        // (shown 9/8 already) gets +4/+2 when it arrives (Power.log 2026-12-02 L1226743, before 37.2.2: 3/4 then 6/6 at a count of 1, and
         // another Automaton 5/5 to 8/7).
         var other = Minion(9, 8, cardId: AncestralAutomaton.Id, tribes: Tribe.Mech);
         var ours = Full(Builder(), other) with
@@ -74,23 +74,23 @@ public sealed class PrototypeBuilderTests
 
         var result = Fight(ours, Side(Minion(1, 1, cardId: "E")), oursFirst: false, Rules);
 
-        Assert.Equal(["summoned our BG_TTN_401 9/8 at 1"], result.Lines("summoned our BG_TTN_401"));
-        Assert.Contains(result.Ours, m => m.CardId == AncestralAutomaton.Id && (m.Attack, m.MaxHealth) == (12, 10));
+        Assert.Equal(["summoned our BG_TTN_401 11/8 at 1"], result.Lines("summoned our BG_TTN_401"));
+        Assert.Contains(result.Ours, m => m.CardId == AncestralAutomaton.Id && (m.Attack, m.MaxHealth) == (13, 10));
     }
 
     [Fact]
     public void The_opponents_count_comes_from_the_automatons_it_shows()
     {
-        // Their player enchantment is never captured; their Automaton shows BG_TTN_401e at +6 (two others): three summoned.
+        // Their player enchantment is never captured; their Automaton shows BG_TTN_401e at +8 (+4 a step, two others): three summoned.
         var shown = Minion(9, 8, cardId: AncestralAutomaton.Id, tribes: Tribe.Mech) with
         {
-            EnchantmentValues = [new SimEnchantment(AncestralAutomaton.BonusEnchantment) { ScriptData1 = 6 }],
+            EnchantmentValues = [new SimEnchantment(AncestralAutomaton.BonusEnchantment) { ScriptData1 = 8 }],
         };
         var theirs = Full(Builder(), shown);
 
         var result = Fight(Side(Minion(1, 1, cardId: "E")), theirs, oursFirst: true, Rules);
 
-        Assert.Equal(["summoned their BG_TTN_401 12/10 at 1"], result.Lines("summoned their BG_TTN_401"));
+        Assert.Equal(["summoned their BG_TTN_401 15/10 at 1"], result.Lines("summoned their BG_TTN_401"));
     }
 
     [Fact]

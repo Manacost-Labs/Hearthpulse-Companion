@@ -4,8 +4,8 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 // text and golden text of HearthstoneJSON enUS build 258741; no log of the owner has one of them in a fight.
 
 /// <summary>
-/// Thundering Abomination (BG30_124): "Whenever you summon an Undead, gain +2/+2 permanently. (+6/+6 if it doesn't fit!)"
-/// Golden: "+4/+4 … (+12/+12 if it doesn't fit!)".
+/// Thundering Abomination (BG30_124): "Whenever you summon an Undead, gain +3/+3 permanently. (+9/+9 if it doesn't fit!)"
+/// Golden: "+6/+6 … (+18/+18 if it doesn't fit!)" (patch 37.2.2; it was +2/+2 and +6/+6).
 /// </summary>
 /// <remarks>
 /// Every other friendly Undead summoned while it lives (reborn copies included), and every friendly Undead summon lost to
@@ -18,7 +18,7 @@ internal sealed class ThunderingAbomination : CombatEffect
     {
         if (self.IsAlive && summoned.Is(Tribe.Undead))
         {
-            var bonus = self.Pick(2, 4);
+            var bonus = self.Pick(3, 6);
             fight.Buff(self, bonus, bonus);
         }
     }
@@ -27,15 +27,15 @@ internal sealed class ThunderingAbomination : CombatEffect
     {
         if (self.IsAlive && fight.ExcessSummon is { } excess && (excess.Tribes & Tribe.Undead) != 0)
         {
-            var bonus = self.Pick(6, 12);
+            var bonus = self.Pick(9, 18);
             fight.Buff(self, bonus, bonus);
         }
     }
 }
 
 /// <summary>
-/// Catacomb Crasher (BG30_129): "Whenever you would summon an excess minion, give your minions +2/+2 permanently." Golden:
-/// "+4/+4". Each summon lost to a full board while it lives; every living friendly minion, itself included.
+/// Catacomb Crasher (BG30_129): "Whenever you would summon an excess minion, give your minions +3/+2 permanently." Golden:
+/// "+6/+4" (patch 37.2.2; it was +2/+2 and +4/+4). Each summon lost to a full board while it lives; every living friendly minion, itself included.
 /// </summary>
 [CardEffect("BG30_129")]
 internal sealed class CatacombCrasher : CombatEffect
@@ -47,10 +47,10 @@ internal sealed class CatacombCrasher : CombatEffect
             return;
         }
 
-        var bonus = self.Pick(2, 4);
+        var (attack, health) = (self.Pick(3, 6), self.Pick(2, 4));
         foreach (var unit in fight.Alive(self.Side))
         {
-            fight.Buff(unit, bonus, bonus);
+            fight.Buff(unit, attack, health);
         }
     }
 }

@@ -63,11 +63,12 @@ public sealed class SpellOnThis37Tests
     // ------------------------------------------------------------------------------------------- Surging Sanctifier
 
     [Theory]
-    [InlineData(false, 1, 5)]
-    [InlineData(true, 2, 9)]
-    public void Surging_sanctifier_casts_sanctify_after_a_spell_on_it(bool golden, int casts, int shieldedAttack)
+    [InlineData(false, 1, 5, 3)]
+    [InlineData(true, 2, 9, 5)]
+    public void Surging_sanctifier_casts_sanctify_after_a_spell_on_it(bool golden, int casts, int shieldedAttack, int shieldedHealth)
     {
-        // The cast on the Sanctifier resolves, then Sanctify: +4 Attack to D (Divine Shield), not to the others. Golden: twice.
+        // The cast on the Sanctifier resolves, then Sanctify: +4/+2 to D (Divine Shield; patch 37.2.2, it was +4 Attack), not
+        // to the others. Golden: twice.
         // The caster's 1 and the Sanctifier's hit kill their 0/5 (golden Sanctifier: 8).
         var sanctifier = Minion(golden ? 8 : 4, golden ? 16 : 8, cardId: "BG37_173", tribes: Tribe.Mech, golden: golden);
         var result = Fight(Side(Caster, sanctifier, Minion(1, 1, Keyword.DivineShield, "D")), Side(Minion(0, 5, cardId: "W")), oursFirst: true,
@@ -75,59 +76,62 @@ public sealed class SpellOnThis37Tests
 
         Assert.Equal(1, result.Outcome);
         Assert.Equal(casts, result.Lines("we cast BG33_817").Count);
-        Assert.Equal((shieldedAttack, 1), Stats(result.Ours)[2]);
+        Assert.Equal((shieldedAttack, shieldedHealth), Stats(result.Ours)[2]);
         Assert.Equal((1, 100), Stats(result.Ours)[0]);
     }
 
     [Fact]
     public void Sanctify_adds_the_tavern_spell_bonus_to_both_parts()
     {
-        // Tavern spell bonus +1/+1 (log 2026-12-02: a Sanctify then gave +5/+1): D 1/1 → 6/2.
+        // Tavern spell bonus +1/+1 (log 2026-12-02, before 37.2.2: a Sanctify then gave +5/+1): +4/+2 and the bonus, D 1/1 → 6/4.
         var ours = Side(Caster, Minion(4, 8, cardId: "BG37_173", tribes: Tribe.Mech), Minion(1, 1, Keyword.DivineShield, "D")) with
         {
             Tags = new Dictionary<string, int> { [TavernSpells.SpellAttackTag] = 1, [TavernSpells.SpellHealthTag] = 1 },
         };
         var result = Fight(ours, Side(Minion(0, 5, cardId: "W")), oursFirst: true, Effects(typeof(SurgingSanctifier), typeof(RallyCastOnTarget)));
 
-        Assert.Equal((6, 2), Stats(result.Ours)[2]);
+        Assert.Equal((6, 4), Stats(result.Ours)[2]);
     }
 
     [Fact]
     public void Light_generator_raises_only_the_attack_part_of_tavern_spells()
     {
-        // Their 1/2 hits S's shield (S has Taunt): +1 Attack to Tavern spells. The caster's Rally casts on the Sanctifier,
-        // Sanctify gives D (Divine Shield) +4+1 Attack and +0 Health: 6/1. The caster's hit then kills their 1/1.
+        // Their 1/2 hits S's shield (S has Taunt): +2 Attack to Tavern spells (patch 37.2.2; it was +1). The caster's Rally
+        // casts on the Sanctifier, Sanctify gives D (Divine Shield) +4+2 Attack and +2+0 Health: 7/3. The caster's hit then
+        // kills their 1/1.
         var ours = Side(Caster, Minion(6, 6, cardId: "BG37_178", tribes: Tribe.Mech), Minion(4, 8, cardId: "BG37_173", tribes: Tribe.Mech),
                         Minion(1, 5, Keyword.DivineShield | Keyword.Taunt, "S"), Minion(1, 1, Keyword.DivineShield, "D"));
         var result = Fight(ours, Side(Minion(1, 2, cardId: "A")), oursFirst: false,
                            Effects(typeof(LightGenerator), typeof(SurgingSanctifier), typeof(RallyCastOnTarget)));
 
         Assert.Equal(1, result.Outcome);
-        Assert.Equal((6, 1), Stats(result.Ours)[4]);
+        Assert.Equal((7, 3), Stats(result.Ours)[4]);
     }
 
     [Fact]
     public void Ribbiting_magician_raises_both_parts_of_tavern_spells()
     {
-        // F (Taunt) dies to their 1/2: the fourth death for Avenge (4), Tavern spells +1/+2. Sanctify then gives D +5/+2: 6/3.
-        var magician = Minion(4, 8, cardId: "BG37_323", tribes: Tribe.Beast) with { FriendlyDeathsBeforeCapture = 3 };
+        // F (Taunt) dies to their 1/2: the third death for Avenge (3), Tavern spells +2/+1 (patch 37.2.2; it was Avenge (4),
+        // +1/+2). Sanctify then gives D +6/+3: 7/4.
+        var magician = Minion(4, 8, cardId: "BG37_323", tribes: Tribe.Beast) with { FriendlyDeathsBeforeCapture = 2 };
         var ours = Side(Minion(1, 1, Keyword.Taunt, "F"), Caster, magician, Minion(4, 8, cardId: "BG37_173", tribes: Tribe.Mech),
                         Minion(1, 1, Keyword.DivineShield, "D"));
         var result = Fight(ours, Side(Minion(1, 2, cardId: "A")), oursFirst: false,
                            Effects(typeof(RibbitingMagician), typeof(SurgingSanctifier), typeof(RallyCastOnTarget)));
 
         Assert.Equal(1, result.Outcome);
-        Assert.Equal((6, 3), Stats(result.Ours.Where(m => m.CardId == "D"))[0]);
+        Assert.Equal((7, 4), Stats(result.Ours.Where(m => m.CardId == "D"))[0]);
     }
 
     // ------------------------------------------------------------------------------------------- Elder Moonbeast
 
     [Theory]
-    [InlineData(false, 11, 11, 3, 3)]
-    [InlineData(true, 22, 22, 5, 5)]
+    [InlineData(false, 12, 12, 4, 4)]
+    [InlineData(true, 24, 24, 7, 7)]
     public void Elder_moonbeast_gives_beasts_stats_this_game_when_a_spell_is_cast_on_it(bool golden, int attack, int health, int beastAttack, int beastHealth)
     {
-        // The cast on the Moonbeast: Beasts +2/+2 (golden +4/+4): Moonbeast and B; X is no Beast. The Moonbeast then kills
+        // The cast on the Moonbeast: Beasts +3/+3 (golden +6/+6; patch 37.2.2, it was +2/+2 and +4/+4): Moonbeast and B; X
+        // is no Beast. The Moonbeast then kills
         // their 0/5.
         var moonbeast = Minion(golden ? 18 : 9, golden ? 18 : 9, cardId: "BG37_328", tribes: Tribe.Beast, golden: golden);
         var result = Fight(Side(Caster, moonbeast, Minion(1, 1, cardId: "B", tribes: Tribe.Beast), Minion(1, 1, cardId: "X")),

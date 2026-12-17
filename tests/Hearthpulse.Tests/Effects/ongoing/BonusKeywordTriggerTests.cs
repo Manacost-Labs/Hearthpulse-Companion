@@ -54,11 +54,12 @@ public sealed class BonusKeywordTriggerTests
     }
 
     [Theory]
-    [InlineData(false, 5, 104, 9, 11)]
-    [InlineData(true, 9, 108, 18, 22)]
-    public void Voidtouched_geopriestess_plays_blood_gems_on_every_friendly_minion(bool golden, int giverAttack, int giverHealth, int attack, int health)
+    [InlineData(false, 5, 104, 5, 7)]
+    [InlineData(true, 9, 108, 10, 14)]
+    public void Voidtouched_geopriestess_plays_blood_gems_on_the_other_friendly_minions(bool golden, int giverAttack, int giverHealth, int attack, int health)
     {
-        // Two gains, each 2 Blood Gems of +1/+1 on both minions: +4/+4 each. Golden: 4 gems a gain, +8/+8 each.
+        // Two gains, each 2 Blood Gems of +1/+1 on the giver: +4/+4. Golden: 4 gems a gain, +8/+8. Patch 37.2.2: "your other
+        // minions", so the Priestess keeps its stats (it was "all your minions").
         var priestess = Minion(golden ? 10 : 5, golden ? 14 : 7, cardId: "BG37_034", tribes: Tribe.Quilboar, golden: golden);
         var result = Fight(Giver(priestess), Wall, oursFirst: true, Effects(typeof(VoidtouchedGeopriestess), typeof(RallyGiveTauntAndShield)));
 
@@ -68,14 +69,14 @@ public sealed class BonusKeywordTriggerTests
     [Fact]
     public void Voidtouched_geopriestess_uses_the_players_blood_gem_value()
     {
-        // Blood Gem bonus +1/+1: each gem +2/+2, two gains × 2 gems: +8/+8. Giver 9/108, Priestess 13/15.
+        // Blood Gem bonus +1/+1: each gem +2/+2, two gains × 2 gems: +8/+8. Giver 9/108; the Priestess (not "other") 5/7.
         var ours = Giver(Minion(5, 7, cardId: "BG37_034", tribes: Tribe.Quilboar)) with
         {
             Tags = new Dictionary<string, int> { ["BACON_BLOODGEMBUFFATKVALUE"] = 1, ["BACON_BLOODGEMBUFFHEALTHVALUE"] = 1 },
         };
         var result = Fight(ours, Wall, oursFirst: true, Effects(typeof(VoidtouchedGeopriestess), typeof(RallyGiveTauntAndShield)));
 
-        Assert.Equal([(9, 108), (13, 15)], Stats(result.Ours));
+        Assert.Equal([(9, 108), (5, 7)], Stats(result.Ours));
     }
 
     [Fact]

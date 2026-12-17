@@ -39,7 +39,7 @@ internal sealed class TimewarpedBassgill : CombatEffect
 
 /// <summary>
 /// Timewarped Murcules (BG34_Giant_207): "Divine Shield. Whenever this kills a minion, give the left-most minion in your
-/// hand +4/+4." Golden: +8/+8.
+/// hand +6/+6." Golden: +12/+12 (patch 37.2.2; it was +4/+4 and +8/+8).
 /// </summary>
 /// <remarks>
 /// Changes the fight only through a card that later summons from the hand (Bassgill, Timewarped Scourfin...). The hand
@@ -55,7 +55,7 @@ internal sealed class TimewarpedMurcules : CombatEffect
         var hand = self.Side.Hand;
         if (hand.Count > 0)
         {
-            var bonus = self.Pick(4, 8);
+            var bonus = self.Pick(6, 12);
             hand[0] = Buffed(hand[0], bonus);
         }
     }
@@ -69,8 +69,8 @@ internal sealed class TimewarpedMurcules : CombatEffect
 }
 
 /// <summary>
-/// Timewarped Scourfin (BG34_Giant_017): "Taunt. Deathrattle: Give a random minion in your hand +7/+7 and summon it for
-/// this combat only." Golden: +14/+14.
+/// Timewarped Scourfin (BG34_Giant_017): "Taunt. Deathrattle: Give a random minion in your hand +10/+10 and summon it for
+/// this combat only." Golden: +20/+20 (patch 37.2.2; it was +7/+7 and +14/+14).
 /// </summary>
 /// <remarks>
 /// The minion is buffed, then summoned where the Scourfin stood. With a full board it stays in hand with the buff. Taunt
@@ -90,7 +90,7 @@ internal sealed class TimewarpedScourfin : CombatEffect
         }
 
         var index = hand.Count > 1 ? fight.Choose(ChoiceKind.RandomHandCard, self, hand) : 0;
-        hand[index] = TimewarpedMurcules.Buffed(hand[index], self.Pick(7, 14));
+        hand[index] = TimewarpedMurcules.Buffed(hand[index], self.Pick(10, 20));
         if (fight.SummonAt(self, hand[index]) is not null)
         {
             hand.RemoveAt(index);

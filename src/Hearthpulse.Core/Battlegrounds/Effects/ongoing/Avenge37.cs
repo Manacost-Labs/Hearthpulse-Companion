@@ -23,7 +23,8 @@ internal sealed class VindictivePreacher : AvengeEffect
 }
 
 /// <summary>
-/// Ribbiting Magician (BG37_323): "Avenge (4): Your Tavern spells give an extra +1/+2 this game." Golden: "+2/+4". Raises
+/// Ribbiting Magician (BG37_323): "Avenge (3): Your Tavern spells give an extra +2/+1 this game." Golden: "+4/+2"
+/// (patch 37.2.2; it was Avenge (4), +1/+2). Raises
 /// the owner's Tavern spell bonus (<see cref="TavernSpells.SpellAttackTag"/> / <see cref="TavernSpells.SpellHealthTag"/>)
 /// for the spells cast later in the fight, as Wicked Tome does. The numbers are the text's (its TAG_SCRIPT_DATA_NUM_2 is 1
 /// in the log of 2026-12-02, which does not tell the Health part).
@@ -31,12 +32,12 @@ internal sealed class VindictivePreacher : AvengeEffect
 [CardEffect("BG37_323")]
 internal sealed class RibbitingMagician : AvengeEffect
 {
-    protected override int Threshold(Unit self) => 4;
+    protected override int Threshold(Unit self) => 3;
 
     protected override void Avenge(Fight fight, Unit self)
     {
-        var attack = self.Side.AddCounter(TavernSpells.SpellAttackTag, self.Pick(1, 2));
-        var health = self.Side.AddCounter(TavernSpells.SpellHealthTag, self.Pick(2, 4));
+        var attack = self.Side.AddCounter(TavernSpells.SpellAttackTag, self.Pick(2, 4));
+        var health = self.Side.AddCounter(TavernSpells.SpellHealthTag, self.Pick(1, 2));
         if (fight.Tracing) fight.Trace($"{(self.Side.IsOpponent ? "their" : "our")} Tavern spells now give +{attack}/+{health} extra");
     }
 }

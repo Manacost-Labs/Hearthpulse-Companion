@@ -124,8 +124,8 @@ public static class BattlegroundsCounters
             {
                 var automatons = c.Tracker.Summoned.Where(id => Normal(c.Cards, id) == "BG_TTN_401").ToList();
                 var summoned = automatons.Count;
-                return new($"+{3 * summoned}/+{2 * summoned}",
-                    Details: [Loc.P("Core.BgCounter.AutomatonsSummoned", summoned), Loc.F("Core.BgCounter.Golden", 6 * summoned, 4 * summoned)],
+                return new($"+{4 * summoned}/+{2 * summoned}",
+                    Details: [Loc.P("Core.BgCounter.AutomatonsSummoned", summoned), Loc.F("Core.BgCounter.Golden", 8 * summoned, 4 * summoned)],
                     Active: summoned > 0, Counted: automatons);
             }),
 

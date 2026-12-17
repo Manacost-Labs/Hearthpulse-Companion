@@ -274,7 +274,8 @@ public sealed class BattlegroundsCountersTests
         ]);
 
         var automaton = Counter(state, "bg-automaton");
-        Assert.Equal("+3/+2", automaton.Value);
+        // One Automaton summoned: +4/+2 for each (patch 37.2.2; it was +3/+2).
+        Assert.Equal("+4/+2", automaton.Value);
         Assert.True(automaton.Relevant);
     }
 

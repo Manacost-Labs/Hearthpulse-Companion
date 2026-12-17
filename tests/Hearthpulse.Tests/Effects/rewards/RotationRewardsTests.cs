@@ -90,9 +90,9 @@ public sealed class RotationRewardsTests
     }
 
     [Theory]
-    [InlineData(null, 0, "R 5/5")]       // printed +4/+4
+    [InlineData(null, 0, "R 2/2")]       // printed +1/+1 (the card text of builds 258741 and 260747)
     [InlineData(6, 0, "R 7/6")]          // captured +6/+5
-    [InlineData(null, 1, "R 6/6")]       // Avenge (1) fires on R's death before it comes back: +5/+5
+    [InlineData(null, 1, "R 3/3")]       // Avenge (1) fires on R's death before it comes back: +2/+2
     public void Tumbling_disaster_buffs_summoned_minions_and_improves_on_avenge(int? captured, int threshold, string reborn)
     {
         var tags = new Dictionary<string, int>();

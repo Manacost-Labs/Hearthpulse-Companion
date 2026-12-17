@@ -61,11 +61,11 @@ public sealed class SummonHookTests
     [Fact]
     public void Lurking_leviathan_starts_at_its_printed_bonus_without_captured_data()
     {
-        // No script data: the printed +2 (patch 37.2) for the first Beast (4/3), then +3 (5/3).
+        // No script data: the printed +3 (patch 37.2.2; it was +2) for the first Beast (5/3), then +4 (6/3).
         var ours = Side(Minion(3, 8, cardId: "BG35_602", tribes: Tribe.Beast), Summoner("TEST_DR_TWO_BEASTS"), Minion(0, 9));
         var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(LurkingLeviathan), typeof(DrSummonTwoBeasts)), 1);
 
-        Assert.Equal([(3, 8), (4, 3), (5, 3), (0, 9)], Stats(result.Ours));
+        Assert.Equal([(3, 8), (5, 3), (6, 3), (0, 9)], Stats(result.Ours));
     }
 
     [Fact]
@@ -80,20 +80,21 @@ public sealed class SummonHookTests
     }
 
     [Fact]
-    public void Golden_lurking_leviathan_starts_at_its_printed_four()
+    public void Golden_lurking_leviathan_starts_at_its_printed_six()
     {
-        // No script data: the golden text's +4 (patch 37.2) for the first Beast (6/3), improved by 2 to +6 for the second (8/3).
+        // No script data: the golden text's +6 (patch 37.2.2; it was +4) for the first Beast (8/3), improved by 2 to +8 for
+        // the second (10/3).
         var ours = Side(Minion(6, 16, cardId: "BG35_602", tribes: Tribe.Beast, golden: true), Summoner("TEST_DR_TWO_BEASTS"), Minion(0, 9));
         var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(LurkingLeviathan), typeof(DrSummonTwoBeasts)), 1);
 
-        Assert.Equal([(6, 16), (6, 3), (8, 3), (0, 9)], Stats(result.Ours));
+        Assert.Equal([(6, 16), (8, 3), (10, 3), (0, 9)], Stats(result.Ours));
     }
 
     [Fact]
     public void Lurking_leviathan_buff_comes_before_banana_slammas_doubling()
     {
-        // "Whenever you summon" resolves before "after you summon": the Beast is 2/3, +2 Attack (4/3) from the Leviathan,
-        // then Slamma doubles that: 8/3.
+        // "Whenever you summon" resolves before "after you summon": the Beast is 2/3, +3 Attack (5/3) from the Leviathan,
+        // then Slamma doubles that: 10/3.
         var ours = Side(
             Minion(3, 8, cardId: "BG35_602", tribes: Tribe.Beast),
             Minion(3, 6, cardId: "BG26_802", tribes: Tribe.Beast),
@@ -103,7 +104,7 @@ public sealed class SummonHookTests
                            Effects(typeof(LurkingLeviathan), typeof(BananaSlamma), typeof(DrSummonBeast)), 2);
 
         Assert.Equal(1, result.Outcome);
-        Assert.Equal([(3, 8), (3, 6), (8, 3), (0, 9)], Stats(result.Ours));
+        Assert.Equal([(3, 8), (3, 6), (10, 3), (0, 9)], Stats(result.Ours));
     }
 
     // ------------------------------------------------------------------------------------------- Stalwart Kodo
@@ -157,15 +158,15 @@ public sealed class SummonHookTests
     // ------------------------------------------------------------------------------------------- Humming Bird
 
     [Fact]
-    public void Humming_bird_gives_beasts_summoned_later_one_attack()
+    public void Humming_bird_gives_minions_summoned_later_one_attack()
     {
-        // The Start of Combat part is in the captured stats. A Beast summoned later gets +1 Attack for the rest of the
-        // combat: 2/3 -> 3/3. The Mech is not a Beast: 2/3.
+        // The Start of Combat part is in the captured stats. A minion summoned later gets +1 Attack for the rest of the
+        // combat: 2/3 -> 3/3, the Mech too (patch 37.2.2: "your minions"; it was "your Beasts").
         var ours = Side(Minion(1, 4, cardId: "BG26_805", tribes: Tribe.Beast), Summoner("TEST_DR_BEAST_MECH"), Minion(0, 9));
         var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(HummingBird), typeof(DrSummonBeastAndMech)), 1);
 
         Assert.Equal(1, result.Outcome);
-        Assert.Equal([(1, 4), (3, 3), (2, 3), (0, 9)], Stats(result.Ours));
+        Assert.Equal([(1, 4), (3, 3), (3, 3), (0, 9)], Stats(result.Ours));
     }
 
     [Fact]

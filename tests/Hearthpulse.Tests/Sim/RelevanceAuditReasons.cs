@@ -3,7 +3,7 @@ namespace Hearthpulse.Tests.Sim;
 /// <summary>
 /// Why a card the matrix calls no_effect or resolved does not change a fight although its text shows a combat sign
 /// (<see cref="RelevanceAudit"/>), checked against its text (HearthstoneJSON enUS build 256589; cards of patch 37.2: build
-/// 258741) and the Battlegrounds rules:
+/// 258741; patch 37.2.2: build 260747) and the Battlegrounds rules:
 /// what a fight after the capture at the first attack does with it. <see cref="KnownGaps"/> are the cards that do change a
 /// fight and are not simulated yet, each with its owner; <see cref="Via"/> names the card whose registered effect carries
 /// the combat part (a granted enchantment, a summoned token).
@@ -29,19 +29,17 @@ internal static class RelevanceAuditReasons
     {
         // ---- Minions of the pool (and Timewarped).
         ["BGS_004"] = Tavern + "; урон герою — в таверне",
+        ["BG37_Giant_521"] = "«gains stats outside combat» (патч 37.2.2): в бою Deity ничего не получает",
         ["BG26_174"] = HeroDamage,
         ["BG31_816"] = "«When you sell this»: продажа в таверне",
         ["BG34_856"] = "Deathrattle баффает существ в таверне после её обновления: " + TavernBuff,
         ["BG36_730"] = "Deathrattle добавляет Fodder в будущие Refresh: " + TavernResource,
         ["BG26_525"] = HeroDamage + "; Battlecry",
         ["BG26_137"] = InHand,
-        ["BG36_362"] = "Deathrattle баффает существ в таверне: " + TavernBuff,
         ["BG32_873"] = HeroDamage + "; бафф существам в таверне",
         ["BG24_018"] = "цена продажи после проигранного боя: " + AfterCombat,
         ["BG29_813"] = KeepsStats,
-        ["BG36_364"] = NotThisCombat,
         ["BG26_523"] = HeroDamage,
-        ["BG36_733"] = HeroDamage,
         ["BG27_016"] = "Deathrattle баффает существ в таверне: " + TavernBuff,
         ["BG34_Giant_588"] = "вне пула; Battlecry и Deathrattle дают Pointy Arrow — фидер «card added to hand» (E6a)",
         ["BG34_Giant_082"] = "Avenge увеличивает максимум Gold: " + TavernResource,
@@ -65,7 +63,6 @@ internal static class RelevanceAuditReasons
         ["BG22_HERO_200_Buddy"] = Tavern,
         ["BG24_HERO_204_Buddy"] = Tavern,
         ["BG26_HERO_102_Buddy"] = "от силы героя в таверне",
-        ["BG36_360t3"] = Tavern,
         ["TB_BaconShop_HERO_01_Buddy"] = Tavern,
         ["TB_BaconShop_HERO_15_Buddy"] = "от силы героя в таверне",
         ["TB_BaconShop_HERO_25_Buddy"] = HeroDamage,

@@ -25,12 +25,12 @@ internal sealed class TimewarpedRylak : CombatEffect
 }
 
 /// <summary>
-/// Timewarped Converter (BG37_Giant_528): "Deathrattle: Give your Deity +4/+4. (Improved by each card you've discarded this
-/// game!)" Golden: "+8/+8".
+/// Timewarped Converter (BG37_Giant_528): "Deathrattle: Give your Deity +3/+3. (Improved by each card you've discarded this
+/// game!)" Golden: "+6/+6" (patch 37.2.2; it was +4/+4 and +8/+8).
 /// </summary>
 /// <remarks>
 /// The improved value is the captured TAG_SCRIPT_DATA_NUM_1/2 (as cards that "improve" keep theirs there), else the
-/// printed +4/+4 (golden +8/+8): no log shows the card yet. Cards discarded in the fight do not improve it (discards are
+/// printed +3/+3 (golden +6/+6): no log shows the card yet. Cards discarded in the fight do not improve it (discards are
 /// out of the simulation's scope).
 /// </remarks>
 [CardEffect("BG37_Giant_528")]
@@ -38,15 +38,16 @@ internal sealed class TimewarpedConverter : CombatEffect
 {
     public override void Deathrattle(Fight fight, Unit self)
     {
-        var (attack, health) = DeathKit.Shown(self, (4, 4), (8, 8));
+        var (attack, health) = DeathKit.Shown(self, (3, 3), (6, 6));
         Deity.Give(fight, self.Side, attack, health);
     }
 }
 
 /// <summary>
-/// Timewarped Spawn of N'Zoth (BG37_Giant_531): "Deathrattle: Give this minion's maximum stats to your Deity." Golden:
-/// "double this minion's maximum stats". Its Attack and maximum Health when it died. Log of 2026-12-02, L755836: the dead
-/// Spawn's deathrattle raised the player's BACON_OLD_GOD_ATTACK/HEALTH from 242/131 to 317/173.
+/// Timewarped Spawn of N'Zoth (BG37_Giant_531): "Deathrattle: Give this minion's maximum Attack to your Deity." Golden:
+/// "double this minion's maximum Attack". Its Attack when it died. Patch 37.2.2 (build 260263) took the Health part away:
+/// before it, the log of 2026-12-02 (L755836) shows the dead Spawn's deathrattle raising the player's
+/// BACON_OLD_GOD_ATTACK/HEALTH from 242/131 to 317/173.
 /// </summary>
 [CardEffect("BG37_Giant_531")]
 internal sealed class TimewarpedSpawnOfNZoth : CombatEffect
@@ -54,7 +55,7 @@ internal sealed class TimewarpedSpawnOfNZoth : CombatEffect
     public override void Deathrattle(Fight fight, Unit self)
     {
         var factor = self.Pick(1, 2);
-        Deity.Give(fight, self.Side, Times(self.Attack, factor), Times(Math.Max(1, self.MaxHealth), factor));
+        Deity.Give(fight, self.Side, Times(self.Attack, factor), 0);
     }
 
     private static int Times(int value, int factor) => (int)Math.Min(int.MaxValue, (long)value * factor);

@@ -479,6 +479,85 @@ public sealed class ReplayRecorderTests
     }
 
     [Fact]
+    public void A_minion_in_play_carries_only_the_sleep_tags_that_can_change_its_zzz()
+    {
+        // As arena.power.log (.hp-cache/arena-logs) has it: NUM_TURNS_IN_PLAY counts every turn start, for both sides;
+        // a Rush minion attacks on its first turn (NUM_ATTACKS_THIS_TURN 1, then 0 at the next turn start).
+        var events = Record(
+            [
+                .. Card(67, "CORE_CS2_120", "HAND", 1, "MINION", "tag=ATK value=2", "tag=HEALTH value=3", "tag=NUM_TURNS_IN_PLAY value=3"),
+                .. Card(68, "DAL_743", "HAND", 1, "MINION", "tag=ATK value=3", "tag=HEALTH value=3", "tag=RUSH value=1"),
+                Zone(67, "PLAY", "CORE_CS2_120", player: 1),
+                Tag(67, "NUM_TURNS_IN_PLAY", "0", player: 1),
+                Zone(68, "PLAY", "DAL_743", player: 1),
+                Tag(68, "NUM_ATTACKS_THIS_TURN", "1", player: 1),
+                Tag(68, "EXHAUSTED", "1", player: 1),
+                "DebugPrintPower() - TAG_CHANGE Entity=GameEntity tag=TURN value=6 ",
+                Tag(67, "NUM_TURNS_IN_PLAY", "1", player: 1),
+                Tag(68, "NUM_TURNS_IN_PLAY", "1", player: 1),
+                Tag(68, "NUM_ATTACKS_THIS_TURN", "0", player: 1),
+                "DebugPrintPower() - TAG_CHANGE Entity=GameEntity tag=TURN value=7 ",
+                Tag(67, "NUM_TURNS_IN_PLAY", "2", player: 1),
+                Tag(68, "NUM_TURNS_IN_PLAY", "2", player: 1),
+                Tag(67, "NUM_ATTACKS_THIS_TURN", "1", player: 1),
+                Tag(67, "NUM_ATTACKS_THIS_TURN", "0", player: 1),
+            ]);
+
+        var yeti = IdOf(events.Single(e => e.StartsWith("E ", StringComparison.Ordinal) && e.Contains(" L PLAY ") && e.Contains("CORE_CS2_120")));
+        var rush = events.Single(e => e.StartsWith("E ", StringComparison.Ordinal) && e.Contains(" L PLAY ") && e.Contains("DAL_743"));
+        // In hand the sleep tags are never written; in play the E line has them (a stale count from an earlier stay too).
+        Assert.DoesNotContain(events, e => e.Contains(" L HAND ") && (e.Contains("NUM_TURNS") || e.Contains("RUSH")));
+        Assert.Contains(events, e => e.StartsWith($"E {yeti} L PLAY ", StringComparison.Ordinal) && e.EndsWith("NUM_TURNS_IN_PLAY=3", StringComparison.Ordinal));
+        Assert.EndsWith(" DAL_743 MINION ATK=3 HEALTH=3 RUSH=1", rush, StringComparison.Ordinal);
+        Assert.Equal(
+            [$"V {yeti} NUM_TURNS_IN_PLAY 0", $"V {IdOf(rush)} NUM_ATTACKS_THIS_TURN 1", $"V {yeti} NUM_TURNS_IN_PLAY 1",
+             $"V {IdOf(rush)} NUM_TURNS_IN_PLAY 1", $"V {IdOf(rush)} NUM_ATTACKS_THIS_TURN 0"],
+            events.Where(e => e.Contains("NUM_", StringComparison.Ordinal) && e.StartsWith("V ", StringComparison.Ordinal)));
+        Assert.DoesNotContain(events, e => e.Contains("EXHAUSTED", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Their_quest_carries_its_progress()
+    {
+        // As 54613_shuffle_deck.power.txt (hslog) has ULD_326: QUEST_PROGRESS_TOTAL 4 on its play, then 1 to 4.
+        var events = Record(
+            [
+                .. Card(62, "", "HAND", 2, ""),
+                .. TheyPlayQuest(62, "ULD_326"),
+                Tag(62, "QUEST_PROGRESS_TOTAL", "4"),
+                Tag(62, "QUEST_PROGRESS", "1"),
+                Tag(62, "QUEST_PROGRESS", "2"),
+            ]);
+
+        ReplayChecks.AssertNothingHidden(events);
+        var quest = IdOf(events.Single(e => e.StartsWith("E ", StringComparison.Ordinal) && e.Contains(" O SECRET 0 ULD_326 ")));
+        Assert.Contains($"V {quest} QUEST_PROGRESS_TOTAL 4", events);
+        Assert.Contains($"V {quest} QUEST_PROGRESS 2", events);
+    }
+
+    [Fact]
+    public void Sleep_and_quest_lines_pass_the_import_filter()
+    {
+        var events = Record(
+            [
+                .. Card(67, "CORE_CS2_120", "PLAY", 1, "MINION", "tag=ATK value=2", "tag=CHARGE value=1"),
+                Tag(67, "NUM_TURNS_IN_PLAY", "1", player: 1),
+                .. Card(69, "ULD_326", "SECRET", 1, "SPELL", "tag=QUEST value=1", "tag=QUEST_PROGRESS_TOTAL value=4"),
+                Tag(69, "QUEST_PROGRESS", "1", player: 1),
+            ]);
+        var header = new ReplayHeader { Summary = new ReplaySummary { Mode = "Ranked", MinionSleep = true } };
+        var text = ReplayFile.Write(header, events);
+
+        var clean = ReplayImport.Sanitize(text, Hearthpulse.Core.Cards.CardDb.Empty, out var error);
+
+        Assert.Equal(ReplayImportError.None, error);
+        Assert.Contains("\"minionSleep\":true", clean, StringComparison.Ordinal);
+        Assert.Contains("CORE_CS2_120 MINION ATK=2 CHARGE=1", clean, StringComparison.Ordinal);
+        Assert.Contains("NUM_TURNS_IN_PLAY 1", clean, StringComparison.Ordinal);
+        Assert.Contains("QUEST_PROGRESS 1", clean, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Battlegrounds_games_go_to_the_battlegrounds_recorder()
     {
         var parser = new PowerParser(new DateOnly(2026, 10, 23));

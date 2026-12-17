@@ -61,6 +61,13 @@ public sealed record ReplaySummary
     /// </summary>
     public bool? DeitySigils { get; init; }
 
+    /// <summary>
+    /// Constructed: true when the file's events carry the tags that tell whether a minion in play sleeps
+    /// (<c>docs/match-replay.md</c>, "Sleeping minions and quest progress"), so a reader can draw the "Zzz"; null in
+    /// files recorded before them, whose minions show no sleep.
+    /// </summary>
+    public bool? MinionSleep { get; init; }
+
     public IReadOnlyList<string> Tribes { get; init; } = [];
 
     /// <summary>Battlegrounds: hero power card ids at the end of the game.</summary>

@@ -28,13 +28,15 @@ public sealed partial class ReplayRecorder
         var line = new StringBuilder(64);
         line.Append(CultureInfo.InvariantCulture, $"E {shown.Id} {shown.Side} {shown.Zone} {shown.Position} {shown.Card} ");
         line.Append(shown.Hidden ? "-" : Token(entity.CardType));
+        shown.Attacks = false;
         if (!shown.Hidden)
         {
-            foreach (var (tag, value) in entity.Tags.OrderBy(t => t.Key, StringComparer.Ordinal))
+            foreach (var (tag, value) in entity.Tags.Select(t => (Tag: TagNames.GetValueOrDefault(t.Key, t.Key), t.Value)).OrderBy(t => t.Tag, StringComparer.Ordinal))
             {
-                if (CardTags.Contains(tag) && value.Length > 0 && value != "0")
+                if (!Zero(value) && Writes(entity, shown, tag))
                 {
                     line.Append(' ').Append(tag).Append('=').Append(Token(value));
+                    shown.Attacks |= tag == AttacksThisTurn;
                 }
             }
         }
@@ -45,6 +47,41 @@ public sealed partial class ReplayRecorder
 
         Emit(line.ToString());
     }
+
+    /// <summary>
+    /// A tag a face-up card's lines carry: <see cref="CardTags"/> always, <see cref="SleepTags"/> for a minion in play,
+    /// <see cref="QuestTags"/> for a card in a secret zone (a quest, a questline).
+    /// </summary>
+    private static bool Writes(Entity entity, Shown shown, string tag) =>
+        CardTags.Contains(tag)
+        || (SleepTags.Contains(tag) && shown.Zone == "PLAY" && entity.CardType == "MINION")
+        || (QuestTags.Contains(tag) && shown.Zone == "SECRET");
+
+    /// <summary>
+    /// Whether a change of a sleep tag can change whether the minion sleeps. NUM_TURNS_IN_PLAY counts every turn start:
+    /// only leaving 0 and coming back to 0 (a minion that re-enters play) matter. NUM_ATTACKS_THIS_TURN matters only on
+    /// the minion's first turn, and its clearing once a written count is on the card.
+    /// </summary>
+    private static bool SleepWorth(Entity entity, Shown shown, string tag, string previous, string value)
+    {
+        switch (tag)
+        {
+            case TurnsInPlay:
+                return Zero(previous) != Zero(value);
+            case AttacksThisTurn:
+                if (Zero(value) ? !shown.Attacks : entity.GetInt(TurnsInPlay) != 0)
+                {
+                    return false;
+                }
+
+                shown.Attacks = !Zero(value);
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    private static bool Zero(string value) => value.Length == 0 || value == "0";
 
     private void Remove(Shown? shown, int entityId)
     {
@@ -116,6 +153,9 @@ public sealed partial class ReplayRecorder
         public string Card { get; set; } = "-";
 
         public bool Hidden { get; set; }
+
+        /// <summary>The card's lines last wrote a NUM_ATTACKS_THIS_TURN above 0.</summary>
+        public bool Attacks { get; set; }
     }
 
     private sealed class Pending(string type, Entity? source, int target)

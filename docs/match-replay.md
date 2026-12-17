@@ -170,7 +170,34 @@ The header adds `summary` (`ReplaySummary`): mode, game type, format, start (UTC
 opponent's hero, class and archetype (Constructed), result, turns, first/coin, deck code, place, rating before and
 after, tavern tier, anomaly, tribes, and for Battlegrounds the hero powers, trinkets, final board (stats, golden,
 keywords), hand at the end and the lobby's Deity (`deityDbfId`, `deityCardId`: see "Hero choice" below). No names, BattleTags, account ids or deck name. Constructed events are the grammar of
-format 3, unchanged.
+format 3, with the tags of "Sleeping minions and quest progress" below added since 2026-12-17 (same format line).
+
+### Sleeping minions and quest progress (Constructed)
+
+The client draws a "Zzz" over a minion that cannot attack yet, and a quest's "x/y" when its progress moves. Neither
+was in the file before 2026-12-17; since then the Constructed recorder writes these tags (`E` and `V` lines, the same
+grammar as the other face-up tags, written when not 0 on an `E` line), and the summary says so with
+`"minionSleep":true` (a reader draws no Zzz in a file without it: there every count reads 0).
+
+The rule is the client's own (`EntityBase.IsAsleep`, client 37.2.2): asleep when `SHOW_SLEEP_ZZZ_OVERRIDE`, else when
+`NUM_TURNS_IN_PLAY` and `NUM_ATTACKS_THIS_TURN` are 0 and the minion has none of `CHARGE`, `NON_KEYWORD_CHARGE`,
+`RUSH`, `UNTOUCHABLE` (a dormant minion has it), `ACTIVATABLE_MINION`; also never for a card that refers to
+`AUTO_ATTACK` (card data, not in the file). `EXHAUSTED` and `FROZEN` play no part, and `JUST_PLAYED` is cleared by the
+end of the play. The client wipes every Zzz at each turn change; in the log `NUM_TURNS_IN_PLAY` rises for every
+entity in play, both sides, at each turn start (arena.power.log of `.hp-cache/arena-logs`), and a minion that comes
+back into play (returned, stolen) gets it set to 0 again (hslog's 49534 log).
+
+| Tags | Written for | When |
+|---|---|---|
+| `NUM_TURNS_IN_PLAY` | a face-up minion in `PLAY` | on its `E` line; `V` only when it leaves 0 or comes back to 0 (a value above 1 is not kept up to date) |
+| `NUM_ATTACKS_THIS_TURN` | a face-up minion in `PLAY` | `V` while the minion's `NUM_TURNS_IN_PLAY` is 0 (a Rush or Charge attack on its first turn), and its clearing after a count was written |
+| `CHARGE` `NON_KEYWORD_CHARGE` `RUSH` `UNTOUCHABLE` `ACTIVATABLE_MINION` `SHOW_SLEEP_ZZZ_OVERRIDE` | a face-up minion in `PLAY` | every change |
+| `QUEST_PROGRESS` `QUEST_PROGRESS_TOTAL` | a face-up card in `SECRET` (a quest, a questline; the opponent's quest is face up) | every change |
+
+Nothing of these is written in a hand, a graveyard or for a card back. On the arena game of `.hp-cache/arena-logs`
+(917 events) they add 1.2 KB to 15.3 KB (7.8 %), 269 bytes packed (+6.7 %): one `NUM_TURNS_IN_PLAY` line per minion
+that stays a turn, a few Rush lines, the quest's progress. The import filter accepts them (`ReplayImport` grammar)
+and keeps `minionSleep`; an older Hearthpulse refuses a file with them on import (its grammar does not know them).
 
 Battlegrounds events, one space between tokens, nothing else on the line. Tokens: `n`, `t` - a replay id
 `[1-9][0-9]{0,6}`, `-` where a line allows none; `card` - a card id `[A-Za-z0-9_]{1,64}`; numbers (`secs`, `taken`,

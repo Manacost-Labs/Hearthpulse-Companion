@@ -37,6 +37,29 @@ public sealed partial class ReplayRecorder : IPowerListener
         "LIFESTEAL", "DORMANT", "IMMUNE", GameTag.Premium, "DEATHRATTLE",
     };
 
+    /// <summary>
+    /// Tags that decide whether a minion in play sleeps, the "Zzz" the client draws (<c>EntityBase.IsAsleep</c>): asleep
+    /// while NUM_TURNS_IN_PLAY and NUM_ATTACKS_THIS_TURN are 0, unless it has Charge, Rush, NON_KEYWORD_CHARGE,
+    /// UNTOUCHABLE (a dormant minion) or ACTIVATABLE_MINION; SHOW_SLEEP_ZZZ_OVERRIDE shows it always. Written only for a
+    /// minion in play, and the two counters only where they can change the answer (<see cref="SleepWorth"/>).
+    /// </summary>
+    private static readonly HashSet<string> SleepTags = new(StringComparer.Ordinal)
+    {
+        TurnsInPlay, AttacksThisTurn, "CHARGE", "NON_KEYWORD_CHARGE", "RUSH", "UNTOUCHABLE", "ACTIVATABLE_MINION", "SHOW_SLEEP_ZZZ_OVERRIDE",
+    };
+
+    /// <summary>Tags a log may write as numbers (an older client's enum without their names).</summary>
+    private static readonly Dictionary<string, string> TagNames = new(StringComparer.Ordinal)
+    {
+        ["3968"] = "NON_KEYWORD_CHARGE", ["3672"] = "SHOW_SLEEP_ZZZ_OVERRIDE", ["4786"] = "ACTIVATABLE_MINION",
+    };
+
+    /// <summary>A quest's or questline's progress, written for a face-up card in a secret zone.</summary>
+    private static readonly HashSet<string> QuestTags = new(StringComparer.Ordinal) { "QUEST_PROGRESS", "QUEST_PROGRESS_TOTAL" };
+
+    private const string TurnsInPlay = "NUM_TURNS_IN_PLAY";
+    private const string AttacksThisTurn = "NUM_ATTACKS_THIS_TURN";
+
     /// <summary>Player tags the replay shows: mana crystals and overload (both players), the local mulligan and result.</summary>
     private static readonly HashSet<string> PlayerTags = new(StringComparer.Ordinal)
     {
@@ -241,9 +264,11 @@ public sealed partial class ReplayRecorder : IPowerListener
             return;
         }
 
-        if (CardTags.Contains(tag) && _shown.TryGetValue(entity.Id, out var shown) && !shown.Hidden)
+        var name = TagNames.GetValueOrDefault(tag, tag);
+        if (_shown.TryGetValue(entity.Id, out var shown) && !shown.Hidden && Writes(entity, shown, name)
+            && (!SleepTags.Contains(name) || SleepWorth(entity, shown, name, previous, value)))
         {
-            Emit($"V {shown.Id} {tag} {Token(value)}");
+            Emit($"V {shown.Id} {name} {Token(value)}");
         }
     }
 

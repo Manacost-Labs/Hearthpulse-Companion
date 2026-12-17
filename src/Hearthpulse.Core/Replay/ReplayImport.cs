@@ -404,6 +404,7 @@ public static partial class ReplayImport
             DeityDbfId = s.DeityDbfId is > 0 and < 10_000_000 ? s.DeityDbfId : null,
             DeityCardId = s.DeityCardId,
             DeitySigils = s.DeitySigils == true ? true : null,
+            MinionSleep = s.MinionSleep == true ? true : null,
             Tribes = [.. tribes],
             HeroPowers = [.. powers],
             Trinkets = [.. trinkets],
@@ -436,7 +437,9 @@ public static partial class ReplayImport
     // a property test).
     internal const string Card = "(?=[A-Za-z0-9_]{1,64}(?![A-Za-z0-9_]))(?:[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+|Mekka[1-4][et]?|skele[12]1|hexfrog|TagTeamIceBlock)";
     private const string Token = "[A-Z][A-Z0-9_]{0,31}";
-    private const string CardTag = "(?:ATK|HEALTH|DAMAGE|ARMOR|COST|DURABILITY|TAUNT|DIVINE_SHIELD|STEALTH|FROZEN|SILENCED|POISONOUS|WINDFURY|REBORN|LIFESTEAL|DORMANT|IMMUNE|PREMIUM|DEATHRATTLE)";
+    private const string CardTag = "(?:ATK|HEALTH|DAMAGE|ARMOR|COST|DURABILITY|TAUNT|DIVINE_SHIELD|STEALTH|FROZEN|SILENCED|POISONOUS|WINDFURY|REBORN|LIFESTEAL|DORMANT|IMMUNE|PREMIUM|DEATHRATTLE"
+        + "|NUM_TURNS_IN_PLAY|NUM_ATTACKS_THIS_TURN|CHARGE|NON_KEYWORD_CHARGE|RUSH|UNTOUCHABLE|ACTIVATABLE_MINION|SHOW_SLEEP_ZZZ_OVERRIDE"
+        + "|QUEST_PROGRESS|QUEST_PROGRESS_TOTAL)";
     private const string CardType = "(?:MINION|SPELL|WEAPON|HERO|HERO_POWER|LOCATION)";
 
     [GeneratedRegex("^HPR[0-9]{1,3}$", RegexOptions.CultureInvariant)]

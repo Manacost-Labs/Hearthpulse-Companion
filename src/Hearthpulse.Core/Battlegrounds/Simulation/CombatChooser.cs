@@ -15,8 +15,14 @@ public enum ChoiceKind
     /// <summary>One of the minions tied on a value ("the highest Health"): candidates are the tied ones, in board order.</summary>
     TieBreak,
 
-    /// <summary>One point of stats split at random among minions (C'Thun), one decision per point.</summary>
-    StatSplit,
+    /// <summary>
+    /// The minion that gets one point of Attack left over when stats are split (C'Thun), one decision per point:
+    /// candidates are the minions that have not got one yet, in board order.
+    /// </summary>
+    StatSplitAttack,
+
+    /// <summary>The same for one point of Health left over (<see cref="StatSplitAttack"/>).</summary>
+    StatSplitHealth,
 
     /// <summary>A random card from a public pool to summon (Ghastcoiler): card candidates.</summary>
     RandomSummon,

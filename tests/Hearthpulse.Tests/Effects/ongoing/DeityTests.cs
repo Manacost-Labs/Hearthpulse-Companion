@@ -257,6 +257,51 @@ public sealed class DeityTests
     }
 
     [Fact]
+    public void Cthun_gives_the_remainder_to_random_minions()
+    {
+        // The same 2/7 over three, but the leftover points go where the picks say, as in Power.log 2026-12-15 12:24 game 4
+        // fight 9 (the +1 Attack to the middle minion, the +1 Health to the right-most). Picks: four 0s for their 1/1's
+        // attacks on the Aberrations; Attack point 1 = pick 2 of [W1, W2, W3] (W3), point 2 = pick 1 of [W1, W2] (W2);
+        // the Health point = pick 2 of [W1, W2, W3] (W3). W1 +0/+2, W2 +1/+2, W3 +1/+3.
+        var ours = DeitySide(
+            Tokens.CThunId, 2, 7,
+            Minion(0, 1, cardId: "AB1", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB2", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB3", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB4", tribes: Tribe.Aberration),
+            Minion(0, 100, Keyword.DivineShield, "W1"),
+            Minion(0, 100, cardId: "W2"),
+            Minion(0, 100, cardId: "W3"));
+
+        var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(CThun)), 0, 0, 0, 0, 2, 1, 2);
+
+        Assert.Equal(1, result.Outcome);
+        Assert.Equal([(2, 6), (0, 102), (1, 102), (1, 103)], Stats(result.Ours));
+    }
+
+    [Fact]
+    public void Cthun_splits_after_whenever_you_summon_triggers()
+    {
+        // Power.log 2026-12-15 12:24 game 2 fight 7: Erupting Eyestalk ("Whenever you summon an Aberration, give this and
+        // your Deity +2/+1") reacts to the new C'Thun first, then C'Thun splits its bigger stats. C'Thun 2/2 awakens, the
+        // Eyestalk 0/100 gets +2/+1 and C'Thun +2/+1 (4/3); the split gives the Eyestalk +4/+3: 6/104. Splitting first would
+        // give it +2/+2, then +2/+1: 4/103. C'Thun (left-most) then kills their 1/1 and keeps 4/2.
+        var ours = DeitySide(
+            Tokens.CThunId, 2, 2,
+            Minion(0, 1, cardId: "AB1", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB2", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB3", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB4", tribes: Tribe.Aberration),
+            Minion(0, 100, cardId: "BG37_050", tribes: Tribe.Aberration));
+
+        var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(CThun), typeof(EruptingEyestalk)));
+
+        Assert.Equal(1, result.Outcome);
+        Assert.Equal((6, 104), Stats(result.Ours)[^1]);
+        Assert.Equal(4, result.Ours.First().Attack);
+    }
+
+    [Fact]
     public void Reported_aberration_board_with_yshaarj_is_not_a_certain_loss()
     {
         // The exact turn-3 board from the reported game: three Aberrations vs a 9/7 and a 3/3. Underrot Spawn's token is

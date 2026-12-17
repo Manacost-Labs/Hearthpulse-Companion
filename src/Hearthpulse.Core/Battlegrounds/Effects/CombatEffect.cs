@@ -187,6 +187,12 @@ public abstract class CombatEffect
     /// <summary>This minion was just summoned in combat (token, reborn copy, ...), before other minions react.</summary>
     public virtual void OnSummoned(Fight fight, Unit self) { }
 
+    /// <summary>
+    /// "After this is summoned" (C'Thun's "After this awakens"): this minion was summoned and the other friendly minions'
+    /// "whenever you summon" triggers have resolved, before their "after you summon" ones.
+    /// </summary>
+    public virtual void AfterThisSummoned(Fight fight, Unit self) { }
+
     /// <summary>"Whenever you summon": a friendly minion other than self was summoned. Runs before the "after" hooks.</summary>
     public virtual void WheneverFriendlySummoned(Fight fight, Unit self, Unit summoned) { }
 
@@ -330,6 +336,7 @@ public abstract class CombatEffect
         (nameof(AfterEnemyDeath), Hook.EnemyDeath),
         (nameof(AfterDeathPhase), Hook.DeathPhaseEnd),
         (nameof(OnSummoned), Hook.Summoned),
+        (nameof(AfterThisSummoned), Hook.AfterThisSummoned),
         (nameof(WheneverFriendlySummoned), Hook.WheneverSummon),
         (nameof(AfterFriendlySummoned), Hook.AfterSummon),
         (nameof(AfterFriendlyReborn), Hook.Reborn),
@@ -399,6 +406,7 @@ internal enum Hook : long
     // Package R's bits are 50-53.
     DeathPhaseEnd = 1L << 50,
     Summoned = 1L << 16,
+    AfterThisSummoned = 1L << 31,
     WheneverSummon = 1L << 17,
     AfterSummon = 1L << 18,
     Reborn = 1L << 19,

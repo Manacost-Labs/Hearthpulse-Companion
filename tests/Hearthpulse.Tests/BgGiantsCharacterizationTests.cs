@@ -203,6 +203,9 @@ public sealed class BgGiantsCharacterizationTests(ITestOutputHelper output)
         // pools regenerated from 260747 change these fights on purpose; before (main at 959e4db7) it was 021D94F220E454B0.
         // 2026-12-17 (BGSim accuracy fixes): every Ancestral Automaton summoned in combat (a Reborn copy included) gets the
         // bonus for the ones before it, golden at the golden step (real log 2026-12-15 g5 L1501833); before it was 6C5EDA6322C53EAA.
-        Assert.Equal("fights 885B9DB39EEB38CD", actual);
+        // 2026-12-17 (sim bug hunt): "N Blood Gems on all your minions" goes one gem per minion each round (Power.log
+        // 2026-12-16 22:43), and C'Thun's leftover points go to random minions, one decision each (2026-12-15 12:24 g4 f9).
+        // Before both it was 885B9DB39EEB38CD; with the Blood Gems alone (checked) 329E6D0D121983DD.
+        Assert.Equal("fights 10431266871CD34F", actual);
     }
 }

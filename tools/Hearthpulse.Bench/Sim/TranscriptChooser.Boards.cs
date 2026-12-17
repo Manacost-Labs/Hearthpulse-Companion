@@ -1,6 +1,7 @@
 using System.Globalization;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
+using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Power;
 using Hearthpulse.Core.Tracking;
@@ -211,11 +212,28 @@ internal sealed partial class TranscriptChooser
     {
         if (!_normal.TryGetValue(card, out var normal))
         {
-            _normal[card] = normal = CombatRelevance.Normalize(card, _cards);
+            normal = CombatRelevance.Normalize(card, _cards);
+            if (CosmeticVariant(normal.Card) is { } plain)
+            {
+                normal = (plain, normal.Golden);
+            }
+
+            _normal[card] = normal;
         }
 
         return (normal.Card, normal.Golden || premium);
     }
+
+    /// <summary>
+    /// Art variants of one token the sim cannot tell apart: Ozumat's Tentacle comes as BG23_HERO_201pt2 to pt6 in the log
+    /// at any size (Power.log 2026-12-16 22:43, a 7/7 pt6 and a 2/2 pt6; pt3 at 2, 4, 5 and 12 Attack), the same 2/2 Taunt
+    /// Beast that Tentacular summons as BG23_HERO_201pt.
+    /// </summary>
+    private static string? CosmeticVariant(string card) =>
+        card.StartsWith(Tentacular.TentacleId, StringComparison.Ordinal) && card.Length == Tentacular.TentacleId.Length + 1
+            && card[^1] is >= '2' and <= '6'
+            ? Tentacular.TentacleId
+            : null;
 
     private string Name(Unit unit) =>
         string.Create(CultureInfo.InvariantCulture,

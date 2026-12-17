@@ -5,8 +5,8 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Attack;
 
 /// <summary>
 /// Bloodsnout Warlord (BG33_884): "Whenever a friendly Rally minion attacks, this plays 3 Blood Gems on all your minions."
-/// Golden: "6 Blood Gems". Before the attack's damage, while it lives; every living friendly minion left to right, each
-/// getting all its gems before the next, the attacker and itself included. A Rally minion is one whose card prints Rally.
+/// Golden: "6 Blood Gems". Before the attack's damage, while it lives; every living friendly minion left to right, one gem
+/// each per round (<see cref="BloodGems.PlayOnAll"/>, Power.log 2026-12-16 22:43 L156133), the attacker and itself included. A Rally minion is one whose card prints Rally.
 /// </summary>
 [CardEffect("BG33_884")]
 internal sealed class BloodsnoutWarlord : CombatEffect
@@ -19,10 +19,7 @@ internal sealed class BloodsnoutWarlord : CombatEffect
         }
 
         using var aliveUnit = fight.RentAlive(self.Side);
-        foreach (var unit in aliveUnit.Units)
-        {
-            BloodGems.Play(fight, self, unit, self.Pick(3, 6));
-        }
+        BloodGems.PlayOnAll(fight, self, aliveUnit.Units, self.Pick(3, 6));
     }
 }
 

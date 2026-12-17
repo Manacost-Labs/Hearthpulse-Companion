@@ -16,12 +16,9 @@ internal sealed class TimewarpedBonker : CombatEffect
 {
     public override void OnAttack(Fight fight, Unit self, Unit target)
     {
-        var gems = self.Pick(2, 4);
+        // One gem each per round (BloodGems.PlayOnAll; capture 2026-12-08 21:43, fight 12).
         using var aliveUnit = fight.RentAlive(self.Side, except: self);
-        foreach (var unit in aliveUnit.Units)
-        {
-            BloodGems.Play(fight, self, unit, gems);
-        }
+        BloodGems.PlayOnAll(fight, self, aliveUnit.Units, self.Pick(2, 4));
     }
 }
 

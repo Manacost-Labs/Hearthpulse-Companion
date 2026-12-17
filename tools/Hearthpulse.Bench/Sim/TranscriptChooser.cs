@@ -95,7 +95,8 @@ internal sealed partial class TranscriptChooser : ICombatChooser
             ChoiceKind.RandomSummon or ChoiceKind.HandTieBreak => FromSummons(choice),
             ChoiceKind.RandomCard => FromHand(choice),
             ChoiceKind.RandomHandCard => FromHandTags(choice),
-            ChoiceKind.StatSplit => throw Diverge(choice.Source, "choice:StatSplit", "per-point split (the log shows totals)", "a point", ReplayCategory.Trigger),
+            ChoiceKind.StatSplitAttack => FromSplit(choice, "ATK"),
+            ChoiceKind.StatSplitHealth => FromSplit(choice, "HEALTH"),
             _ => FromAffected(choice),
         };
     }
@@ -335,6 +336,51 @@ internal sealed partial class TranscriptChooser : ICombatChooser
             "one of " + string.Join(", ", units.Select(Name)), ReplayCategory.Trigger);
     }
 
+    /// <summary>
+    /// The minion that gets a point left over from a split (C'Thun): the candidate the log's effect raised most in
+    /// <paramref name="tag"/>. The sim asks before it buffs, so each candidate's gain is the logged value minus its stat
+    /// now; the ones with the extra point gained one more than the rest, and the ones already picked are no longer
+    /// candidates. Ties go to the first.
+    /// </summary>
+    private int FromSplit(in CombatChoice choice, string tag)
+    {
+        var units = choice.Units!;
+        foreach (var (from, to) in Regions(choice.Source))
+        {
+            var best = -1;
+            var bestGain = int.MinValue;
+            for (var c = 0; c < units.Count; c++)
+            {
+                if (!_toLog.TryGetValue(units[c], out var id))
+                {
+                    continue;
+                }
+
+                int? logged = null;
+                for (var i = from; i < to; i = Next(i))
+                {
+                    if (_events[i] is { Kind: CombatEventKind.Tag } e && e.Entity == id && e.Tag == tag)
+                    {
+                        logged = e.Value;
+                    }
+                }
+
+                var gain = logged - (tag == "ATK" ? units[c].Attack : units[c].MaxHealth);
+                if (gain > bestGain)
+                {
+                    (best, bestGain) = (c, gain.Value);
+                }
+            }
+
+            if (best >= 0)
+            {
+                return best;
+            }
+        }
+
+        throw Diverge(choice.Source, $"choice:{choice.Kind}", "a split the log shows", "one of " + string.Join(", ", units.Select(Name)), ReplayCategory.Trigger);
+    }
+
     /// <summary>A card an effect summoned (from a pool, or the hand's best): the log's summon of the same source's side.</summary>
     private int FromSummons(in CombatChoice choice)
     {
@@ -435,8 +481,15 @@ internal sealed partial class TranscriptChooser : ICombatChooser
 
     /// <summary>
     /// Where the log's answer to a decision of <paramref name="source"/> is looked for: first each triggered effect of
-    /// that source within the current attack (its own events, not those of effects nested in it), then the whole attack.
+    /// that source within the current attack (its own events, not those of effects nested in it), then the stat changes
+    /// of the one minion right after each of those effects, then the whole attack.
     /// </summary>
+    /// <remarks>
+    /// The stat changes after an effect: a Blood Gem a minion plays from its trigger (Geomagus Roogug) is a spell the
+    /// trigger only creates, with CARD_TARGET = the minion it picked; the gem resolves after the trigger's block, so the
+    /// target's ATK/HEALTH come right after its end (Power.log 2026-12-16 22:43 L775236: Roogug 9441's gem 9855 targets
+    /// 9432, whose stats change after BLOCK_END). Without this a later gem of the same deathrattle answers it.
+    /// </remarks>
     private IEnumerable<(int From, int To)> Regions(Unit? source)
     {
         var (from, to) = Window();
@@ -449,9 +502,34 @@ internal sealed partial class TranscriptChooser : ICombatChooser
                     yield return (i + 1, Math.Min(_end[i], to));
                 }
             }
+
+            for (var i = from; i < to; i++)
+            {
+                if (_events[i].Kind == CombatEventKind.Trigger && IsSource(_events[i], source) && After(_end[i] + 1, to) is { } tail)
+                {
+                    yield return tail;
+                }
+            }
         }
 
         yield return (from, to);
+    }
+
+    /// <summary>The ATK/HEALTH changes of one minion that start at <paramref name="start"/>, if any.</summary>
+    private (int From, int To)? After(int start, int to)
+    {
+        if (start >= to || _events[start] is not { Kind: CombatEventKind.Tag, Tag: "ATK" or "HEALTH" } first)
+        {
+            return null;
+        }
+
+        var end = start;
+        while (end < to && _events[end] is { Kind: CombatEventKind.Tag, Tag: "ATK" or "HEALTH" } e && e.Entity == first.Entity)
+        {
+            end++;
+        }
+
+        return (start, end);
     }
 
     /// <summary>Skips a nested triggered effect: its events belong to its own source.</summary>

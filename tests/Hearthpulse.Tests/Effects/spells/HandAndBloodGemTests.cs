@@ -59,6 +59,21 @@ public sealed class HandAndBloodGemTests
     }
 
     [Fact]
+    public void Gems_on_all_minions_go_one_per_minion_each_round()
+    {
+        // Golden Bonker plays 2 gems on all its other minions: one on P, one on Roogug (which answers with one on P, pick 1
+        // of [Bonker, P]), then the second round the same way, as Power.log 2026-12-16 22:43 shows for "this plays N Blood
+        // Gems on all your …". Not P, P, Roogug, Roogug: all of one minion's gems before the next.
+        var golden = Minion(4, 14, cardId: "BG20_104", tribes: Tribe.Quilboar, golden: true, mechanics: CardMechanic.Rally);
+        var result = Fight(Side(golden, Minion(1, 1, cardId: "P"), Roogug()), Wall(2), true,
+            Effects(typeof(Bonker), typeof(GeomagusRoogug)), 1, 1);
+
+        var targets = result.Log.Where(l => l.EndsWith("gets a Blood Gem", StringComparison.Ordinal))
+            .Select(l => l.Contains("BG28_583", StringComparison.Ordinal) ? "Roogug" : "P").ToArray();
+        Assert.Equal(["P", "Roogug", "P", "P", "Roogug", "P"], targets);
+    }
+
+    [Fact]
     public void Two_roogugs_passing_gems_stop_at_the_depth_limit()
     {
         // Each Roogug always picks the other one (pick 1 of [Bonker, other]): the chain must end, not hang.

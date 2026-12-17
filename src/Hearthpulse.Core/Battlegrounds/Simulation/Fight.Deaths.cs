@@ -398,6 +398,17 @@ public sealed partial class Fight
             }
 
             Raise(side, Hook.WheneverSummon, unit, exclude: unit);
+            if ((unit.Hooks & Hook.AfterThisSummoned) != 0)
+            {
+                foreach (var effect in unit.Effects)
+                {
+                    if ((effect.Hooks & Hook.AfterThisSummoned) != 0)
+                    {
+                        effect.AfterThisSummoned(this, unit);
+                    }
+                }
+            }
+
             Raise(side, Hook.AfterSummon, unit, exclude: unit);
             RefreshAuras();
         }

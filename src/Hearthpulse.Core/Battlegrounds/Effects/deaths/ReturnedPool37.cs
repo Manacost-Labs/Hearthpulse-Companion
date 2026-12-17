@@ -30,7 +30,7 @@ internal sealed class Manasaber : CombatEffect
 
 /// <summary>
 /// Three Lil' Quilboar (BG26_867): "Deathrattle: This plays 3 Blood Gems on all your Quilboar." Golden: "6 Blood Gems".
-/// The living friendly Quilboar left to right, each getting all its gems before the next.
+/// The living friendly Quilboar left to right, one gem each per round (<see cref="BloodGems.PlayOnAll"/>).
 /// </summary>
 [CardEffect("BG26_867")]
 internal sealed class ThreeLilQuilboar : CombatEffect
@@ -38,10 +38,7 @@ internal sealed class ThreeLilQuilboar : CombatEffect
     public override void Deathrattle(Fight fight, Unit self)
     {
         using var aliveUnit = fight.RentAlive(self.Side, Tribe.Quilboar);
-        foreach (var unit in aliveUnit.Units)
-        {
-            BloodGems.Play(fight, self, unit, self.Pick(3, 6));
-        }
+        BloodGems.PlayOnAll(fight, self, aliveUnit.Units, self.Pick(3, 6));
     }
 }
 

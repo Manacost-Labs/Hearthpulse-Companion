@@ -79,16 +79,9 @@ internal sealed class TimewarpedLilQuilboar : CombatEffect
 {
     public override void Deathrattle(Fight fight, Unit self)
     {
-        var side = self.Side;
-        var gems = self.Pick(3, 6);
-        for (var i = 0; i < side.Count; i++)
-        {
-            var unit = side.Minions[i];
-            if (unit.IsAlive && unit.Is(Tribe.Quilboar))
-            {
-                BloodGems.Play(fight, self, unit, gems);
-            }
-        }
+        // One gem each per round (BloodGems.PlayOnAll; Power.log 2026-12-16 22:43, #3/9).
+        using var quilboar = fight.RentAlive(self.Side, Tribe.Quilboar);
+        BloodGems.PlayOnAll(fight, self, quilboar.Units, self.Pick(3, 6));
     }
 }
 

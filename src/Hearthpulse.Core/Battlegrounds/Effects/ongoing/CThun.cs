@@ -4,20 +4,27 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 /// C'Thun (BGFYM_000), the Deity: "After this awakens, give this minion's stats split amongst your other minions."
 /// Golden: "give double this minion's stats". When C'Thun is summoned (it awakens), its Attack and its Health (golden:
 /// doubled) are each split evenly among the other living friendly minions: every one gets the whole part, and the
-/// remainder goes +1 at a time to the left-most ones. C'Thun keeps its own stats. With no other minion nothing happens.
-/// See <see cref="DeityEffect"/> for how it awakens.
+/// remainder goes +1 at a time to random different ones, Attack and Health each on their own
+/// (<see cref="ChoiceKind.StatSplitAttack"/>, <see cref="ChoiceKind.StatSplitHealth"/>). C'Thun keeps its own stats. With
+/// no other minion nothing happens. See <see cref="DeityEffect"/> for how it awakens.
 /// </summary>
 /// <remarks>
-/// Real log 15.11.2026 (build 255790): C'Thun 726/793 with three other minions gave each +242/+264 and the remaining
-/// +1 Health to the left-most one. One fight only, so a random owner of the remainder is not ruled out; it changes at
-/// most one point per minion.
+/// The remainder is random, not the left-most minions (real logs, patch 37.2.2): Power.log 2026-12-15 12:24 game 4 fight
+/// 9, C'Thun 157/85 over three minions, the +1 Attack went to the middle one and the +1 Health to the right-most; 15:06
+/// game 3 fight 7, Health 14 over five, the minion left without the extra point was the third. The log of 15.11.2026
+/// (726/793 over three, +1 Health to the left-most) fits too. It changes at most one point per minion.
+/// <para>
+/// The split comes after the other minions' "whenever you summon" triggers (<see cref="CombatEffect.AfterThisSummoned"/>):
+/// in 2026-12-15 12:24 game 2 fight 7, Erupting Eyestalk first gave the new C'Thun 43/22 +2/+1, and C'Thun split 45/23.
+/// Where it stands among "after you summon" triggers no log shows; it goes before them.
+/// </para>
 /// </remarks>
 [CardEffect(Tokens.CThunId)]
 internal sealed class CThun : DeityEffect
 {
     protected override CardMechanic Mechanics => CardMechanic.None;
 
-    public override void OnSummoned(Fight fight, Unit self)
+    public override void AfterThisSummoned(Fight fight, Unit self)
     {
         var others = fight.Alive(self.Side, Tribe.All, self);
         if (others.Count == 0)
@@ -28,10 +35,13 @@ internal sealed class CThun : DeityEffect
         var factor = self.Pick(1, 2);
         var attack = Math.Max(0, self.Attack) * factor;
         var health = Math.Max(0, self.Health) * factor;
-        for (var i = 0; i < others.Count; i++)
+        var count = others.Count;
+        var attackExtra = Remainder(fight, self, others, attack % count, ChoiceKind.StatSplitAttack);
+        var healthExtra = Remainder(fight, self, others, health % count, ChoiceKind.StatSplitHealth);
+        for (var i = 0; i < count; i++)
         {
-            var attackPart = Part(attack, others.Count, i);
-            var healthPart = Part(health, others.Count, i);
+            var attackPart = attack / count + (attackExtra?[i] == true ? 1 : 0);
+            var healthPart = health / count + (healthExtra?[i] == true ? 1 : 0);
             if (attackPart != 0 || healthPart != 0)
             {
                 fight.Buff(others[i], attackPart, healthPart);
@@ -39,6 +49,30 @@ internal sealed class CThun : DeityEffect
         }
     }
 
-    /// <summary>The share of minion <paramref name="index"/> (left to right) when <paramref name="total"/> is split among <paramref name="count"/>.</summary>
-    private static int Part(int total, int count, int index) => total / count + (index < total % count ? 1 : 0);
+    /// <summary>Which of <paramref name="others"/> get one of the <paramref name="points"/> left over (null: none).</summary>
+    private static bool[]? Remainder(Fight fight, Unit self, List<Unit> others, int points, ChoiceKind kind)
+    {
+        if (points == 0)
+        {
+            return null;
+        }
+
+        var extra = new bool[others.Count];
+        var candidates = new List<Unit>(others.Count);
+        for (var point = 0; point < points; point++)
+        {
+            candidates.Clear();
+            for (var i = 0; i < others.Count; i++)
+            {
+                if (!extra[i])
+                {
+                    candidates.Add(others[i]);
+                }
+            }
+
+            extra[others.IndexOf(candidates[fight.Choose(kind, self, candidates)])] = true;
+        }
+
+        return extra;
+    }
 }

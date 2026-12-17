@@ -449,7 +449,7 @@ Bassgill (S2, с обновлением таблицы релевантност�
 
 - **Решения движка.** Каждый случайный выбор в `Simulation/*` и `Effects/**` идёт через один интерфейс
   `ICombatChooser` (`Simulation/CombatChooser.cs`) с видом решения `ChoiceKind` (`FirstAttacker`, `AttackTarget`,
-  `RandomTarget`, `TieBreak`, `StatSplit`, `RandomSummon`, `RandomCard`, `RandomHandCard`, `HandTieBreak`), источником
+  `RandomTarget`, `TieBreak`, `StatSplitAttack`, `StatSplitHealth`, `RandomSummon`, `RandomCard`, `RandomHandCard`, `HandTieBreak`), источником
   (кто решает) и явным списком кандидатов. Шансы считает `RandomChooser` на посеве боя: один `Random.Next` на решение;
   ничья из N кандидатов тянет те же N − 1 чисел, что прежний выбор «на лету», — сценарии тестов с `picks` прежние.
   Изменился порядок вызовов в одном случае: прежний `Best` тянул число и для ничьей со значением, которое потом
@@ -642,6 +642,33 @@ API данных от 17.12 (метка таблиц и пулов `37.2.2.26074
   1039, `resolved` 73, `implemented` 358, `missing_effect` 2 (Festergut и Timewarped Festergut, как раньше),
   `missing_input` 3, `unknown` 0. Строк меньше, потому что статистика API «на досках этого патча» теперь собрана по
   37.2.2, и существа прошлых сезонов из неё ушли.
+
+## Поиск ошибок по логам (17.12.2026)
+
+`simreplay` на 44 играх (490 боёв со стенограммой: 242 после патча 37.2.2, логи 14–17.12, и 248 захватов 2–9.12 до
+него). Проиграно до конца без расхождений: **368 → 382** (75,1 → 78,0 %), из них с исходом и уроном лога 364 → 378;
+только после патча 191 → 203 из 242.
+
+- **Blood Gems «on all your minions» по кругу** (ошибка симулятора). «Plays N Blood Gems on all your …» кладёт по одному
+  камню на каждое существо слева направо и повторяет N раз, а не все N камней одному существу подряд (Power.log 16.12
+  22:43, L156133; 15.12 00:32, L1272716). Это важно для Geomagus Roogug, который отвечает камнем на каждый камень.
+  `BloodGems.PlayOnAll`: Bonker, Three Lil' Quilboar, Bloodsnout Warlord, Voidtouched Geopriestess, Bloodbound Earrings и их
+  Timewarped-версии.
+- **C'Thun: остаток раздела случаен** (ошибка симулятора). Остаток Attack и Health при делении статов достаётся случайным
+  разным существам, по одному решению на очко (`ChoiceKind.StatSplitAttack` / `StatSplitHealth`), а не самым левым
+  (12:24 игра 4 бой 9: +1 Attack среднему, +1 Health правому; 15:06 игра 3 бой 7). Ожидание для прогноза то же.
+- **C'Thun делит статы после «whenever you summon»** (ошибка симулятора). Erupting Eyestalk сначала даёт новому C'Thun
+  +2/+1, потом C'Thun делит уже 45/23 (12:24 игра 2 бой 7). Новый хук `CombatEffect.AfterThisSummoned` — после
+  «whenever» других существ, до их «after you summon» (**допущение**: порядок с «after» в логах не встречался).
+- **Стенд** (ошибки сверки, не симулятора): арт-варианты Tentacle (`BG37_Tentacle_2…6`) — то же существо; камень,
+  который Roogug играет из своего триггера, разрешается после конца блока, и ответ на его выбор ищется в статах сразу за
+  блоком (`TranscriptChooser.Regions`).
+
+Не ошибки симулятора: Diremuck Forager соперника призывает из скрытой руки (5 боёв); расхождения захватов до патча
+(шаг Ancestral Automaton, Unholy Ritual). Открыто: Deathrattle Timewarped Festergut не реализован (~9 боёв); по одному-два
+боя — N'Zoth, Nonchalant Napper, Imp-erial, Land Upheaver, Divine Shield у Amalgam, Hardy Felhound, аура Underrot Spawn и
+`BG37_Giant_911`, Timewarped Caretaker, Stitched Salvager / `BG34_694`, Polarizing Beatboxer; случайные карты Deathly
+Striker и Timewarped Nellie's Ship стенд пока не сверяет.
 
 ## Что покрыто
 

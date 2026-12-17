@@ -81,12 +81,8 @@ internal sealed class BloodboundEarrings : CombatEffect
         }
 
         self.Counter = Printed(self);
-        var gems = self.CardId.EndsWith('t') ? 2 : 1;
         using var aliveUnit = fight.RentAlive(self.Side);
-        foreach (var unit in aliveUnit.Units)
-        {
-            Attack.BloodGems.Play(fight, self, unit, gems);
-        }
+        Attack.BloodGems.PlayOnAll(fight, self, aliveUnit.Units, self.CardId.EndsWith('t') ? 2 : 1);
     }
 
     private static int Printed(Unit self) => self.CardId.EndsWith('t') ? 5 : 4;

@@ -1167,6 +1167,37 @@
         <Setter Property="Foreground" Value="{StaticResource Text}" />
     </Style>
 
+    <!-- ===== Shared Graphite pieces from the pages pass (review 11 made them the theme's; same as the WPF keys) ===== -->
+    <!-- A flat square bar (0..1): the accent fill on the groove, no rounded ends, full strength; the height is the caller's -->
+    <Style Selector="ProgressBar.flat">
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="1" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="{StaticResource Surface4}" />
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- A game mode's small art (Assets/ModeIcons) beside an empty line or a headline number -->
+    <Style Selector="Image.modeArt">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <!-- A result pill: the record on the result's soft fill (KeyBrush "soft"), square but for the small radius -->
+    <Style Selector="Border.resultPill">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="MinWidth" Value="48" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <!-- ===== List rows (Graphite, the mockup's tables): a 1 px line under each row, a soft highlight on hover ===== -->
     <Style Selector="Border.row">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />

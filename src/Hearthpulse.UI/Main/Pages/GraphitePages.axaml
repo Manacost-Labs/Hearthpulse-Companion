@@ -1,21 +1,14 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:i="using:Hearthpulse.UI.Infrastructure">
+    <Styles.Resources>
+        <!-- A mode icon's name ("arena") to its picture in Assets/ModeIcons -->
+        <i:ModeArtImage x:Key="ModeArtImage" />
+    </Styles.Resources>
     <!-- The Graphite pass of the Collection, Achievements, Recap, Arena and Brawl pages (docs/design-identity.md): a few
          page-local looks those pages include last, kept out of the shared Theme/MainLook/StatsStyles files. The WPF twin
-         is Main/Pages/GraphitePages.xaml (keys there). Candidates for the shared look once the other pages agree. -->
-
-    <!-- A flat square bar (0..1): the accent fill on the groove, no rounded ends, full strength; the height is the caller's -->
-    <Style Selector="ProgressBar.flat">
-        <Setter Property="Minimum" Value="0" />
-        <Setter Property="Maximum" Value="1" />
-        <Setter Property="Height" Value="6" />
-        <Setter Property="MinHeight" Value="0" />
-        <Setter Property="MinWidth" Value="0" />
-        <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="Background" Value="{StaticResource Surface4}" />
-        <Setter Property="Foreground" Value="{StaticResource Accent}" />
-        <Setter Property="Opacity" Value="1" />
-    </Style>
+         is Main/Pages/GraphitePages.xaml (keys there). ProgressBar.flat, Image.modeArt and Border.resultPill
+         moved to the theme (review 11); the empty line and the converter stay here. -->
 
     <!-- An empty state as one muted line with its glyph: no groove box, so it never sits as a box inside a card -->
     <Style Selector="ContentControl.emptyState /template/ Border#Box">
@@ -26,22 +19,5 @@
     <Style Selector="ContentControl.emptyState /template/ TextBlock#Glyph">
         <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
         <Setter Property="Margin" Value="0,0,8,0" />
-    </Style>
-
-    <!-- A game mode's small art (Assets/ModeIcons) beside an empty line or a headline number -->
-    <Style Selector="Image.modeArt">
-        <Setter Property="Width" Value="32" />
-        <Setter Property="Height" Value="32" />
-        <Setter Property="Stretch" Value="Uniform" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="IsHitTestVisible" Value="False" />
-    </Style>
-
-    <!-- A result pill: the record on the result's soft fill (KeyBrush "soft"), square but for the small radius -->
-    <Style Selector="Border.resultPill">
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
-        <Setter Property="Padding" Value="8,2" />
-        <Setter Property="MinWidth" Value="48" />
-        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 </Styles>

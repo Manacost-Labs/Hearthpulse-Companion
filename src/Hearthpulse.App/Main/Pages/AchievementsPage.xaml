@@ -109,9 +109,36 @@
                 </Border>
             </DataTemplate>
 
+            <!-- Graphite: a subcategory of the table of contents as the sidebar marks its page: the chosen one on the selected
+                 fill with the accent bar on its left, square, no frame; the others plain, the hover fill under the pointer -->
+            <Style x:Key="SubcategoryButton" TargetType="Button" BasedOn="{StaticResource ArchetypeRow}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <!-- Inside the column (no plate past the list): a surface highlight and a 2 px accent bar when chosen -->
+                            <Grid Margin="0,0,0,3">
+                                <Border x:Name="Bd" Background="Transparent" />
+                                <Border x:Name="State" Background="{StaticResource Hover}" Opacity="0" />
+                                <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" Background="{StaticResource Accent}" Visibility="Collapsed" />
+                                <ContentPresenter Margin="10,6" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="State" Property="Opacity" Value="1" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource SelectedFill}" />
+                                    <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <!-- A subcategory in the table of contents: name (two lines at most), completed tiers, a thin bar; the chosen one keeps the plate -->
             <DataTemplate x:Key="SubcategoryRow" DataType="{x:Type m:AchievementSubcategoryRow}">
-                <Button Style="{StaticResource ArchetypeRow}" Command="{Binding DataContext.ShowAchievementSubcategory, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                <Button Style="{StaticResource SubcategoryButton}" Command="{Binding DataContext.ShowAchievementSubcategory, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         CommandParameter="{Binding Key}" AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Title}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -187,10 +214,9 @@
                                                 <ColumnDefinition Width="12" />
                                                 <ColumnDefinition Width="Auto" MinWidth="104" />
                                             </Grid.ColumnDefinitions>
-                                            <Grid Width="28" Height="28" Opacity="{Binding GraphicsOpacity}" Background="{StaticResource AccentContainer}">
-                                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Grid>
+                                            <!-- Graphite: the category's own pin from the game's icons -->
+                                            <Image Source="{Binding Art, Converter={StaticResource ModeArtImage}}" Style="{StaticResource ModeArt}" Width="24" Height="24"
+                                                   HorizontalAlignment="Center" Opacity="{Binding GraphicsOpacity}" />
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding Line}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
@@ -265,9 +291,11 @@
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" VerticalAlignment="Bottom" Margin="0,0,12,8" TextTrimming="CharacterEllipsis"
+                                                <!-- Graphite: the heading starts at the rows' text (past the 32 px star and its 12 px gap), centred in the
+                                                     row's height (no gap above it); its rule runs on to the rows' right edge -->
+                                                <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" VerticalAlignment="Center" Margin="44,0,12,0" TextTrimming="CharacterEllipsis"
                                                            />
-                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Bottom" Margin="0,0,0,12" IsHitTestVisible="False" />
+                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Center" Margin="0,0,-10,0" IsHitTestVisible="False" />
                                             </Grid>
                                         </DataTemplate>
                                         <!-- A chain: star, name and description, progress and level, points and date -->

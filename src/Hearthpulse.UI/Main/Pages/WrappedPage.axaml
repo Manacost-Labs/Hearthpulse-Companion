@@ -72,12 +72,12 @@
         <Style Selector="Border.recapBar.top">
             <Setter Property="Background" Value="{StaticResource Accent}" />
         </Style>
-        <!-- A mode's name: a column of 160, narrower in compact -->
+        <!-- A mode's name: a column of 160 with its 18 px icon and gap, narrower in compact -->
         <Style Selector="TextBlock.modeName">
-            <Setter Property="Width" Value="160" />
+            <Setter Property="Width" Value="134" />
         </Style>
         <Style Selector="m|MainView.compact TextBlock.modeName">
-            <Setter Property="Width" Value="112" />
+            <Setter Property="Width" Value="86" />
         </Style>
         <!-- A completed achievement's date and points: right of its name; under it in compact -->
         <Style Selector="Grid.recapRow > StackPanel.recapMeta">
@@ -129,7 +129,7 @@
             <Border Name="HeroCard" Classes="card" Padding="32,24" Margin="0,0,0,24" ClipToBounds="True">
                 <Panel>
                     <!-- The recap's art in the corner; not in compact, where it would lie under the period and the number -->
-                    <Image Classes="modeArt wide" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-recap-reward.png" RenderOptions.BitmapInterpolationMode="HighQuality"
+                    <Image Classes="modeArt wide" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-star.png" RenderOptions.BitmapInterpolationMode="HighQuality"
                            Width="96" Height="96" HorizontalAlignment="Right" VerticalAlignment="Top" />
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
@@ -211,7 +211,9 @@
                                                 <Border Width="72" Height="72" CornerRadius="36" HorizontalAlignment="Left" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}"
                                                         BorderThickness="1" ClipToBounds="True" i:CardArt.Portrait="{Binding CardId}" c:CardPreview.CardId="{Binding CardId}" />
                                                 <TextBlock Text="{Binding Label}" Classes="label" Margin="0,12,0,0" />
-                                                <TextBlock Text="{Binding Value}" Classes="slideValue" Margin="0,4,0,4" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                                                <!-- One line in every column (a long name ends in an ellipsis, whole in the tooltip), so the columns match -->
+                                                <TextBlock Text="{Binding Value}" Classes="slideValue" FontSize="{StaticResource FontSizeSubhead}" Margin="0,4,0,4" TextWrapping="NoWrap" MaxLines="1" TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding Value}" />
                                                 <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
                                             </StackPanel>
                                         </Border>
@@ -232,7 +234,12 @@
                                     <DataTemplate x:DataType="m:RecapModeRow">
                                         <Border Classes="row" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
                                             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
-                                                <TextBlock Text="{Binding Title}" Classes="modeName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                <!-- The mode's icon before its name (an empty square for a mode without one, so the names line up) -->
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                                    <Image Source="{Binding Art, Converter={StaticResource ModeArtImage}}" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                           Width="18" Height="18" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding Title}" Classes="modeName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                </StackPanel>
                                                 <ProgressBar Grid.Column="1" Classes="flat fill" VerticalAlignment="Center" Value="{Binding Share}" />
                                                 <TextBlock Grid.Column="2" Text="{Binding Games}" Width="96" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center" />
                                                 <TextBlock Grid.Column="3" Text="{Binding Time}" Width="72" Classes="caption wide" TextAlignment="Right" VerticalAlignment="Center" />

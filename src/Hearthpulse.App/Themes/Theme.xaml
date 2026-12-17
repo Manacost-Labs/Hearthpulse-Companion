@@ -1272,6 +1272,47 @@
         </Style.Triggers>
     </Style>
 
+    <!-- ===== Shared Graphite pieces from the pages pass (review 11 made them the theme's; same as the Avalonia classes) ===== -->
+    <!-- A flat square bar (0..1): the accent fill on the groove, no rounded ends; the height is the caller's -->
+    <Style x:Key="FlatBar" TargetType="ProgressBar">
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="1" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Background" Value="{StaticResource Surface4}" />
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" />
+                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A game mode's small art (Assets/ModeIcons, the pages' ModeArtImage converter) beside an empty line or a headline number -->
+    <Style x:Key="ModeArt" TargetType="Image">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <!-- A result pill: the record on the result's soft fill (KeyBrush "soft"), square but for the small radius -->
+    <Style x:Key="ResultPill" TargetType="Border">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="MinWidth" Value="48" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <!-- ===== Slider: thin track, round handle, the fill runs to the handle's centre (as in the Avalonia theme) ===== -->
     <Style x:Key="SliderThumb" TargetType="Thumb">
         <Setter Property="Template">

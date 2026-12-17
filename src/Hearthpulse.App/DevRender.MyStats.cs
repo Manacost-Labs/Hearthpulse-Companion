@@ -81,11 +81,16 @@ public partial class App
         const double pad = 40;
         var width = Math.Ceiling(content.ActualWidth + (2 * pad));
         var height = Math.Ceiling(content.ActualHeight + pad);
+        // From the page's own left edge, not its descendants' bounds: an element a pixel left of the page (Arena, Recap) shifted
+        // the shot right by that pixel and cut the cards' right edge. An absolute viewbox is in the brush's space, which
+        // carries the page's offset in its scroll viewer.
+        var drawn = VisualTreeHelper.GetDescendantBounds(content);
+        var offset = VisualTreeHelper.GetOffset(content);
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
             dc.DrawRectangle(content.TryFindResource("Bg") as Brush ?? Brushes.Black, null, new Rect(0, 0, width, height));
-            dc.DrawRectangle(new VisualBrush(content) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top },
+            dc.DrawRectangle(new VisualBrush(content) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(offset.X, offset.Y + drawn.Y, content.ActualWidth, content.ActualHeight) },
                 null, new Rect(pad, pad / 2, content.ActualWidth, content.ActualHeight));
         }
 

@@ -205,11 +205,10 @@ public sealed record ArenaRunRow(string ClassName, string HeroCardId, string Rec
     public bool Perfect => WinFraction >= 1;
 
     /// <summary>
-    /// The record's colour key for the KeyBrush converter (display only): a 12-win run "LEGENDARY" (gold), a finished run
-    /// of 7 wins or more "Win", of 2 or fewer "Loss", any other finished run "Even" (plain text); a run still going is muted.
+    /// The record's colour key for the KeyBrush converter (display only), by its wins: 7 or more "LEGENDARY" (gold),
+    /// 3 to 6 "Even" (plain text), 2 or fewer muted.
     /// </summary>
-    public string ResultKey => Perfect ? "LEGENDARY" : !Finished ? "Few"
-        : Math.Round(WinFraction * ArenaStats.MaxWins) switch { >= 7 => "Win", <= 2 => "Loss", _ => "Even" };
+    public string ResultKey => Math.Round(WinFraction * ArenaStats.MaxWins) switch { >= 7 => "LEGENDARY", >= 3 => "Even", _ => "Few" };
 }
 
 public sealed partial class MainViewModel

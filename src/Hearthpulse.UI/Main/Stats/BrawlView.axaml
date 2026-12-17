@@ -18,6 +18,10 @@
     <UserControl.Styles>
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatRowStyles.axaml" />
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/GraphitePages.axaml" />
+        <!-- Graphite: the win rate is coloured text only; the best and the worst keep their tooltip, not the soft box -->
+        <Style Selector="Border.markCell.best, Border.markCell.worst">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
     </UserControl.Styles>
     <Grid Classes="statsPair" i:Tight.Below="760" Margin="0,0,0,24" RowDefinitions="Auto,Auto">
         <Grid.ColumnDefinitions>
@@ -72,13 +76,13 @@
                                 IsVisible="{Binding BrawlMine, Converter={StaticResource Truthy}}" />
                 <ItemsControl ItemsSource="{Binding BrawlMine}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
                 <!-- Empty for most players most weeks: one line, not a big empty card -->
-                <!-- Graphite: the brawl's small art beside the line -->
+                <!-- Graphite: the brawl's own art (44 px) beside the line -->
                 <DockPanel IsVisible="{Binding BrawlMineEmpty}">
-                    <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                    <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" Width="44" Height="44" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
                     <TextBlock Text="{i:Loc Brawl.Mine.Empty}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>
                 <DockPanel IsVisible="{Binding BrawlMineOld}">
-                    <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                    <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" Width="44" Height="44" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
                     <TextBlock Text="{i:Loc Brawl.Mine.EmptyOld}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>
             </StackPanel>

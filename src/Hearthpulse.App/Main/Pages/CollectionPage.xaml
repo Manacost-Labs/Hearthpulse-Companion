@@ -65,7 +65,8 @@
                             <TextBlock x:Name="DustGlyph" Text="{Binding DustGlyph, Mode=OneTime}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}"
                                        Margin="0,0,8,0" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="1" Text="{Binding Dust, Mode=OneTime}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            <Border Grid.Column="2" Style="{StaticResource Pill}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{i:Loc CollectionPage.Set.EstimateTip}"
+                            <!-- Graphite: "estimate" as a muted word, no chip box -->
+                            <Border Grid.Column="2" Background="Transparent" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{i:Loc CollectionPage.Set.EstimateTip}"
                                     Visibility="{Binding Estimate, Mode=OneTime, Converter={StaticResource Vis}}">
                                 <TextBlock Text="{i:Loc Collection.Mark.Estimate}" Style="{StaticResource Caption}" />
                             </Border>

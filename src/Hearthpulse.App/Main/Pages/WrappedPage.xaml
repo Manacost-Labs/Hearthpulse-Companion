@@ -92,7 +92,7 @@
             <!-- The hero card: the period with its arrows, one big number, the comparison, then three numbers; the recap's art in the corner -->
             <Border x:Name="HeroCard" Style="{StaticResource Card}" Padding="32,24" Margin="0,0,0,24" ClipToBounds="True">
                 <Grid>
-                    <Image Source="/Hearthpulse;component/Assets/ModeIcons/mode-recap-reward.png" Style="{StaticResource ModeArt}" Width="96" Height="96" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                    <Image Source="/Hearthpulse;component/Assets/ModeIcons/mode-star.png" Style="{StaticResource ModeArt}" Width="96" Height="96" HorizontalAlignment="Right" VerticalAlignment="Top" />
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="BackButton" Style="{StaticResource IconButton}" Content="&#xF0141;" Command="{Binding WrappedBack}" IsEnabled="{Binding WrappedCanGoBack}"
@@ -176,7 +176,9 @@
                                                 <Border Width="72" Height="72" CornerRadius="36" HorizontalAlignment="Left" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}"
                                                         BorderThickness="1" i:CardArt.Portrait="{Binding CardId}" c:CardPreview.CardId="{Binding CardId}" />
                                                 <TextBlock Text="{Binding Label}" Style="{StaticResource Label}" Margin="0,12,0,0" />
-                                                <TextBlock Text="{Binding Value}" Style="{StaticResource SlideValue}" Margin="0,4,0,4" MaxHeight="96" TextTrimming="CharacterEllipsis" />
+                                                <!-- One line in every column (a long name ends in an ellipsis, whole in the tooltip), so the columns match -->
+                                                <TextBlock Text="{Binding Value}" Style="{StaticResource SlideValue}" FontSize="{StaticResource FontSizeSubhead}" Margin="0,4,0,4" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding Value}" />
                                                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                             </StackPanel>
                                         </Border>
@@ -204,7 +206,12 @@
                                                     <ColumnDefinition Width="72" />
                                                     <ColumnDefinition Width="72" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                <!-- The mode's icon before its name (an empty square for a mode without one, so the names line up) -->
+                                                <DockPanel Margin="0,0,12,0">
+                                                    <Image DockPanel.Dock="Left" Source="{Binding Art, Converter={StaticResource ModeArtImage}}" Style="{StaticResource ModeArt}" Width="18" Height="18"
+                                                           Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                </DockPanel>
                                                 <ProgressBar Grid.Column="1" Style="{StaticResource FlatBar}" VerticalAlignment="Center" Value="{Binding Share, Mode=OneWay}" />
                                                 <TextBlock Grid.Column="2" Text="{Binding Games}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                                 <TextBlock Grid.Column="3" Text="{Binding Time}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" />

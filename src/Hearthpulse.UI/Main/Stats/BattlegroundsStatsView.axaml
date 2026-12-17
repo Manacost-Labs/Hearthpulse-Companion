@@ -40,10 +40,10 @@
                     <TextBlock DockPanel.Dock="Top" Text="{Binding RatingOffReason}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
                                IsVisible="{Binding BgRatingOffShown}" />
                     <!-- No games in the period: one line instead of a tall empty chart, so the tier lists stay in view -->
-                    <ContentControl DockPanel.Dock="Top" Classes="emptyState" Tag="&#xF012A;" Content="{Binding BgRatingEmpty}"
-                                    IsVisible="{Binding BgRatingChart, Converter={StaticResource Truthy}, ConverterParameter=!}" />
+                    <ContentControl DockPanel.Dock="Top" Classes="emptyState" Tag="&#xF012A;" Content="{Binding BgRatingNote}"
+                                    IsVisible="{Binding !BgRatingLine}" />
                     <c:StatsLineChart x:Name="RatingChart" Height="250" Axis="Number" Points="{Binding BgRatingChart}" HoverTemplate="{StaticResource BgHoverCard}"
-                                      EmptyText="{Binding BgRatingEmpty}" IsVisible="{Binding BgRatingChart, Converter={StaticResource Truthy}}" />
+                                      EmptyText="{Binding BgRatingEmpty}" IsVisible="{Binding BgRatingLine}" />
                 </DockPanel>
             </Border>
             <Border Classes="card" Classes.statsRight="{Binding BgRatingShown}" Classes.statsAll="{Binding !BgRatingShown}">

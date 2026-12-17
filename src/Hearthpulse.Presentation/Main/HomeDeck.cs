@@ -19,8 +19,14 @@ public sealed record HomeDeckBar(double Height, string Tip) : IImmutableView;
 /// deck's name, "56 % · 41 games" and its mana curve.
 /// </summary>
 public sealed record HomeDeck(string Key, string Name, string HeroCardId, string ArtCardId, string Line, IReadOnlyList<HomeDeckBar> Curve,
-    string WinRate = "", string Games = "", int WinSign = 0) : IImmutableView
+    string WinRate = "", string Games = "", int WinSign = 0, bool Few = false) : IImmutableView
 {
+    /// <summary>The win rate's colour key (DisplayRules.WinKey): Win, Loss, Even, or Few (dimmed).</summary>
+    public string WinKey => Few ? "Few" : WinSign switch { > 0 => "Win", < 0 => "Loss", _ => "Even" };
+
+    /// <summary>" · few games" after the games when there are too few to judge the win rate, else empty.</summary>
+    public string FewNote => Few ? " · " + Loc.T("Deck.Versions.FewGames") : "";
+
     /// <summary>The tallest bar of the curve, in pixels.</summary>
     public const double CurveHeight = 24;
 
@@ -52,8 +58,10 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
                 var art = deck.Select(c => c.Card!)
                     .OrderByDescending(c => c.IsLegendary).ThenByDescending(c => c.Cost).ThenBy(c => c.Name, StringComparer.Ordinal)
                     .FirstOrDefault(c => shown.Add(c.Id))?.Id ?? classHero(f.PlayerClass);
-                // Graphite: the win rate in its result colour (50 % and over green, under red), the games muted beside it
+                // Graphite: the win rate in its result colour (the app's one rule, MetaTiers.WinRateSign), dimmed with too
+                // few games to tell; the games muted beside it
                 var rate = f.Record.WinRate ?? 0;
+                var few = f.Record.Games < DeckDetails.SmallSample;
                 var winRate = rate.ToString("P0", CultureInfo.CurrentCulture);
                 var games = Loc.P("Stats.Games", f.Record.Games);
                 return new HomeDeck(
@@ -61,11 +69,12 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
                     f.Name,
                     classHero(f.PlayerClass),
                     art,
-                    winRate + " · " + games,
+                    few ? winRate + " · " + games + "\n" + DeckVersionsText.FewGamesTip : winRate + " · " + games,
                     CurveOf(deck.Select(c => (c.Card!.Cost, c.Copies))),
                     winRate,
                     " · " + games,
-                    rate >= 0.5 ? 1 : -1);
+                    few ? 0 : Hearthpulse.Core.Constructed.MetaTiers.WinRateSign(rate),
+                    few);
             })
             .ToList();
     }

@@ -43,7 +43,8 @@
         </Setter>
     </Style>
 
-    <!-- A win rate coloured on a scale: green from 53 %, red up to 47 %, plain text between (StatGroupRow.WinSign) -->
+    <!-- A win rate coloured on a scale: green from 53 %, red up to 47 %, plain text between (StatGroupRow.WinSign), muted with
+         too few games to tell (Few; the one rule of DisplayRules.WinKey) -->
     <Style x:Key="WinRateText" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Style.Triggers>
@@ -52,6 +53,9 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding WinSign}" Value="-1">
                 <Setter Property="Foreground" Value="{StaticResource Negative}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Few}" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Muted}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -285,7 +289,7 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource WinScaleBar}" Focusable="False" Margin="0,0,8,0" />
                         <Border Style="{StaticResource MarkCell}" Tag="{Binding WinMark}">
-                            <TextBlock Text="{Binding WinRate}" MinWidth="40" TextAlignment="Right" FontWeight="Bold" Style="{StaticResource WinRateText}" />
+                            <TextBlock Text="{Binding WinRate}" MinWidth="40" TextAlignment="Right" FontWeight="Bold" Style="{StaticResource WinRateText}" ToolTip="{Binding WinTip}" />
                         </Border>
                     </StackPanel>
                     <ContentControl Content="{Binding Vs}" ContentTemplate="{StaticResource VsGlobalTemplate}" HorizontalAlignment="Right" Focusable="False" />

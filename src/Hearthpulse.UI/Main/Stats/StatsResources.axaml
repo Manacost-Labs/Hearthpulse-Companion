@@ -118,8 +118,8 @@
                             <Border Width="1" HorizontalAlignment="Center" Background="{StaticResource Text}" Opacity="0.45" />
                         </Panel>
                         <Border Classes="markCell" Classes.best="{Binding WinBest}" Classes.worst="{Binding WinWorst}">
-                            <TextBlock Text="{Binding WinRate}" MinWidth="40" TextAlignment="Right" FontWeight="Bold"
-                                       Foreground="{Binding WinSign, Converter={StaticResource SignBrush}, ConverterParameter=text}" />
+                            <TextBlock Text="{Binding WinRate}" MinWidth="40" TextAlignment="Right" FontWeight="Bold" ToolTip.Tip="{Binding WinTip}"
+                                       Foreground="{Binding WinKey, Converter={StaticResource KeyBrush}}" />
                         </Border>
                     </StackPanel>
                     <ContentControl Content="{Binding Vs}" ContentTemplate="{StaticResource VsGlobalTemplate}" HorizontalAlignment="Right" />

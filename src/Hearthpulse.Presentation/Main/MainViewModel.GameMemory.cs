@@ -101,6 +101,14 @@ public sealed partial class MainViewModel
     /// <summary>The empty rating charts (home, My stats): play rated games, or with no client read <see cref="RatingOffReason"/>.</summary>
     public string BgRatingEmpty => ClientNotRead ? RatingOffReason : Loc.T("Stats.Bg.RatingEmpty");
 
+    /// <summary>My stats' MMR chart draws a line from two points; one point alone shows as a compact line of text instead (Graphite).</summary>
+    public bool BgRatingLine => _bgRatingChart.Count >= 2;
+
+    /// <summary>The compact box in place of the MMR chart: the one game's rating, or <see cref="BgRatingEmpty"/>.</summary>
+    public string BgRatingNote => _bgRatingChart.Count == 1 && !ClientNotRead
+        ? Loc.F("Stats.Bg.RatingOnePoint", _bgRatingChart[0].ChartLabel)
+        : BgRatingEmpty;
+
     /// <summary>My stats' MMR chart has earlier games' points while the client is not read: <see cref="RatingOffReason"/> stands over them.</summary>
     public bool BgRatingOffShown => ClientNotRead && _bgRatingChart.Count > 0;
 
@@ -109,6 +117,14 @@ public sealed partial class MainViewModel
 
     /// <summary>The empty rank chart: play ranked games, or with no client read <see cref="RankOffReason"/>.</summary>
     public string CtRankEmpty => ClientNotRead ? RankOffReason : Loc.T("Stats.Ct.RankEmpty");
+
+    /// <summary>The rank chart draws a line from two points, as <see cref="BgRatingLine"/>.</summary>
+    public bool CtRankLine => _ctRankChart.Count >= 2;
+
+    /// <summary>The compact box in place of the rank chart: the one game's rank, or <see cref="CtRankEmpty"/>.</summary>
+    public string CtRankNote => _ctRankChart.Count == 1 && !ClientNotRead
+        ? Loc.F("Stats.Ct.RankOnePoint", _ctRankChart[0].ChartLabel)
+        : CtRankEmpty;
 
     /// <summary>The rank chart has earlier games' points while the client is not read: <see cref="RankOffReason"/> stands over them.</summary>
     public bool CtRankOffShown => ClientNotRead && _ctRankChart.Count > 0;
@@ -178,10 +194,12 @@ public sealed partial class MainViewModel
         Raise(nameof(RatingOffReason));
         Raise(nameof(RankOffReason));
         Raise(nameof(BgRatingEmpty));
+        Raise(nameof(BgRatingNote));
         Raise(nameof(BgRatingOffShown));
         Raise(nameof(BgRatingShown));
         Raise(nameof(HomeRatingOffShown));
         Raise(nameof(CtRankEmpty));
+        Raise(nameof(CtRankNote));
         Raise(nameof(CtRankOffShown));
         RebuildBattlegroundsStats();
         RebuildConstructedStats();

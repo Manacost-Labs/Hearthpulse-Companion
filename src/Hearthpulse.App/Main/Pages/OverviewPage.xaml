@@ -184,7 +184,7 @@
                                                 </DockPanel>
                                                 <!-- The win rate in its result colour, the games muted -->
                                                 <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,8" TextTrimming="CharacterEllipsis" Typography.NumeralAlignment="Tabular" ToolTip="{Binding Line}">
-                                                    <Run Text="{Binding WinRate, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding WinSign, Converter={StaticResource SignBrush}}" /><Run Text="{Binding Games, Mode=OneWay}" />
+                                                    <Run Text="{Binding WinRate, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding WinKey, Converter={StaticResource KeyBrush}}" /><Run Text="{Binding Games, Mode=OneWay}" /><Run Text="{Binding FewNote, Mode=OneWay}" />
                                                 </TextBlock>
                                                 <!-- The mana curve, 0 to 7+ -->
                                                 <ItemsControl ItemsSource="{Binding Curve}" Height="24" HorizontalAlignment="Left" Focusable="False">

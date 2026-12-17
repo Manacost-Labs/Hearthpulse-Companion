@@ -29,10 +29,10 @@
                     <TextBlock DockPanel.Dock="Top" Text="{Binding RatingOffReason}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Visibility="{Binding BgRatingOffShown, Converter={StaticResource Vis}}" />
                     <!-- No games in the period: one line instead of a tall empty chart, so the tier lists stay in view -->
-                    <ContentControl DockPanel.Dock="Top" Style="{DynamicResource EmptyState}" Tag="&#xF012A;" Content="{Binding BgRatingEmpty}"
-                                    Visibility="{Binding BgRatingChart, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                    <ContentControl DockPanel.Dock="Top" Style="{DynamicResource EmptyState}" Tag="&#xF012A;" Content="{Binding BgRatingNote}"
+                                    Visibility="{Binding BgRatingLine, Converter={StaticResource Vis}, ConverterParameter=!}" />
                     <c:StatsLineChart x:Name="RatingChart" Height="250" Axis="Number" Points="{Binding BgRatingChart}" HoverTemplate="{StaticResource BgHoverCard}"
-                                      EmptyText="{Binding BgRatingEmpty}" Visibility="{Binding BgRatingChart, Converter={StaticResource Vis}}" />
+                                      EmptyText="{Binding BgRatingEmpty}" Visibility="{Binding BgRatingLine, Converter={StaticResource Vis}}" />
                 </DockPanel>
             </Border>
             <Border>

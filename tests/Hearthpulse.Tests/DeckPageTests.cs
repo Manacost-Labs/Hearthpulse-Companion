@@ -424,7 +424,11 @@ public sealed partial class DeckPageTests
 
         Assert.Equal(new[] { "Newest", "New", "Middle" }, home.Select(d => d.Name));
         Assert.Equal(new[] { "HERO_PALADIN", "HERO_MAGE", "HERO_PRIEST" }, home.Select(d => d.HeroCardId));
-        Assert.EndsWith(Hearthpulse.Core.Localization.Loc.P("Stats.Games", 1), home[0].Line, StringComparison.Ordinal);
+        // The tooltip line reads "100 % · 1 game"; with too few games to judge it adds the few-games note below, and the
+        // win rate is dimmed rather than coloured
+        Assert.EndsWith(Hearthpulse.Core.Localization.Loc.P("Stats.Games", 1), home[0].Line.Split('\n')[0], StringComparison.Ordinal);
+        Assert.EndsWith(Hearthpulse.Core.Stats.DeckVersionsText.FewGamesTip, home[0].Line, StringComparison.Ordinal);
+        Assert.Equal("Few", home[0].WinKey);
         // Each banner shows its own key card (the decks share these test cards), never stretched hero art
         Assert.Equal(home.Count, home.Select(d => d.ArtCardId).Distinct().Count());
         Assert.All(home, d => Assert.Equal(8, d.Curve.Count));

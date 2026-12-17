@@ -131,8 +131,16 @@ public sealed record VsGlobal(bool Shown, string Text, string Glyph, int Sign) :
 /// <summary>A group in a My Stats table (class, opponent class, archetype, game length).</summary>
 public sealed record StatGroupRow(string Label, string CardId, string Games, string Record, string WinRate, double WinFraction, VsGlobal Vs, int GameCount = 0) : IImmutableView
 {
-    /// <summary>The win rate's colour: +1 from 53 %, -1 up to 47 %, 0 between them and when there is no rate.</summary>
-    public int WinSign => WinRate == "—" ? 0 : MetaTiers.WinRateSign(WinFraction);
+    /// <summary>The win rate's colour: +1 from 53 %, -1 up to 47 %, 0 between them, when there is no rate and with too few games.</summary>
+    public int WinSign => WinRate == "—" || Few ? 0 : MetaTiers.WinRateSign(WinFraction);
+
+    /// <summary>Too few games to tell (when the count is known): the win rate is dimmed, with the reason in its tip.</summary>
+    public bool Few => GameCount > 0 && GameCount < DeckDetails.SmallSample;
+
+    public string WinTip => Few ? DeckVersionsText.FewGamesTip : Loc.T("Stats.Table.WinRate");
+
+    /// <summary>The win rate's colour key (<see cref="DisplayRules.WinKey"/>): Win, Loss, Even, or Few (dimmed).</summary>
+    public string WinKey => Few ? "Few" : WinSign switch { > 0 => "Win", < 0 => "Loss", _ => "Even" };
 
     /// <summary>+1 on the table's best win rate, -1 on its worst (groups with enough games only), else 0.</summary>
     public int WinMark { get; init; }
@@ -306,6 +314,8 @@ public sealed partial class MainViewModel
             {
                 Raise(nameof(BgRatingShown));
                 Raise(nameof(BgRatingOffShown));
+                Raise(nameof(BgRatingLine));
+                Raise(nameof(BgRatingNote));
             }
         }
     }
@@ -338,6 +348,8 @@ public sealed partial class MainViewModel
             if (Set(ref _ctRankChart, value))
             {
                 Raise(nameof(CtRankOffShown));
+                Raise(nameof(CtRankLine));
+                Raise(nameof(CtRankNote));
             }
         }
     }

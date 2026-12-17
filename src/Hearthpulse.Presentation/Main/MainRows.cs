@@ -76,8 +76,17 @@ public sealed record DeckRow(
     /// <summary>Too few games to tell: the win bar is faded.</summary>
     public bool Few => Games < Hearthpulse.Core.Stats.DeckDetails.SmallSample;
 
-    /// <summary>The win rate's colour: green from 50 %, red under it, plain text while there are too few games to tell.</summary>
-    public int WinSign => Games == 0 || Few ? 0 : WinFraction >= 0.5 ? 1 : -1;
+    /// <summary>
+    /// The win rate's colour, the one rule of every win rate in the app (<see cref="Hearthpulse.Core.Constructed.MetaTiers.WinRateSign"/>):
+    /// green from 53 %, red up to 47 %, plain text between; 0 with too few games, where the rate is dimmed (<see cref="Few"/>).
+    /// </summary>
+    public int WinSign => Games == 0 || Few ? 0 : Hearthpulse.Core.Constructed.MetaTiers.WinRateSign(WinFraction);
+
+    /// <summary>The win rate's tip: what it is, and with too few games that it says little yet.</summary>
+    public string WinTip => Few ? Hearthpulse.Core.Stats.DeckVersionsText.FewGamesTip : Loc.T("Main.Table.WinRate");
+
+    /// <summary>The win rate's colour key (<see cref="DisplayRules.WinKey"/>): Win, Loss, Even, or Few (dimmed).</summary>
+    public string WinKey => Few ? "Few" : WinSign switch { > 0 => "Win", < 0 => "Loss", _ => "Even" };
 
     public bool HasHero => HeroCardId.Length > 0;
 

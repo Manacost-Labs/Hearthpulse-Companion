@@ -39,6 +39,7 @@ internal static class DisplayRules
         "LEGENDARY" => "RarityLegendary",
         "Win" or "Won" or "CORE" => "Positive",
         "Loss" or "Lost" => "Negative",
+        "Even" => "Text",
         "ADDON" => "Info",
         _ => "Muted",
     };
@@ -63,6 +64,13 @@ internal static class DisplayRules
     /// </summary>
     public static string SoftKey(string? value) =>
         BrushKey(value) is "Positive" or "Negative" ? BrushKey(value) + "Soft" : "GrooveFill";
+
+    /// <summary>
+    /// A win rate's colour key, the one rule of every win rate in the app: "Few" (muted) with too few games to tell,
+    /// else "Win" from 53 %, "Loss" up to 47 % and "Even" (plain text) between (<see cref="Hearthpulse.Core.Constructed.MetaTiers.WinRateSign"/>).
+    /// </summary>
+    public static string WinKey(double? winRate, bool few) =>
+        winRate is not { } r ? "Even" : few ? "Few" : Hearthpulse.Core.Constructed.MetaTiers.WinRateSign(r) switch { > 0 => "Win", < 0 => "Loss", _ => "Even" };
 
     /// <summary><see cref="EdgeKey"/> when the converter parameter is "edge", <see cref="SoftKey"/> for "soft", else <see cref="BrushKey"/>.</summary>
     public static string BrushKey(string? value, object? parameter) => (parameter as string) switch

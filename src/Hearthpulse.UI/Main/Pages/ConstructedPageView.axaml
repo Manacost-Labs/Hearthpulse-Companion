@@ -134,10 +134,15 @@
                                                 <TextBlock Text="{Binding Record}" VerticalAlignment="Center" TextAlignment="Right" Classes="caption deckRecord tabular"
                                                            ToolTip.Tip="{i:Loc Main.Ct.RecordTip}" />
                                                 <Panel Classes="deckWin" VerticalAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Main.Table.WinRate}">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip.Tip="{Binding WinTip}">
                                                         <c:WinBar Width="80" Height="8" VerticalAlignment="Center" Fraction="{Binding WinFraction}" Games="{Binding Games}" Few="{Binding Few}" />
-                                                        <TextBlock Text="{Binding WinRate}" Width="50" TextAlignment="Right" FontWeight="Bold" Classes="tabular"
-                                                                   Foreground="{Binding WinSign, Converter={StaticResource SignBrush}, ConverterParameter=text}" />
+                                                        <StackPanel Width="56" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding WinRate}" TextAlignment="Right" FontWeight="Bold" Classes="tabular"
+                                                                       Foreground="{Binding WinKey, Converter={StaticResource KeyBrush}}" />
+                                                            <!-- Too few games to judge: the rate muted and said so -->
+                                                            <TextBlock Text="{i:Loc Deck.Versions.FewGames}" TextAlignment="Right" Classes="caption" FontSize="{StaticResource FontSizeSmall}"
+                                                                       IsVisible="{Binding Few}" />
+                                                        </StackPanel>
                                                     </StackPanel>
                                                 </Panel>
                                                 <TextBlock Grid.Column="3" Grid.RowSpan="2" Text="&#xF0142;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" HorizontalAlignment="Right" VerticalAlignment="Center" />

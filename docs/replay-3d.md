@@ -24,8 +24,10 @@ shows the player's page in the system web view. "Open in browser" shows the same
 no button, and Settings has no card. The build logs this at low importance.
 
 The installers pack the whole publish folder, so they carry `replay-player\` with no change of their own.
-`release.yml` and `ci.yml` do not check out hearthpulse-replay yet, so a release built by CI has no 3D replay until the
-workflow checks out the player and builds it (or downloads a built dist) before publishing.
+`release.yml` checks out the player's repository (the private `Manacost-Labs/Prometeusz`, its `main`) with the
+`PROMETEUSZ_TOKEN` secret (a fine-grained token, Contents: read on that repository), builds it with Node 22 and hands
+its dist to the build as the `HpReplayPlayerDist` environment variable. Without the secret the release is built without
+the player and the run shows a warning. `ci.yml` does not build the player: its tests cover the app without it.
 
 ## Folders
 

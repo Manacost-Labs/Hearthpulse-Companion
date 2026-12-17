@@ -34,7 +34,7 @@ public static class ReplayCapture
         else if (recorder.HasGame)
         {
             // What the log revealed by the end is only for a game that ended: an abandoned one may still be going on.
-            text = recorder.Text(new ReplayHeader { LocalRank = localRank, OpponentRank = opponentRank, Summary = Summary(record, null, null) with { MinionSleep = true } },
+            text = recorder.Text(new ReplayHeader { LocalRank = localRank, OpponentRank = opponentRank, Summary = Summary(record, null, null) with { MinionSleep = true, LiveText = true } },
                 postGame: !record.IsAbandoned);
         }
 

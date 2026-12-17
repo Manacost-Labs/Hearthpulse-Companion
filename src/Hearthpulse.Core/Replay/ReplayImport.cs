@@ -405,6 +405,7 @@ public static partial class ReplayImport
             DeityCardId = s.DeityCardId,
             DeitySigils = s.DeitySigils == true ? true : null,
             MinionSleep = s.MinionSleep == true ? true : null,
+            LiveText = s.LiveText == true ? true : null,
             Tribes = [.. tribes],
             HeroPowers = [.. powers],
             Trinkets = [.. trinkets],
@@ -439,7 +440,7 @@ public static partial class ReplayImport
     private const string Token = "[A-Z][A-Z0-9_]{0,31}";
     private const string CardTag = "(?:ATK|HEALTH|DAMAGE|ARMOR|COST|DURABILITY|TAUNT|DIVINE_SHIELD|STEALTH|FROZEN|SILENCED|POISONOUS|WINDFURY|REBORN|LIFESTEAL|DORMANT|IMMUNE|PREMIUM|DEATHRATTLE"
         + "|NUM_TURNS_IN_PLAY|NUM_ATTACKS_THIS_TURN|CHARGE|NON_KEYWORD_CHARGE|RUSH|UNTOUCHABLE|ACTIVATABLE_MINION|SHOW_SLEEP_ZZZ_OVERRIDE"
-        + "|QUEST_PROGRESS|QUEST_PROGRESS_TOTAL)";
+        + "|QUEST_PROGRESS|QUEST_PROGRESS_TOTAL|TAG_SCRIPT_DATA_NUM_1|TAG_SCRIPT_DATA_NUM_2)";
     private const string CardType = "(?:MINION|SPELL|WEAPON|HERO|HERO_POWER|LOCATION)";
 
     [GeneratedRegex("^HPR[0-9]{1,3}$", RegexOptions.CultureInvariant)]
@@ -470,7 +471,8 @@ public static partial class ReplayImport
         + "|-(?: ORIGIN=(?:start|drawn|created|returned|stolen|coin|unknown))?)"
         + "|X " + Id
         + "|V " + Id + " " + CardTag + " " + Value
-        + "|V [LO] (?:RESOURCES|RESOURCES_USED|TEMP_RESOURCES|OVERLOAD_LOCKED|OVERLOAD_OWED) " + Value
+        + "|V [LO] (?:RESOURCES|RESOURCES_USED|TEMP_RESOURCES|OVERLOAD_LOCKED|OVERLOAD_OWED"
+        + "|CURRENT_SPELLPOWER|SPELLPOWER_DOUBLE|HEALING_DOUBLE|SPELL_HEALING_DOUBLE) " + Value
         + "|V L (?:MULLIGAN_STATE|PLAYSTATE) " + Token
         + "|B"
         + "|[PUA] " + Id + " " + IdOrNone

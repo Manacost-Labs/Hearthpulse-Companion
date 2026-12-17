@@ -558,6 +558,75 @@ public sealed class ReplayRecorderTests
     }
 
     [Fact]
+    public void Spell_damage_and_its_doublings_are_written_for_both_players()
+    {
+        // As 34104_subspell.power.log (.hp-cache/ext-logs) has it: TAG_CHANGE Entity=IronMan#1571 tag=CURRENT_SPELLPOWER value=2.
+        var events = Record(
+            [
+                "DebugPrintPower() - TAG_CHANGE Entity=velox#21276 tag=CURRENT_SPELLPOWER value=1 ",
+                "DebugPrintPower() - TAG_CHANGE Entity=velox#21276 tag=CURRENT_SPELLPOWER value=2 ",
+                "DebugPrintPower() - TAG_CHANGE Entity=3 tag=SPELLPOWER_DOUBLE value=1 ",
+                "DebugPrintPower() - TAG_CHANGE Entity=3 tag=HEALING_DOUBLE value=1 ",
+                "DebugPrintPower() - TAG_CHANGE Entity=velox#21276 tag=SPELL_HEALING_DOUBLE value=1 ",
+                "DebugPrintPower() - TAG_CHANGE Entity=velox#21276 tag=CURRENT_SPELLPOWER value=0 ",
+            ]);
+
+        Assert.Equal(
+            ["V L CURRENT_SPELLPOWER 1", "V L CURRENT_SPELLPOWER 2", "V O SPELLPOWER_DOUBLE 1", "V O HEALING_DOUBLE 1",
+             "V L SPELL_HEALING_DOUBLE 1", "V L CURRENT_SPELLPOWER 0"],
+            events.Where(e => e.Contains("SPELLPOWER", StringComparison.Ordinal) || e.Contains("HEALING", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void A_hand_card_carries_its_script_data_and_a_card_in_play_does_not()
+    {
+        var events = Record(
+            [
+                .. Card(67, "CORE_CS2_120", "HAND", 1, "MINION", "tag=ATK value=2", "tag=TAG_SCRIPT_DATA_NUM_1 value=3"),
+                Tag(67, "TAG_SCRIPT_DATA_NUM_2", "5", player: 1),
+                Tag(67, "TAG_SCRIPT_DATA_NUM_1", "4", player: 1),
+                Zone(67, "PLAY", "CORE_CS2_120", player: 1),
+                Tag(67, "TAG_SCRIPT_DATA_NUM_1", "6", player: 1),
+                .. Card(68, "CS2_029", "PLAY", 1, "SPELL", "tag=TAG_SCRIPT_DATA_NUM_1 value=2"),
+            ]);
+
+        var inHand = events.Single(e => e.StartsWith("E ", StringComparison.Ordinal) && e.Contains(" L HAND ") && e.Contains("CORE_CS2_120"));
+        Assert.EndsWith(" CORE_CS2_120 MINION ATK=2 TAG_SCRIPT_DATA_NUM_1=3", inHand, StringComparison.Ordinal);
+        var id = IdOf(inHand);
+        Assert.Equal(
+            [$"V {id} TAG_SCRIPT_DATA_NUM_2 5", $"V {id} TAG_SCRIPT_DATA_NUM_1 4"],
+            events.Where(e => e.StartsWith("V ", StringComparison.Ordinal) && e.Contains("SCRIPT_DATA", StringComparison.Ordinal)));
+        Assert.DoesNotContain(events, e => e.Contains(" L PLAY ") && e.Contains("SCRIPT_DATA", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Live_text_lines_pass_the_import_filter()
+    {
+        var events = Record(
+            [
+                .. Card(67, "CORE_CS2_120", "HAND", 1, "MINION", "tag=ATK value=2", "tag=TAG_SCRIPT_DATA_NUM_1 value=3"),
+                Tag(67, "TAG_SCRIPT_DATA_NUM_2", "5", player: 1),
+                "DebugPrintPower() - TAG_CHANGE Entity=velox#21276 tag=CURRENT_SPELLPOWER value=2 ",
+                "DebugPrintPower() - TAG_CHANGE Entity=3 tag=SPELLPOWER_DOUBLE value=1 ",
+                "DebugPrintPower() - TAG_CHANGE Entity=3 tag=HEALING_DOUBLE value=1 ",
+                "DebugPrintPower() - TAG_CHANGE Entity=3 tag=SPELL_HEALING_DOUBLE value=1 ",
+            ]);
+        var header = new ReplayHeader { Summary = new ReplaySummary { Mode = "Ranked", LiveText = true } };
+        var text = ReplayFile.Write(header, events);
+
+        var clean = ReplayImport.Sanitize(text, Hearthpulse.Core.Cards.CardDb.Empty, out var error);
+
+        Assert.Equal(ReplayImportError.None, error);
+        Assert.Contains("\"liveText\":true", clean, StringComparison.Ordinal);
+        Assert.Contains("CORE_CS2_120 MINION ATK=2 TAG_SCRIPT_DATA_NUM_1=3", clean, StringComparison.Ordinal);
+        Assert.Contains("TAG_SCRIPT_DATA_NUM_2 5", clean, StringComparison.Ordinal);
+        Assert.Contains("V L CURRENT_SPELLPOWER 2", clean, StringComparison.Ordinal);
+        Assert.Contains("V O SPELLPOWER_DOUBLE 1", clean, StringComparison.Ordinal);
+        Assert.Contains("V O HEALING_DOUBLE 1", clean, StringComparison.Ordinal);
+        Assert.Contains("V O SPELL_HEALING_DOUBLE 1", clean, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Battlegrounds_games_go_to_the_battlegrounds_recorder()
     {
         var parser = new PowerParser(new DateOnly(2026, 10, 23));

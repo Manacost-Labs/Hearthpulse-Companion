@@ -57,13 +57,23 @@ public sealed partial class ReplayRecorder : IPowerListener
     /// <summary>A quest's or questline's progress, written for a face-up card in a secret zone.</summary>
     private static readonly HashSet<string> QuestTags = new(StringComparer.Ordinal) { "QUEST_PROGRESS", "QUEST_PROGRESS_TOTAL" };
 
+    /// <summary>
+    /// Numbers a card in hand shows in its text: a counter (<c>{0}</c>) or a value the card keeps (TAG_SCRIPT_DATA_NUM_1/2).
+    /// Written for a face-up card in hand only, where the text is read.
+    /// </summary>
+    private static readonly HashSet<string> ScriptTags = new(StringComparer.Ordinal) { GameTag.ScriptData1, GameTag.ScriptData2 };
+
     private const string TurnsInPlay = "NUM_TURNS_IN_PLAY";
     private const string AttacksThisTurn = "NUM_ATTACKS_THIS_TURN";
 
-    /// <summary>Player tags the replay shows: mana crystals and overload (both players), the local mulligan and result.</summary>
+    /// <summary>
+    /// Player tags the replay shows: mana crystals and overload (both players), the local mulligan and result. Spell
+    /// damage and the doubling of spell damage and healing (both players) change the numbers in a hand card's text.
+    /// </summary>
     private static readonly HashSet<string> PlayerTags = new(StringComparer.Ordinal)
     {
         "RESOURCES", "RESOURCES_USED", "TEMP_RESOURCES", "OVERLOAD_LOCKED", "OVERLOAD_OWED",
+        "CURRENT_SPELLPOWER", "SPELLPOWER_DOUBLE", "HEALING_DOUBLE", "SPELL_HEALING_DOUBLE",
     };
 
     private static readonly HashSet<string> LocalPlayerTags = new(StringComparer.Ordinal) { GameTag.MulliganState, GameTag.PlayState };

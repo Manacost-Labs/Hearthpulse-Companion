@@ -130,7 +130,7 @@ many lines follow; no names. Events (space-separated; `L`/`O` = local/opponent s
 | `D side count` | The side's deck now holds `count` cards |
 | `E n side zone pos card type [TAG=v ...]` | Card `n` now is in `zone` (`PLAY`, `GRAVEYARD`, `HAND`, `SECRET`) at `pos` (card `-` = card back); face-up tags follow |
 | `X n` | Card `n` left view (into a deck, a hidden zone under a new id, or set aside) |
-| `V n TAG v` | Face-up tag change (`n` may be `L`/`O` for the player: mana, the local mulligan state and result) |
+| `V n TAG v` | Face-up tag change (`n` may be `L`/`O` for the player: mana, spell damage, the local mulligan state and result) |
 | `B` | A card is about to be played: a step boundary (its `P` follows once the card left the hand) |
 | `P n target` | Card `n` played from hand (target `n` or `-`) |
 | `U n target` | Card `n` already on the table used: hero power, location |
@@ -170,7 +170,8 @@ The header adds `summary` (`ReplaySummary`): mode, game type, format, start (UTC
 opponent's hero, class and archetype (Constructed), result, turns, first/coin, deck code, place, rating before and
 after, tavern tier, anomaly, tribes, and for Battlegrounds the hero powers, trinkets, final board (stats, golden,
 keywords), hand at the end and the lobby's Deity (`deityDbfId`, `deityCardId`: see "Hero choice" below). No names, BattleTags, account ids or deck name. Constructed events are the grammar of
-format 3, with the tags of "Sleeping minions and quest progress" below added since 2026-12-17 (same format line).
+format 3, with the tags of "Sleeping minions and quest progress" and "Live card text" below added since 2026-12-17
+(same format line).
 
 ### Sleeping minions and quest progress (Constructed)
 
@@ -198,6 +199,24 @@ Nothing of these is written in a hand, a graveyard or for a card back. On the ar
 (917 events) they add 1.2 KB to 15.3 KB (7.8 %), 269 bytes packed (+6.7 %): one `NUM_TURNS_IN_PLAY` line per minion
 that stays a turn, a few Rush lines, the quest's progress. The import filter accepts them (`ReplayImport` grammar)
 and keeps `minionSleep`; an older Hearthpulse refuses a file with them on import (its grammar does not know them).
+
+### Live card text (Constructed)
+
+A hand card's text shows numbers the game changes: spell damage ("Deal *4* damage" with Spell Damage +1), doubled
+spell damage or healing, and counters (`{0}` in the text: "Costs (1) less for each ...", a card's stored value). Since
+2026-12-17 the recorder writes what that text reads, and the summary says so with `"liveText":true` (a reader shows
+the printed text in a file without it).
+
+| Tags | Line | Written for | When |
+|---|---|---|---|
+| `CURRENT_SPELLPOWER` `SPELLPOWER_DOUBLE` `HEALING_DOUBLE` `SPELL_HEALING_DOUBLE` | `V L TAG v` / `V O TAG v` | both players | every change |
+| `TAG_SCRIPT_DATA_NUM_1` `TAG_SCRIPT_DATA_NUM_2` | `E` (`TAG=v`, when not 0) and `V n TAG v` | a face-up card in `HAND` | every change while in hand |
+
+Real logs write the player tags by name (`TAG_CHANGE Entity=<player> tag=CURRENT_SPELLPOWER value=2`,
+34104_subspell.power.log of `.hp-cache/ext-logs`). Script data is not written for a card on the table, in a graveyard
+or for a card back. On the arena game of `.hp-cache/arena-logs` they add 69 bytes to 17.0 KB (31 bytes packed); on
+the spell-damage game of 34104_subspell.power.log 393 bytes to 91.4 KB (93 bytes packed). The import filter accepts
+them and keeps `liveText`; an older Hearthpulse refuses a file with them on import.
 
 Battlegrounds events, one space between tokens, nothing else on the line. Tokens: `n`, `t` - a replay id
 `[1-9][0-9]{0,6}`, `-` where a line allows none; `card` - a card id `[A-Za-z0-9_]{1,64}`; numbers (`secs`, `taken`,

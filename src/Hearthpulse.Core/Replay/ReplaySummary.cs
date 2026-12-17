@@ -68,6 +68,13 @@ public sealed record ReplaySummary
     /// </summary>
     public bool? MinionSleep { get; init; }
 
+    /// <summary>
+    /// Constructed: true when the file's events carry what a hand card's text reads (<c>docs/match-replay.md</c>, "Live
+    /// card text"): both players' spell damage and its doublings, a hand card's TAG_SCRIPT_DATA_NUM_1/2. Null in files
+    /// recorded before them, whose hand cards show their printed text.
+    /// </summary>
+    public bool? LiveText { get; init; }
+
     public IReadOnlyList<string> Tribes { get; init; } = [];
 
     /// <summary>Battlegrounds: hero power card ids at the end of the game.</summary>

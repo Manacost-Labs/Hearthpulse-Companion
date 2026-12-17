@@ -50,12 +50,13 @@ public sealed partial class ReplayRecorder
 
     /// <summary>
     /// A tag a face-up card's lines carry: <see cref="CardTags"/> always, <see cref="SleepTags"/> for a minion in play,
-    /// <see cref="QuestTags"/> for a card in a secret zone (a quest, a questline).
+    /// <see cref="QuestTags"/> for a card in a secret zone (a quest, a questline), <see cref="ScriptTags"/> for a card in hand.
     /// </summary>
     private static bool Writes(Entity entity, Shown shown, string tag) =>
         CardTags.Contains(tag)
         || (SleepTags.Contains(tag) && shown.Zone == "PLAY" && entity.CardType == "MINION")
-        || (QuestTags.Contains(tag) && shown.Zone == "SECRET");
+        || (QuestTags.Contains(tag) && shown.Zone == "SECRET")
+        || (ScriptTags.Contains(tag) && shown.Zone == "HAND");
 
     /// <summary>
     /// Whether a change of a sleep tag can change whether the minion sleeps. NUM_TURNS_IN_PLAY counts every turn start:

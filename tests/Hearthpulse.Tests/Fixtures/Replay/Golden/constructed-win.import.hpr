@@ -1,5 +1,5 @@
 HPR4
-{"kind":"constructed","summary":{"mode":"Ranked","gameType":"GT_RANKED","format":"FT_STANDARD","startedAt":"@STARTED@","seconds":0,"heroCardId":"HERO_09","playerClass":"","opponentHeroCardId":"HERO_08","result":"Win","turns":3,"placement":0,"tavernTier":0,"minionSleep":true,"tribes":[],"heroPowers":[],"trinkets":[],"finalBoard":[],"finalHand":[]},"truncated":false,"events":9}
+{"kind":"constructed","summary":{"mode":"Ranked","gameType":"GT_RANKED","format":"FT_STANDARD","startedAt":"@STARTED@","seconds":0,"heroCardId":"HERO_09","playerClass":"","opponentHeroCardId":"HERO_08","result":"Win","turns":3,"placement":0,"tavernTier":0,"minionSleep":true,"liveText":true,"tribes":[],"heroPowers":[],"trinkets":[],"finalBoard":[],"finalHand":[]},"truncated":false,"events":9}
 E 1 L PLAY 0 HERO_09 HERO HEALTH=30
 E 2 O PLAY 0 HERO_08 HERO HEALTH=30
 E 3 L HAND 0 CORE_CS2_004 SPELL

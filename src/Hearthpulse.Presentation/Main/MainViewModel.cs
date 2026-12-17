@@ -104,7 +104,17 @@ public sealed partial class MainViewModel : Observable
 
     /// <summary>Settings → About: Power.log lines the parser skipped since start (empty when none).</summary>
     public string ParseErrorsText { get => _parseErrorsText; private set => Set(ref _parseErrorsText, value); }
-    public string Busy { get => _busy; set => Set(ref _busy, value); }
+    public string Busy
+    {
+        get => _busy;
+        set
+        {
+            if (Set(ref _busy, value))
+            {
+                RaiseBusyPlace();
+            }
+        }
+    }
 
     // ---- history-derived ------------------------------------------------------------------
     private IReadOnlyList<GameRow> _recent = Array.Empty<GameRow>();

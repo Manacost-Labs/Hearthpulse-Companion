@@ -30,6 +30,21 @@ public sealed partial class MainViewModel
         Busy = text?.Invoke() ?? string.Empty;
     }
 
+    /// <summary>
+    /// The busy line in the top bar, over the page: on every page but Brawl, whose banner carries it as its own muted
+    /// line (<see cref="BusyInBanner"/>), so it does not float detached above the banner's art.
+    /// </summary>
+    public bool BusyInTopBar => Busy.Length > 0 && _shownPage != "Brawl";
+
+    /// <summary>The busy line under the Brawl banner's subtitle, while the Brawl page is shown; the top bar's is hidden then.</summary>
+    public bool BusyInBanner => Busy.Length > 0 && _shownPage == "Brawl";
+
+    private void RaiseBusyPlace()
+    {
+        Raise(nameof(BusyInTopBar));
+        Raise(nameof(BusyInBanner));
+    }
+
     private void ReshowBusy()
     {
         if (_busyText is not null)

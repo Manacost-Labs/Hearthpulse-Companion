@@ -346,6 +346,12 @@ internal static partial class OffscreenRenderer
         await Task.Delay(1000);
         await Save(main, Path.Combine(folder, "main-brawl.png"));
 
+        // main-brawl-busy.png: the start-up busy line, which the Brawl banner carries under its subtitle.
+        host.Main.Busy = Hearthpulse.Core.Localization.Loc.T("Host.Busy.LoadingCards");
+        await Task.Delay(800);
+        await Save(main, Path.Combine(folder, "main-brawl-busy.png"));
+        host.Main.Busy = string.Empty;
+
         var (width, height) = (main.Width, main.Height);
         main.Width = 420;
         main.Height = 1800;

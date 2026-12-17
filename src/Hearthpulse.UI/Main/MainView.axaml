@@ -343,7 +343,7 @@
                 <!-- Top bar: what runs in the background on the left (only while something does), the update and the site link on the right -->
                 <!-- A dock, not a horizontal stack: the stack measures the line at infinite width, so the ellipsis never showed.
                      A long message (Hearthstone not found, startup problem) is read in full in the tip. -->
-                <DockPanel Name="BusyLine" Margin="40,0,320,0" VerticalAlignment="Center" IsVisible="{Binding Busy, Converter={StaticResource Truthy}}">
+                <DockPanel Name="BusyLine" Margin="40,0,320,0" VerticalAlignment="Center" IsVisible="{Binding BusyInTopBar}">
                     <ToolTip.Tip>
                         <StackPanel MaxWidth="420">
                             <TextBlock Text="{Binding Busy}" TextWrapping="Wrap" />
@@ -410,7 +410,7 @@
                         <Grid Name="ArenaBannerHead" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
                             <c:PageBanner Title="{i:Loc Main.Mode.Arena}" Subtitle="{i:Loc Banner.Arena.Subtitle}" />
                             <Border Grid.Row="1" Classes="bannerOverlap" IsVisible="{Binding ArenaStatTiles, Converter={StaticResource Truthy}}">
-                                <ItemsControl Name="ArenaStatTiles" ItemsSource="{Binding ArenaStatTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,1" />
+                                <ItemsControl Name="ArenaStatTiles" ItemsSource="{Binding ArenaStatTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,1" ClipToBounds="False" />
                             </Border>
                         </Grid>
                         <s:ArenaStatsView Name="ArenaStats" />
@@ -420,7 +420,15 @@
                 <!-- ===== Tavern Brawl ===== -->
                 <ScrollViewer Name="PageBrawl" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
                     <StackPanel>
-                        <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24" />
+                        <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24">
+                            <!-- The busy line ("Loading card data…") under the subtitle, not floating in the top bar over the banner's
+                                 art (MainViewModel.BusyInBanner): keeps its room inside the banner, lit only while something runs -->
+                            <DockPanel Name="BrawlBusy" Height="20" i:ContentMotion.Lit="{Binding BusyInBanner}" AutomationProperties.LiveSetting="Polite"
+                                       Background="Transparent" ToolTip.Tip="{Binding Busy}">
+                                <TextBlock Text="&#xF04E6;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                <TextBlock Text="{Binding Busy}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </c:PageBanner>
                         <s:BrawlView />
                     </StackPanel>
                 </ScrollViewer>

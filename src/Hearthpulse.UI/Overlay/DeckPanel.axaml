@@ -22,27 +22,33 @@
             <Grid Classes="tileRow cardRow" Classes.empty="{Binding Empty}" Classes.changed="{Binding Changed}" Classes.legendary="{Binding Legendary}"
                   Margin="0,0,0,1" ColumnDefinitions="*,Auto" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
                 <Border Classes="capsule">
-                    <Panel>
-                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="56" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                        <Rectangle Classes="tileFade" Width="56" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                    <!-- [gem][name][art fading in] 4 [count chip column, 16 wide, kept even with no chip] 4 [%] - the art ends before the chip -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                        </Grid.ColumnDefinitions>
+                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="44" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                        <Rectangle Classes="tileFade" Width="44" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                        <!-- The chip: a bold number on a faint 16 square, no padding box (the shared countBadge look, sized down here) -->
+                        <Border Grid.Column="1" Classes="countBadge" Width="16" MinWidth="16" Height="16" Padding="0" Margin="0" HorizontalAlignment="Center" IsVisible="{Binding ShowCount}">
+                            <TextBlock Classes="countText tabular" Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
                         <DockPanel Margin="1,0,3,0">
                             <c:ManaCost Classes="cost" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                            <Border Classes="countBadge" DockPanel.Dock="Right" IsVisible="{Binding ShowCount}">
-                                <TextBlock Classes="countText" Text="{Binding Count}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
                             <TextBlock DockPanel.Dock="Left" Text="&#xF0674;" Classes="icon" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Accent}" Margin="0,0,4,0"
                                        VerticalAlignment="Center" IsVisible="{Binding Created}" />
-                            <TextBlock Classes="tileName" Text="{Binding Name}" Margin="0,0,12,0" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Classes="tileName" Text="{Binding Name}" Margin="0,0,4,0" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </DockPanel>
-                        <Border Classes="rowFlash" />
-                    </Panel>
+                        <Border Grid.ColumnSpan="2" Classes="rowFlash" />
+                    </Grid>
                 </Border>
                 <Border Classes="rarityEdge" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
                 <!-- The draw chance: the row's right column, on the flat row surface right after the art (Graphite) -->
-                <Border Grid.Column="1" Background="{StaticResource Row}" Padding="2,0,6,0"
+                <Border Grid.Column="1" Background="{StaticResource Row}" Padding="4,0,4,0"
                         IsVisible="{Binding $parent[ItemsControl].((o:OverlayViewModel)DataContext).ShowChance, FallbackValue=True}">
-                    <TextBlock Classes="tabular" Text="{Binding Chance}" Width="31" TextAlignment="Right" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
+                    <TextBlock Classes="tabular" Text="{Binding Chance}" Width="30" TextAlignment="Right" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}"
                                VerticalAlignment="Center" />
                 </Border>
             </Grid>

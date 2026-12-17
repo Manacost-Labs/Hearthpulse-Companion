@@ -97,7 +97,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <DockPanel VerticalAlignment="Center">
-                            <Border DockPanel.Dock="Left" Width="64" Height="64" Style="{StaticResource StatsPortrait}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2"
+                            <Border DockPanel.Dock="Left" Width="64" Height="64" Style="{StaticResource StatsPortrait}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
                                     i:CardArt.Portrait="{Binding Header.Local.HeroCardId}" ToolTip="{Binding Header.Local.Hero}" />
                             <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Header.Local.Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeIcon}" TextTrimming="CharacterEllipsis" />

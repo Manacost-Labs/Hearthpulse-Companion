@@ -121,7 +121,7 @@
                                             <DockPanel>
                                             <!-- The class hero, a square thumb at the row's edge -->
                                             <Border Name="DeckHero" DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center"
-                                                    CornerRadius="{StaticResource RadiusSmall}" ClipToBounds="True" Background="{StaticResource Surface3}"
+                                                    CornerRadius="18" ClipToBounds="True" Background="{StaticResource Surface3}"
                                                     BorderBrush="{StaticResource Border}" BorderThickness="1" IsVisible="{Binding HasHero}"
                                                     i:CardArt.Portrait="{Binding HeroCardId}" />
                                             <Grid Classes="deckRow" i:Tight.Below="560" ColumnDefinitions="*,Auto,Auto,22" RowDefinitions="Auto,Auto">

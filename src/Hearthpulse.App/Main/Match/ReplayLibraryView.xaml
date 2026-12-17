@@ -41,7 +41,7 @@
 
             <!-- A hero power or trinket: a round portrait, the full card on hover -->
             <DataTemplate x:Key="Chip" DataType="{x:Type mt:LibraryChip}">
-                <Border Width="22" Height="22" Margin="0,0,2,0" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}"
+                <Border Width="22" Height="22" Margin="0,0,2,0" CornerRadius="11" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}"
                         BorderThickness="1" i:CardArt.Portrait="{Binding CardId}" c:CardPreview.CardId="{Binding CardId}" ToolTip="{Binding Tooltip}" />
             </DataTemplate>
 

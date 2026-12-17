@@ -34,27 +34,34 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource OverlayCapsule}">
+                        <!-- [gem][name][art fading in] 4 [count chip column, 16 wide, kept even with no chip] 4 [%] - the art ends before the chip -->
                         <Grid>
-                            <Image x:Name="Art" i:CardArt.Tile="{Binding CardId}" Width="56" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                            <Rectangle x:Name="Fade" Width="56" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                            </Grid.ColumnDefinitions>
+                            <Image x:Name="Art" i:CardArt.Tile="{Binding CardId}" Width="44" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                            <Rectangle x:Name="Fade" Width="44" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                            <!-- The chip: a bold number on a faint 16 square, no padding box (the shared badge look, sized down here) -->
+                            <Border x:Name="Copies" Grid.Column="1" Style="{StaticResource OverlayCountBadge}" Width="16" MinWidth="16" Height="16" Padding="0" Margin="0" HorizontalAlignment="Center"
+                                    Visibility="{Binding ShowCount, Converter={StaticResource Vis}}">
+                                <TextBlock x:Name="CountText" Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="Bold" Foreground="{StaticResource Text}" Typography.NumeralAlignment="Tabular"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
                             <DockPanel Margin="1,0,3,0">
                                 <c:ManaCost x:Name="Gem" Style="{StaticResource CostChip}" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                                <Border x:Name="Copies" Style="{StaticResource OverlayCountBadge}" DockPanel.Dock="Right" Visibility="{Binding ShowCount, Converter={StaticResource Vis}}">
-                                    <TextBlock x:Name="CountText" Text="{Binding Count}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
                                 <TextBlock DockPanel.Dock="Left" Text="&#xF0674;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Accent}" Margin="0,0,4,0"
                                            VerticalAlignment="Center" Visibility="{Binding Created, Converter={StaticResource Vis}}" />
-                                <TextBlock x:Name="CardName" Text="{Binding Name}" Margin="0,0,12,0" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <TextBlock x:Name="CardName" Text="{Binding Name}" Margin="0,0,4,0" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             </DockPanel>
-                            <Border x:Name="Flash" Style="{StaticResource OverlayRowFlash}" />
+                            <Border x:Name="Flash" Grid.ColumnSpan="2" Style="{StaticResource OverlayRowFlash}" />
                         </Grid>
                     </Border>
                     <Border x:Name="Edge" Style="{StaticResource OverlayRarityEdge}" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
                     <!-- The draw chance: the row's right column, on the flat row surface right after the art (Graphite) -->
-                    <Border Grid.Column="1" Background="{StaticResource Row}" Padding="2,0,6,0"
+                    <Border Grid.Column="1" Background="{StaticResource Row}" Padding="4,0,4,0"
                             Visibility="{Binding DataContext.ShowChance, RelativeSource={RelativeSource AncestorType=o:DeckPanel}, Converter={StaticResource Vis}}">
-                        <TextBlock Text="{Binding Chance}" Width="31" TextAlignment="Right" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
+                        <TextBlock Text="{Binding Chance}" Width="30" TextAlignment="Right" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}"
                                    VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
                     </Border>
                 </Grid>

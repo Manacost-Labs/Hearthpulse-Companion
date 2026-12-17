@@ -105,8 +105,9 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <!-- Hero and deck thumbnails are round in Graphite (a circle at any size; the rest of the look stays square) -->
     <Style x:Key="StatsPortrait" TargetType="Border">
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="CornerRadius" Value="999" />
         <Setter Property="Background" Value="{StaticResource Surface4}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />

@@ -13,6 +13,7 @@
                 <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
                 <ResourceDictionary Source="/Hearthpulse;component/Main/Pages/LibraryLook.xaml" />
                 <ResourceDictionary Source="/Hearthpulse;component/Main/Stats/StatsResources.xaml" />
+                <ResourceDictionary Source="/Hearthpulse;component/Main/Pages/GraphitePages.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- A slide's leading line: a label over a large value ("Your day" / "Saturday") -->
@@ -24,7 +25,13 @@
                 <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="Margin" Value="0,4,0,12" />
             </Style>
-            <!-- A number of the hero's three: the value, then what it is, then a detail -->
+            <!-- A number of the hero's three: the value, then what it is, then a detail; the second and third after a 1px rule -->
+            <Style x:Key="TrioColumn" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
+                <Setter Property="BorderThickness" Value="1,0,0,0" />
+                <Setter Property="Padding" Value="16,0,0,0" />
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
             <Style x:Key="TrioValue" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
                 <Setter Property="FontWeight" Value="Bold" />
@@ -42,7 +49,7 @@
                     <!-- The count's line keeps its height with no count (a day without games, every hour): the bases line up -->
                     <TextBlock Text="{Binding Count}" Style="{StaticResource Caption}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" MinHeight="16" />
                     <Grid Height="96">
-                        <Border x:Name="Bar" Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource AccentContainer}" />
+                        <Border x:Name="Bar" Height="{Binding Height}" VerticalAlignment="Bottom" Background="{StaticResource AccentContainer}" />
                     </Grid>
                     <Border Height="1" Background="{StaticResource Outline}" />
                     <!-- The label may run past its narrow bar -->
@@ -82,10 +89,10 @@
                 </StackPanel>
             </c:PageBanner>
 
-            <!-- The hero card: the period with its arrows, one big number over a glow, the comparison, then three numbers -->
+            <!-- The hero card: the period with its arrows, one big number, the comparison, then three numbers; the recap's art in the corner -->
             <Border x:Name="HeroCard" Style="{StaticResource Card}" Padding="32,24" Margin="0,0,0,24" ClipToBounds="True">
                 <Grid>
-                    <Border Width="160" Height="160" HorizontalAlignment="Right" VerticalAlignment="Top" Background="{StaticResource MotifBrush}" Opacity="0.5" IsHitTestVisible="False" />
+                    <Image Source="/Hearthpulse;component/Assets/ModeIcons/mode-recap-reward.png" Style="{StaticResource ModeArt}" Width="96" Height="96" HorizontalAlignment="Right" VerticalAlignment="Top" />
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="BackButton" Style="{StaticResource IconButton}" Content="&#xF0141;" Command="{Binding WrappedBack}" IsEnabled="{Binding WrappedCanGoBack}"
@@ -108,11 +115,10 @@
 
                         <StackPanel x:Name="HeroNumbers" i:Motion.RevealOnShow="True" Visibility="{Binding HasRecap, Converter={StaticResource Vis}}">
                             <Grid HorizontalAlignment="Left">
-                                <Ellipse Width="360" Height="240" Fill="{StaticResource Glow}" Margin="-120,-80,-120,-80" IsHitTestVisible="False" />
                                 <StackPanel>
-                                    <!-- Ideal formatting: the window's Display mode draws no glyph this large with a gradient brush -->
-                                    <TextBlock x:Name="HeroNumber" Text="{Binding Recap.Number}" FontFamily="{StaticResource DisplayFont}" FontWeight="ExtraBold" FontSize="{StaticResource FontSizeHero}"
-                                               Foreground="{StaticResource GildedText}" Margin="0,16,0,0" TextOptions.TextFormattingMode="Ideal" />
+                                    <!-- Ideal formatting: the window's Display mode draws glyphs this large poorly -->
+                                    <TextBlock x:Name="HeroNumber" Text="{Binding Recap.Number}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeHero}"
+                                               Foreground="{StaticResource StatText}" Margin="0,16,0,0" TextOptions.TextFormattingMode="Ideal" />
                                     <TextBlock Text="{Binding Recap.Caption}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Background="Transparent" ToolTip="{Binding Recap.DeltaTip}"
                                                 Visibility="{Binding Recap.HasDelta, Converter={StaticResource Vis}}">
@@ -124,21 +130,25 @@
                                 </StackPanel>
                             </Grid>
                             <StackPanel Visibility="{Binding Recap.HasGames, Converter={StaticResource Vis}}">
-                                <c:Wave Width="168" HorizontalAlignment="Left" Margin="0,24" IsHitTestVisible="False" />
+                                <Border Height="1" Background="{StaticResource CardEdge}" Margin="0,24" IsHitTestVisible="False" />
                                 <UniformGrid Rows="1">
                                     <StackPanel Background="Transparent" ToolTip="{Binding Recap.HoursTip}">
                                         <TextBlock Text="{Binding Recap.Hours}" Style="{StaticResource TrioValue}" />
                                         <TextBlock Text="{i:Loc Wrapped.Hours.Label}" Style="{StaticResource TrioLabel}" />
                                     </StackPanel>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Recap.WinRate}" Style="{StaticResource TrioValue}" />
-                                        <TextBlock Text="{i:Loc Wrapped.WinRate.Label}" Style="{StaticResource TrioLabel}" />
-                                        <TextBlock Text="{Binding Recap.WinRateDetail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <StackPanel Background="Transparent" ToolTip="{i:Loc Wrapped.Streak.Tip}">
-                                        <TextBlock Text="{Binding Recap.Streak}" Style="{StaticResource TrioValue}" />
-                                        <TextBlock Text="{Binding Recap.StreakLabel}" Style="{StaticResource TrioLabel}" />
-                                    </StackPanel>
+                                    <Border Style="{StaticResource TrioColumn}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Recap.WinRate}" Style="{StaticResource TrioValue}" />
+                                            <TextBlock Text="{i:Loc Wrapped.WinRate.Label}" Style="{StaticResource TrioLabel}" />
+                                            <TextBlock Text="{Binding Recap.WinRateDetail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource TrioColumn}" ToolTip="{i:Loc Wrapped.Streak.Tip}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Recap.Streak}" Style="{StaticResource TrioValue}" />
+                                            <TextBlock Text="{Binding Recap.StreakLabel}" Style="{StaticResource TrioLabel}" />
+                                        </StackPanel>
+                                    </Border>
                                 </UniformGrid>
                             </StackPanel>
                         </StackPanel>
@@ -160,7 +170,8 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type m:RecapTile}">
-                                        <Border Style="{StaticResource TileCard}" Padding="16" Margin="0,0,12,0">
+                                        <!-- Graphite: a flat column, no tile box inside the card -->
+                                        <Border Padding="0,0,16,0" Margin="0,0,12,0">
                                             <StackPanel>
                                                 <Border Width="72" Height="72" CornerRadius="36" HorizontalAlignment="Left" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}"
                                                         BorderThickness="1" i:CardArt.Portrait="{Binding CardId}" c:CardPreview.CardId="{Binding CardId}" />
@@ -194,7 +205,7 @@
                                                     <ColumnDefinition Width="72" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                                <ProgressBar Grid.Column="1" Style="{StaticResource ShareBar}" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Value="{Binding Share, Mode=OneWay}" />
+                                                <ProgressBar Grid.Column="1" Style="{StaticResource FlatBar}" VerticalAlignment="Center" Value="{Binding Share, Mode=OneWay}" />
                                                 <TextBlock Grid.Column="2" Text="{Binding Games}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                                 <TextBlock Grid.Column="3" Text="{Binding Time}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                                 <TextBlock Grid.Column="4" Text="{Binding Record}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -239,13 +250,12 @@
                     </Border>
 
                     <!-- Battlegrounds solo: games, first places, top 4, average place -->
-                    <Border Style="{StaticResource Card}" Margin="0,0,0,24" Visibility="{Binding Recap.HasBattlegrounds, Converter={StaticResource Vis}}">
-                        <StackPanel>
-                            <c:Ornament Text="{i:Loc Main.Mode.Battlegrounds}" Icon="&#xF01A5;" Size="13" Margin="0,0,0,12" />
-                            <ItemsControl ItemsSource="{Binding Recap.Battlegrounds}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" />
-                            <TextBlock Text="{i:Loc Wrapped.Bg.SoloNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
+                    <!-- Graphite: the heading and the tile strip straight on the page, not tiles boxed in a card -->
+                    <StackPanel Margin="0,0,0,24" Visibility="{Binding Recap.HasBattlegrounds, Converter={StaticResource Vis}}">
+                        <c:Ornament Text="{i:Loc Main.Mode.Battlegrounds}" Icon="&#xF01A5;" Size="13" Margin="0,0,0,12" />
+                        <ItemsControl ItemsSource="{Binding Recap.Battlegrounds}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" />
+                        <TextBlock Text="{i:Loc Wrapped.Bg.SoloNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
                 </StackPanel>
 
                 <!-- Achievements completed in the period: how many, their points, the latest ten -->

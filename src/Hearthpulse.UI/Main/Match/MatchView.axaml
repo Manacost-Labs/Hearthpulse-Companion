@@ -114,7 +114,7 @@
                         </DockPanel>
                         <!-- The result: a plate in the result's colour (styles resultPlate.win / .loss) -->
                         <Border Classes="result resultPlate" Classes.win="{Binding Header.Won}" Classes.loss="{Binding Header.Lost}"
-                                MinWidth="150" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="1.5" Padding="22,8,22,10" Margin="18,0" VerticalAlignment="Center">
+                                MinWidth="150" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="0,0,0,2" Padding="24,8,24,8" Margin="16,0" VerticalAlignment="Center">
                             <StackPanel HorizontalAlignment="Center">
                                 <Panel HorizontalAlignment="Center">
                                     <TextBlock Text="&#xF023B;" Classes="icon resultGlyph neutral" FontSize="{StaticResource FontSizeSubhead}" Foreground="{Binding Header.ResultKey, Converter={StaticResource KeyBrush}}" />

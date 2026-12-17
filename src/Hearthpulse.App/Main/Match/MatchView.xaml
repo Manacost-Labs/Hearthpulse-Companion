@@ -116,7 +116,8 @@
                             </StackPanel>
                         </DockPanel>
                         <!-- The result: a plate in the result's colour (win / top half green, loss red, anything else neutral) -->
-                        <Border Grid.Column="1" MinWidth="150" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="1.5" Padding="22,8,22,10" Margin="18,0" VerticalAlignment="Center">
+                        <!-- Graphite: a tinted plate with the result's colour as a 2 px bar along its foot, no frame -->
+                        <Border Grid.Column="1" MinWidth="150" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="0,0,0,2" Padding="24,8,24,8" Margin="16,0" VerticalAlignment="Center">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Background" Value="{StaticResource Surface3}" />

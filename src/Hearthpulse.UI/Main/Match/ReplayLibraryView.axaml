@@ -92,20 +92,23 @@
             <DataTemplate x:Key="CardResult" x:DataType="mt:LibraryCard">
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <Border CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" Background="{StaticResource Surface3}">
-                            <TextBlock Text="{Binding Result}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
+                        <!-- Graphite: the result as a tinted pill of one width, as on the home page's recent games -->
+                        <Border CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" MinWidth="88" Background="{Binding ResultKey, Converter={StaticResource KeyBrush}, ConverterParameter=soft}">
+                            <TextBlock Text="{Binding Result}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center"
+                                       Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
                         </Border>
-                        <TextBlock Text="{Binding Rating}" Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding Rating}" Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Classes="tabular"
                                    Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip.Tip="{i:Loc Main.Game.RatingChange}" />
                     </StackPanel>
-                    <TextBlock Text="{Binding When}" Classes="caption" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding When}" />
+                    <TextBlock Text="{Binding When}" Classes="caption tabular" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding When}" />
                 </StackPanel>
             </DataTemplate>
 
             <DataTemplate x:Key="LibraryCard" x:DataType="mt:LibraryCard">
                 <Button Classes="bare libraryCard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Library.CardTip}"
                         Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Open}" CommandParameter="{Binding}">
-                    <Border Classes="plate" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Margin="0,0,0,4">
+                    <!-- Graphite: a table row, flat with a 1 px line under it; the hover fill stays -->
+                    <Border Classes="plate" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
                         <StackPanel>
                             <!-- Both kinds share the outer columns (hero 56 · ... · result 150 · actions 128): the result, the date
                                  and the buttons line up down the list. The result column fits the longest date and duration
@@ -196,7 +199,7 @@
 
     <UserControl.Styles>
         <Style Selector="Border.plate">
-            <Setter Property="Background" Value="{StaticResource Row}" />
+            <Setter Property="Background" Value="Transparent" />
             <Setter Property="Transitions">
                 <Transitions>
                     <BrushTransition Property="Background" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />

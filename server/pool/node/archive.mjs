@@ -95,6 +95,16 @@ export class CaptureArchive {
     const space = fs.statfsSync(this.root);
     if (space.bavail * space.bsize < this.minFreeBytes + extra) fail(503, 'disk_pressure');
   }
+  /**
+   * Room for a write to the shared tables (/v1/games, /v1/events...): those rows live in pool.sqlite, which the
+   * metadata budget counts, not in the capture archive. A full capture archive must not refuse plain game rows
+   * (18.12.2026: 268 MB of captures turned every POST /v1/games into archive_pressure).
+   */
+  rowPressure(extra) {
+    if (this.metadata().bytes > this.maxMetadataBytes) fail(503, 'metadata_pressure');
+    const space = fs.statfsSync(this.root);
+    if (space.bavail * space.bsize < this.minFreeBytes + extra) fail(503, 'disk_pressure');
+  }
   /** Replay the non-rollback revocation ledger before serving anything, clean orphan writes and interrupted work. */
   async recover() {
     return this.queue.run(async () => {

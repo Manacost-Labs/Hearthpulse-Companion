@@ -195,6 +195,9 @@ test('chunks of failed and unfinished uploads stay in the archive budget until t
   const refused = await f.post('chunks', chunk(bytes, 0, third));
   assert.equal(refused.status, 503);
   assert.equal((await refused.json()).error, 'archive_pressure');
+  // Game rows live in pool.sqlite, not the capture archive: a full archive does not refuse them (18.12.2026).
+  const games = await fetch(`${f.pool.url}/v1/games`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+  assert.equal(games.status, 400, 'the shared tables still answer, here to a bad body');
   await f.pool.archive.maintain(Date.now() + 2 * 3_600_000);
   assert.equal(await status(f, unfinished), 'deleted');
   assert.equal(await status(f, failed), 'failed');

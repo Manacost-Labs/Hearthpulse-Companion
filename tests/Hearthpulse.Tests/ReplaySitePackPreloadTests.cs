@@ -164,28 +164,63 @@ public sealed class ReplaySitePackPreloadTests : IDisposable
                 }
             }
         };
+        // Signalled from the check itself, not polled against the clock: on a loaded machine (check.ps1 runs the test
+        // projects side by side) a fixed wait could pass before the download even reached its first file.
         var checks = 0;
         var inGame = true;
+        var lookedAgain = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var run = pack.PreloadAsync(() =>
         {
-            Interlocked.Increment(ref checks);
+            // The first check reports Paused; by the fourth it has waited and looked again three times.
+            if (Interlocked.Increment(ref checks) >= 4)
+            {
+                lookedAgain.TrySetResult();
+            }
+
             return Volatile.Read(ref inGame);
         });
 
         // A second call joins the running download.
         Assert.Same(run, pack.PreloadAsync(() => false));
-        var waited = DateTime.UtcNow;
-        while (Volatile.Read(ref checks) < 4 && DateTime.UtcNow - waited < TimeSpan.FromSeconds(10))
-        {
-            await Task.Delay(5);
-        }
+        await lookedAgain.Task.WaitAsync(TimeSpan.FromMinutes(2));
 
         Assert.False(run.IsCompleted);
         Assert.Equal(ReplayPackState.Paused, pack.Status.State);
         Assert.False(File.Exists(Path.Combine(pack.Root, Build, "scene", "board.glb")));
         Volatile.Write(ref inGame, false);
-        Assert.True(await run.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.True(await run.WaitAsync(TimeSpan.FromMinutes(2)));
         Assert.NotEmpty(paused);
+        Assert.Equal(ReplayPackState.Ready, pack.Status.State);
+    }
+
+    [Fact]
+    public async Task A_site_without_its_pack_yet_puts_the_download_off_without_an_error()
+    {
+        _site.Files.Remove("current.json");
+        var pack = Pack();
+        var seen = new List<ReplayPackState>();
+        pack.StatusChanged += s =>
+        {
+            lock (seen)
+            {
+                seen.Add(s.State);
+            }
+        };
+
+        Assert.False(await pack.PreloadAsync(() => false));
+        Assert.Equal(ReplayPackState.Unavailable, pack.Status.State);
+        Assert.DoesNotContain(ReplayPackState.Failed, seen);
+        Assert.Equal(["current.json"], _site.Asked);
+
+        // Out of reach is another matter: that one is a failure.
+        _site.Offline = true;
+        Assert.False(await pack.PreloadAsync(() => false));
+        Assert.Equal(ReplayPackState.Failed, pack.Status.State);
+
+        // Once the site publishes it, the same pack downloads.
+        _site.Offline = false;
+        _site.Files["current.json"] = Encoding.UTF8.GetBytes("{\"build\":\"" + Build + "\"}");
+        Assert.True(await pack.PreloadAsync(() => false));
         Assert.Equal(ReplayPackState.Ready, pack.Status.State);
     }
 

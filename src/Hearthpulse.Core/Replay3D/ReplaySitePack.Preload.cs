@@ -11,6 +11,9 @@ public enum ReplayPackState
     Paused,
     Ready,
     Failed,
+
+    /// <summary>The site has no pack yet (current.json: 404): the download waits for it, quietly.</summary>
+    Unavailable,
 }
 
 /// <summary>The download ahead: its state, the bytes of the board's files checked so far of all of them, its build.</summary>
@@ -247,6 +250,13 @@ public sealed partial class ReplaySitePack
         var build = await SiteBuildAsync(fresh: true, cancel).ConfigureAwait(false);
         if (build is null)
         {
+            if (_notPublished)
+            {
+                // Not an error: the site has not published its pack yet (the site said so in the log once).
+                Report(new ReplayPackStatus(ReplayPackState.Unavailable, 0, 0, null));
+                return false;
+            }
+
             return Fail(null, "the site's pack cannot be reached");
         }
 
@@ -256,8 +266,8 @@ public sealed partial class ReplaySitePack
             return true;
         }
 
-        var body = await GetSmallAsync(new Uri(Base, Uri.EscapeDataString(build) + "/" + FileList), MaxFileList, FileListTimeout, cancel)
-            .ConfigureAwait(false);
+        var body = (await GetSmallAsync(new Uri(Base, Uri.EscapeDataString(build) + "/" + FileList), MaxFileList, FileListTimeout, cancel)
+            .ConfigureAwait(false)).Body;
         if (body is null || FileListOf(body, build) is not { } list)
         {
             return Fail(build, "its files.json is missing or not as the player's contract says");

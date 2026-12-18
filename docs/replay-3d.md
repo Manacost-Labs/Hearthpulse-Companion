@@ -53,7 +53,8 @@ answers from the pack on disk when there is one, else from the cache, fetching a
   the cache's own files (`.tmp`) are never served.
 - Only `https://hearthpulse.net` on its own port is followed: a redirect anywhere else is not taken into the cache.
 - The cache holds at most 2 GB (a game's board and cards are a few hundred MB). Past that, the least recently used
-  files go first.
+  files go first. `current.json` and each build's `manifest.json` and `files.json` never go by the limit: without
+  its manifest every other file of the build would be refused until it is fetched again.
 - Nothing from the game client is in the app or its repository; the site's pack is fetched at run time like card art.
 
 ### Downloaded ahead
@@ -75,13 +76,18 @@ of the site's build ahead (`ReplaySitePack.PreloadAsync`, `MainViewModel.ReplayP
   while Hearthstone is in a game, and a game that starts meanwhile pauses it between files until the game ends.
 - The site out of reach: the build downloaded ahead is the pack (its `current.json` is written for it), so the board
   opens offline.
+- The site without its pack yet (`current.json`: 404, before `/replay-assets/` is published): not a failure. The
+  download is put off quietly and tried again after 2 hours; Settings → Data shows "not available yet" / "пока
+  недоступна". The log says so once, and again only when the site's answer changes.
 - The player's contract says to switch after the whole list; the app downloads the `core` group only, as asked for
   the app (cards on demand), and switches after it.
 
 When there is no pack on disk and the site cannot be reached (offline, or the site has no pack), the Replay tab keeps
 the table and the switch shows "3D-стол недоступен: нет связи с hearthpulse.net" / "3D board unavailable: can't reach
-hearthpulse.net" and "Retry". "Retry", and choosing "3D board" again, ask the site at once. The window's notice keeps
-its build command for that case.
+hearthpulse.net" and "Retry". When the site answered that it has no pack yet (404) the line says the board comes later
+instead ("3D-стол появится позже…" / "The 3D board comes later…"); the table works as usual. Nothing asks the site
+again by itself: "Retry", and choosing "3D board" again, ask the site at once. The window's notice keeps its build
+command for both cases.
 
 Build the pack in the hearthpulse-replay checkout with Hearthstone and Battle.net closed:
 

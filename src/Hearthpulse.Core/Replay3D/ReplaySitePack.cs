@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -52,6 +53,16 @@ public sealed partial class ReplaySitePack
     private DateTime _buildAt;
     private DateTime _failedAt = DateTime.MinValue;
     private long _size = -1;
+    private SiteAnswer _told = SiteAnswer.Build;
+    private volatile bool _notPublished;
+
+    /// <summary>What the site said to the last ask for current.json.</summary>
+    private enum SiteAnswer
+    {
+        Build,
+        NotPublished,
+        Unreachable,
+    }
 
     public ReplaySitePack(HttpClient http, string root, long limit = DefaultLimit, Func<DateTime>? utcNow = null)
     {
@@ -75,6 +86,12 @@ public sealed partial class ReplaySitePack
     /// </summary>
     public async Task<bool> IsReachableAsync(bool fresh, CancellationToken cancel = default) =>
         await BuildAsync(fresh, cancel).ConfigureAwait(false) is not null;
+
+    /// <summary>
+    /// The site answered its last ask that it has no pack (current.json: 404 or 410): the pack is not published yet, so
+    /// the board is said to come later rather than the connection to be checked.
+    /// </summary>
+    public bool NotPublished => _notPublished;
 
     /// <summary>
     /// The cached file for a path under <c>replay-assets/</c> (its segments already checked by the server's routes),
@@ -146,13 +163,16 @@ public sealed partial class ReplaySitePack
             }
         }
 
-        var body = await GetSmallAsync(new Uri(Base, ReplayPlayerFolders.PackIndex), MaxIndex, IndexTimeout, cancel).ConfigureAwait(false);
-        var build = body is null ? null : BuildOf(body);
+        var answer = await GetSmallAsync(new Uri(Base, ReplayPlayerFolders.PackIndex), MaxIndex, IndexTimeout, cancel).ConfigureAwait(false);
+        var build = answer.Body is null ? null : BuildOf(answer.Body);
         if (build is not null && !WriteIndex(build))
         {
             build = null;
         }
 
+        // The site answers that it has no pack (404, 410): not published yet. Anything else is "cannot be reached".
+        var notPublished = build is null && answer.Status is HttpStatusCode.NotFound or HttpStatusCode.Gone;
+        bool same;
         lock (_gate)
         {
             if (build is null)
@@ -165,11 +185,19 @@ public sealed partial class ReplaySitePack
                 _build = build;
                 _buildAt = now;
             }
+
+            var kind = build is not null ? SiteAnswer.Build : notPublished ? SiteAnswer.NotPublished : SiteAnswer.Unreachable;
+            same = kind == _told;
+            _told = kind;
+            _notPublished = notPublished;
         }
 
-        if (build is null)
+        // Said once when the answer changes, not on every ask: an app run before the site has its pack logs one line.
+        if (!same && build is null)
         {
-            Diag.Info("3D replay: the site's asset pack cannot be reached");
+            Diag.Info(notPublished
+                ? "3D replay: the site has no asset pack yet (current.json: 404); the table stands in for the board"
+                : "3D replay: the site's asset pack cannot be reached");
         }
 
         return build;
@@ -224,16 +252,24 @@ public sealed partial class ReplaySitePack
         }
     }
 
-    private async Task<byte[]?> GetSmallAsync(Uri uri, int max, TimeSpan timeout, CancellationToken cancel)
+    /// <summary>A small file's body (null when it could not be had) and the site's status code (null without the site's answer).</summary>
+    private readonly record struct SmallFile(byte[]? Body, HttpStatusCode? Status);
+
+    private async Task<SmallFile> GetSmallAsync(Uri uri, int max, TimeSpan timeout, CancellationToken cancel)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(timeout);
         try
         {
             using var response = await _http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode || !IsSite(response.RequestMessage?.RequestUri) || response.Content.Headers.ContentLength > max)
+            if (!IsSite(response.RequestMessage?.RequestUri))
             {
-                return null;
+                return default;
+            }
+
+            if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > max)
+            {
+                return new SmallFile(null, response.StatusCode);
             }
 
             var stream = await response.Content.ReadAsStreamAsync(limit.Token).ConfigureAwait(false);
@@ -246,19 +282,19 @@ public sealed partial class ReplaySitePack
                 {
                     if (body.Length + read > max)
                     {
-                        return null;
+                        return new SmallFile(null, response.StatusCode);
                     }
 
                     await body.WriteAsync(buffer.AsMemory(0, read), limit.Token).ConfigureAwait(false);
                 }
 
-                return body.ToArray();
+                return new SmallFile(body.ToArray(), response.StatusCode);
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException)
         {
             cancel.ThrowIfCancellationRequested();
-            return null;
+            return default;
         }
     }
 
@@ -494,7 +530,7 @@ public sealed partial class ReplaySitePack
                 }
 
                 total += file.Length;
-                if (!string.Equals(file.FullName, IndexPath, StringComparison.OrdinalIgnoreCase) && !IsPinned(file.FullName))
+                if (!IsPackIndex(file.FullName) && !IsPinned(file.FullName))
                 {
                     kept.Add(file);
                 }
@@ -523,6 +559,24 @@ public sealed partial class ReplaySitePack
                 _size = total;
             }
         }
+    }
+
+    /// <summary>
+    /// A file the pack is read by, which the limit never takes: current.json, and a build's manifest.json and files.json
+    /// (without its manifest every other file of the build is refused until it is fetched again).
+    /// </summary>
+    private bool IsPackIndex(string fullPath)
+    {
+        if (string.Equals(fullPath, IndexPath, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var name = Path.GetFileName(fullPath);
+        return (string.Equals(name, Manifest, StringComparison.OrdinalIgnoreCase) || string.Equals(name, FileList, StringComparison.OrdinalIgnoreCase))
+               && Path.GetDirectoryName(Path.GetDirectoryName(fullPath)) is { } parent
+               && string.Equals(parent, _root, StringComparison.OrdinalIgnoreCase)
+               && IsBuild(Path.GetFileName(Path.GetDirectoryName(fullPath)!));
     }
 
     private static bool TryDelete(string path)

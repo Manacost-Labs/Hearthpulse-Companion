@@ -288,11 +288,93 @@ public sealed class Replay3DPageTests : IDisposable
         main.ReplayPlayer = null;
     }
 
+    [Fact]
+    public async Task Before_the_site_publishes_its_pack_the_table_stays_and_says_the_board_comes_later()
+    {
+        Loc.Instance.SetLanguage(Loc.Russian);
+        var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        var site = new Site(files);
+        using var http = new HttpClient(site);
+        var pack = new ReplaySitePack(http, Path.Combine(_root, "cache"));
+        using var server = new ReplayPlayerServer(new ReplayPlayerSources(() => _player, () => null, Path.Combine(_root, "recent"), Path.Combine(_root, "saved"), pack));
+        var history = TestHistory.At(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N") + ".db"));
+        var store = new ReplayStore(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N")));
+        var game = new GameRecord
+        {
+            Key = "replay3d-not-yet", StartedAt = new DateTime(2026, 12, 18, 11, 0, 0), EndedAt = new DateTime(2026, 12, 18, 11, 6, 0),
+            Mode = "Ranked", GameType = "GT_RANKED", Format = "FT_STANDARD", Result = "Win", PlayerClass = "MAGE", OpponentClass = "WARRIOR", Turns = 3,
+        };
+        game = game with { Replay = store.Save(game.Key, ReplayFile.Write(new ReplayHeader(), MatchStepExportTests.ConstructedEvents)) };
+        Directory.CreateDirectory(Path.Combine(_root, "recent"));
+        File.WriteAllText(Path.Combine(_root, "recent", "a.hpr"), "hpr");
+        var main = new WpfMain(history, new AppSettings(), TestApp.Data)
+        {
+            Background = BackgroundWork.Inline, PreloadIdle = TimeSpan.FromHours(1), ReplayPlayer = server,
+        };
+        var model = new Hearthpulse.App.Main.Match.MatchViewModel(main);
+        model.Show(MatchPage.Load(game, store, CardDb.Empty, null));
+        model.SetReplay3D(ReplayShelf.Recent, "a.hpr");
+
+        // The board chosen: the site answers 404, the table stays with the line that the board comes later.
+        model.Replay3DInline = true;
+        await Until(() => model.Replay3DOffline);
+        Assert.Null(model.Inline3D);
+        Assert.False(model.Replay3DPending);
+        Assert.True(model.ShowReplay2D);
+        Assert.Equal(Loc.T("Replay3D.NotYet"), model.Replay3DOfflineText);
+        Assert.True(server.SiteNotPublished);
+
+        // Nothing asks the site again by itself: only "Retry" does, once.
+        var asked = site.Asked;
+        await Task.Delay(100);
+        Assert.Equal(asked, site.Asked);
+        model.RetryReplay3D.Execute(null);
+        await Until(() => model.Replay3DOffline);
+        Assert.Equal(asked + 1, site.Asked);
+        Assert.Equal(Loc.T("Replay3D.NotYet"), model.Replay3DOfflineText);
+
+        // The window says the same, in both hosts; "Check again" keeps saying it.
+        var wpf = new WpfReplay3D(server, "a.hpr", "Rogue vs Mage", Page, ReplayPlayerState.NoAssets, null) { Background = BackgroundWork.Inline };
+        var ava = new AvaReplay3D(server, "a.hpr", "Rogue vs Mage", Page, ReplayPlayerState.NoAssets, null) { Background = Hearthpulse.UI.Infrastructure.BackgroundWork.Inline };
+        Assert.Equal(Loc.T("Replay3D.NotYet.Title"), wpf.NoticeTitle);
+        Assert.Equal(Loc.T("Replay3D.NotYet.Title"), ava.NoticeTitle);
+        Assert.Contains(ReplayPlayerFolders.DefaultAssets, ava.NoticeText, StringComparison.Ordinal);
+        wpf.CheckAgain.Execute(null);
+        await Until(() => wpf.Status.Length > 0);
+        Assert.Equal(Loc.T("Replay3D.StillNotYet"), wpf.Status);
+        Assert.Equal(Loc.T("Replay3D.NotYet.Title"), wpf.NoticeTitle);
+
+        // Settings → Data: "not available yet", not a failure; "Download now" stays and asks once.
+        main.DownloadReplayPack.Execute(null);
+        await Until(() => main.ReplayPackStateText == Loc.T("Settings.Replay3D.PackUnavailable"));
+        Assert.True(main.CanDownloadReplayPack);
+        Assert.False(main.ReplayPackBusy);
+        Assert.NotEqual(Loc.T("Settings.Replay3D.PackFailed"), main.ReplayPackStateText);
+        main.ReplayPlayer = null;
+    }
+
+    private static async Task Until(Func<bool> done)
+    {
+        var waited = DateTime.UtcNow;
+        while (!done() && DateTime.UtcNow - waited < TimeSpan.FromSeconds(30))
+        {
+            await Task.Delay(10);
+        }
+
+        Assert.True(done());
+    }
+
     /// <summary>hearthpulse.net's pack folder in memory.</summary>
     private sealed class Site(Dictionary<string, byte[]> files) : HttpMessageHandler
     {
+        private int _asked;
+
+        /// <summary>How many requests reached the site.</summary>
+        public int Asked => Volatile.Read(ref _asked);
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            Interlocked.Increment(ref _asked);
             var path = Uri.UnescapeDataString(request.RequestUri!.AbsolutePath["/replay-assets/".Length..]);
             var response = files.TryGetValue(path, out var body)
                 ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) }

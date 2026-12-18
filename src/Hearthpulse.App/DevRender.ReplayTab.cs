@@ -107,6 +107,8 @@ public partial class App
 
             page.Replay3DInline = false;
             page.Back.Execute(null);
+            await RenderNotYetAsync(game.Key, widths, at, folder, report);
+            _main.Width = widths[^1];
             _main.ShowPage("Settings");
             _main.ShowSettingsTab("Data");
             await Task.Delay(500);

@@ -156,6 +156,63 @@ public sealed class ReplaySitePackTests : IDisposable
     }
 
     [Fact]
+    public async Task Past_its_limit_the_cache_keeps_the_packs_index_files()
+    {
+        // The manifest is as large as a card and the oldest file of all: the limit still never takes it.
+        _site.Files[Build + "/manifest.json"] = Encoding.UTF8.GetBytes("{\"files\":[]}" + new string(' ', 58));
+        foreach (var name in new[] { "a", "b" })
+        {
+            _site.Files[Build + "/" + name + ".bin"] = new byte[70];
+        }
+
+        var pack = Pack(limit: 230);
+        Assert.True(await pack.IsReachableAsync(fresh: true));
+        var a = await pack.FileAsync([Build, "a.bin"], CancellationToken.None);
+        Assert.NotNull(a);
+        var manifest = Path.Combine(pack.Root, Build, "manifest.json");
+        var list = Path.Combine(pack.Root, Build, "files.json");
+        var index = Path.Combine(pack.Root, ReplayPlayerFolders.PackIndex);
+        Assert.True(File.Exists(manifest));
+        await File.WriteAllTextAsync(list, "{\"core\":[]}" + new string(' ', 49));
+        var old = new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        foreach (var path in new[] { manifest, list, index })
+        {
+            File.SetLastAccessTimeUtc(path, old);
+        }
+
+        // "b" takes the cache past 230 bytes: a card goes, the index files stay.
+        Assert.NotNull(await pack.FileAsync([Build, "b.bin"], CancellationToken.None));
+        Assert.False(File.Exists(a));
+        Assert.True(File.Exists(manifest));
+        Assert.True(File.Exists(list));
+        Assert.True(File.Exists(index));
+
+        // The build's files are still read through its manifest: no second fetch of it.
+        var asked = _site.Asked.Count(p => p.EndsWith("manifest.json", StringComparison.Ordinal));
+        Assert.NotNull(await pack.FileAsync([Build, "a.bin"], CancellationToken.None));
+        Assert.Equal(asked, _site.Asked.Count(p => p.EndsWith("manifest.json", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task A_site_without_its_pack_yet_is_told_apart_from_one_out_of_reach()
+    {
+        _site.Files.Remove("current.json");
+        var pack = Pack();
+        Assert.False(await pack.IsReachableAsync(fresh: true));
+        Assert.True(pack.NotPublished);
+        Assert.Null(await pack.FileAsync([ReplayPlayerFolders.PackIndex], CancellationToken.None));
+
+        _site.Offline = true;
+        Assert.False(await pack.IsReachableAsync(fresh: true));
+        Assert.False(pack.NotPublished);
+
+        _site.Offline = false;
+        _site.Files["current.json"] = Encoding.UTF8.GetBytes("{\"build\":\"" + Build + "\"}");
+        Assert.True(await pack.IsReachableAsync(fresh: true));
+        Assert.False(pack.NotPublished);
+    }
+
+    [Fact]
     public void The_server_asks_the_site_only_for_the_pack_folder()
     {
         Assert.Equal(["1.2", "cards", "a.webp"], ReplayPlayerRoutes.PackParts("/tok/replay-assets/1.2/cards/a.webp", "tok")!);

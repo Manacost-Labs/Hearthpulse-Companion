@@ -300,14 +300,15 @@
                         <Button Name="Inline3DBrowser" Classes="icon" Content="&#xF03CC;" Command="{Binding Inline3D.OpenInBrowser}"
                                 ToolTip.Tip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenPageInBrowser}" />
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,8,0">
-                        <TextBlock Name="Replay3DPendingLine" Text="{Binding Replay3DPendingText}" Classes="caption" VerticalAlignment="Center"
+                    <!-- The line takes the row's width left and wraps there (a narrow window), "Retry" after it -->
+                    <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center" Margin="12,0,8,0">
+                        <TextBlock Name="Replay3DPendingLine" Text="{Binding Replay3DPendingText}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"
                                    IsVisible="{Binding Replay3DPending}" />
                         <TextBlock Name="Replay3DOfflineLine" Text="{Binding Replay3DOfflineText}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"
                                    IsVisible="{Binding Replay3DOffline}" />
-                        <Button Name="Replay3DRetry" Classes="ghost" Content="{i:Loc Replay3D.Retry}" Command="{Binding RetryReplay3D}" Margin="12,0,0,0"
-                                ToolTip.Tip="{i:Loc Replay3D.RetryTip}" AutomationProperties.Name="{i:Loc Replay3D.Retry}" IsVisible="{Binding Replay3DOffline}" />
-                    </StackPanel>
+                        <Button Name="Replay3DRetry" Grid.Column="1" Classes="ghost" Content="{i:Loc Replay3D.Retry}" Command="{Binding RetryReplay3D}" Margin="12,0,0,0"
+                                VerticalAlignment="Center" ToolTip.Tip="{i:Loc Replay3D.RetryTip}" AutomationProperties.Name="{i:Loc Replay3D.Retry}" IsVisible="{Binding Replay3DOffline}" />
+                    </Grid>
                 </DockPanel>
                 <!-- The 3D board: the page's width at the board's 16:9 with the player's own bar under it; on the page's own
                      background, no frame of its own -->

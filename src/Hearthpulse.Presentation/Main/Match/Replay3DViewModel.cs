@@ -116,12 +116,17 @@ public sealed partial class Replay3DViewModel : Observable
     public string NoticeTitle => _error is { } error ? ErrorTitle(error)
         : Loc.T(_webViewMissing && _state == ReplayPlayerState.Ready ? "Replay3D.NoWebView.Title"
         : _state == ReplayPlayerState.NoPlayer ? "Replay3D.NoPlayer.Title"
+        : NotYet ? "Replay3D.NotYet.Title"
         : "Replay3D.NoAssets.Title");
 
     public string NoticeText => _error is { } error ? ErrorText(error)
         : _webViewMissing && _state == ReplayPlayerState.Ready ? Loc.T("Replay3D.NoWebView.Text")
         : _state == ReplayPlayerState.NoPlayer ? Loc.T("Replay3D.NoPlayer.Text")
+        : NotYet ? Loc.F("Replay3D.NotYet.Text", ReplayPlayerFolders.DefaultAssets)
         : Loc.F("Replay3D.NoAssets.Text", ReplayPlayerFolders.DefaultAssets);
+
+    /// <summary>No pack of the player's own and the site has not published its pack yet: the board comes later.</summary>
+    private bool NotYet => _state == ReplayPlayerState.NoAssets && _server.SiteNotPublished;
 
     /// <summary>The pack's build command with this computer's folders, for a missing pack; empty otherwise.</summary>
     public string BuildCommand => ShowBuildCommand
@@ -176,7 +181,9 @@ public sealed partial class Replay3DViewModel : Observable
         State = state == ReplayPlayerState.NoAssets && await server.SiteReachableAsync(fresh: true).ConfigureAwait(true)
             ? ReplayPlayerState.Ready
             : state;
-        Status = _state == ReplayPlayerState.Ready ? string.Empty : Loc.T("Replay3D.StillMissing");
+        // The site's answer may have changed (no pack yet ↔ out of reach) while the state stayed.
+        RaiseNotice();
+        Status = _state == ReplayPlayerState.Ready ? string.Empty : Loc.T(NotYet ? "Replay3D.StillNotYet" : "Replay3D.StillMissing");
     }
 
     private void RaiseNotice()

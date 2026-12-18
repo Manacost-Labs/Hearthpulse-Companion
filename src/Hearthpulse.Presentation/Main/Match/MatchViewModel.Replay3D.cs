@@ -117,11 +117,15 @@ public sealed partial class MatchViewModel
     /// </summary>
     public bool Replay3DOffline => _prefer3D && ShowReplay3D && _replay3DOffline;
 
-    /// <summary>Why the table stands in for the board: the site out of reach, or the player's own "cannot" (a replay it does not read, no WebGL).</summary>
+    /// <summary>
+    /// Why the table stands in for the board: the site out of reach, the site without its pack yet (the board comes
+    /// later), or the player's own "cannot" (a replay it does not read, no WebGL).
+    /// </summary>
     public string Replay3DOfflineText => Loc.T(_replay3DFallback switch
     {
         ReplayPageError.ReplayUnsupported => "Replay3D.Unsupported",
         ReplayPageError.WebGl => "Replay3D.NoWebGl",
+        _ when _owner.ReplayPlayer?.SiteNotPublished == true => "Replay3D.NotYet",
         _ => "Replay3D.Offline",
     });
 
@@ -226,6 +230,7 @@ public sealed partial class MatchViewModel
             // No pack on disk and none from the site: the table stays, the switch says why.
             _replay3DOffline = true;
             Inline3D = null;
+            Raise(nameof(Replay3DOfflineText));
             RaiseInline3D();
             return;
         }

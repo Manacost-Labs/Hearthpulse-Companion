@@ -47,6 +47,7 @@ public sealed partial class MainViewModel
         ReplayPackState.Downloading => Loc.F("Settings.Replay3D.PackDownloading", _packStatus.Percent),
         ReplayPackState.Paused => Loc.F("Settings.Replay3D.PackPaused", _packStatus.Percent),
         ReplayPackState.Failed => Loc.T("Settings.Replay3D.PackFailed"),
+        ReplayPackState.Unavailable => Loc.T("Settings.Replay3D.PackUnavailable"),
         _ => Loc.T("Settings.Replay3D.PackNotDownloaded"),
     };
 
@@ -54,7 +55,7 @@ public sealed partial class MainViewModel
     public bool ReplayPackBusy => _packStatus.State is ReplayPackState.Downloading or ReplayPackState.Paused;
 
     /// <summary>"Download now" shows while no download is on and the base is not there yet.</summary>
-    public bool CanDownloadReplayPack => (_preloadSite is not null || _packForRender) && _packStatus.State is ReplayPackState.NotDownloaded or ReplayPackState.Failed;
+    public bool CanDownloadReplayPack => (_preloadSite is not null || _packForRender) && _packStatus.State is ReplayPackState.NotDownloaded or ReplayPackState.Failed or ReplayPackState.Unavailable;
 
     /// <summary>How much of the board's base is checked, 0 to 100.</summary>
     public int ReplayPackProgress => _packStatus.Percent;
@@ -93,18 +94,30 @@ public sealed partial class MainViewModel
         PreloadLaterAsync(_preloadStop.Token).Forget("3D replay pack download");
     }
 
-    /// <summary>After the app was idle a while and outside a game, the download ahead; never during a game.</summary>
+    /// <summary>While the site has no pack yet, the download is put off this long and tried again (shorter in tests).</summary>
+    internal TimeSpan PreloadNotYet { get; set; } = TimeSpan.FromHours(2);
+
+    /// <summary>
+    /// After the app was idle a while and outside a game, the download ahead; never during a game. While the site has
+    /// not published its pack (<see cref="ReplayPackState.Unavailable"/>) it is put off and tried again, quietly.
+    /// </summary>
     internal async Task PreloadLaterAsync(CancellationToken stop)
     {
         try
         {
-            await Task.Delay(PreloadIdle, stop).ConfigureAwait(true);
-            while (InGame)
+            var wait = PreloadIdle;
+            do
             {
-                await Task.Delay(PreloadGameCheck, stop).ConfigureAwait(true);
-            }
+                await Task.Delay(wait, stop).ConfigureAwait(true);
+                while (InGame)
+                {
+                    await Task.Delay(PreloadGameCheck, stop).ConfigureAwait(true);
+                }
 
-            await PreloadNowAsync(stop).ConfigureAwait(true);
+                await PreloadNowAsync(stop).ConfigureAwait(true);
+                wait = PreloadNotYet;
+            }
+            while (_preloadSite?.Status.State == ReplayPackState.Unavailable);
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested)
         {

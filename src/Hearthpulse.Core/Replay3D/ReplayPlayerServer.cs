@@ -84,6 +84,9 @@ public sealed partial class ReplayPlayerServer : IDisposable
     public Task<bool> SiteReachableAsync(bool fresh, CancellationToken cancel = default) =>
         _sources.Site is { } site ? site.IsReachableAsync(fresh, cancel) : Task.FromResult(false);
 
+    /// <summary>The site answered that it has no pack yet (current.json: 404): the board comes later, the connection is fine.</summary>
+    public bool SiteNotPublished => _sources.Site?.NotPublished == true;
+
     /// <summary>Whether a replay of this shelf can be played: Recent and Saved; an imported file is not served.</summary>
     public static bool Serves(ReplayShelf shelf, string? fileName) =>
         ReplayPlayerRoutes.PrefixOf(shelf) is not null && fileName is { } name && ReplayPlayerRoutes.IsReplayName(name);

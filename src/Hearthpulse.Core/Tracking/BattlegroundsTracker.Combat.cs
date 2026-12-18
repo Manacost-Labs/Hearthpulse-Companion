@@ -59,6 +59,7 @@ public sealed partial class BattlegroundsTracker
         _boardCaptured = false;
         _boardsSnapshotted = false;
         _removedBy.Clear();
+        _slotBeforeRemoval.Clear();
         // A fight captured for a combat that was never recorded (no opponent named) is not the next combat's.
         _captures.RemoveAll(c => c.CombatIndex >= _combats.Count);
         _combatOdds = null;

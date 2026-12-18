@@ -43,6 +43,8 @@ public sealed partial class BattlegroundsTracker : IPowerListener
     // Minions that died after combat started and before the boards were captured (Start of Combat), in order, with
     // their controller; and for minions that entered the board in that time, how many of those deaths came before.
     private readonly List<(int Controller, SimMinion Dead)> _deathsBeforeCapture = new();
+    // The board slot (ZONE_POSITION) a minion had before the game set it to 0 on its way out during start of combat.
+    private readonly Dictionary<int, int> _slotBeforeRemoval = new();
     private readonly Dictionary<int, int> _enteredAfterDeaths = new();
 
     // The opponent's player values the client does not show, as the log had them at each capture, by combat index: kept
@@ -384,6 +386,11 @@ public sealed partial class BattlegroundsTracker : IPowerListener
                     _deathsBeforeCapture.Add((entity.Controller, DeadMinion(entity)));
                 }
 
+                break;
+
+            case GameTag.ZonePosition when _inCombat && !_boardCaptured && entity.IsMinion && value == "0"
+                                           && int.TryParse(previous, NumberStyles.Integer, CultureInfo.InvariantCulture, out var slot) && slot > 0:
+                _slotBeforeRemoval[entity.Id] = slot;
                 break;
 
             case GameTag.Zone when _inCombat && !_boardCaptured && entity.IsMinion && value == "PLAY":

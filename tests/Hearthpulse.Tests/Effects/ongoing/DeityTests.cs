@@ -77,6 +77,36 @@ public sealed class DeityTests
     }
 
     [Fact]
+    public void Aberrations_that_die_together_with_nzoth_do_not_count_towards_its_return()
+    {
+        // Power.log 2026-12-15 12:24 (L218845, L218889, L219685): Underrot Infestor and N'Zoth die to one attack, and N'Zoth
+        // comes back only after three later Aberration deaths. Here their Blade Collector hits the Taunt N'Zoth and cleaves
+        // AB1 and AB2: the three die together and the two do not count. Then AB3 and AB4 die to one cleave and AB5 alone:
+        // N'Zoth comes back after AB5, not after AB3.
+        var nzoth = Minion(10, 12, Keyword.Taunt, Deity.NZothId, Tribe.Aberration, mechanics: CardMechanic.Deathrattle);
+        var ours = DeitySide(
+            Deity.NZothId, 10, 12,
+            Minion(0, 1, cardId: "AB1", tribes: Tribe.Aberration),
+            nzoth,
+            Minion(0, 1, cardId: "AB2", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB3", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB4", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB5", tribes: Tribe.Aberration),
+            Minion(0, 50, cardId: "N")) with { DeityAwakening = new DeityAwakening(0, 3) };
+
+        var result = Fight(ours, Side(Minion(30, 500, cardId: "BG26_817")), oursFirst: false);
+
+        // ("dies" lines come with each one's deathrattles, so AB2's is printed after N'Zoth's; the counting runs after all.)
+        var log = result.Log.ToList();
+        var sleep = result.IndexOf("N'Zoth returns to sleep");
+        var awakens = log.FindIndex(Math.Max(0, sleep), l => l.EndsWith("Deity BGFYM_009 awakens", StringComparison.Ordinal));
+        int Dies(string id) => log.FindIndex(l => l.StartsWith($"our {id} ", StringComparison.Ordinal) && l.EndsWith(" dies", StringComparison.Ordinal));
+        Assert.True(sleep > 0 && awakens > sleep);
+        Assert.True(Dies("AB4") > sleep && Dies("AB5") > Dies("AB4"));
+        Assert.True(awakens > Dies("AB5"), "N'Zoth came back before AB5 died: AB1 or AB2 were counted");
+    }
+
+    [Fact]
     public void A_deity_on_the_captured_board_is_awake_and_gets_the_deity_buffs()
     {
         // Review m3 (a): N'Zoth awakened before the capture stands on the board; "Give your Deity +5/+5" buffs it there.

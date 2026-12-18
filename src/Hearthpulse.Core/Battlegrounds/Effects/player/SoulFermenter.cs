@@ -7,7 +7,7 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Player;
 /// The destroy resolved before the capture; the capture remembers the destroyed minions as they were when they left the
 /// board (<see cref="SimSide.RemovedByExtras"/>). After the last living friendly minion dies (its deathrattles and Reborn
 /// resolved and nothing is left), they come back once, left to right in their old order, with the stats and keywords they
-/// had (no enchantment effects: the capture keeps none for removed minions). If the board emptied already during Start of
+/// had and their enchantments (the capture keeps a removed minion's enchantments). If the board emptied already during Start of
 /// Combat they came back before the capture (a captured minion created by the trinket): nothing is owed.
 /// </para>
 /// <para>

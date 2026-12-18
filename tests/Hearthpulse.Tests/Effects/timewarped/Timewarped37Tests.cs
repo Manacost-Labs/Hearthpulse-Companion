@@ -148,6 +148,21 @@ public sealed class Timewarped37Tests
         Assert.DoesNotContain(result.Log, l => l.StartsWith("Q ", StringComparison.Ordinal) && l.Contains("Divine Shield", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Bubblebot_reads_which_neighbour_already_had_a_shield_from_the_captured_shield_value()
+    {
+        // Power.log 2026-12-15 12:24 L601814: the Bubblebot's Start of Combat sets DIVINE_SHIELD 3 on an Amalgam whose shield
+        // came from an Annoy-o-Module (not printed), and its shield then holds the next hit. P does not print the shield but
+        // was captured with 3: it holds 2 more hits. Q prints it but was captured with 1, the Bubblebot's plain shield: it
+        // breaks on the first hit.
+        var ours = Side(Minion(0, 10, cardId: "P") with { DivineShield = true, ShieldHits = 3 }, Card("BG37_Giant_172", 0, 8, Tribe.Mech, false),
+                        Minion(0, 10, Keyword.DivineShield, "Q") with { ShieldHits = 1 });
+        var result = Fight(ours, Side(Minion(1, 100, cardId: "E")), oursFirst: false, Only(typeof(TimewarpedBubblebot)));
+
+        Assert.Equal(2, result.Log.Count(l => l.StartsWith("P ", StringComparison.Ordinal) && l.Contains("Divine Shield holds", StringComparison.Ordinal)));
+        Assert.DoesNotContain(result.Log, l => l.StartsWith("Q ", StringComparison.Ordinal) && l.Contains("more hits", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData(false, 0, 0, "bonus 1/1 gems 0/0")]
     [InlineData(true, 0, 0, "bonus 2/2 gems 0/0")]
@@ -198,6 +213,38 @@ public sealed class Timewarped37Tests
         var result = Fight(Side(sergeant, Minion(1, 10, cardId: "A")), Side(Killer(20, 1), Wall), oursFirst: false, Only(typeof(TimewarpedSergeant)));
 
         Assert.Equal([minion], Board(result.Ours));
+    }
+
+    [Theory]
+    [InlineData(5, "A 2/18")]
+    [InlineData(0, "A 2/16")]
+    public void Sergeant_improves_each_time_it_gains_attack_in_the_fight(int script, string minion)
+    {
+        // Power.log 2026-12-15 15:06 (L294229, L294263): each Attack gain raises the Sergeant's number by 3. Their Killer
+        // hits the Spawn: Tentacle 1/1, then +1 Attack to all (Tentacle 2/1, Sergeant 9/5: its 5 becomes 8, a printed 3
+        // becomes 6, A 2/10). The Tentacle trades with the Killer, the second Killer kills the Sergeant: A +8 (2/18), or +6.
+        var spawn = Minion(0, 1, cardId: "BG36_116", tribes: Tribe.Aberration, mechanics: CardMechanic.Deathrattle);
+        var sergeant = Card("BG37_Giant_820", 8, 5, Tribe.Undead, false, CardMechanic.Deathrattle) with { ScriptData1 = script };
+        var result = Fight(Side(spawn, sergeant, Minion(1, 10, cardId: "A")), Side(Killer(20, 1), Killer(20, 1), Wall), oursFirst: false,
+                           Only(typeof(TimewarpedSergeant), typeof(UnderrotSpawn)));
+
+        Assert.Equal([minion], Board(result.Ours));
+    }
+
+    [Fact]
+    public void Sergeant_does_not_improve_from_an_undead_attack_bonus_this_game()
+    {
+        // Power.log 2026-12-15 15:06 L294198: Timewarped Caretaker's Skeletons that do not fit raise the Undead Army number,
+        // the Sergeant does not improve. Their Killer kills our Caretaker on a full board: one Skeleton fits, four give our
+        // Undead +4 Attack (Skeleton 5/1, Sergeant 12/5, its number stays 5). The Skeleton trades with the Killer, the second
+        // Killer kills the Sergeant: the others get +5 Health (not +8).
+        var caretaker = Card("BG34_Giant_618", 0, 1, Tribe.Undead, false, CardMechanic.Deathrattle);
+        var sergeant = Card("BG37_Giant_820", 8, 5, Tribe.Undead, false, CardMechanic.Deathrattle) with { ScriptData1 = 5 };
+        var fillers = Enumerable.Range(0, 4).Select(_ => Minion(0, 10, cardId: "F")).ToArray();
+        var result = Fight(Side([caretaker, sergeant, Minion(1, 10, cardId: "A"), .. fillers]), Side(Killer(20, 1), Killer(20, 1), Wall),
+                           oursFirst: false, Only(typeof(TimewarpedSergeant), typeof(TimewarpedCaretaker)));
+
+        Assert.Equal(["A 1/15", .. Enumerable.Repeat("F 0/15", 4)], Board(result.Ours));
     }
 
     [Theory]

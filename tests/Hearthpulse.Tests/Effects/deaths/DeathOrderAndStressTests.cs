@@ -50,6 +50,22 @@ public sealed class DeathOrderAndStressTests
     }
 
     [Fact]
+    public void A_salvagers_copy_of_an_undead_does_not_get_undead_army_again()
+    {
+        // Power.log 2026-12-16 22:43 (Salvager #7002, Wintergrasp Ghoul made 9/4 at L148705): the remembered Undead already
+        // shows the player's +1 Undead Attack, so its exact copy comes back 9/4, not 10/4. The Salvager (16/4) and their
+        // 4/16 Killer trade.
+        var salvager = Minion(16, 4, cardId: Ids.Salvager, tribes: Tribe.Undead) with { Remembered = [Minion(9, 4, cardId: "U", tribes: Tribe.Undead)] };
+        var ours = Side(salvager) with
+        {
+            PlayerEnchantments = [new SimEnchantment(SimInputs.UndeadArmyPlayerEnchantment) { Attack = 1 }],
+        };
+        var result = Fight(ours, Side(Killer(4, 16), Wall), false, Only(typeof(StitchedSalvager)));
+
+        Assert.Equal(["U 9/4"], Board(result.Ours));
+    }
+
+    [Fact]
     public void The_opponents_deathrattles_work_the_same_way()
     {
         // We attack first with a 3/3 into their only minion, a Cadaver Caretaker 3/3. Both die; their deathrattle puts

@@ -378,6 +378,41 @@ public sealed class CombatCaptureStoreTests : IDisposable
     }
 
     [Fact]
+    public void The_divine_shield_value_survives_the_capture_file_and_a_file_without_it_reads_unknown()
+    {
+        // SimMinion.ShieldHits is written only when set, so a file saved before it reads 0 ("unknown"), and Timewarped
+        // Bubblebot falls back to the printed shield.
+        var saved = Captured(out _);
+        var fight = Assert.Single(saved.Fights);
+        var ours = fight.Ours with { Minions = fight.Ours.Minions.Select(m => m with { DivineShield = true, ShieldHits = 3 }).ToList() };
+        var store = new CombatCaptureStore(_dir);
+
+        var read = Assert.Single(store.Load(store.Save("20261215120000|shield", saved with { Fights = [fight with { Ours = ours }] })!)!.Fights);
+        SimSide Unknown(SimSide side) => side with { Minions = side.Minions.Select(m => m with { ShieldHits = 0 }).ToList() };
+        var plain = store.Save("20261215120000|plain", saved with { Fights = [fight with { Ours = Unknown(fight.Ours), Theirs = Unknown(fight.Theirs) }] })!;
+
+        Assert.All(read.Ours.Minions, m => Assert.Equal(3, m.ShieldHits));
+        Assert.DoesNotContain("\"shieldHits\"", ReadJson(Path.Combine(_dir, plain)), StringComparison.Ordinal);
+        Assert.All(Assert.Single(store.Load(plain)!.Fights).Ours.Minions, m => Assert.Equal(0, m.ShieldHits));
+    }
+
+    [Fact]
+    public void A_remembered_minion_keeps_its_enchantments_and_slot_in_the_capture_file()
+    {
+        // Stitched Salvager's exact copy needs the destroyed minion's enchantments (Unholy Ritual's Skeleton deathrattle).
+        var saved = Captured(out _);
+        var fight = Assert.Single(saved.Fights);
+        var ghoul = new SimMinion(9, 4, false, false, false, false, true, 1, false, 5, false) { CardId = "BG34_694", Enchantments = ["BG37_900e", "BG_DEEP_015e"], RemovedFromSlot = 2 };
+        var ours = fight.Ours with { Minions = fight.Ours.Minions.Select(m => m with { Remembered = [ghoul] }).ToList() };
+        var store = new CombatCaptureStore(_dir);
+
+        var read = Assert.Single(store.Load(store.Save("20261218120000|remembered", saved with { Fights = [fight with { Ours = ours }] })!)!.Fights);
+
+        Assert.All(read.Ours.Minions, m => Assert.Equal(["BG37_900e", "BG_DEEP_015e"], Assert.Single(m.Remembered).Enchantments));
+        Assert.All(read.Ours.Minions, m => Assert.Equal(2, Assert.Single(m.Remembered).RemovedFromSlot));
+    }
+
+    [Fact]
     public void The_opponents_player_enchantments_never_reach_the_file()
     {
         var saved = Captured(out _);

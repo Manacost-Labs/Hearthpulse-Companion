@@ -15,10 +15,13 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Timewarped;
 /// </summary>
 /// <remarks>
 /// The Start of Combat resolved before the capture: both neighbours already show Divine Shield, and the extra hits live on
-/// them in a form neither HearthstoneJSON 258741 nor the log of 2026-12-02 shows (no enchantment; the Bubblebot was only
-/// offered there, never on a board). So the Bubblebot hands them over at the start of the simulated fight. Assumption: a
-/// neighbour "already had it" when its card prints Divine Shield; one that shows it without printing it got it from the
-/// Bubblebot (a plain shield). The current shield then takes 2 (golden 3) more hits, after any hits of its own.
+/// them as the DIVINE_SHIELD tag's value (no enchantment): Power.log 2026-12-15 12:24 L601814, the Bubblebot's Start of
+/// Combat sets DIVINE_SHIELD 3 (and tag 3617 = 3) on an Amalgam whose shield came from an Annoy-o-Module and on a
+/// Divine Sparkbot, and the Amalgam's shield then holds the hits that follow. So the Bubblebot hands the extra hits over
+/// at the start of the simulated fight to a neighbour whose captured value (<see cref="SimMinion.ShieldHits"/>) is above
+/// 1. A value of 1 is the plain shield the Bubblebot gave. When the value is unknown (a capture file written before it
+/// was recorded, a test board) a neighbour "already had it" when its card prints Divine Shield. The current shield then
+/// takes 2 (golden 3) more hits, after any hits of its own.
 /// </remarks>
 [CardEffect("BG37_Giant_172")]
 internal sealed class TimewarpedBubblebot : CombatEffect
@@ -37,11 +40,14 @@ internal sealed class TimewarpedBubblebot : CombatEffect
 
     private static void Grant(Fight fight, Unit? unit, int hits)
     {
-        if (unit is { IsAlive: true, DivineShield: true } && (unit.Spec.BaseKeywords & Keyword.DivineShield) != 0)
+        if (unit is { IsAlive: true, DivineShield: true } && HadShield(unit.Spec))
         {
             ExtraShieldHits.Grant(fight, unit, hits);
         }
     }
+
+    private static bool HadShield(SimMinion spec) =>
+        spec.ShieldHits > 0 ? spec.ShieldHits > 1 : (spec.BaseKeywords & Keyword.DivineShield) != 0;
 }
 
 /// <summary>

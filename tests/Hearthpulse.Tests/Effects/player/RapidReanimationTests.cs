@@ -52,6 +52,38 @@ public sealed class RapidReanimationTests
     }
 
     [Fact]
+    public void The_exact_copy_comes_one_slot_right_of_the_one_the_destroyed_minion_stood_in()
+    {
+        // Power.log 2026-12-14 22:05: Caretaker #19851 stood in slot 2 (L626696), its copy #20276 came to slot 3 (L632219).
+        // Here the destroyed minion stood in slot 2; M0 dies, the board is M1..M6 and the copy goes to index 2 (slot 3).
+        var ours = Teron(Side(FullBoard()), Minion(9, 8, cardId: "COPY") with { RemovedFromSlot = 2 });
+
+        var result = Fight(ours, Side(Minion(1, 100, cardId: "WALL")), oursFirst: true, Effects(typeof(RapidReanimation)));
+
+        Assert.Equal("summoned our COPY 9/8 at 2", Assert.Single(result.Lines("summoned our ")));
+    }
+
+    [Fact]
+    public void The_exact_copy_gets_the_undead_army_raised_after_it_left_the_board()
+    {
+        // Power.log 2026-12-14 22:05 (#2/10): the copy of Timewarped Caretaker comes back with 7 Attack plus the Undead Army
+        // of now (28): 35. The destroyed Caretaker left with Undead Army 19 in its 26 Attack, so the copy gets 28 - 19 = +9.
+        var caretaker = Minion(7, 10, cardId: "COPY", tribes: Tribe.Undead) with
+        {
+            Attack = 26,
+            EnchantmentValues = [new SimEnchantment(SimInputs.UndeadArmyEnchantment) { Attack = 19 }],
+        };
+        var ours = Teron(Side(FullBoard()), caretaker) with
+        {
+            PlayerEnchantments = [new SimEnchantment(SimInputs.UndeadArmyPlayerEnchantment) { Attack = 28 }],
+        };
+
+        var result = Fight(ours, Side(Minion(1, 100, cardId: "WALL")), oursFirst: true, Effects(typeof(RapidReanimation)));
+
+        Assert.Equal("summoned our COPY 35/10 at 6", Assert.Single(result.Lines("summoned our ")));
+    }
+
+    [Fact]
     public void A_reborn_copy_takes_the_room_first_and_the_copy_comes_after_the_next_death_phase()
     {
         // Decision R7: the owed copy comes at the end of a death phase that leaves room, after its Reborn copies. M0 (Reborn)

@@ -109,23 +109,17 @@ public sealed partial class Fight
     }
 
     /// <summary>
-    /// What a minion takes when it is attacked: Resilient halves the damage, rounded up, before Divine Shield sees it. A golden
-    /// minion whose card prints Resilient halves twice. Power.log 2026-12-02: each halving is a TRIGGER block with
-    /// TriggerKeyword=KEYWORD_RESILIENT that lowers PREDAMAGE on the defender only (Hardy Felhound 7 → 4 at L951257, a shielded
-    /// Apprentice of Sefin's shield takes 711 of 1422 at L360386, a Resilient attacker takes full damage at L951460; golden
-    /// Imp-erial 98 → 49 → 25 at L1050279 and 19 → 10 → 5 at L1050390, a golden Wrath Weaver that gained Resilient halves
-    /// once, 73 → 37 at L1049174).
+    /// What a minion takes when it is attacked: Resilient halves the damage, rounded up, before Divine Shield sees it, once,
+    /// golden or not. Power.log 2026-12-02: the halving is a TRIGGER block with TriggerKeyword=KEYWORD_RESILIENT that lowers
+    /// PREDAMAGE on the defender only (Hardy Felhound 7 → 4 at L951257, a shielded Apprentice of Sefin's shield takes 711 of
+    /// 1422 at L360386, a Resilient attacker takes full damage at L951460). Golden minions that print Resilient halve once
+    /// too: the logs of 2026-12-14 to 12-16 (build 258741) have 353 Resilient triggers, 40 of them on golden minions, and
+    /// never two in a row on one hit (golden Imp-erial 103 → 52, 2026-12-15 15:06 L192758; golden Hardy Felhound
+    /// 660 → 330, same log L435271; golden Nonchalant Napper 6 → 3, 2026-12-14 22:05 L220675). The log of 12-02 had a
+    /// golden Imp-erial halved twice (98 → 49 → 25 at L1050279), which no later log repeats.
     /// </summary>
-    internal static int ResilientDamage(Unit defender, int amount)
-    {
-        if (!defender.Resilient || amount <= 0)
-        {
-            return amount;
-        }
-
-        var halved = amount - amount / 2;
-        return defender.Golden && Traits.PrintsResilient(defender.CardId) ? halved - halved / 2 : halved;
-    }
+    internal static int ResilientDamage(Unit defender, int amount) =>
+        !defender.Resilient || amount <= 0 ? amount : amount - amount / 2;
 
     /// <summary>
     /// "Immune while Attacking" for the attack <paramref name="attacker"/> is making now only (Eclipsion Illidari); nothing

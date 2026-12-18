@@ -61,12 +61,18 @@ internal static class CombatBattlecry
     /// printed stats are twice the normal ones), its gained stats and keywords stay, and from now on its effect reads the
     /// golden text. Not a stat gain from a buff: "whenever this gains stats" hooks do not see it.
     /// </summary>
+    /// <remarks>
+    /// The captured script data (the numbers the normal card showed) is dropped, so the golden text's numbers apply: the
+    /// game's CHANGE_ENTITY to the golden card sets TAG_SCRIPT_DATA_NUM_1/2 anew (Power.log 2026-12-15 15:06 L1392027: Sr.
+    /// Tomb Diver makes Erupting Eyestalk #2642 golden, its script data goes from 2/1 to 4/2, and its next trigger gives
+    /// +4/+2 at L1392307). <see cref="Unit.Counter"/> keeps what the fight counted so far.
+    /// </remarks>
     public static void BecomeGolden(Unit unit)
     {
         var spec = unit.Spec;
         var attack = Math.Max(0, spec.RebornAttack);
         var health = Math.Max(0, spec.BaseHealth);
-        unit.Spec = spec with { Golden = true, RebornAttack = attack * 2, BaseHealth = health * 2 };
+        unit.Spec = spec with { Golden = true, RebornAttack = attack * 2, BaseHealth = health * 2, ScriptData1 = 0, ScriptData2 = 0 };
         unit.Attack += attack;
         unit.Health += health;
         unit.MaxHealth += health;

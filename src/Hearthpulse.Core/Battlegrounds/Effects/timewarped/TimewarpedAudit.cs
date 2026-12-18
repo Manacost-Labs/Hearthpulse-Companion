@@ -26,10 +26,18 @@ internal sealed class TimewarpedBonker : CombatEffect
 /// Timewarped Sea Glass (BG34_Giant_110): "Rally: Double this minion's stats. (2 times per combat.)" Golden: "Triple".
 /// (Patch 37.2.2 took its Divine Shield away; a captured one shows its keywords as they are.) Its current Attack and Health are what it doubles; Counter = uses spent this fight.
 /// </summary>
+/// <remarks>
+/// TAG_SCRIPT_DATA_NUM_1 counts the uses <em>left</em>: Power.log 2026-12-15 15:06, Sea Glass #15575 is set to 2 before the
+/// combat (L786378) and to 1 by its first Rally (L790912, 136/140 → 272/280). So a captured 1 or 2 is what is left; 0 (the
+/// tag not set, a test board) is the full 2.
+/// </remarks>
 [CardEffect("BG34_Giant_110")]
 internal sealed class TimewarpedSeaGlass : CombatEffect
 {
     private const int Uses = 2;
+
+    public override void OnFightStart(Fight fight, Unit self) =>
+        self.Counter = self.Spec.ScriptData1 is > 0 and var left ? Uses - Math.Min(Uses, left) : 0;
 
     public override void OnAttack(Fight fight, Unit self, Unit target)
     {

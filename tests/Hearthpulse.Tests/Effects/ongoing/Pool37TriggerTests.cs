@@ -104,6 +104,23 @@ public sealed class Pool37TriggerTests
         Assert.Contains(deity, result.Log);
     }
 
+    [Fact]
+    public void An_eyestalk_made_golden_in_combat_gives_the_golden_numbers_not_its_captured_ones()
+    {
+        // Power.log 2026-12-15 15:06 (L1392027, L1392307): Sr. Tomb Diver makes Eyestalk #2642 golden, its script data goes
+        // from 2/1 to 4/2 and the next Aberration summon gives +4/+2. Here their K kills the Taunt Tomb Diver: the Eyestalk
+        // captured with 2/1 turns golden (1/6 → 2/12). The Spawn trades with K: Tentacle → Eyestalk +4/+2 (6/14) and the
+        // Deity +4/+2 (5/3), then the Spawn's +1 Attack: 7/14.
+        var diver = Minion(0, 1, Keyword.Taunt, "TB_BaconShop_HERO_41_Buddy", mechanics: CardMechanic.Deathrattle);
+        var eyestalk = Minion(1, 6, cardId: "BG37_050", tribes: Tribe.Aberration) with { ScriptData1 = 2, ScriptData2 = 1 };
+        var ours = DeitySide(diver, Minion(2, 2, cardId: "BG36_116", tribes: Tribe.Aberration, mechanics: CardMechanic.Deathrattle), eyestalk);
+        var result = Fight(ours, Side(Minion(2, 2, cardId: "K"), Wall), oursFirst: false,
+                           Effects(typeof(SrTombDiver), typeof(UnderrotSpawn), typeof(EruptingEyestalk), typeof(YShaarj)));
+
+        Assert.Contains("BG37_050(G) 7/14", result.Ours.Select(Describe));
+        Assert.Contains("our Deity gets +4/+2 (5/3)", result.Log);
+    }
+
     [Theory]
     [InlineData(false, 11)]
     [InlineData(true, 14)]

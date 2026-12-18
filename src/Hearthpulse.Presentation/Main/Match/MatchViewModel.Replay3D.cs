@@ -264,7 +264,8 @@ public sealed partial class MatchViewModel
         }
 
         var shelf = _replay3DShelf;
-        var step = BoardStep(Frame);
+        var frame = Frame;
+        var step = BoardStep(frame);
         var language = Loc.Instance.Language;
         var (state, url) = await _owner.Background.RunAsync(() =>
         {
@@ -287,6 +288,8 @@ public sealed partial class MatchViewModel
         {
             Background = _owner.Background,
             Left = left,
+            // Opened before the board's steps were known (the step taken as it is): the same moment once they are.
+            StepOnReady = ready => ReplayBoardMap.ToBoard(frame, ready, TableTurns(), _page?.FrameCount ?? 0),
         };
     }
 

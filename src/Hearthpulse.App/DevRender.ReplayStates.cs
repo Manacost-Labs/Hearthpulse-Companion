@@ -74,7 +74,7 @@ public partial class App
     /// site that answers 404 to everything stands in for the app's while the Replay tab chooses "3D board" at each width;
     /// the table stays with the line that the board comes later. The app's server is put back after.
     /// </summary>
-    private async Task RenderNotYetAsync(string gameKey, double[] widths, int at, string folder, List<string> report)
+    private async Task RenderNotYetAsync(string gameKey, string? battlegroundsKey, double[] widths, int at, string folder, List<string> report)
     {
         var app = _mainViewModel.ReplayPlayer;
         var cache = Path.Combine(Path.GetTempPath(), "hp-render-notyet-" + Guid.NewGuid().ToString("N"));
@@ -112,6 +112,11 @@ public partial class App
                 page.Back.Execute(null);
             }
 
+            if (battlegroundsKey is not null)
+            {
+                await RenderNotYetBattlegroundsAsync(battlegroundsKey, server, folder, report);
+            }
+
             var preload = await site.PreloadAsync(() => false);
             report.Add($"not yet: download ahead {preload}, state {site.Status.State}");
         }
@@ -127,6 +132,54 @@ public partial class App
             }
         }
     }
+
+    /// <summary>
+    /// A Battlegrounds game at 1000 px with "3D board" chosen while the site has no pack: the tabs' row with the fight's
+    /// forecast badge (on a combat step) above the switch row with the "comes later" line and "Retry"; the two rows must
+    /// not run into each other.
+    /// </summary>
+    private async Task RenderNotYetBattlegroundsAsync(string gameKey, ReplayPlayerServer server, string folder, List<string> report)
+    {
+        _main.Width = 1000;
+        if (!await _mainViewModel.OpenMatchPageAsync(gameKey))
+        {
+            report.Add("bg not yet: the game did not open");
+            return;
+        }
+
+        var page = _mainViewModel.MatchPage;
+        page.ShowReplay = true;
+        page.Replay3DInline = false;
+        var combat = -1;
+        for (var frame = 0; frame <= page.FrameMax && combat < 0; frame++)
+        {
+            page.Frame = frame;
+            combat = page.ShowFightBadge ? frame : -1;
+        }
+
+        page.Frame = Math.Max(0, combat);
+        page.Replay3DInline = true;
+        for (var waited = 0; waited < 30_000 && !page.Replay3DOffline; waited += 250)
+        {
+            await Task.Delay(250);
+        }
+
+        await ShowReplayTabAsync();
+        Save(_main, Path.Combine(folder, "replaytab-bg-1000-notyet.png"));
+        var badge = _main.MatchDetails.FindName("FightBadge") as FrameworkElement;
+        var line = _main.MatchDetails.FindName("Replay3DOfflineLine") as FrameworkElement;
+        var retry = _main.MatchDetails.FindName("Replay3DRetry") as FrameworkElement;
+        report.Add($"bg 1000 px not yet: combat step {combat}, badge {page.ShowFightBadge} \"{page.ReplayFight?.BadgeForecast} · {page.ReplayFight?.BadgeResult}\", "
+            + $"offline line {page.Replay3DOffline}, site not published {server.SiteNotPublished}, "
+            + $"badge {BoundsOf(badge)}, line {BoundsOf(line)}, retry {BoundsOf(retry)}, overlap {Overlaps(badge, line) || Overlaps(badge, retry) || Overlaps(line, retry)}");
+        page.Replay3DInline = false;
+        page.Back.Execute(null);
+    }
+
+    private Rect BoundsOf(FrameworkElement? element) =>
+        element is { IsVisible: true } ? new Rect(element.TranslatePoint(default, _main), element.RenderSize) : Rect.Empty;
+
+    private bool Overlaps(FrameworkElement? a, FrameworkElement? b) => BoundsOf(a) is { IsEmpty: false } x && BoundsOf(b) is { IsEmpty: false } y && x.IntersectsWith(y);
 
     /// <summary>hearthpulse.net before it publishes the pack: 404 for every file.</summary>
     private sealed class NotYetSite : System.Net.Http.HttpMessageHandler

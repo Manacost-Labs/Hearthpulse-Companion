@@ -57,7 +57,15 @@ public sealed partial class Replay3DViewModel
                 RaiseLoad();
                 return true;
             case ReplayReadyMessage ready:
+                var first = _ready is null;
                 Ready = ready;
+                if (first && StepOnReady is { } place && _goTo < 0 && _step < 0)
+                {
+                    // The page was opened at the table's step taken as it is (its steps were not known then): now that it
+                    // tells them, it goes to the same moment, before it has told a step or been asked for another.
+                    GoTo(place(ready));
+                }
+
                 return true;
             case ReplayCardMessage card:
                 HoverCard = card.CardId is null ? null : card;
@@ -71,6 +79,12 @@ public sealed partial class Replay3DViewModel
                 return false;
         }
     }
+
+    /// <summary>
+    /// The board's step for the moment the page was opened at, once the page tells its steps (<c>hp-replay-ready</c>):
+    /// the address had the table's step as it is when the board's steps were not known yet, and the two may differ.
+    /// </summary>
+    internal Func<ReplayReadyMessage, int>? StepOnReady { get; init; }
 
     /// <summary>Whether the pack can be fetched again (the site's, cached): a test or a render sets it.</summary>
     internal Func<bool>? Redownloadable { get; set; }

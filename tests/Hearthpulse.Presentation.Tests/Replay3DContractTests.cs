@@ -219,6 +219,100 @@ public sealed class Replay3DContractTests : IDisposable
     }
 
     [Fact]
+    public async Task The_board_and_the_table_show_the_same_step_both_ways_when_the_board_has_a_step_more()
+    {
+        Loc.Instance.SetLanguage(Loc.English);
+        BuildPack();
+        _assets = _pack;
+        var history = TestHistory.At(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N") + ".db"));
+        var store = new ReplayStore(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N")));
+        var game = new GameRecord
+        {
+            Key = "replay3d-steps", StartedAt = new DateTime(2026, 12, 18, 13, 0, 0), EndedAt = new DateTime(2026, 12, 18, 13, 6, 0),
+            Mode = "Ranked", GameType = "GT_RANKED", Format = "FT_STANDARD", Result = "Win", PlayerClass = "MAGE", OpponentClass = "WARRIOR", Turns = 3,
+        };
+        game = game with { Replay = store.Save(game.Key, ReplayFile.Write(new ReplayHeader(), MatchStepExportTests.ConstructedEvents)) };
+        Directory.CreateDirectory(Path.Combine(_root, "recent"));
+        File.WriteAllText(Path.Combine(_root, "recent", "a.hpr"), "hpr");
+        var main = new WpfMain(history, new AppSettings(), TestApp.Data) { Background = BackgroundWork.Inline, ReplayPlayer = _server };
+        var model = new Hearthpulse.App.Main.Match.MatchViewModel(main);
+        var match = MatchPage.Load(game, store, CardDb.Empty, null);
+        model.Show(match);
+
+        // The board as the player reads the game: the table's turns, with one step more at the start of the first turn
+        // (as the real game in the render, 63 steps on the board for the table's 62): every later step is one on.
+        var frames = model.FrameMax + 1;
+        var played = match.Turns.Where(t => !t.Mulligan).ToList();
+        Assert.True(played.Count >= 2, "the game needs two turns");
+        var turns = new List<string>();
+        var next = 0;
+        var shift = 0;
+        foreach (var turn in match.Turns)
+        {
+            if (!turn.Mulligan)
+            {
+                shift = 1;
+            }
+
+            var last = turn.LastFrame + shift;
+            turns.Add($$"""{"turn":{{turn.Number}},"firstStep":{{next}},"lastStep":{{last}},"kind":"{{(turn.Mulligan ? "start" : "turn")}}"}""");
+            next = last + 1;
+        }
+
+        Assert.Equal(frames + 1, next);
+        var ready = $$"""{"type":"hp-replay-ready","mode":"constructed","steps":{{frames + 1}},"turns":[{{string.Join(',', turns)}}]}""";
+
+        // Table → 3D, first load: the page opens at the table's step as it is (its steps not known yet), and once it
+        // tells them it is sent to the same moment, one on.
+        var at = played[1].FirstFrame;
+        model.Frame = at;
+        model.SetReplay3D(ReplayShelf.Recent, "a.hpr");
+        model.Replay3DInline = true;
+        var board = Assert.IsType<WpfReplay3D>(model.Inline3D);
+        Assert.Contains($"step={at}", board.Url.Query, StringComparison.Ordinal);
+        var asked = new List<int>();
+        board.GoToRequested += (_, step) => asked.Add(step);
+        Assert.True(board.ReadPageMessage(ready));
+        Assert.Equal([at + 1], asked);
+        Assert.Equal(at + 1, board.CurrentStep);
+        Assert.True(board.ReadPageMessage($$"""{"type":"hp-replay-step","step":{{at + 1}},"turn":2}"""));
+
+        // 3D → table (hp-replay-step): the table shows the board's moment, one back.
+        Assert.True(board.ReadPageMessage($$"""{"type":"hp-replay-step","step":{{at + 3}},"turn":2}"""));
+        model.Replay2DInline = true;
+        Assert.Equal(at + 2, model.Frame);
+
+        // Table → 3D again (hp-replay-goto): one on.
+        model.Frame = at + 1;
+        model.Replay3DInline = true;
+        Assert.Equal([at + 1, at + 2], asked);
+
+        // The same ready again (Retry, a theme change) does not move a board that told its step.
+        Assert.True(board.ReadPageMessage($$"""{"type":"hp-replay-step","step":{{at + 2}},"turn":2}"""));
+        Assert.True(board.ReadPageMessage(ready));
+        Assert.Equal([at + 1, at + 2], asked);
+
+        // A window of this game opens at the board's own step straight away (its steps known now): nothing to fix after.
+        model.Replay2DInline = true;
+        model.Frame = at;
+        var window = await model.Replay3DAsync();
+        Assert.NotNull(window);
+        Assert.Contains($"step={at + 1}", window.Url.Query, StringComparison.Ordinal);
+        var windowAsked = new List<int>();
+        window.GoToRequested += (_, step) => windowAsked.Add(step);
+        Assert.True(window.ReadPageMessage(ready));
+        Assert.Empty(windowAsked);
+
+        // A page that told its step before its steps (an older order) is not moved.
+        var told = (await model.Replay3DAsync())!;
+        var toldAsked = new List<int>();
+        told.GoToRequested += (_, step) => toldAsked.Add(step);
+        Assert.True(told.ReadPageMessage("""{"type":"hp-replay-step","step":0,"turn":0}"""));
+        Assert.True(told.ReadPageMessage(ready));
+        Assert.Empty(toldAsked);
+    }
+
+    [Fact]
     public void Without_a_pack_or_the_site_the_table_stays_with_a_line_and_retry_opens_the_board()
     {
         Loc.Instance.SetLanguage(Loc.Russian);

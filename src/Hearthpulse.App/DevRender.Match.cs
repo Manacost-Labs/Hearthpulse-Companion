@@ -250,6 +250,7 @@ public partial class App
                 }
             }
 
+            await RenderFightLinkAsync(folder, page);
             page.ShowReplay = true;
         }
     }

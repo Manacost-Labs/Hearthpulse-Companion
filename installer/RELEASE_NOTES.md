@@ -42,7 +42,7 @@
 - Linux packages do not update themselves: download the new package and install it as before.
 - Updating the .deb from 0.15.0 still runs 0.15.0's removal script: it closes Hearthpulse and deletes the desktop shortcut, which comes back only when you install with sudo in a terminal (otherwise start Hearthpulse from the app menu). Updates from 0.16.0 on keep the shortcut as you left it.
 - On macOS the app reads nothing from the game's memory: rating, collection, card backs, coins and achievements stay empty.
-- When a board has a card whose effect the simulator does not model yet, the odds are approximate and say how many effects were not simulated; odds marked "≈" rest on estimates.
+- When a board has a card whose effect the simulator does not model yet, or some of the opponent's values had to be estimated, the odds are approximate: they are marked "≈", and the overlay's tooltip, like each fight on a game's Rounds tab, says how many effects were not simulated.
 - The Arena draft helper is still a beta and off by default.
 
 ### Other

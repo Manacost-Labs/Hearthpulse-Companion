@@ -223,6 +223,7 @@ internal static partial class OffscreenRenderer
                 await SaveRoundAsync(main, view, fought, folder, "main-match-bg-round-fight");
             }
 
+            await RenderFightLinkAsync(main, view, page, folder);
             page.ShowReplay = true;
         }
     }

@@ -264,6 +264,12 @@ public partial class MatchView : UserControl
             FocusPlayer();
             _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => KeepCurrentFeedRowInView(bringIn: true));
         }
+        else if (e.PropertyName == nameof(MatchViewModel.RequestedRound) && _model?.RequestedRound is { } round)
+        {
+            // The Replay tab's badge opened Rounds: its round is brought into view once the tab is laid out.
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+                (ShotRounds.ItemContainerGenerator.ContainerFromItem(round) as FrameworkElement)?.BringIntoView());
+        }
         else if (e.PropertyName == nameof(MatchViewModel.ActionCurrentIndex) && _model is { ShowBattlegroundsTable: true })
         {
             // In the step's own frame while the rows are the same (a step within the stretch: only the mark moved).

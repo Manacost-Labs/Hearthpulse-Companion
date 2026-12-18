@@ -7,6 +7,13 @@
         xmlns:mt="using:Hearthpulse.UI.Main.Match">
     <!-- Styles of the match page (MatchView.axaml includes them). Theme tokens only; the WPF twins are in
          Main/Match/MatchResources.xaml. -->
+    <!-- A round's fight on the Rounds tab; outlined when the Replay tab's badge opened it (RoundFightViewModel.Focused) -->
+    <Style Selector="Border.roundFight">
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+    </Style>
+    <Style Selector="Border.roundFight.focused">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+    </Style>
     <Style Selector="TextBlock.turnLabel">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
     </Style>

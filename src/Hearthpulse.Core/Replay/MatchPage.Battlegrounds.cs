@@ -21,6 +21,19 @@ public sealed partial class MatchPage
     /// <summary>The steps of a format 4 Battlegrounds file; null for other files.</summary>
     private BattlegroundsMatchReplay? BgReplay { get; init; }
 
+    /// <summary>
+    /// The first step of turn <paramref name="turn"/>'s combat (the Rounds tab's "Show in replay"); -1 when the file has
+    /// no steps or no combat on that turn.
+    /// </summary>
+    public int CombatFrame(int turn) =>
+        BgReplay?.Frames.FirstOrDefault(f => f.Phase == MatchPhase.Combat && f.Turn == turn)?.Index ?? -1;
+
+    /// <summary>The turn of the combat at <paramref name="frame"/> (the Replay tab's fight badge); -1 outside a combat.</summary>
+    public int CombatTurnAt(int frame) =>
+        BgReplay is { Frames.Count: > 0 } replay && replay.Frames[Math.Clamp(frame, 0, replay.Frames.Count - 1)] is { Phase: MatchPhase.Combat } f
+            ? f.Turn
+            : -1;
+
     /// <summary>The Battlegrounds step at <paramref name="frame"/>, or null without one.</summary>
     public MatchBgStepView? BattlegroundsStep(int frame)
     {

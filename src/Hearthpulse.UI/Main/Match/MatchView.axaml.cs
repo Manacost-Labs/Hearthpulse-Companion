@@ -319,6 +319,11 @@ public partial class MatchView : UserControl
             FocusPlayer();
             Dispatcher.UIThread.Post(() => KeepCurrentFeedRowInView(bringIn: true), DispatcherPriority.Loaded);
         }
+        else if (e.PropertyName == nameof(MatchViewModel.RequestedRound) && _model?.RequestedRound is { } round)
+        {
+            // The fight the Replay tab's badge opened: brought into view once the Rounds tab is laid out.
+            Dispatcher.UIThread.Post(() => ShotRounds.ContainerFromItem(round)?.BringIntoView(), DispatcherPriority.Loaded);
+        }
         else if (e.PropertyName == nameof(MatchViewModel.ActionCurrentIndex) && _model is { ShowBattlegroundsTable: true })
         {
             // In the step's own frame while the rows are the same (a step within the stretch: only the mark moved).

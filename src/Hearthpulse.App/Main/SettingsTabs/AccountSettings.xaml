@@ -164,6 +164,9 @@
                     <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{StaticResource Negative}" />
                     <TextBlock Text="{Binding AccountLinkText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>
+                <!-- What signing in gives, before the button: the page alone said nothing (QA 0.16.0) -->
+                <TextBlock Text="{i:Loc Settings.Account.SignedOutText}" Style="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="620"
+                           HorizontalAlignment="Left" Margin="0,4,0,4" />
                 <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Settings.Account.SignIn}" Command="{Binding SignIn}" HorizontalAlignment="Left" Margin="0,8,0,0"
                         ToolTip="{i:Loc Settings.Account.SignedOutCaption}" />
             </StackPanel>

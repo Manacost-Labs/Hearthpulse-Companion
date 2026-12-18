@@ -85,6 +85,10 @@ public sealed partial class MatchViewModel
                 or nameof(Replay3DViewModel.ShowPlayer):
                 RaiseBoardPage();
                 break;
+            case nameof(Replay3DViewModel.Step):
+                // The fight badge follows the board's step as it follows the table's.
+                MoveFightBadge();
+                break;
         }
     }
 

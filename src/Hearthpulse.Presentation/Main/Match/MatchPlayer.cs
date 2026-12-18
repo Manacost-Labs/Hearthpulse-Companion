@@ -388,6 +388,7 @@ public sealed partial class MatchViewModel
         BattlegroundsStep = step;
         Step = null;
         Leaders = step?.Leaderboard.Select(Leader).ToList() ?? [];
+        MoveFightBadge();
         if (_page is null || TimelineCurrent < 0 || TimelineCurrent >= _segments.Count)
         {
             _stretch = null;

@@ -86,13 +86,82 @@ public sealed class RoundFightViewModel : Observable
         };
         var truncated = fight.Odds?.Truncated > 0;
         var count = fight.Unsimulated.Count + (truncated ? 1 : 0);
-        Unsimulated = count > 0 ? Loc.P("Match.Fight.Unsimulated", count) : string.Empty;
-        UnsimulatedTip = count > 0 ? UnsimulatedText(fight.Unsimulated, truncated, cards) : string.Empty;
+        var estimated = fight.Odds?.Estimated ?? 0;
+        Unsimulated = Approximate(count, estimated);
+        UnsimulatedTip = count > 0 ? UnsimulatedText(fight.Unsimulated, truncated, cards)
+            : estimated > 0 ? Loc.T("Match.Fight.EstimatedTip")
+            : string.Empty;
+        BadgeForecast = fight.Odds is { } shown ? Loc.F("Match.Fight.Badge.Forecast", Percent(shown.Win, shown.Runs)) : Loc.T("Match.Fight.Badge.NoForecast");
+        BadgeResult = fight.Result switch
+        {
+            "Win" => Loc.T("Match.Fight.Badge.Win"),
+            "Loss" => Loc.T("Match.Fight.Badge.Loss"),
+            "Tie" => Loc.T("Match.Fight.Badge.Tie"),
+            _ => string.Empty,
+        };
+        BadgeTip = string.Join('\n', new[] { Forecast, Actual, Unsimulated, Loc.T("Match.Fight.BadgeTip") }.Where(s => s.Length > 0));
+        ShowInReplayTip = Loc.T("Match.Fight.NoReplaySteps");
         Recompute = new RelayCommand(ToggleRecompute);
         ToggleSteps = new RelayCommand(OnToggleSteps);
+        ShowInReplay = new RelayCommand(() =>
+        {
+            if (CanShowInReplay)
+            {
+                _show?.Invoke(this);
+            }
+        });
     }
 
     public int Turn => _fight.Turn;
+
+    // ------------------------------------------------------------------------------------------------ the replay link
+
+    private Action<RoundFightViewModel>? _show;
+    private bool _focused;
+
+    /// <summary>
+    /// Ties the fight to the game's step-by-step replay: <paramref name="frame"/> is the first step of its combat (-1
+    /// without one: <paramref name="hasSteps"/> tells whether the file has no steps at all or no combat on this turn), and
+    /// <paramref name="show"/> opens the Replay tab there.
+    /// </summary>
+    internal void LinkReplay(int frame, bool hasSteps, Action<RoundFightViewModel> show)
+    {
+        ReplayFrame = frame;
+        _show = show;
+        ShowInReplayTip = frame >= 0 ? Loc.F("Match.Fight.ShowInReplayTip", Turn)
+            : hasSteps ? Loc.F("Match.Fight.NoReplayCombat", Turn)
+            : Loc.T("Match.Fight.NoReplaySteps");
+        Raise(nameof(ReplayFrame));
+        Raise(nameof(CanShowInReplay));
+        Raise(nameof(ShowInReplayTip));
+    }
+
+    /// <summary>The first step of the fight's combat in the game's step-by-step replay; -1 when there is none.</summary>
+    public int ReplayFrame { get; private set; } = -1;
+
+    /// <summary>"Show in replay" can go somewhere; off (its tooltip says why) without the combat's steps.</summary>
+    public bool CanShowInReplay => ReplayFrame >= 0;
+
+    /// <summary>Where the button goes, or why it cannot.</summary>
+    public string ShowInReplayTip { get; private set; }
+
+    /// <summary>The Replay tab at the first step of this fight (the table, or the 3D board when it is chosen).</summary>
+    public RelayCommand ShowInReplay { get; }
+
+    /// <summary>The fight was opened from the Replay tab's badge: outlined on the Rounds tab.</summary>
+    public bool Focused { get => _focused; internal set => Set(ref _focused, value); }
+
+    /// <summary>The Replay tab's badge: "Forecast: 62% win", or that the fight had none.</summary>
+    public string BadgeForecast { get; }
+
+    /// <summary>The badge's "result: loss"; its colour key is <see cref="ResultKey"/>.</summary>
+    public string BadgeResult { get; }
+
+    /// <summary>What happened: Win, Loss or Tie (the theme's result colours).</summary>
+    public string ResultKey => _fight.Result;
+
+    /// <summary>The badge's tooltip: the whole forecast, the result, what was left out, and that a click opens Rounds.</summary>
+    public string BadgeTip { get; }
 
     /// <summary>"Forecast: win 62% · tie 8% · loss 30%", or that the fight had none.</summary>
     public string Forecast { get; }
@@ -114,7 +183,10 @@ public sealed class RoundFightViewModel : Observable
 
     public string VerdictTip { get; } = string.Empty;
 
-    /// <summary>"Not simulated: 2 effects"; empty when the simulator left nothing out.</summary>
+    /// <summary>
+    /// "≈ 2 effects not simulated" (the overlay's words), "≈ Odds are approximate" when only the opponent's values were
+    /// estimated; empty when the odds are exact.
+    /// </summary>
     public string Unsimulated { get; }
 
     /// <summary>Which effects, one line each: card, whose, why.</summary>
@@ -239,7 +311,7 @@ public sealed class RoundFightViewModel : Observable
         var verdict = Loc.T(missed ? "Match.Fight.TodayMissed" : "Match.Fight.TodayHit");
         var truncated = today.Odds.Truncated > 0;
         var count = today.Unsimulated.Count + (truncated ? 1 : 0);
-        var left = count > 0 ? Loc.P("Match.Fight.Unsimulated", count) : Loc.T("Match.Fight.TodayAllSimulated");
+        var left = count > 0 ? Approximate(count, 0) : Loc.T("Match.Fight.TodayAllSimulated");
         TodayNote = verdict + " · " + left;
         TodayKey = missed ? "Loss" : "Win";
         TodayTip = string.Join('\n', new[]
@@ -438,6 +510,15 @@ public sealed class RoundFightViewModel : Observable
     };
 
     private static string Outcome(string outcome) => Loc.T("Match.Fight.Outcome." + outcome);
+
+    /// <summary>
+    /// The odds' "≈" line in the overlay's words (<c>Overlay.Odds.Unsimulated</c>, <c>Overlay.Odds.Estimated</c>): the
+    /// effects left out, else that values were estimated; empty for exact odds.
+    /// </summary>
+    internal static string Approximate(int unsimulated, int estimated) =>
+        unsimulated > 0 ? Loc.F("Match.Fight.Approximate", Loc.P("Overlay.Odds.Unsimulated", unsimulated))
+        : estimated > 0 ? Loc.F("Match.Fight.Approximate", Loc.T("Overlay.Odds.Estimated"))
+        : string.Empty;
 
     /// <summary>The effects the simulator left out, one line each, under a title.</summary>
     internal static string UnsimulatedText(IReadOnlyList<UnsimulatedItem> items, bool truncated, CardDb cards)

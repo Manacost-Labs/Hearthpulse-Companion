@@ -304,14 +304,34 @@
                     <RadioButton x:Name="TabAnalysis" Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabAnalysis}" GroupName="MatchTab" IsChecked="{Binding ShowAnalysis}" />
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Left" Margin="0,0,0,16" Visibility="{Binding IsBattlegrounds, Converter={StaticResource Vis}}">
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="TabBgReplay" Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchBgTab" IsChecked="{Binding ShowReplay}"
-                                 Visibility="{Binding HasBattlegroundsSteps, Converter={StaticResource Vis}}" />
-                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabRounds}" GroupName="MatchBgTab" IsChecked="{Binding ShowRounds}" />
-                    <RadioButton x:Name="TabLobby" Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabLobby}" GroupName="MatchBgTab" IsChecked="{Binding ShowLobby}" />
-                </StackPanel>
-            </Border>
+            <Grid Margin="0,0,0,16" Visibility="{Binding IsBattlegrounds, Converter={StaticResource Vis}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="BgTabs" Style="{StaticResource SegmentBar}" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="TabBgReplay" Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchBgTab" IsChecked="{Binding ShowReplay}"
+                                     Visibility="{Binding HasBattlegroundsSteps, Converter={StaticResource Vis}}" />
+                        <RadioButton Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabRounds}" GroupName="MatchBgTab" IsChecked="{Binding ShowRounds}" />
+                        <RadioButton x:Name="TabLobby" Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabLobby}" GroupName="MatchBgTab" IsChecked="{Binding ShowLobby}" />
+                    </StackPanel>
+                </Border>
+                <!-- During a combat on the Replay tab: the fight's forecast and result (MatchViewModel.ReplayFight), on the tabs'
+                     row and no taller than it, so the table below never moves; a click opens the fight on Rounds -->
+                <Button x:Name="FightBadge" Grid.Column="1" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Margin="12,0,0,0" Padding="10,4" MaxHeight="{Binding ActualHeight, ElementName=BgTabs}"
+                        Command="{Binding OpenFightInRounds}" ToolTip="{Binding ReplayFight.BadgeTip}"
+                        AutomationProperties.Name="{Binding ReplayFight.BadgeTip}"
+                        Visibility="{Binding ShowFightBadge, Converter={StaticResource Vis}}">
+                    <StackPanel Orientation="Horizontal" DataContext="{Binding ReplayFight}">
+                        <TextBlock Text="{Binding BadgeForecast}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text=" · " Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding BadgeResult}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
+                    </StackPanel>
+                </Button>
+            </Grid>
             <!-- A Battlegrounds file of format 3: rounds and lobby only -->
             <StackPanel Orientation="Horizontal" Margin="2,0,0,12" Visibility="{Binding ShowBattlegroundsOldNote, Converter={StaticResource Vis}}">
                 <TextBlock Text="&#xF02FD;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" Margin="0,0,6,0" VerticalAlignment="Center" />
@@ -1001,7 +1021,18 @@
                                 </DockPanel>
                                 <!-- The round's fight: the forecast the app showed against what happened (MatchRoundItem.Fight) -->
                                 <Border x:Name="Fight" DataContext="{Binding Fight}" Visibility="{Binding Converter={StaticResource Vis}}" Margin="0,0,0,12" Padding="14,10"
-                                        Background="{StaticResource Surface2}" BorderBrush="{StaticResource Border}" BorderThickness="1">
+                                        Background="{StaticResource Surface2}" BorderThickness="1">
+                                    <!-- Opened from the Replay tab's badge: outlined in the accent -->
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Focused}" Value="True">
+                                                    <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
                                     <StackPanel>
                                         <DockPanel>
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Verdict}" FontWeight="SemiBold" Margin="12,0,0,0" Cursor="Help"
@@ -1021,6 +1052,9 @@
                                                        ToolTip="{Binding TodayTip}" Visibility="{Binding TodayNote, Converter={StaticResource Vis}}" />
                                         </WrapPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <!-- The Replay tab at the start of this combat; off, with the reason, without its steps -->
+                                            <Button Style="{StaticResource GhostButton}" Command="{Binding ShowInReplay}" Content="{i:Loc Match.Fight.ShowInReplay}" Padding="10,5" Margin="0,0,8,0"
+                                                    IsEnabled="{Binding CanShowInReplay}" ToolTip="{Binding ShowInReplayTip}" ToolTipService.ShowOnDisabled="True" />
                                             <Button Style="{StaticResource GhostButton}" Command="{Binding Recompute}" Content="{Binding RecomputeLabel}" Padding="10,5"
                                                     ToolTip="{i:Loc Match.Fight.RecomputeTip}" />
                                             <Button Style="{StaticResource GhostButton}" Command="{Binding ToggleSteps}" Content="{Binding StepsLabel}" Padding="10,5" Margin="8,0,0,0"

@@ -592,6 +592,7 @@ public sealed partial class MatchViewModel : Observable
         Raise(nameof(ShowAnalysis));
         Raise(nameof(ShowRounds));
         Raise(nameof(ShowLobby));
+        MoveFightBadge();
         RaiseHeaderTools();
     }
 }

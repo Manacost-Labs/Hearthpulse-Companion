@@ -99,8 +99,32 @@ public sealed class RoundFightContractTests
         Assert.Equal(string.Empty, (string)whole.Unsimulated);
 
         var cut = Create(wpf, Fight("Win", Favoured with { Truncated = 3 }));
-        Assert.Equal(Loc.P("Match.Fight.Unsimulated", 1), (string)cut.Unsimulated);
+        // The overlay's words behind its "≈" mark (Overlay.Odds.Unsimulated), so the two never say it differently.
+        Assert.Equal(Loc.F("Match.Fight.Approximate", Loc.P("Overlay.Odds.Unsimulated", 1)), (string)cut.Unsimulated);
+        Assert.StartsWith("≈ ", (string)cut.Unsimulated, StringComparison.Ordinal);
         Assert.Contains(Loc.T("Match.Fight.Reason.Truncated"), (string)cut.UnsimulatedTip, StringComparison.Ordinal);
+
+        // Only estimated values: the odds are still marked approximate, as the overlay marks them.
+        var estimated = Create(wpf, Fight("Win", Favoured with { Estimated = 2 }));
+        Assert.Equal(Loc.F("Match.Fight.Approximate", Loc.T("Overlay.Odds.Estimated")), (string)estimated.Unsimulated);
+        Assert.Equal(Loc.T("Match.Fight.EstimatedTip"), (string)estimated.UnsimulatedTip);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_replay_badge_says_the_forecast_win_and_the_result(bool wpf)
+    {
+        var lost = Create(wpf, Fight("Loss", Favoured));
+
+        Assert.Equal(Loc.F("Match.Fight.Badge.Forecast", P(0.62)), (string)lost.BadgeForecast);
+        Assert.Equal(Loc.T("Match.Fight.Badge.Loss"), (string)lost.BadgeResult);
+        Assert.Equal("Loss", (string)lost.ResultKey);
+        Assert.EndsWith(Loc.T("Match.Fight.BadgeTip"), (string)lost.BadgeTip, StringComparison.Ordinal);
+        Assert.Equal(Loc.T("Match.Fight.Badge.NoForecast"), (string)Create(wpf, Fight("Win", null)).BadgeForecast);
+        // Not tied to a replay yet: the button is off and says why.
+        Assert.False((bool)lost.CanShowInReplay);
+        Assert.Equal(Loc.T("Match.Fight.NoReplaySteps"), (string)lost.ShowInReplayTip);
     }
 
     [Fact]

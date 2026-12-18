@@ -242,6 +242,7 @@ public sealed partial class MatchViewModel
         Raise(nameof(Replay3DPending));
         Raise(nameof(Replay3DOffline));
         RaiseBoardPage();
+        MoveFightBadge();
     }
 
     /// <summary>

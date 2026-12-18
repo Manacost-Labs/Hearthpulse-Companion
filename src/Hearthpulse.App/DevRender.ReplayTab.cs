@@ -65,7 +65,7 @@ public partial class App
                     ? await inPage.ExecuteScriptAsync("(() => { const s = document.querySelector('.hp-stage')?.getBoundingClientRect();"
                         + " return innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio + ' stage ' + (s ? Math.round(s.width) + 'x' + Math.round(s.height) : '-'); })()")
                     : "(no page)";
-                report.Add($"{width:0} px: table step {at}, board step {step}, offline line: {page.Replay3DOffline}, pending: {page.Replay3DPending}, "
+                report.Add($"{width:0} px: table step {at}, board step {step} (the table's for it: {page.TableStep(step)}), offline line: {page.Replay3DOffline}, pending: {page.Replay3DPending}, "
                     + $"view {view?.ActualWidth:0} x {view?.ActualHeight:0}, page {sizes}");
             }
 
@@ -79,7 +79,7 @@ public partial class App
                 var clock = Stopwatch.StartNew();
                 page.Replay3DInline = true;
                 var reached = await InlineStepAsync(page, target);
-                report.Add($"goto: table step {target} → board step {reached} after {clock.ElapsedMilliseconds} ms (model {page.Inline3D?.Step})");
+                report.Add($"goto: table step {target} → board step {reached} (the table's for it: {page.TableStep(reached)}) after {clock.ElapsedMilliseconds} ms (model {page.Inline3D?.Step})");
                 await ShowReplayTabAsync();
                 var shot = Path.Combine(folder, "replaytab-goto-3d.png");
                 Save(_main, shot);
@@ -107,7 +107,7 @@ public partial class App
 
             page.Replay3DInline = false;
             page.Back.Execute(null);
-            await RenderNotYetAsync(game.Key, widths, at, folder, report);
+            await RenderNotYetAsync(game.Key, _history.Recent(400).FirstOrDefault(g => g.Replay is not null && g.IsBattlegrounds)?.Key, widths, at, folder, report);
             _main.Width = widths[^1];
             _main.ShowPage("Settings");
             _main.ShowSettingsTab("Data");
@@ -156,7 +156,7 @@ public partial class App
         }
     }
 
-    /// <summary>The board's step once the page shows <paramref name="step"/> (and has drawn it), or what it shows after 40 s; -1 without a page.</summary>
+    /// <summary>The board's step once the page shows the table's <paramref name="step"/> (the board's own for it, once the page told its steps) and has drawn it, or what it shows after 40 s; -1 without a page.</summary>
     private async Task<int> InlineStepAsync(Main.Match.MatchViewModel page, int step)
     {
         var shown = -1;
@@ -171,7 +171,7 @@ public partial class App
             if (_main.MatchDetails.FindName("Inline3D") is ReplayPlayerView { Web: { CoreWebView2: not null } web })
             {
                 shown = await ReplayPlayerView.StepOfAsync(web);
-                if (shown == step)
+                if (shown == page.BoardStep(step))
                 {
                     // The board's own animation of the step.
                     await Task.Delay(2500);

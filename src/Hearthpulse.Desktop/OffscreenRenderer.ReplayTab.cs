@@ -86,7 +86,7 @@ internal static partial class OffscreenRenderer
                 await ShowReplayTabAsync(main);
                 await Save(main, shot);
                 await LayEdgeAsync(edge, main, inline, shot);
-                report.Add($"{width:0} px: table step {at}, board step {step}, view {inline.Bounds.Width:0} x {inline.Bounds.Height:0}");
+                report.Add($"{width:0} px: table step {at}, board step {step} (the table's for it: {page.TableStep(step)}), view {inline.Bounds.Width:0} x {inline.Bounds.Height:0}");
                 report.Add($"{width:0} px: hp-replay-ready {(edge.Ready ? "received" : "NOT received")} ({edge.Told} messages), "
                            + $"turns {page.Inline3DTurns.Count}, loading bar {page.Inline3DLoading}");
             }
@@ -108,9 +108,9 @@ internal static partial class OffscreenRenderer
                 await ShowReplayTabAsync(main);
                 var clock = Stopwatch.StartNew();
                 page.Replay3DInline = true;
-                var reached = await edge.StepAsync(target, 20);
+                var reached = await edge.StepAsync(page.BoardStep(target), 20);
                 board.GoToRequested -= OnGoTo;
-                report.Add($"goto: table step {target} → asked {asked} → board step {reached} after {clock.ElapsedMilliseconds} ms");
+                report.Add($"goto: table step {target} → asked {asked} → board step {reached} (the table's for it: {page.TableStep(reached)}) after {clock.ElapsedMilliseconds} ms");
                 await Task.Delay(2500);
                 await ShowReplayTabAsync(main);
                 var shot = Path.Combine(folder, "replaytab-goto-3d.png");
@@ -141,7 +141,7 @@ internal static partial class OffscreenRenderer
 
             page.Replay3DInline = false;
             page.Back.Execute(null);
-            await RenderNotYetAsync(main, host.Main, game.Key, widths, at, folder, report);
+            await RenderNotYetAsync(main, host.Main, game.Key, host.History.Recent(400).FirstOrDefault(g => g.Replay is not null && g.IsBattlegrounds)?.Key, widths, at, folder, report);
             main.Width = widths[^1];
             view.ShowPage("Settings");
             view.ShowSettingsTab("Data");
@@ -191,13 +191,19 @@ internal static partial class OffscreenRenderer
         var address = ReplayEmbed.Embedded(model.PageUrl, ReplayPlayerView.ThemeOf(inline));
         await edge.SizeAsync(inline.Bounds.Width, inline.Bounds.Height);
         edge.ReadInto(model.ReadPageMessage);
+
+        // The model's hp-replay-goto (its step once the page tells its steps) to the page, as the view sends it.
+        void OnGoTo(object? sender, int to) => _ = edge.EvaluateAsync(ReplayEmbed.MessageScript(ReplayEmbed.GoToMessage(to)));
+        model.GoToRequested += OnGoTo;
         await edge.NavigateAsync(address);
-        var step = await edge.StepAsync(model.CurrentStep, 40);
         for (var waited = 0; !edge.Ready && waited < 30_000; waited += 250)
         {
             await Task.Delay(250);
             await edge.PumpAsync();
         }
+
+        var step = await edge.StepAsync(model.CurrentStep, 40);
+        model.GoToRequested -= OnGoTo;
 
         inline.TakeChrome(await edge.EvaluateAsync(ReplayEmbed.ChromeScript), inline.Bounds.Width);
         await ShowReplayTabAsync(main);

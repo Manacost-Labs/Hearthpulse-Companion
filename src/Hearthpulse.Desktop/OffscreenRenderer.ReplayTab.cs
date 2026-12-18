@@ -87,6 +87,8 @@ internal static partial class OffscreenRenderer
                 await Save(main, shot);
                 await LayEdgeAsync(edge, main, inline, shot);
                 report.Add($"{width:0} px: table step {at}, board step {step}, view {inline.Bounds.Width:0} x {inline.Bounds.Height:0}");
+                report.Add($"{width:0} px: hp-replay-ready {(edge.Ready ? "received" : "NOT received")} ({edge.Told} messages), "
+                           + $"turns {page.Inline3DTurns.Count}, loading bar {page.Inline3DLoading}");
             }
 
             if (page.ShowInline3D && edge is not null && page.Inline3D is { } board && Named<ReplayPlayerView>(main, "Inline3D") is { } shown)
@@ -116,7 +118,8 @@ internal static partial class OffscreenRenderer
                 await LayEdgeAsync(edge, main, shown, shot);
 
                 // The board's own keys (→ three times) and its hp-replay-step through the bridge → table at that step.
-                await edge.EvaluateAsync("window.__hpSteps = []; try { window.external.invokeCSharpAction = m => window.__hpSteps.push(m); } catch (e) { }");
+                await edge.PumpAsync();
+                await edge.EvaluateAsync("window.__hpSteps = []");
                 for (var i = 0; i < 3; i++)
                 {
                     await edge.KeyAsync("ArrowRight", 39);
@@ -124,7 +127,8 @@ internal static partial class OffscreenRenderer
                 }
 
                 await Task.Delay(1500);
-                var steps = await edge.EvaluateAsync("JSON.stringify(window.__hpSteps || [])");
+                var steps = await edge.EvaluateAsync("JSON.stringify((window.__hpSteps || []).filter(m => m.includes('hp-replay-step')))");
+                await edge.PumpAsync();
                 var last = JsonSerializer.Deserialize<string[]>(steps ?? "[]")?.LastOrDefault();
                 var read = board.ReadPageMessage(last);
                 var onPage = await edge.EvaluateAsync(StepScript);
@@ -137,6 +141,8 @@ internal static partial class OffscreenRenderer
 
             page.Replay3DInline = false;
             page.Back.Execute(null);
+            await RenderNotYetAsync(main, host.Main, game.Key, widths, at, folder, report);
+            main.Width = widths[^1];
             view.ShowPage("Settings");
             view.ShowSettingsTab("Data");
             await Task.Delay(300);
@@ -184,8 +190,15 @@ internal static partial class OffscreenRenderer
     {
         var address = ReplayEmbed.Embedded(model.PageUrl, ReplayPlayerView.ThemeOf(inline));
         await edge.SizeAsync(inline.Bounds.Width, inline.Bounds.Height);
+        edge.ReadInto(model.ReadPageMessage);
         await edge.NavigateAsync(address);
         var step = await edge.StepAsync(model.CurrentStep, 40);
+        for (var waited = 0; !edge.Ready && waited < 30_000; waited += 250)
+        {
+            await Task.Delay(250);
+            await edge.PumpAsync();
+        }
+
         inline.TakeChrome(await edge.EvaluateAsync(ReplayEmbed.ChromeScript), inline.Bounds.Width);
         await ShowReplayTabAsync(main);
         await edge.SizeAsync(inline.Bounds.Width, inline.Bounds.Height);
@@ -335,6 +348,9 @@ internal static partial class OffscreenRenderer
                     var edge = new HeadlessEdge(process, socket, profile);
 #pragma warning restore CA2000
                     await edge.SendAsync("Page.enable", new { });
+                    // Avalonia's bridge as the page looks for it (window.external.invokeCSharpAction), there before the
+                    // page's own scripts run: its messages wait in a queue that PumpAsync hands to the model.
+                    await edge.SendAsync("Page.addScriptToEvaluateOnNewDocument", new { source = BridgeScript });
                     return edge;
                 }
                 catch (Exception ex) when (ex is HttpRequestException or WebSocketException or JsonException or KeyNotFoundException)
@@ -345,6 +361,50 @@ internal static partial class OffscreenRenderer
 
             process.Kill(entireProcessTree: true);
             return null;
+        }
+
+        private const string BridgeScript =
+            "window.__hpQueue = []; try { window.external.invokeCSharpAction = m => { window.__hpQueue.push(m); if (window.__hpSteps) window.__hpSteps.push(m); }; } catch (e) { }";
+
+        /// <summary>Where the page's messages go (the model's <c>ReadPageMessage</c>, as the view's bridge hands them).</summary>
+        public Func<string?, bool>? Reader { get; set; }
+
+        /// <summary>The page told <c>hp-replay-ready</c> since <see cref="Reader"/> was set.</summary>
+        public bool Ready { get; private set; }
+
+        /// <summary>How many messages the page told since <see cref="Reader"/> was set.</summary>
+        public int Told { get; private set; }
+
+        /// <summary>A new page for <paramref name="reader"/>: what it tells goes there.</summary>
+        public void ReadInto(Func<string?, bool> reader)
+        {
+            Reader = reader;
+            Ready = false;
+            Told = 0;
+        }
+
+        /// <summary>The page's messages since the last pump, handed to <see cref="Reader"/> on the UI thread in order.</summary>
+        public async Task PumpAsync()
+        {
+            var queued = await EvaluateAsync("JSON.stringify((window.__hpQueue || []).splice(0))");
+            string[]? messages;
+            try
+            {
+                messages = JsonSerializer.Deserialize<string[]>(queued ?? "[]");
+            }
+            catch (JsonException)
+            {
+                return;
+            }
+
+            foreach (var message in messages ?? [])
+            {
+                Told++;
+                Ready |= message.Contains("\"hp-replay-ready\"", StringComparison.Ordinal);
+                Reader?.Invoke(message);
+            }
+
+            Dispatcher.UIThread.RunJobs();
         }
 
         public Task SizeAsync(double width, double height) =>
@@ -370,7 +430,7 @@ internal static partial class OffscreenRenderer
             for (var waited = 0; waited < seconds * 1000; waited += 250)
             {
                 await Task.Delay(250);
-                Dispatcher.UIThread.RunJobs();
+                await PumpAsync();
                 shown = int.TryParse(await EvaluateAsync(StepScript), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var read) ? read : -1;
                 if (shown == step)
                 {

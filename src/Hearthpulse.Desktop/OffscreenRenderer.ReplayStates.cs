@@ -60,6 +60,68 @@ internal static partial class OffscreenRenderer
         board.Retry.Execute(null);
     }
 
+    /// <summary>
+    /// The site not ready yet (hearthpulse.net/replay-assets/current.json answers 404, no pack on disk): a server over a
+    /// site that answers 404 to everything stands in for the app's while the Replay tab chooses "3D board" at each width;
+    /// the table stays with the line that the board comes later. The app's server is put back after.
+    /// </summary>
+    private static async Task RenderNotYetAsync(Window main, MainViewModel model, string gameKey, double[] widths, int at, string folder, List<string> report)
+    {
+        var app = model.ReplayPlayer;
+        var cache = Path.Combine(Path.GetTempPath(), "hp-render-notyet-" + Guid.NewGuid().ToString("N"));
+        using var notYet = new NotYetSite();
+        using var http = new HttpClient(notYet, disposeHandler: false);
+        var site = new ReplaySitePack(http, cache);
+        using var server = new ReplayPlayerServer(new ReplayPlayerSources(
+            ReplayPlayerFolders.FindPlayer, () => null, Core.AppPaths.Replays, Core.AppPaths.SavedReplays, site));
+        try
+        {
+            model.ReplayPlayer = server;
+            foreach (var width in widths)
+            {
+                main.Width = width;
+                if (!await model.OpenMatchPageAsync(gameKey))
+                {
+                    report.Add("not yet: the game did not open");
+                    return;
+                }
+
+                var page = model.MatchPage;
+                page.ShowReplay = true;
+                page.Frame = at;
+                page.Replay3DInline = true;
+                await WaitAsync(() => page.Replay3DOffline, 30);
+                await ShowReplayTabAsync(main);
+                await Save(main, Path.Combine(folder, $"replaytab-{width:0}-notyet.png"));
+                report.Add($"{width:0} px not yet: offline line {page.Replay3DOffline}, table {page.ShowReplay2D}, pending {page.Replay3DPending}, "
+                           + $"site not published {server.SiteNotPublished}: {page.Replay3DOfflineText}");
+                page.Replay3DInline = false;
+                page.Back.Execute(null);
+            }
+
+            var preload = await site.PreloadAsync(() => false);
+            report.Add($"not yet: download ahead {preload}, state {site.Status.State}");
+        }
+        finally
+        {
+            model.ReplayPlayer = app;
+            try
+            {
+                Directory.Delete(cache, recursive: true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    /// <summary>hearthpulse.net before it publishes the pack: 404 for every file.</summary>
+    private sealed class NotYetSite : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) { RequestMessage = request });
+    }
+
     /// <summary>A card on the table at the step (the bottom side's first, else the top's), else the bottom hero.</summary>
     private static string CardOnTable(MatchStepView? step) =>
         step is null ? "EX1_001"
@@ -97,10 +159,11 @@ internal static partial class OffscreenRenderer
         [
             ("idle", new ReplayPackStatus(ReplayPackState.NotDownloaded, 0, 0, null)),
             ("downloading", new ReplayPackStatus(ReplayPackState.Downloading, 31_000_000, 75_000_000, "render")),
+            ("unavailable", new ReplayPackStatus(ReplayPackState.Unavailable, 0, 0, null)),
         ];
         foreach (var (tag, status) in states)
         {
-            model.ShowPackForRender(status, 31_000_000);
+            model.ShowPackForRender(status, status.State == ReplayPackState.Unavailable ? 0 : 31_000_000);
             await Task.Delay(300);
             Dispatcher.UIThread.RunJobs();
             if (Named<StackPanel>(main, "Replay3DPack") is { } row && Named<ScrollViewer>(main, "PageSettings") is { } settings

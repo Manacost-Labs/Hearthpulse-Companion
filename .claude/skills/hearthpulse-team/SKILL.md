@@ -29,7 +29,6 @@ gsd-build/get-shit-done (MIT) - see [notices](../THIRD-PARTY-NOTICES.md).
 | UI developer | [hearthpulse-ui-dev](../../agents/hearthpulse-ui-dev.md) | session in `wt-*` | code on `claude/*`, `handover-P<n>.md` |
 | QA | [hearthpulse-qa](../../agents/hearthpulse-qa.md) | subagent | `qa-P<n>.md` |
 | Reviewer | [hearthpulse-reviewer](../../agents/hearthpulse-reviewer.md) | subagent | `reference/reviews/HeartLens-claude-*.md` |
-| Legal, when triggered | [hearthpulse-legal](../../agents/hearthpulse-legal.md) | subagent | `reference/reviews/LEGAL-*.md` |
 
 - **Subagent:** run the role as a subagent ([tools](../hearthpulse-ship/SKILL.md#2-start-the-sessions)).
   The session lists the role as an agent type: use it, the role's skills come preloaded. Otherwise a general
@@ -87,8 +86,7 @@ Developer sessions check and render side by side in the local check slots (CLAUD
 
 When a session reports (its note is not proof):
 
-- QA and reviewer subagents in parallel on its worktree and branch. Legal as well when the diff touches game memory,
-  input, third-party code/data, paid features or user data.
+- QA and reviewer subagents in parallel on its worktree and branch.
 - QA "вернуть разработчику" or a reviewer B/M: write to the session with the ids, wait for its report, re-run only
   the side that failed (the reviewer checks the new commits and the closed ids). A third failed round on the same
   finding: stop and tell the owner.

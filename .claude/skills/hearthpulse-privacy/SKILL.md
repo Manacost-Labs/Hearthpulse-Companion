@@ -1,6 +1,6 @@
 ---
 name: hearthpulse-privacy
-description: Use when a Hearthpulse change adds, widens or reviews anything that leaves the player's machine or is kept about them - a new field in a game record, source capture, profile upload, shared replay or crash report, a new identifier, a consent switch or notice text, retention or deletion of server rows, a log line that could carry a name, token or path, test fixtures made from real games. Engineering rules for minimisation, identifiers, TTL, deletion and consent as they stand in this project; legal risk assessment is the hearthpulse-legal agent. Triggers - "приватность", "персональные данные", "согласие", "что отправляется", "удаление данных", "срок хранения", "BattleTag в логах", "privacy", "GDPR", "retention", "opt-out".
+description: Use when a Hearthpulse change adds, widens or reviews anything that leaves the player's machine or is kept about them - a new field in a game record, source capture, profile upload, shared replay or crash report, a new identifier, a consent switch or notice text, retention or deletion of server rows, a log line that could carry a name, token or path, test fixtures made from real games. Engineering rules for minimisation, identifiers, TTL, deletion and consent as they stand in this project; legal risk assessment is outside this skill. Triggers - "приватность", "персональные данные", "согласие", "что отправляется", "удаление данных", "срок хранения", "BattleTag в логах", "privacy", "GDPR", "retention", "opt-out".
 ---
 
 > Source: [github/awesome-copilot](https://github.com/github/awesome-copilot) `skills/gdpr-compliant/SKILL.md` and
@@ -38,8 +38,8 @@ decision itself.
   (`docs/adr/0011-game-records-in-the-stats-pool.md`).
 
 A general "this may have legal implications" is not a blocker and not a finding. A finding names the field, the
-flow, the rule below it breaks, and the file. Ban risk, licences and a release-level legal read are the
-`hearthpulse-legal` agent's report.
+flow, the rule below it breaks, and the file. Ban risk, licences and a release-level legal read are outside this
+skill.
 
 ## Rules for a change
 

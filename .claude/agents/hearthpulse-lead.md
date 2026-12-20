@@ -44,8 +44,6 @@ packages out (skill `hearthpulse-team`).
   - `hearthpulse-ui-dev` - shared view models in `src/Hearthpulse.Presentation`, WPF `src/Hearthpulse.App`,
     Avalonia `src/Hearthpulse.UI` + `src/Hearthpulse.Desktop`. Always both UIs; one owner per shared VM partial.
   - `hearthpulse-qa` and `hearthpulse-reviewer` - every package, on its branch. Not packages of their own.
-  - `hearthpulse-legal` - only when the change touches game memory, input, third-party code/data, paid features or
-    user data. Say so in the card.
 - **Cut by files, not by idea** (`hearthpulse-parallel-work` §1-3). Each package lists owned files, allowed
   shared-file touches and how, and what it hands over. Two packages never own the same file or method. Conflict
   hotspots (`DevRender.cs`, `OffscreenRenderer.cs`, `OverlayWindow.xaml`, `OverlayView.axaml`, `AppHost.cs`,

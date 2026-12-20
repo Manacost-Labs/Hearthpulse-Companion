@@ -16,7 +16,6 @@ merged worktrees and branches. Report once, right after the restart; CI finishes
 Stop and ask only for:
 
 - a release: version bump, tag `v*`, GitHub release ([hearthpulse-release](../hearthpulse-release/SKILL.md));
-- a `hearthpulse-legal` Blocker the owner has not already accepted;
 - a choice that changes what the feature does (two reasonable behaviours, the request does not say which);
 - tests or build still red after a real fix attempt; deleting anything that is not merged.
 
@@ -76,7 +75,6 @@ Check it before the merge; the session's note is not proof:
 - `git -C $repo log --oneline main..<branch>`, `git -C $repo diff --stat main...<branch>`, and the diff of the
   risky parts (shared files, game memory, settings, data); both UIs; no debug leftovers.
 - A gap -> a new task to the session's branch, then check again.
-- Game memory, input, third-party data/code, paid features or user data -> the `hearthpulse-legal` agent.
 
 Then merge right away, in `$repo` on a clean `main`:
 

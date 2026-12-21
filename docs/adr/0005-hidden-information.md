@@ -8,7 +8,7 @@ and it is the line every feature is reviewed against (skill `hearthpulse-review`
 
 The one in-game exception (owner, 2026-10-29): Battlegrounds opponents' MMR from Blizzard's public leaderboard, off by
 default, under the conditions in [bg-opponent-mmr.md](../bg-opponent-mmr.md) (legal report
-`LEGAL-HeartLens-bg-opponent-mmr.md`). It is open data outside the client, not game state. Nothing else from outside
+`LEGAL-Hearthpulse-bg-opponent-mmr.md`). It is open data outside the client, not game state. Nothing else from outside
 the client is covered by it.
 
 ## Consequences

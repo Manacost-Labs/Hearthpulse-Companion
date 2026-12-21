@@ -14,7 +14,7 @@ The default stays off.
 
 The client does not show opponents' ratings, so this is an exception to "during a game only what the player sees"
 (`docs/match-replay.md`). The owner approved it on 2026-10-29 ("давай сделаем как в firestone") after the legal report
-`reference/reviews/LEGAL-HeartLens-bg-opponent-mmr.md` (L-M1). It holds only with these conditions:
+`reference/reviews/LEGAL-Hearthpulse-bg-opponent-mmr.md` (L-M1). It holds only with these conditions:
 
 - **L-M2, names never leave the computer.** The whole table of the region is downloaded and names are matched
   locally; nothing is ever asked by name (`v1/leaderboards/player`, `/players?q=` are not called). Names and ratings

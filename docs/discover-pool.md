@@ -433,7 +433,7 @@ game) shows this block alone, under the card's name: no count, no rows, no butto
 panel (TASK-2026-11-26 M1; `GameSession.WithCardPool`, `OverlayViewModel.UpdateCardPool`).
 
 - **Data: the Hearthpulse data API** (`api.kolodahearthstone.com/v1/hsreplay/card-choices`, Legend). The legal check
-  (`reference/reviews/LEGAL-HeartLens-card-choices.md`, 2026-10-26) marked it a Blocker (L-B1: HSReplay Premium data
+  (`reference/reviews/LEGAL-Hearthpulse-card-choices.md`, 2026-10-26) marked it a Blocker (L-B1: HSReplay Premium data
   collected without HearthSim's written permission, ToS §8). **The owner accepted that risk on 2026-10-27** and chose
   the API over the stats pool, which is not deployed; the UI names the source "Hearthpulse data" like every other API
   number.

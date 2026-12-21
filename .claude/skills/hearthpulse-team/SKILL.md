@@ -28,7 +28,7 @@ gsd-build/get-shit-done (MIT) - see [notices](../THIRD-PARTY-NOTICES.md).
 | Core developer | [hearthpulse-core-dev](../../agents/hearthpulse-core-dev.md) | session in `wt-*` | code on `claude/*`, `handover-P<n>.md` |
 | UI developer | [hearthpulse-ui-dev](../../agents/hearthpulse-ui-dev.md) | session in `wt-*` | code on `claude/*`, `handover-P<n>.md` |
 | QA | [hearthpulse-qa](../../agents/hearthpulse-qa.md) | subagent | `qa-P<n>.md` |
-| Reviewer | [hearthpulse-reviewer](../../agents/hearthpulse-reviewer.md) | subagent | `reference/reviews/HeartLens-claude-*.md` |
+| Reviewer | [hearthpulse-reviewer](../../agents/hearthpulse-reviewer.md) | subagent | `reference/reviews/Hearthpulse-claude-*.md` |
 
 - **Subagent:** run the role as a subagent ([tools](../hearthpulse-ship/SKILL.md#2-start-the-sessions)).
   The session lists the role as an agent type: use it, the role's skills come preloaded. Otherwise a general

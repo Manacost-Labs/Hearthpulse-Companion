@@ -158,7 +158,7 @@ Buttons are rounded rectangles (r8), never stretched ovals; icon buttons stay ci
   `Path`s. The PNG is Blizzard's gem, cut from the HearthstoneJSON render of Wisp (cost 0) by
   `tools/mana/extract_mana_gem.py` (colour mask + convex hull, the "0" inpainted; it writes both copies). The game
   files hold no flat gem (on cards it is a lit 3D mesh, `GenFX_Gem_Mana_D` is only its dark diffuse). Shipping
-  Blizzard art is a Blocker in `reference/reviews/LEGAL-HeartLens-claude-mana-assets.md`; the owner accepted that risk
+  Blizzard art is a Blocker in `reference/reviews/LEGAL-Hearthpulse-claude-mana-assets.md`; the owner accepted that risk
   on 2026-10-27. Do not put the gem behind the paywall.
 - `Wave` - gold rule: diamond + fading hairline (`Stroke` defaults to `GoldTrim`), 9 px high; `Ornament` draws it
   only when centered (the share pictures).

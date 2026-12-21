@@ -1,6 +1,6 @@
 # Typical findings from the October 2026 reviews
 
-Source: `<repo>/../reference/reviews/HeartLens-feat-*.md`, `HeartLens-main-counters-merged.md`,
+Source: `<repo>/../reference/reviews/Hearthpulse-feat-*.md`, `Hearthpulse-main-counters-merged.md`,
 `INTEGRATION.md`. Line numbers refer to the reviewed commits and will have moved; use them to find the pattern, not the
 place. "→" is how it was fixed. Resolve the repository root and check the optional sibling reference folder exists
 before consulting these historical reports.

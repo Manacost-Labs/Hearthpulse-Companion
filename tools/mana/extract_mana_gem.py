@@ -1,7 +1,7 @@
 """Cuts Hearthstone's mana gem out of two HearthstoneJSON card renders into Assets/mana-gem.png of both UIs.
 
 The gem is Blizzard artwork. Shipping it is the owner's decision of 2026-10-27, taken against the legal review
-(reference/reviews/LEGAL-HeartLens-claude-mana-assets.md). The game's own files hold no flat gem picture: on a card
+(reference/reviews/LEGAL-Hearthpulse-claude-mana-assets.md). The game's own files hold no flat gem picture: on a card
 it is a lit 3D mesh, so the gem is taken from the official renders instead.
 
 How: Wisp costs 0. In its render the gem is the blue region around the gem's centre (the frame behind it is brown,

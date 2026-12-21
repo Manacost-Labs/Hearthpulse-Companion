@@ -115,12 +115,13 @@ public sealed partial class CardDb
                 var url = $"https://api.hearthstonejson.com/v1/latest/{locale}/cards.json";
                 var bytes = await http.GetByteArrayAsync(url, cancellationToken).ConfigureAwait(false);
                 // Validate before replacing a working cache with a truncated or error body.
-                ParseList(bytes);
+                var cards = ParseList(bytes);
 
                 var temp = path + ".tmp";
                 await File.WriteAllBytesAsync(temp, bytes, cancellationToken).ConfigureAwait(false);
                 File.Move(temp, path, overwrite: true);
                 Diag.Info($"Card data refreshed ({locale}, {bytes.Length:N0} bytes)");
+                return cards;
             }
             catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or JsonException
                 || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))

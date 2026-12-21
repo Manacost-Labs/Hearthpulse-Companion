@@ -18,7 +18,7 @@ value (`hearthpulse-design`).
 | Tabular digits | `Typography.NumeralAlignment="Tabular"` (set by `AppWindow`) | `FontFeatures` with `tnum` (`FontFeature.Parse("tnum")` in code) |
 | Slashed zero | `Typography.SlashedZero="True"` | `FontFeatures` with `zero` |
 | Kerning | on by default; never turn it off | on by default |
-| Formatting mode | `TextOptions.TextFormattingMode="Display"` on the window | n/a |
+| Formatting mode | `Ideal`, named by the `AppWindow` style; never `Display` | n/a |
 | Rendering mode | `TextOptions.TextRenderingMode` on a window or style | `RenderOptions.TextRenderingMode` |
 
 ## Spacing

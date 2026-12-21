@@ -5,7 +5,7 @@ namespace Hearthpulse.Tests;
 /// <summary>
 /// WPF text is laid out in Ideal formatting in every window, the overlay included (owner, 2026-12-21): Display fitted
 /// Manrope and Rubik to whole pixels, which read as unsmoothed text and broke the letters under the overlay's scale.
-/// Read from the markup of the WPF app; Avalonia has no such mode.
+/// Avalonia has no such mode and smooths text by itself; only its overlay needs a word. Read from the markup.
 /// </summary>
 public sealed class SmoothTextTests
 {
@@ -36,6 +36,18 @@ public sealed class SmoothTextTests
 
         // Trees built in code (render sheets, dialogs) take the default, which is Ideal.
         Assert.DoesNotContain(Sources(".cs"), path => File.ReadAllText(path).Contains("TextFormattingMode.Display", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// The Avalonia overlay asks for grey-scale smoothing: its window is transparent, and sub-pixel smoothing needs a
+    /// solid ground. WPF draws a layered window's text grey by itself.
+    /// </summary>
+    [Fact]
+    public void The_avalonia_overlay_smooths_its_text_in_grey()
+    {
+        XNamespace infrastructure = "using:Hearthpulse.UI.Infrastructure";
+        var overlay = XDocument.Load(Path.Combine(RepoFiles.Root, "src", "Hearthpulse.UI", "Overlay", "OverlayView.axaml"));
+        Assert.Equal("True", (string?)overlay.Root!.Attribute(infrastructure + "GreyText.IsEnabled"));
     }
 
     private static IEnumerable<string> Sources(string extension) =>

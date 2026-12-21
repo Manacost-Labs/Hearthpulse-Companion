@@ -6,7 +6,10 @@
              x:Class="Hearthpulse.UI.Overlay.OverlayView"
              x:DataType="o:OverlayViewModel"
              Background="Transparent" Foreground="{StaticResource Text}"
-             FontFamily="{DynamicResource UiFont}" FontSize="13">
+             FontFamily="{DynamicResource UiFont}" FontSize="13"
+             i:GreyText.IsEnabled="True">
+    <!-- Grey-scale text smoothing, as WPF draws a layered window's text: the overlay's window is transparent, and
+         sub-pixel smoothing needs a solid ground to blend its coloured edges with. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

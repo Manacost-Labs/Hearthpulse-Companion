@@ -108,8 +108,13 @@ down to 0.6, so overlay text the player reads in a game stays at 12 or more on t
 
 ## Rendering mode on the window
 
-WPF sets `TextOptions.TextFormattingMode="Display"` on its windows and the theme sets the rendering mode where it
-needs it. Set text rendering once on a window or style, never per element.
+WPF lays text out in `Ideal` formatting in every window, the overlay included: the `AppWindow` style names it
+(owner, 2026-12-21). Never set `Display`: it fits Manrope and Rubik to whole pixels, which reads as unsmoothed text
+and breaks the letters under the overlay's scale (`SmoothTextTests`; the BETA flag's 8 px capitals are the one text
+left in it). Smoothing is WPF's own choice (`TextRenderingMode` Auto): ClearType on an opaque window, grey-scale on the
+transparent overlay; the theme sets a rendering mode only where it needs one (`Icon`). Avalonia smooths text by
+itself; its overlay view asks for grey-scale (`i:GreyText.IsEnabled`). Set text options once on a window or style,
+never per element.
 
 ## Text the player copies
 

@@ -27,6 +27,33 @@ def app(folder, files):
 
 
 class DeltaScriptTests(unittest.TestCase):
+    def test_only_a_smaller_delta_is_offered_to_installed_clients(self):
+        for size in (3, 4, 5):
+            with self.subTest(size=size), tempfile.TemporaryDirectory() as work:
+                root = Path(work)
+                setup, delta, kept = root / "setup.exe", root / "delta.zip", root / "checked.zip"
+                setup.write_bytes(b"0123")
+                delta.write_bytes(b"x" * size)
+                result = run("offer", "1.0.0", delta, setup, kept)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), "1.0.0" if size < 4 else "")
+                self.assertEqual(delta.exists(), size < 4)
+                self.assertEqual(kept.exists(), size >= 4)
+                self.assertEqual((delta if size < 4 else kept).read_bytes(), b"x" * size)
+                self.assertEqual(setup.read_bytes(), b"0123")
+
+    def test_incomplete_files_fail_the_build_instead_of_skipping_a_delta(self):
+        for setup, delta in ((None, b"zip"), (b"", b"zip"), (b"exe", None), (b"exe", b"")):
+            with self.subTest(setup=setup, delta=delta), tempfile.TemporaryDirectory() as work:
+                root = Path(work)
+                if setup is not None:
+                    (root / "setup.exe").write_bytes(setup)
+                if delta is not None:
+                    (root / "delta.zip").write_bytes(delta)
+                result = run("offer", "1.0.0", root / "delta.zip", root / "setup.exe", root / "checked.zip")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse((root / "checked.zip").exists())
+
     def test_the_delta_carries_changed_and_added_files_and_both_lists(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)

@@ -5,6 +5,8 @@
   delta.py delta <previous-manifest.json> <manifest.json> <app-dir> <out.zip>
       The files that differ from the previous release, with delta.json (both file lists) at the root:
       Hearthpulse-Delta-<previous>-<version>-win-x64.zip.
+  delta.py offer <previous-version> <delta.zip> <setup.exe> <unpublished.zip>
+      Print the previous version if the delta is smaller. Otherwise keep it outside the release.
   delta.py simulate <manifest.json> <version> <out.json>
       A stand-in previous manifest for a trial release (no real previous one): two files changed, one added, one
       removed, so every path of the delta is built and checked.
@@ -72,6 +74,18 @@ def delta(previous_path, current_path, app_dir, out):
     print(f"delta {plan['from']} -> {plan['to']}: {len(carried)} files carried, {removed} removed, {os.path.getsize(out)} bytes")
 
 
+def offer(previous, archive, setup, unpublished):
+    """0.15.0 clients download any delta we offer, even one larger than the whole installer."""
+    delta_bytes, setup_bytes = os.path.getsize(archive), os.path.getsize(setup)
+    if not delta_bytes or not setup_bytes:
+        sys.exit("Cannot compare incomplete update files")
+    if delta_bytes < setup_bytes:
+        print(previous)
+        return
+    os.replace(archive, unpublished)
+    print(f"Using the full setup ({setup_bytes} bytes) instead of the delta ({delta_bytes} bytes)", file=sys.stderr)
+
+
 def simulate(current_path, version, out):
     with open(current_path, encoding="utf-8") as f:
         current = json.load(f)
@@ -89,7 +103,7 @@ def simulate(current_path, version, out):
 
 
 if __name__ == "__main__":
-    commands = {"manifest": manifest, "delta": delta, "simulate": simulate}
+    commands = {"manifest": manifest, "delta": delta, "offer": offer, "simulate": simulate}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]](*sys.argv[2:])

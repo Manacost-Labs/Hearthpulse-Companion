@@ -33,7 +33,7 @@
 - Cleaner screens: overlay panels fit the screen at a large overlay size, counters sit lower, under the opponent's panel, and empty tiers are gone from the tier lists.
 
 ### Faster
-- The installed Windows app can download just the files that changed since 0.15.0. If a listed file has changed or the path of a new file is already in use, the app falls back to full setup.
+- Windows updates use a package of changed files when it is smaller than the full setup. If a listed file has changed or the path of a new file is already in use, the app falls back to full setup.
 - The combat simulator runs fights on several threads and warms up when a Battlegrounds game starts.
 - The Arena, Tavern Brawl and Settings pages are built when you first open them; Settings shows its open tab first and builds the others in the background.
 - Themes apply faster, and card art already in memory is not decoded again.

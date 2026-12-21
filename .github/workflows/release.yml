@@ -267,8 +267,8 @@ jobs:
         env:
           V: ${{ steps.v.outputs.version }}
         run: |
-          # Delta updates: this version's manifest always; the delta package exactly when the previous release has a
-          # manifest (none for 0.14.0 and older). 23 files without a delta, 24 with one, SHA256SUMS.txt included;
+          # Always require the manifest. Offer a delta from a previous manifest only if it saves a download.
+          # 23 files without a delta, 24 with one, SHA256SUMS.txt included;
           # one more with latest.json ("Fallback feed"), and with SHA256SUMS.txt.sig and latest.json.sig ("Sign the checksums").
           # The Windows job found the previous release once (installer/windows/previous.sh) and says which.
           test -f dist/work/delta-previous.txt || { echo "::error::the Windows job did not say which delta it made"; exit 1; }
@@ -278,9 +278,12 @@ jobs:
           deltas=$(find dist -maxdepth 1 -name 'Hearthpulse-Delta-*-win-x64.zip' | wc -l)
           if [ -n "$prev" ]; then
             test -s "dist/Hearthpulse-Delta-$prev-$V-win-x64.zip" && [ "$deltas" -eq 1 ] || { echo "::error::expected exactly the delta $prev -> $V"; exit 1; }
+            test "$(wc -c < "dist/Hearthpulse-Delta-$prev-$V-win-x64.zip")" -lt "$(wc -c < "dist/Hearthpulse-Setup-$V-win-x64.exe")" || {
+              echo "::error::delta must be smaller than setup"; exit 1;
+            }
             echo "expected=24" >> "$GITHUB_ENV"
           else
-            [ "$deltas" -eq 0 ] || { echo "::error::a delta package without a previous manifest"; exit 1; }
+            [ "$deltas" -eq 0 ] || { echo "::error::a delta package that the Windows job did not select"; exit 1; }
             echo "expected=23" >> "$GITHUB_ENV"
           fi
           for f in "Hearthpulse-Setup-$V-win-x64.exe" "Hearthpulse-Portable-$V-win-x64.zip" "Hearthpulse-Preview-$V-win-x64.zip"                    "hearthpulse_${V}_amd64.deb" "hearthpulse_${V}_arm64.deb"                    "hearthpulse-$V-1.x86_64.rpm" "hearthpulse-$V-1.aarch64.rpm"                    "Hearthpulse-$V-linux-x64.tar.gz" "Hearthpulse-$V-linux-arm64.tar.gz"                    "Hearthpulse-Portable-$V-linux-x64.tar.gz" "Hearthpulse-Portable-$V-linux-arm64.tar.gz"                    "Hearthpulse-$V-linux-x64.AppImage" "Hearthpulse-$V-linux-arm64.AppImage"; do

@@ -114,9 +114,9 @@ first start Hearthpulse turns on the Hearthstone logs it needs; restart the game
 </details>
 
 **The installed Windows app checks for updates.** The app checks each download against the release checksum and
-the project's signature. When the previous version's listed files match and the new paths are free, the app can
-download just the changed files. Otherwise it uses the full setup. Close the installed copy before running
-setup by hand.
+the project's signature. When a package of changed files is smaller, the app can use it if the previous
+version's listed files match and the new paths are free. Otherwise it uses the full setup. Close the installed
+copy before running setup by hand.
 
 **For 3D replays** you need WebGL 2 and a supported web view (WebView2 on Windows, WKWebView on macOS and
 WebKitGTK on Linux). You can still read the turn table without 3D. See [3D replays](docs/replay-3d.md) for

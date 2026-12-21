@@ -4,7 +4,7 @@
 #   dist/Hearthpulse-Portable-<version>-win-x64.zip     the Windows app as a zip: no setup, data kept next to it
 #   dist/Hearthpulse-Preview-<version>-win-x64.zip      portable build of the cross-platform app, to try on Windows
 #   dist/Hearthpulse-Files-<version>-win-x64.json       every file of the Windows app with its SHA-256 (delta updates)
-#   dist/Hearthpulse-Delta-<prev>-<version>-win-x64.zip the files changed since release <prev>, when <prev> has a manifest
+#   dist/Hearthpulse-Delta-<prev>-<version>-win-x64.zip changed files, when smaller than setup and <prev> has a manifest
 # Usage: build.sh [version] [all|app|preview]; app is the setup and portable zip, preview the cross-platform zip
 # (the release workflow builds the two on separate runners at the same time).
 set -euo pipefail
@@ -52,14 +52,11 @@ if [ -n "$PREV" ]; then
     mkdir -p "$WORK/previous"
     python3 "$ROOT/installer/windows/delta.py" simulate "$MANIFEST" "$PREV" "$PREV_MANIFEST"
   fi
-  python3 "$ROOT/installer/windows/delta.py" delta "$PREV_MANIFEST" "$MANIFEST" "$WORK/app" \
-    "$DIST/Hearthpulse-Delta-$PREV-$VERSION-win-x64.zip"
+  DELTA="$DIST/Hearthpulse-Delta-$PREV-$VERSION-win-x64.zip"
+  python3 "$ROOT/installer/windows/delta.py" delta "$PREV_MANIFEST" "$MANIFEST" "$WORK/app" "$DELTA"
 else
   echo "no previous release with a manifest: only the full setup"
 fi
-# For the release job's check (not a release file): which delta this build made, empty for none.
-printf '%s\n' "$PREV" > "$DIST/work/delta-previous.txt"
-
 # The setup (about a minute of LZMA) and the portable zip read the same published folder: built at the same time.
 echo "== Packing the portable Windows app"
 (
@@ -84,6 +81,13 @@ makensis -V2 -DVERSION="$VERSION" -DSOURCE_DIR="$WORK/app" -DOUT_FILE="$SETUP" \
   -DUNINSTALL_LIST="$WORK/uninstall-files.nsh" ${NSIS_SIGN[@]+"${NSIS_SIGN[@]}"} "$ROOT/installer/windows/hearthpulse.nsi"
 bash "$SIGN" "$SETUP"
 bash "$SIGN" --show "$SETUP" "$WORK/app/Hearthpulse.exe"
+
+# A runtime update can change nearly every file. Compare against the final signed installer.
+if [ -n "$PREV" ]; then
+  PREV="$(python3 -B -I "$ROOT/installer/windows/delta.py" offer "$PREV" "$DELTA" "$SETUP" "$WORK/checked-delta.zip")"
+fi
+# The release job checks this marker against the archive names. An empty marker means full setup only.
+printf '%s\n' "$PREV" > "$DIST/work/delta-previous.txt"
 echo "wrote $SETUP"
 wait "$PORTABLE_PID" || { echo "the portable zip was not built" >&2; exit 1; }
 fi

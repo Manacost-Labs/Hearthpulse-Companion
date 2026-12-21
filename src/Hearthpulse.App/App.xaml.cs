@@ -186,6 +186,7 @@ public partial class App : Application
         _mainViewModel.ThemeChanged += OnThemeChanged;
         // Plan 2.4: the mulligan's rank filter in the settings; the overlay's guide follows it.
         _mainViewModel.LoadCardStats = new HearthpulseData(_api).LoadCardStatsAsync;
+        _mainViewModel.LoadCardNames = (locale, cancel) => CardNames.LoadAsync(locale, _http, cancel);
         StartReplayPlayer();
         _mainViewModel.MulliganRankChanged += () =>
         {

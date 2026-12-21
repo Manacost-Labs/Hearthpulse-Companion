@@ -95,6 +95,30 @@ internal static partial class OffscreenRenderer
         Dispatcher.UIThread.RunJobs();
         await Save(window, Path.Combine(folder, "bg-tokens.png"));
         window.Close();
+
+        // At share-card size, an abrupt cut in the shield glow shows against both dark and light plates.
+        var strip = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        foreach (var (index, shield) in new[] { (3, true), (0, false), (6, true), (4, false), (11, true), (2, false), (16, true) })
+        {
+            var face = cases[index].Face;
+            if (shield)
+            {
+                face = face with { Marks = face.Marks | FaceMarks.DivineShield };
+            }
+
+            strip.Children.Add(new Border
+            {
+                Width = 232,
+                Child = new MinionToken { Face = face, Height = 282, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            });
+        }
+
+        var plate = new Window { Content = strip, Width = 1664, Height = 322, Background = Avalonia.Media.Brushes.Black };
+        plate.Show();
+        await Save(plate, Path.Combine(folder, "bg-shields-dark.png"));
+        plate.Background = Avalonia.Media.Brushes.White;
+        await Save(plate, Path.Combine(folder, "bg-shields-light.png"));
+        plate.Close();
     }
 
     /// <summary>The sheet's cases, built from the card data as the popup and the replay build them; the same as DevRender.BgTokens.cs.</summary>

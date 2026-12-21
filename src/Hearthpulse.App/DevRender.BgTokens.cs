@@ -77,6 +77,34 @@ public partial class App
         }
 
         Save(root, Path.Combine(folder, "bg-tokens.png"));
+
+        // At share-card size, an abrupt cut in the shield glow shows against both dark and light plates.
+        var strip = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        foreach (var (index, shield) in new[] { (3, true), (0, false), (6, true), (4, false), (11, true), (2, false), (16, true) })
+        {
+            var face = cases[index].Face;
+            if (shield)
+            {
+                face = face with { Marks = face.Marks | FaceMarks.DivineShield };
+            }
+
+            strip.Children.Add(new Border
+            {
+                Width = 232,
+                Child = new MinionToken { Face = face, Height = 282, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            });
+        }
+
+        var shieldPlate = new Border { Child = strip, Width = 1664, Height = 322 };
+        foreach (var (name, brush) in new[] { ("dark", System.Windows.Media.Brushes.Black), ("light", System.Windows.Media.Brushes.White) })
+        {
+            shieldPlate.Background = brush;
+            shieldPlate.Measure(new Size(shieldPlate.Width, shieldPlate.Height));
+            shieldPlate.Arrange(new Rect(shieldPlate.DesiredSize));
+            shieldPlate.UpdateLayout();
+            await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            Save(shieldPlate, Path.Combine(folder, $"bg-shields-{name}.png"));
+        }
     }
 
     /// <summary>The token's heights on the sheet and the step between tokens: the popup (on its plate), the match table, the rounds tab.</summary>

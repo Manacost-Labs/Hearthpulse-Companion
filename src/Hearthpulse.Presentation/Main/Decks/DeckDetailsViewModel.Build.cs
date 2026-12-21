@@ -233,8 +233,8 @@ public sealed partial class DeckDetailsViewModel
                 MainViewModel.When(g.StartedAt),
                 g.Result,
                 Opponent(g, meta, _owner.ArchetypeNames),
-                g.OpponentHeroCardId,
-                GameDetail(g)))
+                g.OpponentHeroCardId.Length > 0 ? g.OpponentHeroCardId : DeckString.ClassHero(g.OpponentClass) ?? string.Empty,
+                GameDetail(g)) { OpponentTip = _owner.OpponentTip(g, OverlayViewModel.ClassName(g.OpponentClass)) })
             .ToList();
 
         return () =>

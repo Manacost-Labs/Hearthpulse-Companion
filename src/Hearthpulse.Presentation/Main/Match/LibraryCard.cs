@@ -162,6 +162,8 @@ public sealed class LibraryCard : Observable
     /// <summary>"vs Druid": the tooltips and the search.</summary>
     public string Opponent { get; init; } = string.Empty;
 
+    public string OpponentTip { get; init; } = string.Empty;
+
     /// <summary>The opponent's class alone ("Druid"), the opponent column's name beside its class portrait (Graphite).</summary>
     public string OpponentName { get; init; } = string.Empty;
 

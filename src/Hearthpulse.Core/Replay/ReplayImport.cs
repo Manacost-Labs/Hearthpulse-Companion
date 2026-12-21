@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
+using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Core.Replay;
 
@@ -321,6 +322,21 @@ public static partial class ReplayImport
             return null;
         }
 
+        // Old summaries can hold the final heroes, even on a copy kept in Saved.
+        if (header.Summary is not null)
+        {
+            var (local, opponent) = ReplayHeroes.Opening(events);
+            if (local?.StartsWith("HERO_", StringComparison.Ordinal) == true)
+            {
+                summary = summary with { HeroCardId = local, PlayerClass = GameRecords.ClassOfHero(local, cards) ?? summary.PlayerClass };
+            }
+
+            if (opponent?.StartsWith("HERO_", StringComparison.Ordinal) == true)
+            {
+                summary = summary with { OpponentHeroCardId = opponent, OpponentClass = GameRecords.ClassOfHero(opponent, cards) ?? summary.OpponentClass };
+            }
+        }
+
         var clean = new ReplayHeader { Kind = ReplayFile.Constructed, Summary = summary, Truncated = header.Truncated, Events = events.Count };
         return ReplayFile.Write(clean, events.Concat(body.Skip(split)));
     }
@@ -331,11 +347,8 @@ public static partial class ReplayImport
     /// <summary>A format 2 or 3 game has no summary: the heroes from the events, the result from the <c>R</c> line.</summary>
     private static ReplaySummary RebuildConstructedSummary(IReadOnlyList<string> events, CardDb cards)
     {
-        string? Hero(string side) => events.Select(e => e.Split(' '))
-            .FirstOrDefault(t => t is ["E", _, var s, "PLAY", _, var card, "HERO", ..] && s == side && card != "-")?[5];
-
-        var hero = Hero("L") ?? string.Empty;
-        var opponent = Hero("O");
+        var (local, opponent) = ReplayHeroes.Opening(events);
+        var hero = local ?? string.Empty;
         var result = events.LastOrDefault(e => e.StartsWith("R ", StringComparison.Ordinal))?[2..] switch
         {
             "WON" => "Win",

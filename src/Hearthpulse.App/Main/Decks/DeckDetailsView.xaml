@@ -856,25 +856,29 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type d:DeckGameRow}">
                             <Border Style="{StaticResource StatsRow}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" MinWidth="60" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="30" Height="30" Margin="0,0,8,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding OpponentHeroCardId}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Opponent}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis">
-                                            <Run Text="{Binding When, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Detail, Mode=OneWay}" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="{Binding ResultText}" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                               Foreground="{Binding Result, Converter={StaticResource KeyBrush}}" />
-                                    <Button Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xF02DA;" Margin="8,0,0,0" ToolTip="{i:Loc Deck.Recent.ShowInHistory}" AutomationProperties.Name="{i:Loc Deck.Recent.ShowInHistory}"
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xF02DA;" Margin="8,0,0,0" ToolTip="{i:Loc Deck.Recent.ShowInHistory}" AutomationProperties.Name="{i:Loc Deck.Recent.ShowInHistory}"
                                             Command="{Binding DataContext.OpenGame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}" />
-                                </Grid>
+                                    <Button Style="{StaticResource BareRow}" HorizontalContentAlignment="Stretch" ToolTip="{i:Loc Match.View.OpenTip}"
+                                            Command="{Binding DataContext.OpenMatch, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}">
+                                        <Grid Background="Transparent">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" MinWidth="60" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="30" Height="30" Margin="0,0,8,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding OpponentHeroCardId}" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Opponent}" ToolTip="{Binding OpponentTip}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding When, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Detail, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding ResultText}" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                       Foreground="{Binding Result, Converter={StaticResource KeyBrush}}" />
+                                        </Grid>
+                                    </Button>
+                                </DockPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

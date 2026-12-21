@@ -128,9 +128,8 @@ public static class GameRecords
             return null;
         }
 
-        var opponentHero = game.OpponentHero?.CardId ?? string.Empty;
-        var opponentClass = HeroClass.Of(game, game.OpponentPlayerEntity, cards);
-        var playerClass = HeroClass.Of(game, game.LocalPlayerEntity, cards);
+        var (playerHero, playerClass) = StartingHero(game, game.LocalPlayerEntity, cards);
+        var (opponentHero, opponentClass) = StartingHero(game, game.OpponentPlayerEntity, cards);
         // Card facts only for deck games (what the deck page reads), and only when the mulligan was seen: a game the
         // log picks up mid-way (a reconnect) has lost its opening hand and early draws.
         var cardFacts = mode is "Ranked" or "Casual" or "Friendly" or "Practice" ? facts : null;
@@ -147,7 +146,7 @@ public static class GameRecords
             Format = game.FormatType,
             PlayerName = local.Name,
             OpponentName = game.OpponentPlayer?.Name ?? string.Empty,
-            HeroCardId = hero?.CardId ?? string.Empty,
+            HeroCardId = playerHero,
             OpponentHeroCardId = opponentHero,
             PlayerClass = playerClass,
             OpponentClass = opponentClass,
@@ -182,6 +181,34 @@ public static class GameRecords
                 ? ConstructedStats.ArchetypeOf(deck!.Code, playerClass, meta, cards)?.Key
                 : null,
         };
+    }
+
+    private static (string Id, string Class) StartingHero(GameState game, Entity? player, CardDb cards)
+    {
+        if (player is null)
+        {
+            return (string.Empty, string.Empty);
+        }
+
+        // HERO_ENTITY can point at the other player's hero after a swap. CHANGE_ENTITY can also
+        // change the card on the original entity itself. Keep both original identities.
+        var hero = game.Entities.GetValueOrDefault(player.StartingHeroId);
+        var id = hero?.FirstCardId ?? string.Empty;
+        var heroClass = ClassOfHero(id, cards);
+        return (id, heroClass ?? HeroClass.Of(game, player, cards));
+    }
+
+    internal static string? ClassOfHero(string id, CardDb cards)
+    {
+        if (cards.Get(id)?.CardClass is { Length: > 0 } known && known != "NEUTRAL")
+        {
+            return known;
+        }
+
+        // Localized and event skins keep the class prefix, e.g. HERO_05aj_Rexxar_hnv.
+        return id.Length >= 7 && id.StartsWith("HERO_", StringComparison.Ordinal)
+            ? ApiConstructedMeta.Classes.FirstOrDefault(c => DeckString.ClassHero(c) is { } prefix && id.StartsWith(prefix, StringComparison.Ordinal))
+            : null;
     }
 
     /// <summary>

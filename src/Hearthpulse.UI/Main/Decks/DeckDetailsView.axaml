@@ -709,20 +709,25 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="d:DeckGameRow">
                             <Border Classes="row" Padding="8,8">
-                                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                                    <Border Width="30" Height="30" CornerRadius="15" Margin="0,0,8,0" Background="{StaticResource Surface4}" ClipToBounds="True"
-                                            VerticalAlignment="Center" i:CardArt.Portrait="{Binding OpponentHeroCardId}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Opponent}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Opponent}" />
-                                        <TextBlock Classes="caption" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis">
-                                            <Run Text="{Binding When, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Detail, Mode=OneWay}" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="{Binding ResultText}" FontWeight="Bold" MinWidth="60" TextAlignment="Right" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                               Foreground="{Binding Result, Converter={StaticResource KeyBrush}}" />
-                                    <Button Grid.Column="3" Classes="icon" Content="&#xF02DA;" Margin="8,0,0,0" ToolTip.Tip="{i:Loc Deck.Recent.ShowInHistory}" AutomationProperties.Name="{i:Loc Deck.Recent.ShowInHistory}"
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="icon" Content="&#xF02DA;" Margin="8,0,0,0" ToolTip.Tip="{i:Loc Deck.Recent.ShowInHistory}" AutomationProperties.Name="{i:Loc Deck.Recent.ShowInHistory}"
                                             Command="{Binding $parent[ItemsControl].((d:DeckDetailsViewModel)DataContext).OpenGame}" CommandParameter="{Binding Key}" />
-                                </Grid>
+                                    <Button Classes="bare" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Match.View.OpenTip}"
+                                            Command="{Binding $parent[ItemsControl].((d:DeckDetailsViewModel)DataContext).OpenMatch}" CommandParameter="{Binding Key}">
+                                        <Grid Background="Transparent" ColumnDefinitions="Auto,*,Auto">
+                                            <Border Width="30" Height="30" CornerRadius="15" Margin="0,0,8,0" Background="{StaticResource Surface4}" ClipToBounds="True"
+                                                    VerticalAlignment="Center" i:CardArt.Portrait="{Binding OpponentHeroCardId}" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Opponent}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding OpponentTip}" />
+                                                <TextBlock Classes="caption" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding When, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Detail, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding ResultText}" FontWeight="Bold" MinWidth="60" TextAlignment="Right" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                       Foreground="{Binding Result, Converter={StaticResource KeyBrush}}" />
+                                        </Grid>
+                                    </Button>
+                                </DockPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

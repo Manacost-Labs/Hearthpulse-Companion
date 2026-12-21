@@ -72,7 +72,7 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="36" />
-                    <ColumnDefinition Width="*" MinWidth="160" />
+                    <ColumnDefinition Width="*" MinWidth="100" />
                     <ColumnDefinition Width="80" />
                     <ColumnDefinition Width="112" />
                     <ColumnDefinition Width="56" />
@@ -110,7 +110,7 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="36" />
-                    <ColumnDefinition Width="*" MinWidth="160" />
+                    <ColumnDefinition Width="*" MinWidth="100" />
                     <ColumnDefinition Width="80" />
                     <ColumnDefinition Width="112" />
                     <ColumnDefinition Width="56" />

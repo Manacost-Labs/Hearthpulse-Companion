@@ -1,0 +1,4 @@
+{
+  "Match.Missing.Backfill": "No replay was saved when this match was imported from the game log.",
+  "Library.Sharing": "Preparing the replay file…"
+}

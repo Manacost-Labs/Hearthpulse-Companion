@@ -90,6 +90,24 @@ public sealed class ReplayImportTests : IDisposable
     }
 
     [Fact]
+    public void Sharing_a_false_mirror_uses_the_opening_heroes_and_strips_private_fields()
+    {
+        var summary = ConstructedSummary with { HeroCardId = "HERO_01bi", PlayerClass = "WARRIOR", OpponentHeroCardId = "HERO_01bi" };
+        var text = Constructed(["E 8 O PLAY 0 HERO_09 HERO HEALTH=30", "E 10 L PLAY 0 HERO_01bi HERO HEALTH=30", "R WON"], summary);
+        var clean = ReplayImport.Sanitize(text, CardDb.Empty, out _, dateOnly: true);
+        Assert.NotNull(clean);
+        var header = ReplayFile.Read(clean)!.Value.Header;
+        Assert.Null(header.LocalRank);
+        Assert.Null(header.OpponentRank);
+        Assert.Null(header.Summary!.RatingBefore);
+        Assert.Null(header.Summary.RatingAfter);
+        Assert.Equal(TimeSpan.Zero, header.Summary.StartedAt.TimeOfDay);
+        Assert.Equal("HERO_01bi", header.Summary.HeroCardId);
+        Assert.Equal("HERO_09", header.Summary.OpponentHeroCardId);
+        Assert.Equal("PRIEST", header.Summary.OpponentClass);
+    }
+
+    [Fact]
     public void An_own_replay_keeps_every_line_and_loses_ranks_and_rating()
     {
         var (header, body) = ReplayFile.Read(Clean(Constructed()))!.Value;

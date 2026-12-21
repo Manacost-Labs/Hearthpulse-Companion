@@ -3,6 +3,7 @@ using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
+using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Main;
 using Hearthpulse.UI.Main.Match;
 
@@ -32,7 +33,7 @@ public sealed class MatchHeaderToolsTests : IDisposable
     {
         Directory.CreateDirectory(_folder);
         var files = new ReplayLibrary(_store, Path.Combine(_folder, "saved"), Path.Combine(_folder, "imported"));
-        return new MainViewModel(TestHistory.At(Path.Combine(_folder, $"{Guid.NewGuid():N}.db")), new AppSettings(), TestDataFolder.App) { LibraryFiles = files };
+        return new MainViewModel(TestHistory.At(Path.Combine(_folder, $"{Guid.NewGuid():N}.db")), new AppSettings(), TestDataFolder.App) { LibraryFiles = files, Background = BackgroundWork.Inline };
     }
 
     /// <summary>The Constructed game of <see cref="MatchTimelineTests.Events"/>, its replay saved; <paramref name="deckCode"/> as recorded.</summary>
@@ -198,6 +199,61 @@ public sealed class MatchHeaderToolsTests : IDisposable
     }
 
     [Fact]
+    public async Task An_unknown_local_hero_never_borrows_the_last_games_banner()
+    {
+        var main = Main();
+        main.PageShown("History");
+        var game = MatchTimelineTests.Game(null) with
+        {
+            HeroCardId = "", PlayerClass = "", DeckCode = null, OpponentHeroCardId = "HERO_03cd",
+        };
+        main.History.Add(game);
+        Assert.True(await main.OpenMatchPageAsync(game.Key));
+        Assert.Equal("HERO_03cd", main.PageHero);
+        Assert.Empty(main.MatchPage.Header!.Local.HeroCardId);
+    }
+
+    [Fact]
+    public async Task Recent_rows_on_home_and_the_deck_page_open_the_match_even_without_a_recording()
+    {
+        var main = Main();
+        var game = MatchTimelineTests.Game(null);
+        main.History.Add(game);
+        await main.RefreshAsync();
+        main.OpenMatch.Execute(Assert.Single(main.Recent));
+        Assert.True(main.MatchOpen);
+        Assert.NotEmpty(main.MatchPage.Missing);
+        Assert.Equal(main.MatchPage.Missing, main.MatchPage.TabTip);
+        main.MatchPage.Back.Execute(null);
+        Assert.False(main.MatchOpen);
+        main.DeckPage.OpenMatch.Execute(game.Key);
+        Assert.True(main.MatchOpen);
+        Assert.NotEmpty(main.MatchPage.Missing);
+        Assert.False(main.MatchPage.CanShareHeader);
+    }
+
+    [Fact]
+    public async Task Opening_a_match_before_the_library_finishes_reading_headers_enables_the_file_actions()
+    {
+        var main = Main();
+        var (_, name) = Opened(main);
+        var game = MatchTimelineTests.Game(name);
+        main.History.Add(game);
+        var card = new LibraryCard(ReplayShelf.Recent, name, game.Key, battlegrounds: false) { HasReplay = false };
+        main.Library.SetCards([card]);
+        Assert.True(await main.OpenMatchPageAsync(game.Key));
+        Assert.True(main.MatchPage.ShowReplay);
+        Assert.True(main.MatchPage.CanShareHeader);
+        Assert.True(main.MatchPage.CanOpenHeader);
+        _store.Delete(name);
+        Assert.True(await main.OpenMatchPageAsync(game.Key));
+        Assert.False(main.MatchPage.CanShareHeader);
+        Assert.False(main.MatchPage.CanOpenHeader);
+        Assert.False(main.MatchPage.ShowReplay);
+        Assert.NotEmpty(main.MatchPage.Missing);
+    }
+
+    [Fact]
     public async Task Share_reaches_the_window_s_clipboard_from_the_match_page()
     {
         var main = Main();
@@ -205,7 +261,11 @@ public sealed class MatchHeaderToolsTests : IDisposable
         var card = new LibraryCard(ReplayShelf.Recent, name, MatchTimelineTests.Game(name).Key, battlegrounds: false) { HasReplay = true };
         model.SetReplay(name, card, null);
         string? shared = null;
-        main.Library.ShareFileRequested += path => shared = path;
+        main.Library.ShareFileRequested += path =>
+        {
+            shared = path;
+            main.Library.ShareDone(copied: true);
+        };
 
         Assert.True(model.CanShareHeader);
         Assert.Equal(Loc.T("Library.Share"), model.ShareHeaderTip);
@@ -213,6 +273,7 @@ public sealed class MatchHeaderToolsTests : IDisposable
         await main.LibraryIdleAsync();
 
         Assert.NotNull(shared);
+        Assert.Equal(Loc.T("Library.Shared"), model.HeaderStatus);
         Assert.True(File.Exists(shared));
         Assert.StartsWith("hearthpulse-replay-", Path.GetFileName(shared), StringComparison.Ordinal);
     }

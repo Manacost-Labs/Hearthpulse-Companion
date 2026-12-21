@@ -238,20 +238,25 @@
             </DockPanel>
 
             <!-- Tabs -->
-            <Border Classes="segmentBar" HorizontalAlignment="Left" Margin="0,0,0,16" IsVisible="{Binding IsConstructed}">
+            <Border Classes="segmentBar" HorizontalAlignment="Left" Margin="0,0,0,16" IsVisible="{Binding ShowOpponent}">
                 <StackPanel Orientation="Horizontal">
-                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchTab" IsChecked="{Binding ShowReplay}" />
-                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabDecks}" GroupName="MatchTab" IsChecked="{Binding ShowDecks}" />
-                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabAnalysis}" GroupName="MatchTab" IsChecked="{Binding ShowAnalysis}" />
+                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchTab" IsChecked="{Binding ShowReplay, Mode=TwoWay}"
+                                 IsEnabled="{Binding IsConstructed}" ToolTip.Tip="{Binding TabTip}" ToolTip.ShowOnDisabled="True" />
+                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabDecks}" GroupName="MatchTab" IsChecked="{Binding ShowDecks, Mode=TwoWay}"
+                                 IsEnabled="{Binding IsConstructed}" ToolTip.Tip="{Binding TabTip}" ToolTip.ShowOnDisabled="True" />
+                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabAnalysis}" GroupName="MatchTab" IsChecked="{Binding ShowAnalysis, Mode=TwoWay}"
+                                 IsEnabled="{Binding IsConstructed}" ToolTip.Tip="{Binding TabTip}" ToolTip.ShowOnDisabled="True" />
                 </StackPanel>
             </Border>
-            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,16" IsVisible="{Binding IsBattlegrounds}">
+            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,16" IsVisible="{Binding ShowBgTabs}">
                 <Border Name="BgTabs" Classes="segmentBar" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton Classes="segment" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchBgTab" IsChecked="{Binding ShowReplay}"
-                                     IsVisible="{Binding HasBattlegroundsSteps}" />
-                        <RadioButton Classes="segment" Content="{i:Loc Match.View.TabRounds}" GroupName="MatchBgTab" IsChecked="{Binding ShowRounds}" />
-                        <RadioButton Classes="segment" Content="{i:Loc Match.View.TabLobby}" GroupName="MatchBgTab" IsChecked="{Binding ShowLobby}" />
+                        <RadioButton Classes="segment" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchBgTab" IsChecked="{Binding ShowReplay, Mode=TwoWay}"
+                                 IsEnabled="{Binding HasBattlegroundsSteps}" ToolTip.Tip="{Binding BgReplayTip}" ToolTip.ShowOnDisabled="True" />
+                        <RadioButton Classes="segment" Content="{i:Loc Match.View.TabRounds}" GroupName="MatchBgTab" IsChecked="{Binding ShowRounds, Mode=TwoWay}"
+                                 IsEnabled="{Binding IsBattlegrounds}" ToolTip.Tip="{Binding TabTip}" ToolTip.ShowOnDisabled="True" />
+                        <RadioButton Classes="segment" Content="{i:Loc Match.View.TabLobby}" GroupName="MatchBgTab" IsChecked="{Binding ShowLobby, Mode=TwoWay}"
+                                 IsEnabled="{Binding IsBattlegrounds}" ToolTip.Tip="{Binding TabTip}" ToolTip.ShowOnDisabled="True" />
                     </StackPanel>
                 </Border>
                 <!-- During a combat on the Replay tab: the fight's forecast and result (MatchViewModel.ReplayFight), on the tabs'

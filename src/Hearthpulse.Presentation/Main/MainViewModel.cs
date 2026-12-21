@@ -358,6 +358,14 @@ public sealed partial class MainViewModel : Observable
         await RefreshMyStatsAsync();
     }
 
+    internal string OpponentTip(GameRecord game, string opponent)
+    {
+        var label = opponent.Length > 0 ? Loc.F("Main.Game.Vs", opponent) : string.Empty;
+        var name = game.OpponentName.Split('#')[0];
+        return StreamerMode || name.Length == 0 || name.StartsWith("UNKNOWN", StringComparison.Ordinal)
+            ? label : label.Length == 0 ? name : $"{name} · {label}";
+    }
+
     private GameRow Row(GameRecord g)
     {
         var bg = g.IsBattlegrounds;
@@ -386,7 +394,7 @@ public sealed partial class MainViewModel : Observable
             : g.DeckName is { Length: > 0 } deckName ? Hearthpulse.Core.Stats.DeckName.Display(deckName) : null;
         var line = string.IsNullOrEmpty(lead) ? mode : mode + GameRow.Separator + lead;
         var opponent = string.IsNullOrEmpty(g.OpponentClass) ? string.Empty : OverlayViewModel.ClassName(g.OpponentClass);
-        var opponentHero = bg ? string.Empty : DeckString.ClassHero(g.OpponentClass) ?? string.Empty;
+        var opponentHero = bg ? string.Empty : g.OpponentHeroCardId is { Length: > 0 } skin ? skin : DeckString.ClassHero(g.OpponentClass) ?? string.Empty;
         return new GameRow(
             When(g.StartedAt),
             ModeOf(g),
@@ -400,7 +408,7 @@ public sealed partial class MainViewModel : Observable
             g.Key,
             line,
             opponentHero,
-            opponent.Length > 0 ? Loc.F("Main.Game.Vs", opponent) : string.Empty,
+            OpponentTip(g, opponent),
             bg ? string.Empty : RankInfo.Localize(g.Rank) ?? string.Empty,
             // A cell of its own under the "Turns" head: the number alone ("7"), right-aligned in tabular figures
             g.Turns > 0 ? g.Turns.ToString(CultureInfo.CurrentCulture) : "—");

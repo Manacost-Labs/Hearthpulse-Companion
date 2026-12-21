@@ -35,6 +35,13 @@ public sealed partial class MainViewModel
 
             Settings.StreamerMode = value;
             _matchPage?.RefreshStreamerMode();
+            if (_recentGames is { } games)
+            {
+                Recent = games.Take(8).Select(Row).ToList();
+                ApplyHistoryFilter();
+            }
+
+            RebuildDecks();
             Raise(nameof(AccountName));
             Raise(nameof(AccountAvatarInitials));
             Raise(nameof(AccountHasAvatar));

@@ -37,10 +37,8 @@ public sealed class DeckCardTableTests : IDisposable
         TestDataFolder.TryDelete(_db);
     }
 
-    // ------------------------------------------------------------------------------------------ the card table
-
     [Fact]
-    public void The_table_lists_the_cards_that_were_in_hand_often_enough_and_opens_on_the_widest_gap() => WithContext(context =>
+    public void The_table_lists_the_cards_that_were_in_hand_often_enough_and_opens_with_the_best_against_the_deck() => WithContext(context =>
     {
         var family = DeckCardsScene.Build(_cards)!;
         var page = Built(family, context);
@@ -52,7 +50,6 @@ public sealed class DeckCardTableTests : IDisposable
         Assert.All(rows, r => Assert.False(r.FewDrawn));
         Assert.Equal("VsDeck", page.CardsSort.Column);
 
-        // The best against the deck first, the worst last, a win rate lower at every step.
         Assert.Equal(rows.OrderByDescending(r => r.Numbers.DrawnWinRate).Select(r => r.CardId), rows.Select(r => r.CardId));
         var (best, worst) = (rows[0], rows[^1]);
         Assert.True(best.VsDeckUp && !best.VsDeckDown);
@@ -64,13 +61,11 @@ public sealed class DeckCardTableTests : IDisposable
         Assert.Equal(Loc.T("Deck.Cards.VsDeckUp"), best.VsDeckTip);
         Assert.Equal(Loc.T("Deck.Cards.VsDeckDown"), worst.VsDeckTip);
 
-        // A card near the deck's win rate has no arrow and no tip, and its number is the points as printed.
         var between = rows.First(r => r.VsDeckSign == 0);
         Assert.Equal(string.Empty, between.VsDeckGlyph);
         Assert.Null(between.VsDeckTip);
         Assert.Equal(between.Numbers.VsDeck, DeckDetails.Points(between.Numbers.DrawnWinRate, DeckDetails.CardBaseline(family.Games)));
 
-        // The line over it: what it is for, and the win rate it is measured against; the line under it: the two cards left out.
         var baseline = DeckDetails.CardBaseline(family.Games)!.Value.ToString("P0", CultureInfo.CurrentCulture);
         Assert.Equal(Loc.T("Deck.Cards.Intro") + " " + Loc.F("Deck.Cards.Baseline", baseline), page.CardsIntro);
         Assert.Equal(string.Empty, page.CardsEmpty);
@@ -82,7 +77,6 @@ public sealed class DeckCardTableTests : IDisposable
     {
         var rows = WithBuilt(DeckCardsScene.Build(_cards)!, page => page.PerformanceRows.ToList());
 
-        // Every listed card was in hand five times or more; "if played" is a dash under five plays and a rate from five.
         Assert.All(rows, r => Assert.True(r.Numbers.Drawn >= DeckDetails.SmallSample));
         Assert.All(rows, r => Assert.Equal(r.Numbers.PlayedWinRate is null, r.PlayedWinRate == "—"));
     }
@@ -92,7 +86,6 @@ public sealed class DeckCardTableTests : IDisposable
     {
         var page = Built(DeckCardsScene.Build(_cards)!, context);
 
-        // The card column from the cheapest, then the most games first, then back to the widest gap.
         page.CardsSort.Toggle("Card");
         var costs = page.PerformanceRows.Select(r => r.Cost).ToList();
         Assert.Equal(costs.Order().ToList(), costs);
@@ -110,8 +103,7 @@ public sealed class DeckCardTableTests : IDisposable
     [Fact]
     public void Games_without_saved_cards_leave_an_empty_table_that_says_so() => WithContext(context =>
     {
-        var bare = FamilyOf(DeckCardsScene.Build(_cards)!.Games.Select(Bare));
-        var page = Built(bare, context);
+        var page = Built(DeckCardsScene.Build(_cards, 12, cardData: false)!, context);
 
         Assert.Empty(page.PerformanceRows);
         Assert.Equal(Loc.T("Deck.Cards.NoData"), page.CardsEmpty);
@@ -122,10 +114,8 @@ public sealed class DeckCardTableTests : IDisposable
     [Fact]
     public void A_deck_with_too_few_games_says_how_many_a_card_needs() => WithContext(context =>
     {
-        var few = FamilyOf(DeckCardsScene.Build(_cards)!.Games.Take(DeckDetails.SmallSample - 1));
-        var page = Built(few, context);
+        var page = Built(DeckCardsScene.Build(_cards, DeckDetails.SmallSample - 1)!, context);
 
-        // The cards are known, none was in hand five times: no table, and the reason in numbers.
         Assert.NotEmpty(page.CardRows);
         Assert.Empty(page.PerformanceRows);
         Assert.Equal(Loc.P("Deck.Cards.TooFew", DeckDetails.SmallSample), page.CardsEmpty);
@@ -143,8 +133,6 @@ public sealed class DeckCardTableTests : IDisposable
         var baseline = DeckDetails.CardBaseline(games)!.Value.ToString("P0", CultureInfo.CurrentCulture);
         Assert.Equal(Loc.T("Deck.Cards.Intro") + " " + Loc.P("Deck.Cards.BaselineData", 10, baseline), page.CardsIntro);
     });
-
-    // ------------------------------------------------------------------------------------------ the collection block
 
     [Fact]
     public void The_collection_block_lists_the_first_missing_cards_and_keeps_the_rest_in_its_help_text() => WithContext(_ =>
@@ -172,7 +160,6 @@ public sealed class DeckCardTableTests : IDisposable
         Assert.Contains(build.Total, page.CollectionHelp, StringComparison.Ordinal);
         Assert.Contains(vm.CollectionStatus, page.CollectionHelp, StringComparison.Ordinal);
 
-        // No collection, no label: nothing of it is left.
         vm.SetCollection(null);
         Assert.False(page.Collection.HasBuild);
         Assert.Empty(page.CollectionMissing);
@@ -193,8 +180,6 @@ public sealed class DeckCardTableTests : IDisposable
         Assert.Equal(string.Empty, page.CollectionMore);
         Assert.Contains(page.Collection.Build.Tip, page.CollectionHelp, StringComparison.Ordinal);
     });
-
-    // ------------------------------------------------------------------------------------------ helpers
 
     private static GameRecord Bare(GameRecord game) => game with { Mulligan = null, CardsDrawn = null, CardsPlayed = null };
 

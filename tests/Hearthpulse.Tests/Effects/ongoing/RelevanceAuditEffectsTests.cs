@@ -43,6 +43,17 @@ public sealed class RelevanceAuditEffectsTests
     }
 
     [Theory]
+    [InlineData(2, 8, 12)] // captured with 2 uses left (Power.log 2026-12-15 15:06 #15575 L786378): doubles twice
+    [InlineData(1, 4, 6)] // 1 use left (L790912, after one doubling 136/140 → 272/280): doubles once
+    public void Timewarped_sea_glass_reads_its_uses_left_from_the_captured_script_data(int usesLeft, int attack, int health)
+    {
+        var seaGlass = Minion(2, 3, cardId: "BG34_Giant_110") with { ScriptData1 = usesLeft };
+        var result = Fight(Side(seaGlass), Side(Minion(0, 30, cardId: "W")));
+        Assert.Equal(1, result.Outcome);
+        Assert.Equal((attack, health), Stats(result.Ours, "BG34_Giant_110"));
+    }
+
+    [Theory]
     [InlineData("BG34_Giant_609", 4, 23)] // Ghoul-acabra 0/20: "give your minions +4/+3" (patch 37.2.2; it was +3/+2)
     [InlineData("BG34_Giant_202", 5, 24)] // Saurolisk 0/20: "gain +5/+4" (patch 37.2.2; it was +4/+3)
     public void After_a_friendly_deathrattle_the_timewarped_minion_grows(string cardId, int attack, int health)

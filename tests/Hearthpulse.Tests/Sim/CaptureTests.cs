@@ -84,6 +84,30 @@ public sealed class CaptureTests
     }
 
     [Fact]
+    public void A_minion_removed_at_start_of_combat_is_remembered_with_its_enchantments()
+    {
+        // Power.log 2026-12-16 22:43: the Salvager destroys Wintergrasp Ghoul #8431 (Unholy Ritual BG37_900e attached); the
+        // enchantments leave play after the minion (L148904..L148919), and the deathrattle's exact copy has them again.
+        var log = new PowerLog()
+            .BattlegroundsGame()
+            .Minion(30, "BG34_694", Me, 1, 9, 4)
+            .Entity(35, "BG37_900e", Me, "PLAY", "ENCHANTMENT", ("ATTACHED", "30"))
+            .Minion(31, "BG31_999", Me, 2, 16, 4)
+            .Minion(40, "BG36_854", Them, 1, 2, 1)
+            .CombatStarts()
+            .Block("TRIGGER", Ref(31, "Stitched Salvager", "BG31_999", Me))
+            .Tag(Ref(30, "Wintergrasp Ghoul", "BG34_694", Me), "ZONE", "GRAVEYARD")
+            .Tag("35", "ZONE", "REMOVEDFROMGAME")
+            .End()
+            .Block("ATTACK", Ref(31, "Stitched Salvager", "BG31_999", Me));
+
+        var (_, tracker) = log.Replay(Cards);
+
+        var copy = Assert.Single(Assert.Single(tracker.LastCapture!.Ours.Minions).Remembered);
+        Assert.Equal(["BG37_900e"], copy.Enchantments);
+    }
+
+    [Fact]
     public void A_tavern_block_left_open_does_not_hide_the_first_regular_attack()
     {
         // Real logs leave tavern PLAY blocks (and what they opened) without BLOCK_END (package P1, 15.11: 61 missing).
@@ -243,6 +267,26 @@ public sealed class CaptureTests
     }
 
     [Fact]
+    public void The_divine_shield_value_is_captured_with_its_extra_hits()
+    {
+        // Power.log 2026-12-15 12:24 L601814: Timewarped Bubblebot's Start of Combat sets DIVINE_SHIELD 3 on a neighbour that
+        // already had a shield, before the first regular attack (the capture).
+        var log = new PowerLog()
+            .BattlegroundsGame()
+            .Minion(30, "BG37_005", Me, 1, 1, 4, ("DIVINE_SHIELD", "3"))
+            .Minion(31, "BG25_001", Me, 2, 2, 1, ("DIVINE_SHIELD", "1"))
+            .Minion(32, "BG36_207", Me, 3, 3, 6)
+            .Minion(40, "BG36_207", Them, 1, 3, 6, ("DIVINE_SHIELD", "3"))
+            .CombatStarts()
+            .Block("ATTACK", Ref(30, "Hardy Felhound", "BG37_005", Me));
+
+        var (_, tracker) = log.Replay(Cards);
+
+        Assert.Equal([3, 1, 0], tracker.LastCapture!.Ours.Minions.Select(m => m.ShieldHits));
+        Assert.Equal(3, Assert.Single(tracker.LastCapture.Theirs.Minions).ShieldHits);
+    }
+
+    [Fact]
     public void Timewarped_hardlight_prints_the_divine_shield_its_card_data_leaves_out()
     {
         // HearthstoneJSON 258741 gives the normal Hardlight no DIVINE_SHIELD mechanic (as above), though its text starts with
@@ -325,6 +369,29 @@ public sealed class CaptureTests
         Assert.Equal(("BG25_001", 7, 3, true), (removed.CardId, removed.Attack, removed.Health, removed.Taunt));
         Assert.Empty(Assert.Single(capture.Ours.Minions).Remembered);
         Assert.Empty(capture.Theirs.RemovedByExtras);
+    }
+
+    [Fact]
+    public void A_removed_minion_remembers_the_slot_it_stood_in()
+    {
+        // Power.log 2026-12-14 22:05: the game sets ZONE_POSITION to 0 before ZONE (L469685..L469686), so the slot is the
+        // value before that 0. Rapid Reanimation's copy goes one slot right of it.
+        var log = new PowerLog()
+            .BattlegroundsGame()
+            .Minion(29, "BG36_207", Me, 1, 3, 6)
+            .Minion(30, "BG25_001", Me, 2, 7, 3)
+            .Minion(40, "BG36_854", Them, 1, 2, 1)
+            .Entity(60, "BG25_HERO_103p", Me, "PLAY", "HERO_POWER")
+            .CombatStarts()
+            .Block("TRIGGER", "[entityName=Rapid Reanimation id=60 zone=PLAY zonePos=0 cardId=BG25_HERO_103p player=5]")
+            .Tag(Ref(30, "Risen Rider", "BG25_001", Me), "ZONE_POSITION", "0")
+            .Tag(Ref(30, "Risen Rider", "BG25_001", Me), "ZONE", "GRAVEYARD")
+            .End()
+            .Block("ATTACK", Ref(29, "Wolf Pup", "BG36_207", Me));
+
+        var (_, tracker) = log.Replay(Cards);
+
+        Assert.Equal(2, Assert.Single(tracker.LastCapture!.Ours.RemovedByExtras["BG25_HERO_103p"]).RemovedFromSlot);
     }
 
     private static string Ref(int id, string name, string cardId, int player) =>

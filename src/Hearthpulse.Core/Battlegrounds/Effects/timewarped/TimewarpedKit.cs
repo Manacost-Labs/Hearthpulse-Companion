@@ -26,11 +26,19 @@ internal static class TimewarpedKit
 
     /// <summary>
     /// "Your Undead have +N Attack this game (wherever they are)": living friendly Undead now, and Undead summoned later
-    /// this fight when they arrive (as Plaguerunner).
+    /// this fight when they arrive (as Plaguerunner). Not a buff (<see cref="Fight.GiveGameBonus"/>).
     /// </summary>
     public static void UndeadAttack(Fight fight, Side side, int attack)
     {
-        BuffAll(fight, side, Tribe.Undead, attack, 0);
+        for (var i = 0; i < side.Count; i++)
+        {
+            var unit = side.Minions[i];
+            if (unit.IsAlive && unit.Is(Tribe.Undead))
+            {
+                fight.GiveGameBonus(unit, attack, 0);
+            }
+        }
+
         side.AddSummonBuff(IsUndead, attack, 0);
     }
 

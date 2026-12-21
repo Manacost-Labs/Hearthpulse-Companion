@@ -17,13 +17,11 @@ internal static class SpellTriggers
 
     /// <summary>
     /// "Your X have +attack/+health this game (wherever they are)" during a fight: living ones now, and every one summoned
-    /// later this fight (tokens, reborn copies, minions summoned from the hand) when it arrives.
+    /// later this fight (tokens, reborn copies, minions summoned from the hand) when it arrives. Not a buff
+    /// (<see cref="Fight.GiveGameBonus"/>).
     /// </summary>
-    public static void BuffThisGame(Fight fight, Side side, Tribe tribe, int attack, int health)
-    {
-        BuffAll(fight, side, attack, health, tribe);
-        side.AddSummonBuff(tribe, attack, health);
-    }
+    public static void BuffThisGame(Fight fight, Side side, Tribe tribe, int attack, int health) =>
+        TribeArmy.Give(fight, side, tribe, attack, health);
 
     /// <summary>Gives the minions in the side's hand list that match <paramref name="which"/> +attack/+health.</summary>
     public static void BuffHand(Side side, int attack, int health, Func<SimMinion, bool> which)

@@ -104,8 +104,15 @@ public sealed partial class BattlegroundsTracker
                 continue;
             }
 
-            var noEnchantments = Array.Empty<Entity>().ToLookup(_ => 0);
-            var copy = ToSim(removed, removed.Controller != game.LocalPlayerId, noEnchantments) with { HasUnsimulatedEffect = false };
+            // With its enchantments: they leave play only after the minion (Power.log 2026-12-16 22:43 L148904..L148919), and
+            // an exact copy keeps them (the Salvager's copy of Wintergrasp Ghoul #10216 has Unholy Ritual's "Deathrattle:
+            // Summon one 1/1 Skeleton" BG37_900e attached, L152630, and summons that Skeleton when it dies).
+            var attached = game.Entities.Values
+                .Where(e => e.CardType == "ENCHANTMENT" && e.InPlay && e.CardId.Length > 0 && e.GetInt(GameTag.Attached) == removed.Id)
+                .OrderBy(e => e.Id)
+                .ToLookup(_ => removed.Id);
+            var slot = removed.GetInt(GameTag.ZonePosition) is > 0 and var now ? now : _slotBeforeRemoval.GetValueOrDefault(removed.Id);
+            var copy = ToSim(removed, removed.Controller != game.LocalPlayerId, attached) with { HasUnsimulatedEffect = false, RemovedFromSlot = slot };
             if (!_removedBy.TryGetValue(source.Id, out var list))
             {
                 _removedBy[source.Id] = list = new List<SimMinion>();
@@ -481,6 +488,7 @@ public sealed partial class BattlegroundsTracker
             BloodGemHealth = BloodGemTotal(e, attachedEntities, GameTag.ScriptData2, BloodGolemSticker.GemHealthTag),
             // The keyword is on the minion for both players to see (opponent's too).
             Resilient = e.Has(GameTag.Resilient),
+            ShieldHits = Math.Max(0, e.GetInt(GameTag.DivineShield)),
         };
     }
 

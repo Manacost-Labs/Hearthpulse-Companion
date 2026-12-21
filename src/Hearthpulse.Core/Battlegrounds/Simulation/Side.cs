@@ -186,9 +186,10 @@ public sealed partial class Side
         var (attack, health) = (0, 0);
         foreach (var (applies, tribe, a, h, beforeFight) in _summonBuffs)
         {
-            if (Applies(applies, tribe, unit) && !(beforeFight && unit.Spec.ShowsGameBonuses))
+            if (Applies(applies, tribe, unit))
             {
-                (attack, health) = (attack + a, health + h);
+                var (shownAttack, shownHealth) = beforeFight ? Shown(unit.Spec, tribe, a, h) : (0, 0);
+                (attack, health) = (attack + a - shownAttack, health + h - shownHealth);
             }
         }
 
@@ -197,15 +198,48 @@ public sealed partial class Side
 
     internal void ApplySummonBuffs(Unit unit)
     {
-        foreach (var (applies, tribe, attack, health, beforeFight) in _summonBuffs)
+        foreach (var (applies, tribe, a, h, beforeFight) in _summonBuffs)
         {
-            if (Applies(applies, tribe, unit) && !(beforeFight && unit.Spec.ShowsGameBonuses))
+            if (Applies(applies, tribe, unit))
             {
+                var (shownAttack, shownHealth) = beforeFight ? Shown(unit.Spec, tribe, a, h) : (0, 0);
+                var (attack, health) = (a - shownAttack, h - shownHealth);
                 unit.Attack = (int)Math.Clamp((long)unit.Attack + attack, 0, int.MaxValue);
                 unit.Health = (int)Math.Clamp((long)unit.Health + health, -1_000_000_000, int.MaxValue);
                 unit.MaxHealth = (int)Math.Clamp((long)unit.MaxHealth + health, 0, int.MaxValue);
             }
         }
+    }
+
+    /// <summary>
+    /// How much of a before-fight "this game" bonus of <paramref name="tribe"/> (now +<paramref name="attack"/>/+<paramref name="health"/>)
+    /// the stats of <paramref name="spec"/> show already: none for a fresh minion; for one whose stats come from the capture
+    /// (<see cref="SimMinion.ShowsGameBonuses"/>) the value of its own Undead Army / Spirit of the Beast enchantment, which
+    /// is what it had when it left the board, else all of it. Power.log 2026-12-15 22:05 (#2/10): Rapid Reanimation's copy
+    /// of Timewarped Caretaker #12590 comes back 7 Attack, then 35 with the Undead Army the opponent had at capture (28);
+    /// the minion it copies had left the board with a smaller one.
+    /// </summary>
+    private static (int Attack, int Health) Shown(SimMinion spec, Tribe tribe, int attack, int health)
+    {
+        if (!spec.ShowsGameBonuses)
+        {
+            return (0, 0);
+        }
+
+        foreach (var enchantment in spec.EnchantmentValues)
+        {
+            if (tribe == Tribe.Undead && enchantment.CardId == SimInputs.UndeadArmyEnchantment)
+            {
+                return (Math.Min(attack, Math.Max(0, enchantment.Attack > 0 ? enchantment.Attack : enchantment.ScriptData1)), 0);
+            }
+
+            if (tribe == Tribe.Beast && enchantment.CardId == SimInputs.BeastArmyEnchantment)
+            {
+                return (Math.Min(attack, Math.Max(0, enchantment.ScriptData1)), Math.Min(health, Math.Max(0, enchantment.ScriptData2)));
+            }
+        }
+
+        return (attack, health);
     }
 
     internal void AddInitial(Unit unit)

@@ -993,7 +993,11 @@ public sealed class BattlegroundsReplayTests(ITestOutputHelper output)
         // 2026-12-03 (TASK-2026-12-03 P2b, P1): the view carries BattlegroundsView.Strategies (empty: the advisor fills it) and
         // the counter bg-random-tavern shows Bob (IconCardId TB_BaconShopBob instead of null); the events, text and captures did
         // not change, and without those two (checked) the view hash is still BF7BE18B92A12A41.
-        Assert.Equal("events 8F4FDA4F4E5DC78D text EC0DC7DE20857ABF view 4F05742EFF7B617D captures AC099869A6469CA9", actual);
+        // 2026-12-18 (bgsim-bugs2): captures carry SimMinion.ShieldHits (the DIVINE_SHIELD tag's value); without that property
+        // (checked) the capture hash is still AC099869A6469CA9. The events, text and view did not change.
+        // 2026-12-18 (bgsim-bugs2): captures carry SimMinion.RemovedFromSlot (0 on every minion of this game); without that
+        // property (checked) the capture hash is still 1CACF37927264137.
+        Assert.Equal("events 8F4FDA4F4E5DC78D text EC0DC7DE20857ABF view 4F05742EFF7B617D captures D0AB514C5DD7878D", actual);
     }
 
     [Fact]

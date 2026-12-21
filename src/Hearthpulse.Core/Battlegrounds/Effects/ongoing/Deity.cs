@@ -35,6 +35,12 @@ internal static class Deity
     /// <summary>The holder's <see cref="Unit.Counter2"/>: N'Zoth went back to sleep and counts the next X deaths again.</summary>
     public const int AsleepAgain = 2;
 
+    /// <summary>
+    /// The holder's <see cref="Unit.Counter2"/>: N'Zoth's Deathrattle put it back to sleep in the death phase that is still
+    /// running; the minions that died together with it do not count (it becomes <see cref="AsleepAgain"/> at the phase's end).
+    /// </summary>
+    public const int FallingAsleep = 3;
+
     /// <summary>N'Zoth (season 15 Deity), kept here rather than in <see cref="Tokens"/>.</summary>
     public const string NZothId = "BGFYM_009";
 

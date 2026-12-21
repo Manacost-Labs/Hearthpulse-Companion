@@ -79,6 +79,20 @@ public sealed partial record SimMinion(
     /// </summary>
     public bool Resilient { get; init; }
 
+    /// <summary>
+    /// The DIVINE_SHIELD tag's value at capture: 1 for a plain shield, more when it takes extra hits to break (Timewarped
+    /// Bubblebot sets 3 on a neighbour that already had one: Power.log 2026-12-15 12:24 L601814). 0 without a shield, and
+    /// in capture files written before this was recorded (then "unknown").
+    /// </summary>
+    public int ShieldHits { get; init; }
+
+    /// <summary>
+    /// For a minion a start-of-combat trigger removed (<see cref="Remembered"/>, <see cref="SimSide.RemovedByExtras"/>): the
+    /// board slot it stood in, 1-based (its ZONE_POSITION before the game set it to 0). 0 for other minions, and in capture
+    /// files written before this was recorded (then "unknown").
+    /// </summary>
+    public int RemovedFromSlot { get; init; }
+
     /// <summary>Current keywords as flags.</summary>
     public Keyword Keywords =>
         (Taunt ? Keyword.Taunt : 0) | (DivineShield ? Keyword.DivineShield : 0) | (Poisonous ? Keyword.Poisonous : 0)

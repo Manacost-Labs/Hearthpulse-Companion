@@ -96,6 +96,40 @@ public sealed class PrototypeBuilderTests
     }
 
     [Fact]
+    public void A_reborn_builder_has_its_own_summon_and_grants_only_its_current_keywords()
+    {
+        // 05.12 14:36 #9 and 08.12 20:10 #9. The original Builder already made an Automaton.
+        // Its Reborn copy now has room for a second one and no longer has Reborn to give.
+        var old = Minion(0, 4, cardId: AncestralAutomaton.Id, tribes: Tribe.Mech) with { CreatorCardId = PrototypeBuilder.Id };
+        var builder = Minion(1, 1, Keyword.Taunt | Keyword.Reborn, PrototypeBuilder.Id, Tribe.Mech);
+        var result = Fight(Side(builder, old), Side(Minion(1, 4, cardId: "E")), false, Rules);
+
+        Assert.Equal("summoned our BG_TTN_401 3/4 at 1", Assert.Single(result.Lines("summoned")));
+        var fresh = Assert.Single(result.Ours, m => m.CardId == AncestralAutomaton.Id && m.Taunt);
+        Assert.False(fresh.Reborn);
+    }
+
+    [Fact]
+    public void A_reborn_builder_that_never_had_room_does_not_leave_a_summon_after_its_death()
+    {
+        var old = Minion(0, 4, cardId: AncestralAutomaton.Id, tribes: Tribe.Mech) with { CreatorCardId = PrototypeBuilder.Id };
+        var ours = Side([Builder(Keyword.Reborn | Keyword.Taunt, 1), old, .. Enumerable.Range(0, 5).Select(i => Filler("F" + i))]);
+        var result = Fight(ours, Side(Minion(50, 3, cardId: "E")), false, Rules);
+        Assert.Single(result.Lines("reborn our BG37_018"));
+        Assert.Empty(result.Lines("summoned our BG_TTN_401"));
+    }
+
+    [Fact]
+    public void An_intervening_summon_trigger_refreshes_the_automaton_bonus_before_the_next_attack()
+    {
+        // 14.12 22:05 #4/15, events 136–142. The opposing Slamma opens a trigger before the target pick.
+        var old = Minion(8, 8, cardId: AncestralAutomaton.Id, tribes: Tribe.Mech);
+        var result = Fight(Full(old, Builder()), Side(Minion(1, 12, cardId: "BG26_802")), false,
+            Effects(typeof(PrototypeBuilder), typeof(AncestralAutomaton), typeof(BananaSlamma)));
+        Assert.Contains("our BG_TTN_401 12/10 attacks their BG26_802 1/12", result.Log);
+    }
+
+    [Fact]
     public void A_builder_token_has_its_full_bonus_before_the_old_automaton_grows_on_the_next_attack()
     {
         // 08.12 21:43 #8. The Builder's 9/8 is on the board when the old 10/14 attacks.

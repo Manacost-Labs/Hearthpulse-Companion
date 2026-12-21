@@ -12,6 +12,46 @@ namespace Hearthpulse.Core.Tracking;
 /// <summary>Combats: when they start and end, the boards captured for the simulator, its odds and the damage taken.</summary>
 public sealed partial class BattlegroundsTracker
 {
+    // A single Magnetic enchantment can stand for several identical modules. On 15.12 12:24 #5/13,
+    // #20921 shows six Magnetizations (tag 3670): three Accord-o-Trons, one Annoy-o-Module and a single
+    // +4/+4 Auto Assembler enchantment. It triggers twice. Keep the actual values in EnchantmentValues
+    // and expand only the effect list, where separate Deathrattles interact with Titus and Avenge.
+    private static void ExpandAutoAssemblers(Entity host, List<Entity> attached, List<string> ids)
+    {
+        var count = host.GetInt("3670");
+        if (count is < 2 or > byte.MaxValue || !host.Has("DEATHRATTLE"))
+        {
+            return;
+        }
+
+        Entity? assembler = null;
+        foreach (var module in attached)
+        {
+            if (!module.Has("MAGNETIC"))
+            {
+                continue;
+            }
+
+            if (module.CardId is "BG32_172e" or "BG32_172_Ge")
+            {
+                if (assembler is not null) return;
+                assembler = module;
+                continue;
+            }
+
+            // Accord-o-Tron and Enchanted Sentinel show how many +1 effects are stacked (gold or spell stats).
+            count -= module.CardId is "BG26_147e" or "BG35_341e" ? Math.Max(1, module.GetInt(GameTag.ScriptData1)) : 1;
+            if (count < 2) return;
+        }
+
+        if (assembler is null) return;
+        var expected = count * (assembler.CardId == "BG32_172_Ge" ? 4 : 2);
+        if (assembler.GetInt(GameTag.ScriptData1) == expected && assembler.GetInt(GameTag.ScriptData2) == expected)
+        {
+            ids.InsertRange(ids.IndexOf(assembler.CardId), Enumerable.Repeat(assembler.CardId, count - 1));
+        }
+    }
+
     /// <summary>A death before the first attack. Keep the printed card too, for Kangor's plain copies.</summary>
     private SimMinion DeadMinion(Entity e)
     {

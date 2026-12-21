@@ -212,6 +212,8 @@ public sealed class BgGiantsCharacterizationTests(ITestOutputHelper output)
         // the old token id in the traces and survivors restores that hash (checked).
         // Empty ships have no Deathrattle. Giving just the synthetic ships that mechanic back restores
         // 04E85DC96132EB0B on the same 400 fights (checked).
-        Assert.Equal("fights E1F867A6DFB1CA08", actual);
+        // Only board 222 changes when a Reborn Prototype Builder gets its own summon. Keeping just
+        // its original OnFightStart hook restores E1F867A6DFB1CA08 (checked with the same registry ids).
+        Assert.Equal("fights F02FECDB90ED16BD", actual);
     }
 }

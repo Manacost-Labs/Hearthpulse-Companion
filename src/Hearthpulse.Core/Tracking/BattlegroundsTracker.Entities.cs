@@ -434,6 +434,7 @@ public sealed partial class BattlegroundsTracker
         var mechanics = card?.Mechanics ?? Array.Empty<string>();
         var attachedEntities = enchantments[e.Id].ToList();
         var attached = attachedEntities.Select(x => x.CardId).ToList();
+        ExpandAutoAssemblers(e, attachedEntities, attached);
         var facts = new MinionFacts(e.Id, e.CardId, CombatRelevance.EffectMarkers(e.Has));
         _minionFacts[e.Id] = facts;
         var unsimulated = IsUnsimulated(facts, cardId, golden, attached, isOpponent, Cards, Effects);

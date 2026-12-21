@@ -14,6 +14,14 @@ public sealed partial record SimMinion
 
     internal CardMechanic PrintedMechanics => Mechanics & ~GrantedMechanics;
 
+    // Polarizing Beatboxer folds its copied Magnetic modules into BG26_149e. On 14.12 22:05 #4/12 and #4/15
+    // the unexplained DEATHRATTLE tag belonged to Auto Assemblers. One ordinary summon is an estimate.
+    // Preserve HasUnsimulatedEffect and the actual enchantment list: neither the number nor Premium is public.
+    internal string? EstimatedDeathrattle =>
+        HasUnsimulatedEffect && CardId == "BG26_149" && GrantedMechanics == CardMechanic.Deathrattle &&
+        Enchantments.Contains("BG26_149e") && !Enchantments.Contains("BG32_172e") && !Enchantments.Contains("BG32_172_Ge")
+            ? "BG32_172e" : null;
+
     /// <summary>Putricide's Creation: the other part's dbf id. CardId identifies the part with the combat effect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int CreationPart { get; init; }

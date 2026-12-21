@@ -32,7 +32,18 @@ internal sealed class PrototypeBuilder : CombatEffect
             return;
         }
 
-        UnitState<PendingAutomaton.State>.Of(PlayerEffects.Attach(self.Side, Id, PendingAutomaton.Instance)).Builder = self;
+        AwaitSpace(self);
+    }
+
+    // A new Builder is a new source even if the original already fired. On 05.12 14:36 #9 the Builder
+    // summoned #8817, died and came back via Reborn as #8846, then summoned #8847 (events 83–86).
+    public override void OnSummoned(Fight fight, Unit self) => AwaitSpace(self, inCombat: true);
+
+    private static void AwaitSpace(Unit builder, bool inCombat = false)
+    {
+        var state = UnitState<PendingAutomaton.State>.Of(PlayerEffects.Attach(builder.Side, Id, PendingAutomaton.Instance));
+        state.Builder = builder;
+        state.InCombat = inCombat;
     }
 }
 
@@ -45,13 +56,17 @@ internal sealed class PendingAutomaton : CombatEffect
     {
         public Unit? Builder;
 
+        public bool InCombat;
+
         public bool Done;
     }
 
     public override void AfterDeathPhase(Fight fight, Unit self)
     {
         var state = UnitState<State>.Of(self);
-        if (state.Done || state.Builder is not { } builder || self.Side.IsFull)
+        // 08.12 20:10 #7: the Reborn #5642 filled the board. It died at event 69 before a slot
+        // opened and no Automaton came. Only the original Start of Combat wait can outlive its source.
+        if (state.Done || state.Builder is not { } builder || self.Side.IsFull || (state.InCombat && !builder.IsOnBoard))
         {
             return;
         }

@@ -24,9 +24,59 @@ public sealed class CaptureTests
           {"id":"BG32_236","dbfId":1004,"name":"Aureate Laureate","type":"MINION","attack":2,"health":2,"races":["PIRATE"],"mechanics":["DIVINE_SHIELD"],"techLevel":1,"isBattlegroundsPoolMinion":true,"text":"<b>Divine Shield</b>"},
           {"id":"BG25_001","dbfId":1005,"name":"Risen Rider","type":"MINION","attack":2,"health":1,"races":["UNDEAD"],"mechanics":["REBORN","TAUNT"],"techLevel":1,"isBattlegroundsPoolMinion":true,"text":"<b>Taunt</b> <b>Reborn</b>"},
           {"id":"BG37_005","dbfId":1006,"name":"Hardy Felhound","type":"MINION","attack":1,"health":4,"races":["DEMON"],"techLevel":1,"isBattlegroundsPoolMinion":true,"text":"<b>Resilient</b>"},
-          {"id":"BG37_176","dbfId":1007,"name":"Timewarped Hardlight","type":"MINION","attack":7,"health":7,"races":["MECHANICAL"],"techLevel":5,"text":"<b><b>Divine Shield</b>.</b> After a friendly <b>Divine Shield</b> prevents damage, gain that much Attack."}
+          {"id":"BG37_176","dbfId":1007,"name":"Timewarped Hardlight","type":"MINION","attack":7,"health":7,"races":["MECHANICAL"],"techLevel":5,"text":"<b><b>Divine Shield</b>.</b> After a friendly <b>Divine Shield</b> prevents damage, gain that much Attack."},
+          {"id":"BG26_149","dbfId":98713,"name":"Polarizing Beatboxer","type":"MINION","attack":5,"health":10,"races":["MECHANICAL"],"techLevel":7,"mechanics":["TRIGGER_VISUAL"],"text":"Whenever you Magnetize to a different minion, it also Magnetizes to this."}
         ]
         """)));
+
+    [Fact]
+    public void Beatboxers_unexplained_magnetic_deathrattle_is_an_estimate_and_still_flagged_as_incomplete()
+    {
+        var log = new PowerLog()
+            .BattlegroundsGame()
+            .Minion(30, "BG36_207", Me, 1, 3, 6)
+            .Minion(40, "BG26_149", Them, 1, 1, 1, ("DEATHRATTLE", "1"), ("3670", "9"))
+            .Entity(41, "BG26_149e", Them, "PLAY", "ENCHANTMENT", ("ATTACHED", "40"), ("MAGNETIC", "1"))
+            .CombatStarts()
+            .Block("ATTACK", Ref(30, "Wolf Pup", "BG36_207", Me));
+        var (_, tracker) = log.Replay(Cards);
+        var side = tracker.LastCapture!.Theirs;
+        var beatboxer = Assert.Single(side.Minions);
+        Assert.True(beatboxer.HasUnsimulatedEffect);
+        Assert.NotEmpty(CombatSimulator.Explain(side, isOpponent: true));
+        Assert.Equal(["BG26_149e"], beatboxer.Enchantments);
+        Assert.Contains(side.Estimates, e => e.Input == SimInputs.MagneticDeathrattle && e.Value1 == 1);
+        Assert.Null(beatboxer.RebornCopy().EstimatedDeathrattle);
+        Assert.Single(SimTestKit.Fight(tracker.LastCapture.Ours, side).Lines("summoned their BG_TTN_401 "));
+    }
+
+    [Theory]
+    [InlineData("BG32_172e", "6", "4", "4", 2)]
+    [InlineData("BG32_172_Ge", "6", "8", "8", 2)]
+    [InlineData("BG32_172e", "5", "4", "4", 1)]
+    [InlineData("BG32_172e", "6", "4", "6", 1)]
+    [InlineData("BG32_172e", "0", "4", "4", 1)]
+    public void A_merged_assembler_needs_both_visible_stats_and_the_matching_number_of_magnetizations(
+        string id, string count, string attack, string health, int expected)
+    {
+        var log = new PowerLog()
+            .BattlegroundsGame()
+            .Minion(30, "BG36_207", Me, 1, 3, 6)
+            .Minion(40, "BG37_176", Them, 1, 1, 1, ("DEATHRATTLE", "1"), ("3670", count))
+            .Entity(41, id, Them, "PLAY", "ENCHANTMENT", ("ATTACHED", "40"), ("MAGNETIC", "1"),
+                ("TAG_SCRIPT_DATA_NUM_1", attack), ("TAG_SCRIPT_DATA_NUM_2", health))
+            .Entity(42, "BG26_147e", Them, "PLAY", "ENCHANTMENT", ("ATTACHED", "40"), ("MAGNETIC", "1"), ("TAG_SCRIPT_DATA_NUM_1", "3"))
+            .Entity(43, "BG_BOT_911e", Them, "PLAY", "ENCHANTMENT", ("ATTACHED", "40"), ("MAGNETIC", "1"))
+            .CombatStarts()
+            .Block("ATTACK", Ref(30, "Wolf Pup", "BG36_207", Me));
+        var (_, tracker) = log.Replay(Cards);
+        var capture = tracker.LastCapture!;
+        var host = Assert.Single(capture.Theirs.Minions);
+        Assert.Single(host.EnchantmentValues, e => e.CardId == id);
+        Assert.Equal(expected, host.Enchantments.Count(e => e == id));
+        Assert.Equal(expected, SimTestKit.Fight(capture.Ours, capture.Theirs).Lines("summoned their BG_TTN_401").Count);
+        Assert.Contains(CombatSimulator.Explain(capture.Theirs, isOpponent: true), item => item.Reason == UnsimulatedReason.MissingInput);
+    }
 
     [Fact]
     public void Start_of_combat_attacks_do_not_capture_the_board()

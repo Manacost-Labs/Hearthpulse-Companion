@@ -129,6 +129,12 @@ public sealed class EffectRegistry
             }
         }
 
+        if (minion.EstimatedDeathrattle is { } id && Get(id, golden: false) is { } estimated
+            && (all ?? card.AsEnumerable()).All(effect => (effect.Hooks & Hook.Deathrattle) == 0))
+        {
+            (all ??= new List<CombatEffect>(card)).Add(estimated);
+        }
+
         return all?.ToArray() ?? card;
     }
 

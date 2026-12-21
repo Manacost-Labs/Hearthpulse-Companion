@@ -26,6 +26,9 @@ public static class SimInputs
     /// <summary>A number on the opponent's trinket (its TAG_SCRIPT_DATA_NUM_1/2), which is not captured for them.</summary>
     public const string TrinketValue = "trinket_value";
 
+    /// <summary>A visible Magnetic Deathrattle whose source and number of copies are folded into one enchantment.</summary>
+    public const string MagneticDeathrattle = "magnetic_deathrattle";
+
     /// <summary>The lobby's tribes (random summons draw from them).</summary>
     public const string LobbyTribes = "lobby_tribes";
 

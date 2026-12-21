@@ -116,15 +116,17 @@ public partial class MainWindow
         page.TabChanged += UpdateSettingsTab;
         page.TabBuilt += OnSettingsTabBuilt;
         ShowSettingsTab(_viewModel.Settings.SettingsTab);
-        // Building a hidden tab can stall several frames of the page transition.
+        // A hidden tab can stall several frames of this transition or the next page.
+        PageSettings.IsVisibleChanged += OnSettingsVisibilityChanged;
         _nextSettingsTab.Tick += (_, _) =>
         {
-            if (IsVisible && _nextSettingsTab.Interval == TimeSpan.Zero)
+            if (IsVisible && !PageSettings.IsVisible)
             {
-                _nextSettingsTab.Interval = TimeSpan.FromMilliseconds(50);
+                _nextSettingsTab.Stop();
+                return;
             }
 
-            if (_pages.Current is { IsVisible: true, Opacity: < 1 })
+            if (PageSettings.Opacity < 1 || PageSettings.IsVisible && _pages.Current != PageSettings)
             {
                 return;
             }
@@ -132,10 +134,22 @@ public partial class MainWindow
             if (!page.BuildNextTab())
             {
                 _nextSettingsTab.Stop();
+                PageSettings.IsVisibleChanged -= OnSettingsVisibilityChanged;
             }
         };
-        _nextSettingsTab.Start();
+        // Off-screen renders can drain the queue immediately.
+        if (!IsVisible)
+        {
+            _nextSettingsTab.Start();
+        }
+
         return page;
+
+        void OnSettingsVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            _nextSettingsTab.Interval = TimeSpan.FromMilliseconds(50);
+            _nextSettingsTab.IsEnabled = PageSettings.IsVisible;
+        }
     }
 
     /// <summary>A Settings tab was built: what its buttons, sliders and links do here, and its name in the window.</summary>

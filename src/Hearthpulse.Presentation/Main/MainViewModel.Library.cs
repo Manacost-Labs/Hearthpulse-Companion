@@ -434,9 +434,9 @@ public sealed partial class MainViewModel
     {
         while (true)
         {
-            var (load, action) = (_libraryTask, _libraryAction);
-            await Task.WhenAll(load, action).ConfigureAwait(true);
-            if (load == _libraryTask && action == _libraryAction)
+            var (load, action, batch) = (_libraryTask, _libraryAction, _batchTask);
+            await Task.WhenAll(load, action, batch).ConfigureAwait(true);
+            if (load == _libraryTask && action == _libraryAction && batch == _batchTask)
             {
                 return;
             }

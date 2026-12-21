@@ -182,13 +182,14 @@ public sealed class DuosReplayTests
     }
 
     [Fact]
-    public void The_share_copy_of_an_hdt_game_goes_as_version_4_without_the_partner()
+    public void The_share_copy_of_an_hdt_game_preserves_the_visible_partner_board()
     {
         var text = HdtGame().Battlegrounds.Text(new ReplayHeader { Summary = new ReplaySummary { Mode = "Duos" } }, new BattlegroundsReplayData());
         var shared = ReplayUpload.Prepare(text, CardDb.Empty);
         Assert.NotNull(shared);
-        Assert.StartsWith("HPR4\n", shared, StringComparison.Ordinal);
-        Assert.DoesNotContain(" P PLAY ", shared, StringComparison.Ordinal);
+        Assert.StartsWith("HPR5\n", shared, StringComparison.Ordinal);
+        Assert.Contains(" P PLAY 1 BG25_011 MINION", shared, StringComparison.Ordinal);
+        Assert.DoesNotContain(" P HAND ", shared, StringComparison.Ordinal);
         Assert.Equal(ReplayImportError.None, ReplayImport.Sanitize(shared!, CardDb.Empty, out var error) is null ? ReplayImportError.Damaged : error);
     }
 
@@ -319,16 +320,18 @@ public sealed class DuosReplayTests
     }
 
     [Fact]
-    public void The_share_copy_goes_as_version_4_without_the_partner_until_the_site_reads_version_5()
+    public void The_site_receives_only_the_visible_combat_partner_in_version_5()
     {
         var text = DuosGame().Battlegrounds.Text(new ReplayHeader { Summary = new ReplaySummary { Mode = "Duos" } }, new BattlegroundsReplayData());
         var minion = IdOf(DuosGame().Events, "BG25_011");
 
         var shared = ReplayUpload.Prepare(text, CardDb.Empty);
         Assert.NotNull(shared);
-        Assert.StartsWith("HPR4\n", shared, StringComparison.Ordinal);
-        Assert.DoesNotContain(" P PLAY ", shared, StringComparison.Ordinal);
-        Assert.DoesNotContain($"M ATTACK {minion} ", shared, StringComparison.Ordinal);
+        Assert.StartsWith("HPR5\n", shared, StringComparison.Ordinal);
+        Assert.Contains(" P PLAY ", shared, StringComparison.Ordinal);
+        Assert.Contains($"M ATTACK {minion} ", shared, StringComparison.Ordinal);
+        Assert.DoesNotContain("BGS_100", shared, StringComparison.Ordinal);
+        Assert.DoesNotContain("Pal", shared, StringComparison.Ordinal);
         Assert.Contains("\nF ", shared, StringComparison.Ordinal);
         // Still a file the import (and the site's same rules) takes.
         Assert.NotNull(ReplayImport.Sanitize(shared!, CardDb.Empty, out var error));

@@ -189,6 +189,8 @@ public sealed partial class ReplayLibraryViewModel : Observable
         {
             if (Set(ref _tab, value))
             {
+                DismissBatchQuestion();
+                Raise(nameof(ShowBatchAction));
                 Raise(nameof(IsRecent));
                 Raise(nameof(IsSaved));
                 Raise(nameof(IsImported));
@@ -215,6 +217,8 @@ public sealed partial class ReplayLibraryViewModel : Observable
         {
             if (Set(ref _cards, value))
             {
+                DismissBatchQuestion();
+                Raise(nameof(ShowBatchAction));
                 Raise(nameof(IsEmpty));
                 Raise(nameof(IsLoadingEmpty));
                 Raise(nameof(IsSearchEmpty));
@@ -519,6 +523,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
 
     private void ApplySearch()
     {
+        DismissBatchQuestion();
         Cards = Filtered();
         if (SelectedCard is { } selected && !_cards.Contains(selected))
         {

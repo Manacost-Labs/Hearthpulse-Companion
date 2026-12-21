@@ -6,6 +6,7 @@ using Hearthpulse.UI.Main.Match;
 using Hearthpulse.UI.Overlay;
 #endif
 using Hearthpulse.Core;
+using Hearthpulse.Core.Accounts;
 using Hearthpulse.Core.Constructed;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
@@ -153,36 +154,21 @@ public sealed partial class MainViewModel
         card.SiteWork = SiteWork.Uploading;
         try
         {
-            var cards = _cards;
-            var files = LibraryFiles;
-            var uploads = LibraryUploads;
-            var shelf = card.Shelf;
-            var body = await Task.Run(() => files.Load(shelf, name) is { } text && ReplayUpload.Prepare(text, cards) is { } upload
-                ? ReplayUpload.Encode(upload)
-                : null, cancel.Token).ConfigureAwait(true);
-            if (body is null)
-            {
-                Library.Failed(Loc.T("Library.ShareFailed"));
-                return;
-            }
-
-            // The game's profile id links the replay in the site's «Последние игры»: only for a game the profile upload
-            // sends, while it is on - the site then already has the game (the id is derived from its start time).
-            var gameId = Settings.UploadGamesToProfile && card.HistoryKey is { } historyKey
-                && _libraryGames.Concat(_recentGames ?? []).FirstOrDefault(g => g.Key == historyKey) is { } record
-                ? Core.Accounts.ProfileEvents.ProfileGameId(record)
-                : null;
-            var (result, error) = await account.UploadReplayAsync(body, gameId, cancel.Token).ConfigureAwait(true);
+            var (result, error) = await SendReplayAsync(card, name, account, account.Session, batch: false, cancel.Token).ConfigureAwait(true);
             if (result is null)
             {
-                Library.Failed(Loc.Or("Library.Site.Error." + error, Loc.T("Library.Site.Error.SERVER_ERROR")));
+                Library.Failed(error == "UNREADABLE" ? Loc.T("Library.ShareFailed") : UploadError(error));
                 return;
             }
 
-            await Task.Run(() => uploads.Set(key, result), CancellationToken.None).ConfigureAwait(true);
             ShowOnSite(key, result.Url, card);
             // The page opens in the browser as well (the link is on the clipboard too): only https on the site's host.
             Library.Uploaded(result.Url, opened: account.OpenSiteLink(result.Url));
+            if (error is not null)
+            {
+                Library.Failed(UploadError(error));
+            }
+
             await RefreshAccountCountsAsync().ConfigureAwait(true);
         }
         catch (OperationCanceledException) when (cancel.IsCancellationRequested)
@@ -194,6 +180,57 @@ public sealed partial class MainViewModel
             _siteUploads.Remove(key);
             card.SiteCancel = null;
             card.SiteWork = SiteWork.None;
+        }
+    }
+
+    private static string UploadError(string? error) =>
+        Loc.Or("Library.Site.Error." + error, Loc.T("Library.Site.Error.SERVER_ERROR"));
+
+    // One filter and one profile-link policy for both upload entry points. Only a batch retries lost responses.
+    private async Task<(ReplayUploadResult? Result, string? Error)> SendReplayAsync(
+        LibraryCard card, string name, AccountService account, AccountSession? session, bool batch, CancellationToken cancellationToken)
+    {
+        var cards = _cards;
+        var files = LibraryFiles;
+        var uploads = LibraryUploads;
+        var shelf = card.Shelf;
+        var body = await Task.Run(() => files.Load(shelf, name) is { } text && ReplayUpload.Prepare(text, cards) is { } upload
+            ? ReplayUpload.Encode(upload)
+            : null, cancellationToken).ConfigureAwait(true);
+        if (body is null)
+        {
+            return (null, "UNREADABLE");
+        }
+
+        // The profile id derives from the start time. A player who disabled profile uploads never sends it.
+        var gameId = Settings.UploadGamesToProfile && card.HistoryKey is { } historyKey
+            && _libraryGames.Concat(_recentGames ?? []).FirstOrDefault(g => g.Key == historyKey) is { } record
+            ? ProfileEvents.ProfileGameId(record)
+            : null;
+        Guid? retryId = batch ? Guid.NewGuid() : null;
+        for (var attempt = 0; ; attempt++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (_account != account || account.Session != session || (gameId is not null && !Settings.UploadGamesToProfile))
+            {
+                return (null, "SIGNED_OUT");
+            }
+
+            var response = await account.UploadReplayForSessionAsync(body, gameId, session, retryId, cancellationToken).ConfigureAwait(true);
+            if (response.Result is { } result)
+            {
+                // Acknowledged by the server: preserve the delete token even if Cancel was pressed in the meantime.
+                var key = ReplayUploads.KeyOf(shelf, name);
+                return await Task.Run(() => uploads.Set(key, result), CancellationToken.None).ConfigureAwait(true)
+                    ? response
+                    : (result, "LOCAL_WRITE");
+            }
+            if (!batch || attempt >= 2 || response.Error is not ("SERVER_ERROR" or "OFFLINE"))
+            {
+                return response;
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(1 << attempt), cancellationToken).ConfigureAwait(true);
         }
     }
 
@@ -216,11 +253,17 @@ public sealed partial class MainViewModel
             return;
         }
 
+        var key = ReplayUploads.KeyOf(card.Shelf, name);
+        if (!_siteUploads.Add(key))
+        {
+            Library.Failed(Loc.T("Library.Site.Busy"));
+            return;
+        }
+
         card.SiteWork = SiteWork.Removing;
         try
         {
             var uploads = LibraryUploads;
-            var key = ReplayUploads.KeyOf(card.Shelf, name);
             if (await Task.Run(() => uploads.Get(key)).ConfigureAwait(true) is not { } upload)
             {
                 ShowOnSite(key, string.Empty, card);
@@ -235,13 +278,20 @@ public sealed partial class MainViewModel
                 return;
             }
 
-            await Task.Run(() => uploads.Set(key, null)).ConfigureAwait(true);
+            var saved = await Task.Run(() => uploads.Set(key, null)).ConfigureAwait(true);
             ShowOnSite(key, string.Empty, card);
+            if (!saved)
+            {
+                Library.Failed(UploadError("LOCAL_DELETE"));
+                return;
+            }
+
             Library.Succeeded(Loc.T(error is null ? "Library.Site.Removed" : "Library.Site.Gone"));
             await RefreshAccountCountsAsync().ConfigureAwait(true);
         }
         finally
         {
+            _siteUploads.Remove(key);
             card.SiteWork = SiteWork.None;
         }
     }

@@ -456,6 +456,7 @@ public sealed partial class AppHost : IDisposable
 
     public void Dispose()
     {
+        Main.StopReplayUploads();
         Main.StopMigration();
         Loc.Instance.LanguageChanged -= OnLanguageChanged;
         _watchdog?.Stop();

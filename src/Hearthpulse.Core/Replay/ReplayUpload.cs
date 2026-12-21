@@ -51,39 +51,10 @@ public static class ReplayUpload
             return null;
         }
 
-        clean = WithoutPartner(clean);
         var lines = clean.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
         var constructed = lines.Length > 1 && lines[1].Contains("\"kind\":\"constructed\"", StringComparison.Ordinal);
         var kept = lines.Where((line, index) => index < 2 || !constructed || !(line.StartsWith("N ", StringComparison.Ordinal) || line.StartsWith("K ", StringComparison.Ordinal)));
         return string.Join('\n', kept);
-    }
-
-    /// <summary>
-    /// The site reads formats up to 4 (docs/web-replays.md): a version 5 file loses our Duos partner's table (side P,
-    /// its tag lines and the steps that name it) and goes as version 4. The player's own copy keeps it.
-    /// </summary>
-    internal static string WithoutPartner(string clean)
-    {
-        if (!clean.StartsWith(ReplayFile.Magic5 + "\n", StringComparison.Ordinal) || ReplayFile.Read(clean) is not { } read)
-        {
-            return clean;
-        }
-
-        var (header, body) = read;
-
-        var partner = body.Where(ReplayFile.HasPartner).Select(l => l.Split(' ')[1]).ToHashSet(StringComparer.Ordinal);
-        var kept = body.Where(line =>
-        {
-            var t = line.Split(' ');
-            return t[0] switch
-            {
-                "E" or "X" or "Y" or "Z" => !partner.Contains(t[1]),
-                "V" => t[1] == "L" || !partner.Contains(t[1]),
-                "M" => !t.Skip(2).Any(partner.Contains),
-                _ => true,
-            };
-        }).ToList();
-        return ReplayFile.Write(header with { Events = Math.Max(0, header.Events - (body.Count - kept.Count)) }, kept);
     }
 
     /// <summary>Gzip, then base64: the body the site takes.</summary>
@@ -120,7 +91,7 @@ public sealed class ReplayUploads(string path)
     {
         lock (_gate)
         {
-            return Load();
+            return Load() ?? new(StringComparer.Ordinal);
         }
     }
 
@@ -128,15 +99,28 @@ public sealed class ReplayUploads(string path)
     {
         lock (_gate)
         {
-            return Load().GetValueOrDefault(key);
+            return Load()?.GetValueOrDefault(key);
         }
     }
 
-    public void Set(string key, ReplayUploadResult? upload)
+    /// <summary>A batch must stop when the list cannot be read, or it could upload every game a second time.</summary>
+    public IReadOnlyDictionary<string, ReplayUploadResult>? ReadForBatch()
     {
         lock (_gate)
         {
-            var all = Load();
+            return Load();
+        }
+    }
+
+    public bool Set(string key, ReplayUploadResult? upload)
+    {
+        lock (_gate)
+        {
+            if (Load() is not { } all)
+            {
+                return false;
+            }
+
             if (upload is null)
             {
                 all.Remove(key);
@@ -152,6 +136,7 @@ public sealed class ReplayUploads(string path)
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
                 File.WriteAllText(temp, JsonSerializer.Serialize(all, Json));
                 File.Move(temp, path, overwrite: true);
+                return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -164,22 +149,29 @@ public sealed class ReplayUploads(string path)
                 {
                     Diag.Info($"Leftover {temp}: {cleanup.Message}");
                 }
+
+                return false;
             }
         }
     }
 
-    private Dictionary<string, ReplayUploadResult> Load()
+    private Dictionary<string, ReplayUploadResult>? Load()
     {
         try
         {
-            return File.Exists(path)
-                ? JsonSerializer.Deserialize<Dictionary<string, ReplayUploadResult>>(File.ReadAllText(path), Json) ?? new(StringComparer.Ordinal)
-                : new(StringComparer.Ordinal);
+            var all = JsonSerializer.Deserialize<Dictionary<string, ReplayUploadResult>>(File.ReadAllText(path), Json);
+            return all is not null && all.Values.All(item => item is { Id.Length: > 0, Url.Length: > 0, DeleteToken.Length: > 0 })
+                ? all
+                : null;
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return new(StringComparer.Ordinal);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
             Diag.Error("Reading the uploaded replays failed", ex);
-            return new(StringComparer.Ordinal);
+            return null;
         }
     }
 }

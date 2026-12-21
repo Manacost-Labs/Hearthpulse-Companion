@@ -1,14 +1,14 @@
 # Web replays (hearthpulse.net/replay/{id})
 
 Plan 2.2. A player puts one finished game on the site by pressing **Upload to the site** on its card in the replay
-library (History), and confirming in the card. Nothing is uploaded otherwise. Only the player's own games have the
+library (History), and confirming in the card. An explicit batch action is also available on Recent and Saved. Only the player's own games have the
 button (Recent, Saved): an imported replay is someone else's game. The site part lives in the HeartPulse repository
 (`server/modules/replayShares`, page `apps/public-web/app/replay/[id]`, spec `docs/specs/web-replays.md`).
 
 ## What is uploaded
 
 `ReplayUpload.Prepare`: the Share copy (`ReplayImport.Sanitize`, date only: no names, BattleTag, ranks, rating, time of
-day), **a Duos game's partner minions (`P`) dropped and the file sent as `HPR4`** until the site reads format 5,
+day), with the visible Duos combat table in HPR5 when present,
 **without the post-game part of a Constructed game** (`N`/`K`: opponent cards the log revealed, which the player may
 never have seen on screen). A public page shows the game as the player saw it; the full post-game reveal stays on the
 player's own match page. Gzip, base64, `POST {site}/api/v1/tracker/replays` `{"v":1,"hpr":"..."}` with the account's
@@ -33,6 +33,21 @@ upload the site had already taken stays on the site: it is in the account page's
 After an upload the page also opens in the default browser (the link is still copied); "Open on the site" on the card
 opens it again later. Both go through `AccountService.OpenSiteLink` (https on the site's own host only) and its
 `openBrowser` seam, which tests replace, so no test starts a browser.
+
+## Uploading several games
+
+The upload button above the list asks once for the filtered list and shows the number of games and who can see them.
+Changing the tab or filter before confirmation cancels the question. Imported files, duplicate names, active uploads,
+unavailable files and known links are skipped. The app checks recorded links again before sending. The queue sends one
+game at a time for the sign-in that confirmed it. The list shows progress and Cancel. No browser tabs open and the
+clipboard is untouched. Each success is saved at once, so a new selection after a restart skips acknowledged uploads.
+There is no automatic upload on launch. Cancellation stops the request and all subsequent games.
+
+The app retries a network or server error twice, after one and two seconds, with a single random `retryId` (UUID)
+per game in that batch. The site returns the same link for the same owner, id, profile association and sanitized payload,
+renewing the delete token. A refused, unreadable or oversized game is counted and skipped. A quota, rate limit,
+sign-in change or persistent service error stops the batch. A request accepted just before cancellation can still
+appear on the account page.
 
 ## View in browser (match page)
 
@@ -62,5 +77,5 @@ It does not trust the app and repeats its rules: the app's event grammar token f
 secrets as card backs without their tag changes, Battlegrounds cards out of view dropped, the header rebuilt field by
 field from fixed lists (mode, result, format, game type, classes), the date without the time, the opponent's archetype
 only when the site knows it, the `G` line from the app's keys only. Limits: 512 KB gzip, 8 MB text, 100,000 lines;
-20 uploads an hour per address; 200 replays per account; kept 180 days (pruned daily). The page shows a card only by its
+300 uploads an hour per address, 60 account requests per minute, 2,000 replays per account, kept 180 days (pruned daily). The page shows a card only by its
 known (Russian) name, never a raw id, and is `noindex`. Details: the site's `docs/specs/web-replays.md`.

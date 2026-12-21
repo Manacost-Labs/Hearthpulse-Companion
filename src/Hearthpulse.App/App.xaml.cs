@@ -298,6 +298,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _mainViewModel?.StopReplayUploads();
         _mainViewModel?.StopMigration();
         StopDataHealth();
         _watchdog?.Stop();

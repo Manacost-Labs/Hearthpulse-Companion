@@ -13,7 +13,7 @@ using Hearthpulse.UI.Main.Match;
 namespace Hearthpulse.Tests;
 
 /// <summary>Web replays (plan 2.2): the upload copy, the site's answer, the remembered uploads and the sign-in check.</summary>
-public sealed class ReplayUploadTests : IDisposable
+public sealed partial class ReplayUploadTests : IDisposable
 {
     /// <summary>A replay's link on the test site's own host: the only kind the app opens in a browser.</summary>
     private const string SiteReplay = "https://site.test/replay/abcDEF1234";
@@ -539,6 +539,8 @@ public sealed class ReplayUploadTests : IDisposable
 
         public bool Offline { get; set; }
 
+        public bool FailFirst { get; init; }
+
         public int UploadStatus { get; set; } = 201;
 
         public int DeleteStatus { get; set; } = 204;
@@ -576,6 +578,11 @@ public sealed class ReplayUploadTests : IDisposable
             if (path == "tracker/replays" && request.Method == HttpMethod.Post)
             {
                 Posts.Add((request.Headers.Authorization?.Parameter, await request.Content!.ReadAsStringAsync(cancellationToken)));
+                if (FailFirst && Posts.Count == 1)
+                {
+                    return Json(503, "{}");
+                }
+
                 if (Hold is not null)
                 {
                     Reached.TrySetResult();

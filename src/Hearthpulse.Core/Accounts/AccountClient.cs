@@ -222,9 +222,20 @@ public sealed class AccountClient(HttpClient http, string? baseUrl = null)
     /// event id when given (plan 2.3: the site links the replay in the profile's game list). Returns the status and the
     /// body; only a failed transport throws (<c>OFFLINE</c>).
     /// </summary>
-    public async Task<(int Status, string Body)> PostReplayAsync(string accessToken, string gzipBase64, string? gameId = null, CancellationToken cancellationToken = default)
+    public Task<(int Status, string Body)> PostReplayAsync(string accessToken, string gzipBase64, string? gameId = null, CancellationToken cancellationToken = default) =>
+        PostReplayAsync(accessToken, gzipBase64, gameId, null, cancellationToken);
+
+    internal async Task<(int Status, string Body)> PostReplayAsync(string accessToken, string gzipBase64, string? gameId, Guid? retryId, CancellationToken cancellationToken)
     {
-        object body = gameId is null ? new { v = 1, hpr = gzipBase64 } : new { v = 1, hpr = gzipBase64, gameId };
+        var body = new Dictionary<string, object>(StringComparer.Ordinal) { ["v"] = 1, ["hpr"] = gzipBase64 };
+        if (gameId is not null)
+        {
+            body["gameId"] = gameId;
+        }
+        if (retryId.HasValue)
+        {
+            body["retryId"] = retryId.Value;
+        }
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(BaseUri, "tracker/replays"))
         {
             Content = new StringContent(JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json"),

@@ -348,6 +348,9 @@
                 </StackPanel>
             </Border>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Classes="icon" Content="&#xF0167;" Width="32" Height="32" Margin="0,0,8,0"
+                        Command="{Binding UploadAll}" IsVisible="{Binding ShowBatchAction}"
+                        ToolTip.Tip="{i:Loc Library.Batch.Action}" AutomationProperties.Name="{i:Loc Library.Batch.Action}" />
                 <Button Classes="icon" Content="&#xF0DCF;" Width="32" Height="32" Margin="0,0,8,0" ToolTip.Tip="{i:Loc Library.OpenFolder}" AutomationProperties.Name="{i:Loc Library.OpenFolder}"
                         Command="{Binding OpenFolder}" IsVisible="{Binding ShowFolder}" />
                 <Button Name="ExportButton" Classes="ghost" Height="32" Padding="12,0" Margin="0,0,8,0" IsEnabled="{Binding CanExport}" ToolTip.Tip="{i:Loc Library.Export.Tip}"
@@ -398,14 +401,27 @@
             </Border>
         </Grid>
 
-        <!-- Status of the last action; it goes at the next tab, filter, opened match or action -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="2,0,0,8" IsVisible="{Binding Status, Converter={StaticResource Truthy}}">
-            <TextBlock Text="{Binding StatusGlyph}" Classes="icon" FontSize="{StaticResource FontSizeLead}" VerticalAlignment="Center"
-                       Foreground="{Binding StatusKey, Converter={StaticResource KeyBrush}}" />
-            <TextBlock Text="{Binding Status}" Classes="caption" Margin="4,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
-            <Button Classes="bare" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding OpenStatusFolder}" IsVisible="{Binding HasStatusFolder}">
-                <TextBlock Text="{i:Loc Library.OpenFolder}" Classes="caption" Foreground="{StaticResource Accent}" TextDecorations="Underline" />
-            </Button>
+        <StackPanel Grid.Row="2">
+            <Grid Margin="0,0,0,8" IsVisible="{Binding ShowBatch}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding BatchText}" TextWrapping="Wrap" Classes="caption" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="ghost" Command="{Binding CancelBatch}" Content="{i:Loc Library.ConfirmNo}" Height="32" Margin="8,0,0,0" />
+                <Button Grid.Column="2" Classes="ghost" Command="{Binding ConfirmBatch}" Content="{i:Loc Library.Batch.Confirm}"
+                        IsVisible="{Binding ConfirmingBatch}" Height="32" Margin="8,0,0,0" />
+            </Grid>
+            <!-- Status of the last action; it goes at the next tab, filter, opened match or action -->
+            <StackPanel Orientation="Horizontal" Margin="2,0,0,8" IsVisible="{Binding Status, Converter={StaticResource Truthy}}">
+                <TextBlock Text="{Binding StatusGlyph}" Classes="icon" FontSize="{StaticResource FontSizeLead}" VerticalAlignment="Center"
+                           Foreground="{Binding StatusKey, Converter={StaticResource KeyBrush}}" />
+                <TextBlock Text="{Binding Status}" Classes="caption" Margin="4,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Button Classes="bare" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding OpenStatusFolder}" IsVisible="{Binding HasStatusFolder}">
+                    <TextBlock Text="{i:Loc Library.OpenFolder}" Classes="caption" Foreground="{StaticResource Accent}" TextDecorations="Underline" />
+                </Button>
+            </StackPanel>
         </StackPanel>
 
         <Border Grid.Row="3" Classes="card" Padding="16,12">

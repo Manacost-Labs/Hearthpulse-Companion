@@ -391,6 +391,18 @@ def taunt(folder):
     save("taunt.png", box_image(edge_fade(out, 1)))
 
 
+def shield_halo(image):
+    """Fade around the bubble, leaving the bright rim intact and the cell edges transparent."""
+    y, x = np.indices((image.height, image.width))
+    u = ((x + 0.5) / K - CENTRE[0]) / (MINION[0] + 5)
+    v = ((y + 0.5) / K - CENTRE[1]) / (MINION[1] + 5)
+    # From the rim to just inside the nearest side. A rectangular fade leaves flat streaks on dark boards.
+    t = np.clip((np.hypot(u, v) - 1) / 0.14, 0, 1)
+    alpha = np.asarray(image.getchannel("A")) * (1 - t * t * (3 - 2 * t))
+    image.putalpha(Image.fromarray(np.rint(alpha).astype(np.uint8)))
+    return image
+
+
 def divine_shield(folder):
     src = premultiply(rgba(folder, "DivineShield_Bubble2.png"))
     out, u, v = onto_box(src, (258, 240, 150, 204), (MINION[0] + 5, MINION[1] + 5))
@@ -400,7 +412,7 @@ def divine_shield(folder):
     out *= (0.6 + 0.4 * fill)[..., None]
     lit = np.exp(-((r - 0.99) / 0.05) ** 2)
     out[..., :3] = out[..., :3] + (out[..., 3:4] - out[..., :3]) * (0.55 * lit)[..., None]
-    save("divine-shield.png", box_image(edge_fade(out)))
+    save("divine-shield.png", shield_halo(box_image(edge_fade(out))))
 
 
 def reborn(folder):

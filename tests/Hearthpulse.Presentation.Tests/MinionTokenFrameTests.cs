@@ -127,6 +127,40 @@ public sealed class MinionTokenFrameTests
         Assert.Equal((double)height / width, box.Height / box.Width, 2);
     }
 
+    [Fact]
+    public void Divine_shield_fades_around_the_oval_before_the_cell_edge()
+    {
+        const string name = "divine-shield.png";
+        var wpf = Path.Combine(Root(), "src", "Hearthpulse.App", "Assets", "BgKeywords", name);
+        Assert.Equal(File.ReadAllBytes(wpf), File.ReadAllBytes(Path.Combine(Root(), "src", "Hearthpulse.UI", "Assets", "BgKeywords", name)));
+        var (alpha, width, height) = Alpha(wpf);
+        Assert.Equal((88 * K, 120 * K), (width, height));
+        var edge = 0;
+        var outside = 0;
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var a = alpha[(y * width) + x];
+                if (Math.Min(Math.Min(x, width - x - 1), Math.Min(y, height - y - 1)) < 2 * K)
+                {
+                    edge = Math.Max(edge, a);
+                }
+
+                var u = (x + 0.5 - CentreX) / (OuterX + (5 * K));
+                var v = (y + 0.5 - CentreY) / (OuterY + (5 * K));
+                if ((u * u) + (v * v) >= 1.14 * 1.14)
+                {
+                    outside = Math.Max(outside, a);
+                }
+            }
+        }
+
+        Assert.InRange(edge, 0, 14);
+        Assert.Equal(0, outside);
+        Assert.True(alpha[((int)CentreY * width) + (6 * K)] > 180);
+    }
+
     private static (byte[] Alpha, int Width, int Height) Alpha(string path)
     {
         using var stream = File.OpenRead(path);

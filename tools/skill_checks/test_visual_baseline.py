@@ -38,6 +38,15 @@ def fake_slot(log):
 
 
 class VisualBaselineTests(unittest.TestCase):
+    def test_default_and_previous_themes_have_full_coverage_in_both_clients(self):
+        complete = set(visual.PAGES + visual.OVERLAY)
+        for theme in ("Graphite", "Tavern"):
+            self.assertEqual(complete, set(visual.THEMES[theme]))
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        themes = re.findall(r"^ +args: --ui wpf --theme (\w+)$", workflow, re.M)
+        self.assertCountEqual(visual.THEMES.keys(), themes)
+        self.assertRegex(workflow, r"(?m)^ +args: --ui ava$")
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="hp-visual-test-")
         self.addCleanup(self.temp.cleanup)
@@ -59,8 +68,8 @@ class VisualBaselineTests(unittest.TestCase):
         self.assertLessEqual(set(visual.PENDING), wanted)
         # Every screen shape is watched (16:9, 16:10, 4:3).
         self.assertEqual({"16x9", "16x10", "4x3"}, {s.rsplit("-", 1)[1] for s in wanted if s.startswith("overlay-")})
-        self.assertGreaterEqual(len(visual.THEMES), 3)
-        self.assertTrue(20 <= 2 * len(visual.frames()) <= 32, len(visual.frames()))
+        self.assertEqual({"Graphite", "Tavern", "Frost", "Shadow"}, set(visual.THEMES))
+        self.assertEqual(48, 2 * len(set(visual.frames())))
 
     def test_every_frame_has_a_lossless_baseline_in_both_uis(self):
         for ui in ("wpf", "ava"):
@@ -108,6 +117,14 @@ class VisualBaselineTests(unittest.TestCase):
         self.assertIn("ava/Tavern-main-overview: changed 100.00% - FAIL", printed)
         self.assertIn("ava/Tavern-overlay-counters-16x9: changed 100.00% - pending a redesign", printed)
         self.assertTrue((out / "diff/ava/Tavern-main-overview.png").is_file())
+
+    @patch.object(visual, "PENDING", {"main-overview": "new theme"})
+    def test_a_new_theme_must_still_render_even_when_its_baseline_is_pending(self):
+        image = Image.new("RGB", (4, 4), (10, 20, 30))
+        self.assertEqual(0, self.compare({"Graphite-main-overview": (None, image)})[0])
+        code, printed, _ = self.compare({"Graphite-main-overview": (None, None)})
+        self.assertEqual(1, code)
+        self.assertIn("ava/Graphite-main-overview: not rendered", printed)
 
     @patch.object(visual, "PENDING", {})  # none under way: a redesign in progress must not hide these
     def test_identical_frames_pass_and_a_missing_baseline_or_render_fails(self):

@@ -1,7 +1,9 @@
 # Visual baselines
 
 `tools/visual/visual_check.py` renders the frames of render group `baseline` (`VisualBaseline` in Core) in both UIs
-and three themes, and compares them with `baselines/<ui>/<theme>-<scene>.webp` (lossless WebP):
+and four themes, and compares them with `baselines/<ui>/<theme>-<scene>.webp` (lossless WebP).
+Both Graphite (the current default) and Tavern use the full nine frames. Frost and Shadow each use three.
+Together the two clients render 48 frames.
 
 - main-window pages (`main-*`) with three made-up games (`VisualBaseline.Games`: Battlegrounds, ranked Standard and
   Wild, dated in January 2026 with no time zone);

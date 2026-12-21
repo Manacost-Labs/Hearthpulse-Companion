@@ -7,7 +7,7 @@ Usage (from the repository root, isolated interpreter, needs Pillow with WebP):
   python -B -I tools/visual/visual_check.py update <out-dir> [--ui wpf|ava|both] [--scene <name>]...
   python -B -I tools/visual/visual_check.py accept-ci <run-id> [--ui wpf|ava|both] [--scene <name>]... [--repo <owner/name>]
 
---theme (Tavern, Frost, Shadow; repeatable) limits render and compare to those themes' frames: CI renders each WPF
+--theme (Graphite, Tavern, Frost, Shadow; repeatable) limits render and compare to those themes' frames: CI renders each WPF
 theme in a job of its own, since one WPF render run takes about a minute whatever the number of frames kept.
 
 - render: builds the app (Release) unless --no-build, then for each theme of THEMES runs `--render-ui` with render group
@@ -62,14 +62,25 @@ MAX_CHANGED = 0.0002  # share of changed pixels a frame may have and still pass 
 
 PAGES = ["main-overview", "main-battlegrounds", "main-standard", "main-history", "main-settings"]
 OVERLAY = ["overlay-counters-16x9", "overlay-counters-16x10", "overlay-counters-4x3", "overlay-odds-16x9"]
-# The default theme gets every frame; two more (a cold one and the darkest) the pages people see first and one overlay.
+# The current and previous defaults get all frames. Two other themes cover the main pages and one overlay.
 THEMES = {
+    "Graphite": PAGES + OVERLAY,
     "Tavern": PAGES + OVERLAY,
     "Frost": ["main-overview", "main-settings", "overlay-counters-16x9"],
     "Shadow": ["main-overview", "main-settings", "overlay-counters-16x9"],
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
-PENDING: dict[str, str] = {}
+PENDING: dict[str, str] = {
+    "main-overview": "Graphite navigation, session and recent games",
+    "main-battlegrounds": "Graphite navigation and Battlegrounds overview",
+    "main-standard": "Graphite navigation and Ranked page",
+    "main-history": "Graphite navigation and replay library",
+    "main-settings": "Graphite navigation and settings",
+    "overlay-counters-16x9": "Graphite counter panel on widescreen",
+    "overlay-counters-16x10": "Graphite counter panel on 16:10",
+    "overlay-counters-4x3": "Graphite counter panel on 4:3",
+    "overlay-odds-16x9": "Graphite combat odds panel",
+}
 # Areas left out of the comparison (left, top, right, bottom), by scene prefix: the app version under the sidebar
 # changes with every release.
 MASKS = {
@@ -224,9 +235,12 @@ def compare(out: Path, which: str, themes: list[str] | None = None) -> int:
             rendered_path = out / ui / f"{frame}.png"
             baseline_path = BASELINES / ui / f"{frame}.webp"
             pending = PENDING.get(scene_of(frame))
-            if not rendered_path.is_file() or not baseline_path.is_file():
-                what = "not rendered" if not rendered_path.is_file() else "no baseline"
-                print(f"{ui}/{frame}: {what}" + (f" (pending {pending})" if pending else ""))
+            if not rendered_path.is_file():
+                print(f"{ui}/{frame}: not rendered")
+                failed.append(f"{ui}/{frame}")
+                continue
+            if not baseline_path.is_file():
+                print(f"{ui}/{frame}: no baseline" + (f" (pending {pending})" if pending else ""))
                 if not pending:
                     failed.append(f"{ui}/{frame}")
                 continue

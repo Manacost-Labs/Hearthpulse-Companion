@@ -257,10 +257,10 @@ jobs:
           path: TestResults/tests/*/coverage.cobertura.xml
           if-no-files-found: ignore
 
-  # Visual regression (tools/visual, tests/visual/README.md): both UIs render the baseline frames in three themes on the
+  # Visual regression (tools/visual, tests/visual/README.md): both UIs render the baseline frames in four themes on the
   # fixture data folder, isolated (no network, no Hearthstone, fixed fonts), and compare them with their stored
   # baselines. One WPF render run takes about a minute whatever the frames kept (the overlay frames wait for card art),
-  # so each WPF theme is a job of its own; Avalonia renders all three in ~30 s. The renders and before | after | diff
+  # so each WPF theme is a job of its own. Avalonia renders all four in one job. The renders and before | after | diff
   # sheets go up as visual-renders-<part> on any difference (pending screens too) and on every manual run;
   # visual-summary joins them into the artifact visual-renders, for taking new baselines (tests/visual/README.md).
   visual:
@@ -270,6 +270,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - part: wpf-graphite
+            project: src/Hearthpulse.App
+            args: --ui wpf --theme Graphite
           - part: wpf-tavern
             project: src/Hearthpulse.App
             args: --ui wpf --theme Tavern

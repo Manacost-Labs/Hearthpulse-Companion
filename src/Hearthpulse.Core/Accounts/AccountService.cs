@@ -506,7 +506,7 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
             }
             else
             {
-                DeleteSavedSession();
+                ReportLocalCleanup(DeleteSavedSession());
             }
 
             throw;

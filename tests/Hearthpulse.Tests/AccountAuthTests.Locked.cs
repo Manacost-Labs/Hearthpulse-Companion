@@ -189,4 +189,56 @@ public sealed partial class AccountAuthTests
         Assert.Equal("ref-2", _store.Load(Site)?.RefreshToken);
         Assert.DoesNotContain(_site.Log, r => r.Path == "oauth/revoke" && r.Token == "ref-2");
     }
+
+    [Fact]
+    public async Task A_failed_new_profile_read_removes_the_old_sign_out_warning_if_cleanup_succeeded()
+    {
+        var account = await SignedInAsync(900);
+        var path = Path.Combine(_dir, "account.dat");
+        _site.Offline = true;
+        Directory.CreateDirectory(path + ".signed-out");
+        using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Equal("SIGN_OUT_FAILED", (await account.SignOutAsync())?.Code);
+        }
+
+        Directory.Delete(path + ".signed-out");
+        _site.Offline = false;
+        _site.ProfileUnavailable = true;
+        LocBindingTests.Headless.Run(() =>
+        {
+            var model = new MainViewModel(HistoryStore.InMemory(), new AppSettings(), TestDataFolder.App);
+            model.AttachAccount(account);
+            Assert.True(model.CanRetryAccountCleanup);
+            model.SignIn.Execute(null);
+            Pump(() => !model.AccountWaiting);
+            Assert.False(File.Exists(path));
+            Assert.Equal(Loc.T("Core.Account.Error.ServerError"), model.AccountMessage);
+            Assert.False(model.CanRetryAccountCleanup);
+            Assert.Null(account.LastCheckError);
+        });
+    }
+
+    [Fact]
+    public async Task A_failed_profile_read_that_leaves_a_pending_session_on_disk_offers_cleanup()
+    {
+        var account = Service((_, _) => Task.CompletedTask);
+        _site.ProfileUnavailable = true;
+        _site.ProfileHold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = account.SignInAsync((_, _) => { });
+        await _site.ProfileReached.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var path = Path.Combine(_dir, "account.dat");
+        Directory.CreateDirectory(path + ".signed-out");
+        using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            _site.ProfileHold.SetResult();
+            Assert.Equal("SERVER_ERROR", (await pending)?.Code);
+            Assert.Equal("SIGN_OUT_FAILED", account.LastCheckError?.Code);
+        }
+
+        Directory.Delete(path + ".signed-out");
+        Assert.Null(await account.RetrySignOutAsync());
+        Assert.False(File.Exists(path));
+        Assert.Null(account.LastCheckError);
+    }
 }

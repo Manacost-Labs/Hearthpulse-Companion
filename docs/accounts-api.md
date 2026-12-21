@@ -138,7 +138,9 @@ does not read, store, log or show it. `source` lists the providers that grant ac
   A different token remains valid. If both deletion and the marker fail, the account
   page warns that the session might return and offers a retry. The retry only clears the
   failed local session. It cannot revoke a subsequent sign-in, even during a profile request.
-  Cancelling a new sign-in restores the warning and retry action.
+  Cancelling a new sign-in restores the warning and retry action. If the replacement
+  sign-in reaches the profile check and fails, its own cleanup result decides whether
+  to keep the warning. A successful cleanup leaves the profile error visible.
 
 ## Paid access (`Entitlements`)
 

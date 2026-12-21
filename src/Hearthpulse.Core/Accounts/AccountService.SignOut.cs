@@ -61,23 +61,30 @@ public sealed partial class AccountService
 
             // A scanner can hold the file for a while. Do the bounded retries off the UI thread.
             var result = await Task.Run(DeleteSavedSession, CancellationToken.None).ConfigureAwait(false);
-            var warning = result switch
-            {
-                TokenStore.Removal.Failed => Describe("SIGN_OUT_FAILED"),
-                TokenStore.Removal.Deferred => Describe("SIGN_OUT_DEFERRED"),
-                _ => null,
-            };
-            if (result == TokenStore.Removal.Failed || LastCheckError?.Code == "SIGN_OUT_FAILED")
-            {
-                LastCheckError = result == TokenStore.Removal.Failed ? warning : null;
-                Changed?.Invoke();
-            }
-
-            return warning;
+            return ReportLocalCleanup(result);
         }
         finally
         {
             _gate.Release();
         }
+    }
+
+    // A sign-in that reached /me has already saved its pending credential. Its rollback can also
+    // finish a previous local sign-out, or leave its own credential on disk when both writes fail.
+    private AccountError? ReportLocalCleanup(TokenStore.Removal result)
+    {
+        var warning = result switch
+        {
+            TokenStore.Removal.Failed => Describe("SIGN_OUT_FAILED"),
+            TokenStore.Removal.Deferred => Describe("SIGN_OUT_DEFERRED"),
+            _ => null,
+        };
+        if (result == TokenStore.Removal.Failed || LastCheckError?.Code == "SIGN_OUT_FAILED")
+        {
+            LastCheckError = result == TokenStore.Removal.Failed ? warning : null;
+            Changed?.Invoke();
+        }
+
+        return warning;
     }
 }

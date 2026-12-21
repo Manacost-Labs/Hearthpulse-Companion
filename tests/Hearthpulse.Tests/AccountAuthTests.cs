@@ -558,6 +558,7 @@ public sealed partial class AccountAuthTests : IDisposable
 
         public bool HangRevoke { get; set; }
         public bool BadRevokeBody { get; set; }
+        public bool ProfileUnavailable { get; set; }
         public TaskCompletionSource? ProfileHold { get; set; }
         public TaskCompletionSource ProfileReached { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -648,6 +649,11 @@ public sealed partial class AccountAuthTests : IDisposable
                     {
                         ProfileReached.TrySetResult();
                         await profile.Task.WaitAsync(cancellationToken);
+                    }
+
+                    if (ProfileUnavailable)
+                    {
+                        return Json(503, new { error = "server_error" });
                     }
 
                     return Json(200, new

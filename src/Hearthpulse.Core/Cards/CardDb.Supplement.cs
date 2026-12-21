@@ -104,6 +104,7 @@ public sealed partial class CardDb
             Type = card.Type,
             Rarity = card.Rarity,
             CardClass = card.CardClass,
+            Classes = card.Classes,
             Set = card.Set,
             Races = races,
             Mechanics = mechanics,

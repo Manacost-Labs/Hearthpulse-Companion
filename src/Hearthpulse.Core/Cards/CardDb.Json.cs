@@ -127,7 +127,8 @@ public sealed partial class CardDb
             cardClass = string.Empty, set = string.Empty, race = string.Empty;
         int dbfId = 0, cost = 0, attack = 0, health = 0, armor = 0, techLevel = 0, premiumDbfId = 0, normalDbfId = 0, skinParentId = 0, copyOf = 0;
         bool howToEarn = false, collectible = false, poolMinion = false, poolSpell = false, hero = false, duosExclusive = false, timewarp = false;
-        IReadOnlyList<string> races = Array.Empty<string>(), mechanics = Array.Empty<string>(), runes = Array.Empty<string>();
+        IReadOnlyList<string> races = Array.Empty<string>(), mechanics = Array.Empty<string>(), runes = Array.Empty<string>(),
+            classes = Array.Empty<string>();
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
             var field = FieldOf(ref reader);
@@ -145,6 +146,7 @@ public sealed partial class CardDb
                 case CardField.Type: type = strings.Get(ReadString(ref reader)); break;
                 case CardField.Rarity: rarity = strings.Get(ReadString(ref reader)); break;
                 case CardField.CardClass: cardClass = strings.Get(ReadString(ref reader)); break;
+                case CardField.Classes: classes = ReadStrings(ref reader, strings); break;
                 case CardField.Set: set = strings.Get(ReadString(ref reader)); break;
                 case CardField.Race: race = strings.Get(ReadString(ref reader)); break;
                 case CardField.Races: races = ReadStrings(ref reader, strings); break;
@@ -184,6 +186,7 @@ public sealed partial class CardDb
             Type = type,
             Rarity = rarity,
             CardClass = cardClass,
+            Classes = classes,
             Set = set,
             Races = races.Count > 0 ? races : race.Length > 0 ? [race] : Array.Empty<string>(),
             Mechanics = mechanics,
@@ -207,7 +210,7 @@ public sealed partial class CardDb
     {
         Other, Id, DbfId, Name, Text, Cost, Attack, Health, Armor, Type, Rarity, CardClass, Set, Race, Races, Mechanics,
         RuneCost, Collectible, TechLevel, PoolMinion, PoolSpell, Hero, DuosExclusive, PremiumDbfId, NormalDbfId, SkinParentId,
-        CountAsCopyOf, HowToEarn, Timewarp,
+        CountAsCopyOf, HowToEarn, Timewarp, Classes,
     }
 
     private static CardField FieldOf(ref Utf8JsonReader reader) =>
@@ -222,6 +225,7 @@ public sealed partial class CardDb
         : reader.ValueTextEquals("type"u8) ? CardField.Type
         : reader.ValueTextEquals("rarity"u8) ? CardField.Rarity
         : reader.ValueTextEquals("cardClass"u8) ? CardField.CardClass
+        : reader.ValueTextEquals("classes"u8) ? CardField.Classes
         : reader.ValueTextEquals("set"u8) ? CardField.Set
         : reader.ValueTextEquals("race"u8) ? CardField.Race
         : reader.ValueTextEquals("races"u8) ? CardField.Races

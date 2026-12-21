@@ -24,6 +24,12 @@ public sealed class Card
 
     public string CardClass { get; init; } = string.Empty;
 
+    /// <summary>
+    /// HearthstoneJSON <c>classes</c>: every class of a card that belongs to several (a dual-class card, a gang card);
+    /// empty for a card of one class, which <see cref="CardClass"/> names.
+    /// </summary>
+    public IReadOnlyList<string> Classes { get; init; } = Array.Empty<string>();
+
     public string Set { get; init; } = string.Empty;
 
     public IReadOnlyList<string> Races { get; init; } = Array.Empty<string>();

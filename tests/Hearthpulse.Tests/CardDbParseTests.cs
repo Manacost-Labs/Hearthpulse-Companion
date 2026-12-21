@@ -231,6 +231,7 @@ public sealed class CardDbParseTests(ITestOutputHelper output)
                 Type = Str(e, "type"),
                 Rarity = Str(e, "rarity"),
                 CardClass = Str(e, "cardClass"),
+                Classes = StrArray(e, "classes"),
                 Set = Str(e, "set"),
                 Races = StrArray(e, "races") is { Count: > 0 } races ? races : Str(e, "race") is { Length: > 0 } race ? [race] : Array.Empty<string>(),
                 Mechanics = StrArray(e, "mechanics"),

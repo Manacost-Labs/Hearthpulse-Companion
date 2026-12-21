@@ -340,7 +340,7 @@
             </DockPanel>
 
             <!-- ===== Cards: the filters, the selection's sum and its bar, the count, then the grid (built near the view only) ===== -->
-            <StackPanel x:Name="CardsView" Visibility="{Binding CollectionCardsShown, Converter={StaticResource Vis}}">
+            <StackPanel x:Name="CardsView" i:Motion.RevealOnShow="True" Visibility="{Binding CollectionCardsShown, Converter={StaticResource Vis}}">
                 <WrapPanel>
                     <Border Style="{StaticResource SegmentBar}" Margin="0,0,12,12" ToolTip="{i:Loc CollectionPage.Cards.Owned.Tip}">
                         <StackPanel Orientation="Horizontal">

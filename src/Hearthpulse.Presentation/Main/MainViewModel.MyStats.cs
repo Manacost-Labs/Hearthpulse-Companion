@@ -23,13 +23,16 @@ namespace Hearthpulse.UI.Main;
 #endif
 
 /// <summary>
-/// A minion of the final board in the rating chart's hover card: attack and health each in its own badge on the
-/// portrait (<see cref="AttackText"/>, <see cref="HealthText"/>), the name and full numbers in its tooltip.
+/// A minion of the final board in the rating chart's hover card: drawn by <c>MinionToken</c> via <see cref="Face"/>,
+/// with the name and full numbers in <see cref="Tip"/>.
 /// </summary>
 public sealed record BoardMinionRow(string CardId, string Name, int Attack, int Health, bool Golden) : IImmutableView
 {
     /// <summary>Numbers from here on are shortened to thousands, so a badge stays as wide as its column.</summary>
     public const int ShortFrom = 10_000;
+
+    /// <summary>The minion as the game's token draws it (frame, portrait, stats and printed Deathrattle).</summary>
+    public MinionFace Face { get; init; } = new(CardId, Attack, Health, Golden);
 
     public string AttackText => Stat(Attack);
 

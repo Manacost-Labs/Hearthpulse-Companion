@@ -4,12 +4,54 @@ using Avalonia.Threading;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
+using Hearthpulse.Core.Updates;
 using Hearthpulse.UI.Main;
 
 namespace Hearthpulse.Tests;
 
 public sealed partial class LocBindingTests
 {
+    [Theory]
+    [InlineData(UpdateDelivery.NotifyOnly, null, "Settings.App.AutoUpdateTipNotify")]
+    [InlineData(UpdateDelivery.AtExit, "Settings.App.AutoUpdate", "Settings.App.AutoUpdateTip")]
+    [InlineData(UpdateDelivery.SystemInstaller, "Settings.App.DownloadUpdates", "Settings.App.AutoUpdateTipInstaller")]
+    public void The_update_setting_describes_the_actual_installer(UpdateDelivery delivery, string? action, string tip) => Headless.Run(() =>
+    {
+        var theme = Theme();
+        var view = new MainView { DataContext = new MainViewModel(HistoryStore.InMemory(), new AppSettings(), TestDataFolder.App) { Delivery = delivery } };
+        var window = new Window { Width = 1040, Height = 840, Content = view };
+        try
+        {
+            window.Show();
+            view.ShowSettingsTab("General");
+            foreach (var language in new[] { Loc.Russian, Loc.English })
+            {
+                Loc.Instance.SetLanguage(language);
+                PageRowsPanelAvaloniaTests.Settle(window);
+                var toggle = Named<CheckBox>(view, "AutoUpdateSwitch");
+                var notice = Named<TextBlock>(view, "UpdateNotice");
+                Assert.Equal(action is not null, toggle.IsEffectivelyVisible);
+                Assert.Equal(action is null, notice.IsEffectivelyVisible);
+                if (action is null)
+                {
+                    Assert.Equal(Loc.T(tip), notice.Text);
+                }
+                else
+                {
+                    Assert.Equal(Loc.T(action), toggle.Content);
+                    Assert.Equal(Loc.T(tip), ToolTip.GetTip(toggle));
+                }
+            }
+        }
+        finally
+        {
+            window.Close();
+            Application.Current!.Styles.Remove(theme);
+            Loc.Instance.SetLanguage(Loc.English);
+            Dispatcher.UIThread.RunJobs();
+        }
+    });
+
     /// <summary>
     /// Settings → About, updates (TASK-2026-11-09-update-delivery, AC15/AC17): "Check now" disables itself and the
     /// status says "Checking…" until the result; "What's new in 0.15.0" is folded, a click shows the notes and the

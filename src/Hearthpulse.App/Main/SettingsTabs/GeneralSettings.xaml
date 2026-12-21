@@ -41,8 +41,10 @@
                 </Grid>
                 <TextBlock Text="{Binding LanguageRestartHint}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12"
                            Visibility="{Binding LanguageRestartHint, Converter={StaticResource Vis}}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.App.AutoUpdate}" IsChecked="{Binding Settings.AutoUpdate}" Click="RaiseSettingClicked"
-                          ToolTip="{Binding AutoUpdateTip}" Margin="0,0,0,4" />
+                <CheckBox Style="{StaticResource Switch}" Content="{Binding AutoUpdateLabel}" IsChecked="{Binding Settings.AutoUpdate}" Click="RaiseSettingClicked"
+                          Visibility="{Binding CanAutoUpdate, Converter={StaticResource Vis}}" ToolTip="{Binding AutoUpdateTip}" Margin="0,0,0,4" />
+                <TextBlock Text="{Binding AutoUpdateTip}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4"
+                           Visibility="{Binding CanAutoUpdate, Converter={StaticResource Vis}, ConverterParameter=!}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.App.StartWithWindows}" IsChecked="{Binding Settings.StartWithWindows}" Click="RaiseSettingClicked" Margin="0,0,0,4" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.App.StartMinimized}" IsChecked="{Binding Settings.StartMinimized}" Margin="0,0,0,4" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.App.Tray}" IsChecked="{Binding Settings.MinimizeToTray}" />

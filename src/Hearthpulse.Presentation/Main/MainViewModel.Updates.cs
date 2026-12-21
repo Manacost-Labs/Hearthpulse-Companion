@@ -87,9 +87,15 @@ public sealed partial class MainViewModel
         RaiseFlow();
     }
 
+    /// <summary>What this installation can do automatically, independently of the current download.</summary>
+    internal UpdateDelivery Delivery { get; init; } = UpdateService.Delivery;
+
+    public bool CanAutoUpdate => Delivery != UpdateDelivery.NotifyOnly;
+    public string AutoUpdateLabel => Loc.T(Delivery == UpdateDelivery.SystemInstaller ? "Settings.App.DownloadUpdates" : "Settings.App.AutoUpdate");
+
     /// <summary>The AutoUpdate switch's tooltip: what an update does on this copy (installs at exit, opens the system
     /// installer, or only tells).</summary>
-    public string AutoUpdateTip => UpdateService.Delivery switch
+    public string AutoUpdateTip => Delivery switch
     {
         UpdateDelivery.SystemInstaller => Loc.T("Settings.App.AutoUpdateTipInstaller"),
         UpdateDelivery.NotifyOnly => Loc.T("Settings.App.AutoUpdateTipNotify"),
@@ -116,7 +122,7 @@ public sealed partial class MainViewModel
     public string DownloadUpdateText => _downloadVersion is null ? string.Empty : Loc.F("Settings.About.Download", _downloadVersion);
 
     /// <summary>The "Download" tooltip: a portable, macOS or Linux copy that never installs by itself says so plainly.</summary>
-    public string DownloadUpdateTip => UpdateService.Delivery == UpdateDelivery.NotifyOnly
+    public string DownloadUpdateTip => Delivery == UpdateDelivery.NotifyOnly
         ? Loc.T("Settings.About.DownloadManualTip")
         : Loc.T("Settings.About.DownloadTip");
 

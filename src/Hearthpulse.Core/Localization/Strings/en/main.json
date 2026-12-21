@@ -35,7 +35,7 @@
   "Main.Update.OpenCompact": "Open",
   "Main.Update.NotChecked": "Updates have not been checked yet.",
   "Main.Update.WhatsNew": "What's new",
-  "Main.Update.WhatsNewTip": "Read what changed in the new version before you restart.",
+  "Main.Update.WhatsNewTip": "Read what changed in the new version.",
   "Main.Update.Dismiss": "Hide until the next version. The update stays in Settings → About.",
   "Main.Status.Tip": "Gold: Hearthstone is running. Green: connected. Hearthpulse only reads your rating and the lobby tribes.",
   "Main.Mode.Battlegrounds": "Battlegrounds",

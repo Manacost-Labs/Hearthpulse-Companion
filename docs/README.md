@@ -4,6 +4,14 @@ Feature specifications, data contracts and project records. How to build, test a
 (`.claude/skills/`, catalogue in [CLAUDE.md](../CLAUDE.md)); these files describe what a feature does and where its
 data comes from. Code comments and skills link to them by path, so keep the names stable when editing.
 
+## Log processing
+
+[Logix](../external/Logix/README.md) supplies `Logix.Logs` (session discovery, tailing, Decks.log)
+and `Logix.Power` (Power.log packets and game state). Core references the library project in the pinned
+`external/Logix` submodule. Both desktop hosts start `LogWatcher` with Core's `GameSession` as its consumer.
+The live session and `LogBackfill` each feed a `PowerParser` and register their own `IPowerListener` instances.
+Trackers, history and [HPR recording](match-replay.md) stay in Core. See [ADR 0015](adr/0015-logix.md).
+
 ## Features
 
 | Doc | What it covers |

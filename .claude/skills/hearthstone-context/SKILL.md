@@ -133,7 +133,7 @@ Mode labels for history: `GameRecords.ModeOf` (`src/Hearthpulse.Core/Tracking/Ga
 
 | Topic | Path |
 |---|---|
-| Log grammar, entities, tags | `src/Hearthpulse.Core/Power/` (`PowerParser`, `GameState`, `Entity`, `GameTag`) |
+| Log grammar, entities, tags | `external/Logix/src/Logix/Power/` (`PowerParser`, `GameState`, `Entity`, `GameTag`) |
 | Live pipeline, history rows | `src/Hearthpulse.Core/Tracking/` (`GameSession`, `GameRecords`, `Views.cs`) |
 | Battlegrounds state | `src/Hearthpulse.Core/Tracking/BattlegroundsTracker*.cs` (view, combat, entities, rounds) |
 | Constructed state | `src/Hearthpulse.Core/Tracking/ConstructedTracker.cs` |

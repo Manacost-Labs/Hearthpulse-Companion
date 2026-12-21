@@ -28,6 +28,11 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         (GameTag.Windfury, "WINDFURY"),
         (GameTag.MegaWindfury, "MEGA_WINDFURY"),
         (GameTag.Stealth, "STEALTH"),
+        ("FROZEN", "FROZEN"),
+        ("IMMUNE", "IMMUNE"),
+        ("SILENCED", "SILENCED"),
+        ("ELUSIVE", "ELUSIVE"),
+        ("TRIGGER_VISUAL", "TRIGGER_VISUAL"),
     ];
 
     private readonly Dictionary<int, SeenBoard> _boards = new();

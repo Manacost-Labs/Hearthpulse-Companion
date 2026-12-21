@@ -195,7 +195,7 @@ public sealed class LobbyPopupTests
         Assert.Equal(
             [
                 [], ["TauntShield"], ["ShieldBubble"], ["WindGusts"], ["MegaGusts"], ["MegaGusts"], ["RebornRing"], ["PoisonVial"], ["VenomVial"], ["PoisonVial"],
-                ["StealthMist"], ["TauntShield", "GoldenFrame", "RebornRing", "ShieldBubble"],
+                ["StealthMist"], ["TauntShield", "GoldenFrame", "ShieldBubble", "RebornRing"],
             ],
             board.Select(m => Effects((object)m)));
 
@@ -410,7 +410,7 @@ public sealed class LobbyPopupTests
         Assert.Equal(built.Take(5), tokens);
         // Five tokens: the card hugs them (no empty plate round a short board), the header keeps its width.
         Assert.InRange(panel.ActualWidth, 360, 672 - (2 * 90) + 0.5);
-        Assert.Equal([["PoisonVial"], ["VenomVial"], ["PoisonVial"], ["StealthMist"], ["TauntShield", "GoldenFrame", "RebornRing", "ShieldBubble"]], tokens.Select(Effects));
+        Assert.Equal([["PoisonVial"], ["VenomVial"], ["PoisonVial"], ["StealthMist"], ["TauntShield", "GoldenFrame", "ShieldBubble", "RebornRing"]], tokens.Select(Effects));
 
         // Late game, every effect on every token, stats to int.MaxValue: the portrait and the drawing keep their place in the
         // cell, the numbers ("2.1B") shrink to stay in their gems.
@@ -428,7 +428,7 @@ public sealed class LobbyPopupTests
         {
             Assert.Equal((88.0, 120.0), (token.ActualWidth, token.ActualHeight));
             Assert.Equal(new System.Windows.Rect(0, 0, 88, 120), Box(token, "Art"));
-            Assert.Equal(["TauntShield", "StealthMist", "GoldenFrame", "RebornRing", "ShieldBubble", "WindGusts", "PoisonVial"], Effects(token));
+            Assert.Equal(["TauntShield", "GoldenFrame", "StealthMist", "WindGusts", "ShieldBubble", "RebornRing", "PoisonVial"], Effects(token));
         });
         Assert.Equal((1_234_567, int.MaxValue, true), (Art(tokens[0]).Face!.Attack, Art(tokens[0]).Face!.Health, Art(tokens[0]).Face!.Golden));
         Assert.Equal("Golden Huge, 1234567/2147483647, Taunt, Divine Shield, Windfury, Reborn, Poisonous, Stealth", System.Windows.Automation.AutomationProperties.GetName(tokens[0]));

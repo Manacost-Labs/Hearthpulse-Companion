@@ -228,7 +228,7 @@ public sealed partial class OverlayViewModel
         return new(minion.CardId, minion.Name, minion.Attack, minion.Health, minion.Golden, minion.TechLevel)
         {
             Keywords = keywords,
-            Face = MinionFaces.Build(_cards, minion.CardId, minion.Attack, minion.Health, minion.Golden, MinionFaces.MarksOf(keywords), tier: minion.TechLevel),
+            Face = MinionFaces.Build(_cards, minion.CardId, minion.Attack, minion.Health, minion.Golden, MinionFaces.MarksOf(minion.Keywords), tier: minion.TechLevel),
         };
     }
 

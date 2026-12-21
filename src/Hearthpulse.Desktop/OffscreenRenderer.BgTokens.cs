@@ -11,9 +11,9 @@ using Hearthpulse.UI.Overlay;
 namespace Hearthpulse.Desktop;
 
 /// <summary>
-/// <c>bg-tokens</c> (render group <c>bgtokens</c>, TASK-2026-12-05-bg-board-tokens design section 7): the sixteen cases of
+/// <c>bg-tokens</c> (render group <c>bgtokens</c>, TASK-2026-12-05-bg-board-tokens design section 7): the twenty-four cases of
 /// <see cref="BgTokenCases"/> as MinionToken draws them, in three bands - 120 high on the popup's plate, 96 and 76 on a
-/// card as the match page has them - two rows of eight each, the case's number under every token. The theme is the one
+/// card as the match page has them - three rows of eight each, the case's number under every token. The theme is the one
 /// the render runs in (<c>HEARTHPULSE_THEME</c>). Same sheet as the WPF one.
 /// </summary>
 internal static partial class OffscreenRenderer
@@ -24,7 +24,7 @@ internal static partial class OffscreenRenderer
     private static async Task RenderBgTokensAsync(string folder, CardDb cards)
     {
         var cases = BgTokenCases(cards);
-        // The art first, as a player's popup has it by the time it shows; the last case has none on purpose.
+        // The art first, as a player's popup has it by the time it shows; case 16 has none on purpose.
         await Task.WhenAll(cases.Select(c => c.Face.CardId).Distinct(StringComparer.Ordinal).Select(id => CardArt.GetAsync(ArtKind.Portrait, id)));
 
         var sheet = new StackPanel { Margin = new Thickness(16), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
@@ -127,6 +127,14 @@ internal static partial class OffscreenRenderer
             With("BG25_034", 1_234_567, int.MaxValue),
             Printed("BG19_010", golden: true, marks: FaceMarks.Taunt | FaceMarks.DivineShield | FaceMarks.MegaWindfury | FaceMarks.Reborn | FaceMarks.Stealth, tier: 7),
             With("BG_SCENE_NO_ART", 3, 2, FaceMarks.Taunt),
+            Printed("BG20_104", marks: FaceMarks.Legendary | FaceMarks.Trigger),
+            Printed("BG20_104", golden: true, marks: FaceMarks.Legendary, tier: 5),
+            Printed("BG26_175", marks: FaceMarks.Frozen),
+            Printed("BG26_175", marks: FaceMarks.Immune),
+            Printed("BG21_004", marks: FaceMarks.Silenced),
+            Printed("BG26_175", marks: FaceMarks.Elusive),
+            Printed("BG26_175", marks: FaceMarks.Reborn | FaceMarks.DivineShield),
+            Printed("BG20_104", marks: FaceMarks.Legendary | FaceMarks.Frozen | FaceMarks.Taunt),
         ];
         return [.. faces.Select((face, i) => (i + 1, face))];
     }

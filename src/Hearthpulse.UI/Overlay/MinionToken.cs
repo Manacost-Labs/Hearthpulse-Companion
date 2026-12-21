@@ -13,7 +13,7 @@ using Hearthpulse.UI.Infrastructure;
 namespace Hearthpulse.UI.Overlay;
 
 /// <summary>
-/// A Battlegrounds minion as the game draws it on the board: every part of <see cref="TokenGeometry.PartsOf"/>, Taunt's
+/// A minion as the game draws it on the board: every part of <see cref="TokenGeometry.PartsOf"/>, Taunt's
 /// shield and the portrait included, in units of the 88 x 120 cell scaled to the control's height (any size of that
 /// aspect). The portrait comes composed from <see cref="TokenPortraits"/>; until CardArt has the art the slot is
 /// <c>Surface4</c>, and the token draws again when it arrives. The numbers use the display font, not the game's licensed
@@ -24,8 +24,6 @@ public sealed class MinionToken : Control
 {
     public static readonly StyledProperty<MinionFace?> FaceProperty = AvaloniaProperty.Register<MinionToken, MinionFace?>(nameof(Face));
 
-    private static readonly Geometry Gust = Geometry.Parse(TokenGeometry.WindGust);
-    private static readonly Geometry Streak = Geometry.Parse(TokenGeometry.WindStreak);
     private static readonly RenderOptions Sharp = new() { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality };
 
     /// <summary>The numbers drawn so far, built once: a hover redraws seven tokens on the UI thread.</summary>
@@ -92,11 +90,28 @@ public sealed class MinionToken : Control
                     Draw(context, TokenEffects.DivineShield, TokenGeometry.Cell);
                     break;
                 case TokenPart.WindGusts:
-                    DrawWind(context, Gust);
+                    Draw(context, TokenEffects.Wind, TokenGeometry.Cell);
                     break;
                 case TokenPart.MegaGusts:
-                    DrawWind(context, Gust);
-                    DrawWind(context, Streak);
+                    Draw(context, TokenEffects.MegaWind, TokenGeometry.Cell);
+                    break;
+                case TokenPart.LegendaryDragon:
+                    Draw(context, face.Golden ? TokenEffects.GoldenDragon : TokenEffects.Dragon, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Frozen:
+                    Draw(context, TokenEffects.Frozen, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Immune:
+                    Draw(context, TokenEffects.Immune, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Silenced:
+                    Draw(context, TokenEffects.Silenced, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Elusive:
+                    Draw(context, TokenEffects.Elusive, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Trigger:
+                    Draw(context, TokenEffects.Trigger, TokenGeometry.Trigger);
                     break;
                 case TokenPart.DeathrattleMark:
                     Draw(context, TokenEffects.Deathrattle, TokenGeometry.Deathrattle);
@@ -175,23 +190,6 @@ public sealed class MinionToken : Control
         {
             // Posted: art already on disk completes the task at once, inside the render pass that asked for it.
             Dispatcher.UIThread.Post(InvalidateVisual, DispatcherPriority.Background);
-        }
-    }
-
-    /// <summary>A gust on a faint halo of its own colour, with an Ink edge, so it reads over any portrait.</summary>
-    private void DrawWind(DrawingContext context, Geometry wind)
-    {
-        var air = Find<IBrush>("KeywordWindfury") ?? Brushes.Transparent;
-        var edge = Find<IBrush>("Ink") ?? Brushes.Transparent;
-        using (context.PushOpacity(0.35))
-        {
-            context.DrawGeometry(null, new Pen(air, 3.2, lineJoin: PenLineJoin.Round), wind);
-        }
-
-        // Air, not a blade: a little of the portrait shows through, the edge thin.
-        using (context.PushOpacity(0.8))
-        {
-            context.DrawGeometry(air, new Pen(edge, 0.8, lineJoin: PenLineJoin.Round), wind);
         }
     }
 

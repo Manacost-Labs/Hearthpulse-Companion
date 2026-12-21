@@ -10,7 +10,7 @@ using Hearthpulse.Core.Cards;
 namespace Hearthpulse.App.Overlay;
 
 /// <summary>
-/// A Battlegrounds minion as the game draws it on the board: every part of <see cref="TokenGeometry.PartsOf"/>, Taunt's
+/// A minion as the game draws it on the board: every part of <see cref="TokenGeometry.PartsOf"/>, Taunt's
 /// shield and the portrait included, in units of the 88 x 120 cell scaled to the element's height (any size of that
 /// aspect). The portrait comes composed from <see cref="TokenPortraits"/>; until CardArt has the art the slot is
 /// <c>Surface4</c>, and the token draws again when it arrives. The numbers use the display font, not the game's licensed
@@ -22,9 +22,6 @@ public sealed class MinionToken : FrameworkElement
     public static readonly DependencyProperty FaceProperty = DependencyProperty.Register(
         nameof(Face), typeof(MinionFace), typeof(MinionToken),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
-
-    private static readonly Geometry Gust = Frozen(Geometry.Parse(TokenGeometry.WindGust));
-    private static readonly Geometry Streak = Frozen(Geometry.Parse(TokenGeometry.WindStreak));
 
     /// <summary>The numbers drawn so far, built once: a hover redraws seven tokens on the UI thread.</summary>
     private static readonly Dictionary<(FontFamily Family, string Text), Geometry> Numbers = [];
@@ -91,11 +88,28 @@ public sealed class MinionToken : FrameworkElement
                     Draw(drawingContext, TokenEffects.DivineShield, TokenGeometry.Cell);
                     break;
                 case TokenPart.WindGusts:
-                    DrawWind(drawingContext, Gust);
+                    Draw(drawingContext, TokenEffects.Wind, TokenGeometry.Cell);
                     break;
                 case TokenPart.MegaGusts:
-                    DrawWind(drawingContext, Gust);
-                    DrawWind(drawingContext, Streak);
+                    Draw(drawingContext, TokenEffects.MegaWind, TokenGeometry.Cell);
+                    break;
+                case TokenPart.LegendaryDragon:
+                    Draw(drawingContext, face.Golden ? TokenEffects.GoldenDragon : TokenEffects.Dragon, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Frozen:
+                    Draw(drawingContext, TokenEffects.Frozen, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Immune:
+                    Draw(drawingContext, TokenEffects.Immune, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Silenced:
+                    Draw(drawingContext, TokenEffects.Silenced, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Elusive:
+                    Draw(drawingContext, TokenEffects.Elusive, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Trigger:
+                    Draw(drawingContext, TokenEffects.Trigger, TokenGeometry.Trigger);
                     break;
                 case TokenPart.DeathrattleMark:
                     Draw(drawingContext, TokenEffects.Deathrattle, TokenGeometry.Deathrattle);
@@ -163,20 +177,6 @@ public sealed class MinionToken : FrameworkElement
             // Posted: art already on disk completes the task at once, inside the render pass that asked for it.
             _ = Dispatcher.InvokeAsync(InvalidateVisual, DispatcherPriority.Background);
         }
-    }
-
-    /// <summary>A gust on a faint halo of its own colour, with an Ink edge, so it reads over any portrait.</summary>
-    private void DrawWind(DrawingContext dc, Geometry wind)
-    {
-        var air = Brush("KeywordWindfury");
-        var edge = Brush("Ink");
-        dc.PushOpacity(0.35);
-        dc.DrawGeometry(null, new Pen(air, 3.2) { LineJoin = PenLineJoin.Round }, wind);
-        dc.Pop();
-        // Air, not a blade: a little of the portrait shows through, the edge thin.
-        dc.PushOpacity(0.8);
-        dc.DrawGeometry(air, new Pen(edge, 0.8) { LineJoin = PenLineJoin.Round }, wind);
-        dc.Pop();
     }
 
     /// <summary>

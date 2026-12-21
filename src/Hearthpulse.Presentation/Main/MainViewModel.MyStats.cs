@@ -39,7 +39,8 @@ public sealed record BoardMinionRow(string CardId, string Name, int Attack, int 
     public string HealthText => Stat(Health);
 
     /// <summary>The minion's name with its attack and health in full ("Name: 12 500 attack, 9 800 health").</summary>
-    public string Tip => Loc.F("Stats.Bg.MinionTip", Name, Attack.ToString("N0", Loc.DateCulture), Health.ToString("N0", Loc.DateCulture));
+    public string Tip => string.Join(" · ", new[] { Loc.F("Stats.Bg.MinionTip", Name, Attack.ToString("N0", Loc.DateCulture), Health.ToString("N0", Loc.DateCulture)) }
+        .Concat(Face.Decorations()));
 
     /// <summary>
     /// A stat as the badge shows it: whole and without group separators up to 9 999 ("1240"), from

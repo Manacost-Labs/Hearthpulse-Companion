@@ -309,20 +309,21 @@ public sealed partial class MainViewModel
             summary.FinalBoard.Select(m =>
             {
                 var stats = $"{m.Attack}/{m.Health}";
+                var marks = Core.Battlegrounds.MinionFaces.MarksOf(m.Keywords);
+                var face = Core.Battlegrounds.MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, marks);
                 var tip = string.Join(" · ", new[] { cards.NameOf(m.CardId), stats }
                     .Concat(m.Golden ? [Loc.T("Match.Round.Golden")] : [])
-                    .Concat(m.Keywords.Select(Keyword)));
-                var marks = Core.Battlegrounds.MinionFaces.MarksOf(m.Keywords);
+                    .Concat(m.Keywords.Select(Keyword).Union(face.Decorations(), StringComparer.Ordinal)));
                 return new LibraryMinion(m.CardId, stats, m.Golden, marks.HasFlag(Core.Battlegrounds.FaceMarks.Taunt), marks.HasFlag(Core.Battlegrounds.FaceMarks.DivineShield), tip, m.Attack, m.Health)
                 {
-                    Face = Core.Battlegrounds.MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, marks),
+                    Face = face,
                 };
             }).ToList());
     }
 
     /// <summary>A keyword as the match page names it; Venomous has its own Battlegrounds string.</summary>
     private static string Keyword(string keyword) =>
-        keyword == "VENOMOUS" ? Loc.T("Match.Bg.Keyword.Venomous") : Loc.Or("Match.Keyword." + keyword, keyword);
+        keyword == "ELUSIVE" ? Loc.T("Pool.Mechanic.ELUSIVE") : keyword == "VENOMOUS" ? Loc.T("Match.Bg.Keyword.Venomous") : Loc.Or("Match.Keyword." + keyword, keyword);
 
     /// <summary>Opens a card's match page: by its History row when it has one, else from its file. True when the page opened.</summary>
     internal Task<bool> OpenLibraryCard(LibraryCard card) =>

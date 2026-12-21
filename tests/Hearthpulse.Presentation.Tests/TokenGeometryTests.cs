@@ -55,13 +55,16 @@ public sealed class TokenGeometryTests
             Marks = FaceMarks.Taunt | FaceMarks.DivineShield | FaceMarks.MegaWindfury | FaceMarks.Reborn | FaceMarks.Stealth | FaceMarks.Deathrattle,
         };
         AssertParts(everything,
-            "TauntShield", "Portrait", "StealthMist", "GoldenFrame", "RebornRing", "ShieldBubble", "MegaGusts", "DeathrattleMark", "TierShield", "AttackGem", "HealthDrop");
+            "TauntShield", "Portrait", "GoldenFrame", "StealthMist", "MegaGusts", "ShieldBubble", "RebornRing", "DeathrattleMark", "TierShield", "AttackGem", "HealthDrop");
         // The poison vial takes the Deathrattle mark's place at the bottom of the frame.
         AssertParts(everything with { Marks = everything.Marks | FaceMarks.Poisonous },
-            "TauntShield", "Portrait", "StealthMist", "GoldenFrame", "RebornRing", "ShieldBubble", "MegaGusts", "TierShield", "AttackGem", "HealthDrop", "PoisonVial");
+            "TauntShield", "Portrait", "GoldenFrame", "StealthMist", "MegaGusts", "ShieldBubble", "RebornRing", "PoisonVial", "TierShield", "AttackGem", "HealthDrop");
         AssertParts(Plain with { Marks = FaceMarks.Venomous | FaceMarks.Deathrattle | FaceMarks.Windfury },
-            "Portrait", "Frame", "WindGusts", "AttackGem", "HealthDrop", "VenomVial");
+            "Portrait", "Frame", "WindGusts", "VenomVial", "AttackGem", "HealthDrop");
         AssertParts(Plain with { Marks = FaceMarks.Deathrattle }, "Portrait", "Frame", "DeathrattleMark", "AttackGem", "HealthDrop");
+        AssertParts(Plain with { Marks = FaceMarks.Legendary | FaceMarks.Frozen | FaceMarks.Immune | FaceMarks.Silenced | FaceMarks.Elusive | FaceMarks.Trigger },
+            "Portrait", "Frame", "LegendaryDragon", "Frozen", "Immune", "Silenced", "Elusive", "Trigger", "AttackGem", "HealthDrop");
+        AssertParts(Plain with { Marks = FaceMarks.Deathrattle | FaceMarks.Trigger }, "Portrait", "Frame", "DeathrattleMark", "AttackGem", "HealthDrop");
         AssertParts(Plain, "Portrait", "Frame", "AttackGem", "HealthDrop");
         // Tier 0 is none; 8 is no tier of the game.
         AssertParts(Plain with { Tier = 8 }, "Portrait", "Frame", "AttackGem", "HealthDrop");

@@ -119,6 +119,20 @@ public sealed class MinionFaceTests
     }
 
     [Fact]
+    public void Silence_removes_printed_marks_but_not_the_dragon_or_recorded_statuses()
+    {
+        var cards = CardDb.Parse("enUS", new MemoryStream("""
+            [{"id":"LEG","dbfId":123,"type":"MINION","rarity":"LEGENDARY","mechanics":["DEATHRATTLE","TRIGGER_VISUAL","ELUSIVE"]}]
+            """u8.ToArray()));
+        var face = MinionFaces.Build(cards, "LEG", 1, 2, false, FaceMarks.None);
+        Assert.Equal(FaceMarks.Legendary | FaceMarks.Deathrattle | FaceMarks.Trigger | FaceMarks.Elusive, face.Marks);
+        var status = MinionFaces.MarksOf(["FROZEN", "IMMUNE", "SILENCED"]);
+        var silenced = MinionFaces.Build(cards, "LEG", 1, 2, true, status);
+        Assert.Equal(FaceMarks.Legendary | FaceMarks.Frozen | FaceMarks.Immune | FaceMarks.Silenced, silenced.Marks);
+        Assert.Equal(status, MinionFaces.MarksOf(MinionFaces.TagsOf(silenced.Marks)));
+    }
+
+    [Fact]
     public void Tag_names_map_to_marks_and_unknown_names_are_ignored()
     {
         Assert.Equal(

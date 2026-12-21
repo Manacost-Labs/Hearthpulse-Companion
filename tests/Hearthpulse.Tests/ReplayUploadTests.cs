@@ -56,6 +56,9 @@ public sealed partial class ReplayUploadTests : IDisposable
         Assert.NotNull(ReplayUploadResult.Parse("""{"id":"abcDEF1234","url":"https://hearthpulse.net/replay/abcDEF1234","deleteToken":"t"}"""));
         Assert.Null(ReplayUploadResult.Parse("""{"id":"abcDEF1234","url":"http://evil.example/x","deleteToken":"t"}"""));
         Assert.Null(ReplayUploadResult.Parse("""{"id":"short","url":"https://hearthpulse.net/replay/short","deleteToken":"t"}"""));
+        Assert.Null(ReplayUploadResult.Parse("""{"id":123,"url":"https://hearthpulse.net/replay/abcDEF1234","deleteToken":"t"}"""));
+        Assert.Null(ReplayUploadResult.Parse("""{"id":"abcDEF1234","url":false,"deleteToken":"t"}"""));
+        Assert.Null(ReplayUploadResult.Parse("""{"id":"abcDEF1234","url":"https://hearthpulse.net/replay/abcDEF1234","deleteToken":[]}"""));
         Assert.Null(ReplayUploadResult.Parse("not json"));
     }
 

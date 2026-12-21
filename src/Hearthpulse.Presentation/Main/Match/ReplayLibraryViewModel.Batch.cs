@@ -25,7 +25,7 @@ public sealed partial class ReplayLibraryViewModel
     public bool ConfirmingBatch => _pendingBatch.Count > 0;
     public bool BatchRunning { get; private set; }
     public bool ShowBatch => ConfirmingBatch || BatchRunning;
-    public bool ShowBatchAction => !ShowBatch && !IsImported && Cards.Count > 0;
+    public bool ShowBatchAction => !_loading && !ShowBatch && !IsImported && Cards.Count > 0;
     public string BatchText { get => _batchText; private set => Set(ref _batchText, value); }
 
     public RelayCommand UploadAll => _uploadAll ??= new RelayCommand(AskBatch);
@@ -67,7 +67,7 @@ public sealed partial class ReplayLibraryViewModel
 
     private void StartBatch()
     {
-        if (!ConfirmingBatch || _batchSession is not { } session)
+        if (_loading || !ConfirmingBatch || _batchSession is not { } session)
         {
             return;
         }

@@ -236,6 +236,11 @@ public sealed class LibraryCard : Observable
         {
             if (Set(ref _siteUrl, value))
             {
+                if (PendingUpload)
+                {
+                    DismissConfirmation();
+                }
+
                 Raise(nameof(OnSite));
                 Raise(nameof(SiteGlyph));
                 Raise(nameof(SiteTip));
@@ -246,10 +251,9 @@ public sealed class LibraryCard : Observable
     public bool OnSite => _siteUrl.Length > 0;
 
     /// <summary>
-    /// Only the player's own games go to the site (Recent, Saved): an imported replay is someone else's game, and the
-    /// upload says "as you saw it".
+    /// A star also copies imported files. Only a History row proves that a saved copy belongs to this player.
     /// </summary>
-    public bool CanUpload => _hasReplay && Shelf != ReplayShelf.Imported;
+    public bool CanUpload => _hasReplay && (Shelf == ReplayShelf.Recent || (Shelf == ReplayShelf.Saved && HistoryKey is not null));
 
     private SiteWork _siteWork;
 
@@ -309,6 +313,14 @@ public sealed class LibraryCard : Observable
 
     /// <summary>What the confirm button does.</summary>
     internal Action? PendingConfirm { get; set; }
+    internal bool PendingUpload { get; set; }
+
+    internal void DismissConfirmation()
+    {
+        PendingUpload = false;
+        PendingConfirm = null;
+        ConfirmText = string.Empty;
+    }
 
     private ProfileMarker? _profile;
 

@@ -13,22 +13,36 @@ public sealed partial class AccountService
     public Task<(Replay.ReplayUploadResult? Result, string? Error)> UploadReplayAsync(string gzipBase64, string? gameId = null, CancellationToken cancellationToken = default) =>
         UploadReplayForSessionAsync(gzipBase64, gameId, Session, null, cancellationToken);
 
+    // A failed refresh keeps a live sign-in during its backoff. Do not send the player through sign-in again.
+    private string ReplayTokenError(AccountSession? session) =>
+        session is not null && Session == session && _refreshFailure is { } error
+            ? error is "OFFLINE" or "RATE_LIMITED" or "NOT_AVAILABLE" ? error : "SERVER_ERROR"
+            : "SIGNED_OUT";
+
+    /// <summary>The minimum wait before an upload may attempt another token refresh.</summary>
+    public TimeSpan ReplayRefreshDelay => _refreshFailure is null ? TimeSpan.Zero : _refreshBlockedUntil - UtcNow();
+
     /// <summary>A batch belongs to the sign-in that confirmed it. The same retry id survives a lost response.</summary>
     public async Task<(Replay.ReplayUploadResult? Result, string? Error)> UploadReplayForSessionAsync(
         string gzipBase64, string? gameId, AccountSession? session, Guid? retryId, CancellationToken cancellationToken)
     {
         if (session is null || await GetAccessTokenForSessionAsync(session, cancellationToken).ConfigureAwait(false) is not { } token)
         {
-            return (null, "SIGNED_OUT");
+            return (null, ReplayTokenError(session));
         }
 
         try
         {
             var (status, body) = await client.PostReplayAsync(token, gzipBase64, gameId, retryId, cancellationToken).ConfigureAwait(false);
             // A 401: the token was rotated or revoked under the call. Renew once and send again once.
-            if (status == 401 && Session == session && await ForceRefreshAsync(token, cancellationToken).ConfigureAwait(false) is not null
-                && await GetAccessTokenForSessionAsync(session, cancellationToken).ConfigureAwait(false) is { } renewed)
+            if (status == 401)
             {
+                if (Session != session || await ForceRefreshAsync(token, cancellationToken).ConfigureAwait(false) is null
+                    || await GetAccessTokenForSessionAsync(session, cancellationToken).ConfigureAwait(false) is not { } renewed)
+                {
+                    return (null, ReplayTokenError(session));
+                }
+
                 (status, body) = await client.PostReplayAsync(renewed, gzipBase64, gameId, retryId, cancellationToken).ConfigureAwait(false);
             }
             if (status == 201 && Replay.ReplayUploadResult.Parse(body) is { } result)

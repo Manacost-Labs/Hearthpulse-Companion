@@ -188,6 +188,44 @@ public sealed class AccountAuthTests : IDisposable
         Assert.True(account.SignedIn);
     }
 
+    [Theory]
+    [InlineData("u-other")]
+    [InlineData("")]
+    public async Task A_newer_session_of_another_or_unresolved_account_cannot_lend_its_token(string userId)
+    {
+        var account = await SignedInAsync();
+        var prior = Assert.IsType<AccountSession>(account.Session);
+        _site.DropRefreshAnswer = true;
+        Assert.Null(await account.GetValidAccessTokenAsync());
+        _site.DropRefreshAnswer = false;
+        Assert.True(_store.Save("ref-2", new AccountUser(userId, "Bob", Entitlements.None), account.SessionExpires, Site));
+        _now += TimeSpan.FromSeconds(6);
+
+        Assert.Null(await account.GetAccessTokenForSessionAsync(prior));
+        Assert.False(account.SignedIn);
+        Assert.Null(account.Session);
+        Assert.Equal("ref-2", _store.Load(Site)!.Value.RefreshToken);
+        Assert.Equal(userId, _store.Load(Site)!.Value.User.Id);
+        Assert.Equal(new[] { "ref-1" }, _site.RefreshTokensPresented);
+        var upload = await account.UploadReplayForSessionAsync("data", null, prior, null, CancellationToken.None);
+        Assert.Equal("SIGNED_OUT", upload.Error);
+    }
+
+    [Fact]
+    public async Task An_offline_refresh_keeps_the_sign_in_and_reports_the_outage_to_replay_uploads()
+    {
+        var account = await SignedInAsync();
+        var session = Assert.IsType<AccountSession>(account.Session);
+        _site.Offline = true;
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var upload = await account.UploadReplayForSessionAsync("data", null, session, Guid.NewGuid(), CancellationToken.None);
+            Assert.Equal("OFFLINE", upload.Error);
+            Assert.Same(session, account.Session);
+            Assert.True(account.SignedIn);
+        }
+    }
+
     [Fact]
     public async Task After_a_plain_outage_the_same_saved_token_is_tried_again_after_the_pause()
     {

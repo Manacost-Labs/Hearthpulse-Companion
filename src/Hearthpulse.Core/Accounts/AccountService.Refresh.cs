@@ -91,9 +91,12 @@ public sealed partial class AccountService
                 return Describe(_refreshFailure ?? "OFFLINE");
             }
 
-            if (_refreshUncertain)
+            if (_refreshUncertain && !TryAdoptSavedToken())
             {
-                AdoptSavedToken();
+                // A different sign-in now owns the saved session. Never revoke, overwrite or delete its token.
+                LastCheckError = Describe("WRONG_ACCOUNT");
+                Forget(keepStore: true);
+                return LastCheckError;
             }
 
             AccountTokens tokens;
@@ -198,14 +201,22 @@ public sealed partial class AccountService
     /// not write (another instance of the app refreshed meanwhile), that one is the live token and is used instead of
     /// presenting the old one again. Call under the gate.
     /// </summary>
-    private void AdoptSavedToken()
+    private bool TryAdoptSavedToken()
     {
-        if (_store.Load(client.Site) is { RefreshToken: var saved } && saved != _refreshToken && saved != _savedToken)
+        if (_store.Load(client.Site) is not { } saved || saved.RefreshToken == _refreshToken || saved.RefreshToken == _savedToken)
         {
-            Diag.Info("account: the saved session has a newer refresh token, using it");
-            _refreshToken = saved;
-            _savedToken = saved;
+            return true;
         }
+
+        if (User is not { Id.Length: > 0 } user || saved.User.Id != user.Id)
+        {
+            return false;
+        }
+
+        Diag.Info("account: the same account has a newer saved refresh token, using it");
+        _refreshToken = saved.RefreshToken;
+        _savedToken = saved.RefreshToken;
+        return true;
     }
 
     /// <summary>Writes the session and remembers which refresh token is on disk. Call under the gate.</summary>

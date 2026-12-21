@@ -272,6 +272,11 @@ public sealed partial class HistoryStore
         });
     }
 
+    /// <summary>History rows that own these starred files, including games outside the recent list.</summary>
+    public IReadOnlyList<GameRecord> WithReplayFiles(IReadOnlyCollection<string> files) =>
+        files.Count == 0 ? [] : Query(ListSelect + " WHERE replay IN (SELECT value FROM json_each($files)) ORDER BY id DESC;",
+            p => p.AddWithValue("$files", System.Text.Json.JsonSerializer.Serialize(files)));
+
     public IReadOnlyList<GameRecord> Since(DateTime since) =>
         Query($"{ListSelect} WHERE started_at >= $since ORDER BY started_at;",
             p => p.AddWithValue("$since", since.ToString("O", CultureInfo.InvariantCulture)));

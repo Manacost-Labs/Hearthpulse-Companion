@@ -17,10 +17,10 @@ public sealed record ReplayUploadResult(string Id, string Url, string DeleteToke
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
             return root.ValueKind == JsonValueKind.Object
-                   && root.TryGetProperty("id", out var id) && id.GetString() is { Length: 10 } idText
-                   && root.TryGetProperty("url", out var url) && url.GetString() is { } urlText
+                   && root.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String && id.GetString() is { Length: 10 } idText
+                   && root.TryGetProperty("url", out var url) && url.ValueKind == JsonValueKind.String && url.GetString() is { } urlText
                    && Uri.TryCreate(urlText, UriKind.Absolute, out var link) && link.Scheme == Uri.UriSchemeHttps
-                   && root.TryGetProperty("deleteToken", out var token) && token.GetString() is { Length: > 0 } tokenText
+                   && root.TryGetProperty("deleteToken", out var token) && token.ValueKind == JsonValueKind.String && token.GetString() is { Length: > 0 } tokenText
                 ? new ReplayUploadResult(idText, urlText, tokenText)
                 : null;
         }
@@ -103,8 +103,8 @@ public sealed class ReplayUploads(string path)
         }
     }
 
-    /// <summary>A batch must stop when the list cannot be read, or it could upload every game a second time.</summary>
-    public IReadOnlyDictionary<string, ReplayUploadResult>? ReadForBatch()
+    /// <summary>No upload or removal can proceed on an unreadable index. A missing file is a new library.</summary>
+    public IReadOnlyDictionary<string, ReplayUploadResult>? ReadForWrite()
     {
         lock (_gate)
         {

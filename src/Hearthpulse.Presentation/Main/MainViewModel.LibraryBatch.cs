@@ -52,7 +52,7 @@ public sealed partial class MainViewModel
 
             Library.BatchProgress(0, queue.Count);
             var uploads = LibraryUploads;
-            if (await Task.Run(uploads.ReadForBatch, stop.Token).ConfigureAwait(true) is not { } known)
+            if (await Task.Run(uploads.ReadForWrite, stop.Token).ConfigureAwait(true) is not { } known)
             {
                 reason = UploadError("LOCAL_READ");
                 return;

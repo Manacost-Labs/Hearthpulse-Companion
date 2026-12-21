@@ -2,7 +2,8 @@
 
 Plan 2.2. A player puts one finished game on the site by pressing **Upload to the site** on its card in the replay
 library (History), and confirming in the card. An explicit batch action is also available on Recent and Saved. Only the player's own games have the
-button (Recent, Saved): an imported replay is someone else's game. The site part lives in the HeartPulse repository
+button. A Saved copy must match a local History row by replay filename, even outside the last 400 games.
+Starring an import or deleting its original cannot make it eligible. The site part lives in the HeartPulse repository
 (`server/modules/replayShares`, page `apps/public-web/app/replay/[id]`, spec `docs/specs/web-replays.md`).
 
 ## What is uploaded

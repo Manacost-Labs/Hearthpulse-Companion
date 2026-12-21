@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Hearthpulse.App.Infrastructure;
 using Hearthpulse.Core;
+using Hearthpulse.Core.Accounts;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Stats;
@@ -305,11 +306,12 @@ public sealed class MainNavigationContractTests
 
             // S and O reach the game through the view's keys (no replay file here: the star says so).
             var opened = new List<Uri>();
-            model.Library.OpenBrowser = url =>
+            using var http = new System.Net.Http.HttpClient();
+            model.AttachAccount(new AccountService(new AccountClient(http, AccountClient.DefaultBaseUrl), openBrowser: url =>
             {
                 opened.Add(url);
                 return true;
-            };
+            }, activity: new AccountActivity(null)));
             cards[2].SiteUrl = "https://hearthpulse.net/replay/abc";
             Key(System.Windows.Input.Key.O);
             Assert.Equal([new Uri("https://hearthpulse.net/replay/abc")], opened);

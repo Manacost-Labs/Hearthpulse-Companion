@@ -1,4 +1,5 @@
 using Hearthpulse.Core;
+using Hearthpulse.Core.Accounts;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Replay;
 using Hearthpulse.UI.Main;
@@ -43,18 +44,24 @@ public sealed class LibraryCardKeyTests
     [Fact]
     public void O_opens_the_page_of_an_uploaded_game_and_does_nothing_on_another()
     {
-        var library = Library();
+        var model = new MainViewModel(TestHistory.At(Path.Combine(AppPaths.Root, $"hp-open-{Guid.NewGuid():N}.db")), new AppSettings(), TestDataFolder.App);
+        var library = model.Library;
         var opened = new List<Uri>();
-        library.OpenBrowser = url =>
+        using var http = new System.Net.Http.HttpClient();
+        model.AttachAccount(new AccountService(new AccountClient(http, AccountClient.DefaultBaseUrl), openBrowser: url =>
         {
             opened.Add(url);
             return true;
-        };
+        }, activity: new AccountActivity(null)));
         var uploaded = new LibraryCard(ReplayShelf.Recent, "a.hpr", "a", battlegrounds: false) { SiteUrl = "https://hearthpulse.net/replay/abc" };
         var local = new LibraryCard(ReplayShelf.Recent, "b.hpr", "b", battlegrounds: false);
 
         Assert.True(library.HandleCardKey(uploaded, "O", shift: false));
         Assert.False(library.HandleCardKey(local, "O", shift: false));
+        uploaded.SiteUrl = "https://example.test/replay/abc";
+        Assert.True(library.HandleCardKey(uploaded, "O", shift: false));
+        uploaded.SiteUrl = "file:///C:/test.txt";
+        Assert.True(library.HandleCardKey(uploaded, "O", shift: false));
         Assert.Equal([new Uri("https://hearthpulse.net/replay/abc")], opened);
     }
 

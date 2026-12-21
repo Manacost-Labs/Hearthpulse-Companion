@@ -6,6 +6,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Hearthpulse.Core;
+using Hearthpulse.Core.Accounts;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
@@ -87,11 +88,12 @@ public sealed partial class LocBindingTests
 
             // S, Shift+S and O reach the game through the view's keys (no replay files here: star and share say so).
             var opened = new List<Uri>();
-            model.Library.OpenBrowser = url =>
+            using var http = new System.Net.Http.HttpClient();
+            model.AttachAccount(new AccountService(new AccountClient(http, AccountClient.DefaultBaseUrl), openBrowser: url =>
             {
                 opened.Add(url);
                 return true;
-            };
+            }, activity: new AccountActivity(null)));
             cards[1].SiteUrl = "https://hearthpulse.net/replay/abc";
             Press(PhysicalKey.O);
             Assert.Equal([new Uri("https://hearthpulse.net/replay/abc")], opened);

@@ -128,8 +128,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
         {
             if (p is LibraryCard { PendingConfirm: { } action } card)
             {
-                card.ConfirmText = string.Empty;
-                card.PendingConfirm = null;
+                card.DismissConfirmation();
                 action();
             }
         });
@@ -137,8 +136,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
         {
             if (p is LibraryCard card)
             {
-                card.ConfirmText = string.Empty;
-                card.PendingConfirm = null;
+                card.DismissConfirmation();
             }
         });
         Import = new RelayCommand(() =>
@@ -360,9 +358,6 @@ public sealed partial class ReplayLibraryViewModel : Observable
     /// <summary>The platform has nowhere to save a file: said, not silently nothing.</summary>
     public void ExportUnavailable() => Failed(Loc.T("Library.Export.Failed"));
 
-    /// <summary>Opens a game's page on the site (O on a card); a test hands in its own.</summary>
-    internal Func<Uri, bool> OpenBrowser { get; set; } = SystemBrowser.Open;
-
     /// <summary>
     /// What a key does on a focused game card (review m3): S stars it, Shift+S shares it, Delete deletes an imported game
     /// (after the same question in the card), O opens its page on the site. <paramref name="key"/> is the key's name as
@@ -392,8 +387,8 @@ public sealed partial class ReplayLibraryViewModel : Observable
             case CardKey.Delete when card.CanDelete:
                 Delete.Execute(card);
                 return true;
-            case CardKey.OpenOnSite when card.OnSite && Uri.TryCreate(card.SiteUrl, UriKind.Absolute, out var page):
-                OpenBrowser(page);
+            case CardKey.OpenOnSite when card.OnSite:
+                OpenOnSite.Execute(card);
                 return true;
             default:
                 return false;
@@ -466,6 +461,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
     {
         var another = _cardsTab != _tab || (_all.Count == 0 && cards.Count > 0);
         _loading = false;
+        Raise(nameof(ShowBatchAction));
         _cardsTab = _tab;
         _all = cards;
         _tabCards[_tab] = cards;
@@ -544,6 +540,8 @@ public sealed partial class ReplayLibraryViewModel : Observable
     internal void BeginLoading()
     {
         _loading = true;
+        DismissBatchQuestion();
+        Raise(nameof(ShowBatchAction));
         if (_cardsTab != _tab)
         {
             _cardsTab = _tab;
@@ -590,8 +588,9 @@ public sealed partial class ReplayLibraryViewModel : Observable
     }
 
     /// <summary>Asks <paramref name="question"/> in the card; its confirm button reads <paramref name="confirm"/> and does <paramref name="action"/>.</summary>
-    internal static void Ask(LibraryCard card, string question, string confirm, Action action)
+    internal static void Ask(LibraryCard card, string question, string confirm, Action action, bool upload = false)
     {
+        card.PendingUpload = upload;
         card.PendingConfirm = action;
         card.ConfirmLabel = confirm;
         card.ConfirmText = question;

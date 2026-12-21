@@ -121,7 +121,8 @@ public sealed partial class MainViewModel
             var names = shelf == ReplayShelf.Saved ? saved.ToList() : files.Imported.Names().ToList();
             // A file of these folders may have been put there by hand: its card shows only what the import filter keeps.
             var headers = names.Select(n => files.CheckedHeader(shelf, n, cardDb)).ToList();
-            return (Saved: saved, Names: names, Headers: headers, Imported: shelf == ReplayShelf.Imported ? names.Count : files.Imported.Names().Count,
+            var owned = shelf == ReplayShelf.Saved ? _history.WithReplayFiles(names) : [];
+            return (Owned: owned, Saved: saved, Names: names, Headers: headers, Imported: shelf == ReplayShelf.Imported ? names.Count : files.Imported.Names().Count,
                 Uploads: uploads.All());
         }).ConfigureAwait(true);
         if (load != _libraryLoad)
@@ -130,7 +131,7 @@ public sealed partial class MainViewModel
         }
 
         // Newest game first; a starred History game keeps its row (and opens by it).
-        var rows = (_recentGames ?? []).Where(g => g.Replay is not null).GroupBy(g => g.Replay!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var rows = read.Owned.GroupBy(g => g.Replay!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         var cards = new List<LibraryCard>();
         LibraryCard? selected = null;
         for (var i = 0; i < read.Names.Count; i++)

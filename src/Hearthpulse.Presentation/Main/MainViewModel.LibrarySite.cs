@@ -58,8 +58,21 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>The question before an upload (the link is public), answered in the card or in the match header.</summary>
-    internal void AskSiteUpload(LibraryCard card, string name) =>
-        ReplayLibraryViewModel.Ask(card, Loc.T(card.Game?.Mode == "Duos" ? "Library.Site.ConfirmUploadDuos" : "Library.Site.ConfirmUpload"), Loc.T("Library.Site.ConfirmUploadYes"), () => UploadLibraryCard(card, name));
+    internal void AskSiteUpload(LibraryCard card, string name)
+    {
+        var session = ReplayUploadSession;
+        var question = card.Game?.Mode == "Duos" ? "Library.Site.ConfirmUploadDuos" : "Library.Site.ConfirmUpload";
+        ReplayLibraryViewModel.Ask(card, Loc.T(question), Loc.T("Library.Site.ConfirmUploadYes"), () =>
+        {
+            if (session is null || session != ReplayUploadSession)
+            {
+                Library.Failed(Loc.T("Library.Site.SignIn"));
+                return;
+            }
+
+            UploadLibraryCard(card, name);
+        }, upload: true);
+    }
 
     /// <summary>
     /// The match page's "View in browser" (docs/web-replays.md): a game on the site opens at once; one not uploaded yet
@@ -95,7 +108,13 @@ public sealed partial class MainViewModel
         // of the same game that uploaded it) learns its link here instead of sending the game again.
         var uploads = LibraryUploads;
         var key = ReplayUploads.KeyOf(card.Shelf, name);
-        if (await Task.Run(() => uploads.Get(key)).ConfigureAwait(true) is { } upload)
+        if (await Task.Run(uploads.ReadForWrite).ConfigureAwait(true) is not { } known)
+        {
+            Library.Failed(UploadError("LOCAL_READ"));
+            return;
+        }
+
+        if (known.TryGetValue(key, out var upload))
         {
             ShowOnSite(key, upload.Url, card);
             OpenLibraryCardOnSite(card);
@@ -131,7 +150,7 @@ public sealed partial class MainViewModel
 
     private async Task UploadAsync(LibraryCard card, string name)
     {
-        if (!card.CanUpload || card.SiteWork != SiteWork.None)
+        if (!card.CanUpload || card.OnSite || card.SiteWork != SiteWork.None || card.FileName != name)
         {
             return;
         }
@@ -154,7 +173,22 @@ public sealed partial class MainViewModel
         card.SiteWork = SiteWork.Uploading;
         try
         {
-            var (result, error) = await SendReplayAsync(card, name, account, account.Session, batch: false, cancel.Token).ConfigureAwait(true);
+            // The question may outlive another card or a whole batch. Read only after reserving this key.
+            var session = account.Session;
+            if (await Task.Run(LibraryUploads.ReadForWrite, cancel.Token).ConfigureAwait(true) is not { } known)
+            {
+                Library.Failed(UploadError("LOCAL_READ"));
+                return;
+            }
+
+            if (known.TryGetValue(key, out var upload))
+            {
+                ShowOnSite(key, upload.Url, card);
+                OpenLibraryCardOnSite(card);
+                return;
+            }
+
+            var (result, error) = await SendReplayAsync(card, name, account, session, batch: false, cancel.Token).ConfigureAwait(true);
             if (result is null)
             {
                 Library.Failed(error == "UNREADABLE" ? Loc.T("Library.ShareFailed") : UploadError(error));
@@ -230,7 +264,9 @@ public sealed partial class MainViewModel
                 return response;
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(1 << attempt), cancellationToken).ConfigureAwait(true);
+            var delay = TimeSpan.FromSeconds(1 << attempt);
+            var refresh = account.ReplayRefreshDelay;
+            await Task.Delay(refresh > delay ? refresh : delay, cancellationToken).ConfigureAwait(true);
         }
     }
 
@@ -264,7 +300,13 @@ public sealed partial class MainViewModel
         try
         {
             var uploads = LibraryUploads;
-            if (await Task.Run(() => uploads.Get(key)).ConfigureAwait(true) is not { } upload)
+            if (await Task.Run(uploads.ReadForWrite).ConfigureAwait(true) is not { } known)
+            {
+                Library.Failed(UploadError("LOCAL_READ"));
+                return;
+            }
+
+            if (!known.TryGetValue(key, out var upload))
             {
                 ShowOnSite(key, string.Empty, card);
                 return;

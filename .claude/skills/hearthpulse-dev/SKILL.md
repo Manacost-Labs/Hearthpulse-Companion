@@ -157,9 +157,7 @@ the normal simulation options and cancellation). Read `BattlegroundsTracker.Comb
 
 - `%APPDATA%\Hearthpulse` (Windows), `~/Library/Application Support/Hearthpulse` (macOS),
   `~/.local/share/Hearthpulse` (Linux). `HEARTHPULSE_DATA` overrides it (use a scratch folder in experiments).
-- A legacy `Hearthlens` folder is copied (never moved) to `Hearthpulse` on first start, without its logs and
-  `updates/`, so an old install keeps its own data. Always set `HEARTHPULSE_DATA` to a scratch copy when running the
-  app or `--render-ui` during development.
+- Always set `HEARTHPULSE_DATA` to a scratch copy when running the app or `--render-ui` during development.
 - Contents: `settings.json`, `history.db`, `account.dat` (signed-in session; never copy it into scratch data),
   `updates/` (staged update), `hearthpulse.log` (`Diag.Info/Debug/Error`, rotated at 4 MB to
   `.old.log`), `cache/` (card JSON, meta), `cache/images/`, `replays/`, `combat-captures/` (each Battlegrounds game's

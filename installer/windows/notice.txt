@@ -161,6 +161,16 @@ CRASH REPORTS
   out of the text before it is sent. It is not tied to your account, and your
   IP address is not kept. Reports are kept for 90 days.
 
+FEEDBACK
+- Nothing is sent until you press "Send" in the Feedback window (the sidebar
+  or the BETA flag). The message then goes to hearthpulse.net: its kind and
+  text, the contact you chose to give, the app and system versions and the
+  interface language. It is not tied to your account.
+- With "Attach technical data" on, the name of the open page and the last
+  200 lines of Hearthpulse's own log go too. BattleTags, e-mail addresses,
+  tokens and the path to your user folder are replaced in the log first.
+  Turn the switch off to send the text alone.
+
 SHORTCUTS
 - Ctrl+Shift+H  hide or show the overlay
 - Ctrl+Shift+L  arrange overlay panels

@@ -92,7 +92,6 @@
   "Main.Live.PanelHidden": "{0}: hidden, click to show",
   "Main.Live.PanelOnOverlayOff": "{0}: on, shows with the overlay. Click to turn off",
   "Main.Live.PanelOffOverlayOff": "{0}: off. Click to turn on",
-  "Main.Live.AllPanels": "Panels…",
   "Main.Live.Panel.Deck": "Your deck",
   "Main.Live.Panel.OpponentDeck": "Opponent tracker",
   "Main.Live.Panel.Archetype": "Opponent's archetype",

@@ -43,7 +43,6 @@ public partial class App
                 card.SetResourceReference(FrameworkElement.StyleProperty, "OverlayCardSolid");
                 var root = new Border { Child = card };
                 root.SetResourceReference(Border.BackgroundProperty, "Bg");
-                TextOptions.SetTextFormattingMode(root, TextFormattingMode.Display);
                 Lay(root);
                 // The portraits load in the background.
                 await Task.Delay(2500);

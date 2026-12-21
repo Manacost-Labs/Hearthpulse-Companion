@@ -19,7 +19,7 @@ Rubik (font; the Graphite titles, KPI numbers and panel headers; static instance
   Licence: OFL-1.1
   https://github.com/google/fonts/tree/main/ofl/rubik
 
-Tabler Icons (the sidebar's Settings line icon, path data in NavIconData.cs: settings)
+Tabler Icons (the sidebar's line icons, path data in NavIconData.cs: settings, picture-in-picture, message)
   Copyright (c) 2020-2026 Pawel Kuna
   Licence: MIT
   https://github.com/tabler/tabler-icons

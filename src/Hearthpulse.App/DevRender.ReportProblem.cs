@@ -7,8 +7,9 @@ using Hearthpulse.Core;
 namespace Hearthpulse.App;
 
 /// <summary>
-/// <c>--render-ui</c>, group <c>report</c> (shots: hearthpulse-visual-check): the Feedback card and the "Report a problem"
-/// window on the data copy. The saved archive is a temporary file, deleted after; nothing is sent or opened.
+/// <c>--render-ui</c>, group <c>report</c> (shots: hearthpulse-visual-check): the "Diagnostics archive" card and the
+/// "Report a problem" window on the data copy, then the feedback dialog and the sidebar's foot
+/// (<c>DevRender.Feedback.cs</c>). The saved archive is a temporary file, deleted after; nothing is sent or opened.
 /// </summary>
 public partial class App
 {
@@ -63,6 +64,9 @@ public partial class App
             {
                 window.Close();
             }
+
+            await RenderFeedbackWindowAsync(folder);
+            await RenderSidebarFootAsync(folder);
         }
         catch (IOException ex)
         {

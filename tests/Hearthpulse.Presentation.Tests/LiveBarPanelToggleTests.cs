@@ -73,7 +73,7 @@ public sealed class LiveBarPanelToggleTests
         var model = new WpfMain(History(), new AppSettings { ShowTurnTimer = true }, TestApp.Data);
         Assert.All(model.PanelToggles, t => Assert.DoesNotContain("Main.Live.", t.Name, StringComparison.Ordinal));
         Assert.Equal(model.PanelToggles.Count, model.PanelToggles.Select(t => t.Name).Distinct().Count());
-        Assert.All(new[] { "Main.Live.Panels", "Main.Live.PanelsTip", "Main.Live.AllPanels" }, k => Assert.NotEqual(k, Loc.T(k)));
+        Assert.All(new[] { "Main.Live.Panels", "Main.Live.PanelsTip" }, k => Assert.NotEqual(k, Loc.T(k)));
 
         var timer = model.PanelToggles.Single(t => t.Id == nameof(AppSettings.ShowTurnTimer));
         Assert.Equal("Turn timer: shown, click to hide", timer.Tip);
@@ -138,7 +138,7 @@ public sealed class LiveBarPanelToggleTests
         Dispatcher.PushFrame(frame);
         root.UpdateLayout();
 
-        // Graphite (owner's round 10): the sidebar has no panel tiles any more, only the overlay switch and a "Panels…" link
+        // Graphite (owner's round 10): the sidebar has no panel tiles any more, only the overlay switch and a ⋯ button
         // whose menu lists every panel. A menu item switches the panel's setting like the tile did.
         Assert.DoesNotContain(Descendants<ToggleButton>(root), b => b.DataContext is WpfToggle && b is not CheckBox);
         var menuButton = (Button)window.FindName("PanelsMenuButton");

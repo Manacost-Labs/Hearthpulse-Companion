@@ -8,8 +8,9 @@ using Hearthpulse.UI.Main.Report;
 namespace Hearthpulse.Desktop;
 
 /// <summary>
-/// <c>--render-ui</c>, group <c>report</c>, as WPF's <c>DevRender.ReportProblem.cs</c> (shots: hearthpulse-visual-check).
-/// The saved archive is a temporary file, deleted after; nothing is sent or opened.
+/// <c>--render-ui</c>, group <c>report</c>, as WPF's <c>DevRender.ReportProblem.cs</c> (shots: hearthpulse-visual-check),
+/// then the feedback dialog and the sidebar's foot (<c>OffscreenRenderer.Feedback.cs</c>). The saved archive is a
+/// temporary file, deleted after; nothing is sent or opened.
 /// </summary>
 internal static partial class OffscreenRenderer
 {
@@ -60,6 +61,9 @@ internal static partial class OffscreenRenderer
             {
                 window.Close();
             }
+
+            await RenderFeedbackWindowAsync(main, folder);
+            await RenderSidebarFootAsync(main, view, host, folder);
         }
         catch (IOException ex)
         {

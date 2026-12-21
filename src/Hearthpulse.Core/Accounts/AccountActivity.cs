@@ -19,6 +19,9 @@ public enum SiteService
 
     /// <summary>Crash reports (<c>crash-reports</c>).</summary>
     CrashReports,
+
+    /// <summary>Messages from the feedback dialog (<c>feedback</c>).</summary>
+    Feedback,
 }
 
 /// <summary>

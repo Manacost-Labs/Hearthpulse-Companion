@@ -243,8 +243,9 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>The foot's lamp, as its tip says: green once Hearthpulse reads the game, amber while Hearthstone only runs, grey without it.</summary>
     private void SyncStatus() =>
-        StatusDot.Fill = (Brush)FindResource(_viewModel.MemoryAttached ? "Positive" : "Faint");
+        StatusDot.Fill = (Brush)FindResource(_viewModel.MemoryAttached ? "Positive" : _viewModel.HearthstoneRunning ? "InfoCaution" : "Faint");
 
     /// <summary>True while the Standard or Wild page (or a deck page standing in for it) is open.</summary>
     private bool ConstructedShown => NavStandard.IsChecked == true || NavWild.IsChecked == true;

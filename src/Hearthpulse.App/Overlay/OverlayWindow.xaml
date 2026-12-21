@@ -8,7 +8,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True"
         ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize" Focusable="False"
         Left="0" Top="0" Width="1" Height="1"
-        UseLayoutRounding="True" Style="{StaticResource AppWindow}" TextOptions.TextFormattingMode="Display">
+        UseLayoutRounding="True" Style="{StaticResource AppWindow}">
     <Window.Resources>
         <ResourceDictionary Source="/Hearthpulse;component/Overlay/OverlayPanels.xaml" />
     </Window.Resources>

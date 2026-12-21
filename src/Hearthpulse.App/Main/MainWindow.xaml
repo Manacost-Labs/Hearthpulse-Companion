@@ -14,7 +14,7 @@
         Title="Hearthpulse" Width="1260" Height="840" MinWidth="1040" MinHeight="660"
         Background="{StaticResource WindowFill}" Foreground="{StaticResource Text}"
         WindowStartupLocation="CenterScreen" UseLayoutRounding="True" Style="{StaticResource AppWindow}"
-        TextOptions.TextFormattingMode="Display" Icon="/Hearthpulse;component/Assets/hearthpulse.ico">
+        Icon="/Hearthpulse;component/Assets/hearthpulse.ico">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="52" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
@@ -71,6 +71,98 @@
 
             <!-- ================= Navigation ================= -->
             <Grid x:Name="Sidebar" SizeChanged="OnSidebarSize">
+            <Grid.Resources>
+                <!-- A row of the foot that acts instead of opening a page (Feedback): a nav item's face, plate and metrics with
+                     no selection; Tag = a NavIcons line icon. Same as the Avalonia Button.sideAction. -->
+                <Style x:Key="SideAction" TargetType="Button">
+                    <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Muted}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+                    <Setter Property="Height" Value="40" />
+                    <Setter Property="Cursor" Value="Hand" />
+                    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingNav}" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="Button">
+                                <Grid Background="Transparent">
+                                    <Border x:Name="Bd" CornerRadius="{StaticResource RadiusMedium}" Margin="12,2" Background="Transparent" SnapsToDevicePixels="True" />
+                                    <Border x:Name="HoverLayer" CornerRadius="{StaticResource RadiusMedium}" Margin="12,2" Background="{StaticResource Hover}" Opacity="0" SnapsToDevicePixels="True" />
+                                    <Grid x:Name="Face" Margin="24,0,0,0" VerticalAlignment="Center" RenderTransformOrigin="0,0.5">
+                                        <Grid.RenderTransform>
+                                            <ScaleTransform />
+                                        </Grid.RenderTransform>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="26" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Canvas Width="24" Height="24">
+                                                <Path x:Name="GlyphPath" Data="{TemplateBinding Tag, Converter={x:Static c:NavIcons.Line}}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.1"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                            </Canvas>
+                                        </Viewbox>
+                                        <ContentPresenter Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Trigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource MotionEase}" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.EnterActions>
+                                        <Trigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.ExitActions>
+                                        <Setter Property="Foreground" Value="{StaticResource Text}" />
+                                        <Setter TargetName="GlyphPath" Property="Stroke" Value="{StaticResource Text}" />
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Trigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="Face" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.97" Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource MotionEase}" />
+                                                    <DoubleAnimation Storyboard.TargetName="Face" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.97" Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource MotionEase}" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.EnterActions>
+                                        <Trigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="Face" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                                    <DoubleAnimation Storyboard.TargetName="Face" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.ExitActions>
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pressed}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+                <!-- The overlay's switch as a nav row: the label muted while off and lit while on or under the pointer -->
+                <Style x:Key="SideSwitch" TargetType="CheckBox" BasedOn="{StaticResource Switch}">
+                    <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                    <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Style.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Text}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Text}" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Resources>
             <!-- The selected item's pill slides between items -->
             <Canvas x:Name="NavPillLayer" IsHitTestVisible="False">
                 <Border x:Name="NavPill" Canvas.Left="12" Width="226" Height="42" CornerRadius="{StaticResource RadiusMedium}" Opacity="0" SnapsToDevicePixels="True"
@@ -89,12 +181,12 @@
                 <StackPanel DockPanel.Dock="Top">
                     <StackPanel Orientation="Horizontal" Margin="24,24,0,18">
                         <!-- The logo with the BETA flag on its lower edge (owner's pick E, 2026-11-07): a small outlined tag over the
-                             sidebar fill, accent capitals; the wordmark's line stays clean. The flag is the "Report a problem"
-                             button (roadmap K2). -->
+                             sidebar fill, accent capitals. It opens the feedback dialog, as the foot's Feedback row does (roadmap
+                             K2). Its 8 px capitals stay in Display formatting: on whole pixels they keep their stems, smoothed they blur. -->
                         <Grid Width="42" Height="42">
                             <Image Source="{StaticResource HearthpulseLogo}" />
                             <Button x:Name="BetaLink" Style="{StaticResource BareRow}" Margin="0,0,0,-8" HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                                    Click="OnReportProblem" ToolTip="{i:Loc Main.BetaTip}" AutomationProperties.Name="{i:Loc Main.BetaReport}">
+                                    Click="OnFeedback" ToolTip="{i:Loc Main.BetaTip}" AutomationProperties.Name="{i:Loc Main.BetaReport}">
                                 <Border x:Name="BetaBadge" Background="{StaticResource SidebarFill}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusSmall}"
                                         Padding="3,0" SnapsToDevicePixels="True" UseLayoutRounding="True">
                                     <TextBlock Text="{i:Loc Main.Beta}" FontFamily="{StaticResource DisplayFont}" FontSize="8" FontWeight="SemiBold"
@@ -149,68 +241,91 @@
                     </ScrollViewer>
 
                 <StackPanel Grid.Row="1" Margin="0,0,0,16">
-                    <!-- The overlay (Graphite, owner's round 10): the game's status as a dot (green: Hearthpulse reads the game, grey:
-                         not yet; the tip has the live line, its detail, the connection and this session), the overlay switch, and every
-                         panel in a menu under a muted link. No card: a 1 px rule above. Arrange and streamer mode live in Settings and
-                         the tray. The dot and the switch line up with the nav's icons and labels. Same as the Avalonia MainView. -->
-                    <Border x:Name="OverlayFoot" Margin="12,0,12,4" Padding="14,6,0,4" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
+                    <!-- The foot (owner, 2026-12-21): rows on the nav's own grid under a 1 px rule, an icon in the 26 px column and a
+                         label from x 62. The overlay's row: line icon, switch (lit while on) and the ⋯ panels menu; under it the
+                         game's status beside its lamp (grey: no game, amber: Hearthstone runs, green: Hearthpulse reads it). -->
+                    <Border x:Name="OverlayFoot" Margin="12,0,12,0" Padding="12,6,0,6" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
                         <StackPanel>
-                            <Grid x:Name="OverlayRow">
+                            <Grid Height="40">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="26" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Viewbox Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Data="{x:Static c:NavIcons.Overlay}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round">
+                                            <Path.Style>
+                                                <Style TargetType="Path">
+                                                    <Setter Property="Stroke" Value="{StaticResource Muted}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsChecked, ElementName=OverlaySwitch}" Value="True">
+                                                            <Setter Property="Stroke" Value="{StaticResource Text}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Path.Style>
+                                        </Path>
+                                    </Canvas>
+                                </Viewbox>
+                                <CheckBox x:Name="OverlaySwitch" Grid.Column="1" Style="{StaticResource SideSwitch}" Content="{i:Loc Main.Live.Overlay}" Margin="12,0,0,0"
+                                          IsChecked="{Binding Settings.OverlayEnabled, Mode=OneTime}" Click="OnOverlaySwitch" ToolTip="{i:Loc Main.Live.OverlayTip}" />
+                                <Button x:Name="PanelsMenuButton" Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xF01D8;" Width="28" Height="28" FontSize="{StaticResource FontSizeTitle}"
+                                        Margin="4,0,0,0" VerticalAlignment="Center" Click="OnPanelsMenu" ToolTip="{i:Loc Main.Live.PanelsTip}" AutomationProperties.Name="{i:Loc Main.Live.Panels}">
+                                    <Button.ContextMenu>
+                                        <ContextMenu ItemsSource="{Binding PanelToggles}">
+                                            <ContextMenu.ItemContainerStyle>
+                                                <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                                    <Setter Property="Command" Value="{Binding Toggle}" />
+                                                    <Setter Property="StaysOpenOnClick" Value="True" />
+                                                    <Setter Property="ToolTip" Value="{Binding Tip}" />
+                                                </Style>
+                                            </ContextMenu.ItemContainerStyle>
+                                            <ContextMenu.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock x:Name="Glyph" Text="{Binding Icon}" Style="{StaticResource Icon}" FontSize="15" Width="26" Foreground="{StaticResource Accent}" />
+                                                        <TextBlock x:Name="Label" Text="{Binding Name}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding IsOn}" Value="False">
+                                                            <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Faint}" />
+                                                            <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Muted}" />
+                                                        </DataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </ContextMenu.ItemTemplate>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
+                            </Grid>
+                            <Grid x:Name="StatusRow" MinHeight="20" Background="Transparent" Focusable="True" FocusVisualStyle="{StaticResource FocusRingRow}"
+                                  AutomationProperties.Name="{Binding LiveTitle}" AutomationProperties.HelpText="{Binding LiveDetail}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="26" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                         Focusable="True" AutomationProperties.Name="{Binding LiveTitle}" AutomationProperties.HelpText="{Binding LiveDetail}">
-                                    <Ellipse.ToolTip>
-                                        <StackPanel MaxWidth="360">
-                                            <TextBlock Text="{Binding LiveTitle}" FontWeight="SemiBold" />
-                                            <TextBlock x:Name="LiveDetailLine" Text="{Binding LiveDetail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding MemoryStatus}" FontWeight="SemiBold" Margin="0,8,0,0" />
-                                            <TextBlock Text="{i:Loc Main.Status.Tip}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                                            <TextBlock Text="{i:Loc Main.Live.SessionTip}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding SessionSummary}" />
-                                                <TextBlock Text="{Binding SessionDelta}" FontWeight="Bold" Margin="8,0,0,0" Foreground="{Binding SessionDeltaValue, Converter={StaticResource SignBrush}}" />
-                                            </StackPanel>
+                                <Grid.ToolTip>
+                                    <StackPanel MaxWidth="360">
+                                        <TextBlock Text="{Binding LiveTitle}" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="LiveDetailLine" Text="{Binding LiveDetail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding MemoryStatus}" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                        <TextBlock Text="{i:Loc Main.Status.Tip}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        <TextBlock Text="{i:Loc Main.Live.SessionTip}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding SessionSummary}" />
+                                            <TextBlock Text="{Binding SessionDelta}" FontWeight="Bold" Margin="8,0,0,0" Foreground="{Binding SessionDeltaValue, Converter={StaticResource SignBrush}}" />
                                         </StackPanel>
-                                    </Ellipse.ToolTip>
-                                </Ellipse>
-                                <CheckBox x:Name="OverlaySwitch" Grid.Column="1" Style="{StaticResource Switch}" Content="{i:Loc Main.Live.Overlay}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold"
-                                          Margin="12,0,0,0" IsChecked="{Binding Settings.OverlayEnabled, Mode=OneTime}" Click="OnOverlaySwitch" ToolTip="{i:Loc Main.Live.OverlayTip}" />
+                                    </StackPanel>
+                                </Grid.ToolTip>
+                                <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock x:Name="StatusLine" Grid.Column="1" Text="{Binding MemoryStatus}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
                             </Grid>
-                            <!-- The theme's muted link (as the wizard's Skip); its 4 px inset sits under the switch's label -->
-                            <Button x:Name="PanelsMenuButton" Style="{StaticResource MutedLink}" HorizontalAlignment="Left" Margin="32,0,0,0" MinHeight="24" Click="OnPanelsMenu"
-                                    ToolTip="{i:Loc Main.Live.PanelsTip}" AutomationProperties.Name="{i:Loc Main.Live.Panels}">
-                                <TextBlock Text="{i:Loc Main.Live.AllPanels}" />
-                                <Button.ContextMenu>
-                                    <ContextMenu ItemsSource="{Binding PanelToggles}">
-                                        <ContextMenu.ItemContainerStyle>
-                                            <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-                                                <Setter Property="Command" Value="{Binding Toggle}" />
-                                                <Setter Property="StaysOpenOnClick" Value="True" />
-                                                <Setter Property="ToolTip" Value="{Binding Tip}" />
-                                            </Style>
-                                        </ContextMenu.ItemContainerStyle>
-                                        <ContextMenu.ItemTemplate>
-                                            <DataTemplate>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock x:Name="Glyph" Text="{Binding Icon}" Style="{StaticResource Icon}" FontSize="15" Width="26" Foreground="{StaticResource Accent}" />
-                                                    <TextBlock x:Name="Label" Text="{Binding Name}" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                                <DataTemplate.Triggers>
-                                                    <DataTrigger Binding="{Binding IsOn}" Value="False">
-                                                        <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Faint}" />
-                                                        <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Muted}" />
-                                                    </DataTrigger>
-                                                </DataTemplate.Triggers>
-                                            </DataTemplate>
-                                        </ContextMenu.ItemTemplate>
-                                    </ContextMenu>
-                                </Button.ContextMenu>
-                            </Button>
                         </StackPanel>
                     </Border>
+                    <Button x:Name="FeedbackButton" Style="{StaticResource SideAction}" Content="{i:Loc Feedback.Open}" Tag="{x:Static c:NavIcons.Feedback}" Click="OnFeedback"
+                            ToolTip="{i:Loc Feedback.OpenTip}" />
                     <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Settings}" Tag="{x:Static c:NavIcons.Settings}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+8" Checked="OnNavigate"
                                  ToolTip="{i:Loc Main.Nav.SettingsTip}" />
                     <TextBlock Text="{Binding Version}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Margin="28,8,0,0" />

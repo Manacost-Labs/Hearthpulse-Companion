@@ -2,7 +2,6 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using Hearthpulse.App.Infrastructure;
 using Hearthpulse.App.Overlay;
 using Hearthpulse.Core.Battlegrounds;
@@ -68,7 +67,6 @@ public partial class App
 
         var root = new Border { Child = sheet };
         root.SetResourceReference(Border.BackgroundProperty, "Bg");
-        TextOptions.SetTextFormattingMode(root, TextFormattingMode.Display);
         for (var pass = 0; pass < 2; pass++)
         {
             root.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

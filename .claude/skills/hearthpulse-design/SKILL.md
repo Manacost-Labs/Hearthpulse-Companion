@@ -107,9 +107,10 @@ with the motif), `Motif<Name>` geometries.
   (multiples of 4 from 40 are layout offsets). `DesignTokenTests` counts literal font sizes and off-scale radii (`CornerRadius`, `RoundClip.Radius`) and
   spacing per UI, outside control templates, and fails when a count grows; `python -I tools/design/migrate_tokens.py
   <files>` moves a file onto the scale with the same rules (ties go down, templates untouched, circles kept).
-- **WPF trap: large text with a gradient brush.** The main window sets `TextOptions.TextFormattingMode="Display"`;
-  in that mode a 64 px `TextBlock` filled with a gradient brush (the Recap hero number, `FontSizeHero`) is not drawn
-  at all. Give such a number `TextOptions.TextFormattingMode="Ideal"` locally; `WrappedContractTests` pins it.
+- **WPF text formatting is `Ideal`** in every window, the overlay included (the `AppWindow` style; owner,
+  2026-12-21). Never set `TextOptions.TextFormattingMode="Display"`: it fits Manrope and Rubik to whole pixels (reads
+  as unsmoothed text, breaks letters under the overlay's scale), and a 64 px `TextBlock` filled with a gradient brush
+  (the Recap hero number, `FontSizeHero`) is not drawn in it at all. `SmoothTextTests` and `WrappedContractTests` pin it.
 - Section headings use the `Ornament` control (gold icon in a scallop cookie + title, no rule after it), e.g.
   `<c:Ornament Text="Rating" Icon="&#xF012A;" Size="13" />`. Mixed-case text is kept; ALL CAPS is sentence-cased.
 - The logo (flame with a pulse) is the brand mark: `{StaticResource HearthpulseLogo}`, a `DrawingImage` from

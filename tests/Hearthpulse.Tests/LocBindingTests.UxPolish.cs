@@ -330,20 +330,23 @@ public sealed partial class LocBindingTests
     private const string Waiting = "\U000F0766";
 
     /// <summary>
-    /// The status dot's tip carries the whole live line, never trimmed (it used to be the status card's one trimmed line;
-    /// Graphite round 10 moved it into the tip): the title, the detail wrapped, "deck not recognised" at its end.
+    /// The status line's tip carries the whole live line, never trimmed (it used to be the status card's one trimmed
+    /// line; Graphite round 10 moved it into the tip): the title, the detail wrapped, "deck not recognised" at its end.
+    /// The lamp is what the tip says of it: amber while Hearthstone only runs, green once Hearthpulse reads the game.
     /// </summary>
     [Fact]
     public void Status_dot_tip_carries_the_whole_live_line() => Headless.Run(() => WithMainView((view, model) =>
     {
-        model.Apply(LiveSnapshot.Empty with
+        var running = LiveSnapshot.Empty with
         {
             Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_RANKED",
             Constructed = new ConstructedView(5, null, false, "HERO_08", "MAGE", "HERO_01", "WARRIOR", null, [], 30, 4, [], [], 0, 0, 0, null, null),
-        });
+        };
+        model.Apply(running);
         Dispatcher.UIThread.RunJobs();
         var dot = view.FindControl<Avalonia.Controls.Shapes.Ellipse>("StatusDot")!;
-        var tip = Assert.IsType<StackPanel>(ToolTip.GetTip(dot));
+        var row = view.FindControl<Grid>("StatusRow")!;
+        var tip = Assert.IsType<StackPanel>(ToolTip.GetTip(row));
         var line = view.FindControl<TextBlock>("LiveDetailLine")!;
         Assert.Same(tip, line.Parent);
         tip.DataContext = model;
@@ -352,30 +355,58 @@ public sealed partial class LocBindingTests
         Assert.Equal(model.LiveDetail, line.Text);
         Assert.Equal(Avalonia.Media.TextWrapping.Wrap, line.TextWrapping);
         Assert.Equal(model.LiveTitle, Assert.IsType<TextBlock>(tip.Children[0]).Text);
-        Assert.Equal(model.LiveTitle, Avalonia.Automation.AutomationProperties.GetName(dot));
-        Assert.Equal(model.LiveDetail, Avalonia.Automation.AutomationProperties.GetHelpText(dot));
+        Assert.Equal(model.LiveTitle, Avalonia.Automation.AutomationProperties.GetName(row));
+        Assert.Equal(model.LiveDetail, Avalonia.Automation.AutomationProperties.GetHelpText(row));
+        Assert.True(row.Focusable);
+        var words = view.FindControl<TextBlock>("StatusLine")!;
+        Assert.Same(ThemeBrushes.Get("InfoCaution"), dot.Fill);
+        Assert.Equal(Loc.T("Main.Live.HsRunning"), words.Text);
+
+        model.Apply(running with { MemoryAttached = true });
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(ThemeBrushes.Get("Positive"), dot.Fill);
+        Assert.Equal(Loc.T("Main.Status.Attached"), words.Text);
     }));
 
     /// <summary>
     /// No bar floats over the pages (the owner's pick B, 2026-11-05). Graphite (owner's round 10): no status card, no
-    /// overlay card, no panel tiles, arrange or streamer buttons; the sidebar's foot holds the status dot, the overlay switch
-    /// and the panels link under a 1 px rule. Compact keeps the dot, the bare switch and the link as "…".
+    /// overlay card, no panel tiles, arrange or streamer buttons; the sidebar's foot holds the overlay switch with the
+    /// panels menu beside it, the game's status as a lamp with its words, and the Feedback row, under a 1 px rule.
+    /// Compact keeps the bare switch, the lamp, the menu and Feedback's icon; the words go.
     /// </summary>
     [Fact]
     public void Status_dot_and_overlay_foot_live_in_the_sidebar_and_shrink_in_compact() => Headless.Run(() => WithMainView((view, model) =>
     {
         Assert.Null(view.FindControl<Border>("LiveBar"));
         var sidebar = view.FindControl<RadioButton>("NavSettings")!.FindLogicalAncestorOfType<DockPanel>();
-        string[] names = ["StatusDot", "OverlayFoot", "OverlaySwitch", "PanelsMenuButton"];
+        string[] names = ["StatusDot", "StatusLine", "OverlayFoot", "OverlaySwitch", "PanelsMenuButton", "FeedbackButton"];
         Assert.All(names, n => Assert.Same(sidebar, view.FindControl<Control>(n)!.FindLogicalAncestorOfType<DockPanel>()));
         Assert.All(["StatusCard", "OverlayCard", "QuickPanels", "ArrangeButton", "StreamerModeButton"], n => Assert.Null(view.FindControl<Control>(n)));
         var foot = view.FindControl<Border>("OverlayFoot")!;
         Assert.Equal(new Thickness(0, 1, 0, 0), foot.BorderThickness);
         Assert.Null(foot.Background);
+        var words = view.FindControl<TextBlock>("StatusLine")!;
+        Assert.Equal(model.MemoryStatus, words.Text);
+        Assert.Equal(Loc.T("Main.Live.WaitingHs"), words.Text);
+        var feedback = view.FindControl<Button>("FeedbackButton")!;
+        Assert.Equal(Loc.T("Feedback.Open"), feedback.Content);
+        Assert.Equal(Loc.T("Feedback.OpenTip"), ToolTip.GetTip(feedback));
+        var overlay = view.FindControl<CheckBox>("OverlaySwitch")!;
+        var status = view.FindControl<Grid>("StatusRow")!;
+        var menu = view.FindControl<Button>("PanelsMenuButton")!;
+        Assert.Equal((1, 1), (Grid.GetColumn(overlay), Grid.GetColumnSpan(overlay)));
+        Assert.Equal((0, 2), (Grid.GetRow(menu), Grid.GetColumn(menu)));
+        Assert.Equal((1, 0, 3), (Grid.GetRow(status), Grid.GetColumn(status), Grid.GetColumnSpan(status)));
 
         view.Classes.Add("compact");
         Dispatcher.UIThread.RunJobs();
-        Assert.All(["StatusDot", "OverlaySwitch", "PanelsMenuButton"], n => Assert.True(view.FindControl<Control>(n)!.IsVisible, n));
+        Assert.All(["StatusDot", "OverlaySwitch", "PanelsMenuButton", "FeedbackButton"], n => Assert.True(view.FindControl<Control>(n)!.IsVisible, n));
+        Assert.False(words.IsVisible);
+        // The compact cells: the switch alone across the first row, the lamp in its own cell beside the menu under it.
+        // A cell written on the element itself would beat these styles and leave the lamp under the menu's dots.
+        Assert.Equal((0, 3), (Grid.GetColumn(overlay), Grid.GetColumnSpan(overlay)));
+        Assert.Equal((1, 2), (Grid.GetRow(menu), Grid.GetColumn(menu)));
+        Assert.Equal((1, 0, 1), (Grid.GetRow(status), Grid.GetColumn(status), Grid.GetColumnSpan(status)));
     }));
 
     /// <summary>The turn timer's detail ("of 1:15", "last turn") reads Muted; a burning rope still turns it red.</summary>

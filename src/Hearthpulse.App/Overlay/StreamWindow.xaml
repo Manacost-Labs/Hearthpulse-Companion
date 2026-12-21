@@ -4,7 +4,7 @@
         xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
         WindowStyle="None" AllowsTransparency="False" ResizeMode="CanResize" ShowInTaskbar="True" ShowActivated="False"
         Background="{StaticResource Bg}" Icon="/Hearthpulse;component/Assets/hearthpulse.ico"
-        UseLayoutRounding="True" Style="{StaticResource AppWindow}" TextOptions.TextFormattingMode="Display">
+        UseLayoutRounding="True" Style="{StaticResource AppWindow}">
     <!-- An OBS capture window (docs/streaming.md): one overlay panel on a plain background, for OBS "Window Capture". No title
          bar or frame (OBS would capture them): drag anywhere, resize at the edges, everything else in the context menu (a
          popup of its own, so never in the capture). The panel scales with the window (Viewbox), never the other way, so the

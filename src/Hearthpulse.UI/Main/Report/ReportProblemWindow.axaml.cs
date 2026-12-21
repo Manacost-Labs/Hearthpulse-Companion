@@ -1,7 +1,5 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Diagnostics;
@@ -29,7 +27,7 @@ public partial class ReportProblemWindow : Window
         _model = model;
         _owner = owner;
         DataContext = model;
-        SizeChanged += (_, _) => KeepOnScreen();
+        SizeChanged += (_, _) => ScreenFit.Keep(this);
         Closed += (_, _) => model.Detach();
     }
 
@@ -41,11 +39,7 @@ public partial class ReportProblemWindow : Window
     {
         var parent = TopLevel.GetTopLevel(owner);
         var window = new ReportProblemWindow(model, parent);
-        if (parent is Window main && ScreenOf(main) is { } screen)
-        {
-            window.MaxHeight = screen.WorkingArea.Height / screen.Scaling;
-        }
-
+        ScreenFit.Cap(window, parent);
         await window.LoadAsync();
         if (parent is Window ownerWindow)
         {
@@ -65,31 +59,6 @@ public partial class ReportProblemWindow : Window
         var screens = ((_owner as WindowBase) ?? this).Screens.All;
         var displays = screens.Select(s => new DisplayInfo(s.Bounds.Width, s.Bounds.Height, s.Scaling, s.IsPrimary)).ToList();
         return _model.LoadAsync(displays, (_owner ?? this).RenderScaling);
-    }
-
-    /// <summary>A save or a list that made the window taller moves it up rather than past the screen's bottom edge.</summary>
-    private void KeepOnScreen()
-    {
-        if (!IsVisible || ScreenOf(this) is not { } screen)
-        {
-            return;
-        }
-
-        var area = screen.WorkingArea;
-        MaxHeight = area.Height / screen.Scaling;
-        var height = (int)Math.Ceiling((FrameSize?.Height ?? Bounds.Height) * DesktopScaling);
-        if (Position.Y + height > area.Bottom)
-        {
-            Position = new PixelPoint(Position.X, Math.Max(area.Y, area.Bottom - height));
-        }
-    }
-
-    /// <summary>The screen under the window's top-left corner, else the primary one; null where there are none (headless).</summary>
-    private static Screen? ScreenOf(Window window)
-    {
-        var all = window.Screens.All;
-        var corner = new PixelPoint(window.Position.X + 1, window.Position.Y + 1);
-        return all.FirstOrDefault(s => s.Bounds.Contains(corner)) ?? all.FirstOrDefault(s => s.IsPrimary) ?? all.FirstOrDefault();
     }
 
     private void OnSave(object? sender, RoutedEventArgs e) => SaveAsync().Forget("Report a problem: saving");

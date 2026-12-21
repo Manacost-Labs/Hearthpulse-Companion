@@ -45,6 +45,25 @@ public static class DeckDetails
     /// <summary>Fewer games than this make a number "few games": shown muted.</summary>
     public const int SmallSample = 5;
 
+    /// <summary>A card whose win rate stands this many whole points above (below) the deck's is called out: green (red).</summary>
+    public const int NotablePoints = 5;
+
+    /// <summary>
+    /// How a win rate stands against the deck's, in whole points of the two percentages as the page shows them (so the
+    /// difference can be checked by eye); null without both.
+    /// </summary>
+    public static int? Points(double? rate, double? deck) => rate is { } r && deck is { } d ? Whole(r) - Whole(d) : null;
+
+    /// <summary>+1 from <see cref="NotablePoints"/> above the deck's win rate, -1 as far below, 0 between them and without a number.</summary>
+    public static int Verdict(int? points) => points switch
+    {
+        >= NotablePoints => 1,
+        <= -NotablePoints => -1,
+        _ => 0,
+    };
+
+    private static int Whole(double rate) => (int)Math.Round(rate * 100, MidpointRounding.AwayFromZero);
+
     public static DeckSummary Summary(IReadOnlyList<GameRecord> games)
     {
         var timed = games.Where(g => g.Duration > TimeSpan.Zero).ToList();
@@ -192,5 +211,14 @@ public static class DeckDetails
     }
 
     /// <summary>Games that saved card data (mulligan or draws): the sample behind <see cref="Cards"/>.</summary>
-    public static int CardDataGames(IReadOnlyList<GameRecord> games) => games.Count(g => g.CardsDrawn is not null || g.Mulligan is not null);
+    public static int CardDataGames(IReadOnlyList<GameRecord> games) => games.Count(HasCardData);
+
+    /// <summary>
+    /// The deck's win rate in the games that saved card data: what the card numbers are held against. Games from before
+    /// the cards were saved would move the deck's overall rate away from the games the card numbers come from. Null
+    /// without a decided game.
+    /// </summary>
+    public static double? CardBaseline(IReadOnlyList<GameRecord> games) => WinLoss.Of(games.Where(HasCardData)).WinRate;
+
+    private static bool HasCardData(GameRecord game) => game.CardsDrawn is not null || game.Mulligan is not null;
 }

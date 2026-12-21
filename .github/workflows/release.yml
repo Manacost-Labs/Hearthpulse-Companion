@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Manacost-Labs/Prometeusz
-          ref: 433ea8485f4c3f4d04deb973aa03abfbcda25134
+          ref: 51c81918fadc4fa53ef6ace588af52805ade648b
           token: ${{ secrets.PROMETEUSZ_TOKEN || github.token }}
           persist-credentials: false
       - uses: actions/setup-node@v4

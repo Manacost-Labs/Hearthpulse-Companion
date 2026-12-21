@@ -1,7 +1,30 @@
+from html.parser import HTMLParser
 from pathlib import Path
 import os
 import re
 import sys
+
+
+class PlayerPage(HTMLParser):
+    """The embedded host serves one module and one stylesheet from the same directory."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.entries: dict[str, str] = {}
+
+    def handle_starttag(self, tag, attrs) -> None:
+        if tag == "base":
+            raise ValueError("the player must use relative paths")
+        if tag not in {"script", "link"}:
+            return
+        attribute, suffix = ("src", ".js") if tag == "script" else ("href", ".css")
+        urls = [value for key, value in attrs if key == attribute]
+        if len(urls) != 1 or tag in self.entries:
+            raise ValueError(f"expected a single {tag} entry")
+        url = urls[0] or ""
+        if not re.fullmatch(r"\./assets/app-[\w-]+\.(js|css)", url) or not url.endswith(suffix):
+            raise ValueError(f"expected local {tag} entry")
+        self.entries[tag] = url[2:]
 
 
 def check(directory: Path, expected: Path | None = None) -> None:
@@ -22,13 +45,15 @@ def check(directory: Path, expected: Path | None = None) -> None:
     required = {"app.html", "ui/logo.svg"}
     if not required <= files:
         raise ValueError(f"missing player files {sorted(required - files)}")
-    page = (directory / "app.html").read_text(encoding="utf-8")
-    entries = set(re.findall(r'(?:src|href)="\./(assets/[^"]+)"', page))
-    if not entries <= files or {Path(s).suffix for s in entries} != {".js", ".css"}:
+    page = PlayerPage()
+    page.feed((directory / "app.html").read_text(encoding="utf-8"))
+    page.close()
+    entries = set(page.entries.values())
+    if len(entries) != 2 or not entries <= files:
         raise ValueError("the page must link to the packaged script and stylesheet")
-    scripts = "".join((directory / s).read_text(encoding="utf-8") for s in entries if s.endswith(".js"))
+    script = (directory / page.entries["script"]).read_text(encoding="utf-8")
     workers = {s for s in files if s.startswith("assets/decode.worker-") and s.endswith(".js")}
-    if len(workers) != 1 or Path(next(iter(workers))).name not in scripts:
+    if len(workers) != 1 or Path(next(iter(workers))).name not in script:
         raise ValueError("missing or stale replay decoder")
     if files != required | entries | workers:
         raise ValueError(f"unreferenced player files {sorted(files - required - entries - workers)}")

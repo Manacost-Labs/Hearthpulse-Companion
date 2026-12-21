@@ -52,6 +52,28 @@ class PlayerPublishTests(unittest.TestCase):
                     player.check(self.publish)
                 path.unlink()
 
+    def test_rejects_a_page_with_duplicate_or_external_entries(self):
+        page = self.publish / "app.html"
+        html = page.read_text(encoding="utf-8")
+        for extra in ('<script src="https://invalid.example/x.js"></script>',
+                      '<link href="/assets/style.css">',
+                      '<script src="./assets/app-hash.js"></script>',
+                      '<base href="https://invalid.example/">'):
+            with self.subTest(extra=extra):
+                page.write_text(html + extra, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    player.check(self.publish)
+
+    def test_rejects_a_copied_player_with_only_the_worker_as_its_entry(self):
+        page = self.publish / "app.html"
+        html = page.read_text(encoding="utf-8")
+        (self.publish / "assets/app-hash.js").unlink()
+        worker = self.publish / "assets/decode.worker-hash.js"
+        worker.write_text("self.name = 'decode.worker-hash.js'", encoding="utf-8")
+        page.write_text(html.replace("app-hash.js", worker.name), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            player.check(self.publish)
+
     def test_decoder_with_another_hash_is_rejected(self):
         (self.publish / "assets/decode.worker-hash.js").rename(self.publish / "assets/decode.worker-other.js")
         with self.assertRaisesRegex(ValueError, "decoder"):

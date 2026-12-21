@@ -40,6 +40,8 @@ public sealed partial class MainViewModel
 
     public bool AccountSignedIn => _account?.User is not null;
 
+    public bool CanRetryAccountCleanup => AccountSignedOut && _account?.LastCheckError?.Code == "SIGN_OUT_FAILED";
+
     /// <summary>Neither signed in nor waiting for the browser (nor showing a code that ran out): the card offers the sign-in button.</summary>
     public bool AccountSignedOut => !AccountSignedIn && !AccountWaiting && !AccountCodeExpired;
 
@@ -210,8 +212,12 @@ public sealed partial class MainViewModel
     {
         if (_account is not null)
         {
-            await _account.SignOutAsync();
-            ShowAccountMessage(() => Loc.T("Main.Account.SignedOut"));
+            var warning = await _account.SignOutAsync();
+            Raise(nameof(CanRetryAccountCleanup));
+            if (!_account.SignedIn)
+            {
+                ShowAccountMessage(() => warning?.Message ?? Loc.T("Main.Account.SignedOut"));
+            }
         }
     });
 
@@ -271,6 +277,7 @@ public sealed partial class MainViewModel
     {
         Raise(nameof(AccountSignedIn));
         Raise(nameof(AccountSignedOut));
+        Raise(nameof(CanRetryAccountCleanup));
         Raise(nameof(AccountShowProfile));
         Raise(nameof(AccountSessionNote));
         Raise(nameof(AccountSessionEndingSoon));

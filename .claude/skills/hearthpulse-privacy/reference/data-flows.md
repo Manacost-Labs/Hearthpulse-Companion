@@ -31,7 +31,9 @@ queue follows the same rule and gets the same tests (`GameStatsTests.Destination
 
 `history.db`, `replays/` (the full replay with post-game reveals, capped at 300 MB and 3000 files),
 `hearthpulse.log` (rotated at 4 MB), `settings.json`, `account.dat` (the signed-in session, protected by
-`TokenStore`), `cache/`, `combat-captures/` (the fights of the player's Battlegrounds games as the combat simulator got
+`TokenStore`), empty local lock files for the account and replay index, and, only when deletion was blocked,
+`account.dat.signed-out` (one-way digests of pending local sign-outs, checked before restoring the session).
+These files never go to the server. Also stored locally are `cache/`, `combat-captures/` (the fights of the player's Battlegrounds games as the combat simulator got
 them, for measuring it with Bench `simcover --captures`: 500 games or 32 MB, oldest first; no sender reads it, and
 `CombatCaptureStoreTests` fails when another source file starts to), `collection.json` (the player's card collection
 and dust balance as read from the game client on Windows, `docs/collection.md`: local, it does not leave the machine;

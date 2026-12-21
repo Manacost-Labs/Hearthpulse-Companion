@@ -355,52 +355,56 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
 
     /// <summary>
     /// Signs out: the session is gone from memory at once (nothing hands out its tokens any more), then the refresh token
-    /// is revoked on the site (<c>oauth/revoke</c>, bounded wait) and the saved session is deleted whether that worked or
-    /// not, so signing out offline still signs out.
+    /// is revoked on the site (<c>oauth/revoke</c>, bounded wait). Local cleanup also works offline. A warning
+    /// distinguishes a deferred deletion from a failure that requires another attempt.
     /// </summary>
-    public async Task SignOutAsync(CancellationToken cancellationToken = default)
+    public async Task<AccountError?> SignOutAsync(CancellationToken cancellationToken = default)
     {
         string? refresh;
+        string? saved;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             refresh = _refreshToken;
-            Forget(keepStore: refresh is not null);
+            saved = _savedToken;
+            LastCheckError = null;
+            Forget(keepStore: true);
         }
         finally
         {
             _gate.Release();
         }
 
-        // Signed out on purpose: an ended sign-in or an outage is no longer news.
-        LastCheckError = null;
         Activity.ClearFailure(SiteService.Account);
-
-        if (refresh is null)
-        {
-            return;
-        }
-
-        try
+        if (refresh is not null)
         {
             using var wait = new CancellationTokenSource(RevokeWait);
             await TryRevokeAsync(refresh, wait.Token).ConfigureAwait(false);
         }
+
+        await _gate.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+        try
+        {
+            // Another sign-in can finish during the request. Never clean up that session on an older sign-out.
+            if (_refreshToken is not null || saved != _savedToken)
+            {
+                return null;
+            }
+
+            // A scanner can hold the file for a while. Do the bounded retries off the UI thread.
+            var result = await Task.Run(DeleteSavedSession, CancellationToken.None).ConfigureAwait(false);
+            if (result == TokenStore.Removal.Failed)
+            {
+                LastCheckError = Describe("SIGN_OUT_FAILED");
+                Changed?.Invoke();
+                return LastCheckError;
+            }
+
+            return result == TokenStore.Removal.Deferred ? Describe("SIGN_OUT_DEFERRED") : null;
+        }
         finally
         {
-            await _gate.WaitAsync(CancellationToken.None).ConfigureAwait(false);
-            try
-            {
-                // A sign-in that finished meanwhile wrote its own session: that one stays.
-                if (_refreshToken is null)
-                {
-                    DeleteSavedSession();
-                }
-            }
-            finally
-            {
-                _gate.Release();
-            }
+            _gate.Release();
         }
     }
 

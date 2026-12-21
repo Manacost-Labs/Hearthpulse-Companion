@@ -244,13 +244,15 @@ public sealed partial class AccountService
         }
     }
 
-    private void DeleteSavedSession()
+    private TokenStore.Removal DeleteSavedSession()
     {
-        if (_savedToken is { } saved)
+        var result = _savedToken is { } saved ? _store.DeleteIfCurrent(saved, client.Site) : TokenStore.Removal.Done;
+        if (result != TokenStore.Removal.Failed)
         {
-            _store.DeleteIfCurrent(saved, client.Site);
             _savedToken = null;
         }
+
+        return result;
     }
 
     /// <summary>Takes new tokens; a rotated refresh token replaces the stored one at once. Call under the gate.</summary>

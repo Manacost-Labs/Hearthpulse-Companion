@@ -416,6 +416,8 @@
   "Core.Account.Error.SignInEnded": "Sign-in expired — sign in again.",
   "Core.Account.Error.InsufficientScope": "hearthpulse.net didn't grant the access the app needs. Sign in again.",
   "Core.Account.Error.BadResponse": "hearthpulse.net sent an answer the app doesn't understand. Try again later.",
+  "Core.Account.Error.SignOutFailed": "Could not clear the saved sign-in. It may return on restart. Close other copies of the app and try signing out again.",
+  "Core.Account.Error.SignOutDeferred": "Signed out. The session file is busy. The app will remove the session on the next start.",
   "Core.Account.Error.SignedOut": "You are signed out.",
   "Core.Account.Error.Other": "Something went wrong while signing in. Try again.",
   "Core.Account.NoSubscription": "No paid subscription",

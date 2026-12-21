@@ -416,6 +416,8 @@
   "Core.Account.Error.SignInEnded": "Сессия завершена — войдите снова.",
   "Core.Account.Error.InsufficientScope": "hearthpulse.net не выдал приложению нужный доступ. Войдите снова.",
   "Core.Account.Error.BadResponse": "hearthpulse.net прислал ответ, который приложение не понимает. Попробуйте позже.",
+  "Core.Account.Error.SignOutFailed": "Не удалось удалить сохранённый вход. При перезапуске он может восстановиться. Закройте другие окна приложения и повторите выход.",
+  "Core.Account.Error.SignOutDeferred": "Вы вышли. Файл занят, поэтому приложение удалит сеанс при следующем запуске.",
   "Core.Account.Error.SignedOut": "Вы вышли из аккаунта.",
   "Core.Account.Error.Other": "При входе что-то пошло не так. Попробуйте снова.",
   "Core.Account.NoSubscription": "Нет платной подписки",

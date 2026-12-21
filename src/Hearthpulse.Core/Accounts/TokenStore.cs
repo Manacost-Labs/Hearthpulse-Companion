@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
@@ -13,6 +14,8 @@ namespace Hearthpulse.Core.Accounts;
 public sealed class TokenStore(string path)
 {
     internal enum WriteResult { Stored, Failed, Superseded }
+    internal enum Removal { Done, Deferred, Failed }
+    private enum FileState { Present, Missing, Other, Unreadable }
 
     // File format: 2 = device flow on the HeartPulse site. Older files (the email/password draft, the OIDC draft) have
     // no Format and are dropped unread, so their tokens never go to a service that did not issue them.
@@ -39,18 +42,14 @@ public sealed class TokenStore(string path)
     internal (string RefreshToken, AccountUser User, DateTime? ExpiresAt)? Read(string site, bool dropIncompatible)
     {
         using var gate = dropIncompatible && File.Exists(path) ? Enter() : null;
-        return ReadFile(site, dropIncompatible && gate is not null);
+        return ReadFile(site, dropIncompatible && gate is not null, out _);
     }
 
-    private (string RefreshToken, AccountUser User, DateTime? ExpiresAt)? ReadFile(string site, bool dropIncompatible)
+    private (string RefreshToken, AccountUser User, DateTime? ExpiresAt)? ReadFile(string site, bool dropIncompatible, out FileState state)
     {
+        state = FileState.Unreadable;
         try
         {
-            if (!File.Exists(path))
-            {
-                return null;
-            }
-
             var bytes = File.ReadAllBytes(path);
             if (OperatingSystem.IsWindows())
             {
@@ -60,6 +59,7 @@ public sealed class TokenStore(string path)
             var saved = JsonSerializer.Deserialize<Saved>(bytes);
             if (saved is not { RefreshToken.Length: > 0, Format: CurrentFormat } || !string.Equals(saved.Site, site, StringComparison.OrdinalIgnoreCase))
             {
+                state = FileState.Other;
                 if (dropIncompatible)
                 {
                     Diag.Info("account: saved session is for another site or format, dropped");
@@ -69,11 +69,28 @@ public sealed class TokenStore(string path)
                 return null;
             }
 
+            if (SignedOut(saved.RefreshToken))
+            {
+                state = FileState.Other;
+                if (dropIncompatible && DeleteFile())
+                {
+                    TryDelete(SignOutPath);
+                }
+
+                return null;
+            }
+
+            state = FileState.Present;
             return (saved.RefreshToken, new AccountUser(saved.Id, saved.DisplayName,
                 new Entitlements(saved.HasAccess, saved.Sources ?? [], saved.Sections ?? [], Stale: true, saved.CheckedAt))
             {
                 AvatarInitials = AccountUser.Initials(saved.AvatarInitials, saved.DisplayName),
             }, saved.ExpiresAt);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            state = FileState.Missing;
+            return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or CryptographicFailure)
         {
@@ -102,16 +119,19 @@ public sealed class TokenStore(string path)
             return WriteResult.Failed;
         }
 
-        if (!Owns(expected, site))
+        var current = ReadFile(site, dropIncompatible: false, out var state);
+        if (state == FileState.Unreadable)
+        {
+            return WriteResult.Failed;
+        }
+
+        if (expected is null ? state != FileState.Missing : current?.RefreshToken != expected)
         {
             return WriteResult.Superseded;
         }
 
         return WriteFile(refreshToken, user, expiresAt, site) ? WriteResult.Stored : WriteResult.Failed;
     }
-
-    private bool Owns(string? expected, string site) =>
-        expected is null ? !File.Exists(path) : ReadFile(site, dropIncompatible: false)?.RefreshToken == expected;
 
     private bool WriteFile(string refreshToken, AccountUser user, DateTime? expiresAt, string site)
     {
@@ -202,30 +222,88 @@ public sealed class TokenStore(string path)
         }
     }
 
-    internal void DeleteIfCurrent(string expected, string site)
+    internal Removal DeleteIfCurrent(string expected, string site)
     {
         using var gate = Enter();
-        if (gate is not null && Owns(expected, site))
+        if (gate is not null)
         {
-            DeleteFile();
+            var current = ReadFile(site, dropIncompatible: false, out var state);
+            if (state != FileState.Unreadable && (current?.RefreshToken != expected || DeleteFile()))
+            {
+                return Removal.Done;
+            }
+        }
+
+        // Even when another program has the credential file open, the next start must not restore this session.
+        // Store only its digest. Another sign-in has a different token and is never deleted on its behalf.
+        try
+        {
+            // Several instances may sign out offline while the credential is locked. No write can replace an
+            // earlier request. A concurrent reader unable to open the marker also refuses to restore the file.
+            var options = new FileStreamOptions { Mode = FileMode.Append, Access = FileAccess.Write, Share = FileShare.None };
+            if (!OperatingSystem.IsWindows())
+            {
+                options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            }
+
+            using var file = new FileStream(SignOutPath, options);
+            file.Write(Digest(expected));
+            file.Flush(flushToDisk: true);
+            return Removal.Deferred;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Diag.Info($"account: cannot remember pending sign-out ({ex.GetType().Name})");
+            return Removal.Failed;
         }
     }
 
-    private void DeleteFile()
+    private string SignOutPath => path + ".signed-out";
+
+    private static byte[] Digest(string token) => SHA256.HashData(Encoding.UTF8.GetBytes(token));
+
+    private bool SignedOut(string token)
     {
-        TryDelete(path);
-        TryDelete(TempPath);
+        try
+        {
+            using var file = File.OpenRead(SignOutPath);
+            var expected = Digest(token);
+            Span<byte> digest = stackalloc byte[SHA256.HashSizeInBytes];
+            while (file.Position < file.Length)
+            {
+                file.ReadExactly(digest);
+                if (digest.SequenceEqual(expected))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return false;
+        }
     }
 
-    private static void TryDelete(string file)
+    private bool DeleteFile()
+    {
+        var deleted = TryDelete(path);
+        TryDelete(TempPath);
+        return deleted;
+    }
+
+    private static bool TryDelete(string file)
     {
         try
         {
             File.Delete(file);
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Diag.Error("account: could not delete the saved session", ex);
+            return false;
         }
     }
 

@@ -31,6 +31,8 @@ public sealed partial class AccountService
         "INVALID_GRANT" or "INVALID_ACCESS_TOKEN" or "WRONG_ACCOUNT" => "Core.Account.Error.SignInEnded",
         "INSUFFICIENT_SCOPE" => "Core.Account.Error.InsufficientScope",
         "BAD_RESPONSE" => "Core.Account.Error.BadResponse",
+        "SIGN_OUT_FAILED" => "Core.Account.Error.SignOutFailed",
+        "SIGN_OUT_DEFERRED" => "Core.Account.Error.SignOutDeferred",
         "SIGNED_OUT" => "Core.Account.Error.SignedOut",
         _ => "Core.Account.Error.Other",
     }));

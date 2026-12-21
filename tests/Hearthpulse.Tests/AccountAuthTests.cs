@@ -16,7 +16,7 @@ namespace Hearthpulse.Tests;
 /// countdown and expiry, revoke on sign-out (also offline) and the three-day renewal banner. A fake site, no network.
 /// </summary>
 [Collection(nameof(GlobalLanguage))]
-public sealed class AccountAuthTests : IDisposable
+public sealed partial class AccountAuthTests : IDisposable
 {
     private const string Site = "https://site.test";
     private readonly string _dir = TestDataFolder.Scratch("account-auth");

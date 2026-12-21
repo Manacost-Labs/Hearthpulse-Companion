@@ -141,6 +141,7 @@
   "Settings.Account.OpenProfile": "Open profile on the site",
   "Settings.Account.Subscription": "Subscription and limits",
   "Settings.Account.SignInAgain": "Renew sign-in",
+  "Settings.Account.RetrySignOut": "Retry sign-out",
   "Settings.Account.SignOut": "Sign out",
   "Settings.Account.SignedOutCaption": "Opens the sign-in page in your browser. The tracker works the same without an account.",
   "Settings.Account.SignedOutText": "Sign in and your games go to your profile on hearthpulse.net. You sign in with a code in your browser, by mail, Telegram, Google, Discord or Yandex; the app never sees a password. The tracker works the same without an account.",

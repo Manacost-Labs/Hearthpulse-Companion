@@ -130,6 +130,13 @@ does not read, store, log or show it. `source` lists the providers that grant ac
   `account.dat.lock` file. No network request holds the lock. A late refresh,
   profile reply or sign-out cannot replace or remove a newer saved session.
   A superseded refresh ends only the current instance's session.
+  If a file is busy during a successful rotation the new token stays in memory. The next
+  successful refresh can write it if the saved token is still ours.
+  If local deletion is blocked, the app appends only the saved token's SHA-256 digest
+  to a local `account.dat.signed-out` file. On startup it will never restore that token.
+  It retries the deletion under the lock and removes the marker after cleanup.
+  A different token remains valid. If both deletion and the marker fail, the account
+  page warns that the session might return and offers a retry.
 
 ## Paid access (`Entitlements`)
 

@@ -2,6 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Hearthpulse.Core.Arena;
+using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.UI;
 using Hearthpulse.UI.Controls;
@@ -52,10 +54,13 @@ internal static partial class OffscreenRenderer
             if (view.GetVisualDescendants().OfType<StatsLineChart>().FirstOrDefault(c => c.Name == "RatingChart") is { } chart)
             {
                 var wide = bgPoints.ToList();
-                wide[index] = WideBoardSample.Apply((BgGamePoint)wide[index]);
+                wide[index] = WideBoardSample.Apply((BgGamePoint)wide[index], host.Cards);
                 chart.SetCurrentValue(StatsLineChart.PointsProperty, wide);
                 view.HoverBattlegroundsGame(index);
                 await Save(main, Path.Combine(folder, "main-battlegrounds-hover-wide.png"));
+                main.Width = 1040;
+                await Save(main, Path.Combine(folder, "main-battlegrounds-hover-1040.png"));
+                main.Width = 1260;
                 chart.SetCurrentValue(StatsLineChart.PointsProperty, bgPoints);
             }
 
@@ -109,15 +114,21 @@ internal static partial class OffscreenRenderer
 /// <summary>A late game's final board for the rating chart's hover card: stats from three to five digits, a long hero name.</summary>
 internal static class WideBoardSample
 {
-    public static BgGamePoint Apply(BgGamePoint point) => point with
+    public static BgGamePoint Apply(BgGamePoint point, CardDb cards) => point with
     {
         HeroName = Loc.Instance.Language == Loc.Russian
             ? "Ноздорму на курорте в бухте Злачной Тени"
             : "Nozdormu on vacation at the Gilded Cove!",
         Board = [.. new[] { (186, 195), (373, 138), (955, 955), (1240, 1300), (12_500, 9800), (9999, 10_000), (99_960, 7) }
-            .Select((s, i) => new BoardMinionRow(
-                point.Board.Count > 0 ? point.Board[i % point.Board.Count].CardId : "BG21_001",
-                point.Board.Count > 0 ? point.Board[i % point.Board.Count].Name : "Minion",
-                s.Item1, s.Item2, Golden: i % 3 == 0))],
+            .Select((s, i) =>
+            {
+                var id = point.Board.Count > 0 ? point.Board[i % point.Board.Count].CardId : "BG21_001";
+                var name = point.Board.Count > 0 ? point.Board[i % point.Board.Count].Name : "Minion";
+                var golden = i % 3 == 0;
+                return new BoardMinionRow(id, name, s.Item1, s.Item2, golden)
+                {
+                    Face = MinionFaces.Build(cards, id, s.Item1, s.Item2, golden, FaceMarks.None),
+                };
+            })],
     };
 }

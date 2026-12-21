@@ -20,5 +20,18 @@
   "Settings.Counters.Card": "In-game counters",
   "Settings.Counters.Note": "Counts your cards depend on: corpses, Overload, Jade Golem and more.",
   "Settings.Mulligan.Title": "Mulligan",
-  "Settings.Mulligan.Note": "Opening-hand card stats for your deck's archetype."
+  "Settings.Mulligan.Note": "Opening-hand card stats for your deck's archetype.",
+  "Settings.Account.Note": "Your hearthpulse.net sign-in and the link to the site.",
+  "Settings.Account.GamesNote": "Sending your games to your profile on the site.",
+  "Settings.Account.ReplaysNote": "Replays you uploaded from History.",
+  "Settings.Account.LimitsNote": "Your subscription and the daily limit on community stats.",
+  "Settings.Account.CrashNote": "Reports of the app's errors; they need no sign-in.",
+  "Settings.Data.SharingTitle": "Data sharing",
+  "Settings.Data.SharingNote": "What the app sends from this computer.",
+  "Settings.Data.FolderNote": "Game history, replays, settings and logs on this computer.",
+  "Settings.Data.ClientNote": "Rating, collection and everything the game's logs leave out.",
+  "Settings.About.UpdatesTitle": "Version and updates",
+  "Settings.About.UpdatesNote": "Which version you have and whether a newer one is out.",
+  "Settings.About.LegalTitle": "Sources and licences",
+  "Settings.About.LegalNote": "Where the app gets its data and the terms it runs under."
 }

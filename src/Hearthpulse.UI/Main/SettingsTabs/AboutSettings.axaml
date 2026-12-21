@@ -39,10 +39,16 @@
         </Style>
     </UserControl.Styles>
     <StackPanel>
-        <Border Classes="settingsSection" Margin="0,0,0,24">
+        <!-- The section's head: its name (nothing here has a default to reset) -->
+        <DockPanel Classes="settingsHead">
+            <TextBlock Text="{i:Loc Settings.Tab.About}" Classes="h2 settingsHeadTitle" />
+        </DockPanel>
+
+        <!-- The version and updates first: what players come here for; the description and credits in the next card -->
+        <Border Classes="card settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.About.Title}" Size="12" Margin="0,0,0,10" />
-                <!-- The version and updates first: what players come here for; the description and credits under them -->
+                <c:Ornament Text="{i:Loc Settings.About.UpdatesTitle}" Size="13" />
+                <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.About.UpdatesNote}" />
                 <TextBlock Text="{Binding VersionText}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" />
                 <TextBlock x:Name="UpdateStatusLine" Text="{Binding UpdateStatus}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="0,2,0,0" TextWrapping="Wrap"
                            AutomationProperties.LiveSetting="Polite" />
@@ -91,7 +97,15 @@
                 </StackPanel>
                 <TextBlock Text="{Binding ParseErrorsText}" FontSize="{StaticResource FontSizeSmall}" Margin="0,2,0,0" TextWrapping="Wrap" Foreground="{StaticResource Negative}"
                            IsVisible="{Binding ParseErrorsText, Converter={StaticResource Truthy}}" />
-                <TextBlock TextWrapping="Wrap" Classes="caption" Text="{i:Loc Settings.About.TextCrossPlatform}" Margin="0,16,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- What the app reads, credits, data sources and licences -->
+        <Border Classes="card settingsCard">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.About.LegalTitle}" Size="13" />
+                <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.About.LegalNote}" />
+                <TextBlock TextWrapping="Wrap" Classes="caption" Text="{i:Loc Settings.About.TextCrossPlatform}" />
                 <TextBlock Text="{i:Loc Settings.About.FontsCrossPlatform}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="0,8,0,0" TextWrapping="Wrap" />
                 <TextBlock Text="{i:Loc Settings.About.Icons}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="0,4,0,0" TextWrapping="Wrap" />
                 <TextBlock Text="{i:Loc Settings.Sources.Text}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="0,4,0,0" TextWrapping="Wrap" />
@@ -111,12 +125,12 @@
             </StackPanel>
         </Border>
         <!-- "Report a problem" (docs/report-a-problem.md); WPF twin: AboutSettings.xaml -->
-        <Border Name="FeedbackCard" Classes="settingsSection">
+        <Border Name="FeedbackCard" Classes="card settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Report.Card.Title}" Size="12" Margin="0,0,0,12" />
-                <TextBlock Text="{i:Loc Report.Card.Text}" TextWrapping="Wrap" Classes="caption" />
+                <c:Ornament Text="{i:Loc Report.Card.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Report.Card.Text}" Classes="caption cardNote" />
                 <Button Name="ReportProblemButton" Classes="ghost" Content="{i:Loc Report.Open}" Click="OnReportProblem"
-                        ToolTip.Tip="{i:Loc Report.OpenTip}" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                        ToolTip.Tip="{i:Loc Report.OpenTip}" HorizontalAlignment="Left" />
             </StackPanel>
         </Border>
     </StackPanel>

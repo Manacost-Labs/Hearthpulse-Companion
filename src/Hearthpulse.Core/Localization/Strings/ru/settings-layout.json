@@ -20,5 +20,18 @@
   "Settings.Counters.Card": "Счётчики в игре",
   "Settings.Counters.Note": "Счёт, от которого зависят карты: трупы, перегрузка, нефритовый голем и другое.",
   "Settings.Mulligan.Title": "Муллиган",
-  "Settings.Mulligan.Note": "Статистика карт стартовой руки для архетипа вашей колоды."
+  "Settings.Mulligan.Note": "Статистика карт стартовой руки для архетипа вашей колоды.",
+  "Settings.Account.Note": "Вход на hearthpulse.net и связь с сайтом.",
+  "Settings.Account.GamesNote": "Отправка ваших игр в профиль на сайте.",
+  "Settings.Account.ReplaysNote": "Реплеи, которые вы загрузили из Истории.",
+  "Settings.Account.LimitsNote": "Ваша подписка и дневной лимит статистики сообщества.",
+  "Settings.Account.CrashNote": "Отчёты об ошибках приложения; вход для них не нужен.",
+  "Settings.Data.SharingTitle": "Отправка данных",
+  "Settings.Data.SharingNote": "Что приложение отправляет с этого компьютера.",
+  "Settings.Data.FolderNote": "История игр, реплеи, настройки и логи на этом компьютере.",
+  "Settings.Data.ClientNote": "Рейтинг, коллекция и всё, чего нет в логах игры.",
+  "Settings.About.UpdatesTitle": "Версия и обновления",
+  "Settings.About.UpdatesNote": "Какая у вас версия и есть ли новая.",
+  "Settings.About.LegalTitle": "Источники и лицензии",
+  "Settings.About.LegalNote": "Откуда приложение берёт данные и на каких условиях работает."
 }

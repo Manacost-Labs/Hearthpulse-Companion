@@ -84,6 +84,20 @@ public static class MinionFaces
         };
     }
 
+    private static readonly (FaceMarks Mark, string Tag)[] MarkTags =
+    [
+        (FaceMarks.Taunt, "TAUNT"),
+        (FaceMarks.DivineShield, "DIVINE_SHIELD"),
+        (FaceMarks.Windfury, "WINDFURY"),
+        (FaceMarks.MegaWindfury, "MEGA_WINDFURY"),
+        (FaceMarks.Reborn, "REBORN"),
+        (FaceMarks.Poisonous, "POISONOUS"),
+        (FaceMarks.Venomous, "VENOMOUS"),
+        (FaceMarks.Stealth, "STEALTH"),
+    ];
+
+    private static readonly Dictionary<string, FaceMarks> TagToMark = MarkTags.ToDictionary(x => x.Tag, x => x.Mark, StringComparer.Ordinal);
+
     /// <summary>GameTag names (TAUNT, DIVINE_SHIELD, WINDFURY, MEGA_WINDFURY, REBORN, POISONOUS, VENOMOUS, STEALTH) to marks; unknown names ignored.</summary>
     public static FaceMarks MarksOf(IEnumerable<string> tags)
     {
@@ -91,21 +105,34 @@ public static class MinionFaces
         var marks = FaceMarks.None;
         foreach (var tag in tags)
         {
-            marks |= tag switch
+            if (TagToMark.TryGetValue(tag, out var mark))
             {
-                "TAUNT" => FaceMarks.Taunt,
-                "DIVINE_SHIELD" => FaceMarks.DivineShield,
-                "WINDFURY" => FaceMarks.Windfury,
-                "MEGA_WINDFURY" => FaceMarks.MegaWindfury,
-                "REBORN" => FaceMarks.Reborn,
-                "POISONOUS" => FaceMarks.Poisonous,
-                "VENOMOUS" => FaceMarks.Venomous,
-                "STEALTH" => FaceMarks.Stealth,
-                _ => FaceMarks.None,
-            };
+                marks |= mark;
+            }
         }
 
         return Exclusive(marks);
+    }
+
+    /// <summary>Supported <see cref="FaceMarks"/> as <see cref="GameTag"/> names (Taunt, Divine Shield, Windfury/Mega, Reborn, Poisonous/Venomous, Stealth).</summary>
+    public static IReadOnlyList<string> TagsOf(FaceMarks marks)
+    {
+        marks = Exclusive(marks);
+        if (marks == FaceMarks.None)
+        {
+            return [];
+        }
+
+        var tags = new List<string>(4);
+        foreach (var (mark, tag) in MarkTags)
+        {
+            if ((marks & mark) == mark)
+            {
+                tags.Add(tag);
+            }
+        }
+
+        return tags;
     }
 
     // The game shows one wind and one poison: Mega-Windfury over Windfury, Poisonous over Venomous.

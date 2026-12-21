@@ -137,6 +137,20 @@ public sealed class MinionFaceTests
     }
 
     [Fact]
+    public void Tags_of_marks_round_trip_and_skip_deathrattle()
+    {
+        var marks = FaceMarks.Taunt | FaceMarks.DivineShield | FaceMarks.Windfury | FaceMarks.MegaWindfury
+            | FaceMarks.Reborn | FaceMarks.Poisonous | FaceMarks.Venomous | FaceMarks.Stealth | FaceMarks.Deathrattle;
+        var tags = MinionFaces.TagsOf(marks);
+
+        Assert.Equal(["TAUNT", "DIVINE_SHIELD", "MEGA_WINDFURY", "REBORN", "POISONOUS", "STEALTH"], tags);
+        Assert.Equal(FaceMarks.Taunt | FaceMarks.DivineShield | FaceMarks.MegaWindfury | FaceMarks.Reborn | FaceMarks.Poisonous | FaceMarks.Stealth,
+            MinionFaces.MarksOf(tags));
+        Assert.Empty(MinionFaces.TagsOf(FaceMarks.None));
+        Assert.Empty(MinionFaces.TagsOf(FaceMarks.Deathrattle));
+    }
+
+    [Fact]
     public void Build_keeps_the_identity_stats_damage_and_tier_it_was_given()
     {
         var face = MinionFaces.Build(Cards, "BGS_071", 4, 1, true, FaceMarks.Stealth, damaged: true, tier: 3);

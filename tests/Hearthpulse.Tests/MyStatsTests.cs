@@ -1,7 +1,12 @@
 using System.Text.Json;
+using Hearthpulse.Core;
+using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
+using Hearthpulse.Core.Power;
 using Hearthpulse.Core.Stats;
+using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Tests;
 
@@ -442,5 +447,157 @@ public sealed class MyStatsBoardTests
         Assert.Equal(Hearthpulse.Core.Battlegrounds.StatTone.Buffed, minion.Face.AttackTone);
         Assert.Equal(Hearthpulse.Core.Battlegrounds.StatTone.Buffed, minion.Face.HealthTone);
         Assert.True(minion.Face.Has(Hearthpulse.Core.Battlegrounds.FaceMarks.Deathrattle));
+    }
+
+    [Fact]
+    public void Final_board_saves_and_reads_keyword_marks_and_ignores_unknown_fields()
+    {
+        var parser = new PowerParser(new DateOnly(2026, 11, 20));
+        var tracker = new BattlegroundsTracker { Cards = CardDb.Empty };
+        parser.AddListener(tracker);
+        string[] lines =
+        [
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - CREATE_GAME",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     GameEntity EntityID=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -         tag=CARDTYPE value=GAME",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     Player EntityID=2 PlayerID=1 GameAccountId=[hi=144115198130930503 lo=1]",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -         tag=CONTROLLER value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -         tag=CARDTYPE value=PLAYER",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -         tag=HERO_ENTITY value=10",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     Player EntityID=3 PlayerID=2 GameAccountId=[hi=0 lo=0]",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -         tag=CONTROLLER value=2",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -         tag=CARDTYPE value=PLAYER",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -         tag=BACON_DUMMY_PLAYER value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintGame() - GameType=GT_BATTLEGROUNDS",
+            "D 21:00:00.0000000 GameState.DebugPrintGame() - PlayerID=1, PlayerName=Me#1234",
+            "D 21:00:00.0000000 GameState.DebugPrintGame() - PlayerID=2, PlayerName=Bob",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - FULL_ENTITY - Creating ID=10 CardID=TB_BaconShop_HERO_41",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=CONTROLLER value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=CARDTYPE value=HERO",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ZONE value=PLAY",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=PLAYER_ID value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - FULL_ENTITY - Creating ID=20 CardID=BG28_300",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=CONTROLLER value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=CARDTYPE value=MINION",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ZONE value=PLAY",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ZONE_POSITION value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ATK value=12",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=HEALTH value=9",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=PREMIUM value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=TAUNT value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=DIVINE_SHIELD value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=REBORN value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - FULL_ENTITY - Creating ID=21 CardID=BG21_008",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=CONTROLLER value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=CARDTYPE value=MINION",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ZONE value=PLAY",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ZONE_POSITION value=2",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ATK value=3",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=HEALTH value=2",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=WINDFURY value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=MEGA_WINDFURY value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=POISONOUS value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=VENOMOUS value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=STEALTH value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - FULL_ENTITY - Creating ID=22 CardID=BG25_001",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=CONTROLLER value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=CARDTYPE value=MINION",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ZONE value=PLAY",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ZONE_POSITION value=3",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ATK value=4",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=HEALTH value=5",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - FULL_ENTITY - Creating ID=30 CardID=BG25_001",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=CONTROLLER value=2",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=CARDTYPE value=MINION",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ZONE value=PLAY",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ZONE_POSITION value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=ATK value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() -     tag=HEALTH value=1",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - TAG_CHANGE Entity=GameEntity tag=BOARD_VISUAL_STATE value=2 ",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - BLOCK_START BlockType=ATTACK Entity=[entityName=X id=20 zone=PLAY zonePos=1 cardId=BG28_300 player=1] EffectCardId=System.Collections.Generic.List`1[System.String] EffectIndex=0 Target=0 SubOption=-1 ",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - BLOCK_END",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - TAG_CHANGE Entity=Me#1234 tag=PLAYSTATE value=WON ",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - TAG_CHANGE Entity=10 tag=PLAYER_LEADERBOARD_PLACE value=1 ",
+            "D 21:00:00.0000000 GameState.DebugPrintPower() - TAG_CHANGE Entity=GameEntity tag=STATE value=COMPLETE ",
+        ];
+        foreach (var line in lines)
+        {
+            parser.Feed(line);
+        }
+
+        var record = GameRecords.Build(parser.Game!, tracker, CardDb.Empty, null, "test")!;
+        Assert.NotNull(record.FinalBoard);
+        using (var doc = JsonDocument.Parse(record.FinalBoard))
+        {
+            // Plain minions omit "marks" so the JSON stays backward-compatible.
+            Assert.False(doc.RootElement[2].TryGetProperty("marks", out _));
+        }
+
+        var parsed = BattlegroundsStats.FinalBoard(record);
+        Assert.Equal(3, parsed.Count);
+        Assert.Equal(FaceMarks.Taunt | FaceMarks.DivineShield | FaceMarks.Reborn, parsed[0].Marks);
+        Assert.Equal(FaceMarks.MegaWindfury | FaceMarks.Poisonous | FaceMarks.Stealth, parsed[1].Marks);
+        Assert.Equal(FaceMarks.None, parsed[2].Marks);
+
+        // Old records without "marks" read as FaceMarks.None; unknown fields and unknown mark names are ignored.
+        var mixed = new GameRecord
+        {
+            Key = "bg-mixed",
+            StartedAt = new DateTime(2026, 11, 20, 21, 0, 0),
+            EndedAt = new DateTime(2026, 11, 20, 21, 20, 0),
+            Mode = "Battlegrounds",
+            HeroCardId = "TB_BaconShop_HERO_41",
+            Placement = 1,
+            FinalBoard = """
+                [
+                  {"id":"BG28_300","atk":12,"hp":9,"gold":true},
+                  {"id":"BG21_008","atk":3,"hp":2,"gold":false,"marks":["WINDFURY","VENOMOUS","FUTURE_MARK",42],"futureField":true}
+                ]
+                """,
+        };
+        var mixedBoard = BattlegroundsStats.FinalBoard(mixed);
+        Assert.Equal(FaceMarks.None, mixedBoard[0].Marks);
+        Assert.Equal(FaceMarks.Windfury | FaceMarks.Venomous, mixedBoard[1].Marks);
+
+        // Existing consumers (pool and profile) ignore the new field cleanly.
+        var pool = Hearthpulse.Core.Pool.PoolDetails.FromHistory(record with { TavernTier = 5 }, null);
+        Assert.NotNull(pool);
+        Assert.Equal(3, pool.Board.Count);
+    }
+
+    [Fact]
+    public async Task Bg_rating_chart_passes_final_board_marks_and_printed_deathrattle_to_minion_faces()
+    {
+        var cards = CardDb.Parse("enUS", new MemoryStream(System.Text.Encoding.UTF8.GetBytes("""
+            [{"id":"BG21_001","dbfId":1001,"name":"Cord Puller","type":"MINION","attack":1,"health":1,"mechanics":["DEATHRATTLE"]}]
+            """)));
+        var history = HistoryStore.InMemory();
+        history.Add(new GameRecord
+        {
+            Key = "bg-marks-chart",
+            StartedAt = new DateTime(2026, 11, 20, 21, 0, 0),
+            EndedAt = new DateTime(2026, 11, 20, 21, 20, 0),
+            Mode = "Battlegrounds",
+            HeroCardId = "TB_BaconShop_HERO_41",
+            Placement = 1,
+            RatingBefore = 6000,
+            RatingAfter = 6080,
+            FinalBoard = """
+                [{"id":"BG21_001","atk":14,"hp":12,"gold":true,"marks":["TAUNT","DIVINE_SHIELD","REBORN"]}]
+                """,
+        });
+        var vm = new Hearthpulse.UI.Main.MainViewModel(history, new AppSettings(), TestDataFolder.App)
+        {
+            Background = Hearthpulse.UI.Infrastructure.BackgroundWork.Inline,
+            SaveSettings = _ => { },
+        };
+        vm.SetCards(cards);
+        await vm.RefreshAsync();
+
+        var point = Assert.IsType<Hearthpulse.UI.Main.BgGamePoint>(Assert.Single(vm.BgRatingChart));
+        var minion = Assert.Single(point.Board);
+        Assert.Equal(
+            FaceMarks.Taunt | FaceMarks.DivineShield | FaceMarks.Reborn | FaceMarks.Deathrattle,
+            minion.Face.Marks);
     }
 }

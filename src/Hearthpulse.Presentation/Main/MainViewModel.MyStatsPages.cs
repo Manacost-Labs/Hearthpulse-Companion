@@ -81,7 +81,7 @@ public sealed partial class MainViewModel
                 BattlegroundsStats.FinalBoard(p.Game)
                     .Select(m => new BoardMinionRow(m.CardId, cards.NameOf(m.CardId), m.Attack, m.Health, m.Golden)
                     {
-                        Face = MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, FaceMarks.None),
+                        Face = MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, m.Marks),
                     })
                     .ToList()))
             .ToList();

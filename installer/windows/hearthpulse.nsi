@@ -214,6 +214,42 @@ LangString ReceiptInUse ${LANG_RUSSIAN} "Не удалось прочитать 
   targetAvailable:
 !macroend
 
+; Full upgrades through 0.15.0 could leave several versions of this runtime component in place.
+; Do not claim a file just because it has the same name as one of the published builds.
+!macro RecordOldRuntime BUILD REVISION
+  StrCpy $3 "mscordaccore_amd64_amd64_10.0.${BUILD}.${REVISION}.dll"
+  ${If} ${FileExists} "$INSTDIR\$3"
+    ClearErrors
+    GetDLLVersion "$INSTDIR\$3" $4 $5
+    ${IfNot} ${Errors}
+      IntOp $6 ${BUILD} << 16
+      IntOp $6 $6 | ${REVISION}
+      ${If} $4 = 0x000A0000
+      ${AndIf} $5 = $6
+        FileWrite $0 "$3$\r$\n"
+        IfErrors closeFailedReceipt
+      ${EndIf}
+    ${EndIf}
+    ClearErrors
+  ${EndIf}
+!macroend
+
+; Only the 0.12.0 and 0.13.0 packages included these symbols. Avoid taking over matching
+; names on a clean install or a developer's PDB of a different size.
+!macro RemoveOldSymbols NAME SIZE
+  ClearErrors
+  FileOpen $3 "$INSTDIR\${NAME}" r
+  ${IfNot} ${Errors}
+    FileSeek $3 0 END $4
+    FileClose $3
+    ${IfNot} ${Errors}
+    ${AndIf} $4 = ${SIZE}
+      Delete "$INSTDIR\${NAME}"
+    ${EndIf}
+  ${EndIf}
+  ClearErrors
+!macroend
+
 ; Each full setup replaces the old uninstaller. Save the exact versioned names alongside delta
 ; additions before replacing any installed file. A silent update must fail if the list is busy.
 Function RecordPlayerFiles
@@ -226,19 +262,36 @@ Function RecordPlayerFiles
     IfErrors receiptFailed
     FileSeek $0 0 END
     IfErrors closeFailedReceipt
-    ; The 0.15.0 setup predated this list. Its signed manifest has one version-specific
-    ; runtime filename. Record it only when updating that registered installation.
-    ${If} $1 == "0.15.0"
-    ${AndIf} $2 == $INSTDIR
+    ; Only inspect earlier builds of the registered installation at this location.
+    ${If} $2 == $INSTDIR
     ${AndIf} ${FileExists} "$INSTDIR\${APP_EXE}"
-    ${AndIf} ${FileExists} "$INSTDIR\mscordaccore_amd64_amd64_10.0.1526.53008.dll"
-      FileWrite $0 "mscordaccore_amd64_amd64_10.0.1526.53008.dll$\r$\n"
-      IfErrors closeFailedReceipt
+      ${If} $1 == "0.12.0"
+      ${OrIf} $1 == "0.13.0"
+      ${OrIf} $1 == "0.14.0"
+      ${OrIf} $1 == "0.15.0"
+        !insertmacro RecordOldRuntime 1326 50504
+        ${If} $1 != "0.12.0"
+          !insertmacro RecordOldRuntime 1426 52326
+        ${EndIf}
+        ${If} $1 == "0.15.0"
+          !insertmacro RecordOldRuntime 1526 53008
+        ${EndIf}
+      ${EndIf}
     ${EndIf}
     !include "${UNINSTALL_LIST}.player"
     IfErrors closeFailedReceipt
     FileClose $0
     IfErrors receiptFailed
+    ${If} $2 == $INSTDIR
+    ${AndIf} ${FileExists} "$INSTDIR\${APP_EXE}"
+      ${If} $1 == "0.12.0"
+        !insertmacro RemoveOldSymbols Hearthpulse.pdb 237140
+        !insertmacro RemoveOldSymbols Hearthpulse.Core.pdb 476692
+      ${ElseIf} $1 == "0.13.0"
+        !insertmacro RemoveOldSymbols Hearthpulse.pdb 287676
+        !insertmacro RemoveOldSymbols Hearthpulse.Core.pdb 549540
+      ${EndIf}
+    ${EndIf}
     Return
   closeFailedReceipt:
     FileClose $0
@@ -365,9 +418,6 @@ Section "$(SecAppName)" SecApp
   SectionIn RO
   SetOutPath "$INSTDIR"
   Call RecordPlayerFiles
-  ; Debug symbols that 0.13.0 and earlier installed; the build no longer ships them and the uninstall list skips them.
-  Delete "$INSTDIR\Hearthpulse.pdb"
-  Delete "$INSTDIR\Hearthpulse.Core.pdb"
   File /r "${SOURCE_DIR}\*.*"
   ; Every file is this version's now: a backup or copy a failed delta update left next to the folder (DeltaUpdate.cs)
   ; is no longer needed.

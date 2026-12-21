@@ -165,18 +165,39 @@ internal sealed class IllTakeThat : CombatEffect
 /// fire it at a random enemy minion." (mechanics START_OF_COMBAT.)
 /// </summary>
 /// <remarks>
-/// With room on the board at Start of Combat the shot resolves before the capture, which shows its result: nothing is left
-/// to simulate. With a full board it waits for room during the fight; which minion is loaded and what "fire it" does are
-/// not established (the one log with this power, 2026-11-15 20:36, is the opponent's and shows no shot): the fight is then
-/// missing_input, never a guess. A full board at capture stands for a full board at Start of Combat (deaths at Start of
-/// Combat may have made room since: then the shot already happened, which this counts as missing_input too).
+/// Power.log 15.12 15:06 #2/14: CARD_TARGET shows a 54/51 Wildfire Elemental in our shop (L923123).
+/// Only after a death frees a slot does the power clear its activation and summon that 54/51 (L938737).
 /// </remarks>
 [CardEffect("BG22_HERO_000p_Alt")]
 internal sealed class LockAndLoad : CombatEffect
 {
-    public const int FullBoard = 7;
+    public const string Id = "BG22_HERO_000p_Alt";
+    public const string Activated = "BACON_HERO_POWER_ACTIVATED";
 
-    public override string? CapturedInput => "место на доске в начале боя: есть — выстрел разрешён до снимка; полная доска — заряженное существо и выстрел не в снимке";
+    public override string? CapturedInput => "выбранное в таверне существо до выстрела (SimSide.RemovedByExtras), только у своего героя";
 
-    public override bool HasInputs(SimSide side, string cardId) => side.Minions.Count < FullBoard && side.DeathsBeforeCapture.Count == 0;
+    public override bool HasInputs(SimSide side, string cardId) =>
+        side.ExtraTag(cardId, Activated) == 0 || LoadedShot(side) is not null ||
+        (side.Minions.Count < Side.MaxMinions && side.DeathsBeforeCapture.Count == 0);
+
+    // Older captures may contain the victims of a shot in RemovedByExtras. Only an activated power has a pick.
+    private static SimMinion? LoadedShot(SimSide side) =>
+        side.ExtraTag(Id, Activated) == 1 && PlayerCards.Owed(side, Id) is [{ Health: > 0 } shot] ? shot : null;
+
+    public override void OnFightStart(Fight fight, Unit self) =>
+        self.Counter = !self.Side.IsOpponent && LoadedShot(self.Side.Info) is not null ? 1 : 0;
+
+    public override void AfterDeathPhase(Fight fight, Unit self)
+    {
+        if (self.Counter == 0 || self.Side.IsFull || LoadedShot(self.Side.Info) is not { } loaded)
+        {
+            return;
+        }
+
+        self.Counter = 0;
+        if (fight.Summon(self.Side, PlayerCards.CopyOf(loaded, self.CardId), self.Side.Count) is { } shot)
+        {
+            fight.AttackSoon(shot);
+        }
+    }
 }

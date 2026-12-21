@@ -63,8 +63,8 @@ internal sealed record ReplayedFight(string Key, int Turn, string Result, int Lo
     /// <summary>
     /// The replayed fight's result (Win, Tie, Loss from the player's side) and the hero damage it gives by
     /// <see cref="DamageRules"/>; empty when the replay stopped early. A clean replay whose result and damage are the
-    /// log's shows that the rules and inputs give the real outcome once the random decisions are the log's: a missed
-    /// forecast of such a fight comes from chance, not from the engine.
+    /// log's is consistent with the recorded decisions. It can still depend on estimates or miss an effect that
+    /// did not affect these boards.
     /// </summary>
     public string SimResult { get; init; } = string.Empty;
 
@@ -76,6 +76,14 @@ internal sealed record ReplayedFight(string Key, int Turn, string Result, int Lo
 
     /// <summary>The random decisions the log made in this fight: kind, number of candidates, index picked.</summary>
     public IReadOnlyList<(ChoiceKind Kind, int Count, int Pick)> Decisions { get; init; } = [];
+
+    /// <summary>Inputs still estimated after applying what the completed log revealed.</summary>
+    public IReadOnlyList<string> Estimates { get; init; } = [];
+
+    /// <summary>Effects or inputs flagged by the engine on either board, even if they did not affect the result.</summary>
+    public int? Unsimulated { get; init; }
+
+    public string InputGroup => Unsimulated is null ? "unchecked" : Estimates.Count > 0 ? "estimated" : Unsimulated > 0 ? "unresolved" : "strict";
 
     /// <summary>The replay gave the log's result and, for a decided fight, its hero damage.</summary>
     public bool OutcomeMatches => SimResult == Result && (Result == "Tie" || SimDamage == LogDamage);
@@ -93,7 +101,7 @@ internal sealed record ReplayedFight(string Key, int Turn, string Result, int Lo
 internal static class FightReplay
 {
     /// <summary>Replays <paramref name="fight"/>; a fight without a transcript gives null.</summary>
-    public static ReplayedFight? Replay(string key, SavedFight fight, CardDb cards, EffectRegistry? effects = null)
+    public static ReplayedFight? Replay(string key, SavedFight fight, CardDb cards, EffectRegistry? effects = null, bool includeInputs = false)
     {
         if (fight.Transcript is not { } transcript)
         {
@@ -127,6 +135,17 @@ internal static class FightReplay
             LogDamage = fight.Result switch { "Win" => fight.DamageDealt, "Loss" => fight.DamageTaken, _ => 0 },
             Decisions = recorder.Decisions,
         };
+        if (includeInputs)
+        {
+            // Only the calibration report inspects unresolved inputs. Opening a round needs the replay alone.
+            replayed = replayed with
+            {
+                Estimates = CombatSimulator.ExplainEstimates(ours, false).Concat(CombatSimulator.ExplainEstimates(theirs, true))
+                    .Select(e => e.Input).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(),
+                Unsimulated = CombatSimulator.Explain(ours, false, effects).Count + CombatSimulator.Explain(theirs, true, effects).Count,
+            };
+        }
+
         if (result is null)
         {
             return replayed;

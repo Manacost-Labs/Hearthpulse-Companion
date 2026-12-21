@@ -57,6 +57,12 @@ internal static class SimEstimates
     public static IReadOnlyList<SimEstimate> For(SimSide side, bool isOpponent, Dictionary<string, int> tags, SimSide? local)
     {
         var estimates = new List<SimEstimate>();
+        if (side.Minions.Any(m => m.EstimatedDeathrattle is not null))
+        {
+            estimates.Add(new SimEstimate(SimInputs.MagneticDeathrattle, 1, 0,
+                "Polarizing Beatboxer: the copied Magnetic modules are hidden, assume one ordinary Auto Assembler"));
+        }
+
         if (side.LobbyTribes == Tribe.None && side.Minions.Any(m => m.CardId == Ghastcoiler))
         {
             estimates.Add(new SimEstimate(SimInputs.LobbyTribes, 0, 0, "lobby tribes not read from the client: every tribe of the pool"));
@@ -77,7 +83,7 @@ internal static class SimEstimates
         if (!isOpponent)
         {
             // Our own values are on our screen and our player entity carries every one (a tag never set is 0).
-            return estimates;
+            return SimInputs.WithCombatEstimates(side, estimates, isOpponent);
         }
 
         foreach (var (card, total) in ProgressCards)
@@ -117,13 +123,7 @@ internal static class SimEstimates
         }
 
         BeetleStats(side, local, estimates);
-        if (side.Minions.FirstOrDefault(m => m.CardId == SimInputs.NelliesShip) is { } ship)
-        {
-            estimates.Add(new SimEstimate(SimInputs.ShipCrew, ship.Golden ? 2 : 1, 0,
-                                          "the ship's Discovered crew is hidden from the player: a random Pirate up to their Tavern tier"));
-        }
-
-        return estimates;
+        return SimInputs.WithCombatEstimates(side, estimates, isOpponent);
     }
 
     /// <summary>Prestidigitation, The Great Akazamzarak's hero power: "Choose a Secret. Put it into the battlefield."</summary>

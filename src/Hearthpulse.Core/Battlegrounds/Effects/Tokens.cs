@@ -77,11 +77,19 @@ public static class Tokens
     /// <summary>1/1 Beast (golden 2/2, BG37_330_Gt). U'cha the Mighty summons it with its own stats.</summary>
     public static SimMinion Monkey(bool golden = false) => golden ? s_goldenMonkey : s_monkey;
 
-    /// <summary>A token with printed stats; golden doubles them.</summary>
+    /// <summary>A summoned card. Golden doubles the stats but never the Tavern tier.</summary>
     public static SimMinion Make(string cardId, int attack, int health, Tribe tribes, bool golden = false, Keyword keywords = Keyword.None,
                                  CardMechanic mechanics = CardMechanic.None)
     {
         var factor = golden ? 2 : 1;
-        return SimMinion.Create(cardId, attack * factor, health * factor, tribes, keywords, golden, mechanics);
+        // A summon can itself be a Tavern card. Every surviving Sewer Rat adds 2 damage (15.12 12:24 #5/15).
+        var tier = cardId switch
+        {
+            SewerRatId or EternalKnightId or Ongoing.AncestralAutomaton.Id => 2,
+            TastyLobsterId => 3,
+            Player.FrostyGlobe.FrostlingId or Timewarped.TimewarpedNightmare.Id or Timewarped.TimewarpedReplicator.Id => 5,
+            _ => 1,
+        };
+        return SimMinion.Create(cardId, attack * factor, health * factor, tribes, keywords, golden, mechanics) with { TechLevel = tier };
     }
 }

@@ -14,6 +14,25 @@ namespace Hearthpulse.Tests.Sim;
 /// </summary>
 public sealed class DuosCaptureTests
 {
+    private static SimSide Reload(SimSide ours)
+    {
+        var directory = TestDataFolder.Scratch("hp-duos");
+        try
+        {
+            var store = new CombatCaptureStore(directory);
+            var file = new SavedCaptures
+            {
+                Duos = true,
+                Fights = [new SavedFight { Ours = ours, OursInputs = SavedInputs.Of(ours) }],
+            };
+            return Assert.Single(store.Load(store.Save("20261215122400|duo", file)!)!.Fights).Ours;
+        }
+        finally
+        {
+            TestDataFolder.TryDelete(directory);
+        }
+    }
+
     private const int Me = 5;
     private const int Them = 13;
 
@@ -188,6 +207,10 @@ public sealed class DuosCaptureTests
         Assert.Equal(OwnId, second.PlayerId);
         Assert.Equal(new[] { (5, 5), (3, 3) }, second.Minions.Select(m => (m.Attack, m.Health)));
         Assert.Equal("BG32_236", Assert.Single(second.Hand).CardId);
+        var restored = Reload(capture.Ours);
+        Assert.Equal(PartnerId, restored.PlayerId);
+        Assert.Equal(OwnId, restored.Teammate!.PlayerId);
+        Assert.Equal("BG32_236", Assert.Single(restored.Teammate.Hand).CardId);
         // P3 m2: this board is exact (taken this turn as the combat began), so it is no "last seen" estimate.
         Assert.DoesNotContain(second.Estimates, e => e.Input == SimInputs.DuosPartnerBoard);
         Assert.DoesNotContain(CombatSimulator.ExplainEstimates(capture.Ours, isOpponent: false), e => e.Input == SimInputs.DuosPartnerBoard);
@@ -213,7 +236,8 @@ public sealed class DuosCaptureTests
             .Minion(52, "BG25_001", Them, 1, 5, 5)
             .Attack(41, Me);
 
-        var second = log.Replay().LastCapture!.Ours.Teammate!;
+        var ours = log.Replay().LastCapture!.Ours;
+        var second = ours.Teammate!;
 
         Assert.Equal(OwnId, second.PlayerId);
         Assert.Contains(Trinket, second.Extras);
@@ -221,6 +245,43 @@ public sealed class DuosCaptureTests
         var minion = Assert.Single(second.Minions);
         Assert.Equal(71, minion.EntityId);
         Assert.False(minion.SummonedInCombat);
+        var restored = Reload(ours).Teammate!;
+        Assert.Equal(3, restored.ExtraTag(Trinket, "TAG_SCRIPT_DATA_NUM_1"));
+        Assert.False(Assert.Single(restored.Minions).SummonedInCombat);
+    }
+
+    [Fact]
+    public void When_our_partner_leads_our_bassgill_can_still_summon_from_hand_after_a_local_save()
+    {
+        var ours = Game(duos: true).Turn(1)
+            .Minion(42, "BG32_236", Me, 1, 1, 1)
+            .CombatStarts(30, FirstOpponentId).Leaves(42, Me).ShowsHero(Me, 32, PartnerId)
+            .Minion(41, "BG25_001", Me, 1, 1, 1)
+            .Minion(52, "BG25_001", Them, 1, 5, 5)
+            .Attack(41, Me).Replay().LastCapture!.Ours;
+        var local = ours.Teammate! with
+        {
+            Minions = [SimMinion.Create("BG26_350", 1, 1, Tribe.Murloc)],
+            Hand = [SimMinion.Create("LOCAL_MURLOC", 12, 12, Tribe.Murloc) with
+                { EnchantmentValues = [new SimEnchantment("LOCAL_BONUS") { Attack = 3 }] }],
+            PlayerEnchantments = [new SimEnchantment("LOCAL_PLAYER")],
+            Secrets = ["LOCAL_SECRET"],
+            Estimates = [new SimEstimate("local", 1, 0, "test")],
+        };
+        ours = ours with { Teammate = local };
+        foreach (var team in new[] { ours, Reload(ours) })
+        {
+            var result = SimTestKit.Fight(team, new SimSide([SimMinion.Create("ENEMY", 2, 5)]));
+            Assert.Equal(1, result.Outcome);
+            Assert.Equal("LOCAL_MURLOC", Assert.Single(result.Ours).CardId);
+            var restored = team.Teammate!;
+            Assert.Equal(3, Assert.Single(Assert.Single(restored.Hand).EnchantmentValues).Attack);
+            Assert.Equal(local.PlayerEnchantments, restored.PlayerEnchantments);
+            Assert.Equal(local.Secrets, restored.Secrets);
+            var estimate = Assert.Single(restored.Estimates);
+            Assert.Equal(("local", 1, 0, "test"), (estimate.Input, estimate.Value1, estimate.Value2, estimate.Basis));
+            Assert.Empty(estimate.Tags);
+        }
     }
 
     /// <summary>A trinket with an effect that reads its captured number (Fang Anklet: "+X/+X", TAG_SCRIPT_DATA_NUM_1/2).</summary>

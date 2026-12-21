@@ -201,7 +201,8 @@ public sealed class SourceCaptureCombatTranscriptTests : IDisposable
         Assert.Equal("pool/0123456789abcdef/1", pool.Key);
         Assert.True(replayed.Clean, replayed.First?.ToString());
         Assert.Equal((local.LogAttacks, local.Attacks, local.Ending, local.Result), (replayed.LogAttacks, replayed.Attacks, replayed.Ending, replayed.Result));
-        // The same fight scores in simcover too.
-        Assert.NotNull(SimSample.Score(Assert.Single(Assert.Single(PoolFights.Read(file, cards, today)).Fights), SimBudget.Quick));
+        var read = Assert.Single(Assert.Single(PoolFights.Read(file, cards, today)).Fights);
+        Assert.Null(SimSample.Score(read, SimBudget.Quick));
+        Assert.NotNull(SimSample.RetrospectiveScore(read, SimBudget.Quick));
     }
 }

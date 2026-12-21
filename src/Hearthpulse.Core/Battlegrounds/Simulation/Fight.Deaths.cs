@@ -5,6 +5,17 @@ namespace Hearthpulse.Core.Battlegrounds;
 /// <summary>Deaths in order, deathrattles and their multipliers, reborn, and summoning into the board.</summary>
 public sealed partial class Fight
 {
+    /// <summary>Whether this death phase includes a friendly Reborn. The copy may still fail to fit.</summary>
+    internal bool HasRebornThisPhase(Side side)
+    {
+        foreach (var dead in _dead)
+        {
+            if (dead.Side == side && dead.Reborn) return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Runs pending death phases now (the engine also does this after every step).</summary>
     public void ResolveDeaths()
     {
@@ -69,6 +80,8 @@ public sealed partial class Fight
 
                 foreach (var unit in dead)
                 {
+                    // 09.12 08:54 #12, events 29–45: C'Thun awakens, the Warden goes from 5 to 65, then hits for 65.
+                    Raise(unit.Side, Hook.DeathObjective, unit);
                     Raise(unit.Side, Hook.FriendlyDeath, unit);
                     Raise(unit.Enemy, Hook.EnemyDeath, unit);
                 }

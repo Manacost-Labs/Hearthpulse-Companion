@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Hearthpulse.Core.Battlegrounds.Effects;
+using Hearthpulse.Core.Battlegrounds.Effects.Deaths;
+using Hearthpulse.Core.Battlegrounds.Effects.Player;
 
 namespace Hearthpulse.Core.Battlegrounds;
 
@@ -26,6 +28,9 @@ public static class SimInputs
     /// <summary>A number on the opponent's trinket (its TAG_SCRIPT_DATA_NUM_1/2), which is not captured for them.</summary>
     public const string TrinketValue = "trinket_value";
 
+    /// <summary>A visible Magnetic Deathrattle whose source and number of copies are folded into one enchantment.</summary>
+    public const string MagneticDeathrattle = "magnetic_deathrattle";
+
     /// <summary>The lobby's tribes (random summons draw from them).</summary>
     public const string LobbyTribes = "lobby_tribes";
 
@@ -44,6 +49,45 @@ public static class SimInputs
 
     /// <summary>The crew of the opponent's Timewarped Nellie's Ship: a Discover pick the player does not see.</summary>
     public const string ShipCrew = "ship_crew";
+
+    /// <summary>The Tavern tier limiting the two parts of Festergut's Undead Creation.</summary>
+    public const string CreationTier = "creation_tier";
+
+    /// <summary>Board minions and exact copies still owed at capture. Ignore unrelated removed cards and stale memories.</summary>
+    internal static IEnumerable<SimMinion> CombatMinions(SimSide side)
+    {
+        foreach (var minion in side.Minions.Concat(PendingCopies(side)))
+        {
+            yield return minion;
+            if (minion.CardId != StitchedSalvager.Id) continue;
+            foreach (var copy in StitchedSalvager.Returning(minion)) yield return copy;
+        }
+    }
+
+    private static IEnumerable<SimMinion> PendingCopies(SimSide side)
+    {
+        if (side.RemovedByExtras.Count == 0) yield break;
+        if (side.Extras.Contains(RapidReanimation.Id) && RapidReanimation.Pending(side) is { } pending) yield return pending;
+        if (side.Extras.Contains(SoulFermenter.Id) && PlayerCards.Owed(side, SoulFermenter.Id) is { } removed)
+        {
+            foreach (var copy in removed) yield return copy;
+        }
+    }
+
+    internal static IReadOnlyList<SimEstimate> WithCombatEstimates(SimSide side, IReadOnlyList<SimEstimate> estimates, bool isOpponent)
+    {
+        if (isOpponent && !estimates.Any(e => e.Input == ShipCrew)
+            && CombatMinions(side).FirstOrDefault(m => m.CardId == NelliesShip && !m.IsUncrewedShip) is { } ship)
+        {
+            estimates = [.. estimates, new SimEstimate(ShipCrew, ship.Golden ? 2 : 1, 0,
+                         "the ship's Discovered crew is hidden from the player: a random Pirate up to their Tavern tier")];
+        }
+
+        return side.TavernTier <= 0 && CombatMinions(side).Any(m => m.CardId is "BG34_Giant_590" or "BG25_HERO_100_Buddy")
+            && !estimates.Any(e => e.Input == CreationTier)
+            ? [.. estimates, new SimEstimate(CreationTier, 6, 0, "unknown Tavern tier, drawing from all six tiers of Undead Creations")]
+            : estimates;
+    }
 
     /// <summary>
     /// The opponent's Secrets (The Great Akazamzarak, the Eleventh Hour anomaly): the player sees how many there are, not

@@ -11,7 +11,7 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 /// its registered effect becomes an off-board "sleeping" holder, see <see cref="DeityEffect"/>.</item>
 /// <item>The sleeping Deity's stats are the player's tags BACON_OLD_GOD_ATTACK / BACON_OLD_GOD_HEALTH (read as the Deity's
 /// total stats; the printed 1/1 when a tag is missing, as for the opponent's dummy player). "Give your Deity +X/+Y" adds
-/// to them in <see cref="Side.Counter"/> while it sleeps, and buffs the awakened minion once it is on the board.</item>
+/// to them in <see cref="Side.Counter"/> and also buffs the awakened minion while it is on the board.</item>
 /// </list>
 /// </summary>
 internal static class Deity
@@ -35,6 +35,26 @@ internal static class Deity
     /// <summary>The holder's <see cref="Unit.Counter2"/>: N'Zoth went back to sleep and counts the next X deaths again.</summary>
     public const int AsleepAgain = 2;
 
+    /// <summary>
+    /// The holder's <see cref="Unit.Counter2"/>: N'Zoth's Deathrattle put it back to sleep in the death phase that is still
+    /// running; the minions that died together with it do not count (it becomes <see cref="AsleepAgain"/> at the phase's end).
+    /// </summary>
+    public const int FallingAsleep = 3;
+
+    /// <summary>The global card is named in the log, but neither player has its objective.</summary>
+    public const int Inactive = 4;
+
+    // BACON_GLOBAL_OLD_GOD_DBID is present even in lobbies without Aberrations. In 10 of the 19 games
+    // of 14–16.12 the objective and the local player's stats were absent together throughout the game.
+    // Require two identified players with the same global card. Older or partial inputs retain the fallback.
+    public static bool InactiveInLobby(SimSide ours, SimSide theirs, string cardId) =>
+        ours.PlayerId > 0 && theirs.PlayerId > 0 && ours.PlayerId != theirs.PlayerId
+        && ours.DeityAwakening is null && theirs.DeityAwakening is null
+        && ((ours.LobbyTribes | theirs.LobbyTribes) & Tribe.Aberration) == 0
+        && !ours.Tags.ContainsKey(AttackTag) && !ours.Tags.ContainsKey(HealthTag)
+        && !ours.Tags.ContainsKey(AttackTagNumber) && !ours.Tags.ContainsKey(HealthTagNumber)
+        && ours.Extras.Contains(cardId) && theirs.Extras.Contains(cardId);
+
     /// <summary>N'Zoth (season 15 Deity), kept here rather than in <see cref="Tokens"/>.</summary>
     public const string NZothId = "BGFYM_009";
 
@@ -45,7 +65,7 @@ internal static class Deity
     {
         foreach (var extra in side.Extras)
         {
-            if (IsDeity(extra.CardId))
+            if (IsDeity(extra.CardId) && extra.Counter2 != Inactive)
             {
                 return extra;
             }
@@ -77,7 +97,7 @@ internal static class Deity
     /// <summary>Health of the sleeping Deity (at least 1, its printed value).</summary>
     public static int Health(Side side) => Math.Max(1, Read(side, HealthTag, HealthTagNumber));
 
-    /// <summary>"Give your Deity +attack/+health": while it sleeps this raises its stats, once awake it buffs the minion.</summary>
+    /// <summary>"Give your Deity +attack/+health" improves both the player's Deity and its awakened minion.</summary>
     public static void Give(Fight fight, Side side, int attack, int health)
     {
         if (Holder(side) is not { } holder)
@@ -85,15 +105,15 @@ internal static class Deity
             return;
         }
 
-        // The Deity standing on the board gets it (awakened in this fight or before the capture); else the sleeping one.
+        // N'Zoth keeps these buffs across awakenings. Ordinary minion buffs and damage affect only the board copy.
+        side.SetCounter(AttackTag, Attack(side) + attack);
+        side.SetCounter(HealthTag, Health(side) + health);
         if (Awakened(side, holder) is { } deity)
         {
             fight.Buff(deity, attack, health);
             return;
         }
 
-        side.SetCounter(AttackTag, Attack(side) + attack);
-        side.SetCounter(HealthTag, Health(side) + health);
         if (fight.Tracing) fight.Trace($"{(side.IsOpponent ? "their" : "our")} Deity gets +{attack}/+{health} ({Attack(side)}/{Health(side)})");
     }
 

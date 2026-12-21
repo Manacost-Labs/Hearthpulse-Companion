@@ -45,6 +45,19 @@ internal abstract class DeityEffect : CombatEffect
         {
             self.Counter2 = Deity.AsleepAgain;
         }
+        else if (Deity.InactiveInLobby(fight.Ours.Info, fight.Theirs.Info, self.CardId))
+        {
+            self.Counter2 = Deity.Inactive;
+        }
+    }
+
+    /// <summary>N'Zoth's return to sleep takes effect once the death phase it died in is over.</summary>
+    public override void AfterDeathPhase(Fight fight, Unit self)
+    {
+        if (self.IsExtra && self.Counter2 == Deity.FallingAsleep)
+        {
+            self.Counter2 = Deity.AsleepAgain;
+        }
     }
 
     // A loop, not Any(lambda): the lambda's closure was allocated on every fight start, Reawakens or not.
@@ -62,10 +75,12 @@ internal abstract class DeityEffect : CombatEffect
         return false;
     }
 
-    public override void AfterFriendlyDeath(Fight fight, Unit self, Unit dead)
+    public override void OnDeathObjective(Fight fight, Unit self, Unit dead)
     {
-        // Only the sleeping holder counts deaths; Deities themselves do not count towards awakening.
-        if (!self.IsExtra || self.Counter2 == Deity.Awake || !dead.Is(Tribe.Aberration) || Deity.IsDeity(dead.CardId))
+        // Only the sleeping holder counts deaths; Deities themselves do not count towards awakening, nor do the minions that
+        // died together with N'Zoth (NZoth.cs).
+        if (!self.IsExtra || self.Counter2 is Deity.Awake or Deity.FallingAsleep or Deity.Inactive
+            || !dead.Is(Tribe.Aberration) || Deity.IsDeity(dead.CardId))
         {
             return;
         }

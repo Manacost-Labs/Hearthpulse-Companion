@@ -16,6 +16,7 @@ public sealed class EffectRegistry
     private readonly Dictionary<string, CombatEffect[]> _normal = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CombatEffect[]> _golden = new(StringComparer.Ordinal);
     private readonly List<string> _problems = new();
+    private readonly bool _creationBattlecries;
 
     [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "Effect classes are created by reflection; a trimmed or Native AOT host keeps every type of this assembly (BGSim.Server: TrimmerRootAssembly).")]
     private EffectRegistry(IEnumerable<Type> types)
@@ -25,6 +26,13 @@ public sealed class EffectRegistry
         // Sorted so that the outcome (including which duplicate wins) does not depend on reflection order.
         foreach (var type in types.Distinct().OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
+            if (type == typeof(Deaths.CreationBattlecry))
+            {
+                // A Creation keeps the first part's card id. The second part is keyed by dbf id.
+                _creationBattlecries = true;
+                continue;
+            }
+
             var attributes = type.GetCustomAttributes<CardEffectAttribute>(inherit: false).ToList();
             if (attributes.Count == 0)
             {
@@ -110,10 +118,21 @@ public sealed class EffectRegistry
     public bool Implements(string cardId, bool golden, bool isOpponent = false) =>
         Get(cardId, golden) is { } effect && !(isOpponent && effect.NeedsHand);
 
-    /// <summary>The card's effect followed by its enchantments' effects.</summary>
+    internal bool MissingCreationBattlecry(SimSide side, SimMinion m) =>
+        m.CreationPart > 0 && (m.Mechanics & CardMechanic.Battlecry) != 0
+        && (!_creationBattlecries || Deaths.CreationBattlecry.For(m.CreationPart) is null)
+        && (SimInputs.CombatMinions(side).Any(unit => unit.CardId is "BG37_Giant_300" or "BG34_Giant_041")
+            || side.Extras.Contains("BG32_MagicItem_415"));
+
+    /// <summary>The card's effects, including an Undead Creation's second part, followed by its enchantments.</summary>
     internal CombatEffect[] EffectsFor(SimMinion minion)
     {
-        var card = minion.CardId.Length > 0 ? Lookup(minion.CardId, minion.Golden) : NoEffects;
+        var card = minion.CardId.Length > 0 && !minion.IsUncrewedShip ? Lookup(minion.CardId, minion.Golden) : NoEffects;
+        if (_creationBattlecries && minion.CreationPart > 0 && Deaths.CreationBattlecry.For(minion.CreationPart) is { } battlecry)
+        {
+            card = [.. card, battlecry];
+        }
+
         if (minion.Enchantments.Count == 0)
         {
             return card;
@@ -127,6 +146,17 @@ public sealed class EffectRegistry
             {
                 (all ??= new List<CombatEffect>(card)).Add(effects[0]);
             }
+        }
+
+        if (minion.CardId == "BG37_321" && minion.Enchantments.Contains(Deaths.CunningChameleon.Enchantment))
+        {
+            (all ??= new List<CombatEffect>(card)).Add(Deaths.CunningChameleon.Instance);
+        }
+
+        if (minion.EstimatedDeathrattle is { } id && Get(id, golden: false) is { } estimated
+            && (all ?? card.AsEnumerable()).All(effect => (effect.Hooks & Hook.Deathrattle) == 0))
+        {
+            (all ??= new List<CombatEffect>(card)).Add(estimated);
         }
 
         return all?.ToArray() ?? card;

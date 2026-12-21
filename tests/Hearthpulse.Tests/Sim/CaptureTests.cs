@@ -24,9 +24,59 @@ public sealed class CaptureTests
           {"id":"BG32_236","dbfId":1004,"name":"Aureate Laureate","type":"MINION","attack":2,"health":2,"races":["PIRATE"],"mechanics":["DIVINE_SHIELD"],"techLevel":1,"isBattlegroundsPoolMinion":true,"text":"<b>Divine Shield</b>"},
           {"id":"BG25_001","dbfId":1005,"name":"Risen Rider","type":"MINION","attack":2,"health":1,"races":["UNDEAD"],"mechanics":["REBORN","TAUNT"],"techLevel":1,"isBattlegroundsPoolMinion":true,"text":"<b>Taunt</b> <b>Reborn</b>"},
           {"id":"BG37_005","dbfId":1006,"name":"Hardy Felhound","type":"MINION","attack":1,"health":4,"races":["DEMON"],"techLevel":1,"isBattlegroundsPoolMinion":true,"text":"<b>Resilient</b>"},
-          {"id":"BG37_176","dbfId":1007,"name":"Timewarped Hardlight","type":"MINION","attack":7,"health":7,"races":["MECHANICAL"],"techLevel":5,"text":"<b><b>Divine Shield</b>.</b> After a friendly <b>Divine Shield</b> prevents damage, gain that much Attack."}
+          {"id":"BG37_176","dbfId":1007,"name":"Timewarped Hardlight","type":"MINION","attack":7,"health":7,"races":["MECHANICAL"],"techLevel":5,"text":"<b><b>Divine Shield</b>.</b> After a friendly <b>Divine Shield</b> prevents damage, gain that much Attack."},
+          {"id":"BG26_149","dbfId":98713,"name":"Polarizing Beatboxer","type":"MINION","attack":5,"health":10,"races":["MECHANICAL"],"techLevel":7,"mechanics":["TRIGGER_VISUAL"],"text":"Whenever you Magnetize to a different minion, it also Magnetizes to this."}
         ]
         """)));
+
+    [Fact]
+    public void Beatboxers_unexplained_magnetic_deathrattle_is_an_estimate_and_still_flagged_as_incomplete()
+    {
+        var log = new PowerLog()
+            .BattlegroundsGame()
+            .Minion(30, "BG36_207", Me, 1, 3, 6)
+            .Minion(40, "BG26_149", Them, 1, 1, 1, ("DEATHRATTLE", "1"), ("3670", "9"))
+            .Entity(41, "BG26_149e", Them, "PLAY", "ENCHANTMENT", ("ATTACHED", "40"), ("MAGNETIC", "1"))
+            .CombatStarts()
+            .Block("ATTACK", Ref(30, "Wolf Pup", "BG36_207", Me));
+        var (_, tracker) = log.Replay(Cards);
+        var side = tracker.LastCapture!.Theirs;
+        var beatboxer = Assert.Single(side.Minions);
+        Assert.True(beatboxer.HasUnsimulatedEffect);
+        Assert.NotEmpty(CombatSimulator.Explain(side, isOpponent: true));
+        Assert.Equal(["BG26_149e"], beatboxer.Enchantments);
+        Assert.Contains(side.Estimates, e => e.Input == SimInputs.MagneticDeathrattle && e.Value1 == 1);
+        Assert.Null(beatboxer.RebornCopy().EstimatedDeathrattle);
+        Assert.Single(SimTestKit.Fight(tracker.LastCapture.Ours, side).Lines("summoned their BG_TTN_401 "));
+    }
+
+    [Theory]
+    [InlineData("BG32_172e", "6", "4", "4", 2)]
+    [InlineData("BG32_172_Ge", "6", "8", "8", 2)]
+    [InlineData("BG32_172e", "5", "4", "4", 1)]
+    [InlineData("BG32_172e", "6", "4", "6", 1)]
+    [InlineData("BG32_172e", "0", "4", "4", 1)]
+    public void A_merged_assembler_needs_both_visible_stats_and_the_matching_number_of_magnetizations(
+        string id, string count, string attack, string health, int expected)
+    {
+        var log = new PowerLog()
+            .BattlegroundsGame()
+            .Minion(30, "BG36_207", Me, 1, 3, 6)
+            .Minion(40, "BG37_176", Them, 1, 1, 1, ("DEATHRATTLE", "1"), ("3670", count))
+            .Entity(41, id, Them, "PLAY", "ENCHANTMENT", ("ATTACHED", "40"), ("MAGNETIC", "1"),
+                ("TAG_SCRIPT_DATA_NUM_1", attack), ("TAG_SCRIPT_DATA_NUM_2", health))
+            .Entity(42, "BG26_147e", Them, "PLAY", "ENCHANTMENT", ("ATTACHED", "40"), ("MAGNETIC", "1"), ("TAG_SCRIPT_DATA_NUM_1", "3"))
+            .Entity(43, "BG_BOT_911e", Them, "PLAY", "ENCHANTMENT", ("ATTACHED", "40"), ("MAGNETIC", "1"))
+            .CombatStarts()
+            .Block("ATTACK", Ref(30, "Wolf Pup", "BG36_207", Me));
+        var (_, tracker) = log.Replay(Cards);
+        var capture = tracker.LastCapture!;
+        var host = Assert.Single(capture.Theirs.Minions);
+        Assert.Single(host.EnchantmentValues, e => e.CardId == id);
+        Assert.Equal(expected, host.Enchantments.Count(e => e == id));
+        Assert.Equal(expected, SimTestKit.Fight(capture.Ours, capture.Theirs).Lines("summoned their BG_TTN_401").Count);
+        Assert.Contains(CombatSimulator.Explain(capture.Theirs, isOpponent: true), item => item.Reason == UnsimulatedReason.MissingInput);
+    }
 
     [Fact]
     public void Start_of_combat_attacks_do_not_capture_the_board()
@@ -81,6 +131,30 @@ public sealed class CaptureTests
         var salvager = Assert.Single(tracker.LastCapture!.Ours.Minions);
         var copy = Assert.Single(salvager.Remembered);
         Assert.Equal(("BG25_001", 7, 3, true), (copy.CardId, copy.Attack, copy.Health, copy.Taunt));
+    }
+
+    [Fact]
+    public void A_minion_removed_at_start_of_combat_is_remembered_with_its_enchantments()
+    {
+        // Power.log 2026-12-16 22:43: the Salvager destroys Wintergrasp Ghoul #8431 (Unholy Ritual BG37_900e attached); the
+        // enchantments leave play after the minion (L148904..L148919), and the deathrattle's exact copy has them again.
+        var log = new PowerLog()
+            .BattlegroundsGame()
+            .Minion(30, "BG34_694", Me, 1, 9, 4)
+            .Entity(35, "BG37_900e", Me, "PLAY", "ENCHANTMENT", ("ATTACHED", "30"))
+            .Minion(31, "BG31_999", Me, 2, 16, 4)
+            .Minion(40, "BG36_854", Them, 1, 2, 1)
+            .CombatStarts()
+            .Block("TRIGGER", Ref(31, "Stitched Salvager", "BG31_999", Me))
+            .Tag(Ref(30, "Wintergrasp Ghoul", "BG34_694", Me), "ZONE", "GRAVEYARD")
+            .Tag("35", "ZONE", "REMOVEDFROMGAME")
+            .End()
+            .Block("ATTACK", Ref(31, "Stitched Salvager", "BG31_999", Me));
+
+        var (_, tracker) = log.Replay(Cards);
+
+        var copy = Assert.Single(Assert.Single(tracker.LastCapture!.Ours.Minions).Remembered);
+        Assert.Equal(["BG37_900e"], copy.Enchantments);
     }
 
     [Fact]
@@ -243,6 +317,26 @@ public sealed class CaptureTests
     }
 
     [Fact]
+    public void The_divine_shield_value_is_captured_with_its_extra_hits()
+    {
+        // Power.log 2026-12-15 12:24 L601814: Timewarped Bubblebot's Start of Combat sets DIVINE_SHIELD 3 on a neighbour that
+        // already had a shield, before the first regular attack (the capture).
+        var log = new PowerLog()
+            .BattlegroundsGame()
+            .Minion(30, "BG37_005", Me, 1, 1, 4, ("DIVINE_SHIELD", "3"))
+            .Minion(31, "BG25_001", Me, 2, 2, 1, ("DIVINE_SHIELD", "1"))
+            .Minion(32, "BG36_207", Me, 3, 3, 6)
+            .Minion(40, "BG36_207", Them, 1, 3, 6, ("DIVINE_SHIELD", "3"))
+            .CombatStarts()
+            .Block("ATTACK", Ref(30, "Hardy Felhound", "BG37_005", Me));
+
+        var (_, tracker) = log.Replay(Cards);
+
+        Assert.Equal([3, 1, 0], tracker.LastCapture!.Ours.Minions.Select(m => m.ShieldHits));
+        Assert.Equal(3, Assert.Single(tracker.LastCapture.Theirs.Minions).ShieldHits);
+    }
+
+    [Fact]
     public void Timewarped_hardlight_prints_the_divine_shield_its_card_data_leaves_out()
     {
         // HearthstoneJSON 258741 gives the normal Hardlight no DIVINE_SHIELD mechanic (as above), though its text starts with
@@ -302,6 +396,53 @@ public sealed class CaptureTests
     }
 
     [Fact]
+    public void Lock_and_load_fires_the_visible_shop_minion_once_when_the_board_has_room()
+    {
+        var capture = LoadedTavish(Me, "PLAY", spent: false);
+        var shot = Assert.Single(capture.Ours.RemovedByExtras["BG22_HERO_000p_Alt"]);
+        Assert.Equal(("BG32_236", 6, 7, true), (shot.CardId, shot.Attack, shot.Health, shot.DivineShield));
+        Assert.Empty(capture.Theirs.RemovedByExtras);
+        Assert.DoesNotContain(CombatSimulator.Explain(capture.Ours, false), e => e.CardId == "BG22_HERO_000p_Alt");
+
+        var fight = SimTestKit.Fight(capture.Ours, capture.Theirs, oursFirst: false);
+        Assert.Single(fight.Lines("summoned our BG32_236 6/7 DivineShield at 6"));
+        Assert.Single(fight.Lines("our BG32_236 6/7 DivineShield attacks their BG32_236"));
+        Assert.Equal(1, fight.Outcome);
+    }
+
+    [Theory]
+    [InlineData(Them, "PLAY", false)]
+    [InlineData(Me, "HAND", false)]
+    [InlineData(Me, "SETASIDE", false)]
+    [InlineData(Me, "PLAY", true)]
+    public void Lock_and_load_never_reads_an_opposing_pick_a_hidden_minion_or_a_spent_shot(int controller, string zone, bool spent)
+    {
+        var capture = LoadedTavish(controller, zone, spent);
+        Assert.Empty(capture.Ours.RemovedByExtras);
+        Assert.Empty(capture.Theirs.RemovedByExtras);
+        var fight = SimTestKit.Fight(capture.Ours, capture.Theirs, oursFirst: false);
+        Assert.Empty(fight.Lines("summoned our "));
+        Assert.Empty(fight.Lines("summoned their "));
+    }
+
+    private static BattlegroundsTracker.CombatCapture LoadedTavish(int controller, string zone, bool spent)
+    {
+        var power = $"[entityName=Lock and Load id=60 zone=PLAY zonePos=0 cardId=BG22_HERO_000p_Alt player={controller}]";
+        var log = new PowerLog().BattlegroundsGame()
+            .Entity(60, "BG22_HERO_000p_Alt", controller, "PLAY", "HERO_POWER")
+            .Entity(70, "BG32_236", Them, zone, "MINION", ("ZONE_POSITION", "1"), ("ATK", "6"), ("HEALTH", "7"), ("DIVINE_SHIELD", "1"))
+            .Block("PLAY", power)
+            .Tag(power, "CARD_TARGET", "70")
+            .Tag(Ref(70, "Aureate Laureate", "BG32_236", Them), "ZONE", "SETASIDE")
+            .Tag(power, "BACON_HERO_POWER_ACTIVATED", "1")
+            .End();
+        for (var i = 0; i < 7; i++) log.Minion(30 + i, "BG32_236", Me, i + 1, 0, 1);
+        log.Minion(40, "BG32_236", Them, 1, 2, 5).CombatStarts();
+        if (spent) log.Block("TRIGGER", power).Tag(power, "BACON_HERO_POWER_ACTIVATED", "0").End();
+        return log.Block("ATTACK", Ref(40, "Aureate Laureate", "BG32_236", Them)).Replay(Cards).Tracker.LastCapture!;
+    }
+
+    [Fact]
     public void Minions_a_player_card_removes_at_start_of_combat_are_remembered_by_its_card_id()
     {
         // A Rapid Reanimation-style destroy: the chosen minion leaves the board inside the hero power's TRIGGER block. It
@@ -325,6 +466,29 @@ public sealed class CaptureTests
         Assert.Equal(("BG25_001", 7, 3, true), (removed.CardId, removed.Attack, removed.Health, removed.Taunt));
         Assert.Empty(Assert.Single(capture.Ours.Minions).Remembered);
         Assert.Empty(capture.Theirs.RemovedByExtras);
+    }
+
+    [Fact]
+    public void A_removed_minion_remembers_the_slot_it_stood_in()
+    {
+        // Power.log 2026-12-14 22:05: the game sets ZONE_POSITION to 0 before ZONE (L469685..L469686), so the slot is the
+        // value before that 0. Rapid Reanimation's copy goes one slot right of it.
+        var log = new PowerLog()
+            .BattlegroundsGame()
+            .Minion(29, "BG36_207", Me, 1, 3, 6)
+            .Minion(30, "BG25_001", Me, 2, 7, 3)
+            .Minion(40, "BG36_854", Them, 1, 2, 1)
+            .Entity(60, "BG25_HERO_103p", Me, "PLAY", "HERO_POWER")
+            .CombatStarts()
+            .Block("TRIGGER", "[entityName=Rapid Reanimation id=60 zone=PLAY zonePos=0 cardId=BG25_HERO_103p player=5]")
+            .Tag(Ref(30, "Risen Rider", "BG25_001", Me), "ZONE_POSITION", "0")
+            .Tag(Ref(30, "Risen Rider", "BG25_001", Me), "ZONE", "GRAVEYARD")
+            .End()
+            .Block("ATTACK", Ref(29, "Wolf Pup", "BG36_207", Me));
+
+        var (_, tracker) = log.Replay(Cards);
+
+        Assert.Equal(2, Assert.Single(tracker.LastCapture!.Ours.RemovedByExtras["BG25_HERO_103p"]).RemovedFromSlot);
     }
 
     private static string Ref(int id, string name, string cardId, int player) =>

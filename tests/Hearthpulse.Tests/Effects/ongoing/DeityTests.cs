@@ -21,6 +21,40 @@ public sealed class DeityTests
     private static List<(int, int)> Stats(IEnumerable<SimMinion> minions) =>
         minions.Select(m => (m.Attack, m.Health)).ToList();
 
+    [Theory]
+    [InlineData(false, 48, 48)]
+    [InlineData(true, 36, 36)]
+    [InlineData(false, 0, 3)]
+    [InlineData(true, 0, 6)]
+    public void Reborn_converter_keeps_the_players_discard_bonus(bool golden, int captured, int bonus)
+    {
+        // 05.12 14:36 #11, events 9–13, 35–39: C'Thun goes from 249/203 to 297/251 and then to 345/299.
+        // Keep it asleep here to isolate the two buffs from C'Thun's split.
+        var converter = Minion(7, 5, Keyword.Reborn, "BG37_Giant_528", Tribe.Aberration, golden, CardMechanic.Deathrattle)
+            with { ScriptData1 = captured, ScriptData2 = captured };
+        var result = Fight(DeitySide(Tokens.CThunId, 249, 203, converter), Side(Minion(20, 100)), false);
+        Assert.Equal([
+            $"our Deity gets +{bonus}/+{bonus} ({249 + bonus}/{203 + bonus})",
+            $"our Deity gets +{bonus}/+{bonus} ({249 + 2 * bonus}/{203 + 2 * bonus})",
+        ], result.Lines("our Deity gets"));
+    }
+
+    [Fact]
+    public void The_deity_objective_resolves_before_avenge_for_the_same_death()
+    {
+        // 09.12 08:54 #12, events 29–45. The fourth death awakens C'Thun, then a 5-Attack Merciless
+        // Warden hits for 65. Use a multiple of four here to remove both random remainders.
+        var ours = DeitySide(Tokens.CThunId, 240, 200,
+            Minion(1, 1, Keyword.Taunt, "AB4", Tribe.Aberration),
+            Minion(1, 1), Minion(2, 2), Minion(3, 3),
+            Minion(5, 11, cardId: "BG37_510") with { FriendlyDeathsBeforeCapture = 3 })
+            with { DeityAwakening = new DeityAwakening(3, 4) };
+
+        var result = Fight(ours, Side(Minion(1, 66, cardId: "TARGET")), false);
+        Assert.Contains(result.Log, line => line.Contains("takes 65 from our BG37_510 65/61", StringComparison.Ordinal));
+        Assert.Single(result.Log, line => line.Contains(" attacks ", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Both_deities_are_registered()
     {
@@ -74,6 +108,56 @@ public sealed class DeityTests
         Assert.True(sleep > 0);
         Assert.Equal(3, result.Log.Skip(sleep).TakeWhile(l => !l.EndsWith("awakens", StringComparison.Ordinal))
             .Count(l => l.StartsWith("our AB", StringComparison.Ordinal) && l.EndsWith(" dies", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void Aberrations_that_die_together_with_nzoth_do_not_count_towards_its_return()
+    {
+        // Power.log 2026-12-15 12:24 (L218845, L218889, L219685): Underrot Infestor and N'Zoth die to one attack, and N'Zoth
+        // comes back only after three later Aberration deaths. Here their Blade Collector hits the Taunt N'Zoth and cleaves
+        // AB1 and AB2: the three die together and the two do not count. Then AB3 and AB4 die to one cleave and AB5 alone:
+        // N'Zoth comes back after AB5, not after AB3.
+        var nzoth = Minion(10, 12, Keyword.Taunt, Deity.NZothId, Tribe.Aberration, mechanics: CardMechanic.Deathrattle);
+        var ours = DeitySide(
+            Deity.NZothId, 10, 12,
+            Minion(0, 1, cardId: "AB1", tribes: Tribe.Aberration),
+            nzoth,
+            Minion(0, 1, cardId: "AB2", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB3", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB4", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB5", tribes: Tribe.Aberration),
+            Minion(0, 50, cardId: "N")) with { DeityAwakening = new DeityAwakening(0, 3) };
+
+        var result = Fight(ours, Side(Minion(30, 500, cardId: "BG26_817")), oursFirst: false);
+
+        // ("dies" lines come with each one's deathrattles, so AB2's is printed after N'Zoth's; the counting runs after all.)
+        var log = result.Log.ToList();
+        var sleep = result.IndexOf("N'Zoth returns to sleep");
+        var awakens = log.FindIndex(Math.Max(0, sleep), l => l.EndsWith("Deity BGFYM_009 awakens", StringComparison.Ordinal));
+        int Dies(string id) => log.FindIndex(l => l.StartsWith($"our {id} ", StringComparison.Ordinal) && l.EndsWith(" dies", StringComparison.Ordinal));
+        Assert.True(sleep > 0 && awakens > sleep);
+        Assert.True(Dies("AB4") > sleep && Dies("AB5") > Dies("AB4"));
+        Assert.True(awakens > Dies("AB5"), "N'Zoth came back before AB5 died: AB1 or AB2 were counted");
+    }
+
+    [Fact]
+    public void Nzoth_keeps_deity_buffs_but_not_damage_when_it_reawakens()
+    {
+        // 15.12 15:06 #4/8: Erupting Eyestalk gave the awakened N'Zoth +2/+1 twice. The player's
+        // BACON_OLD_GOD_ATTACK/HEALTH rose with it (L1467521, L1467552), and the next N'Zoth kept both buffs.
+        var ours = DeitySide(Deity.NZothId, 10, 12,
+            Minion(0, 1, Keyword.Taunt, "AB1", Tribe.Aberration),
+            Minion(0, 1, cardId: "AB2", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB3", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB4", tribes: Tribe.Aberration),
+            Minion(0, 100, cardId: "BG37_050", tribes: Tribe.Aberration))
+            with { DeityAwakening = new DeityAwakening(2, 3) };
+        var result = Fight(ours, Side(Minion(20, 200)), false, Effects(typeof(NZoth), typeof(EruptingEyestalk)));
+
+        var summons = result.Lines("summoned our BGFYM_009");
+        Assert.Equal(2, summons.Count);
+        Assert.StartsWith("summoned our BGFYM_009 10/12 Taunt", summons[0], StringComparison.Ordinal);
+        Assert.StartsWith("summoned our BGFYM_009 12/13 Taunt", summons[1], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -210,6 +294,25 @@ public sealed class DeityTests
         Assert.Equal(1, result.Outcome);
         // Their 1/1 gets one more attack after the awakening and takes 1 Health off C'Thun, now the left-most minion.
         Assert.Equal([(2, 1), (2, 12)], Stats(result.Ours));
+    }
+
+    [Fact]
+    public void Cthun_includes_the_awakening_deaths_reborn_copy_in_the_split_once()
+    {
+        // 09.12 08:54 #11, events 64–75: C'Thun awakened with 652 Attack alongside three survivors.
+        // The fourth recipient (Faceless Necromancer, Reborn) got the same +163, going from 5 to 168.
+        var ours = DeitySide(
+            Tokens.CThunId, 652, 448,
+            Minion(0, 1, cardId: "AB1", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB2", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB3", tribes: Tribe.Aberration),
+            Minion(0, 1, Keyword.Reborn, "BG37_512", Tribe.Aberration) with { RebornAttack = 5 },
+            Minion(0, 10, cardId: "A"), Minion(0, 10, cardId: "B"), Minion(0, 10, cardId: "C"));
+        var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(CThun)));
+
+        var reborn = Assert.Single(result.Ours, m => m.CardId == "BG37_512");
+        Assert.Equal((168, 113), (reborn.Attack, reborn.Health));
+        Assert.All(result.Ours.Where(m => m.CardId is "A" or "B" or "C"), m => Assert.Equal((163, 122), (m.Attack, m.Health)));
     }
 
     [Fact]

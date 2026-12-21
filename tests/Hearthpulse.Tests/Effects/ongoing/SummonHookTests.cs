@@ -48,46 +48,44 @@ public sealed class SummonHookTests
     public void Lurking_leviathan_gives_each_summoned_beast_more_attack_and_improves_each_time()
     {
         // Leviathan 3/9 with a current bonus of +3 (captured TAG_SCRIPT_DATA_NUM_2). The deathrattle minion summons two
-        // 2/3 Beasts left to right. The first gets +3 Attack: 5/3; the Leviathan improves (+1, assumed) to +4, so the second
-        // gets +4: 6/3.
+        // 2/3 Beasts left to right. The first gets +3 Attack, the next +6 (14.12 22:05 #4/7, L866162, L866238).
         var leviathan = Minion(3, 9, cardId: "BG35_602", tribes: Tribe.Beast) with { ScriptData2 = 3 };
         var ours = Side(leviathan, Summoner("TEST_DR_TWO_BEASTS"), Minion(0, 9));
         var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(LurkingLeviathan), typeof(DrSummonTwoBeasts)), 1);
 
         Assert.Equal(1, result.Outcome);
-        Assert.Equal([(3, 9), (5, 3), (6, 3), (0, 9)], Stats(result.Ours));
+        Assert.Equal([(3, 9), (5, 3), (8, 3), (0, 9)], Stats(result.Ours));
     }
 
     [Fact]
     public void Lurking_leviathan_starts_at_its_printed_bonus_without_captured_data()
     {
-        // No script data: the printed +3 (patch 37.2.2; it was +2) for the first Beast (5/3), then +4 (6/3).
+        // No script data: the printed +3 (patch 37.2.2; it was +2) for the first Beast (5/3), then +6 (8/3).
         var ours = Side(Minion(3, 8, cardId: "BG35_602", tribes: Tribe.Beast), Summoner("TEST_DR_TWO_BEASTS"), Minion(0, 9));
         var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(LurkingLeviathan), typeof(DrSummonTwoBeasts)), 1);
 
-        Assert.Equal([(3, 8), (5, 3), (6, 3), (0, 9)], Stats(result.Ours));
+        Assert.Equal([(3, 8), (5, 3), (8, 3), (0, 9)], Stats(result.Ours));
     }
 
     [Fact]
-    public void Golden_lurking_leviathan_reads_its_captured_bonus_and_improves_by_two()
+    public void Golden_lurking_leviathan_adds_its_printed_step_to_the_captured_bonus()
     {
-        // Golden Leviathan 6/18 with a bonus of +6: first Beast 2/3 -> 8/3, improved to +8, second -> 10/3.
-        var leviathan = Minion(6, 18, cardId: "BG35_602", tribes: Tribe.Beast, golden: true) with { ScriptData2 = 6 };
+        // Already improved to +12. The next bonus is +18, not twice the current one.
+        var leviathan = Minion(6, 18, cardId: "BG35_602", tribes: Tribe.Beast, golden: true) with { ScriptData1 = 6, ScriptData2 = 12 };
         var ours = Side(leviathan, Summoner("TEST_DR_TWO_BEASTS"), Minion(0, 9));
         var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(LurkingLeviathan), typeof(DrSummonTwoBeasts)), 1);
 
-        Assert.Equal([(6, 18), (8, 3), (10, 3), (0, 9)], Stats(result.Ours));
+        Assert.Equal([(6, 18), (14, 3), (20, 3), (0, 9)], Stats(result.Ours));
     }
 
     [Fact]
     public void Golden_lurking_leviathan_starts_at_its_printed_six()
     {
-        // No script data: the golden text's +6 (patch 37.2.2; it was +4) for the first Beast (8/3), improved by 2 to +8 for
-        // the second (10/3).
+        // No script data: the golden text's +6 for the first Beast (8/3), +12 for the second (14/3).
         var ours = Side(Minion(6, 16, cardId: "BG35_602", tribes: Tribe.Beast, golden: true), Summoner("TEST_DR_TWO_BEASTS"), Minion(0, 9));
         var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(LurkingLeviathan), typeof(DrSummonTwoBeasts)), 1);
 
-        Assert.Equal([(6, 16), (8, 3), (10, 3), (0, 9)], Stats(result.Ours));
+        Assert.Equal([(6, 16), (8, 3), (14, 3), (0, 9)], Stats(result.Ours));
     }
 
     [Fact]

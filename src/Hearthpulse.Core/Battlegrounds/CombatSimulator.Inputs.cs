@@ -85,11 +85,15 @@ public sealed partial record SimSide
     [JsonIgnore]
     public IReadOnlyList<SimEstimate> Estimates { get; init; } = Array.Empty<SimEstimate>();
 
+    // A caller can supply a board directly, bypassing both capture and file restore.
+    internal IReadOnlyList<SimEstimate> CombatEstimates(bool isOpponent) => SimInputs.WithCombatEstimates(this, Estimates, isOpponent);
+
     /// <summary>
     /// The side's sleeping Deity at capture as its "Secret Deity" objective (<see cref="SimInputs.DeityObjective"/> in the
     /// SECRET zone) shows it: Aberration deaths counted so far and the count that awakens it. Both sides': the client
     /// reveals the opponent's objective when the combat starts (I2, docs/bg-combat-sim.md). Null when the capture has no
-    /// objective (older captures, lobbies without a Deity): the effect falls back to its printed four.
+    /// objective. Older or partial captures fall back to the printed threshold. A global id alone in a paired
+    /// capture does not establish that the lobby has a Deity (see Deity.InactiveInLobby).
     /// </summary>
     [JsonIgnore]
     public DeityAwakening? DeityAwakening { get; init; }
@@ -137,9 +141,14 @@ public sealed record EstimatedItem(string Input, int Value1, int Value2, string 
 
 public static partial class CombatSimulator
 {
-    /// <summary>An effect of the opponent's minion (its card's or an enchantment's) needs a value their side does not show.</summary>
-    private static bool LacksOpponentInput(SimSide side, SimMinion m, EffectRegistry effects)
+    private static bool LacksInput(SimSide side, SimMinion m, bool isOpponent, EffectRegistry effects)
     {
+        if (!isOpponent)
+        {
+            // After reconnect we can see the Deathrattle but miss one or both Discover picks.
+            return m.CardId == SimInputs.NelliesShip && !m.IsUncrewedShip && m.Crew.Count < (m.Golden ? 2 : 1);
+        }
+
         foreach (var effect in effects.EffectsFor(m))
         {
             if (effect.LacksOpponentInput(side))

@@ -1,4 +1,5 @@
 using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using static Hearthpulse.Tests.Sim.SimTestKit;
 
@@ -36,6 +37,35 @@ public sealed class RapidReanimationTests
     }
 
     [Fact]
+    public void The_next_swing_keeps_its_target_then_windfury_must_hit_the_new_taunt()
+    {
+        // 14.12 22:05 #2/13 and 07.12 23:29 #11. The only Taunt is the late copy on the side
+        // that just attacked. The next attack hits a previous defender, the one after it sees the Taunt.
+        var ours = Teron(Side(FullBoard()), Minion(2, 8, Keyword.Taunt, "COPY"));
+        var result = Fight(ours, Side(Minion(1, 100, Keyword.Windfury, "WALL")), true, Effects(typeof(RapidReanimation)));
+
+        Assert.Equal("their WALL 1/99 Windfury attacks our M1 1/1", result.Lines("their WALL").First(l => l.Contains(" attacks ")));
+        Assert.Contains("their WALL 1/98 Windfury attacks our COPY 2/8 Taunt", result.Log);
+    }
+
+    [Fact]
+    public void A_late_copy_can_still_be_the_only_remaining_target()
+    {
+        var ours = Teron(Side(FullBoard()), Minion(2, 8, Keyword.Taunt, "COPY"));
+        var result = Fight(ours, Side(Minion(1, 100, cardId: "WALL")), true, Effects(typeof(RapidReanimation), typeof(ClearBoard)));
+        Assert.Contains("their WALL 1/99 attacks our COPY 2/8 Taunt", result.Log);
+    }
+
+    [CardEffect("M0")]
+    private sealed class ClearBoard : CombatEffect
+    {
+        public override void Deathrattle(Fight fight, Unit self)
+        {
+            foreach (var friend in fight.Alive(self.Side)) fight.Destroy(friend, self);
+        }
+    }
+
+    [Fact]
     public void The_exact_copy_of_a_beast_does_not_get_the_beast_bonus_it_already_shows()
     {
         // Review m1: the player's Beasts have +21/+17 this game (BG34_Giant_362pe, as at L503742); the destroyed Beast 30/30
@@ -49,6 +79,54 @@ public sealed class RapidReanimationTests
         var result = Fight(ours, Side(Minion(1, 100, cardId: "WALL")), oursFirst: true, Effects(typeof(RapidReanimation)));
 
         Assert.Equal("summoned our COPY 30/30 at 6", Assert.Single(result.Lines("summoned our ")));
+    }
+
+    [Fact]
+    public void The_exact_copy_comes_one_slot_right_of_the_one_the_destroyed_minion_stood_in()
+    {
+        // Power.log 2026-12-14 22:05: Caretaker #19851 stood in slot 2 (L626696), its copy #20276 came to slot 3 (L632219).
+        // Here the destroyed minion stood in slot 2; M0 dies, the board is M1..M6 and the copy goes to index 2 (slot 3).
+        var ours = Teron(Side(FullBoard()), Minion(9, 8, cardId: "COPY") with { RemovedFromSlot = 2 });
+
+        var result = Fight(ours, Side(Minion(1, 100, cardId: "WALL")), oursFirst: true, Effects(typeof(RapidReanimation)));
+
+        Assert.Equal("summoned our COPY 9/8 at 2", Assert.Single(result.Lines("summoned our ")));
+    }
+
+    [Fact]
+    public void The_exact_copy_gets_the_undead_army_raised_after_it_left_the_board()
+    {
+        // Power.log 2026-12-14 22:05 (#2/10): the copy of Timewarped Caretaker comes back with 7 Attack plus the Undead Army
+        // of now (28): 35. The destroyed Caretaker left with Undead Army 19 in its 26 Attack, so the copy gets 28 - 19 = +9.
+        var caretaker = Minion(7, 10, cardId: "COPY", tribes: Tribe.Undead) with
+        {
+            Attack = 26,
+            EnchantmentValues = [new SimEnchantment(SimInputs.UndeadArmyEnchantment) { Attack = 19 }],
+        };
+        var ours = Teron(Side(FullBoard()), caretaker) with
+        {
+            PlayerEnchantments = [new SimEnchantment(SimInputs.UndeadArmyPlayerEnchantment) { Attack = 28 }],
+        };
+
+        var result = Fight(ours, Side(Minion(1, 100, cardId: "WALL")), oursFirst: true, Effects(typeof(RapidReanimation)));
+
+        Assert.Equal("summoned our COPY 35/10 at 6", Assert.Single(result.Lines("summoned our ")));
+    }
+
+    [Fact]
+    public void Reanimation_waits_for_both_windfury_swings_even_when_the_second_kills_nobody()
+    {
+        // 15.12 15:06 #4/13: a Taunt copy with room after the first hit appears only after the second.
+        // Here the second target survives, so waiting until the next death phase would also be too late.
+        var ours = Teron(Side([Minion(1, 1, Keyword.Taunt, "FIRST"), Minion(0, 20, cardId: "SECOND"), .. FullBoard().Skip(2)]),
+            Minion(9, 8, Keyword.Taunt, "COPY"));
+        var result = Fight(ours, Side(Minion(5, 20, Keyword.Windfury, "WIND")), false, Effects(typeof(RapidReanimation)));
+
+        var second = result.IndexOf("WIND 5/19 Windfury attacks our SECOND");
+        var summoned = result.IndexOf("summoned our COPY");
+        Assert.True(second >= 0 && summoned > second, string.Join('\n', result.Log));
+        Assert.True(summoned < result.IndexOf("our M2 1/1 attacks"), string.Join('\n', result.Log));
+        Assert.Single(result.Lines("summoned our COPY"));
     }
 
     [Fact]

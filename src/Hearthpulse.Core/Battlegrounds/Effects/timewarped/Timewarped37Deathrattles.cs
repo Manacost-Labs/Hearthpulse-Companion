@@ -29,16 +29,19 @@ internal sealed class TimewarpedRylak : CombatEffect
 /// game!)" Golden: "+6/+6" (patch 37.2.2; it was +4/+4 and +8/+8).
 /// </summary>
 /// <remarks>
-/// The improved value is the captured TAG_SCRIPT_DATA_NUM_1/2 (as cards that "improve" keep theirs there), else the
-/// printed +3/+3 (golden +6/+6): no log shows the card yet. Cards discarded in the fight do not improve it (discards are
-/// out of the simulation's scope).
+/// The captured TAG_SCRIPT_DATA_NUM_1/2 improves for the player, so a Reborn copy keeps it.
+/// 05.12 14:36 #11: both the original and the copy give +48/+48. With no count, use the printed
+/// +3/+3 (golden +6/+6). Discards in combat are outside the simulation's scope.
 /// </remarks>
 [CardEffect("BG37_Giant_528")]
 internal sealed class TimewarpedConverter : CombatEffect
 {
+    public override void OnSummoned(Fight fight, Unit self) => PlayerCount.Inherit(self, sameGolden: true);
+
     public override void Deathrattle(Fight fight, Unit self)
     {
-        var (attack, health) = DeathKit.Shown(self, (3, 3), (6, 6));
+        var fallback = self.Pick(3, 6);
+        var (attack, health) = self.Counter > 0 || self.Counter2 > 0 ? (self.Counter, self.Counter2) : (fallback, fallback);
         Deity.Give(fight, self.Side, attack, health);
     }
 }
@@ -66,16 +69,29 @@ internal sealed class TimewarpedSpawnOfNZoth : CombatEffect
 /// gains Attack!)" Golden: "+6 Health".
 /// </summary>
 /// <remarks>
-/// The improved value is the captured TAG_SCRIPT_DATA_NUM_1, else the printed +3 (golden +6). The step of one improvement
-/// is in neither the text nor a log, so Attack it gains in the fight leaves the value unchanged (a lower bound). "Other": a
-/// Deathrattle triggered while the Sergeant lives (Monstrous Macaw, Timewarped Warghoul) does not buff it.
+/// The improved value is the captured TAG_SCRIPT_DATA_NUM_1 (kept in <see cref="Unit.Counter"/>), else the printed +3
+/// (golden +6). Each time it gains Attack in the fight the value goes up by the printed step: Power.log 2026-12-15 15:06,
+/// Sergeant #14841 captured with 57, three Catacomb Crasher buffs (+3/+2 each) raise it to 66 (L294229), the next gain
+/// to 69 (L294263), three more to 78 (L294690, L294714), and its Deathrattle gives +78 Health. Golden +6 a step (assumption by
+/// the text, no log). "Other": a Deathrattle triggered while the Sergeant lives (Monstrous Macaw, Timewarped Warghoul) does
+/// not buff it.
 /// </remarks>
 [CardEffect("BG37_Giant_820")]
 internal sealed class TimewarpedSergeant : CombatEffect
 {
+    private static int Value(Unit self) => self.Counter > 0 ? self.Counter : self.Pick(3, 6);
+
+    public override void AfterFriendlyGainedStats(Fight fight, Unit self, Unit unit, int attack, int health)
+    {
+        if (unit == self && attack > 0)
+        {
+            self.Counter = Value(self) + self.Pick(3, 6);
+        }
+    }
+
     public override void Deathrattle(Fight fight, Unit self)
     {
-        var health = DeathKit.Shown1(self, 3, 6);
+        var health = Value(self);
         using var aliveUnit = fight.RentAlive(self.Side, except: self);
         foreach (var unit in aliveUnit.Units)
         {
@@ -172,7 +188,7 @@ internal sealed class TimewarpedAmalgadon : CombatEffect
 [CardEffect("BG37_515")]
 internal sealed class TimewarpedReplicator : CombatEffect
 {
-    private const string Id = "BG37_515";
+    internal const string Id = "BG37_515";
 
     /// <summary>The printed Timewarped Replicator 12/4 (golden 24/8) its Deathrattle summons.</summary>
     internal static SimMinion Make(bool golden) => Tokens.Make(Id, 12, 4, Tribe.Aberration, golden, mechanics: CardMechanic.Deathrattle);

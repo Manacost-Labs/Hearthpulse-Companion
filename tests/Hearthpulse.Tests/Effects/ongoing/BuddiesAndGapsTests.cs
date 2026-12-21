@@ -258,6 +258,23 @@ public sealed class BuddiesAndGapsTests
     }
 
     [Fact]
+    public void A_minion_already_killed_by_the_lock_and_load_shot_is_not_a_loaded_target()
+    {
+        // 05.12 14:12 #2: the old capture records two Harmless Boneheads killed in the trigger at Start of
+        // Combat. Neither is a shop pick. A second shot would produce two extra Skeletons.
+        const string power = "BG22_HERO_000p_Alt";
+        var dead = Minion(1, 1, cardId: "BG28_300") with { Health = 0 };
+        var spent = Side(Minion(2, 2)) with
+        {
+            Extras = [power],
+            RemovedByExtras = new Dictionary<string, IReadOnlyList<SimMinion>> { [power] = [dead, dead] },
+        };
+        var fight = Fight(Side(Minion(1, 1)), spent, oursFirst: false);
+        Assert.Empty(fight.Lines("summoned their "));
+        Assert.Single(fight.Theirs);
+    }
+
+    [Fact]
     public void Lock_and_load_waits_with_a_full_board_and_is_missing_input_then()
     {
         var space = Side(Minion(1, 1)) with { Extras = ["BG22_HERO_000p_Alt"] };

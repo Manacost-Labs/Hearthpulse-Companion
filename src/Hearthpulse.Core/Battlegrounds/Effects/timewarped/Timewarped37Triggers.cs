@@ -14,78 +14,26 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Timewarped;
 /// takes 2 more hits to break." Golden: "3 more hits".
 /// </summary>
 /// <remarks>
-/// The Start of Combat resolved before the capture: both neighbours already show Divine Shield, and the extra hits live on
-/// them in a form neither HearthstoneJSON 258741 nor the log of 2026-12-02 shows (no enchantment; the Bubblebot was only
-/// offered there, never on a board). So the Bubblebot hands them over at the start of the simulated fight. Assumption: a
-/// neighbour "already had it" when its card prints Divine Shield; one that shows it without printing it got it from the
-/// Bubblebot (a plain shield). The current shield then takes 2 (golden 3) more hits, after any hits of its own.
+/// Power.log 15.12 12:24 L601814 records DIVINE_SHIELD 3 after Start of Combat. Unit already has that total.
+/// Only older captures without the count need the printed-shield approximation.
 /// </remarks>
 [CardEffect("BG37_Giant_172")]
 internal sealed class TimewarpedBubblebot : CombatEffect
 {
     public override void OnFightStart(Fight fight, Unit self)
     {
-        if (!self.IsOnBoard)
-        {
-            return;
-        }
-
+        if (!self.IsOnBoard) return;
         var (left, right) = fight.Neighbours(self);
-        Grant(fight, left, self.Pick(2, 3));
-        Grant(fight, right, self.Pick(2, 3));
+        Grant(left, self.Pick(2, 3));
+        Grant(right, self.Pick(2, 3));
     }
 
-    private static void Grant(Fight fight, Unit? unit, int hits)
+    private static void Grant(Unit? unit, int hits)
     {
-        if (unit is { IsAlive: true, DivineShield: true } && (unit.Spec.BaseKeywords & Keyword.DivineShield) != 0)
+        if (unit is { IsAlive: true, DivineShield: true, Spec.ShieldHits: 0 }
+            && (unit.Spec.BaseKeywords & Keyword.DivineShield) != 0)
         {
-            ExtraShieldHits.Grant(fight, unit, hits);
-        }
-    }
-}
-
-/// <summary>
-/// "Its Divine Shield takes N more hits to break" on one minion (Timewarped Bubblebot): when the shield breaks and no other
-/// effect kept it, it holds while extra hits are left. Not registered for a card.
-/// </summary>
-internal sealed class ExtraShieldHits : CombatEffect
-{
-    private static readonly ExtraShieldHits Instance = new();
-
-    public sealed class State
-    {
-        public int Remaining;
-
-        public bool Granted;
-    }
-
-    public static void Grant(Fight fight, Unit unit, int hits)
-    {
-        var state = UnitState<State>.Of(unit);
-        if (!state.Granted)
-        {
-            state.Granted = true;
-            unit.AddEffect(Instance);
-        }
-
-        state.Remaining += hits;
-        if (fight.Tracing) fight.Trace($"{unit} Divine Shield takes {state.Remaining} more hits");
-    }
-
-    public override void OnFriendlyShieldLost(Fight fight, Unit self, Unit unit)
-    {
-        // A shield of its own that takes several hits (Dark Paradox) runs first and may already have kept it.
-        if (unit != self || self.DivineShield || !self.IsOnBoard)
-        {
-            return;
-        }
-
-        var state = UnitState<State>.Of(self);
-        if (state.Remaining > 0)
-        {
-            state.Remaining--;
-            if (fight.Tracing) fight.Trace($"{self} Divine Shield holds ({state.Remaining} more hits)");
-            fight.KeepDivineShield(self);
+            unit.ShieldHits += hits;
         }
     }
 }

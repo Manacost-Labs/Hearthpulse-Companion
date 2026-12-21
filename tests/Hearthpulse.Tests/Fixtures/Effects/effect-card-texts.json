@@ -428,6 +428,30 @@
     "health": 2
    }
   },
+  "BG25_003": {
+   "name": "Relentless Sentry",
+   "text": "Avenge (4): Gain Taunt and Reborn.",
+   "attack": 6,
+   "health": 1,
+   "golden": {
+    "id": "BG25_003_G",
+    "text": "Avenge (4): Gain Taunt and Reborn.",
+    "attack": 12,
+    "health": 2
+   }
+  },
+  "BG25_005": {
+   "name": "Jelly Belly",
+   "text": "After a friendly minion is Reborn, gain +2/+3 permanently.",
+   "attack": 2,
+   "health": 3,
+   "golden": {
+    "id": "BG25_005_G",
+    "text": "After a friendly minion is Reborn, gain +4/+6 permanently.",
+    "attack": 4,
+    "health": 6
+   }
+  },
   "BG25_008": {
    "name": "Eternal Knight",
    "text": "Has +4/+2 for each friendly Eternal Knight that died this game (wherever this is).",
@@ -500,6 +524,18 @@
     "health": 8
    }
   },
+  "BG25_014": {
+   "name": "Hungering Abomination",
+   "text": "Avenge (1): Gain +1/+2 permanently.",
+   "attack": 4,
+   "health": 5,
+   "golden": {
+    "id": "BG25_014_G",
+    "text": "Avenge (1): Gain +2/+4 permanently.",
+    "attack": 8,
+    "health": 10
+   }
+  },
   "BG25_016": {
    "name": "Sin'dorei Straight Shot",
    "text": "Divine Shield, Windfury Rally: Remove Taunt, Reborn, and Resilient from the target.",
@@ -558,6 +594,18 @@
     "text": "Your Deathrattles trigger 2 extra times.",
     "attack": 2,
     "health": 14
+   }
+  },
+  "BG25_HERO_100_Buddy": {
+   "name": "Festergut",
+   "text": "Deathrattle: Summon and get a random Undead Creation.",
+   "attack": 6,
+   "health": 2,
+   "golden": {
+    "id": "BG25_HERO_100_Buddy_G",
+    "text": "Deathrattle: Summon and get 2 random Undead Creations.",
+    "attack": 12,
+    "health": 4
    }
   },
   "BG25_HERO_103_Buddy": {
@@ -830,6 +878,24 @@
     "health": 8
    }
   },
+  "BG26_GIL_513": {
+   "name": "Lost Spirit",
+   "text": "Deathrattle: Give your minions +1 Attack.",
+   "attack": 1,
+   "health": 1
+  },
+  "BG26_ICC_027": {
+   "name": "Bone Drake",
+   "text": "Deathrattle: Add a random Dragon to your hand.",
+   "attack": 6,
+   "health": 5
+  },
+  "BG26_ICC_065": {
+   "name": "Bone Baron",
+   "text": "Deathrattle: Add two 1/1 Skeletons to your hand.",
+   "attack": 5,
+   "health": 5
+  },
   "BG26_ICC_901": {
    "name": "Drakkari Enchanter",
    "text": "Your end of turn effects trigger twice.",
@@ -841,6 +907,30 @@
     "attack": 2,
     "health": 10
    }
+  },
+  "BG26_LOOT_534": {
+   "name": "Gilded Gargoyle",
+   "text": "Deathrattle: Add a Coin to your hand.",
+   "attack": 2,
+   "health": 2
+  },
+  "BG26_RLK_824": {
+   "name": "Arms Dealer",
+   "text": "After you summon an Undead, give it +1 Attack.",
+   "attack": 1,
+   "health": 2
+  },
+  "BG26_RLK_833": {
+   "name": "Foul Egg",
+   "text": "Deathrattle: Summon a 3/3 Undead Chicken.",
+   "attack": 0,
+   "health": 2
+  },
+  "BG26_tt_004": {
+   "name": "Flesheating Ghoul",
+   "text": "Whenever a minion dies, gain +1 Attack.",
+   "attack": 3,
+   "health": 3
   },
   "BG27_000": {
    "name": "Iron Groundskeeper",
@@ -1014,6 +1104,30 @@
     "text": "Battlecry: Destroy a friendly Undead to get 2 plain copies of it.",
     "attack": 8,
     "health": 8
+   }
+  },
+  "BG28_304": {
+   "name": "Moroes, Steward of Death",
+   "text": "Reborn. Deathrattle: Give your Undead +4/+6.",
+   "attack": 6,
+   "health": 4,
+   "golden": {
+    "id": "BG28_304_G",
+    "text": "Reborn. Deathrattle: Give your Undead +8/+12.",
+    "attack": 12,
+    "health": 8
+   }
+  },
+  "BG28_306": {
+   "name": "Steadfast Spirit",
+   "text": "Reborn. Deathrattle: Give your minions +1/+1.",
+   "attack": 3,
+   "health": 1,
+   "golden": {
+    "id": "BG28_306_G",
+    "text": "Reborn. Deathrattle: Give your minions +2/+2.",
+    "attack": 6,
+    "health": 2
    }
   },
   "BG28_309": {
@@ -2473,6 +2587,42 @@
    "text": "Discover a Tier 1 minion.",
    "attack": null,
    "health": null
+  },
+  "BG33_111": {
+   "name": "Carapace Raiser",
+   "text": "Deathrattle: Get a Haunted Carapace.",
+   "attack": 6,
+   "health": 3,
+   "golden": {
+    "id": "BG33_111_G",
+    "text": "Deathrattle: Get 2 Haunted Carapaces.",
+    "attack": 12,
+    "health": 6
+   }
+  },
+  "BG33_113": {
+   "name": "Campfire Shadow",
+   "text": "Rally: Get a plain copy of a random enemy minion.",
+   "attack": 4,
+   "health": 2,
+   "golden": {
+    "id": "BG33_113_G",
+    "text": "Rally: Get 2 plain copies of a random enemy minion.",
+    "attack": 8,
+    "health": 4
+   }
+  },
+  "BG33_115": {
+   "name": "Ride-or-Die",
+   "text": "Reborn Your other Undead have +1 Attack.",
+   "attack": 3,
+   "health": 2,
+   "golden": {
+    "id": "BG33_115_G",
+    "text": "Reborn Your other Undead have +2 Attack.",
+    "attack": 6,
+    "health": 4
+   }
   },
   "BG33_155": {
    "name": "Devout Hellcaller",
@@ -10946,6 +11096,12 @@
     "health": 2
    }
   },
+  "BG_LOE_012": {
+   "name": "Tomb Pillager",
+   "text": "Deathrattle: Add a Coin to your hand.",
+   "attack": 5,
+   "health": 4
+  },
   "BG_LOE_077": {
    "name": "Brann Bronzebeard",
    "text": "Your Battlecries trigger twice.",
@@ -10957,6 +11113,12 @@
     "attack": 4,
     "health": 8
    }
+  },
+  "BG_RLK_957": {
+   "name": "Wailing Banshee",
+   "text": "Deathrattle: Give a random friendly Undead +2/+1.",
+   "attack": 2,
+   "health": 1
   },
   "BG_TTN_401": {
    "name": "Ancestral Automaton",

@@ -20,7 +20,8 @@ internal sealed record SimFight(
     int DamageTaken,
     int DamageDealt,
     BattlegroundsTracker.CombatCapture? Capture,
-    SimOptions? Options);
+    SimOptions? Options,
+    bool Retrospective = false);
 
 /// <summary>A Battlegrounds game of a log: when it was played, the game build, the mode and its combats.</summary>
 internal sealed record SimGame(string Key, DateTime StartedAt, int Build, bool Duos, IReadOnlyList<SimFight> Fights);
@@ -61,7 +62,7 @@ internal sealed record SimScore(
 }
 
 /// <summary>Two runs of one budget over the same fights, compared pair by pair.</summary>
-internal sealed record SimComparison(SimBudget Budget, PairedShare Clean, PairedShare Hit, PairedShare Damage, PairedMean Brier);
+internal sealed record SimComparison(SimBudget Budget, PairedShare Clean, PairedShare Hit, PairedShare Damage, PairedMean Brier, bool Retrospective);
 
 /// <summary>
 /// The simulator's measurement sample (docs/bg-combat-sim.md): the Battlegrounds combats of kept Power logs, replayed
@@ -180,16 +181,18 @@ internal static class SimSample
     /// A game kept in the local capture file (<see cref="CombatCaptureStore"/>) as a game of the sample: the same
     /// boards the app simulated, flagged "not simulated" by today's card data and effects, as a fight read from a log is.
     /// </summary>
-    public static SimGame From(SavedCaptures saved, string source, CardDb cards, EffectRegistry? effects = null) =>
+    public static SimGame From(SavedCaptures saved, string source, CardDb cards, EffectRegistry? effects = null, bool retrospective = false) =>
         new(source, saved.StartedAt, saved.Build, saved.Duos, saved.Fights.Select((f, i) =>
         {
             var (capture, options) = f.Today(cards, effects ?? EffectRegistry.Default);
-            return new SimFight(string.Create(CultureInfo.InvariantCulture, $"{source}/{i + 1}"), f.Turn, f.Result, f.DamageTaken, f.DamageDealt, capture, options);
+            return new SimFight(string.Create(CultureInfo.InvariantCulture, $"{source}/{i + 1}"), f.Turn, f.Result, f.DamageTaken, f.DamageDealt,
+                                capture, options, retrospective);
         }).ToList());
 
-    /// <summary>The options the app's simulation of <paramref name="captured"/> runs with under <paramref name="budget"/>.</summary>
+    /// <summary>Forecast at capture time, even when <paramref name="captured"/> came from a post-game archive.</summary>
     public static SimOptions Budgeted(SimOptions captured, SimBudget budget)
     {
+        captured = captured with { PostGame = false };
         var app = BattlegroundsTracker.DefaultSimOptions;
         return budget switch
         {
@@ -202,8 +205,15 @@ internal static class SimSample
         };
     }
 
-    /// <summary>Simulates a captured fight under <paramref name="budget"/> and scores it against what happened; null without a capture.</summary>
-    public static SimScore? Score(SimFight fight, SimBudget budget)
+    /// <summary>Score a forecast only if the capture distinguishes live inputs from post-game values.</summary>
+    public static SimScore? Score(SimFight fight, SimBudget budget) =>
+        fight.Retrospective ? null : Simulate(fight, budget);
+
+    /// <summary>The pool's ordinary tags can already include values revealed after combat. PostGame=false cannot undo that.</summary>
+    public static SimScore? RetrospectiveScore(SimFight fight, SimBudget budget) =>
+        fight.Retrospective ? Simulate(fight, budget) : null;
+
+    private static SimScore? Simulate(SimFight fight, SimBudget budget)
     {
         if (fight.Capture is not { } capture || fight.Options is not { } options)
         {
@@ -278,10 +288,11 @@ internal static class SimSample
         }
 
         var result = new List<SimComparison>();
-        foreach (var budget in before.Select(s => s.Budget).Distinct().Order())
+        foreach (var (budget, retrospective) in before.Select(s => (s.Budget, PoolFights.IsPoolKey(s.Key))).Distinct().Order())
         {
-            var was = before.Where(s => s.Budget == budget).ToList();
-            var now = after.Where(s => s.Budget == budget).ToDictionary(s => s.Key, StringComparer.Ordinal);
+            bool Included(SimScore s) => s.Budget == budget && PoolFights.IsPoolKey(s.Key) == retrospective;
+            var was = before.Where(Included).ToList();
+            var now = after.Where(Included).ToDictionary(s => s.Key, StringComparer.Ordinal);
             if (was.Count != now.Count || was.Any(s => !now.TryGetValue(s.Key, out var other) || other.Result != s.Result))
             {
                 throw new InvalidOperationException($"The two runs hold different fights for the {budget} budget.");
@@ -294,7 +305,7 @@ internal static class SimSample
                 SimStats.Paired(pairs.Select(p => p.Before.Clean).ToList(), pairs.Select(p => p.After.Clean).ToList()),
                 SimStats.Paired(pairs.Select(p => p.Before.Hit).ToList(), pairs.Select(p => p.After.Hit).ToList()),
                 SimStats.Paired(damage.Select(p => p.Before.DamageHit).ToList(), damage.Select(p => p.After.DamageHit).ToList()),
-                SimStats.Mean(scored.Select(p => p.After.Brier!.Value - p.Before.Brier!.Value).ToList())));
+                SimStats.Mean(scored.Select(p => p.After.Brier!.Value - p.Before.Brier!.Value).ToList()), retrospective));
         }
 
         return result;

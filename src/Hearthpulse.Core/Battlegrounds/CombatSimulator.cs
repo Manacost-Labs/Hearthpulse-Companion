@@ -79,39 +79,26 @@ public sealed partial record SimMinion(
     /// </summary>
     public bool Resilient { get; init; }
 
+    /// <summary>
+    /// Hits left at capture (DIVINE_SHIELD less DIVINE_SHIELD_DAMAGE): 1 for a plain shield, more for layered ones (Timewarped
+    /// Bubblebot sets 3 on a neighbour that already had one: Power.log 2026-12-15 12:24 L601814). 0 without a shield, and
+    /// in capture files written before this was recorded (then "unknown").
+    /// </summary>
+    public int ShieldHits { get; init; }
+
+    /// <summary>
+    /// For a minion a start-of-combat trigger removed (<see cref="Remembered"/>, <see cref="SimSide.RemovedByExtras"/>): the
+    /// board slot it stood in, 1-based (its ZONE_POSITION before the game set it to 0). 0 for other minions, and in capture
+    /// files written before this was recorded (then "unknown").
+    /// </summary>
+    public int RemovedFromSlot { get; init; }
+
     /// <summary>Current keywords as flags.</summary>
     public Keyword Keywords =>
         (Taunt ? Keyword.Taunt : 0) | (DivineShield ? Keyword.DivineShield : 0) | (Poisonous ? Keyword.Poisonous : 0)
         | (Venomous ? Keyword.Venomous : 0) | (Reborn ? Keyword.Reborn : 0) | (Stealth ? Keyword.Stealth : 0)
         | (Resilient ? Keyword.Resilient : 0)
         | (AttacksPerTurn >= 4 ? Keyword.MegaWindfury : AttacksPerTurn >= 2 ? Keyword.Windfury : 0);
-
-    /// <summary>
-    /// A minion with the given printed stats and keywords: a token an effect summons, or a test minion.
-    /// Base stats and keywords are the given ones.
-    /// </summary>
-    public static SimMinion Create(string cardId, int attack, int health, Tribe tribes = Tribe.None, Keyword keywords = Keyword.None,
-                                   bool golden = false, CardMechanic mechanics = CardMechanic.None) =>
-        new(attack, health,
-            (keywords & Keyword.Taunt) != 0,
-            (keywords & Keyword.DivineShield) != 0,
-            (keywords & Keyword.Poisonous) != 0,
-            (keywords & Keyword.Venomous) != 0,
-            (keywords & Keyword.Reborn) != 0,
-            Traits.AttacksPerTurn(keywords),
-            (keywords & Keyword.Stealth) != 0,
-            attack,
-            false)
-        {
-            CardId = cardId,
-            Golden = golden,
-            Tribes = tribes,
-            MaxHealth = health,
-            BaseHealth = health,
-            BaseKeywords = keywords,
-            Mechanics = mechanics,
-            Resilient = (keywords & Keyword.Resilient) != 0,
-        };
 }
 
 /// <summary>
@@ -333,7 +320,7 @@ public static partial class CombatSimulator
             (ours, theirs) = (PostGameTeam(ours), PostGameTeam(theirs));
         }
 
-        var estimated = EstimateCount(ours) + EstimateCount(theirs);
+        var estimated = EstimateCount(ours, false) + EstimateCount(theirs, true);
         // Hero damage and lethal are the teams': each one's shared health and Ice Block (DamageRules.TeamHealth,
         // TeamHasIceBlock), read before a first board without minions gives way to its teammate's.
         var rules = new DamageRule(ours, theirs, options.DamageCap, options.CountDamage);
@@ -343,7 +330,7 @@ public static partial class CombatSimulator
 
     /// <summary>The inputs of a side the fight was simulated with an estimate for, and what each estimate rests on.</summary>
     public static IReadOnlyList<EstimatedItem> ExplainEstimates(SimSide side, bool isOpponent) =>
-        side.Estimates.Concat(side.Teammate?.Estimates ?? [])
+        side.CombatEstimates(isOpponent).Concat(side.Teammate?.CombatEstimates(isOpponent) ?? [])
             .Select(e => new EstimatedItem(e.Input, e.Value1, e.Value2, e.Basis, isOpponent)).ToList();
 
     private static CombatOdds RunFights(SimSide ours, SimSide theirs, bool? firstAttackerIsOurs, SimOptions options, DamageRule rules)
@@ -417,7 +404,7 @@ public static partial class CombatSimulator
     /// the card data has a row, so an unknown one is newer than the data) or whose effect lacks a captured value.
     /// </summary>
     private static int Unsimulated(SimSide side, bool isOpponent, EffectRegistry effects) =>
-        side.Minions.Count(m => m.HasUnsimulatedEffect || isOpponent && LacksOpponentInput(side, m, effects))
+        SimInputs.CombatMinions(side).Count(m => MinionReason(side, m, isOpponent, effects) is not null)
         + side.Extras.Count(id => ExtraReason(side, id, isOpponent, effects) is not null)
         + side.Secrets.Count(id => ExtraReason(side, id, isOpponent, effects) is not null)
         + (side.Teammate is { } teammate ? Unsimulated(teammate, isOpponent, effects) : 0);
@@ -430,15 +417,11 @@ public static partial class CombatSimulator
     {
         effects ??= EffectRegistry.Default;
         var items = new List<UnsimulatedItem>();
-        foreach (var m in side.Minions)
+        foreach (var m in SimInputs.CombatMinions(side))
         {
-            if (m.HasUnsimulatedEffect)
+            if (MinionReason(side, m, isOpponent, effects) is { } reason)
             {
-                items.Add(new UnsimulatedItem(m.CardId, m.Golden, isOpponent, MinionReason(m, isOpponent, effects), Extra: false));
-            }
-            else if (isOpponent && LacksOpponentInput(side, m, effects))
-            {
-                items.Add(new UnsimulatedItem(m.CardId, m.Golden, isOpponent, UnsimulatedReason.MissingInput, Extra: false));
+                items.Add(new UnsimulatedItem(m.CardId, m.Golden, isOpponent, reason, Extra: false));
             }
         }
 
@@ -478,8 +461,14 @@ public static partial class CombatSimulator
             : UnsimulatedReason.MissingEffect;
     }
 
-    private static UnsimulatedReason MinionReason(SimMinion m, bool isOpponent, EffectRegistry effects)
+    private static UnsimulatedReason? MinionReason(SimSide side, SimMinion m, bool isOpponent, EffectRegistry effects)
     {
+        if (!m.HasUnsimulatedEffect)
+        {
+            if (LacksInput(side, m, isOpponent, effects)) return UnsimulatedReason.MissingInput;
+            return effects.MissingCreationBattlecry(side, m) ? UnsimulatedReason.MissingEffect : null;
+        }
+
         if (effects.Get(m.CardId, m.Golden) is { NeedsHand: true } && isOpponent)
         {
             return UnsimulatedReason.MissingInput;

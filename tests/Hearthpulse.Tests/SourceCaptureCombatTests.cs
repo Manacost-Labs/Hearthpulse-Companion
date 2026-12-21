@@ -472,7 +472,70 @@ public sealed class SourceCaptureCombatTests : IDisposable
     }
 
     [Fact]
-    public void The_bench_reads_the_pool_export_as_fights_to_score()
+    public void The_complete_local_second_board_never_enters_a_pool_record()
+    {
+        var f = Fight();
+        var original = Wire(Project(f));
+        var second = new SimSide([M(7102, "LOCAL_SECOND", 2, 2)])
+        {
+            IsLocalTavernBoard = true,
+            Hand = [M(7103, "LOCAL_HAND", 4, 4)],
+            Secrets = ["LOCAL_SECRET"],
+            PlayerEnchantments = [new SimEnchantment("LOCAL_BONUS")],
+            ExtraTags = new Dictionary<string, IReadOnlyDictionary<string, int>>
+            {
+                ["LOCAL_TRINKET"] = new Dictionary<string, int> { ["TAG_SCRIPT_DATA_NUM_1"] = 7 },
+            },
+        };
+        f.Capture = f.Capture with { Ours = f.Capture.Ours with { Teammate = second } };
+        Assert.Equal(original, Wire(Project(f)));
+    }
+
+    [Fact]
+    public void A_visible_battlecry_on_an_unknown_creation_part_adds_nothing_to_the_export()
+    {
+        var f = Fight();
+        var board = f.Capture.Ours.Minions.ToArray();
+        var original = Wire(Project(f));
+        board[0] = board[0] with { CreationPart = 999999, Mechanics = CardMechanic.Battlecry, GrantedMechanics = CardMechanic.Battlecry };
+        f.Capture = f.Capture with { Ours = f.Capture.Ours with { Minions = board } };
+        Assert.Equal(original, Wire(Project(f)));
+    }
+
+    [Fact]
+    public void Postgame_gem_values_in_a_legacy_pool_are_indistinguishable_from_ordinary_tags()
+    {
+        const string gem = "BACON_BLOODGEMBUFFATKVALUE";
+        var f = Fight();
+        var theirs = new SimSide([
+            SimMinion.Create("BG26_867", 1, 1, Tribe.Quilboar, Keyword.Taunt) with { EntityId = 9050, TechLevel = 3 },
+            SimMinion.Create("BG20_101", 1, 1, Tribe.Quilboar) with { EntityId = 9051, TechLevel = 1 },
+        ]) { HiddenTags = new Dictionary<string, int> { [gem] = 4 }, TavernTier = 3 };
+        f.Capture = f.Capture with { Theirs = theirs };
+        f.Options = f.Options with { PostGame = true };
+        Directory.CreateDirectory(_dir);
+        var file = Path.Combine(_dir, "merged.jsonl");
+        var record = Wire(Project(f, index: 0));
+        File.WriteAllText(file, $$"""{"v":1,"game":"0123456789abcdef","day":20776,"build":4321,"mode":"bg","fight":{{record}}}""");
+        var today = DateOnly.FromDateTime(DateTime.UnixEpoch).AddDays(20776);
+        var pooled = Assert.Single(Assert.Single(PoolFights.Read(file, CardDb.Empty, today)).Fights);
+        Assert.Equal(4, pooled.Capture!.Theirs.Tags[gem]);
+        Assert.Empty(pooled.Capture.Theirs.HiddenTags);
+        static (int, int) Survivor(SimSide side)
+        {
+            var result = Sim.SimTestKit.Fight(side, new SimSide([SimMinion.Create("E", 1, 1)]), oursFirst: false);
+            var survivor = Assert.Single(result.Ours);
+            return (survivor.Attack, survivor.Health);
+        }
+        Assert.Equal((4, 4), Survivor(theirs));
+        Assert.Equal((16, 4), Survivor(pooled.Capture.Theirs));
+        foreach (var budget in Enum.GetValues<SimBudget>()) Assert.Null(SimSample.Score(pooled, budget));
+        Assert.Null(SimSample.Score(pooled with { Key = "renamed/1" }, SimBudget.Quick));
+        Assert.NotNull(SimSample.RetrospectiveScore(pooled, SimBudget.Quick));
+    }
+
+    [Fact]
+    public void The_bench_reads_the_pool_export_for_retrospective_analysis_only()
     {
         Directory.CreateDirectory(_dir);
         var file = Path.Combine(_dir, "fights.jsonl");
@@ -505,7 +568,11 @@ public sealed class SourceCaptureCombatTests : IDisposable
         var first = games[0].Fights[0];
         Assert.Equal(("Win", 5, 3), (first.Result, first.DamageDealt, first.Turn));
         Assert.Empty(first.Capture!.Ours.Hand);
-        Assert.NotNull(SimSample.Score(first, SimBudget.Quick));
+        Assert.All(games.SelectMany(g => g.Fights), fight =>
+        {
+            Assert.Null(SimSample.Score(fight, SimBudget.Quick));
+            Assert.NotNull(SimSample.RetrospectiveScore(fight, SimBudget.Quick));
+        });
     }
 
     // --------------------------------------------------------------------------------- a pool without source v3

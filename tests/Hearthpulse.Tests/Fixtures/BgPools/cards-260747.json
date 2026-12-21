@@ -348,5 +348,898 @@
   ],
   "text": "<b>Divine Shield</b>. <b><b>Windfury</b>.</b>\n<b>Rally:</b> Cast Mighty Dragonbreath.",
   "battlegroundsPremiumDbfId": 132954
+ },
+ {
+  "id": "BG_RLK_957",
+  "dbfId": 99117,
+  "name": "Wailing Banshee",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 1,
+  "techLevel": 1,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "<b>Deathrattle:</b> Give a random friendly Undead +2/+1."
+ },
+ {
+  "id": "BG26_RLK_833",
+  "dbfId": 99116,
+  "name": "Foul Egg",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 0,
+  "health": 2,
+  "techLevel": 1,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "<b>Deathrattle:</b> Summon a 3/3 Undead Chicken."
+ },
+ {
+  "id": "BG26_RLK_824",
+  "dbfId": 99118,
+  "name": "Arms Dealer",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 1,
+  "health": 2,
+  "techLevel": 1,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "TRIGGER_VISUAL"
+  ],
+  "text": "After you summon an Undead, give it +1 Attack."
+ },
+ {
+  "id": "BG26_GIL_513",
+  "dbfId": 99156,
+  "name": "Lost Spirit",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 1,
+  "health": 1,
+  "techLevel": 1,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "<b>Deathrattle:</b> Give your minions +1 Attack."
+ },
+ {
+  "id": "BG33_115",
+  "dbfId": 122485,
+  "name": "Ride-or-Die",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 3,
+  "health": 2,
+  "techLevel": 2,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "AURA",
+   "REBORN"
+  ],
+  "text": "[x]<b>Reborn</b>\nYour other Undead have\n+1 Attack.",
+  "battlegroundsPremiumDbfId": 122486
+ },
+ {
+  "id": "BG_GIL_681",
+  "dbfId": 96780,
+  "name": "Nightmare Amalgam",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 3,
+  "health": 4,
+  "techLevel": 2,
+  "races": [
+   "ALL"
+  ],
+  "text": "<i>This has all minion types.</i>",
+  "battlegroundsPremiumDbfId": 91216
+ },
+ {
+  "id": "BG26_tt_004",
+  "dbfId": 99167,
+  "name": "Flesheating Ghoul",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 3,
+  "health": 3,
+  "techLevel": 2,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "TRIGGER_VISUAL"
+  ],
+  "text": "Whenever a minion dies, gain +1 Attack."
+ },
+ {
+  "id": "BG34_697",
+  "dbfId": 126947,
+  "name": "Ghostly Ymirjar",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 5,
+  "techLevel": 2,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "AVENGE"
+  ],
+  "text": "<b>Avenge (4):</b> Gain a free <b>Refresh</b>.",
+  "battlegroundsPremiumDbfId": 126948
+ },
+ {
+  "id": "BG25_005",
+  "dbfId": 95255,
+  "name": "Jelly Belly",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 3,
+  "techLevel": 3,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "TRIGGER_VISUAL"
+  ],
+  "text": "After a friendly minion is <b>Reborn</b>, gain +2/+3 permanently.",
+  "battlegroundsPremiumDbfId": 95256
+ },
+ {
+  "id": "BG25_003",
+  "dbfId": 95251,
+  "name": "Relentless Sentry",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 6,
+  "health": 1,
+  "techLevel": 3,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "AVENGE"
+  ],
+  "text": "<b>Avenge (4):</b> Gain <b>Taunt</b>\nand <b><b>Reborn</b>.</b>",
+  "battlegroundsPremiumDbfId": 95252
+ },
+ {
+  "id": "BG25_010",
+  "dbfId": 95265,
+  "name": "Handless Forsaken",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 1,
+  "techLevel": 3,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "<b>Deathrattle:</b> Summon a 2/1 Hand with <b>Reborn</b>.",
+  "isBattlegroundsPoolMinion": true,
+  "battlegroundsPremiumDbfId": 95266
+ },
+ {
+  "id": "BG26_LOOT_534",
+  "dbfId": 99200,
+  "name": "Gilded Gargoyle",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 2,
+  "techLevel": 3,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "<b>Deathrattle:</b> Add a Coin to your hand."
+ },
+ {
+  "id": "BG26_361",
+  "dbfId": 102340,
+  "name": "Plagued Tidewalker",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 7,
+  "techLevel": 4,
+  "races": [
+   "UNDEAD",
+   "MURLOC"
+  ],
+  "mechanics": [
+   "VENOMOUS"
+  ],
+  "text": "<b>Venomous</b>",
+  "battlegroundsPremiumDbfId": 102341
+ },
+ {
+  "id": "BG28_306",
+  "dbfId": 105440,
+  "name": "Steadfast Spirit",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 3,
+  "health": 1,
+  "techLevel": 4,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE",
+   "REBORN"
+  ],
+  "text": "<b><b>Reborn</b>. Deathrattle:</b> Give your minions +1/+1.",
+  "battlegroundsPremiumDbfId": 105443
+ },
+ {
+  "id": "BG33_113",
+  "dbfId": 122481,
+  "name": "Campfire Shadow",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 4,
+  "health": 2,
+  "techLevel": 4,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "BACON_RALLY"
+  ],
+  "text": "<b>Rally:</b> Get a plain copy of a random enemy minion.",
+  "battlegroundsPremiumDbfId": 122482
+ },
+ {
+  "id": "BG_LOE_012",
+  "dbfId": 99166,
+  "name": "Tomb Pillager",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 5,
+  "health": 4,
+  "techLevel": 4,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "<b>Deathrattle:</b> Add a Coin to your hand."
+ },
+ {
+  "id": "BG33_111",
+  "dbfId": 122479,
+  "name": "Carapace Raiser",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 6,
+  "health": 3,
+  "techLevel": 5,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "[x]<b>Deathrattle</b>: Get a\nHaunted Carapace.",
+  "battlegroundsPremiumDbfId": 122480
+ },
+ {
+  "id": "BG34_694",
+  "dbfId": 126955,
+  "name": "Wintergrasp Ghoul",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 5,
+  "health": 3,
+  "techLevel": 5,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "<b>Deathrattle:</b> Get a Tomb Turning.",
+  "isBattlegroundsPoolMinion": true,
+  "battlegroundsPremiumDbfId": 126956
+ },
+ {
+  "id": "BG28_304",
+  "dbfId": 104612,
+  "name": "Moroes, Steward of Death",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 6,
+  "health": 4,
+  "techLevel": 5,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE",
+   "REBORN"
+  ],
+  "text": "<b><b>Reborn</b>. Deathrattle:</b> Give your Undead +4/+6.",
+  "battlegroundsPremiumDbfId": 104613
+ },
+ {
+  "id": "BG25_014",
+  "dbfId": 95273,
+  "name": "Hungering Abomination",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 4,
+  "health": 5,
+  "techLevel": 5,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "AVENGE"
+  ],
+  "text": "<b>Avenge (1):</b> Gain +1/+2 permanently.",
+  "battlegroundsPremiumDbfId": 95275
+ },
+ {
+  "id": "BG25_009",
+  "dbfId": 95263,
+  "name": "Eternal Summoner",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 8,
+  "health": 1,
+  "techLevel": 5,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE",
+   "REBORN"
+  ],
+  "text": "[x]<b><b>Reborn</b>.</b> <b>Deathrattle:</b>\nSummon 1 Eternal Knight.",
+  "battlegroundsPremiumDbfId": 95264
+ },
+ {
+  "id": "BG32_324",
+  "dbfId": 120104,
+  "name": "Drustfallen Butcher",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 7,
+  "techLevel": 5,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "AVENGE"
+  ],
+  "text": "<b>Avenge (4):</b> Get a Butchering.",
+  "battlegroundsPremiumDbfId": 120105
+ },
+ {
+  "id": "BG26_ICC_027",
+  "dbfId": 99203,
+  "name": "Bone Drake",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 6,
+  "health": 5,
+  "techLevel": 6,
+  "races": [
+   "UNDEAD",
+   "DRAGON"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "<b>Deathrattle:</b> Add a random Dragon to your hand."
+ },
+ {
+  "id": "BG26_ICC_065",
+  "dbfId": 99202,
+  "name": "Bone Baron",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 5,
+  "health": 5,
+  "techLevel": 6,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "<b>Deathrattle:</b> Add two 1/1 Skeletons to your hand."
+ },
+ {
+  "id": "BG_EX1_059",
+  "dbfId": 98735,
+  "name": "Crazed Alchemist",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 2,
+  "techLevel": 1,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "BATTLECRY"
+  ],
+  "text": "<b>Battlecry:</b> Swap the Attack and Health of a minion."
+ },
+ {
+  "id": "BG25_001",
+  "dbfId": 95246,
+  "name": "Risen Rider",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 1,
+  "techLevel": 1,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "REBORN",
+   "TAUNT"
+  ],
+  "text": "<b>Taunt</b>\n<b>Reborn</b>",
+  "isBattlegroundsPoolMinion": true,
+  "battlegroundsPremiumDbfId": 95248
+ },
+ {
+  "id": "BG_ICC_094",
+  "dbfId": 99578,
+  "name": "Fallen Sun Cleric",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 1,
+  "techLevel": 1,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "BATTLECRY"
+  ],
+  "text": "<b>Battlecry:</b> Give a friendly minion +1/+1."
+ },
+ {
+  "id": "BG26_OG_248",
+  "dbfId": 99159,
+  "name": "Am'gam Rager",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 1,
+  "health": 5,
+  "techLevel": 2,
+  "races": [
+   "UNDEAD"
+  ]
+ },
+ {
+  "id": "BG37_041",
+  "dbfId": 134593,
+  "name": "Patrolling Gargoyle",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 3,
+  "health": 3,
+  "techLevel": 2,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "BATTLECRY"
+  ],
+  "text": "<b>Battlecry:</b> Get an Unholy Ritual.",
+  "isBattlegroundsPoolMinion": true,
+  "battlegroundsPremiumDbfId": 134594
+ },
+ {
+  "id": "BG_ULD_205",
+  "dbfId": 99577,
+  "name": "Candletaker",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 3,
+  "health": 2,
+  "techLevel": 2,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "REBORN"
+  ],
+  "text": "<b>Reborn</b>"
+ },
+ {
+  "id": "BG30_850",
+  "dbfId": 113913,
+  "name": "Museum Mummy",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 5,
+  "health": 1,
+  "techLevel": 2,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "BATTLECRY"
+  ],
+  "text": "<b>Battlecry:</b> Summon a 1/1 Skeleton.",
+  "battlegroundsPremiumDbfId": 113914
+ },
+ {
+  "id": "BG_ULD_275",
+  "dbfId": 99524,
+  "name": "Bone Wraith",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 5,
+  "techLevel": 3,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "REBORN",
+   "TAUNT"
+  ],
+  "text": "<b>Taunt</b>\n<b>Reborn</b>"
+ },
+ {
+  "id": "BG26_ICC_026",
+  "dbfId": 99201,
+  "name": "Grim Necromancer",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 4,
+  "techLevel": 3,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "BATTLECRY"
+  ],
+  "text": "<b>Battlecry:</b> Summon two 1/1 Skeletons."
+ },
+ {
+  "id": "BG26_ICC_028",
+  "dbfId": 99161,
+  "name": "Sunborne Val'kyr",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 5,
+  "health": 4,
+  "techLevel": 3,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "BATTLECRY"
+  ],
+  "text": "<b>Battlecry:</b> Give adjacent minions +2 Health."
+ },
+ {
+  "id": "BG26_FP1_005",
+  "dbfId": 99160,
+  "name": "Shade of Naxxramas",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 2,
+  "techLevel": 3,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "STEALTH",
+   "TRIGGER_VISUAL"
+  ],
+  "text": "<b><b>Stealth</b>.</b> At the start of your turn, gain +1/+1."
+ },
+ {
+  "id": "BG26_CFM_636",
+  "dbfId": 99162,
+  "name": "Shadow Rager",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 5,
+  "health": 1,
+  "techLevel": 4,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "STEALTH"
+  ],
+  "text": "<b>Stealth</b>"
+ },
+ {
+  "id": "BG25_004",
+  "dbfId": 95253,
+  "name": "Possessive Banshee",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 7,
+  "techLevel": 4,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "BATTLECRY"
+  ],
+  "text": "<b>Battlecry:</b> Give an Undead +2/+7.",
+  "battlegroundsPremiumDbfId": 95254
+ },
+ {
+  "id": "BG_BT_703t",
+  "dbfId": 103579,
+  "name": "Cursed Shadow",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 7,
+  "health": 5,
+  "techLevel": 5,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "STEALTH"
+  ],
+  "text": "<b>Stealth</b>"
+ },
+ {
+  "id": "BG_FP1_014t",
+  "dbfId": 102938,
+  "name": "Thaddius",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 11,
+  "health": 11,
+  "techLevel": 5,
+  "races": [
+   "UNDEAD"
+  ]
+ },
+ {
+  "id": "BG26_ULD_274",
+  "dbfId": 99163,
+  "name": "Wasteland Assassin",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 4,
+  "health": 2,
+  "techLevel": 6,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "REBORN",
+   "STEALTH"
+  ],
+  "text": "<b>Stealth</b>\n<b>Reborn</b>"
+ },
+ {
+  "id": "BG_ICC_032",
+  "dbfId": 99527,
+  "name": "Venomancer",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 5,
+  "techLevel": 6,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "POISONOUS"
+  ],
+  "text": "<b>Poisonous</b>"
+ },
+ {
+  "id": "BG25_050",
+  "dbfId": 98867,
+  "name": "Colossus of the Sun",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 9,
+  "health": 9,
+  "techLevel": 6,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DIVINE_SHIELD",
+   "REBORN"
+  ],
+  "text": "<b>Divine Shield</b>\n<b>Reborn</b>",
+  "battlegroundsPremiumDbfId": 98868
+ },
+ {
+  "id": "BG_RLK_833t",
+  "dbfId": 99579,
+  "name": "Foul Fowl",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 3,
+  "health": 3,
+  "techLevel": 1,
+  "races": [
+   "UNDEAD",
+   "BEAST"
+  ],
+  "battlegroundsPremiumDbfId": 99580
+ },
+ {
+  "id": "BG19_010",
+  "dbfId": 70790,
+  "name": "Sewer Rat",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 3,
+  "health": 2,
+  "techLevel": 2,
+  "races": [
+   "BEAST"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "[x]<b>Deathrattle:</b> Summon a\n2/3 Turtle with <b>Taunt</b>.",
+  "isBattlegroundsPoolMinion": true,
+  "battlegroundsPremiumDbfId": 70801
+ },
+ {
+  "id": "BG25_008",
+  "dbfId": 95261,
+  "name": "Eternal Knight",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 4,
+  "health": 2,
+  "techLevel": 2,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "AURA",
+   "InvisibleDeathrattle"
+  ],
+  "text": "[x]Has +4/+2 for each friendly\nEternal Knight that died this\n  game <i>(wherever this is)</i>.",
+  "battlegroundsPremiumDbfId": 95262
+ },
+ {
+  "id": "BG36_202",
+  "dbfId": 132796,
+  "name": "Tasty Lobster",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 1,
+  "techLevel": 3,
+  "races": [
+   "BEAST"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "[x]<b>Deathrattle:</b> Give a random\nfriendly Beast +2/+1.\nImprove your future\nTasty Lobsters.",
+  "battlegroundsPremiumDbfId": 132797
+ },
+ {
+  "id": "BG_TTN_401",
+  "dbfId": 108432,
+  "name": "Ancestral Automaton",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 3,
+  "health": 4,
+  "techLevel": 2,
+  "races": [
+   "MECHANICAL"
+  ],
+  "mechanics": [
+   "AURA"
+  ],
+  "text": "[x]Has +4/+2 for each other\nAncestral Automaton you've\nsummoned this game\n<i>(wherever this is)</i>.",
+  "isBattlegroundsPoolMinion": true,
+  "battlegroundsPremiumDbfId": 108435
+ },
+ {
+  "id": "BG26_537",
+  "dbfId": 101267,
+  "name": "Flourishing Frostling",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 2,
+  "health": 1,
+  "techLevel": 5,
+  "races": [
+   "ELEMENTAL"
+  ],
+  "mechanics": [
+   "AURA"
+  ],
+  "text": "[x]Has +2/+1 for each\nElemental you played this\n   game <i>(wherever this is)</i>.",
+  "battlegroundsPremiumDbfId": 101268
+ },
+ {
+  "id": "BG37_Giant_822",
+  "dbfId": 136022,
+  "name": "Timewarped Nightmare",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 8,
+  "health": 5,
+  "techLevel": 5,
+  "races": [
+   "UNDEAD"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "[x]<b>Deathrattle:</b> Give a different\nfriendly Undead \"<b>Deathrattle:</b>\nSummon a Timewarped\nNightmare.\"",
+  "battlegroundsPremiumDbfId": 136023
+ },
+ {
+  "id": "BG37_515",
+  "dbfId": 135987,
+  "name": "Timewarped Replicator",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 12,
+  "health": 4,
+  "techLevel": 5,
+  "races": [
+   "ABERRATION"
+  ],
+  "mechanics": [
+   "DEATHRATTLE"
+  ],
+  "text": "[x]<b>Deathrattle:</b> Discard your 2\nright-most cards to summon\n  a Timewarped Replicator.",
+  "battlegroundsPremiumDbfId": 135988
+ },
+ {
+  "id": "BG30_MagicItem_442t",
+  "dbfId": 113097,
+  "name": "Blood Golem",
+  "type": "MINION",
+  "set": "BATTLEGROUNDS",
+  "attack": 1,
+  "health": 1,
+  "techLevel": 1,
+  "battlegroundsPremiumDbfId": 113098
  }
 ]

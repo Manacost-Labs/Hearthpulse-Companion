@@ -16,7 +16,8 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 /// <para>
 /// The split comes after the other minions' "whenever you summon" triggers (<see cref="CombatEffect.AfterThisSummoned"/>):
 /// in 2026-12-15 12:24 game 2 fight 7, Erupting Eyestalk first gave the new C'Thun 43/22 +2/+1, and C'Thun split 45/23.
-/// Where it stands among "after you summon" triggers no log shows; it goes before them.
+/// When the death has Reborn, the copy can share the split. 09.12 08:54 #11, events 64–75: C'Thun awakens,
+/// Faceless Necromancer returns, then all four recipients get +163 Attack. Also #10, #13 and 05.12 14:36 #11.
 /// </para>
 /// </remarks>
 [CardEffect(Tokens.CThunId)]
@@ -24,7 +25,35 @@ internal sealed class CThun : DeityEffect
 {
     protected override CardMechanic Mechanics => CardMechanic.None;
 
+    public override void OnFightStart(Fight fight, Unit self)
+    {
+        base.OnFightStart(fight, self);
+        if (!self.IsExtra) self.Counter = 0;
+    }
+
     public override void AfterThisSummoned(Fight fight, Unit self)
+    {
+        if (fight.HasRebornThisPhase(self.Side))
+        {
+            // Only the summoned minion holds this flag. The off-board holder counts deaths in Counter.
+            self.Counter = 1;
+            return;
+        }
+
+        Split(fight, self);
+    }
+
+    public override void AfterDeathPhase(Fight fight, Unit self)
+    {
+        base.AfterDeathPhase(fight, self);
+        if (!self.IsExtra && self.Counter == 1)
+        {
+            self.Counter = 0;
+            Split(fight, self);
+        }
+    }
+
+    private static void Split(Fight fight, Unit self)
     {
         var others = fight.Alive(self.Side, Tribe.All, self);
         if (others.Count == 0)

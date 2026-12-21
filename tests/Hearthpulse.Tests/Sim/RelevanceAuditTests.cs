@@ -22,6 +22,14 @@ public sealed class RelevanceAuditTests
     private static bool Hidden(string status) => status is "no_effect" or "resolved";
 
     [Fact]
+    public void Every_combat_minion_in_the_snapshot_pool_has_an_effect()
+    {
+        var missing = RelevanceAudit.Rows.Where(row => row.InPool && row.Kind == CoverageKind.Minion
+            && StatusNow(row) is "unknown" or "missing_effect" or "missing_input");
+        Assert.Empty(missing);
+    }
+
+    [Fact]
     public void The_fixture_covers_every_kind_of_card()
     {
         var kinds = RelevanceAudit.Rows.Select(r => r.Kind).ToHashSet();

@@ -450,7 +450,7 @@ public sealed partial class EffectCardTextGuardTests
     ];
 
     private static readonly (string Id, string Normal, string? Golden)[] Rows =
-        [.. BaseRows, .. Engine37Rows(), .. Pool37Rows(), .. Timewarped37Rows()];
+        [.. BaseRows, .. Engine37Rows(), .. Pool37Rows(), .. Timewarped37Rows(), .. CreationRows()];
 
     /// <summary>Ids of rows and tokens that are stale on the fixture until their package fixes them (skipped by the comparisons).</summary>
     private static readonly HashSet<string> Pending = [.. Engine37Pending(), .. Pool37Pending(), .. Timewarped37Pending()];

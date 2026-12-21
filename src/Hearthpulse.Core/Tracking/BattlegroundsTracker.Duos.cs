@@ -162,7 +162,8 @@ public sealed partial class BattlegroundsTracker
 
         // Our own board as we left the tavern this turn (OwnTavernBoard) is exact; our partner's is the one last seen.
         var exact = mateId == _duosOwnId && seen.Turn == turn;
-        return (exact ? seen.Side with { Teammate = null, Turn = turn } : LastSeenSide(seen, SimInputs.DuosPartnerBoard, turn), true);
+        return (exact ? seen.Side with { Teammate = null, Turn = turn, IsLocalTavernBoard = true }
+                      : LastSeenSide(seen, SimInputs.DuosPartnerBoard, turn), true);
     }
 
     private SimSide OpponentTeammate(GameState game, SimSide theirs, int theirId)

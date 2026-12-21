@@ -67,6 +67,9 @@ public sealed partial class BattlegroundsTracker
 
         /// <summary>Summon, Hand: the minion is golden (its PREMIUM tag).</summary>
         public bool Golden { get; init; }
+
+        /// <summary>Summon, Hand: the second component of Putricide's Creation, if shown.</summary>
+        public int CreationPart { get; init; }
     }
 
     /// <summary>A board minion as the log showed it: card id as logged (a golden minion's own id), stats and keywords.</summary>
@@ -286,7 +289,7 @@ public sealed partial class BattlegroundsTracker
                 RecordSummon(game, recorder, entity);
                 return;
             case GameTag.Zone when value == "HAND" && entity.Controller == game.LocalPlayerId:
-                recorder.Events.Add(new CombatEvent(CombatEventKind.Hand, entity.Id) { Card = entity.CardId, Golden = entity.GetInt(GameTag.Premium) > 0 });
+                RecordHand(recorder, entity);
                 return;
             case GameTag.Damage when entity.InPlay:
                 if (int.TryParse(value, CultureInfo.InvariantCulture, out var now) && int.TryParse(previous.Length > 0 ? previous : "0", CultureInfo.InvariantCulture, out var before)
@@ -324,7 +327,7 @@ public sealed partial class BattlegroundsTracker
         }
         else if (entity.InHand && entity.Controller == game.LocalPlayerId)
         {
-            recorder.Events.Add(new CombatEvent(CombatEventKind.Hand, entity.Id) { Card = entity.CardId, Golden = entity.GetInt(GameTag.Premium) > 0 });
+            RecordHand(recorder, entity);
         }
     }
 
@@ -344,6 +347,19 @@ public sealed partial class BattlegroundsTracker
         return ours && theirs;
     }
 
+    // Both tags are on the revealed creation. A creation's CardId is MODULAR_ENTITY_PART_2.
+    private static int CreationPart(Entity entity) =>
+        entity.Has("BACON_PUTRICIDES_CREATION_TOOLTIP") && entity.Has("MODULAR_ENTITY_PART_2")
+            ? entity.GetInt("MODULAR_ENTITY_PART_1") : 0;
+
+    private static void RecordHand(TranscriptRecorder recorder, Entity entity) =>
+        recorder.Events.Add(new CombatEvent(CombatEventKind.Hand, entity.Id)
+        {
+            Card = entity.CardId,
+            Golden = entity.GetInt(GameTag.Premium) > 0,
+            CreationPart = CreationPart(entity),
+        });
+
     private static void RecordSummon(GameState game, TranscriptRecorder recorder, Entity entity)
     {
         recorder.Board.Add(entity.Id);
@@ -353,6 +369,7 @@ public sealed partial class BattlegroundsTracker
             Value = entity.ZonePosition,
             Opponent = entity.Controller != game.LocalPlayerId,
             Golden = entity.GetInt(GameTag.Premium) > 0,
+            CreationPart = CreationPart(entity),
         });
     }
 

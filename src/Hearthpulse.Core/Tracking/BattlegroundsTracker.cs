@@ -1,6 +1,7 @@
 using System.Globalization;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
+using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Memory;
@@ -34,15 +35,17 @@ public sealed partial class BattlegroundsTracker : IPowerListener
     // Minions removed by another minion's trigger after combat started and before the boards were captured
     // (e.g. Stitched Salvager's start-of-combat destroy), as they were when removed, by the trigger's source.
     private readonly Dictionary<int, List<SimMinion>> _removedBy = new();
+    private (int PowerId, SimMinion Shot)? _loadedShot;
 
-    // Timewarped Nellie's Ship: the Pirates the local player Discovered for each ship's crew, by the ship's entity id,
-    // with the turn of the pick; and the ship whose Discover is open (0 = none).
-    private readonly Dictionary<int, (int Turn, List<string> Pirates)> _crew = new();
-    private int _crewShip;
+    // Two offers can give the same Pirate card, but each offered entity can be picked only once.
+    private readonly Dictionary<int, (int Turn, List<(int EntityId, string CardId)> Pirates)> _crew = new();
+    private (int ShipId, IReadOnlyList<Entity> Options)? _crewOffer;
 
     // Minions that died after combat started and before the boards were captured (Start of Combat), in order, with
     // their controller; and for minions that entered the board in that time, how many of those deaths came before.
     private readonly List<(int Controller, SimMinion Dead)> _deathsBeforeCapture = new();
+    // The board slot (ZONE_POSITION) a minion had before the game set it to 0 on its way out during start of combat.
+    private readonly Dictionary<int, int> _slotBeforeRemoval = new();
     private readonly Dictionary<int, int> _enteredAfterDeaths = new();
 
     // The opponent's player values the client does not show, as the log had them at each capture, by combat index: kept
@@ -199,6 +202,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         _choices.Clear();
         _plays.Clear();
         _heroPowers.Clear();
+        _loadedShot = null;
         _openChoice = -1;
         _openOptions = Array.Empty<Entity>();
         _trinketOffer = Array.Empty<Entity>();
@@ -217,7 +221,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         _hiddenOpponentEnchantments.Clear();
         _opponentSecrets.Clear();
         _crew.Clear();
-        _crewShip = 0;
+        _crewOffer = null;
         _gameEnded = false;
         _transcript = null;
         ResetRounds();
@@ -228,7 +232,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
     public void OnChoices(GameState game, string choiceType, Entity? source, IReadOnlyList<Entity> options)
     {
         RememberChoice(game, choiceType, source, options);
-        NoteCrewOffer(source);
+        NoteCrewOffer(game, choiceType == "GENERAL" ? source : null, options);
 
         // Lesser/Greater Trinket offers arrive as a GENERAL choice of trinket cards.
         if (options.Count > 0 && options.All(IsTrinket))
@@ -329,6 +333,17 @@ public sealed partial class BattlegroundsTracker : IPowerListener
 
         switch (tag)
         {
+            case "CARD_TARGET" when !_inCombat && entity.CardId == LockAndLoad.Id && entity.InPlay
+                && entity.Controller == game.LocalPlayerId && game.LocalPlayerId > 0:
+                // Before the shop card leaves PLAY, while the player can still see its stats and enchantments.
+                if (game.Entities.GetValueOrDefault(entity.GetInt(tag)) is { InPlay: true, IsMinion: true, CardId.Length: > 0 } target
+                    && target.Controller == game.OpponentPlayerId && target.ZonePosition > 0)
+                {
+                    _loadedShot = (entity.Id, ToSim(target, isOpponent: false, Enchantments(game), game.BattlegroundsTurn));
+                }
+
+                break;
+
             case GameTag.BoardVisualState when entity.Id == game.GameEntityId:
                 if (value == "2")
                 {
@@ -384,6 +399,11 @@ public sealed partial class BattlegroundsTracker : IPowerListener
                     _deathsBeforeCapture.Add((entity.Controller, DeadMinion(entity)));
                 }
 
+                break;
+
+            case GameTag.ZonePosition when _inCombat && !_boardCaptured && entity.IsMinion && value == "0"
+                                           && int.TryParse(previous, NumberStyles.Integer, CultureInfo.InvariantCulture, out var slot) && slot > 0:
+                _slotBeforeRemoval[entity.Id] = slot;
                 break;
 
             case GameTag.Zone when _inCombat && !_boardCaptured && entity.IsMinion && value == "PLAY":

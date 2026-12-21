@@ -12,6 +12,9 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Deaths;
 /// <item>The deathrattle summons exact copies of them in that order (stats, keywords, enchantments as remembered), at
 /// most one for the normal card and two for the golden one, skipping Stitched Salvagers. Each trigger (Titus) summons
 /// them again. A copy whose remembered Health is not positive comes back at its maximum Health.</item>
+/// <item>A remembered minion already shows the "this game" bonuses (Undead Army), so its copy does not get them again
+/// (<see cref="SimMinion.ShowsGameBonuses"/>): Power.log 2026-12-16 22:43, the Salvager #7002's copy of Wintergrasp Ghoul
+/// is made 9/4 at Start of Combat (L148705), summoned by the Deathrattle and raised to 10 Attack by Undead Army once.</item>
 /// <item>A Salvager without remembered minions (a reborn copy, one summoned in combat, or a capture that saw no destroy)
 /// summons nothing, like a Salvager whose Start of Combat found no minion.</item>
 /// </list>
@@ -19,22 +22,20 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Deaths;
 [CardEffect(Id)]
 internal sealed class StitchedSalvager : CombatEffect
 {
-    private const string Id = "BG31_999";
+    internal const string Id = "BG31_999";
 
-    public override void Deathrattle(Fight fight, Unit self)
-    {
-        var copies = self.Spec.Remembered
-            .Where(static remembered => remembered.CardId != Id)
-            .Take(self.Pick(1, 2))
-            .Select(ExactCopy);
-        DeathKit.SummonInOrder(fight, self, copies);
-    }
+    internal static IEnumerable<SimMinion> Returning(SimMinion source) =>
+        source.Remembered.Where(static remembered => remembered.CardId != Id).Take(source.Golden ? 2 : 1);
+
+    public override void Deathrattle(Fight fight, Unit self) =>
+        DeathKit.SummonInOrder(fight, self, Returning(self.Spec).Select(ExactCopy));
 
     private static SimMinion ExactCopy(SimMinion minion) =>
         minion with
         {
             EntityId = 0,
             HasUnsimulatedEffect = false,
+            ShowsGameBonuses = true,
             Health = minion.Health > 0 ? minion.Health : Math.Max(1, minion.MaxHealth),
         };
 }

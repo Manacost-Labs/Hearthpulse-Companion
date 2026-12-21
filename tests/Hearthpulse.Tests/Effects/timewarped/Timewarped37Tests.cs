@@ -16,6 +16,41 @@ namespace Hearthpulse.Tests.Sim.Timewarped;
 /// </summary>
 public sealed class Timewarped37Tests
 {
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void Hardlight_counts_every_block_but_hammer_and_adapter_wait_for_the_last_shield_charge(bool liveBot, bool hasAttacker)
+    {
+        var mech = Minion(1, 1, Keyword.DivineShield, "MECH", Tribe.Mech) with { ShieldHits = 3 };
+        var bot = Minion(1, 1, cardId: "BG37_Giant_172");
+        var team = Side(mech, bot, Minion(4, 4, cardId: "BG37_019"), Minion(7, 7, Keyword.DivineShield, "BG37_176"))
+            with { Extras = ["BG30_MagicItem_910"] };
+        Fight fight = new(team, Side(Minion(2, 8)), EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+        var target = fight.Ours.Minions[0];
+        var hammer = fight.Ours.Minions[2];
+        var hardlight = fight.Ours.Minions[3];
+        var adapter = Assert.Single(fight.Ours.Extras);
+        new TimewarpedBubblebot().OnFightStart(fight, fight.Ours.Minions[1]);
+        Assert.Single(adapter.Effects).OnFightStart(fight, adapter);
+        if (!liveBot)
+        {
+            fight.Destroy(fight.Ours.Minions[1]);
+            fight.ResolveDeaths();
+        }
+
+        for (var hit = 1; hit <= 3; hit++)
+        {
+            Assert.Equal(0, fight.DealDamage(hasAttacker ? fight.Theirs.Minions[0] : null, target, 2));
+            var broken = hit == 3 ? 1 : 0;
+            Assert.Equal((4 + broken, 4 + broken), (hammer.Attack, hammer.Health));
+            Assert.Equal(7 + hit * 2 + broken, hardlight.Attack);
+            Assert.Equal(3 - broken, adapter.Counter);
+            Assert.Equal(hit == 3 ? 1 : 3 - hit, target.ShieldHits);
+        }
+    }
+
     private static Dictionary<string, int> SpellBonus(int attack, int health) =>
         new() { ["TAVERN_SPELL_ATTACK_INCREASE"] = attack, ["TAVERN_SPELL_HEALTH_INCREASE"] = health };
 
@@ -149,6 +184,62 @@ public sealed class Timewarped37Tests
     }
 
     [Theory]
+    [InlineData(Keyword.DivineShield)]
+    [InlineData(Keyword.None)]
+    public void The_captured_shield_keeps_all_three_hits_after_the_bubblebot_is_gone(Keyword printed)
+    {
+        var shielded = Minion(1, 1, printed) with { ShieldHits = 3 };
+        var result = Fight(Side(shielded), Side(Minion(1, 3)), oursFirst: false);
+
+        Assert.Empty(result.Theirs);
+        var survivor = Assert.Single(result.Ours);
+        Assert.Equal((1, false, 0), (survivor.Health, survivor.DivineShield, survivor.ShieldHits));
+    }
+
+    [Theory]
+    [InlineData("", 2, 1)]
+    [InlineData("BG36_360t4", 1, 0)]
+    [InlineData("BG36_360t4", 2, 1)]
+    [InlineData("BG36_360t4", 3, 2)]
+    [InlineData("BG36_360t4", 5, 4)]
+    [InlineData("BG36_360t4", 0, 4)]
+    public void A_captured_total_replaces_the_bubblebot_and_innate_shield_counts(string id, int captured, int holds)
+    {
+        var shielded = Minion(0, 1, Keyword.DivineShield | Keyword.Taunt, id) with { ShieldHits = captured };
+        var bot = Card("BG37_Giant_172", 0, 8, Tribe.Mech, false);
+        var result = Fight(Side(shielded, bot), Side(Minion(1, 100)), oursFirst: false);
+
+        Assert.Equal(holds, result.Log.Count(line => line.Contains("Divine Shield holds", StringComparison.Ordinal)));
+        Assert.Single(result.Log, line => line.Contains("loses Divine Shield", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_copy_keeps_only_the_hits_still_left_on_the_shield()
+    {
+        var shielded = Minion(1, 1, Keyword.DivineShield) with { ShieldHits = 3 };
+        var copy = Assert.Single(Fight(Side(shielded), Side(Minion(1, 1)), oursFirst: false).Ours);
+        Assert.Equal((true, 2), (copy.DivineShield, copy.ShieldHits));
+        var next = Fight(Side(copy), Side(Minion(1, 3)), oursFirst: false);
+        Assert.Empty(next.Ours);
+        Assert.Empty(next.Theirs);
+    }
+
+    [Fact]
+    public void Bubblebot_reads_which_neighbour_already_had_a_shield_from_the_captured_shield_value()
+    {
+        // Power.log 2026-12-15 12:24 L601814: the Bubblebot's Start of Combat sets DIVINE_SHIELD 3 on an Amalgam whose shield
+        // came from an Annoy-o-Module (not printed), and its shield then holds the next hit. P does not print the shield but
+        // was captured with 3: it holds 2 more hits. Q prints it but was captured with 1, the Bubblebot's plain shield: it
+        // breaks on the first hit.
+        var ours = Side(Minion(0, 10, cardId: "P") with { DivineShield = true, ShieldHits = 3 }, Card("BG37_Giant_172", 0, 8, Tribe.Mech, false),
+                        Minion(0, 10, Keyword.DivineShield, "Q") with { ShieldHits = 1 });
+        var result = Fight(ours, Side(Minion(1, 100, cardId: "E")), oursFirst: false, Only(typeof(TimewarpedBubblebot)));
+
+        Assert.Equal(2, result.Log.Count(l => l.StartsWith("P ", StringComparison.Ordinal) && l.Contains("Divine Shield holds", StringComparison.Ordinal)));
+        Assert.DoesNotContain(result.Log, l => l.StartsWith("Q ", StringComparison.Ordinal) && l.Contains("more hits", StringComparison.Ordinal));
+    }
+
+    [Theory]
     [InlineData(false, 0, 0, "bonus 1/1 gems 0/0")]
     [InlineData(true, 0, 0, "bonus 2/2 gems 0/0")]
     [InlineData(false, 3, 4, "bonus 3/4 gems 0/0")]
@@ -198,6 +289,38 @@ public sealed class Timewarped37Tests
         var result = Fight(Side(sergeant, Minion(1, 10, cardId: "A")), Side(Killer(20, 1), Wall), oursFirst: false, Only(typeof(TimewarpedSergeant)));
 
         Assert.Equal([minion], Board(result.Ours));
+    }
+
+    [Theory]
+    [InlineData(5, "A 2/18")]
+    [InlineData(0, "A 2/16")]
+    public void Sergeant_improves_each_time_it_gains_attack_in_the_fight(int script, string minion)
+    {
+        // Power.log 2026-12-15 15:06 (L294229, L294263): each Attack gain raises the Sergeant's number by 3. Their Killer
+        // hits the Spawn: Tentacle 1/1, then +1 Attack to all (Tentacle 2/1, Sergeant 9/5: its 5 becomes 8, a printed 3
+        // becomes 6, A 2/10). The Tentacle trades with the Killer, the second Killer kills the Sergeant: A +8 (2/18), or +6.
+        var spawn = Minion(0, 1, cardId: "BG36_116", tribes: Tribe.Aberration, mechanics: CardMechanic.Deathrattle);
+        var sergeant = Card("BG37_Giant_820", 8, 5, Tribe.Undead, false, CardMechanic.Deathrattle) with { ScriptData1 = script };
+        var result = Fight(Side(spawn, sergeant, Minion(1, 10, cardId: "A")), Side(Killer(20, 1), Killer(20, 1), Wall), oursFirst: false,
+                           Only(typeof(TimewarpedSergeant), typeof(UnderrotSpawn)));
+
+        Assert.Equal([minion], Board(result.Ours));
+    }
+
+    [Fact]
+    public void Sergeant_does_not_improve_from_an_undead_attack_bonus_this_game()
+    {
+        // Power.log 2026-12-15 15:06 L294198: Timewarped Caretaker's Skeletons that do not fit raise the Undead Army number,
+        // the Sergeant does not improve. Their Killer kills our Caretaker on a full board: one Skeleton fits, four give our
+        // Undead +4 Attack (Skeleton 5/1, Sergeant 12/5, its number stays 5). The Skeleton trades with the Killer, the second
+        // Killer kills the Sergeant: the others get +5 Health (not +8).
+        var caretaker = Card("BG34_Giant_618", 0, 1, Tribe.Undead, false, CardMechanic.Deathrattle);
+        var sergeant = Card("BG37_Giant_820", 8, 5, Tribe.Undead, false, CardMechanic.Deathrattle) with { ScriptData1 = 5 };
+        var fillers = Enumerable.Range(0, 4).Select(_ => Minion(0, 10, cardId: "F")).ToArray();
+        var result = Fight(Side([caretaker, sergeant, Minion(1, 10, cardId: "A"), .. fillers]), Side(Killer(20, 1), Killer(20, 1), Wall),
+                           oursFirst: false, Only(typeof(TimewarpedSergeant), typeof(TimewarpedCaretaker)));
+
+        Assert.Equal(["A 1/15", .. Enumerable.Repeat("F 0/15", 4)], Board(result.Ours));
     }
 
     [Theory]

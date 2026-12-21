@@ -106,12 +106,13 @@ public sealed class ResilientTests
     }
 
     [Fact]
-    public void A_golden_minion_that_prints_resilient_halves_twice()
+    public void A_golden_minion_that_prints_resilient_halves_once()
     {
-        // Log L1050279: golden Imp-erial attacked for 98 takes 25 (two KEYWORD_RESILIENT triggers: 49, then 25).
+        // Power.log 2026-12-15 15:06 L435271: golden Hardy Felhound attacked for 660 takes 330 (one KEYWORD_RESILIENT
+        // trigger); all 40 golden hits of the logs of 12-14 to 12-16 halve once.
         var result = Fight(Side(Minion(2, 8, Keyword.Resilient, Felhound, golden: true)), Side(Minion(7, 50, cardId: "E")), oursFirst: false, Effects());
 
-        Assert.Contains("our BG37_005(G) 2/6 Resilient takes 2 from their E 7/50", result.Log);
+        Assert.Contains("our BG37_005(G) 2/4 Resilient takes 4 from their E 7/50", result.Log);
     }
 
     [Fact]

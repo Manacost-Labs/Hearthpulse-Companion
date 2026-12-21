@@ -46,5 +46,6 @@ internal sealed class PersistingHorror : CombatEffect
             BaseHealth = copy.BaseHealth,
             BaseKeywords = copy.BaseKeywords,
             TechLevel = copy.TechLevel,
+            CreationPart = copy.CreationPart,
         };
 }

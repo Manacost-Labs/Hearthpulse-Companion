@@ -1,6 +1,7 @@
 using System.Globalization;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
+using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Memory;
@@ -11,6 +12,85 @@ namespace Hearthpulse.Core.Tracking;
 /// <summary>Combats: when they start and end, the boards captured for the simulator, its odds and the damage taken.</summary>
 public sealed partial class BattlegroundsTracker
 {
+    // The total stays positive through intermediate hits. A spent shield can be granted afresh before DAMAGE resets.
+    private static int RemainingShieldHits(Entity entity)
+    {
+        var total = Math.Max(0, entity.GetInt(GameTag.DivineShield));
+        var spent = entity.GetInt("DIVINE_SHIELD_DAMAGE");
+        return spent > 0 && spent < total ? total - spent : total;
+    }
+
+    // 15.12 12:24 #5/13, #20921: six Magnetizations (3670), three Accord-o-Trons, one Annoy-o-Module
+    // and one +4/+4 Auto Assembler enchantment that triggers twice. Titus multiplies each module separately.
+    private static void ExpandAutoAssemblers(Entity host, List<Entity> attached, List<string> ids)
+    {
+        var count = host.GetInt("3670");
+        if (count is < 2 or > byte.MaxValue || !host.Has("DEATHRATTLE"))
+        {
+            return;
+        }
+
+        Entity? assembler = null;
+        foreach (var module in attached)
+        {
+            if (!module.Has("MAGNETIC"))
+            {
+                continue;
+            }
+
+            if (module.CardId is "BG32_172e" or "BG32_172_Ge")
+            {
+                if (assembler is not null) return;
+                assembler = module;
+                continue;
+            }
+
+            // Accord-o-Tron and Enchanted Sentinel show how many +1 effects are stacked (gold or spell stats).
+            count -= module.CardId is "BG26_147e" or "BG35_341e" ? Math.Max(1, module.GetInt(GameTag.ScriptData1)) : 1;
+            if (count < 2) return;
+        }
+
+        if (assembler is null) return;
+        var expected = count * (assembler.CardId == "BG32_172_Ge" ? 4 : 2);
+        if (assembler.GetInt(GameTag.ScriptData1) == expected && assembler.GetInt(GameTag.ScriptData2) == expected)
+        {
+            ids.InsertRange(ids.IndexOf(assembler.CardId), Enumerable.Repeat(assembler.CardId, count - 1));
+        }
+    }
+
+    /// <summary>The printed card for Nellie's crew and Kangor's plain copies, including both halves of a Creation.</summary>
+    private SimMinion FreshCard(string id, int part = 0)
+    {
+        var card = Cards.Get(id);
+        var extra = part > 0 && card is not null ? Cards.Get(part) : null;
+        var (cardId, golden) = CombatRelevance.Normalize(id, Cards);
+        return SimMinion.Create(cardId, (card?.Attack ?? 0) + (extra?.Attack ?? 0),
+            Math.Max(1, (card?.Health ?? 0) + (extra?.Health ?? 0)),
+            Traits.ParseTribes(card?.Races) | Traits.ParseTribes(extra?.Races),
+            Traits.KeywordsFromMechanics(card?.Mechanics) | Traits.KeywordsFromMechanics(extra?.Mechanics)
+                | Traits.PrintedKeywordsMissingFromData(cardId), golden,
+            Traits.MechanicsFrom(card?.Mechanics) | Traits.MechanicsFrom(extra?.Mechanics)) with
+        {
+            CreationPart = part,
+            TechLevel = Math.Max(card?.TechLevel ?? 0, extra?.TechLevel ?? 0),
+        };
+    }
+
+    /// <summary>A death before the first attack. Keep the printed card too, for Kangor's plain copies.</summary>
+    private SimMinion DeadMinion(Entity e)
+    {
+        var card = FreshCard(e.CardId, CreationPart(e));
+        return card with
+        {
+            EntityId = e.Id,
+            Attack = e.Attack,
+            Health = e.Health,
+            MaxHealth = e.GetInt(GameTag.Health),
+            Golden = card.Golden || e.GetInt(GameTag.Premium) > 0,
+            Tribes = card.Tribes | TribeTag(e.GetString(GameTag.CardRace)),
+        };
+    }
+
     /// <summary>
     /// Combat the server has finished but whose end transition never reached the log: if no combat block has been
     /// seen for the timeout, treat the fight as over instead of staying on Combat for the rest of the game.
@@ -59,6 +139,13 @@ public sealed partial class BattlegroundsTracker
         _boardCaptured = false;
         _boardsSnapshotted = false;
         _removedBy.Clear();
+        if (_loadedShot is { } shot)
+        {
+            _removedBy[shot.PowerId] = [shot.Shot];
+            _loadedShot = null;
+        }
+
+        _slotBeforeRemoval.Clear();
         // A fight captured for a combat that was never recorded (no opponent named) is not the next combat's.
         _captures.RemoveAll(c => c.CombatIndex >= _combats.Count);
         _combatOdds = null;
@@ -124,18 +211,12 @@ public sealed partial class BattlegroundsTracker
         // Start-of-combat effects have resolved by the first regular attack, so these boards are what actually fights.
         _minionFacts.Clear();
         var enchantments = Enchantments(game);
-        // Health for lethal comes from the leaderboard heroes (the fighting heroes are copies), as it was when the fight
-        // started; an opponent tier the combat copy lacks comes from there too.
-        var opponentHero = LeaderboardHero(game, _combatOpponent);
+        // Health for lethal comes from the leaderboard heroes as it was when the fight started.
         var ours = BuildSide(game, game.LocalPlayerId, isOpponent: false, enchantments) with { Health = _localHealthAtCombat, Turn = game.BattlegroundsTurn };
         var theirs = BuildSide(game, game.OpponentPlayerId, isOpponent: true, enchantments) with { Health = _opponentHealthAtCombat, Turn = game.BattlegroundsTurn };
         // Only our own cards' values: whether the client shows the opponent's is not established, so theirs stay out
         // (their effects that need one report missing_input).
         ours = ours with { ExtraTags = ExtraTagsOf(game, game.LocalPlayerId, ours.Extras) };
-        if (theirs.TavernTier == 0 && opponentHero?.GetInt(GameTag.PlayerTechLevel) is > 0 and var opponentTier)
-        {
-            theirs = theirs with { TavernTier = opponentTier };
-        }
 
         // Duos: each team's second board, entering when the first is cleared (BattlegroundsTracker.Duos.cs).
         (ours, theirs) = WithTeammates(game, ours, theirs, enchantments);
@@ -217,6 +298,11 @@ public sealed partial class BattlegroundsTracker
                 {
                     wanted[tag] = entity.GetInt(tag);
                 }
+            }
+
+            if (entity.CardId == LockAndLoad.Id && entity.Tags.ContainsKey(LockAndLoad.Activated))
+            {
+                wanted[LockAndLoad.Activated] = entity.GetInt(LockAndLoad.Activated);
             }
 
             tags.TryAdd(entity.CardId, wanted);

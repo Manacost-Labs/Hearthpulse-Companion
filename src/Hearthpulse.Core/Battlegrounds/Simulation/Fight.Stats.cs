@@ -8,11 +8,26 @@ public sealed partial class Fight
     /// <summary>Gives +Attack/+Health (negative values reduce; Attack never goes below 0).</summary>
     public void Buff(Unit target, int attack, int health)
     {
+        AddStats(target, attack, health);
+        if ((attack > 0 || health > 0) && (target.Side.Hooks & Hook.FriendlyGainedStats) != 0) StatsGained(target, Math.Max(0, attack), Math.Max(0, health));
+    }
+
+    /// <summary>
+    /// A "your X have +A/+H this game" bonus raised in combat (Undead Army, Beast Army): the game raises the number its
+    /// enchantment on each minion carries, it does not buff, so "whenever this gains stats" hooks do not see it. Power.log
+    /// 2026-12-15 15:06: Timewarped Caretaker's four Skeletons that do not fit raise the Undead player enchantment
+    /// BG25_011pe to 38 (L294198) and every BG25_011e2 with it; Timewarped Sergeant (its value improves after it gains
+    /// Attack) does not trigger on it, only on the four Catacomb Crasher buffs. Beast Army works the same way by its
+    /// enchantments (BG34_Giant_362e2): an assumption, no log has it next to such a hook.
+    /// </summary>
+    public void GiveGameBonus(Unit target, int attack, int health) => AddStats(target, attack, health);
+
+    private void AddStats(Unit target, int attack, int health)
+    {
         target.Attack = (int)Math.Clamp((long)target.Attack + attack, 0, int.MaxValue);
         target.Health = (int)Math.Clamp((long)target.Health + health, -1_000_000_000, int.MaxValue);
         target.MaxHealth = (int)Math.Clamp((long)target.MaxHealth + health, 0, int.MaxValue);
         RefreshUnit(target);
-        if ((attack > 0 || health > 0) && (target.Side.Hooks & Hook.FriendlyGainedStats) != 0) StatsGained(target, Math.Max(0, attack), Math.Max(0, health));
     }
 
     /// <summary>Sets Attack and Health (and maximum Health).</summary>
@@ -58,8 +73,7 @@ public sealed partial class Fight
     }
 
     /// <summary>
-    /// A Divine Shield that takes several hits stays up after a hit (the engine broke it; this hands it back): it holds
-    /// rather than being gained again, so no "gains a Bonus Keyword" hook sees it.
+    /// Keep a shield without raising another "gains a Bonus Keyword" hook.
     /// </summary>
     public void KeepDivineShield(Unit target)
     {

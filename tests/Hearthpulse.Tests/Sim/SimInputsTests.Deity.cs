@@ -84,6 +84,30 @@ public sealed partial class SimInputsTests
     }
 
     [Fact]
+    public void The_global_deity_id_alone_does_not_awaken_a_deity_in_a_lobby_without_the_objective()
+    {
+        // 05.12 13:38 #9–11. The two Amalgams, Tour Group and a dual-type Timewarped minion died.
+        // The global card was C'Thun, but neither player had a Deity objective and none awakened.
+        var ours = Side(Minion(0, 1, cardId: "A", tribes: Tribe.All),
+            Minion(0, 1, cardId: "B", tribes: Tribe.All),
+            Minion(0, 1, cardId: "BG37_Giant_897", tribes: Tribe.Aberration | Tribe.Demon),
+            Minion(0, 1, cardId: "BG37_Giant_902", tribes: Tribe.All)) with
+        {
+            Extras = [Tokens.CThunId], PlayerId = 5,
+        };
+        var theirs = Side(Minion(1, 50)) with { Extras = [Tokens.CThunId], PlayerId = 8 };
+        bool Awoke(SimSide local, SimSide opponent) =>
+            Fight(local, opponent, false, Effects(typeof(CThun))).IndexOf("Deity BGFYM_000 awakens") >= 0;
+
+        Assert.False(Awoke(ours, theirs));
+        Assert.True(Awoke(ours with { DeityAwakening = new DeityAwakening(0, 4) }, theirs));
+        Assert.True(Awoke(ours, theirs with { DeityAwakening = new DeityAwakening(0, 4) }));
+        Assert.True(Awoke(ours with { Tags = new Dictionary<string, int> { [Deity.AttackTag] = 1 } }, theirs));
+        Assert.True(Awoke(ours with { LobbyTribes = Tribe.Aberration | Tribe.Demon }, theirs));
+        Assert.True(Awoke(ours with { PlayerId = 0 }, theirs)); // older capture with incomplete player inputs
+    }
+
+    [Fact]
     public void The_deity_awakens_at_the_count_its_objective_still_needs()
     {
         // One Aberration dies in the fight. The objective had counted three of four: C'Thun awakens; two of four: it sleeps.

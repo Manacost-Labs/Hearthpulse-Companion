@@ -281,7 +281,8 @@ internal static partial class SourceCaptureCombat
         m.AttacksPerTurn,
         (int)m.BaseKeywords,
         (int)m.Tribes,
-        (int)m.Mechanics,
+        // The extra Battlecry tag on an unknown creation part is local diagnostic input only.
+        (int)(m.Mechanics & ~(m.GrantedMechanics & CardMechanic.Battlecry)),
         m.TechLevel,
         m.ScriptData1,
         m.ScriptData2,

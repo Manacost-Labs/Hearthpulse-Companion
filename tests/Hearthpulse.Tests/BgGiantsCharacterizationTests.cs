@@ -206,6 +206,10 @@ public sealed class BgGiantsCharacterizationTests(ITestOutputHelper output)
         // 2026-12-17 (sim bug hunt): "N Blood Gems on all your minions" goes one gem per minion each round (Power.log
         // 2026-12-16 22:43), and C'Thun's leftover points go to random minions, one decision each (2026-12-15 12:24 g4 f9).
         // Before both it was 885B9DB39EEB38CD; with the Blood Gems alone (checked) 329E6D0D121983DD.
-        Assert.Equal("fights 10431266871CD34F", actual);
+        // docs/bg-sim-calibration.md records the 400-fight controls for the 19 extra card ids,
+        // Blood Golems, uncrewed ships and the Reborn Prototype Builder on board 222.
+        // 2026-12-21: a shield that holds no longer reports a loss. Against F02FECDB90ED16BD only the traces on
+        // boards 26, 33, 131, 155, 262, 282 (Better Autodefense Matrix) and 355 (Toreth's Blessing) differ. All 400 finals match.
+        Assert.Equal("fights 25439112251C532E", actual);
     }
 }

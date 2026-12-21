@@ -134,6 +134,60 @@ public sealed class CombatCaptureStoreTests : IDisposable
     }
 
     [Fact]
+    public void Only_the_confirmed_local_duos_board_keeps_private_inputs_even_after_resaving()
+    {
+        static SimSide Board(string marker, int player) => new([SimMinion.Create("BG31_999", 1, 1) with
+        {
+            Remembered = [SimMinion.Create(SimInputs.NelliesShip, 2, 6, mechanics: CardMechanic.Deathrattle) with
+                { Crew = [SimMinion.Create(marker + "_CREW", 6, 6)] }],
+        }])
+        {
+            PlayerId = player,
+            Hand = [SimMinion.Create(marker + "_HAND", 1, 1)],
+            Secrets = [marker + "_SECRET"],
+            PlayerEnchantments = [new SimEnchantment(marker + "_ENCHANT")],
+            ExtraTags = new Dictionary<string, IReadOnlyDictionary<string, int>>
+            {
+                [marker + "_EXTRA"] = new Dictionary<string, int> { ["TAG_SCRIPT_DATA_NUM_1"] = 2 },
+            },
+            Tags = new Dictionary<string, int> { ["RATING"] = 8000, ["BACON_BLOODGEMBUFFATKVALUE"] = 4 },
+        };
+        var local = Board("LOCAL", 1);
+        var partner = Board("PRIVATE_PARTNER", 2);
+        // Even a forged marker on the opposing team must not grant access to either hand.
+        var opponents = Board("PRIVATE_FOE", 3) with { Teammate = Board("PRIVATE_OTHER", 4) with { IsLocalTavernBoard = true } };
+        var store = new CombatCaptureStore(_dir);
+        foreach (var second in new[] { false, true })
+        {
+            var ours = second ? partner with { Teammate = local with { IsLocalTavernBoard = true } } : local with { Teammate = partner };
+            var saved = new SavedCaptures
+            {
+                Duos = true,
+                Fights = [new SavedFight { Ours = ours, Theirs = opponents, OursInputs = SavedInputs.Of(partner), TheirsInputs = SavedInputs.Of(opponents) }],
+            };
+            for (var pass = 0; pass < 2; pass++)
+            {
+                var name = store.Save("20261215122400|duo", saved)!;
+                var json = ReadJson(Path.Combine(_dir, name));
+                Assert.DoesNotContain("PRIVATE_", json, StringComparison.Ordinal);
+                Assert.DoesNotContain("RATING", json, StringComparison.Ordinal);
+                saved = store.Load(name)!;
+                var read = Assert.Single(saved.Fights);
+                var owner = second ? read.Ours.Teammate! : read.Ours;
+                Assert.Equal(1, owner.PlayerId);
+                Assert.Equal("LOCAL_HAND", Assert.Single(owner.Hand).CardId);
+                Assert.Equal("LOCAL_CREW", Assert.Single(Assert.Single(owner.Minions[0].Remembered).Crew).CardId);
+                Assert.Equal("LOCAL_SECRET", Assert.Single(owner.Secrets));
+                Assert.Equal("LOCAL_ENCHANT", Assert.Single(owner.PlayerEnchantments).CardId);
+                Assert.Equal(2, owner.ExtraTag("LOCAL_EXTRA", "TAG_SCRIPT_DATA_NUM_1"));
+                Assert.Equal(4, owner.Tags["BACON_BLOODGEMBUFFATKVALUE"]);
+                Assert.False(read.Theirs.Teammate!.IsLocalTavernBoard);
+                Assert.Equal(second, read.Ours.Teammate!.IsLocalTavernBoard);
+            }
+        }
+    }
+
+    [Fact]
     public void A_saved_fight_is_flagged_again_by_the_effects_of_the_day_it_is_measured()
     {
         var saved = Captured(out var tracker);
@@ -334,6 +388,107 @@ public sealed class CombatCaptureStoreTests : IDisposable
     }
 
     [Fact]
+    public void Old_files_without_festerguts_tier_are_estimates_on_either_side()
+    {
+        var side = new SimSide([SimMinion.Create("BG25_HERO_100_Buddy", 1, 1), SimMinion.Create("BG34_Giant_590", 1, 1)]);
+        var saved = new SavedCaptures { Version = 1, Fights = [new SavedFight { Ours = side, Theirs = side }] };
+        var store = new CombatCaptureStore(_dir);
+        var restored = Assert.Single(store.Load(store.Save("20261215122400|tier", saved)!)!.Fights);
+        Assert.Equal("creation_tier", Assert.Single(restored.Ours.Estimates).Input);
+        Assert.Equal("creation_tier", Assert.Single(restored.Theirs.Estimates).Input);
+        Assert.Equal(2, CombatSimulator.Run(restored.Ours, restored.Theirs, true, new SimOptions { Runs = 1, PostGame = true }).Estimated);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_opponents_removed_minions_keep_visible_bonuses_without_hand_or_crew(bool filteredAtCapture)
+    {
+        var hidden = SimMinion.Create("BG_HIDDEN_CARD", 1, 1) with { EnchantmentValues = [new SimEnchantment("BG_HIDDEN_ENCHANT")] };
+        var copy = SimMinion.Create(SimInputs.NelliesShip, 1, 1) with
+        {
+            Crew = [hidden],
+            EnchantmentValues = [new SimEnchantment("BG_VISIBLE") { Attack = 4 }],
+        };
+        var theirs = new SimSide([SimMinion.Create("BG31_999", 1, 1) with { Remembered = [copy] }])
+        {
+            Hand = [hidden],
+            Teammate = new SimSide([]) { Hand = [hidden] },
+            RemovedByExtras = new Dictionary<string, IReadOnlyList<SimMinion>> { ["BG25_HERO_103p"] = [copy] },
+        };
+        var store = new CombatCaptureStore(_dir);
+        var saved = new SavedCaptures { Fights = [new SavedFight { Theirs = theirs, TheirsInputs = SavedInputs.Of(theirs, filteredAtCapture) }] };
+        var file = store.Save("20261215122400|removed", saved)!;
+        Assert.DoesNotContain("BG_HIDDEN", ReadJson(Path.Combine(_dir, file)), StringComparison.Ordinal);
+        var read = Assert.Single(store.Load(file)!.Fights).Theirs;
+        Assert.Empty(read.Hand);
+        Assert.Empty(read.Teammate!.Hand);
+        Assert.Equal(4, Assert.Single(Assert.Single(read.Minions[0].Remembered).EnchantmentValues).Attack);
+        Assert.Equal(4, Assert.Single(Assert.Single(read.RemovedByExtras["BG25_HERO_103p"]).EnchantmentValues).Attack);
+    }
+
+    [Fact]
+    public void Reanimation_restores_the_missing_automaton_bonus_after_a_local_save()
+    {
+        const string power = "BG25_HERO_103p";
+        static SimMinion Golden(int attack, int health, int shown) =>
+            SimMinion.Create("BG_TTN_401", attack, health, Tribe.Mech, golden: true) with
+            {
+                EnchantmentValues = [new SimEnchantment("BG_TTN_401e") { ScriptData1 = shown, ScriptData2 = shown / 2 }],
+            };
+        var ours = new SimSide([SimMinion.Create("V", 0, 1, keywords: Keyword.Taunt), Golden(246, 121, 240),
+            .. Enumerable.Repeat(SimMinion.Create("FILLER", 0, 50), 5)])
+        {
+            Extras = [power],
+            RemovedByExtras = new Dictionary<string, IReadOnlyList<SimMinion>> { [power] = [Golden(301, 188, 232)] },
+        };
+        foreach (var side in new[] { ours, ReadSide(ours) })
+        {
+            var fight = Sim.SimTestKit.Fight(side, new SimSide([SimMinion.Create("E", 1, 200)]), oursFirst: false);
+            Assert.Contains(fight.Ours, m => m.CardId == "BG_TTN_401" && (m.Attack, m.Health) == (317, 196));
+            Assert.Contains("their E 1/-54 takes 254 from our BG_TTN_401(G) 254/125", fight.Log);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_exact_copy_after_a_local_save_gets_only_the_missing_undead_army(bool salvager)
+    {
+        const string power = "BG25_HERO_103p";
+        var removed = SimMinion.Create("CARETAKER", 7, 10, Tribe.Undead) with
+        {
+            Attack = 26,
+            EnchantmentValues = [new SimEnchantment(SimInputs.UndeadArmyEnchantment) { Attack = 19 }],
+        };
+        var first = SimMinion.Create(salvager ? "BG31_999" : "V", 1, 1, keywords: Keyword.Taunt) with
+        {
+            EntityId = 51,
+            Remembered = salvager ? [removed] : [],
+        };
+        var ours = new SimSide([first, .. Enumerable.Repeat(SimMinion.Create("FILLER", 0, 5), 6)])
+        {
+            Extras = salvager ? [] : [power],
+            PlayerEnchantments = [new SimEnchantment(SimInputs.UndeadArmyPlayerEnchantment) { Attack = 28 }],
+            RemovedByExtras = salvager ? SimSide.EmptyRemovedByExtras
+                : new Dictionary<string, IReadOnlyList<SimMinion>> { [power] = [removed with { EntityId = 52 }] },
+        };
+        Assert.DoesNotContain(SimInputs.UndeadArmyEnchantment, JsonSerializer.Serialize(ours), StringComparison.Ordinal);
+        foreach (var side in new[] { ours, ReadSide(ours) })
+        {
+            var result = Sim.SimTestKit.Fight(side, new SimSide([SimMinion.Create("ATTACKER", 1, 1)]), oursFirst: false);
+            Assert.Equal(35, Assert.Single(result.Ours, m => m.CardId == "CARETAKER").Attack);
+        }
+    }
+
+    private SimSide ReadSide(SimSide ours)
+    {
+        var store = new CombatCaptureStore(_dir);
+        var saved = new SavedCaptures { Fights = [new SavedFight { Ours = ours, OursInputs = SavedInputs.Of(ours) }] };
+        return Assert.Single(store.Load(store.Save("20261215122400|copy", saved)!)!.Fights).Ours;
+    }
+
+    [Fact]
     public void Minions_a_player_card_removed_and_blood_gem_totals_survive_the_capture_file()
     {
         // E3: Rapid Reanimation / Soul Fermenter resummon what they removed at Start of Combat (both sides: it was on the
@@ -375,6 +530,41 @@ public sealed class CombatCaptureStoreTests : IDisposable
         Assert.All(read.Theirs.Minions, m => Assert.False(m.Resilient));
         Assert.DoesNotContain("\"resilient\"", ReadJson(Path.Combine(_dir, plain)), StringComparison.Ordinal);
         Assert.All(Assert.Single(store.Load(plain)!.Fights).Ours.Minions, m => Assert.False(m.Resilient));
+    }
+
+    [Fact]
+    public void The_divine_shield_value_survives_the_capture_file_and_a_file_without_it_reads_unknown()
+    {
+        // SimMinion.ShieldHits is written only when set, so a file saved before it reads 0 ("unknown"), and Timewarped
+        // Bubblebot falls back to the printed shield.
+        var saved = Captured(out _);
+        var fight = Assert.Single(saved.Fights);
+        var ours = fight.Ours with { Minions = fight.Ours.Minions.Select(m => m with { DivineShield = true, ShieldHits = 3 }).ToList() };
+        var store = new CombatCaptureStore(_dir);
+
+        var read = Assert.Single(store.Load(store.Save("20261215120000|shield", saved with { Fights = [fight with { Ours = ours }] })!)!.Fights);
+        SimSide Unknown(SimSide side) => side with { Minions = side.Minions.Select(m => m with { ShieldHits = 0 }).ToList() };
+        var plain = store.Save("20261215120000|plain", saved with { Fights = [fight with { Ours = Unknown(fight.Ours), Theirs = Unknown(fight.Theirs) }] })!;
+
+        Assert.All(read.Ours.Minions, m => Assert.Equal(3, m.ShieldHits));
+        Assert.DoesNotContain("\"shieldHits\"", ReadJson(Path.Combine(_dir, plain)), StringComparison.Ordinal);
+        Assert.All(Assert.Single(store.Load(plain)!.Fights).Ours.Minions, m => Assert.Equal(0, m.ShieldHits));
+    }
+
+    [Fact]
+    public void A_remembered_minion_keeps_its_enchantments_and_slot_in_the_capture_file()
+    {
+        // Stitched Salvager's exact copy needs the destroyed minion's enchantments (Unholy Ritual's Skeleton deathrattle).
+        var saved = Captured(out _);
+        var fight = Assert.Single(saved.Fights);
+        var ghoul = new SimMinion(9, 4, false, false, false, false, true, 1, false, 5, false) { CardId = "BG34_694", Enchantments = ["BG37_900e", "BG_DEEP_015e"], RemovedFromSlot = 2 };
+        var ours = fight.Ours with { Minions = fight.Ours.Minions.Select(m => m with { Remembered = [ghoul] }).ToList() };
+        var store = new CombatCaptureStore(_dir);
+
+        var read = Assert.Single(store.Load(store.Save("20261218120000|remembered", saved with { Fights = [fight with { Ours = ours }] })!)!.Fights);
+
+        Assert.All(read.Ours.Minions, m => Assert.Equal(["BG37_900e", "BG_DEEP_015e"], Assert.Single(m.Remembered).Enchantments));
+        Assert.All(read.Ours.Minions, m => Assert.Equal(2, Assert.Single(m.Remembered).RemovedFromSlot));
     }
 
     [Fact]
@@ -446,8 +636,11 @@ public sealed class CombatCaptureStoreTests : IDisposable
         Gzip(Path.Combine(_dir, "h.hpc"), "{\"version\":1,\"fights\":[{\"ours\":{\"minions\":[null]},\"theirs\":{\"minions\":[]}}]}");
         Gzip(Path.Combine(_dir, "i.hpc"), "{\"version\":1,\"fights\":[{\"ours\":{\"minions\":[]},\"theirs\":{\"minions\":[]},\"facts\":null}]}");
         Gzip(Path.Combine(_dir, "j.hpc"), "{\"version\":1,\"fights\":[{\"ours\":{\"minions\":[],\"tags\":null},\"theirs\":{\"minions\":[]}}]}");
+        Gzip(Path.Combine(_dir, "k.hpc"), """{"fights":[{"oursInputs":{"removedByExtras":{"POWER":[null]}}}]}""");
+        Gzip(Path.Combine(_dir, "l.hpc"), """{"fights":[{"oursInputs":{"minions":[{"remembered":[{"enchantmentValues":[null]}]}]}}]}""");
 
-        Assert.All(new[] { "a.hpc", "b.hpc", "c.hpc", "d.hpc", "e.hpc", "f.hpc", "g.hpc", "h.hpc", "i.hpc", "j.hpc", "missing.hpc" }, name => Assert.Null(store.Load(name)));
+        Assert.All(new[] { "a.hpc", "b.hpc", "c.hpc", "d.hpc", "e.hpc", "f.hpc", "g.hpc", "h.hpc", "i.hpc", "j.hpc", "k.hpc", "l.hpc", "missing.hpc" },
+            name => Assert.Null(store.Load(name)));
         Assert.NotNull(store.Load(Path.GetFileName(good)));
         // A name with a path in it stays inside the folder.
         Assert.Null(store.Load(Path.Combine("..", "..", "settings.json")));

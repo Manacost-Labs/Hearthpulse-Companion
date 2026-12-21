@@ -94,9 +94,8 @@ internal sealed record SavedFight
 /// <summary>
 /// A side's inputs its records leave out of their JSON (<c>[JsonIgnore]</c> in <c>CombatSimulator.Inputs.cs</c> and
 /// <c>CombatSimulator.Rules.cs</c>): the player's enchantments, the deaths before the capture, the lobby's tribes, the
-/// estimates, the hero's lobby PLAYER_ID, the local player's own secrets and the Deity's awakening progress, and per minion of the board and hand (by
-/// entity id) its enchantment values, the friendly deaths it saw before the capture and whether Start of Combat summoned it. Minions inside
-/// these lists (<see cref="DeathsBeforeCapture"/>) keep only what their own JSON holds.
+/// estimates, the hero's lobby PLAYER_ID, the local player's own secrets and the Deity's awakening progress.
+/// The board, hand and minions removed for an exact copy also keep their per-minion inputs.
 /// </summary>
 internal sealed record SavedInputs
 {
@@ -109,6 +108,8 @@ internal sealed record SavedInputs
     public IReadOnlyList<SimEstimate>? Estimates { get; init; }
 
     public IReadOnlyList<SavedMinionInputs>? Minions { get; init; }
+
+    public IReadOnlyDictionary<string, IReadOnlyList<SavedMinionInputs>>? RemovedByExtras { get; init; }
 
     /// <summary>The hero's lobby PLAYER_ID (death order); 0 when unknown.</summary>
     public int PlayerId { get; init; }
@@ -128,34 +129,48 @@ internal sealed record SavedInputs
     /// <summary>The Deity's awakening progress at capture (<see cref="SimSide.DeityAwakening"/>); null when not read.</summary>
     public DeityAwakening? DeityAwakening { get; init; }
 
+    /// <summary>Duos only. Old files have no second-board inputs or proof that the second board was ours.</summary>
+    public SavedInputs? Teammate { get; init; }
+
+    public bool OwnSecondBoard { get; init; }
+
     /// <summary>The inputs of <paramref name="side"/>, or null when it has none.</summary>
-    public static SavedInputs? Of(SimSide side)
+    public static SavedInputs? Of(SimSide side, bool opponent = false)
     {
-        var minions = side.Minions.Concat(side.Hand)
-            .Where(m => m.EnchantmentValues.Count > 0 || m.FriendlyDeathsBeforeCapture != 0 || m.SummonedInCombat || m.Crew.Count > 0)
-            .Select(m => new SavedMinionInputs(m.EntityId)
+        var ownSecond = !opponent && side.Teammate is { IsLocalTavernBoard: true };
+        var first = ForBoard(side, opponent || ownSecond, postGame: opponent);
+        if (side.Teammate is not { } mate) return first;
+        var second = ForBoard(mate, !ownSecond, postGame: false);
+        return (first ?? new SavedInputs()) with { Teammate = second, OwnSecondBoard = ownSecond };
+    }
+
+    private static SavedInputs? ForBoard(SimSide side, bool opponent, bool postGame)
+    {
+        Dictionary<string, IReadOnlyList<SavedMinionInputs>>? removed = null;
+        foreach (var (source, minions) in side.RemovedByExtras)
+        {
+            if (SavedMinionInputs.Of(minions, opponent) is { } saved)
             {
-                EnchantmentValues = m.EnchantmentValues,
-                FriendlyDeathsBeforeCapture = m.FriendlyDeathsBeforeCapture,
-                SummonedInCombat = m.SummonedInCombat,
-                Crew = m.Crew.Count > 0 ? m.Crew : null,
-            })
-            .ToList();
+                (removed ??= new(StringComparer.Ordinal))[source] = saved;
+            }
+        }
+
         var inputs = new SavedInputs
         {
-            PlayerEnchantments = side.PlayerEnchantments.Count > 0 ? side.PlayerEnchantments : null,
+            PlayerEnchantments = !opponent && side.PlayerEnchantments.Count > 0 ? side.PlayerEnchantments : null,
             DeathsBeforeCapture = side.DeathsBeforeCapture.Count > 0 ? side.DeathsBeforeCapture : null,
             LobbyTribes = side.LobbyTribes,
             Estimates = side.Estimates.Count > 0 ? side.Estimates : null,
-            Minions = minions.Count > 0 ? minions : null,
+            Minions = SavedMinionInputs.Of(opponent ? side.Minions : side.Minions.Concat(side.Hand), opponent),
+            RemovedByExtras = removed,
             PlayerId = side.PlayerId,
-            Secrets = side.Secrets.Count > 0 ? side.Secrets : null,
-            HiddenSecrets = side.HiddenSecrets.Count > 0 ? side.HiddenSecrets : null,
-            HiddenPlayerEnchantments = side.HiddenPlayerEnchantments.Count > 0 ? side.HiddenPlayerEnchantments : null,
+            Secrets = !opponent && side.Secrets.Count > 0 ? side.Secrets : null,
+            HiddenSecrets = postGame && side.HiddenSecrets.Count > 0 ? side.HiddenSecrets : null,
+            HiddenPlayerEnchantments = postGame && side.HiddenPlayerEnchantments.Count > 0 ? side.HiddenPlayerEnchantments : null,
             DeityAwakening = side.DeityAwakening,
         };
         return inputs is { PlayerEnchantments: null, DeathsBeforeCapture: null, LobbyTribes: Tribe.None, Estimates: null, Minions: null, PlayerId: 0, Secrets: null,
-                           HiddenSecrets: null, HiddenPlayerEnchantments: null, DeityAwakening: null }
+                           HiddenSecrets: null, HiddenPlayerEnchantments: null, DeityAwakening: null, RemovedByExtras: null }
             ? null
             : inputs;
     }
@@ -163,20 +178,12 @@ internal sealed record SavedInputs
     /// <summary><paramref name="side"/> with these inputs put back.</summary>
     public SimSide ApplyTo(SimSide side)
     {
-        var byEntity = (Minions ?? []).GroupBy(m => m.EntityId).ToDictionary(g => g.Key, g => g.First());
-        SimMinion Apply(SimMinion m) => m.EntityId != 0 && byEntity.TryGetValue(m.EntityId, out var saved)
-            ? m with
-            {
-                EnchantmentValues = saved.EnchantmentValues ?? [],
-                FriendlyDeathsBeforeCapture = saved.FriendlyDeathsBeforeCapture,
-                SummonedInCombat = saved.SummonedInCombat,
-                Crew = saved.Crew ?? [],
-            }
-            : m;
         return side with
         {
-            Minions = side.Minions.Select(Apply).ToList(),
-            Hand = side.Hand.Select(Apply).ToList(),
+            Minions = SavedMinionInputs.Restore(side.Minions, Minions),
+            Hand = SavedMinionInputs.Restore(side.Hand, Minions, side.Minions.Count),
+            RemovedByExtras = RemovedByExtras is null ? side.RemovedByExtras : side.RemovedByExtras.ToDictionary(
+                pair => pair.Key, pair => SavedMinionInputs.Restore(pair.Value, RemovedByExtras.GetValueOrDefault(pair.Key)), StringComparer.Ordinal),
             PlayerEnchantments = PlayerEnchantments ?? [],
             DeathsBeforeCapture = DeathsBeforeCapture ?? [],
             LobbyTribes = LobbyTribes,
@@ -190,9 +197,13 @@ internal sealed record SavedInputs
     }
 }
 
-/// <summary>A minion's inputs of <see cref="SavedInputs"/>, by its entity id.</summary>
+/// <summary>Local inputs by entity id, or by position within the same list for a minion without an id.</summary>
 internal sealed record SavedMinionInputs(int EntityId)
 {
+    public int Position { get; init; }
+
+    public IReadOnlyList<SavedMinionInputs>? Remembered { get; init; }
+
     public IReadOnlyList<SimEnchantment>? EnchantmentValues { get; init; }
 
     public int FriendlyDeathsBeforeCapture { get; init; }
@@ -202,6 +213,52 @@ internal sealed record SavedMinionInputs(int EntityId)
 
     /// <summary>A Timewarped Nellie's Ship's crew (<see cref="SimMinion.Crew"/>); null when it has none.</summary>
     public IReadOnlyList<SimMinion>? Crew { get; init; }
+
+    /// <summary>Capture the same inputs for exact copies as for their parents.</summary>
+    public static IReadOnlyList<SavedMinionInputs>? Of(IEnumerable<SimMinion> minions, bool opponent)
+    {
+        List<SavedMinionInputs>? result = null;
+        var position = 0;
+        foreach (var m in minions)
+        {
+            position++;
+            var remembered = m.Remembered.Count > 0 ? Of(m.Remembered, opponent) : null;
+            var crew = !opponent && m.Crew.Count > 0 ? m.Crew : null;
+            if (remembered is null && m.EnchantmentValues.Count == 0 && m.FriendlyDeathsBeforeCapture == 0 && !m.SummonedInCombat && crew is null)
+            {
+                continue;
+            }
+
+            (result ??= []).Add(new SavedMinionInputs(m.EntityId)
+            {
+                Position = m.EntityId == 0 ? position : 0,
+                Remembered = remembered,
+                EnchantmentValues = m.EnchantmentValues.Count > 0 ? m.EnchantmentValues : null,
+                FriendlyDeathsBeforeCapture = m.FriendlyDeathsBeforeCapture,
+                SummonedInCombat = m.SummonedInCombat,
+                Crew = crew,
+            });
+        }
+
+        return result;
+    }
+
+    /// <summary>Match each list separately. The hand follows the board in the original file format.</summary>
+    public static IReadOnlyList<SimMinion> Restore(IReadOnlyList<SimMinion> minions, IReadOnlyList<SavedMinionInputs>? inputs, int offset = 0)
+    {
+        if (inputs is null || minions.Count == 0) return minions;
+        var byEntity = inputs.GroupBy(s => (s.EntityId, s.Position)).ToDictionary(g => g.Key, g => g.First());
+        return minions.Select((m, i) => byEntity.TryGetValue((m.EntityId, m.EntityId == 0 ? offset + i + 1 : 0), out var saved)
+            ? m with
+            {
+                Remembered = Restore(m.Remembered, saved.Remembered),
+                EnchantmentValues = saved.EnchantmentValues ?? [],
+                FriendlyDeathsBeforeCapture = saved.FriendlyDeathsBeforeCapture,
+                SummonedInCombat = saved.SummonedInCombat,
+                Crew = saved.Crew ?? [],
+            }
+            : m).ToList();
+    }
 }
 
 /// <summary>The fights of one Battlegrounds game. No names, account ids or ratings: cards by card id only.</summary>
@@ -247,7 +304,7 @@ internal sealed record SavedCaptures
                 Odds = combat.Odds,
                 Transcript = f.Transcript,
                 OursInputs = SavedInputs.Of(f.Capture.Ours),
-                TheirsInputs = SavedInputs.Of(f.Capture.Theirs),
+                TheirsInputs = SavedInputs.Of(f.Capture.Theirs, opponent: true),
             };
         }).ToList(),
     };
@@ -313,25 +370,33 @@ internal sealed class CombatCaptureStore(string directory)
             return null;
         }
 
-        SimSide Minimize(SimSide side, bool opponent) => side with
+        static SimSide Minimize(SimSide side, bool opponent)
+        {
+            var ownSecond = !opponent && side.Teammate is { IsLocalTavernBoard: true };
+            return Board(side, !opponent && !ownSecond, postGame: opponent) with
+            {
+                Teammate = side.Teammate is { } mate ? Board(mate, ownSecond, postGame: false) : null,
+            };
+        }
+
+        static SimSide Board(SimSide side, bool local, bool postGame) => side with
         {
             Tags = side.Tags.Where(t => CounterTags.Contains(t.Key)).ToDictionary(t => t.Key, t => t.Value, StringComparer.Ordinal),
-            Hand = opponent ? [] : side.Hand,
-            ExtraTags = opponent ? SimSide.EmptyExtraTags : side.ExtraTags,
+            Hand = local ? side.Hand : [],
+            ExtraTags = local ? side.ExtraTags : SimSide.EmptyExtraTags,
+            HiddenTags = postGame ? side.HiddenTags : SimSide.EmptyTags,
+            Teammate = null,
         };
-        // The player's enchantments are the local player's only (whether the client shows the opponent's is not established);
-        // so are live secrets, which the opponent's side never carries (its Secrets the log showed by the end of the game are
-        // post-game values, HiddenSecrets, like HiddenTags).
-        static SavedInputs? MinimizeInputs(SavedInputs? inputs, bool opponent) =>
-            opponent && inputs is not null ? inputs with { PlayerEnchantments = null, Secrets = null } : inputs;
+
         captures = captures with
         {
             Fights = captures.Fights.Select(f => f with
             {
                 Ours = Minimize(f.Ours, false),
                 Theirs = Minimize(f.Theirs, true),
-                OursInputs = MinimizeInputs(f.OursInputs, opponent: false),
-                TheirsInputs = MinimizeInputs(f.TheirsInputs, opponent: true),
+                // Reproject at the file boundary even if the caller assembled the inputs by hand.
+                OursInputs = f.OursInputs is null && f.Ours.Teammate is null ? null : SavedInputs.Of(f.Ours),
+                TheirsInputs = f.TheirsInputs is null && f.Theirs.Teammate is null ? null : SavedInputs.Of(f.Theirs, opponent: true),
             }).ToList(),
         };
 
@@ -413,8 +478,8 @@ internal sealed class CombatCaptureStore(string directory)
                     Fights = captures.Fights.Select(f => f with
                     {
                         Transcript = f.Transcript is { Version: not BattlegroundsTracker.CombatTranscript.CurrentVersion } ? null : f.Transcript,
-                        Ours = Restore(f.Ours, f.OursInputs),
-                        Theirs = Restore(f.Theirs, f.TheirsInputs),
+                        Ours = Restore(f.Ours, f.OursInputs, isOpponent: false),
+                        Theirs = Restore(f.Theirs, f.TheirsInputs, isOpponent: true),
                     }).ToList(),
                 }
                 : null;
@@ -426,25 +491,37 @@ internal sealed class CombatCaptureStore(string directory)
         }
     }
 
-    private static SimSide Restore(SimSide side, SavedInputs? inputs)
+    private static SimSide Restore(SimSide side, SavedInputs? inputs, bool isOpponent)
     {
         // A side written without the post-game values (older files, or a JSON null) has none; likewise the minions a hero
         // power or trinket removed at Start of Combat (E3; written in the side's own JSON).
         side = side.HiddenTags is null ? side with { HiddenTags = SimSide.EmptyTags } : side;
         side = side.RemovedByExtras is null ? side with { RemovedByExtras = SimSide.EmptyRemovedByExtras } : side;
-        return inputs?.ApplyTo(side) ?? side;
+        side = inputs?.ApplyTo(side) ?? side;
+        if (side.Teammate is { } mate)
+        {
+            var second = Restore(mate, inputs?.Teammate, isOpponent);
+            side = side with { Teammate = second with { IsLocalTavernBoard = !isOpponent && inputs?.OwnSecondBoard == true } };
+        }
+        // Files predating this estimate still draw from all tiers when the tier was not logged.
+        return side with { Estimates = side.CombatEstimates(isOpponent) };
     }
 
     private static bool ValidInputs(SavedInputs? inputs) =>
         inputs is null
-        || ((inputs.PlayerEnchantments ?? []).All(e => e is { CardId: not null })
+        || (inputs.Teammate?.Teammate is null && ValidInputs(inputs.Teammate)
+            && (inputs.PlayerEnchantments ?? []).All(e => e is { CardId: not null })
             && (inputs.DeathsBeforeCapture ?? []).All(ValidMinion)
             && (inputs.Estimates ?? []).All(e => e is { Input: not null, Basis: not null, Tags: not null } && e.Tags.All(t => t is not null))
-            && (inputs.Minions ?? []).All(m => m is not null && (m.EnchantmentValues ?? []).All(e => e is { CardId: not null })
-                                               && (m.Crew ?? []).All(ValidMinion))
+            && (inputs.Minions ?? []).All(ValidMinionInputs)
+            && (inputs.RemovedByExtras is null || inputs.RemovedByExtras.Values.All(v => v is not null && v.All(ValidMinionInputs)))
             && (inputs.Secrets ?? []).All(s => s is not null)
             && (inputs.HiddenSecrets ?? []).All(s => s is not null)
             && (inputs.HiddenPlayerEnchantments ?? []).All(e => e is { CardId: not null }));
+
+    private static bool ValidMinionInputs(SavedMinionInputs? inputs) =>
+        inputs is not null && (inputs.EnchantmentValues ?? []).All(e => e is { CardId: not null })
+        && (inputs.Crew ?? []).All(ValidMinion) && (inputs.Remembered ?? []).All(ValidMinionInputs);
 
     private static bool ValidTranscript(BattlegroundsTracker.CombatTranscript transcript) =>
         transcript is { Events: not null, Boards: not null, Ending: not null }
@@ -454,6 +531,7 @@ internal sealed class CombatCaptureStore(string directory)
 
     private static bool ValidSide(SimSide? side) =>
         side is { Minions: not null, Hand: not null, Tags: not null, ExtraTags: not null, Extras: not null, HeroCardId: not null, HeroPowerCardId: not null }
+        && (side.Teammate is null || (side.Teammate.Teammate is null && ValidSide(side.Teammate)))
         && side.Minions.All(ValidMinion) && side.Hand.All(ValidMinion) && side.Extras.All(e => e is not null)
         && side.ExtraTags.Values.All(tags => tags is not null)
         && (side.RemovedByExtras is null || side.RemovedByExtras.All(r => r.Key is not null && r.Value is not null && r.Value.All(ValidMinion)));

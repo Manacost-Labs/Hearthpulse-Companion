@@ -1,0 +1,57 @@
+namespace Hearthpulse.Core.Battlegrounds.Effects.Deaths;
+
+/// <summary>Festergut and Timewarped Festergut summon and get one random Undead Creation (golden: two).</summary>
+[CardEffect("BG25_HERO_100_Buddy")]
+[CardEffect("BG34_Giant_590")]
+internal sealed class Festergut : CombatEffect
+{
+    public override void Deathrattle(Fight fight, Unit self)
+    {
+        var candidates = UndeadCreationPool.ForTier(self.Side.Info.TavernTier);
+        var place = self;
+        for (var n = self.Pick(1, 2); n > 0; n--)
+        {
+            // The very same pair goes into hand. The summon attempt matters even on a full board (Catacomb Crasher).
+            var kind = self.Side.IsFull ? ChoiceKind.RandomCard : ChoiceKind.RandomSummon;
+            var creation = candidates[fight.Choose(kind, self, candidates)];
+            if (fight.SummonAt(place, creation) is { } summoned && self.IsOnBoard)
+            {
+                place = summoned;
+            }
+
+            fight.AddToHand(self.Side, creation.CardId, creation with { });
+        }
+    }
+}
+
+/// <summary>The first part supplies the card id, the second may add a Battlecry. Both contribute stats, tribes and keywords.
+/// The two offers are tier limited. Assumptions and logs are in docs/bg-sim-calibration.md.</summary>
+internal static partial class UndeadCreationPool
+{
+    private readonly record struct Part(int DbfId, string CardId, int Attack, int Health, int Tier,
+                                         Tribe Tribes, Keyword Keywords, CardMechanic Mechanics);
+
+    // A single draw lets the replay match the pair to the public summon without seeing the offered cards.
+    private static readonly SimMinion[][] Pools = Build();
+
+    public static IReadOnlyList<SimMinion> ForTier(int tier) => Pools[tier is >= 1 and <= 6 ? tier - 1 : 5];
+
+    private static SimMinion[][] Build()
+    {
+        var all = new List<SimMinion>(Parts.Primary.Length * Parts.Secondary.Length);
+        foreach (var first in Parts.Primary)
+        {
+            foreach (var second in Parts.Secondary)
+            {
+                all.Add(SimMinion.Create(first.CardId, first.Attack + second.Attack, first.Health + second.Health,
+                    first.Tribes | second.Tribes, first.Keywords | second.Keywords, mechanics: first.Mechanics | second.Mechanics) with
+                {
+                    TechLevel = Math.Max(first.Tier, second.Tier),
+                    CreationPart = second.DbfId,
+                });
+            }
+        }
+
+        return Enumerable.Range(1, 6).Select(tier => all.Where(card => card.TechLevel <= tier).ToArray()).ToArray();
+    }
+}

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Hearthpulse.Bench;
 using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Battlegrounds.Effects.Secrets;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Power;
@@ -104,6 +105,32 @@ public sealed class SimMeasurementTests
         Assert.Empty(SimSample.Read(["D 12:30:00.0000000 GameState.DebugPrintPower() - CREATE_GAME"], "x", Day, CardDb.Empty));
 
     [Fact]
+    public void Scoring_a_saved_fight_does_not_peek_at_a_secret_revealed_after_combat()
+    {
+        var saved = new SavedFight
+        {
+            Ours = SimTestKit.Side(SimTestKit.Minion(2, 2)),
+            Theirs = SimTestKit.Side(SimTestKit.Minion(1, 1)) with { HiddenSecrets = [SplittingImage.Id] },
+            OursFirst = true,
+            Result = "Tie",
+        };
+        var fight = Assert.Single(SimSample.From(new SavedCaptures { Fights = [saved] }, "captures/x.hpc", CardDb.Empty).Fights);
+        var (capture, options) = saved.AsSaved();
+        Assert.True(options.PostGame);
+        Assert.Equal(1, CombatSimulator.Run(capture.Ours, capture.Theirs, capture.OursFirst, options).Tie);
+
+        foreach (var budget in Enum.GetValues<SimBudget>())
+        {
+            // With a visible 1/1 alone the 2/2 wins. The second 1/1 exists only in the post-game reconstruction.
+            Assert.Equal(1, SimSample.Score(fight, budget)!.Win);
+            Assert.False(SimSample.Budgeted(fight.Options!, budget).PostGame);
+        }
+
+        Assert.Empty(fight.Capture!.Theirs.Secrets);
+        Assert.Equal([SplittingImage.Id], fight.Capture.Theirs.HiddenSecrets);
+    }
+
+    [Fact]
     public void The_budgets_are_the_apps_own_passes_and_the_full_run()
     {
         var captured = new SimOptions { DamageCap = 5, CountDamage = false, FirstAttackerEntityId = 7 };
@@ -167,6 +194,18 @@ public sealed class SimMeasurementTests
         };
         var page = BattlegroundsStats.SimAccuracy([record]);
         Assert.Equal((1, hit ? 1 : 0, seen ? 1 : 0, damageHit ? 1 : 0), (page.Fights, page.ResultHits, page.DamageFights, page.DamageHits));
+    }
+
+    [Fact]
+    public void Legacy_csv_comparisons_report_pool_rows_separately_from_forecasts()
+    {
+        var local = new SimScore("captures/game/1", SimBudget.Full, "Win", 150, 0.6, 0.1, 0.3, 0, true, true, false, 0.24);
+        var pool = local with { Key = "pool/0123456789abcdef/1", Hit = false };
+        var compared = SimSample.Compare([local, pool], [pool with { Hit = true }, local]);
+        Assert.Equal([false, true], compared.Select(c => c.Retrospective));
+        Assert.Equal([1, 1], compared.Select(c => c.Hit.Pairs));
+        Assert.Equal([0, 1], compared.Select(c => c.Hit.Gained));
+        Assert.Throws<InvalidOperationException>(() => SimSample.Compare([local, pool], [local]));
     }
 
     [Fact]

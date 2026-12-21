@@ -35,6 +35,19 @@ public sealed class DarkGiftsTests
     }
 
     [Fact]
+    public void Persisting_horror_preserves_the_creation_part_when_rebuilding_the_minion()
+    {
+        var horror = Minion(6, 7, Keyword.Taunt | Keyword.Reborn, "BG26_801") with
+        {
+            CreationPart = 99524, Enchantments = [Horror],
+        };
+        var result = Fight(Side(horror), Side(Minion(7, 1)), oursFirst: false, Effects(typeof(PersistingHorror)));
+
+        var reborn = Assert.Single(result.Ours);
+        Assert.Equal((6, 7, 99524, Keyword.Taunt), (reborn.Attack, reborn.Health, reborn.CreationPart, reborn.Keywords));
+    }
+
+    [Fact]
     public void Persisting_horror_is_reborn_with_full_stats_and_bonus_keywords()
     {
         // A 1/1 card buffed to 3/2 with a gained Taunt. Without the gift it would come back as a plain 1/1.

@@ -8,6 +8,41 @@ namespace Hearthpulse.Core.Battlegrounds;
 
 public sealed partial record SimMinion
 {
+    /// <summary>Mechanics shown by tags but absent from the printed card. Fresh copies lose them with the enchantments.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public CardMechanic GrantedMechanics { get; init; }
+
+    // Nellie's Ship earns its Deathrattle on Discover, even when the capture does not flag it in GrantedMechanics.
+    internal CardMechanic PrintedMechanics
+    {
+        get
+        {
+            var printed = Mechanics & ~GrantedMechanics;
+            return CardId == SimInputs.NelliesShip ? printed & ~CardMechanic.Deathrattle : printed;
+        }
+    }
+
+    // Polarizing Beatboxer folds its copied Magnetic modules into BG26_149e. On 14.12 22:05 #4/12 and #4/15
+    // the unexplained DEATHRATTLE tag belonged to Auto Assemblers. One ordinary summon is an estimate.
+    // Preserve HasUnsimulatedEffect and the actual enchantment list: neither the number nor Premium is public.
+    internal string? EstimatedDeathrattle =>
+        HasUnsimulatedEffect && CardId == "BG26_149" && GrantedMechanics == CardMechanic.Deathrattle &&
+        Enchantments.Contains("BG26_149e") && !Enchantments.Contains("BG32_172e") && !Enchantments.Contains("BG32_172_Ge")
+            ? "BG32_172e" : null;
+
+    /// <summary>Putricide's Creation: the second part's dbf id. CardId identifies the first part.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int CreationPart { get; init; }
+
+    /// <summary>The printed minion, including both parts of an Undead Creation, without its enchantments.</summary>
+    internal SimMinion PlainCopy() =>
+        RebornCopy() with
+        {
+            Health = BaseHealth > 0 ? BaseHealth : Math.Max(1, Health),
+            MaxHealth = BaseHealth > 0 ? BaseHealth : Math.Max(1, Health),
+            Reborn = (BaseKeywords & Keyword.Reborn) != 0,
+        };
+
     /// <summary>
     /// Summoned during this combat before capture (Start of Combat), not brought to the fight: in a death phase it dies
     /// after every starting minion of both sides, in the order summoned (Power.log, rules-evidence 4a: 17 of 17 phases).
@@ -66,6 +101,30 @@ public sealed partial record SimMinion
     /// </summary>
     internal bool ShowsGameBonuses { get; init; }
 
+    /// <summary>Creates a minion whose base stats and keywords equal its initial ones.</summary>
+    public static SimMinion Create(string cardId, int attack, int health, Tribe tribes = Tribe.None, Keyword keywords = Keyword.None,
+                                   bool golden = false, CardMechanic mechanics = CardMechanic.None) =>
+        new(attack, health,
+            (keywords & Keyword.Taunt) != 0,
+            (keywords & Keyword.DivineShield) != 0,
+            (keywords & Keyword.Poisonous) != 0,
+            (keywords & Keyword.Venomous) != 0,
+            (keywords & Keyword.Reborn) != 0,
+            Traits.AttacksPerTurn(keywords),
+            (keywords & Keyword.Stealth) != 0,
+            attack,
+            false)
+        {
+            CardId = cardId,
+            Golden = golden,
+            Tribes = tribes,
+            MaxHealth = health,
+            BaseHealth = health,
+            BaseKeywords = keywords,
+            Mechanics = mechanics,
+            Resilient = (keywords & Keyword.Resilient) != 0,
+        };
+
     /// <summary>
     /// What Reborn brings back: a fresh copy of the card with its printed Attack, 1 Health and its printed keywords
     /// (not buffs, not enchantments), golden if the minion was golden, without Reborn. Its maximum Health is the printed
@@ -94,8 +153,9 @@ public sealed partial record SimMinion
             Tribes = Tribes,
             MaxHealth = Math.Max(1, BaseHealth),
             BaseHealth = BaseHealth,
-            BaseKeywords = keywords,
-            Mechanics = Mechanics,
+            BaseKeywords = BaseKeywords,
+            Mechanics = PrintedMechanics,
+            CreationPart = CreationPart,
             TechLevel = TechLevel,
             ScriptData1 = fixedScriptData ? ScriptData1 : 0,
             ScriptData2 = fixedScriptData ? ScriptData2 : 0,

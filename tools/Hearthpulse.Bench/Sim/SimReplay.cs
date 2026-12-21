@@ -98,7 +98,7 @@ internal static class SimReplay
 
     /// <summary>Replays one fight (<see cref="FightReplay.Replay"/>); a fight without a transcript gives null.</summary>
     public static ReplayedFight? Replay(string key, SavedFight fight, CardDb cards, EffectRegistry? effects = null) =>
-        FightReplay.Replay(key, fight, cards, effects);
+        FightReplay.Replay(key, fight, cards, effects, includeInputs: true);
 
     /// <summary>A fight's transcript, boards and the engine's trace of its replay, for a developer chasing a divergence.</summary>
     public static IEnumerable<string> Dump(SavedFight fight, CardDb cards, EffectRegistry? effects = null)
@@ -108,8 +108,9 @@ internal static class SimReplay
             yield break;
         }
 
+        static string Part(int dbfId) => dbfId > 0 ? $"+{dbfId.ToString(CultureInfo.InvariantCulture)}" : "";
         static string Side(IEnumerable<SimMinion> minions) =>
-            string.Join(" | ", minions.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.CardId}{(m.Golden ? "(G)" : "")}#{m.EntityId} {m.Attack}/{m.Health} {m.Keywords}{(m.Enchantments.Count > 0 ? $" [{string.Join(",", m.Enchantments)}]" : "")}")));
+            string.Join(" | ", minions.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.CardId}{Part(m.CreationPart)}{(m.Golden ? "(G)" : "")}#{m.EntityId} {m.Attack}/{m.Health} {m.Keywords}{(m.Enchantments.Count > 0 ? $" [{string.Join(",", m.Enchantments)}]" : "")}")));
         static string Pairs(IEnumerable<KeyValuePair<string, int>> tags) =>
             string.Join(", ", tags.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Key}={t.Value}")));
         yield return $"capture ours: {Side(fight.Ours.Minions)}";
@@ -117,11 +118,15 @@ internal static class SimReplay
         foreach (var (name, side) in new[] { ("ours", fight.Ours), ("theirs", fight.Theirs) })
         {
             // The side's player-level inputs: Deity, trinkets, exact and hidden player values, estimates.
+            yield return string.Create(CultureInfo.InvariantCulture, $"hero {name}: {side.HeroCardId} tier {side.TavernTier}, power {side.HeroPowerCardId}, player {side.PlayerId}");
+            foreach (var (source, removed) in side.RemovedByExtras)
+            {
+                yield return $"removed {name} by {source}: {Side(removed)}";
+            }
             yield return $"inputs {name}: extras [{string.Join(", ", side.Extras)}]; deity tags [{Pairs(side.Tags.Where(t => t.Key.StartsWith("BACON_OLD_GOD", StringComparison.Ordinal)))}]; awakening {side.DeityAwakening?.Progress}/{side.DeityAwakening?.Total}; hidden [{Pairs(side.HiddenTags)}]; estimates [{string.Join(", ", side.Estimates.Select(e => string.Create(CultureInfo.InvariantCulture, $"{e.Input} {e.Value1}/{e.Value2}")))}]";
         }
 
         yield return string.Create(CultureInfo.InvariantCulture, $"first: {fight.OursFirst} #{fight.FirstAttackerEntityId}; complete {transcript.Complete} ({transcript.Ending})");
-        var boards = transcript.Boards.ToDictionary(b => b.Event, b => b);
         var depth = 0;
         for (var i = 0; i <= transcript.Events.Count; i++)
         {
@@ -141,7 +146,7 @@ internal static class SimReplay
             var e = transcript.Events[i];
             if (e.Kind == CombatEventKind.End) depth = Math.Max(0, depth - 1);
             yield return string.Create(CultureInfo.InvariantCulture,
-                $"{i,5} {new string(' ', depth * 2)}{e.Kind} #{e.Entity}{(e.Other != 0 ? $" -> #{e.Other}" : "")}{(e.Value != 0 ? $" v={e.Value}" : "")}{(e.Card is null ? "" : " " + e.Card)}{(e.Tag is null ? "" : " " + e.Tag)}{(e.Opponent ? " (theirs)" : "")}{(e.Golden ? " (G)" : "")}");
+                $"{i,5} {new string(' ', depth * 2)}{e.Kind} #{e.Entity}{(e.Other != 0 ? $" -> #{e.Other}" : "")}{(e.Value != 0 ? $" v={e.Value}" : "")}{(e.Card is null ? "" : " " + e.Card)}{Part(e.CreationPart)}{(e.Tag is null ? "" : " " + e.Tag)}{(e.Opponent ? " (theirs)" : "")}{(e.Golden ? " (G)" : "")}");
             if (e.Kind == CombatEventKind.Trigger) depth++;
         }
 
@@ -185,14 +190,25 @@ internal static class SimReplay
             yield return string.Create(CultureInfo.InvariantCulture, $"  {group.Key,-15} {group.Count(),3}  {Percent(group.Count(), complete.Count)}");
         }
 
-        // The result and hero damage of the clean replays against the log's: with the log's decisions the engine gives
-        // the real outcome, so what is left of a missed forecast is chance (or a damage rule when only damage differs).
+        // Check the outcome independently. A matching board can still deal the wrong damage (e.g. token tier).
         var outcome = complete.Where(f => f.Clean && f.SimResult.Length > 0).ToList();
         yield return string.Create(CultureInfo.InvariantCulture,
             $"clean replays with the log's result and hero damage: {outcome.Count(f => f.OutcomeMatches)} / {outcome.Count}");
+        foreach (var group in complete.GroupBy(f => f.InputGroup).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            yield return string.Create(CultureInfo.InvariantCulture,
+                $"post-game inputs {group.Key}: {group.Count(f => f.Clean)} / {group.Count()} clean, {group.Count(f => f.Clean && f.OutcomeMatches)} with matching outcome and damage");
+        }
+
         foreach (var line in DecisionCheck(outcome))
         {
             yield return line;
+        }
+
+        foreach (var fight in complete.Where(f => f.Estimates.Count > 0 || f.Unsimulated > 0))
+        {
+            yield return string.Create(CultureInfo.InvariantCulture,
+                $"inputs {fight.InputGroup} {fight.Key} unsimulated={fight.Unsimulated} estimates={string.Join(',', fight.Estimates)}");
         }
 
         yield return "per fight (key, turn, result, attacks replayed / in the log, ending, first divergence; replayed result and damage when not the log's):";

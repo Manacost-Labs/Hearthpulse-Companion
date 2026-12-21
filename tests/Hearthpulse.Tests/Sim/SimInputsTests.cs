@@ -512,6 +512,42 @@ public sealed partial class SimInputsTests
         Assert.Equal(-1, done.IndexOf("gains Divine Shield"));
     }
 
+    [Theory]
+    [InlineData("0", "0", "0", 0, 0)]
+    [InlineData("3", "0", "4", 3, 4)]
+    [InlineData("0", "6", "4", 0, 6)]
+    [InlineData("6", "0", "0", 6, 0)]
+    public void The_creation_pool_is_estimated_only_if_the_tier_is_still_unknown_after_the_leaderboard(
+        string ours, string theirs, string leaderboard, int ourTier, int theirTier)
+    {
+        var log = new PowerLog().BattlegroundsGame([("PLAYER_TECH_LEVEL", ours)],
+                [("PLAYER_TECH_LEVEL", theirs), ("BACON_CURRENT_COMBAT_PLAYER_ID", "8")])
+            .Entity(20, "BG_HERO_8", Them, "SETASIDE", "HERO", ("PLAYER_ID", "8"), ("PLAYER_LEADERBOARD_PLACE", "2"),
+                ("PLAYER_TECH_LEVEL", leaderboard), ("HEALTH", "30"))
+            .Minion(30, "BG34_Giant_590", Me, 1, 1, 1, ("DEATHRATTLE", "1"))
+            .Minion(40, "BG25_HERO_100_Buddy", Them, 1, 1, 1, ("DEATHRATTLE", "1"))
+            .CombatStarts().Block("ATTACK", Ref(30, "Timewarped Festergut", "BG34_Giant_590", Me));
+        var capture = log.Replay(Cards).Tracker.LastCapture!;
+        Assert.Equal((ourTier, theirTier), (capture.Ours.TavernTier, capture.Theirs.TavernTier));
+        foreach (var (side, opponent) in new[] { (capture.Ours, false), (capture.Theirs, true) })
+        {
+            var estimates = CombatSimulator.ExplainEstimates(side, opponent);
+            if (side.TavernTier == 0)
+            {
+                var estimate = Assert.Single(estimates);
+                Assert.Equal(("creation_tier", 6, opponent), (estimate.Input, estimate.Value1, estimate.IsOpponent));
+                Assert.Single(side.Estimates);
+            }
+            else
+            {
+                Assert.Empty(estimates);
+            }
+        }
+
+        var odds = CombatSimulator.Run(capture.Ours, capture.Theirs, true, new SimOptions { Runs = 1, PostGame = true });
+        Assert.Equal((ourTier == 0 ? 1 : 0) + (theirTier == 0 ? 1 : 0), odds.Estimated);
+    }
+
     private static string Ref(int id, string name, string cardId, int player) =>
         $"[entityName={name} id={id} zone=PLAY zonePos=1 cardId={cardId} player={player}]";
 

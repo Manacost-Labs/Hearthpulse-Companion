@@ -104,8 +104,15 @@ public sealed partial class BattlegroundsTracker
                 continue;
             }
 
-            var noEnchantments = Array.Empty<Entity>().ToLookup(_ => 0);
-            var copy = ToSim(removed, removed.Controller != game.LocalPlayerId, noEnchantments) with { HasUnsimulatedEffect = false };
+            // With its enchantments: they leave play only after the minion (Power.log 2026-12-16 22:43 L148904..L148919), and
+            // an exact copy keeps them (the Salvager's copy of Wintergrasp Ghoul #10216 has Unholy Ritual's "Deathrattle:
+            // Summon one 1/1 Skeleton" BG37_900e attached, L152630, and summons that Skeleton when it dies).
+            var attached = game.Entities.Values
+                .Where(e => e.CardType == "ENCHANTMENT" && e.InPlay && e.CardId.Length > 0 && e.GetInt(GameTag.Attached) == removed.Id)
+                .OrderBy(e => e.Id)
+                .ToLookup(_ => removed.Id);
+            var slot = removed.GetInt(GameTag.ZonePosition) is > 0 and var now ? now : _slotBeforeRemoval.GetValueOrDefault(removed.Id);
+            var copy = ToSim(removed, removed.Controller != game.LocalPlayerId, attached, game.BattlegroundsTurn) with { HasUnsimulatedEffect = false, RemovedFromSlot = slot };
             if (!_removedBy.TryGetValue(source.Id, out var list))
             {
                 _removedBy[source.Id] = list = new List<SimMinion>();
@@ -127,7 +134,8 @@ public sealed partial class BattlegroundsTracker
         Dictionary<string, IReadOnlyList<SimMinion>>? removed = null;
         foreach (var (sourceId, minions) in _removedBy)
         {
-            if (game.Entities.GetValueOrDefault(sourceId) is { CardId.Length: > 0 } source && source.Controller == controller && IsPlayerCard(source))
+            if (game.Entities.GetValueOrDefault(sourceId) is { CardId.Length: > 0 } source && source.Controller == controller && IsPlayerCard(source)
+                && (source.CardId != LockAndLoad.Id || source.Has(LockAndLoad.Activated)))
             {
                 (removed ??= new Dictionary<string, IReadOnlyList<SimMinion>>(StringComparer.Ordinal))[source.CardId] = minions.ToArray();
             }
@@ -167,14 +175,6 @@ public sealed partial class BattlegroundsTracker
         }
 
         return minion.GetInt(minionTag);
-    }
-
-    /// <summary>A minion that died before the capture, as the death count needs it: card, golden, tribes.</summary>
-    private SimMinion DeadMinion(Entity e)
-    {
-        var (cardId, goldenId) = CombatRelevance.Normalize(e.CardId, Cards);
-        var tribes = Traits.ParseTribes(Cards.Get(e.CardId)?.Races) | TribeTag(e.GetString(GameTag.CardRace));
-        return SimMinion.Create(cardId, e.Attack, e.Health, tribes, golden: goldenId || e.GetInt(GameTag.Premium) > 0) with { EntityId = e.Id };
     }
 
     /// <summary>A minion entered the board after combat started: deaths before it do not count for it.</summary>
@@ -231,43 +231,33 @@ public sealed partial class BattlegroundsTracker
     private static bool DeityStatsShown(Entity? objective) =>
         objective is not null && objective.GetInt(GameTag.BaconEvolutionOverwriteAttack) > 0;
 
-    /// <summary>A local Discover offer opened: remember it when it is a Timewarped Nellie's Ship crewing itself.</summary>
-    private void NoteCrewOffer(Entity? source) =>
-        _crewShip = source is { CardId.Length: > 0 } ship && CombatRelevance.Normalize(ship.CardId, Cards).CardId == SimInputs.NelliesShip ? source.Id : 0;
-
-    /// <summary>
-    /// The local player picked <paramref name="chosen"/> in the ship's Discover ("At the start of each turn, Discover a
-    /// Pirate to crew the ship"): it is the crew until a later turn's pick replaces it (golden: two picks a turn). The
-    /// player made the pick, so it is on their screen; the opponent's picks are never seen.
-    /// </summary>
-    private void NoteCrewPick(GameState game, Entity chosen)
+    private void NoteCrewOffer(GameState game, Entity? source, IReadOnlyList<Entity> options)
     {
-        if (_crewShip == 0 || chosen.CardId.Length == 0)
-        {
-            return;
-        }
+        _crewOffer = null;
+        if (source is not { CardId.Length: > 0 } ||
+            CombatRelevance.Normalize(source.CardId, Cards) is not (SimInputs.NelliesShip, var golden)) return;
 
         var turn = game.BattlegroundsTurn;
-        if (!_crew.TryGetValue(_crewShip, out var crew) || crew.Turn != turn)
-        {
-            _crew[_crewShip] = crew = (turn, new List<string>());
-        }
-
-        crew.Pirates.Add(chosen.CardId);
+        var slots = golden || source.GetInt(GameTag.Premium) > 0 ? 2 : 1;
+        if (!_crew.TryGetValue(source.Id, out var crew) || crew.Turn != turn) _crew[source.Id] = (turn, []);
+        else if (crew.Pirates.Count >= slots) return;
+        _crewOffer = (source.Id, options);
     }
 
-    /// <summary>The crew of ship <paramref name="e"/> as fresh cards (printed stats and keywords), or none.</summary>
-    private IReadOnlyList<SimMinion> CrewOf(Entity e) =>
-        _crew.TryGetValue(e.Id, out var crew) ? crew.Pirates.Select(FreshCard).ToArray() : Array.Empty<SimMinion>();
-
-    private SimMinion FreshCard(string id)
+    // Each local Discover resolves once, even if the next offer is missing from the log.
+    private void NoteCrewPick(GameState game, Entity chosen)
     {
-        var card = Cards.Get(id);
-        var (cardId, golden) = CombatRelevance.Normalize(id, Cards);
-        var mechanics = card?.Mechanics ?? Array.Empty<string>();
-        return SimMinion.Create(cardId, card?.Attack ?? 0, Math.Max(1, card?.Health ?? 1), Traits.ParseTribes(card?.Races),
-            Traits.KeywordsFromMechanics(mechanics), golden, Traits.MechanicsFrom(mechanics)) with { TechLevel = card?.TechLevel ?? 0 };
+        if (_crewOffer is not { } offer) return;
+        _crewOffer = null;
+        var crew = _crew[offer.ShipId];
+        if (crew.Turn != game.BattlegroundsTurn || chosen.CardId.Length == 0) return;
+        if (!offer.Options.Any(o => o.Id == chosen.Id) || crew.Pirates.Exists(p => p.EntityId == chosen.Id)) return;
+
+        crew.Pirates.Add((chosen.Id, chosen.CardId));
     }
+
+    private IReadOnlyList<SimMinion> CrewOf(Entity e, int turn) =>
+        _crew.TryGetValue(e.Id, out var crew) && crew.Turn == turn ? crew.Pirates.Select(p => FreshCard(p.CardId)).ToArray() : [];
 
     /// <summary>
     /// One side for the simulator: board minions plus what the player can see about that player. The opponent's hand
@@ -280,7 +270,7 @@ public sealed partial class BattlegroundsTracker
         // Start of Combat summons cannot be told from its copies this way and count as starting minions.
         var combatStart = isOpponent ? 0 : Minions(game, game.OpponentPlayerId).Select(e => e.Id).DefaultIfEmpty(0).Min();
         var minions = Minions(game, controller)
-            .Select(e => ToSim(e, isOpponent, enchantments) with
+            .Select(e => ToSim(e, isOpponent, enchantments, game.BattlegroundsTurn) with
             {
                 CreatorCardId = e.GetInt(GameTag.Creator) is > 0 and var creator ? game.Entities.GetValueOrDefault(creator)?.CardId ?? string.Empty : string.Empty,
                 SummonedInCombat = combatStart > 0 && e.Id > combatStart,
@@ -312,7 +302,7 @@ public sealed partial class BattlegroundsTracker
             : game.Controlled(controller, "HAND")
                 .Where(e => e.IsMinion && e.CardId.Length > 0 && !SummonedFromHandThisCombat(e, enchantments))
                 .OrderBy(e => e.ZonePosition)
-                .Select(e => ToSim(e, isOpponent: false, enchantments) with { HasUnsimulatedEffect = false })
+                .Select(e => ToSim(e, isOpponent: false, enchantments, game.BattlegroundsTurn) with { HasUnsimulatedEffect = false })
                 .ToArray();
         // The opponent's player tags (Blood Gem and tavern spell values...) are not on the player's screen: the live side gets
         // none of them, only estimates; the values the log had wait for the end of the game. The one exception is the Deity's
@@ -334,6 +324,14 @@ public sealed partial class BattlegroundsTracker
             }
         }
 
+        // Resolve the combat copy's missing tier before estimating any tier-limited pool.
+        var tavernTier = hero?.GetInt(GameTag.PlayerTechLevel) is > 0 and var tier ? tier : player?.GetInt(GameTag.PlayerTechLevel) ?? 0;
+        if (tavernTier == 0 && isOpponent)
+        {
+            var lobbyId = hero?.GetInt(GameTag.PlayerId) is > 0 and var id ? id : _combatOpponent;
+            tavernTier = LeaderboardHero(game, lobbyId)?.GetInt(GameTag.PlayerTechLevel) ?? 0;
+        }
+
         var side = new SimSide(minions)
         {
             HeroCardId = hero?.CardId ?? string.Empty,
@@ -343,7 +341,7 @@ public sealed partial class BattlegroundsTracker
             Hand = hand,
             Tags = tags,
             RemovedByExtras = RemovedByExtras(game, controller),
-            TavernTier = hero?.GetInt(GameTag.PlayerTechLevel) is > 0 and var tier ? tier : player?.GetInt(GameTag.PlayerTechLevel) ?? 0,
+            TavernTier = tavernTier,
             // Lobby PLAYER_ID: on our hero and on the opponent's combat hero copy (decides the death order).
             PlayerId = hero?.GetInt(GameTag.PlayerId) ?? 0,
             // Our own secrets are on our screen; the opponent's are hidden and never read.
@@ -425,7 +423,7 @@ public sealed partial class BattlegroundsTracker
         return tags;
     }
 
-    private SimMinion ToSim(Entity e, bool isOpponent, ILookup<int, Entity> enchantments)
+    private SimMinion ToSim(Entity e, bool isOpponent, ILookup<int, Entity> enchantments, int turn)
     {
         // Golden minions have their own card id (golden stats and text); effects are keyed by the normal id + Golden.
         var card = Cards.Get(e.CardId);
@@ -434,11 +432,20 @@ public sealed partial class BattlegroundsTracker
         var mechanics = card?.Mechanics ?? Array.Empty<string>();
         var attachedEntities = enchantments[e.Id].ToList();
         var attached = attachedEntities.Select(x => x.CardId).ToList();
+        ExpandAutoAssemblers(e, attachedEntities, attached);
         var facts = new MinionFacts(e.Id, e.CardId, CombatRelevance.EffectMarkers(e.Has));
         _minionFacts[e.Id] = facts;
         var unsimulated = IsUnsimulated(facts, cardId, golden, attached, isOpponent, Cards, Effects);
 
         var keywords = KeywordsOf(e);
+        var part = CreationPart(e);
+        var extra = part > 0 && card is not null ? Cards.Get(part) : null;
+        var printed = Traits.MechanicsFrom(mechanics) | Traits.MechanicsFrom(extra?.Mechanics);
+        // Nellie's Ship acquires its Deathrattle only after Discover. The visible tag below supplies it.
+        if (cardId == SimInputs.NelliesShip) printed &= ~CardMechanic.Deathrattle;
+        var shown = Traits.MechanicsFrom(GrantableTags.Where(e.Has));
+        // A revealed creation can have a second part newer than our DB. Its Battlecry is still visible to both players.
+        if (part > 0 && extra is null && e.Has("BATTLECRY")) shown |= CardMechanic.Battlecry;
         // A reborn copy is a fresh copy of the card. Without card data, keep what the minion has minus one-shot keywords.
         // Resilient, and Timewarped Hardlight's Divine Shield, are printed on cards whose HearthstoneJSON mechanics leave them
         // out (build 258741): from the hand lists of Traits.
@@ -456,23 +463,25 @@ public sealed partial class BattlegroundsTracker
             e.Has(GameTag.Reborn),
             Traits.AttacksPerTurn(keywords),
             e.Has(GameTag.Stealth),
-            card is not null ? card.Attack : e.Attack,
+            card is not null ? card.Attack + (extra?.Attack ?? 0) : e.Attack,
             unsimulated)
         {
             CardId = cardId,
             Golden = golden,
             EntityId = e.Id,
-            Tribes = Traits.ParseTribes(card?.Races) | TribeTag(e.GetString(GameTag.CardRace)),
+            CreationPart = part,
+            Tribes = Traits.ParseTribes(card?.Races) | Traits.ParseTribes(extra?.Races) | TribeTag(e.GetString(GameTag.CardRace)),
             MaxHealth = e.GetInt(GameTag.Health),
-            BaseHealth = card?.Health ?? 0,
-            BaseKeywords = baseKeywords,
-            Mechanics = Traits.MechanicsFrom(mechanics) | Traits.MechanicsFrom(GrantableTags.Where(e.Has)),
-            TechLevel = e.GetInt(GameTag.TechLevel) is > 0 and var tier ? tier : card?.TechLevel ?? 0,
+            BaseHealth = (card?.Health ?? 0) + (extra?.Health ?? 0),
+            BaseKeywords = baseKeywords | Traits.KeywordsFromMechanics(extra?.Mechanics),
+            Mechanics = printed | shown,
+            GrantedMechanics = card is null ? shown & CardMechanic.Battlecry : shown & ~printed,
+            TechLevel = e.GetInt(GameTag.TechLevel) is > 0 and var tier ? tier : Math.Max(card?.TechLevel ?? 0, extra?.TechLevel ?? 0),
             ScriptData1 = e.GetInt(GameTag.ScriptData1),
             ScriptData2 = e.GetInt(GameTag.ScriptData2),
             ScriptData3 = e.GetInt(GameTag.ScriptData3),
             ScriptData4 = e.GetInt(GameTag.ScriptData4),
-            Crew = isOpponent ? Array.Empty<SimMinion>() : CrewOf(e),
+            Crew = isOpponent ? [] : CrewOf(e, turn),
             Enchantments = attached,
             EnchantmentValues = attachedEntities.Select(ToEnchantment).ToArray(),
             Remembered = _removedBy.TryGetValue(e.Id, out var removed) ? removed.ToArray() : Array.Empty<SimMinion>(),
@@ -481,6 +490,7 @@ public sealed partial class BattlegroundsTracker
             BloodGemHealth = BloodGemTotal(e, attachedEntities, GameTag.ScriptData2, BloodGolemSticker.GemHealthTag),
             // The keyword is on the minion for both players to see (opponent's too).
             Resilient = e.Has(GameTag.Resilient),
+            ShieldHits = RemainingShieldHits(e),
         };
     }
 

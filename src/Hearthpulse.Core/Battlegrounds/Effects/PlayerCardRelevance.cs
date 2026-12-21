@@ -58,9 +58,7 @@ internal static class PlayerCardTable
         // Patch 37.2: "Start of Combat: Destroy it. Once you have space, resummon an exact copy": the copy waits for the
         // first death phase that leaves room when the board is full (labelled by the text generator before).
         Relevant("BG25_HERO_103p", "HP_SPACE_SUMMON", "Rapid Reanimation"),
-        // Relevance audit 2026-11-19: "Once you have space next combat, fire it at a random enemy minion" (37.2) acts after the
-        // capture when the board is full at Start of Combat; what "fire it" does is not established (no log): the effect
-        // reports missing_input then (Effects/player/ProgressCards, LockAndLoad).
+        // A loaded Tavern minion waits for space, then attacks immediately. An opposing pick is still hidden.
         Relevant("BG22_HERO_000p_Alt", "HP_SPACE_FIRE", "Lock and Load"),
         // E7b: "After N friendly minions die / you summon N Beasts, get a random X" and "Next combat, get a copy of the first
         // minion you kill": the card got in combat feeds "whenever a card is added to your hand" (Effects/player/ProgressCards).

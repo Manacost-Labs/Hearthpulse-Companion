@@ -58,6 +58,7 @@ internal sealed class HarmlessBonehead : CombatEffect
 | `OnFriendlyDeathrattle(f, self, source)` | after each friendly deathrattle trigger |
 | `AfterFriendlyDeath(f, self, dead)` / `AfterEnemyDeath` | after a death, once its deathrattles resolved; its Reborn comes after (Avenge: derive from `AvengeEffect`) |
 | `AfterDeathPhase(f, self)` | once per side after each death-phase round, after its Reborn copies: "when you have space" waits (Diremuck Forager) |
+| `AfterAttackSequence(f, self)` | once per side after all swings of an attack, including Windfury (Rapid Reanimation) |
 | `OnSummoned(f, self)` | self was just summoned (token, reborn copy) |
 | `WheneverFriendlySummoned` → `AfterFriendlySummoned(f, self, summoned)` | another friendly minion was summoned ("whenever" first) |
 | `AfterFriendlyReborn(f, self, reborn)` | a friendly minion came back with Reborn (`reborn.RebornFrom` is the old one) |

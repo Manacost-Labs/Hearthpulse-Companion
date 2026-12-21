@@ -32,7 +32,7 @@ internal static partial class PiratePool
 
     /// <summary>
     /// A random Pirate up to the player's Tavern tier (every tier when the tier is unknown), picked for
-    /// <paramref name="source"/> (<see cref="ChoiceKind.RandomSummon"/>). Null when there is none.
+    /// <paramref name="source"/>. At capacity the Pirate can only be seen entering the hand.
     /// </summary>
     public static SimMinion? Draw(Fight fight, Unit source, int tavernTier)
     {
@@ -45,7 +45,8 @@ internal static partial class PiratePool
             }
         }
 
-        return candidates.Count == 0 ? null : candidates[fight.Choose(ChoiceKind.RandomSummon, source, candidates)];
+        var kind = source.Side.IsFull ? ChoiceKind.RandomCard : ChoiceKind.RandomSummon;
+        return candidates.Count == 0 ? null : candidates[fight.Choose(kind, source, candidates)];
     }
 
     private static bool Allowed(SimMinion minion, int tavernTier) => tavernTier <= 0 || minion.TechLevel <= tavernTier;

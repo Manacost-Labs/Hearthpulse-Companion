@@ -49,7 +49,9 @@ link and delete token in memory and stops the queue. The next local write
 includes those changes unless another instance saved a different publication for the same file.
 An empty local lock file serializes index writes. On a conflict, the unsaved link remains
 available for removal in this session. Removing that link reveals the other instance's
-publication and leaves its token intact. An unreadable index blocks writes and shows the
+publication and leaves its token intact. The app applies pending deletions before a
+replacement upload, identifying each publication by id, URL and delete token, including
+older records without a timestamp. An unreadable index blocks writes and shows the
 last known links for this session. Without the matching token the app
 leaves the link in place. There is no automatic upload on launch. Cancellation stops the request and all subsequent games.
 

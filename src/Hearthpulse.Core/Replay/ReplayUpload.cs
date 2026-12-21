@@ -87,7 +87,54 @@ public sealed class ReplayUploads(string path)
         (shelf == ReplayShelf.Imported ? "imported/" : "games/") + fileName;
 
     // Keep an acknowledged change across I/O errors. A deletion refers to one publication, not the file forever.
-    private sealed record Change(ReplayUploadResult Publication, bool Removed);
+    private sealed class Change
+    {
+        private readonly HashSet<(string Id, string Url, string Token)> _deleted = [];
+        private ReplayUploadResult? _upload;
+
+        // A legacy entry without uploadedAt gets a fresh default date on each read. Its credentials identify it.
+        private static (string Id, string Url, string Token) Identity(ReplayUploadResult item) =>
+            (item.Id, item.Url, item.DeleteToken);
+
+        public void Record(ReplayUploadResult item, bool remove)
+        {
+            if (!remove)
+            {
+                _upload = item;
+                return;
+            }
+
+            _deleted.Add(Identity(item));
+            if (_upload is not null && Identity(_upload) == Identity(item))
+            {
+                _upload = null;
+            }
+        }
+
+        public bool Apply(Dictionary<string, ReplayUploadResult> links, string key, bool displaying)
+        {
+            // Apply the acknowledged deletes before a new upload of the same replay, even across a failed write.
+            if (links.TryGetValue(key, out var saved) && _deleted.Contains(Identity(saved)))
+            {
+                links.Remove(key);
+                saved = null;
+            }
+
+            if (_upload is null)
+            {
+                return true;
+            }
+
+            if (!displaying && saved is not null && Identity(saved) != Identity(_upload))
+            {
+                return false;
+            }
+
+            links[key] = _upload;
+            return true;
+        }
+    }
+
     private readonly Dictionary<string, Change> _pending = new(StringComparer.Ordinal);
 
     public sealed record Index(IReadOnlyDictionary<string, ReplayUploadResult> Links, bool Readable);
@@ -125,7 +172,7 @@ public sealed class ReplayUploads(string path)
         // instance's link. Removing it reveals the other link again.
         foreach (var (key, change) in _pending)
         {
-            Apply(links, key, change, displaying: true);
+            change.Apply(links, key, displaying: true);
         }
 
         var index = new Index(links, disk is not null);
@@ -133,45 +180,23 @@ public sealed class ReplayUploads(string path)
         return index;
     }
 
-    private static bool Apply(Dictionary<string, ReplayUploadResult> links, string key, Change change, bool displaying)
-    {
-        if (links.TryGetValue(key, out var saved) && saved != change.Publication)
-        {
-            if (change.Removed)
-            {
-                return true; // An acknowledged DELETE cannot invalidate a replacement.
-            }
-
-            if (!displaying)
-            {
-                return false;
-            }
-        }
-
-        if (change.Removed)
-        {
-            links.Remove(key);
-        }
-        else
-        {
-            links[key] = change.Publication;
-        }
-
-        return true;
-    }
-
     public bool Set(string key, ReplayUploadResult? upload) =>
-        upload is not null ? ChangeIndex(key, new Change(upload, false))
+        upload is not null ? ChangeIndex(key, upload, remove: false)
             : Current.Links.TryGetValue(key, out var known) && Remove(key, known);
 
     /// <summary>Call with the exact publication used for the successful DELETE, even if a refresh landed meanwhile.</summary>
-    public bool Remove(string key, ReplayUploadResult deleted) => ChangeIndex(key, new Change(deleted, true));
+    public bool Remove(string key, ReplayUploadResult deleted) => ChangeIndex(key, deleted, remove: true);
 
-    private bool ChangeIndex(string key, Change change)
+    private bool ChangeIndex(string key, ReplayUploadResult item, bool remove)
     {
         lock (_gate)
         {
-            _pending[key] = change;
+            if (!_pending.TryGetValue(key, out var change))
+            {
+                _pending[key] = change = new Change();
+            }
+
+            change.Record(item, remove);
             var temp = $"{path}.{Guid.NewGuid():N}.tmp";
             try
             {
@@ -186,7 +211,7 @@ public sealed class ReplayUploads(string path)
                 var applied = new List<string>(_pending.Count);
                 foreach (var (file, pending) in _pending)
                 {
-                    if (Apply(disk, file, pending, displaying: false))
+                    if (pending.Apply(disk, file, displaying: false))
                     {
                         applied.Add(file);
                     }

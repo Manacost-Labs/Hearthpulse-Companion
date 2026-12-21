@@ -274,4 +274,46 @@ public sealed partial class ReplayUploadTests
         Assert.Equal(two, first.Current.Links[key]);
         Assert.Equal(two, second.Get(key));
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Replacing_a_deleted_publication_survives_a_busy_index_and_a_restart(bool anotherDelay)
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, "uploads.json");
+        var uploads = new ReplayUploads(path);
+        var one = new ReplayUploadResult("abcDEF1234", SiteReplay, "token");
+        var two = new ReplayUploadResult("ZZZ1234567", "https://site.test/replay/ZZZ1234567", "new-token");
+        const string key = "games/one.hpr";
+        Assert.True(uploads.Set(key, one));
+        using (File.Open(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.False(uploads.Remove(key, one));
+            Assert.Null(uploads.Get(key));
+            if (anotherDelay)
+            {
+                Assert.False(uploads.Set(key, two));
+                Assert.Equal(two, uploads.Get(key));
+                Assert.False(uploads.Remove(key, two));
+                Assert.Null(uploads.Get(key));
+            }
+        }
+
+        Assert.True(uploads.Set(key, two));
+        Assert.Equal(two, new ReplayUploads(path).Get(key));
+    }
+
+    [Fact]
+    public void A_legacy_item_without_timestamp_is_identified_by_its_link_and_delete_token()
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, "uploads.json");
+        const string key = "games/one.hpr";
+        File.WriteAllText(path, """{"games/one.hpr":{"id":"abcDEF1234","url":"https://site.test/replay/abcDEF1234","deleteToken":"token"}}""");
+        var uploads = new ReplayUploads(path);
+        var one = Assert.IsType<ReplayUploadResult>(uploads.Get(key));
+        Assert.True(uploads.Remove(key, one with { UploadedAt = DateTime.UnixEpoch }));
+        Assert.Null(new ReplayUploads(path).Get(key));
+    }
 }

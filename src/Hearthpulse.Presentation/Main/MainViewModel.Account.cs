@@ -19,6 +19,7 @@ public sealed partial class MainViewModel
     private RelayCommand? _cancelSignIn;
     private RelayCommand? _openSignInPage;
     private RelayCommand? _signOut;
+    private RelayCommand? _retrySignOut;
     private RelayCommand? _openAccountProfile;
     private RelayCommand? _openAccountSubscription;
     private CancellationTokenSource? _signInCancel;
@@ -63,6 +64,8 @@ public sealed partial class MainViewModel
             if (Set(ref _accountCodeExpired, value))
             {
                 Raise(nameof(AccountSignedOut));
+                Raise(nameof(CanRetryAccountCleanup));
+                Raise(nameof(AccountMessage));
                 Raise(nameof(AccountShowProfile));
                 Raise(nameof(AccountCodePanel));
                 Raise(nameof(AccountCodeLive));
@@ -117,6 +120,8 @@ public sealed partial class MainViewModel
             if (Set(ref _accountWaiting, value))
             {
                 Raise(nameof(AccountSignedOut));
+                Raise(nameof(CanRetryAccountCleanup));
+                Raise(nameof(AccountMessage));
                 Raise(nameof(AccountShowProfile));
                 Raise(nameof(AccountCodePanel));
             }
@@ -137,7 +142,7 @@ public sealed partial class MainViewModel
         : Loc.T("Main.Account.WaitingOpen");
 
     /// <summary>The last error (or confirmation) under the card; kept as a text maker so it follows a language change.</summary>
-    public string AccountMessage => _accountMessage();
+    public string AccountMessage => CanRetryAccountCleanup ? Loc.T("Core.Account.Error.SignOutFailed") : _accountMessage();
 
     private void ShowAccountMessage(Func<string> text)
     {
@@ -207,17 +212,22 @@ public sealed partial class MainViewModel
         }
     });
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD101:Avoid unsupported async delegates", Justification = "RelayCommand takes an Action in both UIs. Kept on purpose (Q7, 2026-11-02): the account service reports failures as results. Nothing here can be cancelled: SignOutAsync gets no token and revokes with CancellationToken.None, a failed revoke is only logged. Anything else that escapes still reaches the dispatcher's crash window instead of only the log.")]
-    public RelayCommand SignOut => _signOut ??= new RelayCommand(async () =>
+    public RelayCommand SignOut => _signOut ??= SignOutCommand(retry: false);
+    public RelayCommand RetrySignOut => _retrySignOut ??= SignOutCommand(retry: true);
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD101:Avoid unsupported async delegates", Justification = "RelayCommand accepts an Action. AccountService returns a result for cleanup failures.")]
+    private RelayCommand SignOutCommand(bool retry) => new(async () =>
     {
-        if (_account is not null)
+        if (_account is not { } account || (retry ? !CanRetryAccountCleanup : !AccountShowProfile))
         {
-            var warning = await _account.SignOutAsync();
+            return;
+        }
+
+        var warning = retry ? await account.RetrySignOutAsync() : await account.SignOutAsync();
+        if (account == _account && !account.SignedIn)
+        {
             Raise(nameof(CanRetryAccountCleanup));
-            if (!_account.SignedIn)
-            {
-                ShowAccountMessage(() => warning?.Message ?? Loc.T("Main.Account.SignedOut"));
-            }
+            ShowAccountMessage(() => warning?.Message ?? Loc.T("Main.Account.SignedOut"));
         }
     });
 
@@ -278,6 +288,7 @@ public sealed partial class MainViewModel
         Raise(nameof(AccountSignedIn));
         Raise(nameof(AccountSignedOut));
         Raise(nameof(CanRetryAccountCleanup));
+        Raise(nameof(AccountMessage));
         Raise(nameof(AccountShowProfile));
         Raise(nameof(AccountSessionNote));
         Raise(nameof(AccountSessionEndingSoon));

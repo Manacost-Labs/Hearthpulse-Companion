@@ -557,6 +557,9 @@ public sealed partial class AccountAuthTests : IDisposable
         public bool DropRefreshAnswer { get; set; }
 
         public bool HangRevoke { get; set; }
+        public bool BadRevokeBody { get; set; }
+        public TaskCompletionSource? ProfileHold { get; set; }
+        public TaskCompletionSource ProfileReached { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public TaskCompletionSource? RefreshHold { get; set; }
 
@@ -626,6 +629,13 @@ public sealed partial class AccountAuthTests : IDisposable
                 case "oauth/token":
                     return await RefreshAsync(form.GetValueOrDefault("refresh_token") ?? string.Empty);
                 case "oauth/revoke":
+                    if (BadRevokeBody)
+                    {
+                        var gateway = new StringContent("Bad gateway");
+                        gateway.Headers.ContentType!.CharSet = "unknown-gateway-encoding";
+                        return new HttpResponseMessage(HttpStatusCode.BadGateway) { Content = gateway };
+                    }
+
                     if (HangRevoke)
                     {
                         await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
@@ -634,6 +644,12 @@ public sealed partial class AccountAuthTests : IDisposable
                     _refresh.Remove(form.GetValueOrDefault("token") ?? string.Empty);
                     return Json(200, new { });
                 case "me" when Known(bearer):
+                    if (ProfileHold is { } profile)
+                    {
+                        ProfileReached.TrySetResult();
+                        await profile.Task.WaitAsync(cancellationToken);
+                    }
+
                     return Json(200, new
                     {
                         user = new { id = "u-42", publicProfileId = "p", profileUrl = "https://site.test/profile/", email = "a@b.c", name = "Anna", avatarInitials = "AN" },

@@ -201,19 +201,7 @@ public sealed class AccountClient(HttpClient http, string? baseUrl = null)
             Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json"),
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-        int status;
-        string body;
-        try
-        {
-            using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
-            status = (int)response.StatusCode;
-            body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is HttpRequestException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
-        {
-            throw new AccountException("OFFLINE", ex.Message);
-        }
-
+        var (status, body) = await SendRawAsync(request, cancellationToken).ConfigureAwait(false);
         return TrackerBatchAnswer.Parse(status, body);
     }
 
@@ -275,7 +263,15 @@ public sealed class AccountClient(HttpClient http, string? baseUrl = null)
         try
         {
             using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
-            return ((int)response.StatusCode, await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
+            try
+            {
+                return ((int)response.StatusCode, await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
+            }
+            catch (InvalidOperationException)
+            {
+                // A proxy can return an unknown charset. Its status still tells us how to handle the response.
+                return ((int)response.StatusCode, string.Empty);
+            }
         }
         catch (Exception ex) when (ex is HttpRequestException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
         {
@@ -316,23 +312,11 @@ public sealed class AccountClient(HttpClient http, string? baseUrl = null)
 
     private async Task<JsonDocument> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        int status;
-        string body;
-        try
+        using (request)
         {
-            using (request)
-            using (var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false))
-            {
-                status = (int)response.StatusCode;
-                body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            }
+            var (status, body) = await SendRawAsync(request, cancellationToken).ConfigureAwait(false);
+            return Parse(status, body);
         }
-        catch (Exception ex) when (ex is HttpRequestException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
-        {
-            throw new AccountException("OFFLINE", ex.Message);
-        }
-
-        return Parse(status, body);
     }
 
     /// <summary>

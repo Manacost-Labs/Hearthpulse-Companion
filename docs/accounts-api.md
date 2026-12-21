@@ -136,7 +136,9 @@ does not read, store, log or show it. `source` lists the providers that grant ac
   to a local `account.dat.signed-out` file. On startup it will never restore that token.
   It retries the deletion under the lock and removes the marker after cleanup.
   A different token remains valid. If both deletion and the marker fail, the account
-  page warns that the session might return and offers a retry.
+  page warns that the session might return and offers a retry. The retry only clears the
+  failed local session. It cannot revoke a subsequent sign-in, even during a profile request.
+  Cancelling a new sign-in restores the warning and retry action.
 
 ## Paid access (`Entitlements`)
 

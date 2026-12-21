@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Hearthpulse.Core.Battlegrounds;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Core.Tracking;
 

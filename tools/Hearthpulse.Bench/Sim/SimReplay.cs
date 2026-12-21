@@ -2,7 +2,7 @@ using System.Globalization;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 using CombatEvent = Hearthpulse.Core.Tracking.BattlegroundsTracker.CombatEvent;
 using CombatEventKind = Hearthpulse.Core.Tracking.BattlegroundsTracker.CombatEventKind;

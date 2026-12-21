@@ -356,7 +356,7 @@ acceptable until the server offers an address without them; `?list=trinkets` is 
 
 Everything that is shown is HSReplay data by the service's own account; `/api/bg/heroes` titles its view "HSReplay
 premium Battlegrounds heroes tier list.", and the default trinkets list is the `TOP_1_PERCENT` slice. The conditions
-for showing it are in the legal report (`LEGAL-HeartLens-bg-site-stats.md`: L-B1, the owner's decision).
+for showing it are in the legal report (`LEGAL-Hearthpulse-bg-site-stats.md`: L-B1, the owner's decision).
 
 ## 5. Records and client (`Hearthpulse.Core.Battlegrounds.Site`)
 

@@ -16,6 +16,7 @@ case "$ARCH" in
 esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+git -C "$ROOT" submodule update --init --recursive -- external/Logix
 HERE="$ROOT/installer/linux"
 ASSETS="$ROOT/installer/assets"
 DIST="$ROOT/dist"

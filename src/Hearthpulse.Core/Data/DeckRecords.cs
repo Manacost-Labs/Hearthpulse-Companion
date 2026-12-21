@@ -1,5 +1,5 @@
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Logs;
+using Logix.Logs;
 
 namespace Hearthpulse.Core.Data;
 

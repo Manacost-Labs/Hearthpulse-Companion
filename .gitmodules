@@ -1,0 +1,3 @@
+[submodule "external/Logix"]
+	path = external/Logix
+	url = https://github.com/Manacost-Labs/Logix.git

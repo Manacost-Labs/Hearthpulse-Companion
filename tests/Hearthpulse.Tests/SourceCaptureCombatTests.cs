@@ -9,7 +9,7 @@ using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Memory;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Replay;
 using Hearthpulse.Core.SourceCapture;
 using Hearthpulse.Core.SourceCapture.Processing;

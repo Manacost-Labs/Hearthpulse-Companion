@@ -1,4 +1,4 @@
-using Hearthpulse.Core.Logs;
+using Logix.Logs;
 
 namespace Hearthpulse.Core.Hosting;
 

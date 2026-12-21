@@ -1,4 +1,5 @@
 using Hearthpulse.Core.Localization;
+using ManacostLabs.Deckstrings;
 
 namespace Hearthpulse.Core.Cards;
 
@@ -16,51 +17,32 @@ public sealed record DeckDefinition(string Name, long DeckId, string Code, strin
     public bool SideboardUnread { get; init; }
 }
 
-/// <summary>Decoder for Blizzard deck codes (base64 varint stream).</summary>
+/// <summary>Blizzard deck codes, read and written by ManacostLabs.Deckstrings.</summary>
 public static class DeckString
 {
+    /// <summary>A longer code is not searched for a start that reads; a real one has a few hundred characters at most.</summary>
+    private const int MaxSalvagedLength = 1024;
+
+    /// <summary>
+    /// The deck of a code (surrounding white space ignored), or null when it does not read. Beyond the package's rules,
+    /// what older readers took still reads: white space inside the base64, a deck that names no hero (none is made up),
+    /// bytes after a whole deck (ignored) and a sideboard tail that does not read (the deck is kept,
+    /// <see cref="DeckDefinition.SideboardUnread"/> is set).
+    /// </summary>
     public static DeckDefinition? TryDecode(string code, string name = "", long deckId = 0)
     {
+        var trimmed = code.Trim();
         try
         {
-            var bytes = Convert.FromBase64String(code.Trim());
-            var position = 0;
-            if (ReadVarint(bytes, ref position) != 0 || ReadVarint(bytes, ref position) != 1)
-            {
-                return null;
-            }
-
-            var format = ReadVarint(bytes, ref position) switch
-            {
-                1 => "Wild",
-                2 => "Standard",
-                3 => "Classic",
-                4 => "Twist",
-                _ => "Unknown",
-            };
-
-            var heroes = new List<int>();
-            for (var count = ReadVarint(bytes, ref position); count > 0; count--)
-            {
-                heroes.Add(ReadVarint(bytes, ref position));
-            }
-
-            var cards = new Dictionary<int, int>();
-            for (var copies = 1; copies <= 3; copies++)
-            {
-                var count = ReadVarint(bytes, ref position);
-                for (var i = 0; i < count; i++)
-                {
-                    var dbf = ReadVarint(bytes, ref position);
-                    var n = copies == 3 ? ReadVarint(bytes, ref position) : copies;
-                    cards[dbf] = cards.GetValueOrDefault(dbf) + n;
-                }
-            }
-
-            var sideboardUnread = !TryReadSideboard(bytes, position, out var sideboard);
-            return new DeckDefinition(name, deckId, code.Trim(), format, heroes, cards) { Sideboard = sideboard, SideboardUnread = sideboardUnread };
+            return Definition(Deckstrings.Decode(trimmed), name, deckId, trimmed, sideboardUnread: false);
         }
-        catch (Exception ex) when (ex is FormatException or IndexOutOfRangeException)
+        catch (DeckstringException ex) when (ex.ErrorCode is not (DeckstringErrorCodes.InvalidInput or DeckstringErrorCodes.InvalidReserved
+            or DeckstringErrorCodes.UnsupportedVersion or DeckstringErrorCodes.UnsupportedFormat))
+        {
+            // Past the header: a shorter start of the code may still read.
+            return ReadableStart(trimmed, name, deckId);
+        }
+        catch (DeckstringException)
         {
             return null;
         }
@@ -84,9 +66,9 @@ public static class DeckString
     };
 
     /// <summary>
-    /// The deck code of a list of cards (card id → copies) for a class, as the game writes it: version 1, the format,
-    /// the class's default hero, the cards by copies sorted by dbf id, no sideboards. Null when a card or the hero is
-    /// not in <paramref name="cards"/>, or the list is empty.
+    /// The deck code of a list of cards (card id → copies) for a class, as the game writes it: the format (Wild for a
+    /// name other than Standard, Classic or Twist), the class's default hero, the cards sorted by dbf id, no sideboards.
+    /// Null when a card or the hero is not in <paramref name="cards"/>, a card has no copies, or the list is empty.
     /// </summary>
     public static string? Encode(IReadOnlyDictionary<string, int> deck, string playerClass, string format, CardDb cards)
     {
@@ -95,7 +77,17 @@ public static class DeckString
             return null;
         }
 
-        var dbf = new List<(int Dbf, int Copies)>(deck.Count);
+        var written = new Deck
+        {
+            Format = format switch
+            {
+                "Standard" => DeckFormat.Standard,
+                "Classic" => DeckFormat.Classic,
+                "Twist" => DeckFormat.Twist,
+                _ => DeckFormat.Wild,
+            },
+        };
+        written.Heroes.Add(hero.DbfId);
         foreach (var (id, copies) in deck)
         {
             if (copies <= 0 || cards.Get(id) is not { DbfId: > 0 } card)
@@ -103,100 +95,92 @@ public static class DeckString
                 return null;
             }
 
-            dbf.Add((card.DbfId, copies));
+            written.Cards.Add(new DeckCard(card.DbfId, copies));
         }
 
-        var bytes = new List<byte>(64);
-        void Write(int value)
+        try
         {
-            var v = (uint)value;
-            while (v >= 0x80)
-            {
-                bytes.Add((byte)(v | 0x80));
-                v >>= 7;
-            }
-
-            bytes.Add((byte)v);
+            return Deckstrings.Encode(written);
         }
-
-        Write(0);
-        Write(1);
-        Write(format switch { "Wild" => 1, "Standard" => 2, "Classic" => 3, "Twist" => 4, _ => 1 });
-        Write(1);
-        Write(hero.DbfId);
-        foreach (var group in new[] { 1, 2, 3 })
+        catch (DeckstringException)
         {
-            var cardsOf = dbf.Where(c => group == 3 ? c.Copies >= 3 : c.Copies == group).OrderBy(c => c.Dbf).ToList();
-            Write(cardsOf.Count);
-            foreach (var (id, copies) in cardsOf)
-            {
-                Write(id);
-                if (group == 3)
-                {
-                    Write(copies);
-                }
-            }
+            // Two card ids of one dbf id: the package writes no card twice.
+            return null;
         }
-
-        Write(0);
-        return Convert.ToBase64String(bytes.ToArray());
     }
 
     /// <summary>
-    /// The optional tail of a code: a flag, then the sideboard cards in the same three groups as the deck's, each card
-    /// followed by the DBF id of the card that owns the sideboard. False when the flag is set and the tail is cut short.
+    /// A code the package refuses as a whole, read from its longest start that reads: all of it when only white space
+    /// inside the base64 was in the way. A start that stops short leaves the sideboard unread, unless what follows it
+    /// only trails a whole deck. Null when no start reads.
     /// </summary>
-    private static bool TryReadSideboard(byte[] bytes, int position, out Dictionary<int, int> sideboard)
+    private static DeckDefinition? ReadableStart(string code, string name, long deckId)
     {
-        sideboard = [];
+        if (code.Length > MaxSalvagedLength)
+        {
+            return null;
+        }
+
+        byte[] bytes;
         try
         {
-            if (position >= bytes.Length)
-            {
-                return true;
-            }
-
-            var flag = ReadVarint(bytes, ref position);
-            if (flag == 0) return true;
-            if (flag != 1) return false;
-
-            for (var copies = 1; copies <= 3; copies++)
-            {
-                var count = ReadVarint(bytes, ref position);
-                if (count < 0) return false;
-                for (var i = 0; i < count; i++)
-                {
-                    var dbf = ReadVarint(bytes, ref position);
-                    var n = copies == 3 ? ReadVarint(bytes, ref position) : copies;
-                    if (n <= 0) return false;
-                    _ = ReadVarint(bytes, ref position); // the owner
-                    sideboard[dbf] = sideboard.GetValueOrDefault(dbf) + n;
-                }
-            }
-
-            return true;
+            bytes = Convert.FromBase64String(code);
         }
-        catch (IndexOutOfRangeException)
+        catch (FormatException)
         {
-            return false;
+            return null;
         }
+
+        // The package reads no deck without a hero: it gets one to read by, left out of the answer.
+        var noHero = bytes is [0, 1, _, 0, ..];
+        if (noHero)
+        {
+            bytes = [.. bytes[..3], 1, 1, .. bytes[4..]];
+        }
+
+        string? wholeError = null;
+        for (var length = bytes.Length; length > 0; length--)
+        {
+            try
+            {
+                var deck = Deckstrings.Decode(Convert.ToBase64String(bytes, 0, length));
+                var unread = length < bytes.Length && wholeError != DeckstringErrorCodes.TrailingData;
+                var definition = Definition(deck, name, deckId, code, unread);
+                return noHero ? definition with { HeroDbfIds = [] } : definition;
+            }
+            catch (DeckstringException ex)
+            {
+                wholeError ??= ex.ErrorCode;
+            }
+        }
+
+        return null;
     }
 
-    private static int ReadVarint(byte[] data, ref int position)
+    private static DeckDefinition Definition(Deck deck, string name, long deckId, string code, bool sideboardUnread)
     {
-        var result = 0;
-        var shift = 0;
-        while (true)
+        // The order the game lists them in, as before the package: one copy, two copies, then the rest, each by dbf id.
+        var cards = new Dictionary<int, int>();
+        foreach (var card in deck.Cards.OrderBy(c => Math.Min(c.Count, 3)))
         {
-            var b = data[position++];
-            result |= (b & 0x7F) << shift;
-            if ((b & 0x80) == 0)
-            {
-                return result;
-            }
-
-            shift += 7;
+            cards[card.DbfId] = card.Count;
         }
+
+        var sideboard = new Dictionary<int, int>();
+        foreach (var card in deck.SideboardCards)
+        {
+            sideboard[card.DbfId] = sideboard.GetValueOrDefault(card.DbfId) + card.Count;
+        }
+
+        var format = deck.Format switch
+        {
+            DeckFormat.Wild => "Wild",
+            DeckFormat.Standard => "Standard",
+            DeckFormat.Classic => "Classic",
+            DeckFormat.Twist => "Twist",
+            _ => "Unknown",
+        };
+        return new DeckDefinition(name, deckId, code, format, [.. deck.Heroes], cards) { Sideboard = sideboard, SideboardUnread = sideboardUnread };
     }
 }
 

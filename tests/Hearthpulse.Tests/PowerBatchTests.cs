@@ -64,7 +64,7 @@ public sealed class PowerBatchTests
         Assert.Equal(7, run.Session.Current.Battlegrounds!.Opponents.Count);
         var log = TestDataFolder.ReadLog();
         Assert.Contains("(first OverflowException): " + bad[..60], log);
-        Assert.Contains("at Hearthpulse.Core.Power.PowerParser", log);
+        Assert.Contains("at Logix.Power.PowerParser", log);
     }
 
     private static HashSet<string> Replay(List<string> lines, int batch)

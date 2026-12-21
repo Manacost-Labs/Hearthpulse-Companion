@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.SourceCapture;
 using Hearthpulse.Core.SourceCapture.Processing;
 

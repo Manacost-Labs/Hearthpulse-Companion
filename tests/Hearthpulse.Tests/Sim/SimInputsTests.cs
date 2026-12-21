@@ -7,7 +7,7 @@ using Hearthpulse.Core.Battlegrounds.Effects.Deaths;
 using Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.SourceCapture;
 using Hearthpulse.Core.Tracking;
 using static Hearthpulse.Tests.Sim.SimTestKit;

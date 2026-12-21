@@ -55,7 +55,7 @@ Mode labels for history: `GameRecords.ModeOf` (`src/Hearthpulse.Core/Tracking/Ga
   `MatchPlayerInfo` has Standard/Wild/Classic/Twist ranks read from memory.
 - Deck code (deckstring): base64 of varints - reserved 0, version 1, format (1 Wild, 2 Standard, 3 Classic, 4 Twist),
   hero dbfIds, then lists of cards with 1 copy, 2 copies, and N copies (dbfId + count). `Cards/DeckString.cs`
-  (`DeckDefinition`). The deck being played comes from `Decks.log` (`### name`, `# Deck ID:`, code).
+  (`DeckDefinition`) reads and writes them with the owner's ManacostLabs.Deckstrings package, never by hand. The deck being played comes from `Decks.log` (`### name`, `# Deck ID:`, code).
 - Tracking: `ConstructedTracker` (deck/opponent cards; ignores HERO, HERO_POWER, ENCHANTMENT, PLAYER, GAME entities),
   views `ConstructedView`, `DeckCardRow`, `PlayedCard`, `HandSlot` in `Tracking/Views.cs`. The opponent's hand shows
   only what the player can see (a drawn card stays a card back until revealed; `CREATOR_DBID` is never used).
@@ -133,7 +133,7 @@ Mode labels for history: `GameRecords.ModeOf` (`src/Hearthpulse.Core/Tracking/Ga
 
 | Topic | Path |
 |---|---|
-| Log grammar, entities, tags | `src/Hearthpulse.Core/Power/` (`PowerParser`, `GameState`, `Entity`, `GameTag`) |
+| Log grammar, entities, tags | `external/Logix/src/Logix/Power/` (`PowerParser`, `GameState`, `Entity`, `GameTag`) |
 | Live pipeline, history rows | `src/Hearthpulse.Core/Tracking/` (`GameSession`, `GameRecords`, `Views.cs`) |
 | Battlegrounds state | `src/Hearthpulse.Core/Tracking/BattlegroundsTracker*.cs` (view, combat, entities, rounds) |
 | Constructed state | `src/Hearthpulse.Core/Tracking/ConstructedTracker.cs` |

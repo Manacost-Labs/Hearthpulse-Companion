@@ -102,7 +102,7 @@ Written into the shared notes folder, short, in this order:
 ## 6. Reviewer session
 
 A separate read-only session reviews each branch from its commits only (`git diff main...<sha>`, no checkout, no
-edits) and writes `<repo>/../reference/reviews/HeartLens-<branch with "/" as "-">.md` with
+edits) and writes `<repo>/../reference/reviews/Hearthpulse-<branch with "/" as "-">.md` with
 findings `B#` blocker / `M#` major / `m#` minor. Checklist: [hearthpulse-review](../hearthpulse-review/SKILL.md).
 Authors close findings in a commit such as "Address the card pool review: ..." and list closed/open IDs in the
 handover. Check that the sibling reference folder exists first; if absent, use the agreed workspace report
@@ -132,5 +132,5 @@ location and record it in the handover. A blocker or open major stops the merge.
 - Keep the plan: which session owns what, which contract is pending.
 - Do not edit a branch another session is working in; send it a message instead.
 - When a session finishes, check its evidence (diff, tests, PNGs) before calling it done.
-- Long-running branches (`quality-hardening`, `upstream-heartlens-sync`) touch code everywhere: merge them early or
+- Long-running branches (such as `quality-hardening`) touch code everywhere: merge them early or
   rebase feature branches after them, and describe stable concepts in notes rather than line numbers.

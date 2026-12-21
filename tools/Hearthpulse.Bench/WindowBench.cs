@@ -66,7 +66,7 @@ internal static class WindowBench
         var session = new GameSession(new HistoryStore(db), new Core.Memory.HearthstoneMemory()) { ReadsMemory = false, Cards = cards };
         var dispatcher = Dispatcher.CurrentDispatcher;
         session.SnapshotChanged += s => _ = dispatcher.BeginInvoke(() => overlayVm.Update(s, cards, settings, null), DispatcherPriority.Background);
-        using (var watcher = new Core.Logs.LogWatcher(session, () => install))
+        using (var watcher = new Logix.Logs.LogWatcher(session, () => install))
         {
             // Past the start-up: catching up with the last log and the session's trim 20 s after it.
             watcher.Start();

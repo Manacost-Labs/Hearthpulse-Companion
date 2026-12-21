@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Core.Replay;
 

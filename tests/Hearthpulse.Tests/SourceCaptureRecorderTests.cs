@@ -2,7 +2,7 @@ using System.IO.Compression;
 using System.Text.Json;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Arena;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.SourceCapture;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Memory;

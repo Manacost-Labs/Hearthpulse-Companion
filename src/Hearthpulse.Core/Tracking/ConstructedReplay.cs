@@ -2,8 +2,9 @@ using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Constructed;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Hearthstone;
-using Hearthpulse.Core.Logs;
-using Hearthpulse.Core.Power;
+using Logix.Logs;
+using HearthstoneInstall = Hearthpulse.Core.Hearthstone.HearthstoneInstall;
+using Logix.Power;
 
 namespace Hearthpulse.Core.Tracking;
 

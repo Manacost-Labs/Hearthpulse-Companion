@@ -114,7 +114,7 @@ change.
 
 ## 6. Hold the change to its stated intent
 
-Read the task card (`D:\HeartLens-main\reference\tasks\TASK-*\task.md`), its `design.md` when there is one, and the
+Read the task card (`D:\Hearthpulse\reference\tasks\TASK-*\task.md`), its `design.md` when there is one, and the
 commit messages; then review whether the interface delivers what they claim. This finds the **incomplete** change,
 which a surface review misses because it inspects only the states that exist:
 

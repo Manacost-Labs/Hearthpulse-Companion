@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Data;
-using Hearthpulse.Core.Logs;
+using Logix.Logs;
 using Hearthpulse.Core.Tracking;
 using Hearthpulse.UI;
 using Hearthpulse.UI.Main;

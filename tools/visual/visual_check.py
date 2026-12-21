@@ -129,6 +129,8 @@ def chosen_themes(themes: list[str] | None) -> dict[str, list[str]]:
 
 
 def render(out: Path, which: str, build: bool, artifacts: str | None, themes: list[str] | None = None) -> int:
+    if build:
+        local_gate.prepare_logix(ROOT)
     with local_gate.held("visual_check.py render " + str(out), 3600) as holder:
         return render_queued(out, which, build, artifacts, themes, holder)
 
@@ -296,7 +298,7 @@ def accept_ci(run_id: str, which: str, only: list[str], repo: str | None) -> int
         print(f"accept-ci takes the numeric id of a CI run (gh run list --workflow ci.yml), not {run_id!r}")
         return 2
     folder = Path(tempfile.mkdtemp(prefix="hp-visual-ci-", dir=scratch()))
-    # Always a repository: without -R gh picks the checkout's `upstream` remote, which has no such run.
+    # Always a repository: without -R gh guesses it from the checkout's remotes.
     command = ["gh", "run", "download", run_id, "-n", "visual-renders", "-D", str(folder), "-R", repo or REPOSITORY]
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=600, check=False)

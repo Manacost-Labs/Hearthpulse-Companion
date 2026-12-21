@@ -1,8 +1,9 @@
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.GameStats;
 using Hearthpulse.Core.Hearthstone;
-using Hearthpulse.Core.Logs;
-using Hearthpulse.Core.Power;
+using Logix.Logs;
+using HearthstoneInstall = Hearthpulse.Core.Hearthstone.HearthstoneInstall;
+using Logix.Power;
 using Hearthpulse.Core.Stats;
 using Hearthpulse.Core.Tracking;
 

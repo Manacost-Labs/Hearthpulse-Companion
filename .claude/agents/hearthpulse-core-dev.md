@@ -42,6 +42,6 @@ the branch.
 - Last pass before the commit: `hearthpulse-unslop` on your own diff, behaviour unchanged, the scoped check green
   again.
 - Commit to your `claude/*` branch only: message in a file, UTF-8 without BOM, `git commit -F`, with no
-  `Co-Authored-By` or other Claude attribution (owner, 2026-11-19). Never push, never merge.
+  `Co-Authored-By` or other Claude attribution (owner, 2026-11-19). Push only your own branch to `origin` after each commit, never merge.
 - Write `$task\handover-P<n>.md` (format: `hearthpulse-parallel-work` §5).
 - Reply: commits (sha + line), build and test counts, AC closed, shared-file touches, what was not checked.

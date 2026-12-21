@@ -11,7 +11,7 @@ Linux (since 2026-12-10), where the game is the same Windows client under Wine, 
 `/proc/<pid>/maps` (`LinuxProcessSource.cs`), with no ptrace attach that would stop the game. Where Yama's `ptrace_scope` refuses those reads, the Linux app
 says so and names the command that allows them, with what it costs (any program of the user may then read and change
 the others' memory) and how to undo it; nothing in the app or its installers changes the setting (owner's request,
-2026-12-10; legal check `LEGAL-HeartLens-claude-linux-memory.md`). The
+2026-12-10; legal check `LEGAL-Hearthpulse-claude-linux-memory.md`). The
 app never writes to the client's memory, injects code, hooks the client or sends input to it: any of those would put
 the app among the tools that risk players' accounts.
 

@@ -13,6 +13,7 @@ VERSION="${1:-0.16.0}"
 PART="${2:-all}"
 case "$PART" in all|app|preview) ;; *) echo "unknown part '$PART' (all, app or preview)" >&2; exit 2 ;; esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+git -C "$ROOT" submodule update --init --recursive -- external/Logix
 DIST="$ROOT/dist"
 WORK="$DIST/work/windows"
 rm -rf "$WORK"

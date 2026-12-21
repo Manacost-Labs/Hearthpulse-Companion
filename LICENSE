@@ -1,5 +1,5 @@
 Hearthpulse End-User Licence Agreement
-Copyright (c) 2026 Manacost Labs. Portions copyright (c) Dev-NotAqua (HeartLens). All rights reserved.
+Copyright (c) 2026 Manacost Labs. All rights reserved.
 
 Please read this agreement carefully. By installing, updating, copying or using Hearthpulse, you agree
 to these terms. If you do not agree, do not install or use Hearthpulse.
@@ -119,13 +119,9 @@ you may not allow anyone else to:
     otherwise. You confirm that you have the right to grant this licence.
 
 
-7. THIRD-PARTY COMPONENTS AND HEARTLENS
+7. THIRD-PARTY COMPONENTS
 
-7.1 Portions of Hearthpulse are based on HeartLens by Dev-NotAqua and are used with the author's
-    permission. The author keeps the copyright in those portions, and this agreement does not limit
-    the author's rights in their own code.
-
-7.2 Hearthpulse includes third-party components that are licensed under their own terms. Those terms
+7.1 Hearthpulse includes third-party components that are licensed under their own terms. Those terms
     apply to those components only, and nothing in this agreement limits the rights they give you;
     see THIRD-PARTY-NOTICES.txt.
 

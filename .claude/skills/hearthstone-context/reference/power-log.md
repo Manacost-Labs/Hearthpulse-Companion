@@ -22,7 +22,7 @@
 D 16:44:59.2148622 GameState.DebugPrintPower() - <body>
 ```
 
-`PowerLine.TrySplit` (`Power/PowerLine.cs`, a hand-written split): `^[DWEI] <time> GameState.(DebugPrint\w+)() - <body>`. Only `GameState.*` lines are parsed;
+`PowerLine.TrySplit` (`external/Logix/src/Logix/Power/PowerLine.cs`, a hand-written split): `^[DWEI] <time> GameState.(DebugPrint\w+)() - <body>`. Only `GameState.*` lines are parsed;
 the body is trimmed, indentation only expresses nesting. Methods handled:
 
 | Method | Content |
@@ -51,7 +51,7 @@ player's. The words come from the log format as described for spectator mode, no
 - Such a game is never recorded (`docs/local-data.md`). Joining a log at its last game, `LogTail` feeds the nearest
   earlier marker first (at most `LogTail.SpectatorLookBehind`, 32 MB, back).
 
-## DebugPrintPower bodies (as in `tests/Hearthpulse.Tests/ParserTests.cs`)
+## DebugPrintPower bodies (as in `external/Logix/tests/Logix.Tests/ParserTests.cs`)
 
 ```
 CREATE_GAME
@@ -83,7 +83,7 @@ BLOCK_END
 - `BLOCK_START`/`BLOCK_END` group what one action caused: `ATTACK`, `TRIGGER`, `POWER`, `PLAY`, `DEATHS`... The
   tracker uses them, e.g. an ATTACK inside a TRIGGER block of a hero power/minion/quest reward is a
   start-of-combat attack.
-- Tag values are names (`ZONE value=PLAY`) or numbers. `GameTag` (`src/Hearthpulse.Core/Power/GameTag.cs`) holds the
+- Tag values are names (`ZONE value=PLAY`) or numbers. `GameTag` (`external/Logix/src/Logix/Power/GameTag.cs`) holds the
   tag names used and maps `ZONE` and `PLAYSTATE` names to numbers.
 
 ## Zones (`GameTag.Zones`)

@@ -16,7 +16,7 @@ case "${GITHUB_EVENT_NAME:-}" in
   *) base="" ;;
 esac
 docs='^docs/|\.md$|^\.claude/|^\.agents/|^tools/skill_checks/|^twitch-extension/'
-rendered='^src/|^tests/visual/|^tools/visual/|^\.github/|^[^/]+$'
+rendered='^external/Logix$|^src/|^tests/visual/|^tools/visual/|^\.github/|^[^/]+$'
 run=true
 visual=true
 if [ -n "$base" ] && ! [[ "$base" =~ ^0+$ ]] && git fetch --no-tags --depth=1 -q origin "$base" 2>/dev/null &&

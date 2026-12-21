@@ -1,6 +1,6 @@
 using Hearthpulse.Core;
 using Hearthpulse.Core.Localization;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 
 #if HEARTHPULSE_WPF

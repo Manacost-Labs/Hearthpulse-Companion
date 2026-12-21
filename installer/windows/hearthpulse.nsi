@@ -218,6 +218,7 @@ LangString ReceiptInUse ${LANG_RUSSIAN} "Не удалось прочитать 
 ; additions before replacing any installed file. A silent update must fail if the list is busy.
 Function RecordPlayerFiles
   retryReceipt:
+    !insertmacro RequireAppClosed
     ReadRegStr $1 HKCU "${UNINSTALL_KEY}" "DisplayVersion"
     ReadRegStr $2 HKCU "${UNINSTALL_KEY}" "InstallLocation"
     ClearErrors
@@ -362,7 +363,6 @@ FunctionEnd
 ; ---- Install -------------------------------------------------------------------------------
 Section "$(SecAppName)" SecApp
   SectionIn RO
-  !insertmacro RequireAppClosed
   SetOutPath "$INSTDIR"
   Call RecordPlayerFiles
   ; Debug symbols that 0.13.0 and earlier installed; the build no longer ships them and the uninstall list skips them.
@@ -407,18 +407,37 @@ SectionEnd
 ; ---- Uninstall -----------------------------------------------------------------------------
 Section "un.$(UnSecAppName)" UnSecApp
   SectionIn RO
-  !insertmacro RequireAppClosed
-  ; Check a previous receipt before removing anything. Older installations may have no list.
-  ; Paths are relative to the app folder. A final "\" marks an empty folder to remove.
   openReceipt:
-  ${If} ${FileExists} "$INSTDIR\uninstall-extra.txt"
+  !insertmacro RequireAppClosed
+  ; Earlier installations may have no list. An access error is not an absent file.
+  System::Call 'kernel32::GetFileAttributesW(w "$INSTDIR\uninstall-extra.txt") i .r4 ?e'
+  Pop $5
+  ${If} $4 == -1
+    StrCmp $5 2 receiptDone receiptFailed
+  ${EndIf}
+  IntOp $4 $4 & 0x411 ; read-only, directory or reparse point
+  StrCmp $4 0 0 receiptFailed
+  ; GENERIC_READ | DELETE, no sharing. Keep the handle across both passes so a reader
+  ; cannot lock the list or replace it between the preflight and the removals.
+  System::Call 'kernel32::CreateFileW(w "$INSTDIR\uninstall-extra.txt", i 0x80010000, i 0, p 0, i 3, i 0x200000, p 0) p .r0'
+  StrCmp $0 -1 receiptFailed
+  ; FileRead signals errors and EOF alike. Read to the measured end before touching any file.
+  ClearErrors
+  FileSeek $0 0 END $R4
+  IfErrors closeReceipt
+  FileSeek $0 0 SET
+  IfErrors closeReceipt
+  readReceipt:
+    FileRead $0 $1
+    IfErrors 0 readReceipt
     ClearErrors
-    FileOpen $0 "$INSTDIR\uninstall-extra.txt" r
-    ${If} ${Errors}
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(ReceiptInUse)" /SD IDCANCEL IDRETRY openReceipt
-      SetErrorLevel 1
-      Abort
-    ${EndIf}
+    FileSeek $0 0 CUR $R5
+    IfErrors closeReceipt
+    StrCmp $R5 $R4 0 closeReceipt
+    FileSeek $0 0 SET
+    IfErrors closeReceipt
+  receiptChecked:
+    ; Paths are relative to the app folder. A final "\" marks an empty folder to remove.
     StrCpy $8 0
     ${Do}
       ClearErrors
@@ -444,9 +463,22 @@ Section "un.$(UnSecAppName)" UnSecApp
       ${EndIf}
       Call un.RemoveRecordedPath
     ${Loop}
+    ClearErrors
+    FileSeek $0 0 CUR $R5
+    IfErrors closeReceipt
+    StrCmp $R5 $R4 0 closeReceipt
     FileClose $0
-  ${EndIf}
-  Delete "$INSTDIR\uninstall-extra.txt"
+    ClearErrors
+    Delete "$INSTDIR\uninstall-extra.txt"
+    IfErrors receiptFailed
+    Goto receiptDone
+  closeReceipt:
+    FileClose $0
+  receiptFailed:
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(ReceiptInUse)" /SD IDCANCEL IDRETRY openReceipt
+    SetErrorLevel 1
+    Abort
+  receiptDone:
   Delete "$DESKTOP\Hearthpulse.lnk"
   Delete "$SMPROGRAMS\Hearthpulse.lnk"
   DeleteRegValue HKCU "${RUN_KEY}" "Hearthpulse"

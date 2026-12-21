@@ -70,9 +70,17 @@ class PlayerPublishTests(unittest.TestCase):
         setup = (script.parent / "windows/hearthpulse.nsi").read_text(encoding="utf-8")
         uninstall = setup.split('Section "un.$(UnSecAppName)"', 1)[1].split('SectionEnd', 1)[0]
         before_delete = uninstall.split('Delete "', 1)[0]
-        self.assertIn('FileOpen $0 "$INSTDIR\\uninstall-extra.txt" r', before_delete)
-        self.assertIn('/SD IDCANCEL', before_delete)
-        self.assertIn('Abort', before_delete)
+        self.assertLess(before_delete.index('openReceipt:'), before_delete.index('!insertmacro RequireAppClosed'))
+        self.assertIn('CreateFileW(w "$INSTDIR\\uninstall-extra.txt", i 0x80010000, i 0', before_delete)
+        self.assertIn('FileSeek $0 0 END', before_delete)
+        self.assertIn('FileSeek $0 0 CUR', before_delete)
+        self.assertLess(before_delete.index('receiptChecked:'), before_delete.index('Call un.RemoveRecordedPath'))
+        self.assertIn('IfErrors receiptFailed', uninstall.split('Delete "$INSTDIR\\uninstall-extra.txt"', 1)[1].split('Delete "', 1)[0])
+        failure = uninstall.split('receiptFailed:', 1)[1].split('receiptDone:', 1)[0]
+        self.assertIn('/SD IDCANCEL IDRETRY openReceipt', failure)
+        self.assertIn('Abort', failure)
+        self.assertIn('IfErrors closeReceipt', before_delete)
+        self.assertIn('StrCmp $R5 $R4 0 closeReceipt', before_delete)
 
     def test_setup_uses_delta_names_for_every_generated_entry(self):
         generate = script.with_name("windows") / "uninstall_list.py"
@@ -94,6 +102,7 @@ class PlayerPublishTests(unittest.TestCase):
         receipt = setup.split('Function RecordPlayerFiles\n', 1)[1].split('FunctionEnd', 1)[0]
         self.assertRegex(receipt, r'FileOpen .*uninstall-extra\.txt" a\s+IfErrors')
         self.assertRegex(receipt, r'!include "\$\{UNINSTALL_LIST\}\.player"\s+IfErrors')
+        self.assertLess(receipt.index('retryReceipt:'), receipt.index('!insertmacro RequireAppClosed'))
         self.assertIn('IDRETRY retryReceipt', receipt)
         self.assertIn('/SD IDCANCEL', receipt)
         self.assertIn('Abort', receipt)

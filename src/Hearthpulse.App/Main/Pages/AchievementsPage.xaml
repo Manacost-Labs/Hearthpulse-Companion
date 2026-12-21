@@ -14,6 +14,7 @@
                 <ResourceDictionary Source="/Hearthpulse;component/Main/Pages/LibraryLook.xaml" />
                 <ResourceDictionary Source="/Hearthpulse;component/Main/Stats/StatsResources.xaml" />
                 <ResourceDictionary Source="/Hearthpulse;component/Main/Meta/MetaResources.xaml" />
+                <ResourceDictionary Source="/Hearthpulse;component/Main/Pages/GraphitePages.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- The star of a chain: lit (accent) while tracked; off at the limit with the reason in its tip. A secret chain
@@ -47,7 +48,7 @@
 
             <!-- A tracked chain: star, name, description, level and path; on the right the bar, the progress and the gain -->
             <DataTemplate x:Key="TrackedRow" DataType="{x:Type m:AchievementRow}">
-                <Border Style="{StaticResource RowBorder}" MinHeight="56" ToolTip="{Binding Tip}">
+                <Border Style="{StaticResource TableRow}" ToolTip="{Binding Tip}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="32" />
@@ -63,7 +64,7 @@
                             <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                         </StackPanel>
                         <StackPanel Grid.Column="4" VerticalAlignment="Center" Width="176">
-                            <ProgressBar Style="{StaticResource ShareBar}" Foreground="{StaticResource Accent}" Height="8" Value="{Binding Share, Mode=OneWay}"
+                            <ProgressBar Style="{StaticResource FlatBar}" Height="8" Value="{Binding Share, Mode=OneWay}"
                                          Opacity="{Binding GraphicsOpacity}" Visibility="{Binding ShowsBar, Converter={StaticResource Vis}}" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding Done, Converter={StaticResource Vis}}">
                                 <TextBlock Text="&#xF05E0;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}"
@@ -84,7 +85,7 @@
 
             <!-- A completed tier: a check, its name (or "Hidden achievement"), where; the date and the points -->
             <DataTemplate x:Key="RecentRow" DataType="{x:Type m:AchievementRecentRow}">
-                <Border Style="{StaticResource RowBorder}" ToolTip="{Binding Tip}">
+                <Border Style="{StaticResource TableRow}" ToolTip="{Binding Tip}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -108,9 +109,36 @@
                 </Border>
             </DataTemplate>
 
+            <!-- Graphite: a subcategory of the table of contents as the sidebar marks its page: the chosen one on the selected
+                 fill with the accent bar on its left, square, no frame; the others plain, the hover fill under the pointer -->
+            <Style x:Key="SubcategoryButton" TargetType="Button" BasedOn="{StaticResource ArchetypeRow}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <!-- Inside the column (no plate past the list): a surface highlight and a 2 px accent bar when chosen -->
+                            <Grid Margin="0,0,0,3">
+                                <Border x:Name="Bd" Background="Transparent" />
+                                <Border x:Name="State" Background="{StaticResource Hover}" Opacity="0" />
+                                <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" Background="{StaticResource Accent}" Visibility="Collapsed" />
+                                <ContentPresenter Margin="10,6" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="State" Property="Opacity" Value="1" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource SelectedFill}" />
+                                    <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <!-- A subcategory in the table of contents: name (two lines at most), completed tiers, a thin bar; the chosen one keeps the plate -->
             <DataTemplate x:Key="SubcategoryRow" DataType="{x:Type m:AchievementSubcategoryRow}">
-                <Button Style="{StaticResource ArchetypeRow}" Command="{Binding DataContext.ShowAchievementSubcategory, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                <Button Style="{StaticResource SubcategoryButton}" Command="{Binding DataContext.ShowAchievementSubcategory, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         CommandParameter="{Binding Key}" AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Title}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -123,7 +151,7 @@
                         </Grid.RowDefinitions>
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36" />
                         <TextBlock Grid.Column="1" Text="{Binding Count}" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Top" />
-                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ShareBar}" Foreground="{StaticResource Accent}" Height="3" Margin="0,4,0,0"
+                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource FlatBar}" Height="3" Margin="0,4,0,0"
                                      Value="{Binding Share, Mode=OneWay}" Opacity="{Binding GraphicsOpacity}" />
                     </Grid>
                 </Button>
@@ -137,8 +165,11 @@
             <!-- Where the numbers come from and of what time; none without a book (the empty state says why) -->
             <ContentControl x:Name="StatusLine" Content="{Binding AchievementsStatusLine}" ContentTemplate="{StaticResource LibraryStatusLine}" Focusable="False"
                             IsTabStop="False" Visibility="{Binding AchievementsStatusLine, Converter={StaticResource Vis}}" />
-            <ContentControl x:Name="AchievementsEmptyState" Style="{StaticResource EmptyState}" Tag="{Binding AchievementsEmptyGlyph}" Content="{Binding AchievementsEmpty}"
-                            AutomationProperties.LiveSetting="Polite" Visibility="{Binding AchievementsEmptyShown, Converter={StaticResource Vis}}" />
+            <DockPanel Visibility="{Binding AchievementsEmptyShown, Converter={StaticResource Vis}}">
+                <Image DockPanel.Dock="Left" Source="/Hearthpulse;component/Assets/ModeIcons/mode-achievements.png" Style="{StaticResource ModeArt}" Margin="0,0,12,0" />
+                <ContentControl x:Name="AchievementsEmptyState" Style="{StaticResource EmptyState}" Tag="{Binding AchievementsEmptyGlyph}" Content="{Binding AchievementsEmpty}"
+                                AutomationProperties.LiveSetting="Polite" Visibility="{Binding AchievementsEmptyShown, Converter={StaticResource Vis}}" />
+            </DockPanel>
             <!-- Working the book out failed: the empty state above says so, and this tries again -->
             <Button x:Name="RetryAchievementsButton" Style="{StaticResource GhostButton}" Content="{i:Loc Achievements.Retry}" Command="{Binding RetryAchievements}"
                     HorizontalAlignment="Center" Margin="0,8,0,0" Visibility="{Binding AchievementsFailed, Converter={StaticResource Vis}}" />
@@ -154,10 +185,17 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Top">
                             <TextBlock Text="{i:Loc Achievements.Points}" Style="{StaticResource Label}" />
-                            <TextBlock x:Name="PointsEarned" Text="{Binding AchievementSummary.Points}" FontFamily="{StaticResource DisplayFont}" FontWeight="ExtraBold"
-                                       FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource GildedText}" Margin="0,4,0,0" />
-                            <TextBlock Text="{Binding AchievementSummary.Of}" Foreground="{StaticResource Muted}" />
-                            <ProgressBar Style="{StaticResource ShareBar}" Foreground="{StaticResource Accent}" Margin="0,12,0,8" Value="{Binding AchievementSummary.Share, Mode=OneWay}"
+                            <!-- Graphite: the achievements art beside the points, the number in the stat colour -->
+                            <DockPanel Margin="0,4,0,0">
+                                <Image DockPanel.Dock="Left" Source="/Hearthpulse;component/Assets/ModeIcons/mode-achievements.png" Style="{StaticResource ModeArt}" Width="56" Height="56"
+                                       Margin="0,0,12,0" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="PointsEarned" Text="{Binding AchievementSummary.Points}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"
+                                               FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource StatText}" />
+                                    <TextBlock Text="{Binding AchievementSummary.Of}" Foreground="{StaticResource Muted}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <ProgressBar Style="{StaticResource FlatBar}" Margin="0,12,0,8" Value="{Binding AchievementSummary.Share, Mode=OneWay}"
                                          Opacity="{Binding AchievementSummary.GraphicsOpacity}" />
                             <TextBlock Text="{Binding AchievementSummary.Completed}" TextWrapping="Wrap" />
                         </StackPanel>
@@ -176,16 +214,14 @@
                                                 <ColumnDefinition Width="12" />
                                                 <ColumnDefinition Width="Auto" MinWidth="104" />
                                             </Grid.ColumnDefinitions>
-                                            <Grid Width="28" Height="28" Opacity="{Binding GraphicsOpacity}">
-                                                <c:Scallop Fill="{StaticResource AccentContainer}" Lobes="9" Depth="0.12" />
-                                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Grid>
+                                            <!-- Graphite: the category's own pin from the game's icons -->
+                                            <Image Source="{Binding Art, Converter={StaticResource ModeArtImage}}" Style="{StaticResource ModeArt}" Width="24" Height="24"
+                                                   HorizontalAlignment="Center" Opacity="{Binding GraphicsOpacity}" />
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding Line}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                             </StackPanel>
-                                            <ProgressBar Grid.Column="4" Style="{StaticResource ShareBar}" Foreground="{StaticResource Accent}" Height="6" VerticalAlignment="Center"
+                                            <ProgressBar Grid.Column="4" Style="{StaticResource FlatBar}" Height="6" VerticalAlignment="Center"
                                                          Value="{Binding Share, Mode=OneWay}" Opacity="{Binding GraphicsOpacity}" />
                                             <TextBlock Grid.Column="6" Text="{Binding Fraction}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                         </Grid>
@@ -246,23 +282,41 @@
                             <ItemsControl x:Name="Subcategories" ItemsSource="{Binding AchievementSubcategories}" ItemTemplate="{StaticResource SubcategoryRow}" VerticalAlignment="Top"
                                           Focusable="False" AutomationProperties.Name="{i:Loc Achievements.Browse.Subcategories}" />
                             <StackPanel Grid.Column="2">
+                                <!-- The journal's column heads (the shared TableHeadRow), on the rows' columns -->
+                                <Border Style="{StaticResource TableHeadRow}" Visibility="{Binding AchievementBrowseEmpty, Converter={StaticResource Vis}, ConverterParameter=!}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="176" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="104" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="1" Text="{i:Loc Achievements.Table.Name}" Style="{StaticResource TableHead}" />
+                                        <TextBlock Grid.Column="3" Text="{i:Loc Achievements.Table.Progress}" Style="{StaticResource TableHeadNum}" />
+                                        <TextBlock Grid.Column="5" Text="{i:Loc Achievements.Table.Points}" Style="{StaticResource TableHeadNum}" />
+                                    </Grid>
+                                </Border>
                                 <ItemsControl x:Name="BrowseRows" ItemsSource="{Binding AchievementBrowseRows}" ItemsPanel="{StaticResource PageRows}" Focusable="False">
                                     <ItemsControl.Resources>
-                                        <!-- A section's heading: its name and a gold rule to the edge, at the bottom of a row's height -->
+                                        <!-- A section's heading: its name and a 1px rule to the edge, at the bottom of a row's height -->
                                         <DataTemplate DataType="{x:Type m:AchievementSectionRow}">
                                             <Grid Height="56">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" VerticalAlignment="Bottom" Margin="0,0,12,8" TextTrimming="CharacterEllipsis"
+                                                <!-- Graphite: the heading starts at the rows' text (past the 32 px star and its 12 px gap), centred in the
+                                                     row's height (no gap above it); its rule runs on to the rows' right edge -->
+                                                <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" VerticalAlignment="Center" Margin="44,0,12,0" TextTrimming="CharacterEllipsis"
                                                            />
-                                                <c:Wave Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,12" IsHitTestVisible="False" />
+                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Center" Margin="0,0,-12,0" IsHitTestVisible="False" />
                                             </Grid>
                                         </DataTemplate>
                                         <!-- A chain: star, name and description, progress and level, points and date -->
                                         <DataTemplate DataType="{x:Type m:AchievementRow}">
-                                            <Border Style="{StaticResource RowBorder}" Height="56" ToolTip="{Binding Tip}">
+                                            <Border Style="{StaticResource TableRow}" Height="56" ToolTip="{Binding Tip}">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="32" />
@@ -281,7 +335,7 @@
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="4" VerticalAlignment="Center" Visibility="{Binding Secret, Converter={StaticResource Vis}, ConverterParameter=!}">
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <ProgressBar Style="{StaticResource ShareBar}" Foreground="{StaticResource Accent}" Width="56" Height="6" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                            <ProgressBar Style="{StaticResource FlatBar}" Width="56" Height="6" Margin="0,0,8,0" VerticalAlignment="Center"
                                                                          Value="{Binding Share, Mode=OneWay}" Opacity="{Binding GraphicsOpacity}" Visibility="{Binding ShowsBar, Converter={StaticResource Vis}}" />
                                                             <TextBlock Text="&#xF05E0;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="0,0,4,0"
                                                                        VerticalAlignment="Center" Opacity="{Binding GraphicsOpacity}" Visibility="{Binding Done, Converter={StaticResource Vis}}" />

@@ -15,49 +15,51 @@
     <i:LeftMargin x:Key="LeftMargin" />
     <i:ZoomTransform x:Key="ZoomTransform" />
 
-    <!-- Opponent's played card: hover shows the whole card beside the panel, as in the deck tracker (the full name too) -->
+    <!-- Opponent's played card: hover shows the whole card beside the panel, as in the deck tracker (the full name too).
+         Graphite: the panel is narrow, so no art strip - the name gets the row up to the copies and the turn, plain muted text
+         on the flat row -->
     <DataTemplate x:Key="PlayedTemplate" x:DataType="o:PlayedTile">
-        <Grid Classes="cardRow short" Margin="0,0,0,2" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
+        <Grid Classes="cardRow short" Margin="0,0,0,1" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
             <Border Classes="capsule">
-                <Panel>
-                    <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="120" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                    <Rectangle Classes="tileFade" Fill="{StaticResource TileFade}" />
-                    <DockPanel Margin="1,0,3,0">
-                        <c:ManaCost Classes="cost short" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                        <!-- Copies and turn on a dark plate, like the deck's copy count, so they stay readable over bright art -->
-                        <Border DockPanel.Dock="Right" Background="{DynamicResource OverlayBadgeShade}" CornerRadius="8" Height="16" Padding="4,0"
-                                Margin="4,0,0,0" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Margin="0,0,4,0"
-                                           VerticalAlignment="Center" IsVisible="{Binding Count, Converter={StaticResource Truthy}}" />
-                                <TextBlock Text="{Binding Turn}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
-                        <TextBlock Text="{Binding Name}" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    </DockPanel>
-                </Panel>
+                <DockPanel Margin="1,0,6,0">
+                    <c:ManaCost Classes="cost short" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,0,6,0"
+                                   VerticalAlignment="Center" IsVisible="{Binding Count, Converter={StaticResource Truthy}}" />
+                        <TextBlock Text="{Binding Turn}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"
+                                   Classes="tabular" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Name}" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
             </Border>
         </Grid>
     </DataTemplate>
 
     <!-- Counter tooltip strip: card art behind the name, count on the right; a part of a goal gets a done mark -->
     <DataTemplate x:Key="CounterCardTemplate" x:DataType="o:CounterTipCard">
-        <Grid Classes="counterCard" Classes.pending="{Binding !Done}" Height="22" Margin="0,0,0,2">
-            <Border Background="{StaticResource Row}" CornerRadius="5" ClipToBounds="True">
-                <Panel>
-                    <Image i:CardArt.Tile="{Binding CardId}" Width="120" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                    <Rectangle Fill="{StaticResource TileFade}" />
-                    <DockPanel Margin="7,0,7,0">
-                        <TextBlock DockPanel.Dock="Left" Classes="icon partMark" Classes.done="{Binding Done}" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,6,0"
+        <Grid Classes="counterCard" Classes.pending="{Binding !Done}" Height="26" Margin="0,0,0,1">
+            <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" ClipToBounds="True">
+                <!-- [mark][name running over the art][art at its own shape] [count]: the art ends before the count -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <Image i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                    <Rectangle Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                    <Border Grid.Column="1" Background="{StaticResource Surface3}" CornerRadius="{StaticResource RadiusSmall}" MinWidth="20" Height="16" Padding="4,0"
+                            Margin="4,0,4,0" VerticalAlignment="Center" IsVisible="{Binding Count, Converter={StaticResource Truthy}}">
+                        <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <DockPanel Margin="8,0,4,0">
+                        <TextBlock DockPanel.Dock="Left" Classes="icon partMark" Classes.done="{Binding Done}" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,4,0"
                                    VerticalAlignment="Center" IsVisible="{Binding IsPart}" />
-                        <Border DockPanel.Dock="Right" Background="{DynamicResource OverlayBadgeShade}" CornerRadius="4" MinWidth="20" Height="16" Padding="4,0"
-                                Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding Count, Converter={StaticResource Truthy}}">
-                            <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Accent}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Panel VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}">
+                            <TextBlock Classes="tileShadow" Text="{Binding Name}" />
+                            <TextBlock Classes="tileShadow nw" Text="{Binding Name}" />
+                            <TextBlock Classes="tileShadow ne" Text="{Binding Name}" />
+                            <TextBlock Classes="tileShadow sw" Text="{Binding Name}" />
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </Panel>
                     </DockPanel>
-                </Panel>
+                </Grid>
             </Border>
         </Grid>
     </DataTemplate>
@@ -116,7 +118,7 @@
          column that hides the counter (not over the art: a click there opens the cards); hover shows the cards, a click
          opens them under the row -->
     <DataTemplate x:Key="CounterTemplate" x:DataType="o:CounterChip">
-        <Border Classes="counterChip" Classes.open="{Binding Expanded}" CornerRadius="5" Padding="3,1,4,1" Cursor="Hand" Background="Transparent"
+        <Border Classes="counterChip" Classes.open="{Binding Expanded}" CornerRadius="{StaticResource RadiusSmall}" Padding="3,1,4,1" Cursor="Hand" Background="Transparent"
                 ToolTip.Placement="Right" ToolTip.HorizontalOffset="8" ToolTip.ShowDelay="250" ToolTip.ServiceEnabled="{Binding !Expanded}">
             <ToolTip.Tip>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CounterTipTemplate}" />
@@ -172,7 +174,7 @@
     <!-- Battlegrounds counter chip: art and value, the name only where the art does not tell it apart (ShowsTitle). The hover
          cross sits on the chip's corner, in the gap to the next chip, so the chip keeps no room for it. -->
     <DataTemplate x:Key="BgCounterTemplate" x:DataType="o:CounterChip">
-        <Border Classes="bgCounterChip" Classes.open="{Binding Expanded}" BorderThickness="1" CornerRadius="8" Margin="0,0,6,6"
+        <Border Classes="bgCounterChip" Classes.open="{Binding Expanded}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Margin="0,0,6,6"
                 Cursor="Hand" ToolTip.ShowDelay="250">
             <ToolTip.Tip>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CounterTipTemplate}" />
@@ -229,7 +231,7 @@
                 <Grid ColumnDefinitions="Auto,*">
                     <Panel Width="40" Height="40" VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding TierTip}" o:OverlayHit.Interactive="True">
                         <c:Scallop Fill="{Binding Tier, Converter={StaticResource KeyBrush}}" Lobes="9" Depth="0.1" />
-                        <TextBlock Text="{Binding Tier}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="Bold" Foreground="{StaticResource Ink}"
+                        <TextBlock Text="{Binding Tier}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Panel>
                     <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
@@ -250,7 +252,7 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            <Border Classes="bestTag" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource Accent}" CornerRadius="5" Padding="8,1">
+            <Border Classes="bestTag" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="8,1">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xF0AE2;" Classes="icon" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource OnAccent}" Margin="0,0,4,0" />
                     <TextBlock Text="{i:Loc Overlay.Badge.BestPick}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
@@ -284,7 +286,7 @@
                     <TextBlock Name="Arm" Text="&#xF0FD7;" Classes="icon" FontSize="{StaticResource FontSizeLead}" VerticalAlignment="Center" IsVisible="{Binding BestStats}" />
                     <TextBlock Name="Pin" Text="&#xF0403;" Classes="icon" FontSize="{StaticResource FontSizeLead}" VerticalAlignment="Center" IsVisible="{Binding Strategy}" />
                     <Rectangle Name="Rule" Width="1" Height="12" VerticalAlignment="Center" IsVisible="{Binding Divided}" />
-                    <TextBlock Name="Place" Text="{Binding Placement}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
+                    <TextBlock Name="Place" Text="{Binding Placement}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
                                VerticalAlignment="Center" IsVisible="{Binding Placement, Converter={StaticResource Truthy}}" />
                 </StackPanel>
             </Border>
@@ -340,7 +342,7 @@
                         <!-- "Mark the best": rank among the options (Rank is 0 otherwise) -->
                         <Panel Width="32" Height="32" Margin="0,0,9,0" IsVisible="{Binding Rank, Converter={StaticResource Truthy}}">
                             <c:Scallop Name="Cookie" Lobes="8" Depth="0.1" />
-                            <TextBlock Name="RankText" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLead}" FontWeight="Bold"
+                            <TextBlock Name="RankText" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"><Run Text="#" FontSize="{StaticResource FontSizeMicro}" /><Run Text="{Binding Rank, Mode=OneWay}" /></TextBlock>
                         </Panel>
                     </Panel>
@@ -356,7 +358,7 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            <Border Classes="bestTag" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource Accent}" CornerRadius="5" Padding="8,1">
+            <Border Classes="bestTag" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="8,1">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xF0AE2;" Classes="icon" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource OnAccent}" Margin="0,0,4,0" />
                     <TextBlock Text="{i:Loc Overlay.Badge.BestPick}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />

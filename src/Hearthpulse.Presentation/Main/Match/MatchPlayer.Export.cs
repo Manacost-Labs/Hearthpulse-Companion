@@ -23,10 +23,7 @@ public sealed partial class MatchViewModel
     {
         get
         {
-            var name = Loc.F("Match.Export.FileName", BookmarkText(_frame));
-            var invalid = System.IO.Path.GetInvalidFileNameChars();
-            var safe = new string(name.Select(c => Array.IndexOf(invalid, c) >= 0 ? '-' : c).ToArray()).Trim();
-            return (safe.Length > 0 ? safe : "Hearthpulse") + ".png";
+            return SafeFileName(Loc.F("Match.Export.FileName", BookmarkText(_frame)));
         }
     }
 
@@ -38,8 +35,8 @@ public sealed partial class MatchViewModel
     }
 
     /// <summary>
-    /// The view saved the picture (<paramref name="path"/>) or could not (null): the header's status line says so. A
-    /// dialog closed without a file calls nothing.
+    /// The picture was saved (<paramref name="path"/>) or could not be (null): the header's status line says so, with the
+    /// whole path and "Open the folder", which shows the file selected.
     /// </summary>
     public void StepExported(string? path)
     {
@@ -49,7 +46,7 @@ public sealed partial class MatchViewModel
             return;
         }
 
-        ShowHeaderStatus(Loc.F("Match.Export.Saved", System.IO.Path.GetFileName(path)), "Win", IconSaved, folder: false);
+        ShowHeaderFile(Loc.F("Match.Export.Saved", path), path);
     }
 
     /// <summary>The pixel scale of the picture: twice the page's size, so the card's text stays sharp when it is shared.</summary>

@@ -51,21 +51,26 @@ public sealed class ThemeEngineTests
         });
     }
 
+    /// <summary>
+    /// Graphite's shape is the built-in one (square plates, 2 on small pills, 16 card padding); the rounded look brings back
+    /// the old radii and the compact density a tighter padding, and the rewritten source still parses.
+    /// </summary>
     [Fact]
-    public void Sharp_corners_and_compact_density_rewrite_the_shape_tokens_and_still_parse()
+    public void Rounded_corners_and_compact_density_rewrite_the_shape_tokens_and_still_parse()
     {
         WpfThread.Run(() =>
         {
             var plain = ThemeEngine.Build(ThemePalette.Presets[0]);
-            var look = ThemeEngine.Build(ThemePalette.Presets[0], new ThemeLook(SharpCorners: true, Dense: true));
-            Assert.Equal(new CornerRadius(12), plain["RadiusLarge"]);
-            Assert.Equal(new CornerRadius(2), look["RadiusLarge"]);
-            Assert.Equal(new CornerRadius(2), look["RadiusMedium"]);
-            Assert.Equal(new Thickness(24), plain["CardPadding"]);
-            Assert.Equal(new Thickness(16), look["CardPadding"]);
-            // Pills and switch tracks stay round.
+            var look = ThemeEngine.Build(ThemePalette.Presets[0], new ThemeLook(SharpCorners: false, Dense: true));
+            Assert.Equal(new CornerRadius(0), plain["RadiusLarge"]);
+            Assert.Equal(new CornerRadius(2), plain["RadiusSmall"]);
+            Assert.Equal(new CornerRadius(12), look["RadiusLarge"]);
+            Assert.Equal(new CornerRadius(8), look["RadiusMedium"]);
+            Assert.Equal(new Thickness(16), plain["CardPadding"]);
+            Assert.Equal(new Thickness(12), look["CardPadding"]);
+            // Pills and dots stay round in either look.
             Assert.Equal(new CornerRadius(999), look["RadiusPill"]);
-            Assert.DoesNotContain("CornerRadius=\"8\"", ThemeEngine.Source(ThemePalette.Presets[0], new ThemeLook(true, false)), StringComparison.Ordinal);
+            Assert.DoesNotContain("CornerRadius=\"8\"", ThemeEngine.Source(ThemePalette.Presets[0], ThemeLook.Default), StringComparison.Ordinal);
         });
     }
 }

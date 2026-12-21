@@ -1,5 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Hearthpulse.Core;
+using Hearthpulse.Core.Localization;
 
 namespace Hearthpulse.UI.Main.SettingsTabs;
 
@@ -31,4 +34,31 @@ public partial class DataSettings : UserControl
     public event Action? ImportSettingsClicked;
 
     private void RaiseImportSettingsClicked(object? sender, RoutedEventArgs e) => ImportSettingsClicked?.Invoke();
+
+    /// <summary>"Choose folder…" of the 3D replay's asset pack: the folder with <c>current.json</c>.</summary>
+    private void OnChooseReplayAssets(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        ChooseReplayAssetsAsync().Forget("3D replay pack picker");
+    }
+
+    private async Task ChooseReplayAssetsAsync()
+    {
+        if (DataContext is not MainViewModel model || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanPickFolder: true } storage)
+        {
+            return;
+        }
+
+        var start = model.Settings.ReplayAssetsDir;
+        var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = Loc.T("Settings.Replay3D.ChooseTitle"),
+            AllowMultiple = false,
+            SuggestedStartLocation = Directory.Exists(start) ? await storage.TryGetFolderFromPathAsync(start) : null,
+        });
+        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
+        {
+            await model.SetReplayAssetsDirAsync(path);
+        }
+    }
 }

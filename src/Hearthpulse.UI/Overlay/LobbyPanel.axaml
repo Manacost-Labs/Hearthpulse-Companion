@@ -15,7 +15,7 @@
         <DataTemplate x:Key="LobbyRowTemplate" x:DataType="o:LobbyRow">
             <Grid Classes="lobbyRow" Classes.next="{Binding Next}" Classes.dead="{Binding Dead}" Classes.low="{Binding LowHealth}"
                   MinHeight="28" Margin="0,0,0,2" ColumnDefinitions="20,32,*,44,40,92">
-                <Border Name="Bg" Grid.ColumnSpan="6" CornerRadius="6" Margin="-5,0" />
+                <Border Name="Bg" Grid.ColumnSpan="6" CornerRadius="{StaticResource RadiusMedium}" Margin="-5,0" />
                 <TextBlock Text="{Binding Place}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
                 <Border Name="Portrait" Grid.Column="1" Width="24" Height="24" CornerRadius="12" Background="{StaticResource Surface3}" HorizontalAlignment="Left"
                         ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
@@ -25,13 +25,20 @@
                     <Border Classes="pill" Padding="6,1" VerticalAlignment="Center" IsVisible="{Binding You}">
                         <TextBlock Text="{i:Loc Overlay.Lobby.You}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource Accent}" />
                     </Border>
-                    <Border Background="{StaticResource Accent}" CornerRadius="4" Padding="6,1" VerticalAlignment="Center" IsVisible="{Binding Next}">
+                    <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="6,1" VerticalAlignment="Center" IsVisible="{Binding Next}">
                         <TextBlock Text="{i:Loc Overlay.Lobby.Next}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
                     </Border>
                 </WrapPanel>
-                <TextBlock Name="Tier" Grid.Column="3" Text="{Binding Tier}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <TextBlock Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
+                <!-- Tavern tier as a square badge in the tier's colour (Graphite, after HSReplay) -->
+                <Border Name="TierBadge" Grid.Column="3" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="{Binding Tier, Converter={StaticResource KeyBrush}, ConverterParameter=tavern}">
+                    <Panel>
+                        <Border Name="TierOut" Background="{StaticResource Surface3}" />
+                        <TextBlock Name="Tier" Text="{Binding Tier}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Panel>
+                </Border>
+                <TextBlock Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
                            HorizontalAlignment="Right" VerticalAlignment="Center" />
                 <TextBlock Name="Out" Grid.Column="4" Text="{i:Loc Overlay.Lobby.Out}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
                            HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -50,9 +57,6 @@
         <Style Selector="Grid.lobbyRow TextBlock#HeroName">
             <Setter Property="Foreground" Value="{StaticResource Text}" />
         </Style>
-        <Style Selector="Grid.lobbyRow TextBlock#Tier">
-            <Setter Property="Foreground" Value="{StaticResource Text}" />
-        </Style>
         <Style Selector="Grid.lobbyRow TextBlock#Health">
             <Setter Property="Foreground" Value="{StaticResource Text}" />
         </Style>
@@ -68,6 +72,15 @@
         </Style>
         <Style Selector="Grid.lobbyRow.dead TextBlock#HeroName">
             <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        </Style>
+        <Style Selector="Grid.lobbyRow TextBlock#Tier">
+            <Setter Property="Foreground" Value="{StaticResource TierTavernText}" />
+        </Style>
+        <Style Selector="Grid.lobbyRow Border#TierOut">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid.lobbyRow.dead Border#TierOut">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="Grid.lobbyRow.dead TextBlock#Tier">
             <Setter Property="Foreground" Value="{StaticResource Muted}" />

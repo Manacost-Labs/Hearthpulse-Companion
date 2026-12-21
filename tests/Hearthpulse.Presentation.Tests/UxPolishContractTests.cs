@@ -27,12 +27,15 @@ public sealed partial class UxPolishContractTests
     public void Busy_line_ends_in_an_ellipsis_and_its_tip_carries_the_whole_message() => Sta(() =>
     {
         var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
-        // The narrowest window: the line has the least room left of the status chips.
+        // The narrowest window: the line has the least room in the banner's text column.
         var (window, root) = Open(model, "Home", width: 1040);
         model.Busy = Loc.T("Host.Busy.GameNotFound");
         Settle(root);
 
-        var line = Named<DockPanel>(window, "BusyLine");
+        // Home has a hero banner: the line is the banner's muted line under its subtitle, the top bar's stays hidden.
+        Assert.Equal(Visibility.Collapsed, Named<DockPanel>(window, "BusyLine").Visibility);
+        var banner = Descendants<Hearthpulse.App.Controls.PageBanner>(root).Single(b => b.ActualWidth > 0);
+        var line = Assert.IsType<DockPanel>(banner.Template.FindName("PART_Busy", banner));
         Assert.Equal(Visibility.Visible, line.Visibility);
         var shown = line.Children.OfType<TextBlock>().Last();
         Assert.Equal(model.Busy, shown.Text);
@@ -48,6 +51,10 @@ public sealed partial class UxPolishContractTests
         Assert.Equal(model.Busy, texts[0].Text);
         Assert.Equal(TextWrapping.Wrap, texts[0].TextWrapping);
         Assert.Equal(Loc.T("Main.Busy.Tip"), texts[1].Text);
+
+        model.Busy = string.Empty;
+        Settle(root);
+        Assert.Equal(Visibility.Collapsed, line.Visibility);
         window.Close();
     });
 
@@ -58,7 +65,7 @@ public sealed partial class UxPolishContractTests
     private static readonly string[] CardNotes =
     [
         "Settings.Gallery.Hint", "Overlay.Move.Settings", "Settings.Leaderboard.Caption", "Twitch.Note",
-        "Stream.Windows.Note", "Source.Health.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+        "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
     ];
 
     [Fact]
@@ -244,12 +251,12 @@ public sealed partial class UxPolishContractTests
         Assert.All(banners, b => Assert.Equal(Visibility.Collapsed, b.Visibility));
         Assert.All(headings, h => Assert.Equal(1, Opacity(h, card: groups[0].Parent)));
 
-        // The live bar's panel buttons stay at full contrast whatever the overlay switch says.
-        var quick = Named<ItemsControl>(window, "QuickPanels");
+        // The sidebar's panels link stays at full contrast and enabled whatever the overlay switch says.
+        var panels = Named<Button>(window, "PanelsMenuButton");
         Named<CheckBox>(window, "OverlaySwitch").IsChecked = false;
         Settle(root);
-        Assert.Equal(1, quick.Opacity);
-        Assert.All(Descendants<System.Windows.Controls.Primitives.ToggleButton>(quick), b => Assert.True(b.IsEnabled));
+        Assert.Equal(1, panels.Opacity);
+        Assert.True(panels.IsEnabled);
         window.Close();
 
         // The opacity a control is drawn with, up to its card.
@@ -415,11 +422,12 @@ public sealed partial class UxPolishContractTests
     });
 
     /// <summary>
-    /// No bar floats over the pages (the owner's pick B, 2026-11-05): the status card under the logo and the overlay card
-    /// at the sidebar's foot hold the live line, the overlay switch and the panel buttons.
+    /// No bar floats over the pages (the owner's pick B, 2026-11-05). Graphite (owner's round 10): no status card and no
+    /// overlay card either; the sidebar's foot holds the game's status as a dot, the overlay switch and the panels link,
+    /// under a 1 px rule.
     /// </summary>
     [Fact]
-    public void Status_and_overlay_cards_live_in_the_sidebar() => Sta(() =>
+    public void Status_dot_and_overlay_foot_live_in_the_sidebar() => Sta(() =>
     {
         var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
         var (window, root) = Open(model, "Home");
@@ -427,15 +435,19 @@ public sealed partial class UxPolishContractTests
         {
             Assert.Null(window.FindName("LiveBar"));
             var sidebar = Named<Grid>(window, "Sidebar");
-            foreach (var name in new[] { "StatusCard", "StatusDot", "LiveDetailLine", "OverlayCard", "OverlaySwitch", "QuickPanels", "StreamerModeButton" })
+            foreach (var name in new[] { "StatusDot", "OverlayFoot", "OverlaySwitch", "PanelsMenuButton" })
             {
                 Assert.True(Inside(Named<FrameworkElement>(window, name), sidebar), name + " should sit in the sidebar");
                 Assert.True(Named<FrameworkElement>(window, name).ActualWidth > 0, name + " should be laid out");
             }
 
-            var status = Named<Border>(window, "StatusCard");
-            Assert.Equal(model.LiveTitle, System.Windows.Automation.AutomationProperties.GetName(status));
-            Assert.True(status.ActualWidth <= sidebar.ActualWidth);
+            Assert.All(new[] { "StatusCard", "OverlayCard", "QuickPanels", "ArrangeButton", "StreamerModeButton" }, name => Assert.Null(window.FindName(name)));
+            var foot = Named<Border>(window, "OverlayFoot");
+            Assert.Equal(new Thickness(0, 1, 0, 0), foot.BorderThickness);
+            Assert.Null(foot.Background);
+            var dot = Named<System.Windows.Shapes.Ellipse>(window, "StatusDot");
+            Assert.Equal(model.LiveTitle, System.Windows.Automation.AutomationProperties.GetName(dot));
+            Assert.Same(window.FindResource("Faint"), dot.Fill);
         }
         finally
         {
@@ -456,9 +468,12 @@ public sealed partial class UxPolishContractTests
         }
     });
 
-    /// <summary>At the default width in Russian the live line is trimmed before its "deck not recognised" tail: the tip has it all.</summary>
+    /// <summary>
+    /// The status dot's tip carries the whole live line, never trimmed (it used to be the status card's one trimmed line;
+    /// Graphite round 10 moved it into the tip): the title, the detail wrapped, "deck not recognised" at its end.
+    /// </summary>
     [Fact]
-    public void Live_line_tip_carries_the_whole_line_when_the_bar_trims_it() => Sta(() =>
+    public void Status_dot_tip_carries_the_whole_live_line() => Sta(() =>
     {
         var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
         var (window, root) = Open(model, "Home");
@@ -471,42 +486,18 @@ public sealed partial class UxPolishContractTests
                 Constructed = new ConstructedView(5, null, false, "HERO_08", "MAGE", "HERO_01", "WARRIOR", null, [], 30, 4, [], [], 0, 0, 0, null, null),
             });
             Settle(root);
+            var dot = Named<System.Windows.Shapes.Ellipse>(window, "StatusDot");
             var line = Named<TextBlock>(window, "LiveDetailLine");
+            var tip = Assert.IsType<StackPanel>(dot.ToolTip);
+            Assert.Same(tip, line.Parent);
+            // The tip takes the window's data when it opens; here it is given it.
+            tip.DataContext = model;
+            Settle(root);
             Assert.EndsWith(Loc.T("Main.Live.DeckUnknown"), model.LiveDetail);
             Assert.Equal(model.LiveDetail, line.Text);
-            Assert.Equal(model.LiveDetail, line.ToolTip);
-            Assert.True(line.ActualWidth < MeasureFree(line), "The live line should be trimmed at 1260 in Russian");
-        }
-        finally
-        {
-            Loc.Instance.SetLanguage(Loc.English);
-            window.Close();
-        }
-    });
-
-    /// <summary>
-    /// Bug hunt #10: the status card is two lines at most (the title and one line of detail), so the nav keeps its place;
-    /// in the menus the detail ("Ожидание матча · главное меню") fits that line whole, in Russian and English.
-    /// </summary>
-    [Fact]
-    public void Status_card_is_two_lines_and_the_menu_detail_fits_its_line() => Sta(() =>
-    {
-        var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
-        var (window, root) = Open(model, "Home");
-        try
-        {
-            foreach (var language in new[] { Loc.Russian, Loc.English })
-            {
-                Loc.Instance.SetLanguage(language);
-                model.Apply(LiveSnapshot.Empty with { Scene = "HUB", HearthstoneRunning = true });
-                Settle(root);
-                var line = Named<TextBlock>(window, "LiveDetailLine");
-                var title = Assert.IsType<TextBlock>(((Panel)line.Parent).Children[0]);
-                Assert.Contains(Loc.T("Main.Scene.Hub"), line.Text, StringComparison.Ordinal);
-                Assert.Equal(TextWrapping.NoWrap, line.TextWrapping);
-                Assert.True(line.ActualWidth >= MeasureFree(line) - 0.5, $"{language}: \"{line.Text}\" should fit its line");
-                Assert.True(line.ActualHeight < title.ActualHeight * 1.5, $"{language}: the detail should take one line");
-            }
+            Assert.Equal(TextWrapping.Wrap, line.TextWrapping);
+            Assert.Equal(model.LiveTitle, Assert.IsType<TextBlock>(tip.Children[0]).Text);
+            Assert.Same(window.FindResource(model.MemoryAttached ? "Positive" : "Faint"), dot.Fill);
         }
         finally
         {

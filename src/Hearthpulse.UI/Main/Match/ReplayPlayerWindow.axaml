@@ -1,0 +1,20 @@
+<Window x:Class="Hearthpulse.UI.Main.Match.ReplayPlayerWindow"
+        x:DataType="mt:Replay3DViewModel"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mt="using:Hearthpulse.UI.Main.Match"
+        Title="{Binding Title}" Width="1600" Height="900" MinWidth="960" MinHeight="600"
+        Background="#FF0B0D12" WindowStartupLocation="CenterOwner">
+    <!-- docs/replay-3d.md; WPF twin: App/Main/Match/ReplayPlayerWindow.xaml. The player's own dark background, so the
+         window does not flash light while the page loads. No Esc to close: the page has its own keys. The page itself:
+         ReplayPlayerView (also in the match page's Replay tab). -->
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Hearthpulse.UI/Main/MainPages.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <mt:ReplayPlayerView Name="Player" />
+</Window>

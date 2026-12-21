@@ -22,7 +22,7 @@
 
   "Overlay.Layout.Title": "Режим расстановки",
   "Overlay.Layout.Hint": "Перетаскивайте панели · угол или колесо — размер · Shift+колесо — прозрачность · правый клик — сброс",
-  "Overlay.Layout.InGameHint": "Ctrl + перетаскивание — двигать · колесо — размер · правый клик — сброс",
+  "Overlay.Layout.InGameHint": "В игре без этого режима: Ctrl + перетаскивание — двигать панель",
   "Overlay.Move.Hint": "Тащите — переместить · угол или колесо — размер · ПКМ — сброс",
   "Overlay.Move.Grip": "Тяните угол, чтобы изменить размер",
   "Overlay.Move.TipTitle": "Панели можно двигать",
@@ -49,6 +49,7 @@
 
   "Overlay.Deck.Fallback": "Колода",
   "Overlay.Deck.Counts": "{0} в колоде",
+  "Overlay.Deck.ChanceTip": "Шанс вытянуть: {0}",
 
   "Overlay.Opponent.Hand": "Рука",
   "Overlay.Opponent.Deck": "Колода",

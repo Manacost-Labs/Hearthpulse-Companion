@@ -10,10 +10,14 @@
     <UserControl.Resources>
         <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
     </UserControl.Resources>
-    <!-- The banner takes the page's width; the search and the tabs keep to 780 under it -->
-    <StackPanel Margin="40,0,40,120">
+    <!-- One 780 column, left-aligned: the banner, the search, the tabs and their sections share both edges -->
+    <Grid Margin="40,0,40,120">
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="780" />
+    </Grid.ColumnDefinitions>
+    <StackPanel>
         <c:PageBanner x:Name="Banner" Title="{i:Loc Settings.Title}" Subtitle="{i:Loc Banner.Settings.Subtitle}" Margin="0,0,0,24" />
-        <StackPanel MaxWidth="780" HorizontalAlignment="Left">
+        <StackPanel MaxWidth="780">
 
         <!-- Search over every tab; while a query is typed its matches replace the tabs -->
         <st:SettingsSearchBox x:Name="SettingsSearchBar" />
@@ -42,4 +46,5 @@
 
         </StackPanel>
     </StackPanel>
+    </Grid>
 </UserControl>

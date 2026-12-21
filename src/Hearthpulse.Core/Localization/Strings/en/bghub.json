@@ -20,6 +20,7 @@
   "Overlay.BgHub.Mmr.LoadingTip": "The leaderboard is still loading",
   "Overlay.BgHub.Tribes": "Minion types",
   "Overlay.BgHub.Guessed": "Seen in the tavern so far",
+  "Overlay.BgHub.NotInGame": "Not in this game",
   "Overlay.BgHub.Mmr": "MMR",
   "Overlay.BgHub.Start": "Start",
   "Overlay.BgHub.Now": "Current",
@@ -28,6 +29,7 @@
   "Overlay.BgHub.Place": "Place",
   "Overlay.BgHub.Change": "MMR",
   "Overlay.BgHub.NoGames": "No games played yet",
+  "Overlay.BgHub.MmrEmpty": "Shows up after your first game",
   "Settings.Overlay.BgHub": "Battlegrounds tabs at the top",
   "Settings.Overlay.BgHubTip": "At the top edge on the right: the turn and the tabs Library (this lobby's minions by tavern tier), Strategies and Timewarped. A tab opens its panel; clicking it again folds it.",
   "Main.Live.Panel.BgHub": "Battlegrounds tabs"

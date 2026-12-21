@@ -42,7 +42,7 @@
                     </Grid.RowDefinitions>
                     <c:PageBanner Title="{i:Loc Main.Mode.Arena}" Subtitle="{i:Loc Banner.Arena.Subtitle}" />
                     <Border Grid.Row="1" Style="{StaticResource BannerOverlap}" Visibility="{Binding ArenaStatTiles, Converter={StaticResource Vis}}">
-                        <ItemsControl x:Name="ArenaStatTiles" ItemsSource="{Binding ArenaStatTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,-12,-12" />
+                        <ItemsControl x:Name="ArenaStatTiles" ItemsSource="{Binding ArenaStatTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,1,1" />
                     </Border>
                 </Grid>
                 <s:ArenaStatsView />
@@ -72,26 +72,21 @@
             <Grid x:Name="Sidebar" SizeChanged="OnSidebarSize">
             <!-- The selected item's pill slides between items -->
             <Canvas x:Name="NavPillLayer" IsHitTestVisible="False">
-                <Border x:Name="NavPill" Canvas.Left="12" Width="226" Height="42" CornerRadius="8" Opacity="0" SnapsToDevicePixels="True"
-                        Background="{StaticResource NavSelectedFill}" BorderBrush="{StaticResource NavSelectedEdge}" BorderThickness="1">
+                <Border x:Name="NavPill" Canvas.Left="12" Width="226" Height="42" CornerRadius="{StaticResource RadiusMedium}" Opacity="0" SnapsToDevicePixels="True"
+                        Background="{StaticResource NavSelectedFill}" BorderBrush="{StaticResource NavSelectedEdge}" BorderThickness="0">
                     <Border.RenderTransform>
                         <TranslateTransform x:Name="NavPillShift" />
                     </Border.RenderTransform>
                     <Grid>
-                        <!-- A gold glow round the open page's icon -->
+                        <!-- Graphite: a flat plate with a 2 px accent bar on the left (the glow is transparent) -->
                         <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource NavSelectedGlow}" />
-                        <Border Width="3" CornerRadius="1.5" Margin="0,8" HorizontalAlignment="Left" Background="{StaticResource Accent}" />
+                        <Border Width="2" HorizontalAlignment="Left" Background="{StaticResource Accent}" />
                     </Grid>
                 </Border>
             </Canvas>
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top">
-                    <StackPanel Orientation="Horizontal" Margin="18,14,0,0">
-                        <Button Style="{StaticResource CloseCaptionButton}" Content="&#xF0156;" Click="OnClose" ToolTip="{i:Loc Main.Window.Close}" AutomationProperties.Name="{i:Loc Main.Window.CloseName}" />
-                        <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xF05AF;" Click="OnMaximize" ToolTip="{i:Loc Main.Window.Maximize}" AutomationProperties.Name="{i:Loc Main.Window.Maximize}" />
-                        <Button Style="{StaticResource CaptionButton}" Content="&#xF0374;" Click="OnMinimize" ToolTip="{i:Loc Main.Window.Minimize}" AutomationProperties.Name="{i:Loc Main.Window.Minimize}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="24,12,0,18">
+                    <StackPanel Orientation="Horizontal" Margin="24,24,0,18">
                         <!-- The logo with the BETA flag on its lower edge (owner's pick E, 2026-11-07): a small outlined tag over the
                              sidebar fill, accent capitals; the wordmark's line stays clean. The flag is the "Report a problem"
                              button (roadmap K2). -->
@@ -99,50 +94,19 @@
                             <Image Source="{StaticResource HearthpulseLogo}" />
                             <Button x:Name="BetaLink" Style="{StaticResource BareRow}" Margin="0,0,0,-8" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                                     Click="OnReportProblem" ToolTip="{i:Loc Main.BetaTip}" AutomationProperties.Name="{i:Loc Main.BetaReport}">
-                                <Border x:Name="BetaBadge" Background="{StaticResource SidebarFill}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="3"
+                                <Border x:Name="BetaBadge" Background="{StaticResource SidebarFill}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusSmall}"
                                         Padding="3,0" SnapsToDevicePixels="True" UseLayoutRounding="True">
-                                    <TextBlock Text="{i:Loc Main.Beta}" FontFamily="{StaticResource DisplayFont}" FontSize="8" FontWeight="Bold"
+                                    <TextBlock Text="{i:Loc Main.Beta}" FontFamily="{StaticResource DisplayFont}" FontSize="8" FontWeight="SemiBold"
                                                Foreground="{StaticResource Accent}" TextOptions.TextFormattingMode="Display" />
                                 </Border>
                             </Button>
                         </Grid>
-                        <TextBlock x:Name="Wordmark" Text="Hearthpulse" Style="{StaticResource H2}" FontSize="21" FontWeight="ExtraBold" Foreground="{StaticResource GildedText}"
+                        <TextBlock x:Name="Wordmark" Text="Hearthpulse" Style="{StaticResource H2}" FontSize="21" FontWeight="SemiBold" Foreground="{StaticResource GildedText}"
                                    Margin="12,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
-
-                    <!-- The game's status (owner's pick B, 2026-11-05): the dot (gold: Hearthstone runs, green: connected), the live
-                         line and its detail, two lines at most; the tip has the whole detail, the connection and this session -->
-                    <!-- The overlay card's edges (12 in, 10 padding): the detail line gets the room for "Ожидание матча · главное меню" -->
-                    <Border x:Name="StatusCard" Margin="12,0,12,14" Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}" BorderThickness="1"
-                            CornerRadius="{StaticResource RadiusMedium}" Padding="10,7" AutomationProperties.Name="{Binding LiveTitle}" AutomationProperties.HelpText="{Binding LiveDetail}">
-                        <Border.ToolTip>
-                            <StackPanel MaxWidth="360">
-                                <TextBlock Text="{Binding MemoryStatus}" FontWeight="SemiBold" />
-                                <TextBlock Text="{i:Loc Main.Status.Tip}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                                <TextBlock Text="{i:Loc Main.Live.SessionTip}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding SessionSummary}" />
-                                    <TextBlock Text="{Binding SessionDelta}" FontWeight="Bold" Margin="8,0,0,0" Foreground="{Binding SessionDeltaValue, Converter={StaticResource SignBrush}}" />
-                                </StackPanel>
-                            </StackPanel>
-                        </Border.ToolTip>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Faint}" VerticalAlignment="Top" Margin="0,5,0,0" />
-                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                <TextBlock Text="{Binding LiveTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <!-- One line, so the card is two: a longer detail ("deck not recognised" first) trims, the tip has it all -->
-                                <TextBlock x:Name="LiveDetailLine" Text="{Binding LiveDetail}" Style="{StaticResource Caption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                           ToolTip="{Binding LiveDetail}" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
                 </StackPanel>
 
-                <!-- The pages scroll between the status card and the overlay card when the window is too short for all of them
+                <!-- The pages scroll between the logo and the overlay foot when the window is too short for all of them
                      (eleven pages since the library ones); the foot stays put. The pill follows the scroll (MainWindow.PlacePill). -->
                 <Grid>
                     <Grid.RowDefinitions>
@@ -151,227 +115,102 @@
                     </Grid.RowDefinitions>
                     <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" ScrollChanged="OnNavScroll">
                         <StackPanel>
-                            <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Home}" Tag="{x:Static c:GameIcons.Home}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+1" IsChecked="True" Checked="OnNavigate"
+                            <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Home}" Tag="{x:Static c:NavIcons.Home}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+1" IsChecked="True" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.HomeTip}" />
 
                             <Grid Style="{StaticResource NavGroup}">
                                 <TextBlock Text="{i:Loc Main.Nav.Modes}" Style="{StaticResource Label}" />
                             </Grid>
-                            <RadioButton x:Name="NavBattlegrounds" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Battlegrounds}" Tag="{x:Static c:GameIcons.Battlegrounds}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+2" Checked="OnNavigate"
+                            <RadioButton x:Name="NavBattlegrounds" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Battlegrounds}" Tag="{x:Static c:NavIcons.Battlegrounds}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+2" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.BattlegroundsTip}" />
-                            <RadioButton x:Name="NavStandard" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Standard}" Tag="{x:Static c:GameIcons.Standard}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+3" Checked="OnNavigate"
+                            <RadioButton x:Name="NavStandard" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Standard}" Tag="{x:Static c:NavIcons.Standard}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+3" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.StandardTip}" />
-                            <RadioButton x:Name="NavWild" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Wild}" Tag="{x:Static c:GameIcons.Wild}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+4" Checked="OnNavigate"
+                            <RadioButton x:Name="NavWild" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Wild}" Tag="{x:Static c:NavIcons.Wild}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+4" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.WildTip}" />
-                            <RadioButton x:Name="NavArena" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Arena}" Tag="{x:Static c:GameIcons.Arena}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+5" Checked="OnNavigate"
+                            <RadioButton x:Name="NavArena" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Arena}" Tag="{x:Static c:NavIcons.Arena}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+5" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.ArenaTip}" />
-                            <RadioButton x:Name="NavBrawl" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Brawl}" Tag="{x:Static c:GameIcons.Brawl}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+6" Checked="OnNavigate"
+                            <RadioButton x:Name="NavBrawl" Style="{StaticResource NavItem}" Content="{i:Loc Main.Mode.Brawl}" Tag="{x:Static c:NavIcons.Brawl}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+6" Checked="OnNavigate"
                                          ToolTip="{i:Loc Brawl.NavTip}" />
 
                             <Grid Style="{StaticResource NavGroup}">
                                 <TextBlock Text="{i:Loc Main.Nav.Library}" Style="{StaticResource Label}" />
                             </Grid>
-                            <RadioButton x:Name="NavHistory" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.History}" Tag="{x:Static c:GameIcons.History}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+7" Checked="OnNavigate"
+                            <RadioButton x:Name="NavHistory" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.History}" Tag="{x:Static c:NavIcons.History}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+7" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.HistoryTip}" />
                             <!-- The library pages after History have no Ctrl+digit (MainViewModel.NavDigitPages) -->
-                            <RadioButton x:Name="NavCollection" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Collection}" Tag="{x:Static c:GameIcons.Collection}" GroupName="Nav" Checked="OnNavigate"
+                            <RadioButton x:Name="NavCollection" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Collection}" Tag="{x:Static c:NavIcons.Collection}" GroupName="Nav" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.CollectionTip}" />
-                            <RadioButton x:Name="NavAchievements" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Achievements}" Tag="{x:Static c:GameIcons.Achievements}" GroupName="Nav" Checked="OnNavigate"
+                            <RadioButton x:Name="NavAchievements" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Achievements}" Tag="{x:Static c:NavIcons.Achievements}" GroupName="Nav" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.AchievementsTip}" />
-                            <RadioButton x:Name="NavWrapped" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Wrapped}" Tag="{x:Static c:GameIcons.Wrapped}" GroupName="Nav" Checked="OnNavigate"
+                            <RadioButton x:Name="NavWrapped" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Wrapped}" Tag="{x:Static c:NavIcons.Wrapped}" GroupName="Nav" Checked="OnNavigate"
                                          ToolTip="{i:Loc Main.Nav.WrappedTip}" />
                         </StackPanel>
                     </ScrollViewer>
 
                 <StackPanel Grid.Row="1" Margin="0,0,0,16">
-                    <!-- The overlay (owner's pick B, 2026-11-05; tiles 2026-12-04): its switch, the main panels as a row of tiles
-                         (the same settings as Settings -> Overlay / Tracker), then the card's actions under a rule: every panel in a
-                         menu, arrange and streamer mode. A tile on: a gold glyph on a soft accent plate, no edge; off: only a faint
-                         glyph. With the overlay off an on tile loses the accent (the panel waits for the overlay) and still switches,
-                         to set panels up ahead. -->
-                    <Border x:Name="OverlayCard" Margin="12,0,12,10" Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}" BorderThickness="1"
-                            CornerRadius="{StaticResource RadiusMedium}" Padding="8,6,8,4">
-                        <Border.Resources>
-                            <Style x:Key="PanelTile" TargetType="ToggleButton">
-                                <Setter Property="Foreground" Value="{StaticResource Faint}" />
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="Height" Value="30" />
-                                <Setter Property="Margin" Value="2,1" />
-                                <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
-                                <Setter Property="FontSize" Value="16" />
-                                <Setter Property="Cursor" Value="Hand" />
-                                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingChip}" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ToggleButton">
-                                            <Grid>
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="6" />
-                                                <Border x:Name="State" Background="{StaticResource Hover}" CornerRadius="6" Opacity="0" />
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Grid>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="State" Property="Opacity" Value="1" />
-                                                </Trigger>
-                                                <Trigger Property="IsPressed" Value="True">
-                                                    <Setter TargetName="State" Property="Background" Value="{StaticResource Pressed}" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                                <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Muted}" />
-                                    </Trigger>
-                                    <Trigger Property="IsChecked" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Accent}" />
-                                        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-                                    </Trigger>
-                                    <MultiDataTrigger>
-                                        <MultiDataTrigger.Conditions>
-                                            <Condition Binding="{Binding IsOn}" Value="True" />
-                                            <Condition Binding="{Binding OverlayOn}" Value="False" />
-                                        </MultiDataTrigger.Conditions>
-                                        <Setter Property="Foreground" Value="{StaticResource Muted}" />
-                                        <Setter Property="Background" Value="{StaticResource Hover}" />
-                                    </MultiDataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                            <!-- The card's actions: a glyph and a short label on a plain plate, lit under the pointer -->
-                            <Style x:Key="CardAction" TargetType="Button">
-                                <Setter Property="Foreground" Value="{StaticResource Muted}" />
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="Height" Value="30" />
-                                <Setter Property="Padding" Value="6,0,8,0" />
-                                <Setter Property="Cursor" Value="Hand" />
-                                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingChip}" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Grid>
-                                                <Border x:Name="State" Background="{StaticResource Hover}" CornerRadius="6" Opacity="0" />
-                                                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
-                                            </Grid>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="State" Property="Opacity" Value="1" />
-                                                    <Setter Property="Foreground" Value="{StaticResource Text}" />
-                                                </Trigger>
-                                                <Trigger Property="IsPressed" Value="True">
-                                                    <Setter TargetName="State" Property="Background" Value="{StaticResource Pressed}" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                            <!-- Streamer mode: a round toggle, the glyph on a filled circle while it is on -->
-                            <Style x:Key="PanelToggle" TargetType="ToggleButton">
-                                <Setter Property="Foreground" Value="{StaticResource Faint}" />
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="Width" Value="30" />
-                                <Setter Property="Height" Value="30" />
-                                <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
-                                <Setter Property="FontSize" Value="16" />
-                                <Setter Property="Cursor" Value="Hand" />
-                                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingRound}" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ToggleButton">
-                                            <Grid>
-                                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="999" />
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Grid>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsChecked" Value="True">
-                                                    <Setter Property="Foreground" Value="{StaticResource Accent}" />
-                                                    <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-                                                </Trigger>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource Hover}" />
-                                                </Trigger>
-                                                <MultiTrigger>
-                                                    <MultiTrigger.Conditions>
-                                                        <Condition Property="IsMouseOver" Value="True" />
-                                                        <Condition Property="IsChecked" Value="False" />
-                                                    </MultiTrigger.Conditions>
-                                                    <Setter Property="Foreground" Value="{StaticResource Muted}" />
-                                                </MultiTrigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </Border.Resources>
+                    <!-- The overlay (Graphite, owner's round 10): the game's status as a dot (green: Hearthpulse reads the game, grey:
+                         not yet; the tip has the live line, its detail, the connection and this session), the overlay switch, and every
+                         panel in a menu under a muted link. No card: a 1 px rule above. Arrange and streamer mode live in Settings and
+                         the tray. The dot and the switch line up with the nav's icons and labels. Same as the Avalonia MainView. -->
+                    <Border x:Name="OverlayFoot" Margin="12,0,12,4" Padding="14,6,0,4" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
                         <StackPanel>
-                            <CheckBox x:Name="OverlaySwitch" Style="{StaticResource Switch}" Content="{i:Loc Main.Live.Overlay}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
-                                      Margin="2,0,0,0" IsChecked="{Binding Settings.OverlayEnabled, Mode=OneTime}" Click="OnOverlaySwitch" ToolTip="{i:Loc Main.Live.OverlayTip}" />
-                            <!-- One row of equal tiles across the card: the quick panels (six) never leave an orphan on a second line -->
-                            <ItemsControl x:Name="QuickPanels" ItemsSource="{Binding QuickPanelToggles}" Focusable="False" Margin="0,4,0,0"
-                                          AutomationProperties.Name="{i:Loc Main.Live.Panels}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="6" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <ToggleButton Style="{StaticResource PanelTile}" Content="{Binding Icon}" IsChecked="{Binding IsOn}" ToolTip="{Binding Tip}"
-                                                      AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Tip}" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <Border Height="1" Background="{StaticResource GrooveEdge}" Margin="2,4,2,3" />
-                            <Grid x:Name="OverlayActions">
+                            <Grid x:Name="OverlayRow">
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Button x:Name="PanelsMenuButton" Style="{StaticResource CardAction}" HorizontalAlignment="Left" Click="OnPanelsMenu"
-                                        ToolTip="{i:Loc Main.Live.PanelsTip}" AutomationProperties.Name="{i:Loc Main.Live.AllPanels}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xF0279;" Style="{StaticResource Icon}" FontSize="15"
-                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                        <TextBlock Text="{i:Loc Main.Live.AllPanels}" FontSize="{StaticResource FontSizeLabel}" Margin="6,0,0,0" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                    <Button.ContextMenu>
-                                        <ContextMenu ItemsSource="{Binding PanelToggles}">
-                                            <ContextMenu.ItemContainerStyle>
-                                                <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-                                                    <Setter Property="Command" Value="{Binding Toggle}" />
-                                                    <Setter Property="StaysOpenOnClick" Value="True" />
-                                                    <Setter Property="ToolTip" Value="{Binding Tip}" />
-                                                </Style>
-                                            </ContextMenu.ItemContainerStyle>
-                                            <ContextMenu.ItemTemplate>
-                                                <DataTemplate>
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock x:Name="Glyph" Text="{Binding Icon}" Style="{StaticResource Icon}" FontSize="15" Width="26" Foreground="{StaticResource Accent}" />
-                                                        <TextBlock x:Name="Label" Text="{Binding Name}" VerticalAlignment="Center" />
-                                                    </StackPanel>
-                                                    <DataTemplate.Triggers>
-                                                        <DataTrigger Binding="{Binding IsOn}" Value="False">
-                                                            <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Faint}" />
-                                                            <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Muted}" />
-                                                        </DataTrigger>
-                                                    </DataTemplate.Triggers>
-                                                </DataTemplate>
-                                            </ContextMenu.ItemTemplate>
-                                        </ContextMenu>
-                                    </Button.ContextMenu>
-                                </Button>
-                                <Button x:Name="ArrangeButton" Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xF01BE;" Width="30" Height="30" FontSize="{StaticResource FontSizeTitle}"
-                                        Click="OnArrangeOverlay" ToolTip="{i:Loc Main.Live.ArrangeTip}" AutomationProperties.Name="{i:Loc Main.Live.ArrangeTipShort}" />
-                                <!-- Streamer mode: on, the glyph sits on a filled circle so the state reads at a glance. Only here, the tray and
-                                     Settings: never on the overlay or in the OBS windows. -->
-                                <ToggleButton x:Name="StreamerModeButton" Grid.Column="2" Style="{StaticResource PanelToggle}" Content="&#xF05E9;" IsChecked="{Binding StreamerMode}"
-                                              ToolTip="{Binding StreamerModeTip}" AutomationProperties.Name="{i:Loc Stream.Mode.Switch}" AutomationProperties.HelpText="{Binding StreamerModeTip}" />
+                                <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                         Focusable="True" AutomationProperties.Name="{Binding LiveTitle}" AutomationProperties.HelpText="{Binding LiveDetail}">
+                                    <Ellipse.ToolTip>
+                                        <StackPanel MaxWidth="360">
+                                            <TextBlock Text="{Binding LiveTitle}" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="LiveDetailLine" Text="{Binding LiveDetail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding MemoryStatus}" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                            <TextBlock Text="{i:Loc Main.Status.Tip}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            <TextBlock Text="{i:Loc Main.Live.SessionTip}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding SessionSummary}" />
+                                                <TextBlock Text="{Binding SessionDelta}" FontWeight="Bold" Margin="8,0,0,0" Foreground="{Binding SessionDeltaValue, Converter={StaticResource SignBrush}}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Ellipse.ToolTip>
+                                </Ellipse>
+                                <CheckBox x:Name="OverlaySwitch" Grid.Column="1" Style="{StaticResource Switch}" Content="{i:Loc Main.Live.Overlay}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold"
+                                          Margin="12,0,0,0" IsChecked="{Binding Settings.OverlayEnabled, Mode=OneTime}" Click="OnOverlaySwitch" ToolTip="{i:Loc Main.Live.OverlayTip}" />
                             </Grid>
+                            <!-- The theme's muted link (as the wizard's Skip); its 4 px inset sits under the switch's label -->
+                            <Button x:Name="PanelsMenuButton" Style="{StaticResource MutedLink}" HorizontalAlignment="Left" Margin="32,0,0,0" MinHeight="24" Click="OnPanelsMenu"
+                                    ToolTip="{i:Loc Main.Live.PanelsTip}" AutomationProperties.Name="{i:Loc Main.Live.Panels}">
+                                <TextBlock Text="{i:Loc Main.Live.AllPanels}" />
+                                <Button.ContextMenu>
+                                    <ContextMenu ItemsSource="{Binding PanelToggles}">
+                                        <ContextMenu.ItemContainerStyle>
+                                            <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                                <Setter Property="Command" Value="{Binding Toggle}" />
+                                                <Setter Property="StaysOpenOnClick" Value="True" />
+                                                <Setter Property="ToolTip" Value="{Binding Tip}" />
+                                            </Style>
+                                        </ContextMenu.ItemContainerStyle>
+                                        <ContextMenu.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock x:Name="Glyph" Text="{Binding Icon}" Style="{StaticResource Icon}" FontSize="15" Width="26" Foreground="{StaticResource Accent}" />
+                                                    <TextBlock x:Name="Label" Text="{Binding Name}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsOn}" Value="False">
+                                                        <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Faint}" />
+                                                        <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Muted}" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ContextMenu.ItemTemplate>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
                         </StackPanel>
                     </Border>
-                    <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Settings}" Tag="{x:Static c:GameIcons.Settings}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+8" Checked="OnNavigate"
+                    <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" Content="{i:Loc Main.Nav.Settings}" Tag="{x:Static c:NavIcons.Settings}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+8" Checked="OnNavigate"
                                  ToolTip="{i:Loc Main.Nav.SettingsTip}" />
                     <TextBlock Text="{Binding Version}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Margin="28,8,0,0" />
                 </StackPanel>
@@ -380,20 +219,20 @@
             </Grid>
 
             <!-- ================= Content ================= -->
-            <Border Grid.Column="1" Background="{StaticResource ContentFill}" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1" CornerRadius="16"
-                    Margin="0,10,10,10" ClipToBounds="True">
-                <!-- The page's hero (MainViewModel.PageHero) and its strength reach every page's PageBanner from here: each
-                     banner finds this grid when loaded and follows it (not inherited: AC13). Same as the Avalonia MainView. -->
-                <Grid c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}">
+            <Border Grid.Column="1" Background="{StaticResource ContentFill}" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1,0,0,0" CornerRadius="{StaticResource RadiusLarge}"
+                    Margin="-1,0,0,0" ClipToBounds="True">
+                <!-- The page's hero (MainViewModel.PageHero), its strength and the busy line reach every page's PageBanner from
+                     here: each banner finds this grid when loaded and follows it (not inherited: AC13). Same as the Avalonia MainView. -->
+                <Grid c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}" c:PageBanner.Busy="{Binding BannerBusy}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="52" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <!-- Top bar: what runs in the background on the left (only while something does), the update and the site link on the right -->
+                    <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
                     <!-- A dock, not a horizontal stack: the stack measures the line at infinite width, so the ellipsis never showed.
                          A long message (Hearthstone not found, startup problem) is read in full in the tip. -->
-                    <DockPanel x:Name="BusyLine" Margin="40,0,320,0" VerticalAlignment="Center" Visibility="{Binding Busy, Converter={StaticResource Vis}}">
+                    <DockPanel x:Name="BusyLine" Margin="40,0,450,0" VerticalAlignment="Center" Visibility="{Binding BusyInTopBar, Converter={StaticResource Vis}}">
                         <DockPanel.ToolTip>
                             <StackPanel MaxWidth="420">
                                 <TextBlock Text="{Binding Busy}" TextWrapping="Wrap" />
@@ -403,20 +242,35 @@
                         <TextBlock Text="&#xF04E6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent2}" Margin="0,0,8,0" />
                         <TextBlock Text="{Binding Busy}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </DockPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,22,0">
-                        <!-- A downloaded update: one click installs now, otherwise it installs on the next close (Tab reaches it too) -->
-                        <Button x:Name="InstallUpdateButton" Command="{Binding InstallUpdate}" VerticalAlignment="Center" Margin="0,0,8,0" Cursor="Hand"
+                    <!-- The window controls in Windows' place and order: minimize, maximize, close at the top right edge -->
+                    <StackPanel x:Name="CaptionButtons" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="1">
+                        <Button Style="{StaticResource CaptionButton}" Content="&#xF0374;" Click="OnMinimize" ToolTip="{i:Loc Main.Window.Minimize}" AutomationProperties.Name="{i:Loc Main.Window.Minimize}" />
+                        <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xF05AF;" Click="OnMaximize" ToolTip="{i:Loc Main.Window.Maximize}" AutomationProperties.Name="{i:Loc Main.Window.Maximize}" />
+                        <Button Style="{StaticResource CloseCaptionButton}" Content="&#xF0156;" Click="OnClose" ToolTip="{i:Loc Main.Window.Close}" AutomationProperties.Name="{i:Loc Main.Window.CloseName}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,154,0">
+                        <!-- A downloaded update: "What's new" opens its notes, one click installs now, otherwise it installs on the
+                             next close (Tab reaches it too); the cross hides the banner until a newer version -->
+                        <Button x:Name="UpdateWhatsNewButton" Style="{StaticResource GhostButton}" Content="{i:Loc Main.Update.WhatsNew}" Command="{Binding ShowWhatsNew}"
+                                VerticalAlignment="Center" Margin="0,0,6,0" Padding="10,4" FontSize="{StaticResource FontSizeLabel}"
+                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
+                                ToolTip="{i:Loc Main.Update.WhatsNewTip}" />
+                        <Button x:Name="InstallUpdateButton" Command="{Binding InstallUpdate}" VerticalAlignment="Center" Margin="0,0,2,0" Cursor="Hand"
                                 FocusVisualStyle="{StaticResource FocusRing}"
-                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateReady, Converter={StaticResource Vis}}"
+                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
                                 ToolTip="{Binding UpdateText}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border Background="{StaticResource Accent}" CornerRadius="10" Padding="12,5">
+                                    <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,5">
                                         <TextBlock Text="{i:Loc Main.Update.Ready}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" />
                                     </Border>
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
+                        <Button x:Name="DismissUpdateButton" Style="{StaticResource IconButton}" Content="&#xF0156;" Command="{Binding DismissUpdateBanner}"
+                                Width="26" Height="26" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
+                                ToolTip="{i:Loc Main.Update.Dismiss}" AutomationProperties.Name="{i:Loc Main.Update.Dismiss}" />
                         <!-- The site connection (account center): hidden while signed out; a click opens Settings, Account -->
                         <Button x:Name="AccountLinkButton" Click="OnOpenAccountCenter" VerticalAlignment="Center" Margin="0,0,8,0" Cursor="Hand"
                                 FocusVisualStyle="{StaticResource FocusRing}" WindowChrome.IsHitTestVisibleInChrome="True"

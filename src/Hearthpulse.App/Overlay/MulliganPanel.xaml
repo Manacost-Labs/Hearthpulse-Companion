@@ -41,7 +41,7 @@
                                         <TextBlock Text="&#xF0339;" Style="{StaticResource Mark}" Visibility="{Binding Synergy, Converter={StaticResource Vis}}" />
                                         <TextBlock Text="&#xF0150;" Style="{StaticResource Mark}" Visibility="{Binding LateKept, Converter={StaticResource Vis}}" />
                                     </StackPanel>
-                                    <TextBlock Grid.Column="3" Text="{Binding Number}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
+                                    <TextBlock Grid.Column="3" Text="{Binding Number}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
                                                Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0" Visibility="{Binding Number, Converter={StaticResource Vis}}" />
                                 </Grid>
                             </Border>

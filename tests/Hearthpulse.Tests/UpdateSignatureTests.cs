@@ -82,7 +82,8 @@ public sealed class UpdateSignatureTests
             await events.WaitAsync(e => e.Contains("staged " + Version));
         }
 
-        Assert.Contains($"Update {Version}: release signature verified.", TestDataFolder.ReadLog());
+        // The log names the key that verified it (a short fingerprint), so a release signed by the backup key shows.
+        Assert.Contains($"Update {Version}: release signature verified (key {UpdateSignature.KeyId(Signed.Keys[0])}).", TestDataFolder.ReadLog());
         Assert.Equal(1, server.Count("/dl/" + SetupName));
         var staged = events.Infos.Single();
         Assert.Equal(Encoding.UTF8.GetBytes(Signed.Assets[SetupName]), File.ReadAllBytes(UpdateService.StagedPath(staged)));

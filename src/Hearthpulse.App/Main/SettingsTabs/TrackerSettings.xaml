@@ -18,15 +18,15 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <Border Style="{StaticResource Card}">
+        <Border Style="{StaticResource SettingsSection}">
             <StackPanel>
                 <Grid Margin="0,0,0,12">
-                    <c:Ornament Text="{i:Loc Settings.Counters.Title}" Icon="&#xF012C;" Size="13" />
+                    <c:Ornament Text="{i:Loc Settings.Counters.Title}" Size="12" />
                     <Button Style="{StaticResource ResetButton}" CommandParameter="{x:Static core:SettingsGroups.Tracker}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
                             Command="{Binding ResetSettingsGroup}" />
                 </Grid>
                 <!-- Counters and the mulligan guide are overlay panels: with the overlay off they do not show -->
-                <Border x:Name="TrackerOverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,-4,0,14"
+                <Border x:Name="TrackerOverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,9" Margin="0,-4,0,14"
                         Visibility="{Binding OverlayOn, RelativeSource={RelativeSource AncestorType=st:TrackerSettings}, Converter={StaticResource Vis}, ConverterParameter=!}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -37,9 +37,9 @@
                         <TextBlock Grid.Column="1" Text="{i:Loc Settings.Overlay.OffNote}" TextWrapping="Wrap" Foreground="{StaticResource OnAccentContainer}" />
                     </Grid>
                 </Border>
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Counters.Show}" IsChecked="{Binding Settings.ShowCounters}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Counters.Show}" IsChecked="{Binding Settings.ShowCounters}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Counters.Caption}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Counters.Opponent}" IsChecked="{Binding Settings.ShowOpponentCounters}" Margin="0,0,0,14" />
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Counters.Opponent}" IsChecked="{Binding Settings.ShowOpponentCounters}" Margin="0,0,0,4" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Counters.Mulligan}" IsChecked="{Binding Settings.ShowMulligan}" Margin="0,0,0,8"
                           ToolTip="{i:Loc Settings.Counters.MulliganTip}" />
                 <Grid x:Name="MulliganRankRow" ToolTip="{i:Loc Settings.Counters.MulliganRankTip}">

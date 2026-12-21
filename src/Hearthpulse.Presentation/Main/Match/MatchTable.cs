@@ -48,6 +48,12 @@ public sealed class MatchTableSide : Observable
 
     public string Mana => _view.Mana;
 
+    /// <summary>
+    /// The mana crystals of the native board, left to right (at most 10): true for one still to spend, false for a spent
+    /// one. Read from <see cref="Mana"/> ("left/max").
+    /// </summary>
+    public IReadOnlyList<bool> Crystals => CrystalsOf(_view.Mana);
+
     public string Deck => _view.Deck;
 
     public string HealthText => _view.HealthText;
@@ -107,7 +113,12 @@ public sealed class MatchTableSide : Observable
         Changed(old.IsLocal, now.IsLocal, nameof(IsLocal));
         Changed(old.HeroCardId, now.HeroCardId, nameof(HeroCardId));
         Changed(old.Hero, now.Hero, nameof(Hero));
-        Changed(old.Mana, now.Mana, nameof(Mana));
+        if (old.Mana != now.Mana)
+        {
+            Raise(nameof(Mana));
+            Raise(nameof(Crystals));
+        }
+
         Changed(old.Deck, now.Deck, nameof(Deck));
         Changed(old.HeroRef, now.HeroRef, nameof(HeroRef));
         Changed(old.HeroActing, now.HeroActing, nameof(HeroActing));
@@ -157,6 +168,28 @@ public sealed class MatchTableSide : Observable
 
     /// <summary>The page was built again (another language): every text is read anew.</summary>
     internal void RaiseAll() => Raise(string.Empty);
+
+    /// <summary>"3/5": three to spend of five, as crystals; anything else (no mana yet, "0/0") none.</summary>
+    internal static IReadOnlyList<bool> CrystalsOf(string mana)
+    {
+        var slash = mana.IndexOf('/', StringComparison.Ordinal);
+        if (slash <= 0
+            || !int.TryParse(mana.AsSpan(0, slash), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var left)
+            || !int.TryParse(mana.AsSpan(slash + 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var max))
+        {
+            return [];
+        }
+
+        max = Math.Min(max, 10);
+        left = Math.Clamp(left, 0, max);
+        var crystals = new bool[max];
+        for (var i = 0; i < max; i++)
+        {
+            crystals[i] = i < left;
+        }
+
+        return crystals;
+    }
 
     private void Changed<T>(T old, T now, string name)
     {

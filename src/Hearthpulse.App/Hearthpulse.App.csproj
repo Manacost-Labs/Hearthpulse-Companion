@@ -11,7 +11,7 @@
     <AssemblyName>Hearthpulse</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\hearthpulse.ico</ApplicationIcon>
-    <Version>0.15.0</Version>
+    <Version>0.16.0</Version>
     <HearthpulsePresentationFlavor>Wpf</HearthpulsePresentationFlavor>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- PerMonitorV2 is declared in app.manifest for WPF; the WinForms analyzer only covers the tray icon. -->
@@ -34,6 +34,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The 3D replay's window (Main/Match/ReplayPlayerWindow, docs/replay-3d.md): the Edge WebView2 control. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The shared presentation's layout modules (ChartGeometry, CardPreviewLayout, ...) are internal; the tests read them. -->
     <InternalsVisibleTo Include="Hearthpulse.Presentation.Tests" />
   </ItemGroup>
@@ -46,7 +51,13 @@
     <Resource Include="Assets\BgKeywords\*.png" />
     <!-- Battlegrounds tribe and tavern tier pictures (c) Blizzard Entertainment, via hearthstone.wiki.gg, cut by tools/bgicons/cut_bg_icons.py -->
     <Resource Include="Assets\BgIcons\*.png" />
-    <!-- Montserrat: SIL Open Font License 1.1. Material Design Icons: Pictogrammers (Apache 2.0). -->
+    <!-- The sidebar's mode and library icons (c) Blizzard Entertainment, via hs-manacost.ru, supplied by the owner (Graphite round 10) -->
+    <Resource Include="Assets\Nav\*.png" />
+    <!-- Game mode pictures of the library pages (c) Blizzard Entertainment, supplied by the owner (THIRD-PARTY-NOTICES.txt) -->
+    <Resource Include="Assets\ModeIcons\*.png" />
+    <!-- Expansion set symbols of the Collection page (c) Blizzard Entertainment, via hs-manacost.ru, supplied by the owner (THIRD-PARTY-NOTICES.txt) -->
+    <Resource Include="Assets\SetSymbols\*.png" />
+    <!-- Manrope, Rubik: SIL Open Font License 1.1. Material Design Icons: Pictogrammers (Apache 2.0). -->
     <Resource Include="Assets\Fonts\*.ttf" />
     <!-- The theme source is also kept as text so other colour themes can be built from it at runtime. -->
     <EmbeddedResource Include="Themes\Theme.xaml" LogicalName="Hearthpulse.Theme.xaml" />
@@ -59,5 +70,6 @@
   </ItemGroup>
 
   <Import Project="..\Hearthpulse.Presentation\Hearthpulse.Presentation.projitems" />
+  <Import Project="..\ReplayPlayer.targets" />
 
 </Project>

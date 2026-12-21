@@ -156,11 +156,12 @@ public sealed partial class HistoryStore
         + " FROM games";
 
     /// <summary>
-    /// The list columns plus <c>opponent_archetype</c> (the other card columns stay NULL): what the profile upload sends.
+    /// The list columns plus <c>mulligan</c>, <c>opponent_cards</c> and <c>opponent_archetype</c> (the draws and plays
+    /// stay NULL): what the profile upload sends.
     /// </summary>
     private static readonly string UploadSelect = "SELECT "
         + string.Join(", ", FirstColumns.Concat(AddedColumns.Select(c => c.Name))
-            .Select(c => CardColumns.Contains(c) && c != "opponent_archetype" ? $"NULL AS {c}" : c))
+            .Select(c => c is "cards_drawn" or "cards_played" ? $"NULL AS {c}" : c))
         + " FROM games";
 
     /// <summary>
@@ -229,6 +230,26 @@ public sealed partial class HistoryStore
             using var command = connection.CreateCommand();
             command.CommandText = "SELECT COUNT(*) FROM games WHERE result <> 'Abandoned';";
             return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+        }
+    }
+
+    /// <summary>
+    /// How far a profile backfill has read (<see cref="PageForUpload"/>): the rows up to <paramref name="afterId"/> and
+    /// all rows it reads, imported games left out as there.
+    /// </summary>
+    public (int Done, int Total) UploadProgress(long afterId)
+    {
+        lock (_gate)
+        {
+            using var connection = Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT COUNT(*), COALESCE(SUM(CASE WHEN id <= $after THEN 1 ELSE 0 END), 0) FROM games "
+                + $"WHERE source NOT IN ('{Migration.HdtImport.Source}', '{Migration.FirestoneImport.Source}');";
+            command.Parameters.AddWithValue("$after", afterId);
+            using var reader = command.ExecuteReader();
+            return reader.Read()
+                ? (Convert.ToInt32(reader.GetInt64(1), CultureInfo.InvariantCulture), Convert.ToInt32(reader.GetInt64(0), CultureInfo.InvariantCulture))
+                : (0, 0);
         }
     }
 

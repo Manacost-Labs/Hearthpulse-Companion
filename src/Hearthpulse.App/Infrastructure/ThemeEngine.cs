@@ -22,7 +22,7 @@ public static partial class ThemeEngine
     private static string? _source;
 
     /// <summary>Brushes whose colour carries meaning never change.</summary>
-    [GeneratedRegex("x:Key=\"(Positive|Negative|Info|Rarity|Tier|ManaGem|PoolStat|Keyword|Tribe)")]
+    [GeneratedRegex("x:Key=\"(Positive|Negative|Info|Rarity|Tier|ManaGem|PoolStat|Keyword|Tribe|NavMode)")]
     private static partial Regex FixedKey();
 
     [GeneratedRegex("#([0-9A-Fa-f]{8}|[0-9A-Fa-f]{6})\\b")]
@@ -47,10 +47,6 @@ public static partial class ThemeEngine
     [GeneratedRegex("(<(?:CornerRadius|Thickness) x:Key=\"(Radius(?:Small|Medium|Large)|CardPadding)\">)[0-9.]+(</(?:CornerRadius|Thickness)>)")]
     private static partial Regex ShapeToken();
 
-    /// <summary>A plain corner radius in a control template (buttons, boxes, overlay cards): pills (999) and odd shapes stay.</summary>
-    [GeneratedRegex("CornerRadius=\"([3-9]|1[0-6])\"")]
-    private static partial Regex PlainRadius();
-
     public static void Apply(Application app, ThemeSpec theme) => Apply(app, theme, ThemeLook.Default);
 
     public static void Apply(Application app, ThemeSpec theme, ThemeLook look)
@@ -71,7 +67,14 @@ public static partial class ThemeEngine
         var merged = app.Resources.MergedDictionaries;
         merged.Clear();
         merged.Add(dictionary);
+        Applied?.Invoke(null, EventArgs.Empty);
     }
+
+    /// <summary>
+    /// A theme is in the app's resources: a page drawn by the web (the 3D replay's) takes the new colours from them, as
+    /// the windows built again do (docs/replay-3d.md, "In the app's colours").
+    /// </summary>
+    public static event EventHandler? Applied;
 
     public static ResourceDictionary Build(ThemeSpec theme) => Build(theme, ThemeLook.Default);
 
@@ -152,10 +155,6 @@ public static partial class ThemeEngine
             xaml = ShapeToken().Replace(xaml, m => look.Token(m.Groups[2].Value) is { } value
                 ? m.Groups[1].Value + value.ToString(CultureInfo.InvariantCulture) + m.Groups[3].Value
                 : m.Value);
-            if (look.SharpCorners)
-            {
-                xaml = PlainRadius().Replace(xaml, "CornerRadius=\"2\"");
-            }
         }
 
         if (!Motion.On)

@@ -41,7 +41,7 @@
                 </c:PageBanner>
                 <!-- Highest MMR, average placement, games, time played -->
                 <Border Name="TilesOverlap" Grid.Row="1" Classes="bannerOverlap">
-                    <ItemsControl Name="BgStatTiles" ItemsSource="{Binding BgStatTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,-12,-12" />
+                    <ItemsControl Name="BgStatTiles" ItemsSource="{Binding BgStatTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,1" />
                 </Border>
             </Grid>
 

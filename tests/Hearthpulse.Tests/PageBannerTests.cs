@@ -67,7 +67,7 @@ public sealed class PageBannerTests
         foreach (var window in new[] { WpfWindow, AvaloniaWindow })
         {
             var plates = Load(window).Descendants().Where(e => (string?)e.Attribute("BorderBrush") == "{StaticResource ContentEdge}").ToList();
-            Assert.Equal("16", (string?)Assert.Single(plates).Attribute("CornerRadius"));
+            Assert.Equal("{StaticResource RadiusLarge}", (string?)Assert.Single(plates).Attribute("CornerRadius"));
         }
     }
 
@@ -118,39 +118,39 @@ public sealed class PageBannerTests
         var plate = Part(Template(AvaloniaTheme), "PART_Plate");
         Assert.Equal("{TemplateBinding CornerRadius}", (string?)plate.Attribute("CornerRadius"));
         Assert.Equal("True", (string?)plate.Attribute("ClipToBounds"));
-        foreach (var selector in new[] { ".sharp c|PageBanner", ".sharp Border.kpiTile", ".sharp Border.segmentBar", ".dense c|PageBanner" })
+        foreach (var selector in new[] { ".rounded c|PageBanner", ".rounded Border.kpiTile", ".rounded Border.segmentBar", ".dense c|PageBanner" })
         {
             Assert.Single(avalonia.Elements(), e => (string?)e.Attribute("Selector") == selector);
         }
     }
 
     /// <summary>
-    /// WPF caches the banner's art layer as a bitmap (no mask re-blended on every scrolled frame), and the KPI row casts one
-    /// shadow for its four tiles (an effect on the overlap, none on a tile); Avalonia gives each tile over the banner a
-    /// box shadow, the tiles elsewhere none.
+    /// WPF caches the banner's art layer as a bitmap (no mask re-blended on every scrolled frame). Graphite (the mockup's KPI
+    /// strip) replaced the floating, shadowed KPI row over the banner's floor with a flat strip of cells flush under the
+    /// banner: the overlap shares the banner's bottom line (0,-1,0,0), nothing casts a shadow, and a cell is the card surface.
     /// </summary>
     [Fact]
-    public void The_art_is_cached_and_the_tile_row_casts_one_shadow()
+    public void The_art_is_cached_and_the_tile_row_is_a_flat_strip_under_the_banner()
     {
         var art = Part(Template(WpfLook), "PART_Art");
         Assert.Single(art.Elements(), e => e.Name.LocalName == "Grid.CacheMode" && e.Elements().Any(c => c.Name.LocalName == "BitmapCache"));
 
         var look = Load(WpfLook);
-        Assert.Equal("DropShadowEffect", Keyed(look, "KpiShadow").Name.LocalName);
-        Assert.Equal("{StaticResource KpiShadow}", Setter(Keyed(look, "BannerOverlap"), "Effect"));
-        Assert.Equal("24,-48,24,0", Setter(Keyed(look, "BannerOverlap"), "Margin"));
+        Assert.DoesNotContain(look.Descendants(), e => e.Name.LocalName == "DropShadowEffect");
+        Assert.Null(Setter(Keyed(look, "BannerOverlap"), "Effect"));
+        Assert.Equal("0,-1,0,0", Setter(Keyed(look, "BannerOverlap"), "Margin"));
         var wpf = Load(WpfTheme);
         Assert.Null(Setter(Keyed(wpf, "KpiTile"), "Effect"));
-        Assert.Equal("{StaticResource Surface2}", Setter(Keyed(wpf, "KpiTile"), "Background"));
+        Assert.Equal("{StaticResource CardFill}", Setter(Keyed(wpf, "KpiTile"), "Background"));
         Assert.Equal("{StaticResource GrooveFill}", Setter(Keyed(wpf, "SegmentBar"), "Background"));
 
         var avalonia = Load(AvaloniaTheme);
         XElement Styled(string selector) => avalonia.Elements().Single(e => (string?)e.Attribute("Selector") == selector);
-        Assert.Equal("BoxShadows", Keyed(avalonia, "KpiShadow").Name.LocalName);
-        Assert.Equal("{StaticResource KpiShadow}", Setter(Styled("Border.bannerOverlap Border.kpiTile"), "BoxShadow"));
+        Assert.DoesNotContain(avalonia.Descendants(), e => e.Name.LocalName == "BoxShadows");
+        Assert.DoesNotContain(avalonia.Elements(), e => (string?)e.Attribute("Selector") == "Border.bannerOverlap Border.kpiTile");
         Assert.Null(Setter(Styled("Border.kpiTile"), "BoxShadow"));
-        Assert.Equal("24,-48,24,0", Setter(Styled("Border.bannerOverlap"), "Margin"));
-        Assert.Equal("{StaticResource Surface2}", Setter(Styled("Border.kpiTile"), "Background"));
+        Assert.Equal("0,-1,0,0", Setter(Styled("Border.bannerOverlap"), "Margin"));
+        Assert.Equal("{StaticResource CardFill}", Setter(Styled("Border.kpiTile"), "Background"));
         Assert.Equal("{StaticResource GrooveFill}", Setter(Styled("Border.segmentBar"), "Background"));
     }
 
@@ -202,7 +202,7 @@ public sealed class PageBannerTests
 
     /// <summary>
     /// The text column ends 8 before the art box at every width, so the title and the subtitle never lie on the art; the
-    /// banner is at least 200 high; under 640 of its own width it is narrow (:tight): padding 16, a 24 title, the actions
+    /// banner is at least 136 high (Graphite: a denser page head, the KPI strip under it rather than over its floor); under 640 of its own width it is narrow (:tight): padding 16, a 24 title, the actions
     /// under the subtitle on the left.
     /// </summary>
     [Theory]
@@ -226,14 +226,15 @@ public sealed class PageBannerTests
 
             var narrow = width < 640;
             Assert.Equal(narrow, banner.IsNarrow);
-            Assert.True(banner.Bounds.Height >= 200);
+            Assert.True(banner.Bounds.Height >= 136);
             var (textRight, boxLeft) = Gap(banner);
             Assert.True(textRight <= boxLeft - 8 + 0.5, $"text ends at {textRight:0.0}, the art box starts at {boxLeft:0.0}");
             Assert.True(Named<Panel>(banner, "PART_ArtBox").Bounds.Width <= 640 + 0.5);
 
             var title = Named<TextBlock>(banner, "PART_Title");
             Assert.Equal(narrow ? 24 : 32, title.FontSize);
-            Assert.Equal(narrow ? 16 : 24, banner.Padding.Left);
+            // Graphite: the card padding (CardPadding) is 16, the narrow padding too.
+            Assert.Equal(16, banner.Padding.Left);
             var right = actions.TranslatePoint(default, banner)!.Value;
             var subtitle = Named<TextBlock>(banner, "PART_Subtitle");
             var under = subtitle.TranslatePoint(new Point(0, subtitle.Bounds.Height), banner)!.Value.Y;
@@ -298,8 +299,10 @@ public sealed class PageBannerTests
     });
 
     /// <summary>
-    /// A section heading (not centered) is its cookie and its title and nothing after: measured with room to spare it asks
-    /// for the icon, the 10 gap and the title only; its code draws the gold rules only in the centered variant.
+    /// A section heading (not centered) is its glyph and its title and nothing after: measured with room to spare it asks
+    /// for the icon, the 8 gap and the title only; its code draws the rules only in the centered variant. Graphite (the
+    /// mockup's card captions) made the title semibold in the UI font at the size plus 1 and the glyph an inline mark of the
+    /// size plus 3, without the cookie (was a bold display title and a cookie of 2.3 times the size, 10 before the title).
     /// </summary>
     [Fact]
     public void A_heading_is_its_icon_and_title_without_a_rule() => LocBindingTests.Headless.Run(() =>
@@ -309,16 +312,17 @@ public sealed class PageBannerTests
         {
             const string Text = "Где вы финишируете";
             var title = new FormattedText(Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold), 16, Brushes.Black).Width;
+                new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold), 14, Brushes.Black).Width;
             var plain = new Ornament { Text = Text, Size = 13 };
             var iconed = new Ornament { Text = Text, Size = 13, Icon = "\U000F012A" };
             var window = new Window { Width = 900, Height = 120, Content = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { plain, iconed } } };
             window.Resources["DisplayFont"] = FontFamily.Default;
+            window.Resources["UiFont"] = FontFamily.Default;
             window.Show();
             PageRowsPanelAvaloniaTests.Settle(window);
 
             Assert.Equal(title, plain.Bounds.Width, 1);
-            Assert.Equal(title + Math.Round(13 * 2.3) + 10, iconed.Bounds.Width, 1);
+            Assert.Equal(title + Math.Round(13 + 3.0) + 8, iconed.Bounds.Width, 1);
             window.Close();
         }
         finally
@@ -339,7 +343,7 @@ public sealed class PageBannerTests
 
     /// <summary>
     /// The dense look is a class switched on the window at run time: the padding changes at the same size (the banner's
-    /// 200 minimum holds it), and the text column follows, 8 before the art box, both ways.
+    /// 136 minimum holds it), and the text column follows, 8 before the art box, both ways.
     /// </summary>
     [Fact]
     public void The_text_column_follows_the_dense_look_switched_on_the_fly() => LocBindingTests.Headless.Run(() =>
@@ -357,7 +361,7 @@ public sealed class PageBannerTests
             {
                 window.Classes.Set("dense", dense);
                 PageRowsPanelAvaloniaTests.Settle(window);
-                Assert.Equal(dense ? 16 : 24, banner.Padding.Left);
+                Assert.Equal(dense ? 12 : 16, banner.Padding.Left);
                 Assert.Equal(size, banner.Bounds.Size);
                 var (textRight, boxLeft) = Gap(banner);
                 Assert.InRange(boxLeft - textRight, 7.5, 9.5);
@@ -457,17 +461,18 @@ public sealed class PageBannerTests
     });
 
     /// <summary>
-    /// Popups and the share pictures keep the gold rim (PopupEdge, CardEdge as it was before the banner): their edge is
-    /// their only border. CardEdge, the Border tone, is for the main window's cards only.
+    /// Popups and the share pictures keep a rim of their own (PopupEdge, CardEdge as it was before the banner): their edge
+    /// is their only border. CardEdge, the Border tone, is for the main window's cards only. Graphite made the rim a flat
+    /// 1 px line in the strong line tone (#6E4E2C in Tavern terms, #363D49 in Graphite) instead of the old gold gradient.
     /// </summary>
     [Fact]
-    public void Popups_and_share_pictures_keep_their_gold_edge()
+    public void Popups_and_share_pictures_keep_their_own_edge()
     {
         foreach (var theme in new[] { WpfTheme, AvaloniaTheme })
         {
             var edge = Keyed(Load(theme), "PopupEdge");
-            Assert.Equal("LinearGradientBrush", edge.Name.LocalName);
-            Assert.Equal(["#A88146", "#765834", "#58412C"], edge.Elements().Select(s => (string)s.Attribute("Color")!));
+            Assert.Equal("SolidColorBrush", edge.Name.LocalName);
+            Assert.Equal("#6E4E2C", (string?)edge.Attribute("Color"));
         }
 
         var wpf = Load(WpfTheme).Elements().ToList();

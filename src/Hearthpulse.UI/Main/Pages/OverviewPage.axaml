@@ -18,29 +18,48 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <UserControl.Styles>
-        <!-- A recent game (GameRowTemplate, MainPages.axaml): the name and details (which wrap, so a long one takes a second
-             line instead of an ellipsis), then the facts in fixed cells; a tight row (narrower than 560) has the facts
-             (date, result, rating) flow on a line under the name and the details, which take the row's whole width, and
-             wrap when the date and the result do not fit side by side. -->
+        <!-- A recent game (GameRowTemplate, MainPages.axaml): a wide row is a table row (the hero and the mode with the
+             deck, then the opponent, rank, turns, rating, date and result in fixed cells under the head). Narrower than
+             the table (Border.gameTable.tight) the opponent, rank and turns cells go and the line under the name carries
+             them (GameRow.Summary, which wraps, so a long one takes a second line instead of an ellipsis); a tight row
+             (narrower than 560) has the facts (date, result, rating) flow on a line under the name and the details,
+             which take the row's whole width, and wrap when the date and the result do not fit side by side. -->
         <Style Selector="Grid.gameRow > StackPanel.gameTitle">
-            <Setter Property="Margin" Value="4,0,16,0" />
+            <Setter Property="Margin" Value="0,0,12,0" />
         </Style>
         <Style Selector="Grid.gameRow TextBlock.gameSummary">
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
+        <Style Selector="Border.gameTable.tight WrapPanel.gameFacts > :is(Control).gameExtra">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.gameHead.tight">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
         <!-- Each fact in a slot as high as the portrait, so it centres on the row as the cells of one grid row did -->
         <Style Selector="Grid.gameRow > WrapPanel.gameFacts">
             <Setter Property="Grid.Column" Value="2" />
-            <Setter Property="ItemHeight" Value="40" />
+            <Setter Property="ItemHeight" Value="32" />
+        </Style>
+        <Style Selector="WrapPanel.gameFacts > Panel.gameOpponent">
+            <Setter Property="Width" Value="72" />
+        </Style>
+        <Style Selector="WrapPanel.gameFacts > TextBlock.gameRank">
+            <Setter Property="Width" Value="104" />
+            <Setter Property="Padding" Value="0,0,12,0" />
+        </Style>
+        <Style Selector="WrapPanel.gameFacts > TextBlock.gameTurns">
+            <Setter Property="Width" Value="48" />
         </Style>
         <Style Selector="WrapPanel.gameFacts > TextBlock.gameWhen">
             <Setter Property="Width" Value="120" />
+            <Setter Property="Padding" Value="0,0,12,0" />
         </Style>
         <Style Selector="WrapPanel.gameFacts > Panel.gameResult">
-            <Setter Property="Width" Value="112" />
+            <Setter Property="Width" Value="96" />
         </Style>
         <Style Selector="WrapPanel.gameFacts > TextBlock.gameRating">
-            <Setter Property="Width" Value="56" />
+            <Setter Property="Width" Value="64" />
         </Style>
         <Style Selector="Grid.gameRow.tight > Border.gamePortrait">
             <Setter Property="Grid.RowSpan" Value="2" />
@@ -62,6 +81,9 @@
         <Style Selector="Grid.gameRow.tight > WrapPanel.gameFacts > :is(Control)">
             <Setter Property="Width" Value="NaN" />
         </Style>
+        <Style Selector="Grid.gameRow.tight > WrapPanel.gameFacts > TextBlock.gameWhen">
+            <Setter Property="Padding" Value="0" />
+        </Style>
         <Style Selector="Grid.gameRow.tight > WrapPanel.gameFacts > TextBlock.gameRating.none">
             <Setter Property="IsVisible" Value="False" />
         </Style>
@@ -74,6 +96,13 @@
         <Style Selector="Button.homeDeck">
             <Setter Property="Margin" Value="0,0,12,8" />
         </Style>
+        <!-- A banner opens its deck: its edge lights up under the pointer, as the other clickable cards do -->
+        <Style Selector="Button.homeDeck Border.homeDeckPlate">
+            <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
+        </Style>
+        <Style Selector="Button.homeDeck:pointerover Border.homeDeckPlate">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
+        </Style>
     </UserControl.Styles>
     <ScrollViewer Classes="page" VerticalScrollBarVisibility="Auto">
         <StackPanel>
@@ -82,11 +111,11 @@
                 <c:PageBanner Name="Banner" Title="{i:Loc Main.Nav.Home}" Subtitle="{i:Loc Banner.Home.Subtitle}" />
                 <Border Name="TilesOverlap" Grid.Row="1" Classes="bannerOverlap" IsVisible="{Binding OverviewTiles, Converter={StaticResource Truthy}}">
                     <ItemsControl Name="OverviewTilesList" ItemsSource="{Binding OverviewTiles}" ItemTemplate="{StaticResource StatTileTemplate}" ItemsPanel="{StaticResource TilesPanel}"
-                                  Margin="0,0,-12,0" />
+                                  Margin="0,0,1,0" />
                 </Border>
             </Grid>
 
-            <Border Name="SetupBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="12" Padding="17,13" Margin="0,0,0,24"
+            <Border Name="SetupBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusLarge}" Padding="17,13" Margin="0,0,0,24"
                     IsVisible="{Binding SetupWarning, Converter={StaticResource Truthy}}">
                 <Grid ColumnDefinitions="Auto,*">
                     <TextBlock Text="&#xF002A;" Classes="icon" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,12,0" />
@@ -98,9 +127,6 @@
             <Panel IsVisible="{Binding Migration.ShowOnHome}">
                 <mg:MigrationCard DataContext="{Binding Migration}" Margin="0,0,0,24" />
             </Panel>
-
-            <!-- December and January: the year in review is ready (Main/Share) -->
-            <sh:YearReviewBanner />
 
             <!-- Until the first game is recorded: three steps (the first two follow the app's state) and the two things
                  worth doing before a match. The buttons are the existing import and layout actions. -->
@@ -179,6 +205,8 @@
                             <Button Content="{i:Loc Main.Home.ViewAll}" Classes="ghost" Padding="14,6" FontSize="{StaticResource FontSizeLabel}" Click="OnViewHistory" />
                         </StackPanel>
                     </Grid>
+                    <ContentControl ContentTemplate="{StaticResource GameHeadTemplate}" Content="{Binding}" ClipToBounds="False"
+                                    IsVisible="{Binding Recent, Converter={StaticResource Truthy}}" />
                     <ItemsControl ItemsSource="{Binding Recent}" ItemTemplate="{StaticResource OpenGameRow}" ClipToBounds="False" />
                     <ContentControl Classes="emptyState" Tag="&#xF02DA;" Content="{i:Loc Main.Home.NoGames}"
                                     IsVisible="{Binding Recent, Converter={StaticResource Truthy}, ConverterParameter=!}" />
@@ -186,6 +214,9 @@
                             HorizontalAlignment="Center" Margin="0,4,0,8" IsVisible="{Binding ShowGettingStarted}" />
                 </StackPanel>
             </Border>
+
+            <!-- December and January: the year in review is ready (Main/Share); a strip under the games, which come first -->
+            <sh:YearReviewBanner />
 
             <!-- Your decks (V3): the three decks played last as banners over their class hero's art; a click opens the deck -->
             <Border Classes="card" Margin="0,24,0,0" IsVisible="{Binding HomeDecks, Converter={StaticResource Truthy}}">
@@ -204,20 +235,23 @@
                                         ToolTip.Tip="{i:Loc Main.Home.OpenDeckTip}" AutomationProperties.Name="{Binding Name}"
                                         Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).OpenDeck}" CommandParameter="{Binding Key}">
                                     <!-- The key card's art in a square at its own proportions (256 px art in 104): never stretched -->
-                                    <Border Height="104" CornerRadius="{StaticResource RadiusLarge}" BorderBrush="{StaticResource CardEdge}" BorderThickness="1"
+                                    <Border Classes="homeDeckPlate" Height="104" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="1"
                                             Background="{StaticResource CardFill}" ClipToBounds="True">
                                         <Grid ColumnDefinitions="102,*">
                                             <Border Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding ArtCardId}" />
                                             <StackPanel Grid.Column="1" Margin="12,8,12,8">
                                                 <DockPanel>
-                                                    <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="{StaticResource RadiusLarge}" Margin="0,0,8,0" ClipToBounds="True"
+                                                    <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" Margin="0,0,8,0" ClipToBounds="True"
                                                             BorderBrush="{StaticResource AccentLine}" BorderThickness="1" Background="{StaticResource Surface3}"
                                                             i:CardArt.Portrait="{Binding HeroCardId}" />
                                                     <!-- Cut in the middle: the end ("Охотник на демонов 3" and "… 2") tells two versions apart -->
                                                     <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}"
                                                                TextTrimming="PrefixCharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Name}" />
                                                 </DockPanel>
-                                                <TextBlock Text="{Binding Line}" Classes="caption" Margin="0,4,0,8" />
+                                                <!-- The win rate in its result colour, the games muted -->
+                                                <TextBlock Classes="caption tabular" Margin="0,4,0,8" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Line}">
+                                                    <Run Text="{Binding WinRate, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding WinKey, Converter={StaticResource KeyBrush}}" /><Run Text="{Binding Games, Mode=OneWay}" /><Run Text="{Binding FewNote, Mode=OneWay}" />
+                                                </TextBlock>
                                                 <!-- The mana curve, 0 to 7+ -->
                                                 <ItemsControl ItemsSource="{Binding Curve}" Height="24" HorizontalAlignment="Left">
                                                     <ItemsControl.ItemsPanel>
@@ -250,7 +284,14 @@
                     <!-- Reading the game client is off: one reason line over the earlier games' rating; without them the chart says it -->
                     <TextBlock DockPanel.Dock="Top" Text="{Binding RatingOffReason}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
                                IsVisible="{Binding HomeRatingOffShown}" />
-                    <c:RatingChart Points="{Binding RatingPoints}" EmptyText="{Binding BgRatingEmpty}" Height="200" />
+                    <!-- Fewer than two points (Graphite): a compact box with the glyph and why there is no line, not 200 empty pixels -->
+                    <Border Name="BgRatingEmptyBox" Classes="emptyBox" DockPanel.Dock="Top" IsVisible="{Binding !HasRatingLine}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="&#xF012A;" Classes="icon" FontSize="20" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding BgRatingEmpty}" Classes="caption" TextWrapping="Wrap" MaxWidth="440" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <c:RatingChart Points="{Binding RatingPoints}" EmptyText="{Binding BgRatingEmpty}" Height="200" IsVisible="{Binding HasRatingLine}" />
                 </DockPanel>
             </Border>
         </StackPanel>

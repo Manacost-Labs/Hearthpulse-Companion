@@ -70,7 +70,7 @@ public sealed partial class OverlayViewModel : Observable
     private string _deckRecord = string.Empty;
     private string _deckCounts = string.Empty;
     private SyncList<DeckTile> _deck = new();
-    private bool _showChance = true;
+    private bool _showChance;
 
     public string DeckName { get => _deckName; private set => Set(ref _deckName, value); }
     /// <summary>The deck's record or its archetype's meta win rate; empty without either (no line).</summary>

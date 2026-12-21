@@ -28,7 +28,9 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         viewModel.PropertyChanged += OnViewModelChanged;
         viewModel.HistoryRequested += ShowHistoryGame;
+        viewModel.WhatsNewRequested += ShowUpdateNotes;
         viewModel.PanelToggled += OnPanelToggled;
+        AttachClipboard(listen: true);
         InitSettingsTools(viewModel);
         // The Settings page is built on its first visit and opens on the tab shown last (AppSettings.SettingsTab); the
         // setup wizard when it first opens.
@@ -160,7 +162,9 @@ public partial class MainWindow : Window
         StopBuildingSettingsTabs();
         _viewModel.PropertyChanged -= OnViewModelChanged;
         _viewModel.HistoryRequested -= ShowHistoryGame;
+        _viewModel.WhatsNewRequested -= ShowUpdateNotes;
         _viewModel.PanelToggled -= OnPanelToggled;
+        AttachClipboard(listen: false);
         ReleaseSettingsTools();
         base.OnClosed(e);
     }
@@ -241,7 +245,7 @@ public partial class MainWindow : Window
     }
 
     private void SyncStatus() =>
-        StatusDot.Fill = (Brush)FindResource(_viewModel.MemoryAttached ? "Positive" : _viewModel.HearthstoneRunning ? "Accent" : "Faint");
+        StatusDot.Fill = (Brush)FindResource(_viewModel.MemoryAttached ? "Positive" : "Faint");
 
     /// <summary>True while the Standard or Wild page (or a deck page standing in for it) is open.</summary>
     private bool ConstructedShown => NavStandard.IsChecked == true || NavWild.IsChecked == true;

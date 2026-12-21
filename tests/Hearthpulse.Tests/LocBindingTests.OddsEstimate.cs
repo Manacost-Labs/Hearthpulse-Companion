@@ -120,6 +120,8 @@ public sealed partial class LocBindingTests
             Assert.InRange(compact.Height, 40, 64);
             Assert.InRange(compact.Width, 320, 420);
             Assert.Contains("lethal", card.Classes);
+            // Graphite: the danger is a 2 px red bar along the card's top, not a red outline
+            Assert.True(panel.FindControl<Border>("LethalBar")!.IsVisible);
             var strip = new[] { "StripDealt", "StripKill", "StripLethal", "StripTaken" }.Select(n => panel.FindControl<Border>(n)!).ToList();
             Assert.All(strip, m => Assert.True(m.IsEffectivelyVisible, m.Name));
             Assert.All(strip, m => Assert.True(OverlayHit.GetInteractive(m), m.Name));

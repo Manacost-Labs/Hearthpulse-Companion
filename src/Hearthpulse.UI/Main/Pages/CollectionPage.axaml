@@ -19,7 +19,7 @@
 
             <!-- A sum tile: the stats' KPI card (label, big value, caption; no gold rule) with its own tip; its words wrap, never cut -->
             <DataTemplate x:Key="CollectionSumTile" x:DataType="m:CollectionSumTile">
-                <Border Classes="kpiTile" Margin="0,0,12,12" ToolTip.Tip="{Binding Tip}"
+                <Border Classes="kpiTile" Margin="0,0,-1,-1" ToolTip.Tip="{Binding Tip}"
                         AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Value}">
                     <StackPanel>
                         <TextBlock Text="{Binding Label}" Classes="label" TextWrapping="Wrap" />
@@ -29,33 +29,39 @@
                 </Border>
             </DataTemplate>
 
-            <!-- A set's tile: name and percent, its bar, playable and unique counts, the dust line, rarities 2x2 -->
+            <!-- A set's tile (Graphite: a flat card, square bars): name and percent, its bar, playable and unique counts, the dust
+                 line, rarities 2x2 each with its square colour mark and bar -->
             <DataTemplate x:Key="CollectionSetTile" x:DataType="m:CollectionSetView">
-                <Border Classes="card tile setTile" Classes.complete="{Binding Complete}" Padding="16,12" Margin="0,0,12,12" AutomationProperties.Name="{Binding A11y}">
+                <Border Classes="card setTile" Classes.complete="{Binding Complete}" Padding="16,12" Margin="0,0,12,12" AutomationProperties.Name="{Binding A11y}">
                     <StackPanel>
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="{Binding Name}" Classes="h2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <!-- The game's set symbol (downloaded into the image cache; hidden without one, the name alone) -->
+                            <Border Opacity="{Binding ArtOpacity}" VerticalAlignment="Center">
+                                <Image Classes="setSymbol" RenderOptions.BitmapInterpolationMode="HighQuality" i:SetSymbol.Set="{Binding Set}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="h2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"
                                        ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{Binding Percent}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeHeadline}"
-                                       Foreground="{StaticResource StatText}" Margin="12,0,0,0" VerticalAlignment="Top" />
+                            <TextBlock Grid.Column="2" Text="{Binding Percent}" Classes="setPercent" Classes.done="{Binding Complete}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"
+                                       FontSize="{StaticResource FontSizeHeadline}" Margin="12,0,0,0" VerticalAlignment="Top" />
                         </Grid>
                         <TextBlock Text="{Binding Group}" Classes="caption" IsVisible="{Binding HasGroup}" />
-                        <ProgressBar Classes="shareBar fill" Value="{Binding Fraction}" Margin="0,8,0,0" Opacity="{Binding ArtOpacity}" />
+                        <ProgressBar Classes="flat" Value="{Binding Fraction}" Margin="0,8,0,0" Opacity="{Binding ArtOpacity}" />
                         <UniformGrid Classes="fixed" Columns="2" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc CollectionPage.Set.Playable}" Classes="label" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Playable}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" />
+                                <TextBlock Text="{Binding Playable}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" />
                             </StackPanel>
                             <StackPanel>
                                 <TextBlock Text="{i:Loc CollectionPage.Set.Unique}" Classes="label" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Unique}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}" />
+                                <TextBlock Text="{Binding Unique}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" />
                             </StackPanel>
                         </UniformGrid>
                         <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0">
                             <TextBlock Text="{Binding DustGlyph}" Classes="icon dustGlyph" Classes.done="{Binding Complete}" FontSize="{StaticResource FontSizeLead}"
                                        Margin="0,0,8,0" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="1" Text="{Binding Dust}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            <Border Grid.Column="2" Classes="pill" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip.Tip="{i:Loc CollectionPage.Set.EstimateTip}"
+                            <!-- Graphite: "estimate" as a muted word, no chip box -->
+                            <Border Grid.Column="2" Background="Transparent" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip.Tip="{i:Loc CollectionPage.Set.EstimateTip}"
                                     IsVisible="{Binding Estimate}">
                                 <TextBlock Text="{i:Loc Collection.Mark.Estimate}" Classes="caption" />
                             </Border>
@@ -77,11 +83,11 @@
                                     <!-- The rarity's colour always comes with its name -->
                                     <StackPanel Margin="0,0,12,8" Background="Transparent" ToolTip.Tip="{Binding Tip}">
                                         <Grid ColumnDefinitions="Auto,*">
-                                            <Ellipse Width="8" Height="8" Fill="{Binding Rarity, Converter={StaticResource KeyBrush}}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <Rectangle Width="8" Height="8" Fill="{Binding Rarity, Converter={StaticResource KeyBrush}}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="label" TextTrimming="CharacterEllipsis" />
                                         </Grid>
                                         <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-                                            <ProgressBar Classes="shareBar" Height="4" MinHeight="4" Foreground="{Binding Rarity, Converter={StaticResource KeyBrush}}"
+                                            <ProgressBar Classes="flat" Height="4" Foreground="{Binding Rarity, Converter={StaticResource KeyBrush}}"
                                                          Value="{Binding Fraction}" VerticalAlignment="Center" Opacity="{Binding ArtOpacity}" />
                                             <TextBlock Grid.Column="1" Text="{Binding Count}" Classes="caption" FontWeight="SemiBold" Margin="8,0,0,0" />
                                         </Grid>
@@ -112,11 +118,11 @@
                 </StackPanel>
             </DataTemplate>
 
-            <!-- A coin: the coin card's art in a gold-rimmed circle (a placeholder glyph without the card), its name -->
+            <!-- A coin: the coin card's art in a circle with a 1 px line (a placeholder glyph without the card), its name -->
             <DataTemplate x:Key="CollectionCoinTile" x:DataType="m:CollectionItemView">
                 <StackPanel Width="112" Margin="0,0,12,16" Background="Transparent" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding A11y}">
                     <Panel Width="80" Height="80">
-                        <Border CornerRadius="40" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2" Opacity="{Binding ArtOpacity}">
+                        <Border CornerRadius="40" Background="{StaticResource Surface4}" BorderBrush="{StaticResource CardEdge}" BorderThickness="1" Opacity="{Binding ArtOpacity}">
                             <Panel>
                                 <TextBlock Text="&#xF0695;" Classes="icon" FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource Faint}" HorizontalAlignment="Center"
                                            VerticalAlignment="Center" IsVisible="{Binding !HasArt}" />
@@ -181,9 +187,9 @@
                     <Border Grid.RowSpan="2" Width="48" Height="48" Margin="0,0,12,0" CornerRadius="24" Background="{StaticResource Surface4}" ClipToBounds="True"
                             VerticalAlignment="Center" i:CardArt.Portrait="{Binding HeroCardId}" Opacity="{Binding ArtOpacity}" IsVisible="{Binding HasPortrait}" />
                     <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="h2" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding Count}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeTitle}"
+                    <TextBlock Grid.Column="2" Text="{Binding Count}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}"
                                Margin="12,0,0,0" VerticalAlignment="Center" />
-                    <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="shareBar fill" Value="{Binding Fraction, Mode=OneWay}" Margin="0,8,0,0"
+                    <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="flat" Value="{Binding Fraction, Mode=OneWay}" Margin="0,8,0,0"
                                  Opacity="{Binding ArtOpacity}" />
                 </Grid>
             </DataTemplate>
@@ -192,6 +198,7 @@
     <UserControl.Styles>
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsStyles.axaml" />
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/LibraryLook.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/GraphitePages.axaml" />
         <!-- The set tiles: two columns, one in the compact layout ("fixed": MainView leaves the grid's columns to these styles) -->
         <Style Selector="UniformGrid.setGrid">
             <Setter Property="Columns" Value="2" />
@@ -199,9 +206,25 @@
         <Style Selector="m|MainView.compact UniformGrid.setGrid">
             <Setter Property="Columns" Value="1" />
         </Style>
-        <!-- A complete set: the best edge on its tile and the check in the accent -->
+        <!-- A complete set: the best edge on its tile, the check in the accent and the percent in the positive colour -->
         <Style Selector="Border.setTile.complete">
             <Setter Property="BorderBrush" Value="{StaticResource BestEdge}" />
+        </Style>
+        <Style Selector="TextBlock.setPercent">
+            <Setter Property="Foreground" Value="{StaticResource StatText}" />
+        </Style>
+        <!-- A set's symbol beside its name: 24 units, a little under full strength; hidden until the symbol loads -->
+        <Style Selector="Image.setSymbol">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Opacity" Value="0.9" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock.setPercent.done">
+            <Setter Property="Foreground" Value="{StaticResource Positive}" />
         </Style>
         <Style Selector="TextBlock.dustGlyph">
             <Setter Property="Foreground" Value="{StaticResource Muted}" />
@@ -251,14 +274,18 @@
             <ContentControl Name="Status" Content="{Binding CollectionPageStatus}" ContentTemplate="{StaticResource LibraryStatusLine}" Focusable="False"
                             IsVisible="{Binding HasCollectionPageStatus}" />
 
-            <ContentControl Name="Empty" Classes="emptyState" Tag="{Binding CollectionPageEmptyGlyph}" Content="{Binding CollectionPageEmpty}"
-                            AutomationProperties.LiveSetting="Polite" IsVisible="{Binding HasCollectionPageEmpty}" />
+            <!-- Nothing to show: one muted line beside the collection's small art -->
+            <DockPanel IsVisible="{Binding HasCollectionPageEmpty}">
+                <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-collection.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                <ContentControl Name="Empty" Classes="emptyState" Tag="{Binding CollectionPageEmptyGlyph}" Content="{Binding CollectionPageEmpty}"
+                                AutomationProperties.LiveSetting="Polite" IsVisible="{Binding HasCollectionPageEmpty}" />
+            </DockPanel>
 
-            <!-- ===== Expansions: the filter's sum, its bar, then a tile per set (newest first) ===== -->
+            <!-- ===== Expansions: the filter's sum, its bar along the strip's lower line, then a tile per set (newest first) ===== -->
             <StackPanel Name="SetsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionSetsShown}">
                 <ItemsControl ItemsSource="{Binding CollectionSum}" ItemTemplate="{StaticResource CollectionSumTile}" ItemsPanel="{StaticResource StatsKpiPanel}"
-                              Margin="0,0,-12,0" />
-                <ProgressBar Classes="shareBar fill" Value="{Binding CollectionSumFraction, Mode=OneWay}" Margin="0,4,0,24" Opacity="{Binding CollectionArtOpacity}"
+                              Margin="0,0,1,1" />
+                <ProgressBar Classes="flat" Value="{Binding CollectionSumFraction, Mode=OneWay}" Margin="0,-1,0,24" Opacity="{Binding CollectionArtOpacity}"
                              AutomationProperties.Name="{i:Loc CollectionPage.Sum.Playable}" />
                 <ItemsControl ItemsSource="{Binding CollectionSets}" ItemTemplate="{StaticResource CollectionSetTile}" Margin="0,0,-12,0">
                     <ItemsControl.ItemsPanel>
@@ -299,7 +326,7 @@
             <!-- ===== Coins: the owned count and its bar, every coin in one card ===== -->
             <StackPanel Name="CoinsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionCoinsShown}">
                 <TextBlock Text="{Binding CollectionCoinsOwned}" Classes="caption" />
-                <ProgressBar Classes="shareBar fill" Value="{Binding CollectionCoinsOwnedFraction, Mode=OneWay}" Margin="0,8,0,16" Opacity="{Binding CollectionArtOpacity}"
+                <ProgressBar Classes="flat" Value="{Binding CollectionCoinsOwnedFraction, Mode=OneWay}" Margin="0,8,0,16" Opacity="{Binding CollectionArtOpacity}"
                              AutomationProperties.Name="{Binding CollectionCoinsOwned}" />
                 <Border Classes="card">
                     <ItemsControl ItemsSource="{Binding CollectionCoins}" ItemTemplate="{StaticResource CollectionCoinTile}">
@@ -315,7 +342,7 @@
             <!-- ===== Card backs: the owned count and its bar, the groups as chips, one group's backs ===== -->
             <StackPanel Name="BacksView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionBacksShown}">
                 <TextBlock Text="{Binding CollectionBacksOwned}" Classes="caption" />
-                <ProgressBar Classes="shareBar fill" Value="{Binding CollectionBacksOwnedFraction, Mode=OneWay}" Margin="0,8,0,16" Opacity="{Binding CollectionArtOpacity}"
+                <ProgressBar Classes="flat" Value="{Binding CollectionBacksOwnedFraction, Mode=OneWay}" Margin="0,8,0,16" Opacity="{Binding CollectionArtOpacity}"
                              AutomationProperties.Name="{Binding CollectionBacksOwned}" />
                 <Border Classes="segmentBar" HorizontalAlignment="Left" Margin="0,0,0,16">
                     <ItemsControl ItemsSource="{Binding CollectionBackGroups}" ItemsPanel="{StaticResource ChoiceWrap}">

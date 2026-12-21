@@ -16,6 +16,9 @@ public sealed record LobbyRating(int Place, string Name, bool Named, string Valu
 {
     public bool HasTip => Tip.Length > 0;
 
+    /// <summary>The rating is an exact number; "…", "—" and "&lt;8,000" are shown muted (Graphite, review 7).</summary>
+    public bool Exact => Value.Length > 0 && char.IsAsciiDigit(Value[0]);
+
     /// <summary>Every second line of the table carries the zebra shade.</summary>
     public bool Shaded { get; init; }
 }

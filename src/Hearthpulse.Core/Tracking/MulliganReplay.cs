@@ -81,8 +81,23 @@ public static class MulliganReplay
             .Select((id, i) => new OfferedCard(100 + i, id, cards.NameOf(id), cards.Get(id)?.Cost ?? 0))
             .ToList();
         var deck = rows.ToDictionary(r => r.Id, r => r.Copies, StringComparer.Ordinal);
+
+        // The deck panel lists the collected deck as the tracker would during the mulligan: the dealt copies are out of it.
+        const int DeckCount = 27;
+        IReadOnlyList<DeckCardRow> deckRows = rows
+            .Select(r =>
+            {
+                var left = r.Copies - hand.Count(c => c.CardId == r.Id);
+                return new DeckCardRow(r.Id, cards.NameOf(r.Id), cards.Get(r.Id)?.Cost ?? 0, left, r.Copies, cards.Get(r.Id)?.Rarity ?? string.Empty,
+                    (double)left / DeckCount, false);
+            })
+            .OrderBy(r => r.Cost).ThenBy(r => r.Name, StringComparer.CurrentCulture)
+            .ToList();
+
+        // A made-up deck name (the player's own in a game): the archetype in the interface language, so a Russian render reads Russian.
+        var deckName = Localization.Loc.IsRussian ? ArchetypeNames.RussianLabel(guide.Name) : guide.Name;
         return MulliganGuide.Compute(guide, hand, deck, opponentClass: null, goingFirst: null, guide.Name) is { } view
-            ? new ConstructedView(1, "C'Thun Warlock", true, "HERO_07", "WARLOCK", "HERO_08", "MAGE", null, [], 27, 3, [], [], 26, 4, 0, null, null) { Mulligan = view }
+            ? new ConstructedView(1, deckName, true, "HERO_07", "WARLOCK", "HERO_08", "MAGE", null, deckRows, DeckCount, 3, [], [], 26, 4, 0, null, null) { Mulligan = view }
             : null;
     }
 

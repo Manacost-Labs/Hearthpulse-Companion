@@ -75,6 +75,9 @@ internal static class MatchArrowLayout
 
     public const double MaxBend = 48;
 
+    /// <summary>The arrow's opacity where it passes under the step bar ("Turn 5 · Opponent"): the caption stays readable.</summary>
+    public const double UnderCaption = 0.18;
+
     /// <summary>The theme brushes: the shaft and head by whose step it is, the shade under them.</summary>
     public static string StrokeBrush(bool local) => local ? "Accent" : "Accent2";
 
@@ -199,4 +202,31 @@ internal static class MatchFeedLayout
     /// brought in first: it was out of sight, so it comes to a third of the way down, wherever bringing it in left it.
     /// </summary>
     public static double Brought(double offset, double viewport, double top) => Math.Max(0, offset + top - viewport / 3);
+
+    /// <summary>
+    /// The offset <paramref name="to"/> moved onto a row's top edge, so the feed's first visible row is never cut in half
+    /// under its header: the nearer of the edges of the built row under it (above on a tie), as long as the step's row
+    /// (<paramref name="rowTop"/>..<paramref name="rowBottom"/>, in the list's own coordinates) stays fully in view; else
+    /// <paramref name="to"/> unchanged. <paramref name="rowTops"/> are the built rows' tops in the list's coordinates.
+    /// </summary>
+    public static double Snap(double to, double viewport, IEnumerable<double> rowTops, double rowTop, double rowBottom)
+    {
+        bool Fits(double offset) => offset >= 0 && rowTop >= offset - 0.5 && rowBottom <= offset + viewport + 0.5;
+        var tops = rowTops.ToList();
+        var above = tops.Where(t => t <= to + 0.5).DefaultIfEmpty(double.NaN).Max();
+        var below = tops.Where(t => t > to + 0.5).DefaultIfEmpty(double.NaN).Min();
+        // The row under the offset must be built (a row top at or above it): the rows above the window are not, and the
+        // next built top may then be far below, which would move the step's row from a third down to the very top.
+        if (double.IsNaN(above))
+        {
+            return to;
+        }
+
+        var fitsAbove = Fits(above);
+        var fitsBelow = !double.IsNaN(below) && Fits(below);
+        return fitsAbove && fitsBelow ? (to - above <= below - to ? above : below)
+            : fitsAbove ? above
+            : fitsBelow ? below
+            : to;
+    }
 }

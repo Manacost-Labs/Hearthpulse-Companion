@@ -336,6 +336,7 @@ public sealed partial class MainViewModel
 
             _deckFamilies = data.Families;
             RaisePageHero();
+            RefreshCtSpotlight();
             _mergeSuggestions = data.Suggestions;
             _decksStale = false;
             Decks = data.Shown.Select(f => new DeckRow(
@@ -348,7 +349,8 @@ public sealed partial class MainViewModel
                     f.Record.WinRate ?? 0,
                     When(f.LastPlayed),
                     f.Main.DeckCode,
-                    f.Versions.Count > 1 ? Loc.P("Deck.VersionCount", f.Versions.Count) : string.Empty))
+                    f.Versions.Count > 1 ? Loc.P("Deck.VersionCount", f.Versions.Count) : string.Empty,
+                    ClassHero(f.PlayerClass)))
                 .ToList();
             HomeDecks = HomeDeck.Latest(data.Families, ClassHero, _cards);
             DeckSuggestions = data.ShownSuggestions.Select(s => new DeckSuggestionRow(

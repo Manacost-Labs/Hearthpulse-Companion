@@ -25,12 +25,16 @@ public partial class App
         double.TryParse(Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_HEIGHT"), System.Globalization.NumberStyles.Number,
             System.Globalization.CultureInfo.InvariantCulture, out var height) && height >= 400 ? height : null;
 
-    /// <summary><c>HEARTHPULSE_RENDER_ACCOUNT</c>: the sample account's state in the <c>account</c> group (connected, offline, ended).</summary>
+    /// <summary><c>HEARTHPULSE_RENDER_ACCOUNT</c>: the sample account's state in the <c>account</c> group (connected, offline, ended, ending, signedout, code, code-expired).</summary>
     private static string RenderAccountState =>
         Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_ACCOUNT")?.Trim().ToLowerInvariant() switch
         {
             "offline" => "offline",
             "ended" => "ended",
+            "ending" => "ending",
+            "signedout" => "signedout",
+            "code" => "code",
+            "code-expired" => "code-expired",
             _ => "connected",
         };
 
@@ -192,7 +196,7 @@ public partial class App
         if (RenderOnly("account"))
         {
             // The account center (Settings → Hearthpulse account) and the connection light, signed in as the in-memory
-            // sample "Render" (no network, no real token); HEARTHPULSE_RENDER_ACCOUNT=connected|offline|ended.
+            // sample "Render" (no network, no real token); HEARTHPULSE_RENDER_ACCOUNT=connected|offline|ended|ending|signedout|code|code-expired.
             var state = RenderAccountState;
             await _mainViewModel.ShowRenderAccountAsync(state);
             if (RenderWidth is { } accountWidth)
@@ -251,6 +255,16 @@ public partial class App
             await RenderConstructedTableOnlyAsync(folder);
         }
 
+        if (RenderOnly("replay3d"))
+        {
+            await RenderReplay3DAsync(folder);
+        }
+
+        if (RenderOnly("replaytab"))
+        {
+            await RenderReplayTabAsync(folder);
+        }
+
         if (RenderOnly("library"))
         {
             await RenderLibraryAsync(folder);
@@ -278,9 +292,15 @@ public partial class App
                 // The first step (the hero choice) on the Battlegrounds table card: below the fold of the page.
                 await Task.Delay(2500);
                 _main.UpdateLayout();
-                if (Named<System.Windows.Controls.Border>(_main, "BattlegroundsStepCard") is { } table)
+                if (Named<System.Windows.Controls.Border>(_main, "BattlegroundsStepCard") is { IsVisible: true } table)
                 {
                     SaveCard(table, Path.Combine(folder, "main-match-bg-table.png"));
+                }
+                else
+                {
+                    // No table (the replay file is gone): the page itself, its header and the missing-replay line, as the
+                    // Avalonia renderer keeps main-match-bg-full.png then.
+                    Save(_main, Path.Combine(folder, "main-match-bg-full.png"));
                 }
 
                 await RenderMatchBgStepsAsync(folder, _mainViewModel.MatchPage);
@@ -290,13 +310,26 @@ public partial class App
         }
     }
 
-    /// <summary><c>ctmatch</c>: the newest Constructed replay's table card two thirds in (the hero lines' health and armor).</summary>
+    /// <summary>
+    /// <c>ctmatch</c>: the newest Constructed replay's table card two thirds in (the hero lines' health and armor), then its
+    /// Decks tab (<c>main-match-decks</c>, <c>-full</c>: the deck rows). The newest game whose replay file is still there: a
+    /// game whose file the folder dropped opens without a table.
+    /// </summary>
     private async Task RenderConstructedTableOnlyAsync(string folder)
     {
-        if (_history.Recent(400).FirstOrDefault(g => g.Replay is not null && !g.IsBattlegrounds) is { } game
-            && await _mainViewModel.OpenMatchPageAsync(game.Key))
+        foreach (var game in _history.Recent(400).Where(g => g.Replay is not null && !g.IsBattlegrounds))
         {
+            if (!await _mainViewModel.OpenMatchPageAsync(game.Key))
+            {
+                continue;
+            }
+
             var page = _mainViewModel.MatchPage;
+            if (!page.IsConstructed)
+            {
+                continue;
+            }
+
             page.Frame = page.FrameMax * 2 / 3;
             await Task.Delay(2500);
             _main.UpdateLayout();
@@ -311,11 +344,20 @@ public partial class App
                 await File.WriteAllBytesAsync(Path.Combine(folder, "main-match-step-export.png"), Hearthpulse.App.Main.Match.MatchView.Encode(exported));
             }
 
+            page.ShowDecks = true;
+            await SaveMatchAsync(folder, "main-match-decks");
+            page.ShowReplay = true;
             page.Back.Execute(null);
+            return;
         }
+
+        Console.WriteLine("main-match-table, main-match-decks: skipped, no Constructed game with its replay file");
     }
 
-    /// <summary><c>main-brawl.png</c>: this week's classes (the API or its cache) and the data copy's Brawl games.</summary>
+    /// <summary>
+    /// <c>main-brawl.png</c>: this week's classes (the API or its cache) and the data copy's Brawl games;
+    /// <c>main-brawl-busy.png</c>: the same with the start-up busy line, which the Brawl banner carries under its subtitle.
+    /// </summary>
     private async Task RenderBrawlAsync(string folder)
     {
         await LoadBrawlMetaAsync();
@@ -323,5 +365,11 @@ public partial class App
         await Task.Delay(2500);
         _main.UpdateLayout();
         Save(_main, Path.Combine(folder, "main-brawl.png"));
+
+        _mainViewModel.Busy = Hearthpulse.Core.Localization.Loc.T("Host.Busy.LoadingCards");
+        await Task.Delay(800);
+        _main.UpdateLayout();
+        Save(_main, Path.Combine(folder, "main-brawl-busy.png"));
+        _mainViewModel.Busy = string.Empty;
     }
 }

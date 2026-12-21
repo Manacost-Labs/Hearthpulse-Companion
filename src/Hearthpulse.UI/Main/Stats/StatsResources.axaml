@@ -19,10 +19,10 @@
     </ItemsPanelTemplate>
 
     <!-- A KPI card (Border.kpiTile, Themes/Theme.axaml): label, big value (green or red with its sign), caption; no rule under
-         the label. Placed in a row with 12 between cards: the ItemsControl takes Margin="0,0,-12,4". Over the banner the row
-         goes into Border.bannerOverlap, which gives each card its shadow. -->
+         the label. Cells of one strip (1 px overlap, no gap): the ItemsControl takes Margin="0,0,1,1" plus the space under it.
+         Under the banner the row goes into Border.bannerOverlap. -->
     <DataTemplate x:Key="StatsTile" x:DataType="m:StatTile">
-        <Border Classes="kpiTile" Margin="0,0,12,12" ToolTip.Tip="{Binding Detail}">
+        <Border Classes="kpiTile" Margin="0,0,-1,-1" ToolTip.Tip="{Binding Detail}">
             <StackPanel>
                 <TextBlock Text="{Binding Label}" Classes="label" TextTrimming="CharacterEllipsis" />
                 <!-- The value scales down (never up) to the card's width instead of being cut ("8 ч 32 мин" in a quarter of the
@@ -105,21 +105,23 @@
                 </StackPanel>
                 <!-- Rows without a record (everyone's win rates by class) give its 64 px to the caption -->
                 <Panel Grid.Column="2" VerticalAlignment="Center" IsVisible="{Binding Record, Converter={StaticResource Truthy}}">
-                    <TextBlock Text="{Binding Record}" Classes="caption wide" Width="64" TextAlignment="Right" ToolTip.Tip="{i:Loc Stats.RecordTip}" />
+                    <TextBlock Text="{Binding Record}" Classes="caption wide tabular" Width="64" TextAlignment="Right" ToolTip.Tip="{i:Loc Stats.RecordTip}" />
                 </Panel>
                 <!-- Its width and the compact layout: StatRowStyles.axaml -->
                 <StackPanel Grid.Column="3" Classes="groupWin" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <!-- The win rate on a 0–100 % bar in its colour, a tick at 50 % -->
                         <Panel Classes="groupBar" Width="64" Height="11" VerticalAlignment="Center" Margin="0,0,8,0">
-                            <Border Height="7" CornerRadius="2" Background="{StaticResource Surface3}" />
-                            <Border Height="7" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding WinSign, Converter={StaticResource SignBrush}}"
+                            <Border Height="7" Background="{StaticResource Surface3}" />
+                            <Border Height="7" HorizontalAlignment="Left" Background="{Binding WinSign, Converter={StaticResource SignBrush}}"
                                     Width="{Binding WinFraction, Converter={StaticResource Fraction}, ConverterParameter=64}" />
                             <Border Width="1" HorizontalAlignment="Center" Background="{StaticResource Text}" Opacity="0.45" />
                         </Panel>
+                        <!-- A fixed 56 px for the rate (bar 64 + 8 + 56 + the cell's 4 px fill groupWin's 132): a wider rate
+                             ("61,8 %") no longer pushes its row's bar left, every bar starts at the same x -->
                         <Border Classes="markCell" Classes.best="{Binding WinBest}" Classes.worst="{Binding WinWorst}">
-                            <TextBlock Text="{Binding WinRate}" MinWidth="40" TextAlignment="Right" FontWeight="Bold"
-                                       Foreground="{Binding WinSign, Converter={StaticResource SignBrush}, ConverterParameter=text}" />
+                            <TextBlock Text="{Binding WinRate}" Width="56" TextAlignment="Right" FontWeight="Bold" ToolTip.Tip="{Binding WinTip}"
+                                       Foreground="{Binding WinKey, Converter={StaticResource KeyBrush}}" />
                         </Border>
                     </StackPanel>
                     <ContentControl Content="{Binding Vs}" ContentTemplate="{StaticResource VsGlobalTemplate}" HorizontalAlignment="Right" />
@@ -130,10 +132,10 @@
 
     <!-- Hover card of the Battlegrounds rating chart -->
     <DataTemplate x:Key="BgHoverCard" x:DataType="m:BgGamePoint">
-        <Border Width="474" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,12">
+        <Border Width="474" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,12">
             <StackPanel>
                 <Grid ColumnDefinitions="Auto,*,Auto">
-                    <Border Width="50" Height="50" CornerRadius="25" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
+                    <Border Width="50" Height="50" CornerRadius="25" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}" BorderThickness="1"
                             ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
                     <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
                         <TextBlock Text="{i:Loc Stats.Bg.PlayedAs}" Classes="label" FontSize="{StaticResource FontSizeSmall}" />
@@ -143,13 +145,13 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
                         <TextBlock Text="{i:Loc Stats.Bg.Place}" Classes="label" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Right" />
-                        <TextBlock Text="{Binding Place}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Right"
+                        <TextBlock Text="{Binding Place}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Right"
                                    Foreground="{Binding PlaceKey, Converter={StaticResource KeyBrush}}" />
                     </StackPanel>
                 </Grid>
                 <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                     <TextBlock Text="MMR" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <TextBlock Text="{Binding ChartLabel}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeIcon}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ChartLabel}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeIcon}" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding Delta}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" Margin="8,0,0,0" VerticalAlignment="Center"
                                Foreground="{Binding DeltaValue, Converter={StaticResource SignBrush}}" />
                 </StackPanel>
@@ -207,9 +209,9 @@
 
     <!-- Hover card of the rank chart -->
     <DataTemplate x:Key="CtHoverCard" x:DataType="m:CtGamePoint">
-        <Border Width="270" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,12">
+        <Border Width="270" Background="{StaticResource OverlayPanelSolid}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,12">
             <Grid ColumnDefinitions="Auto,*">
-                <Border Width="46" Height="46" CornerRadius="23" Background="{StaticResource Surface4}" VerticalAlignment="Top" BorderBrush="{StaticResource GoldTrim}"
+                <Border Width="46" Height="46" CornerRadius="23" Background="{StaticResource Surface4}" VerticalAlignment="Top" BorderBrush="{StaticResource Border}"
                         BorderThickness="1" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
                 <StackPanel Grid.Column="1" Margin="12,0,0,0">
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" />

@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.UI.Infrastructure;
 
@@ -82,6 +83,8 @@ public partial class MatchView : UserControl
         {
             _window.PropertyChanged += OnWindowChanged;
         }
+
+        AttachCopy(_model);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -92,7 +95,47 @@ public partial class MatchView : UserControl
             _window = null;
         }
 
+        AttachCopy(null);
         base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>"3D replay": the game in its own window from the step on screen, or the window already open for it.</summary>
+    private void OnReplay3D(object? sender, RoutedEventArgs e) => OpenReplay3DAsync().Forget("3D replay window");
+
+    private async Task OpenReplay3DAsync()
+    {
+        if (_model is { } model && await model.Replay3DAsync().ConfigureAwait(true) is { } replay)
+        {
+            ReplayPlayerWindow.Open(replay, TopLevel.GetTopLevel(this) as Window);
+        }
+    }
+
+    /// <summary>
+    /// The 3D board's "window" button: the game in its own window from the board's step, and the page back on the table
+    /// there (one player drawing at a time).
+    /// </summary>
+    private void OnInline3DWindow(object? sender, int step) => OpenInline3DWindowAsync(step).Forget("3D replay window from the board");
+
+    /// <summary>The window button by the switch: the board's view reads its step first.</summary>
+    private void OnInline3DWindowButton(object? sender, RoutedEventArgs e) => Inline3D.RequestWindow();
+
+    private async Task OpenInline3DWindowAsync(int step)
+    {
+        if (_model is not { } model)
+        {
+            return;
+        }
+
+        if (step >= 0)
+        {
+            model.Frame = step;
+        }
+
+        model.MoveInline3DToWindow();
+        if (await model.Replay3DAsync().ConfigureAwait(true) is { } replay)
+        {
+            ReplayPlayerWindow.Open(replay, TopLevel.GetTopLevel(this) as Window);
+        }
     }
 
     /// <summary>The window hidden to the tray (its <c>Hide()</c>): the playback stops instead of drawing steps nobody sees.</summary>
@@ -120,7 +163,8 @@ public partial class MatchView : UserControl
     /// </summary>
     private void OnPlayerKey(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || _model is not { ShowReplay: true } model || model.TurnsOpen || TurnBox.IsDropDownOpen)
+        // On the 3D board the keys are the page's own.
+        if (e.Handled || _model is not { ShowReplay: true, ShowInline3D: false } model || model.TurnsOpen || TurnBox.IsDropDownOpen)
         {
             return;
         }
@@ -256,15 +300,29 @@ public partial class MatchView : UserControl
         {
             model.PropertyChanged += OnModelChanged;
         }
+
+        if (this.IsAttachedToVisualTree())
+        {
+            AttachCopy(model);
+        }
     }
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MatchViewModel.ShowReplay))
+        if (e.PropertyName == nameof(MatchViewModel.ShowInline3D))
+        {
+            FocusPlayer();
+        }
+        else if (e.PropertyName == nameof(MatchViewModel.ShowReplay))
         {
             _feedRowOutOfWindow = false;
             FocusPlayer();
             Dispatcher.UIThread.Post(() => KeepCurrentFeedRowInView(bringIn: true), DispatcherPriority.Loaded);
+        }
+        else if (e.PropertyName == nameof(MatchViewModel.RequestedRound) && _model?.RequestedRound is { } round)
+        {
+            // The fight the Replay tab's badge opened: brought into view once the Rounds tab is laid out.
+            Dispatcher.UIThread.Post(() => ShotRounds.ContainerFromItem(round)?.BringIntoView(), DispatcherPriority.Loaded);
         }
         else if (e.PropertyName == nameof(MatchViewModel.ActionCurrentIndex) && _model is { ShowBattlegroundsTable: true })
         {
@@ -382,7 +440,12 @@ public partial class MatchView : UserControl
             : MatchFeedLayout.Offset(FeedScroll.Offset.Y, FeedScroll.Viewport.Height, top, at.Y + row.Bounds.Height);
         if (offset is { } to)
         {
-            FeedScroll.Offset = new Vector(0, to);
+            // Onto a row's top edge: the first row under the feed's header is shown whole, not cut in half.
+            var scrolled = FeedScroll.Offset.Y;
+            var tops = Feed.GetRealizedContainers().Where(c => c.IsVisible)
+                .Select(c => c.TranslatePoint(default, FeedScroll) is { } p ? p.Y + scrolled : double.NaN)
+                .Where(y => !double.IsNaN(y));
+            FeedScroll.Offset = new Vector(0, MatchFeedLayout.Snap(to, FeedScroll.Viewport.Height, tops, top + scrolled, at.Y + row.Bounds.Height + scrolled));
         }
 
         return true;
@@ -391,10 +454,17 @@ public partial class MatchView : UserControl
     /// <summary>The built row of a feed index, or null (not built: away from the view).</summary>
     private Control? FeedRow(int index) => Feed.ContainerFromIndex(index) is { IsVisible: true } row ? row : null;
 
-    /// <summary>The Replay tab on screen: the page takes the keyboard focus (unless a control in it already has it).</summary>
+    /// <summary>
+    /// The Replay tab on screen: the page takes the keyboard focus (unless a control in it already has it). On the 3D board
+    /// the board's page takes it, so the arrows step the board at once.
+    /// </summary>
     private void FocusPlayer()
     {
-        if (_model is { ShowReplay: true } && IsVisible && !IsKeyboardFocusWithin)
+        if (_model is { ShowReplay: true, ShowInline3D: true } && IsVisible)
+        {
+            Dispatcher.UIThread.Post(() => Inline3D.FocusPage(), DispatcherPriority.Input);
+        }
+        else if (_model is { ShowReplay: true } && IsVisible && !IsKeyboardFocusWithin)
         {
             Dispatcher.UIThread.Post(() => Focus(), DispatcherPriority.Input);
         }

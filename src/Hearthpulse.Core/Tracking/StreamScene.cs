@@ -25,7 +25,8 @@ public static class StreamScene
             Row("CS2_093", 4, 2, 2), Row("CS2_092", 4, 1, 2), Row("CS2_097", 4, 0, 2), Row("EX1_619", 2, 1, 2, "RARE"),
             Row("EX1_354", 8, 0, 1, "EPIC"), Row("EX1_383", 8, 1, 1, "LEGENDARY"),
         ];
-        return new ConstructedView(7, "Paladin", true, "HERO_04", "PALADIN", "HERO_09", "PRIEST", OpponentBattleTag, deck, 8, 6, [], [], 17, 5, 0,
+        // The deck name the client gives a new deck (its class, in the game's language): made up here, so in the interface language.
+        return new ConstructedView(7, Localization.Loc.T("Core.Class.PALADIN"), true, "HERO_04", "PALADIN", "HERO_09", "PRIEST", OpponentBattleTag, deck, 8, 6, [], [], 17, 5, 0,
             new RankInfo("FT_STANDARD", 5, 47, 0, 0), new RankInfo("FT_STANDARD", 5, 45, 0, 0));
     }
 

@@ -26,6 +26,7 @@
   "Deck.Tile.OnCoin": "On the coin",
   "Deck.Tile.OnCoinDetail": "{0}–{1} going second",
   "Deck.Tile.VsMeta": "vs Meta",
+  "Deck.Tile.VsMetaDetail": "Archetype: {0}",
 
   "Deck.Chart.Title": "Win rate over time",
   "Deck.Chart.Caption": "After each game",
@@ -37,7 +38,7 @@
 
   "Deck.Matchups.Title": "Matchups",
   "Deck.Matchups.Hint": "Click a matchup to see only those games below. Archetypes show when the opponent's cards told.",
-  "Deck.Matchups.Empty": "No opponents recorded yet.",
+  "Deck.Matchups.Empty": "No opponents recorded yet. Play a game with this deck and its matchups fill in here.",
 
   "Deck.Versions.Title": "Versions",
   "Deck.Versions.MainChip": "Main version",

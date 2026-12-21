@@ -9,6 +9,24 @@ public sealed record DeviceCode(string Code, string UserCode, Uri VerificationUr
 {
     /// <summary>The page to type the code on, without the scheme: "hearthpulse.net/connect".</summary>
     public string DisplayUri => (VerificationUri.Host + VerificationUri.AbsolutePath).TrimEnd('/');
+
+    /// <summary>The page the app opens: the one with the code filled in when the site named it, else the plain one.</summary>
+    public Uri OpenUri => VerificationUriComplete ?? VerificationUri;
+
+    /// <summary>When the code runs out (UTC): set by <see cref="AccountService"/> from its clock when the code arrives.</summary>
+    public DateTime ExpiresAt { get; init; } = DateTime.UtcNow.AddSeconds(ExpiresIn);
+
+    /// <summary>Time left to confirm the code at <paramref name="now"/>; zero once it ran out.</summary>
+    public TimeSpan Remaining(DateTime now) => ExpiresAt > now ? ExpiresAt - now : TimeSpan.Zero;
+
+    public bool Expired(DateTime now) => now >= ExpiresAt;
+
+    /// <summary>The countdown as the card shows it: "9:59", "0:05" (whole seconds, rounded up so "0:00" means gone).</summary>
+    public static string Countdown(TimeSpan left)
+    {
+        var seconds = left <= TimeSpan.Zero ? 0 : (long)Math.Ceiling(left.TotalSeconds);
+        return string.Create(CultureInfo.InvariantCulture, $"{seconds / 60}:{seconds % 60:00}");
+    }
 }
 
 /// <summary>An answer of the token endpoint.</summary>
@@ -111,6 +129,17 @@ public sealed class AccountClient(HttpClient http, string? baseUrl = null)
     /// <summary>The account page on the site, for when <c>/me</c> has not named one.</summary>
     public Uri DefaultProfileUrl => new(BaseUri.GetLeftPart(UriPartial.Authority) + "/?login");
 
+    /// <summary>Hosts besides the API's own (and their subdomains) that may carry the code confirmation page.</summary>
+    public static readonly IReadOnlyList<string> VerificationHosts = ["hs-manacost.ru"];
+
+    /// <summary>Whether the app may open <paramref name="page"/> as the sign-in page: the API's host, the sister site, or a subdomain of either.</summary>
+    public bool IsVerificationHost(Uri page)
+    {
+        var host = page.IdnHost;
+        return page.UserInfo.Length == 0 && VerificationHosts.Prepend(BaseUri.IdnHost).Any(h =>
+            host.Equals(h, StringComparison.OrdinalIgnoreCase) || host.EndsWith("." + h, StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary><c>POST /oauth/device/code</c>: a new device code and the user code to show.</summary>
     public async Task<DeviceCode> BeginAsync(CancellationToken cancellationToken = default)
     {
@@ -122,14 +151,16 @@ public sealed class AccountClient(HttpClient http, string? baseUrl = null)
             throw new AccountException("BAD_RESPONSE", "device authorization without code or https verification_uri");
         }
 
-        // The app opens this page itself; it must be the same site the tokens come from.
-        if (!string.Equals(verification.Host, BaseUri.Host, StringComparison.OrdinalIgnoreCase))
+        // The app opens this page itself: it must be the site the tokens come from (or a subdomain of it), or the
+        // project's sister site the server may move the page to. The address itself always comes from the server.
+        if (!IsVerificationHost(verification))
         {
             throw new AccountException("BAD_RESPONSE", "verification_uri on another host");
         }
 
-        return new DeviceCode(code, userCode, verification, Https(Text(root, "verification_uri_complete")),
-            Number(root, "expires_in") ?? 600, Number(root, "interval") ?? 5);
+        // The prefilled page is only a convenience: one on a foreign host is dropped, the plain page still works.
+        var complete = Https(Text(root, "verification_uri_complete")) is { } c && IsVerificationHost(c) ? c : null;
+        return new DeviceCode(code, userCode, verification, complete, Number(root, "expires_in") ?? 600, Number(root, "interval") ?? 5);
     }
 
     /// <summary>
@@ -250,7 +281,8 @@ public sealed class AccountClient(HttpClient http, string? baseUrl = null)
 
         var name = Text(user, "name") is { } n && !string.IsNullOrWhiteSpace(n) ? n.Trim() : "HeartPulse player";
         var subscription = root.TryGetProperty("subscription", out var s) ? Entitlements.Parse(s) : Entitlements.None;
-        return (new AccountUser(id, name, subscription), Https(Text(user, "profileUrl")));
+        return (new AccountUser(id, name, subscription) { AvatarInitials = AccountUser.Initials(Text(user, "avatarInitials"), name) },
+            Https(Text(user, "profileUrl")));
     }
 
     private async Task<AccountTokens> TokenAsync((string, string)[] fields, CancellationToken cancellationToken)

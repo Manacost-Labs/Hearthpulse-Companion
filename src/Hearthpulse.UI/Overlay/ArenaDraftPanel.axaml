@@ -71,7 +71,7 @@
             <TextBlock DockPanel.Dock="Top" Name="ArenaNoDataNote" Text="{Binding ArenaNoData}" FontSize="11" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
                        IsVisible="{Binding ArenaNoData, Converter={StaticResource Truthy}}" />
             <!-- The run's class: win rate, place among the classes, 7+ wins - one figure per column, never wrapped mid-number -->
-            <Border DockPanel.Dock="Top" Classes="statPlate" Margin="0,8,0,0" IsVisible="{Binding ArenaClassStats, Converter={StaticResource Truthy}}">
+            <Border DockPanel.Dock="Top" Classes="statPlate" Margin="-12,8,-12,0" IsVisible="{Binding ArenaClassStats, Converter={StaticResource Truthy}}">
                 <ItemsControl ItemsSource="{Binding ArenaClassStats}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -80,14 +80,16 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="o:ArenaStat">
-                            <StackPanel>
-                                <!-- Only the win rate has a tier colour; the other figures stay plain text -->
-                                <TextBlock Text="{Binding Value}" Classes="statValue" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}"
-                                           IsVisible="{Binding Tier, Converter={StaticResource Truthy}}" />
-                                <TextBlock Text="{Binding Value}" Classes="statValue" Foreground="{StaticResource Text}"
-                                           IsVisible="{Binding Tier, Converter={StaticResource Truthy}, ConverterParameter=!}" />
-                                <TextBlock Text="{Binding Label}" Classes="statLabel" />
-                            </StackPanel>
+                            <Border Classes="statCell">
+                                <StackPanel>
+                                    <!-- Only the win rate has a tier colour; the other figures stay plain text -->
+                                    <TextBlock Text="{Binding Value}" Classes="statValue" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}"
+                                               IsVisible="{Binding Tier, Converter={StaticResource Truthy}}" />
+                                    <TextBlock Text="{Binding Value}" Classes="statValue" Foreground="{StaticResource Text}"
+                                               IsVisible="{Binding Tier, Converter={StaticResource Truthy}, ConverterParameter=!}" />
+                                    <TextBlock Text="{Binding Label}" Classes="statLabel" />
+                                </StackPanel>
+                            </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -98,11 +100,11 @@
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                     <Panel Width="38" Height="38" VerticalAlignment="Center">
                         <c:Scallop Fill="{Binding ArenaAverageTier, Converter={StaticResource KeyBrush}}" Lobes="9" Depth="0.1" />
-                        <TextBlock Text="{Binding ArenaAverageTier}" FontFamily="{DynamicResource DisplayFont}" FontSize="17" FontWeight="Bold" Foreground="{StaticResource Ink}"
+                        <TextBlock Text="{Binding ArenaAverageTier}" FontFamily="{DynamicResource DisplayFont}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Panel>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding ArenaAverage}" FontFamily="{DynamicResource DisplayFont}" FontSize="22" FontWeight="Bold"
+                        <TextBlock Text="{Binding ArenaAverage}" FontFamily="{DynamicResource DisplayFont}" FontSize="22" FontWeight="SemiBold"
                                    Foreground="{Binding ArenaAverageTier, Converter={StaticResource KeyBrush}}" />
                         <TextBlock Text="{i:Loc Arena.Panel.Average}" FontSize="10.5" Foreground="{StaticResource Muted}" />
                     </StackPanel>
@@ -122,7 +124,7 @@
                                 <TextBlock Text="{Binding Count}" FontSize="9.5" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" />
                                 <!-- The costs of the offered cards are lit, so the curve shows where each would go -->
                                 <Panel Height="34">
-                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="2" Classes="curveBar" Classes.offered="{Binding Offered}" />
+                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}" Classes="curveBar" Classes.offered="{Binding Offered}" />
                                 </Panel>
                                 <TextBlock Text="{Binding Label}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,2,0,0"
                                            Classes="curveCost" Classes.offered="{Binding Offered}" />
@@ -170,7 +172,7 @@
                                     <c:ManaCost Width="20" Height="20" Text="{Binding Cost}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="1,0,0,0" />
                                     <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11.5" Margin="7,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Column="2" Text="{Binding Copies}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="4,0,0,0" />
-                                    <TextBlock Grid.Column="3" Text="{Binding Score}" FontFamily="{DynamicResource DisplayFont}" FontSize="11.5" FontWeight="Bold" TextAlignment="Right"
+                                    <TextBlock Grid.Column="3" Text="{Binding Score}" FontFamily="{DynamicResource DisplayFont}" FontSize="11.5" FontWeight="SemiBold" TextAlignment="Right"
                                                VerticalAlignment="Center" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" />
                                     <TextBlock Grid.Column="4" Text="{Binding Tier}" Classes="tierLetter" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" />
                                 </Grid>

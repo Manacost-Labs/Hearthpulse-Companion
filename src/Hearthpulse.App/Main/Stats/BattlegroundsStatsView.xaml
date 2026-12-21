@@ -20,7 +20,17 @@
                 <ColumnDefinition Width="24" />
                 <ColumnDefinition Width="*" MinWidth="300" />
             </Grid.ColumnDefinitions>
-            <Border Style="{StaticResource Card}" Visibility="{Binding BgRatingShown, Converter={StaticResource Vis}}">
+            <Border x:Name="BgRatingCard" Visibility="{Binding BgRatingShown, Converter={StaticResource Vis}}">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                        <!-- Too few rated games for a line: the rating card is only as tall as its one line -->
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BgRatingLine}" Value="False">
+                                <Setter Property="VerticalAlignment" Value="Top" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <DockPanel>
                     <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                         <c:Ornament Text="{i:Loc Stats.Bg.RatingTitle}" Icon="&#xF012A;" Size="13" HorizontalAlignment="Left" />
@@ -28,11 +38,12 @@
                     <!-- Reading the game client is off: the earlier games' rating stays under the one reason line, new games add none -->
                     <TextBlock DockPanel.Dock="Top" Text="{Binding RatingOffReason}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Visibility="{Binding BgRatingOffShown, Converter={StaticResource Vis}}" />
-                    <!-- No games in the period: one line instead of a tall empty chart, so the tier lists stay in view -->
-                    <ContentControl DockPanel.Dock="Top" Style="{DynamicResource EmptyState}" Tag="&#xF012A;" Content="{Binding BgRatingEmpty}"
-                                    Visibility="{Binding BgRatingChart, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                    <!-- No games in the period: one line instead of a tall empty chart, so the tier lists stay in view; the card
+                         then ends under it instead of stretching to the places card's height around nothing -->
+                    <ContentControl DockPanel.Dock="Top" Style="{DynamicResource EmptyState}" Tag="&#xF012A;" Content="{Binding BgRatingNote}"
+                                    Visibility="{Binding BgRatingLine, Converter={StaticResource Vis}, ConverterParameter=!}" />
                     <c:StatsLineChart x:Name="RatingChart" Height="250" Axis="Number" Points="{Binding BgRatingChart}" HoverTemplate="{StaticResource BgHoverCard}"
-                                      EmptyText="{Binding BgRatingEmpty}" Visibility="{Binding BgRatingChart, Converter={StaticResource Vis}}" />
+                                      EmptyText="{Binding BgRatingEmpty}" Visibility="{Binding BgRatingLine, Converter={StaticResource Vis}}" />
                 </DockPanel>
             </Border>
             <Border>
@@ -141,8 +152,8 @@
                                     <c:MiniBars Grid.Column="4" Height="32" Margin="16,0,0,0" Values="{Binding PlacesYou}" Compare="{Binding PlacesGlobal}" />
                                     <StackPanel Grid.Column="5" HorizontalAlignment="Right" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Border Width="56" Height="6" CornerRadius="3" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                <Border HorizontalAlignment="Left" CornerRadius="3" Background="{StaticResource Accent}"
+                                            <Border Width="56" Height="6" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                <Border HorizontalAlignment="Left" Background="{StaticResource Accent}"
                                                         Width="{Binding AverageFraction, Converter={StaticResource Fraction}, ConverterParameter=56}" />
                                             </Border>
                                             <TextBlock Text="{Binding AveragePlace}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}" />
@@ -151,8 +162,8 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="6" Width="110" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding DataContext.BgHeroAllColumns, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Vis}}">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Border Width="48" Height="6" CornerRadius="3" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                <Border HorizontalAlignment="Left" CornerRadius="3" Background="{StaticResource Accent}"
+                                            <Border Width="48" Height="6" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                <Border HorizontalAlignment="Left" Background="{StaticResource Accent}"
                                                         Width="{Binding PickFraction, Converter={StaticResource Fraction}, ConverterParameter=48}" />
                                             </Border>
                                             <TextBlock Text="{Binding PickRate}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}" />
@@ -170,5 +181,9 @@
                            TextWrapping="Wrap" Visibility="{Binding BgStatsNote, Converter={StaticResource Vis}}" />
             </StackPanel>
         </Border>
+
+        <!-- How often the fight forecast was right in the period's games (local; the match page's Rounds tab shows each fight) -->
+        <TextBlock x:Name="BgSimAccuracy" Text="{Binding BgSimAccuracy}" ToolTip="{Binding BgSimAccuracyTip}" Style="{StaticResource Caption}" Cursor="Help"
+                   TextWrapping="Wrap" Margin="0,-12,0,24" HorizontalAlignment="Left" Visibility="{Binding BgSimAccuracy, Converter={StaticResource Vis}}" />
     </StackPanel>
 </UserControl>

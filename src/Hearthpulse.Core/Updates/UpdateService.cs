@@ -36,7 +36,7 @@ public static partial class UpdateService
     /// <summary>The newest release's page, for a "Download" link when the release reply named no page of its own.</summary>
     public static Uri ReleasesPage { get; } = new($"https://github.com/{RepoOwner}/{RepoName}/releases/latest");
 
-    /// <summary>The running version (the Version property of every project), e.g. "0.4.0".</summary>
+    /// <summary>The running version, e.g. "0.4.0": the one source of the sidebar's version and Settings → About.</summary>
     public static string CurrentVersion { get; } = ReadCurrentVersion();
 
     /// <summary>Compares dotted versions, ignoring a leading "v" and any "-" or "+" suffix: older -1, same 0, newer 1.</summary>
@@ -237,6 +237,48 @@ public static partial class UpdateService
     internal static async Task<UpdateCheck> CheckForUpdateAsync(HttpClient http, UpdateTarget target, UpdateContext context,
         CancellationToken cancellationToken, bool repair = false)
     {
+        var api = await CheckApiAsync(http, target, context, cancellationToken, repair).ConfigureAwait(false);
+        if (api.Outcome != UpdateCheckOutcome.Failed)
+        {
+            return api;
+        }
+
+        // The API could not be asked: the signed latest.json of the newest release instead. Only a manifest a trusted key
+        // signed counts; anything else leaves the API's failure as the answer. GitHub's limit still decides when the
+        // API is asked next (RetryAfter is kept).
+        var fallback = await CheckFallbackAsync(http, target, context, cancellationToken, repair).ConfigureAwait(false);
+        return fallback is null ? api : fallback with { RetryAfter = api.RetryAfter };
+    }
+
+    /// <summary>The check through the fallback feed; null when it gives no trustworthy answer.</summary>
+    private static async Task<UpdateCheck?> CheckFallbackAsync(HttpClient http, UpdateTarget target, UpdateContext context,
+        CancellationToken cancellationToken, bool repair)
+    {
+        var release = await UpdateManifest.FetchAsync(http, context, cancellationToken).ConfigureAwait(false);
+        if (release is null)
+        {
+            return null;
+        }
+
+        var info = UpdateManifest.ToUpdate(release, target, RuntimeArchitecture(), LinuxFlavor(), CurrentVersion, context.Feed);
+        if (info is null && IsNewer(release.Version))
+        {
+            Diag.Info($"Update check (fallback): {release.Version} lists no {AssetName(release.Version, target, RuntimeArchitecture(), LinuxFlavor())}.");
+            return UpdateCheck.Of(UpdateCheckOutcome.UpToDate, null, () => Loc.F("Core.Update.NoFileYet", release.Version)) with { Source = UpdateSource.Fallback };
+        }
+
+        if (info is null || (!IsNewer(info.Version) && !repair))
+        {
+            return UpdateCheck.Of(UpdateCheckOutcome.UpToDate, null, () => Loc.F("Core.Update.UpToDate", CurrentVersion)) with { Source = UpdateSource.Fallback };
+        }
+
+        Diag.Info($"Update available (fallback feed): {info.Version} ({info.AssetName}).");
+        return UpdateCheck.Of(UpdateCheckOutcome.Available, info, () => Loc.F("Core.Update.Available", info.Version)) with { Source = UpdateSource.Fallback };
+    }
+
+    private static async Task<UpdateCheck> CheckApiAsync(HttpClient http, UpdateTarget target, UpdateContext context,
+        CancellationToken cancellationToken, bool repair)
+    {
         try
         {
             if (http.DefaultRequestHeaders.UserAgent.Count == 0)
@@ -392,8 +434,11 @@ public static partial class UpdateService
 
     private static string ReadCurrentVersion()
     {
-        var assembly = typeof(UpdateService).Assembly;
-        var informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        // The started app's version (Hearthpulse.App, Hearthpulse.Desktop: their csproj holds it), so the sidebar and
+        // Settings → About say the same in a local build too; this assembly when no Hearthpulse app started the process (tests)
+        var entry = Assembly.GetEntryAssembly();
+        var assembly = entry?.GetName().Name?.StartsWith("Hearthpulse", StringComparison.Ordinal) == true ? entry : typeof(UpdateService).Assembly;
+        var informational =assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         var version = informational is { Length: > 0 } ? informational : assembly.GetName().Version?.ToString(3);
         if (version is null or { Length: 0 })
         {

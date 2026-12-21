@@ -7,7 +7,7 @@ namespace Hearthpulse.Tests;
 
 /// <summary>
 /// The payload sent to hearthpulse.net against the site's contract (HeartPulse <c>docs/specs/player-game-stats.md</c>
-/// and the strict check <c>server/modules/playerGames/schema/gameSchema.ts</c>, site commit 0ac2bcf). The fixture is the
+/// and the strict check <c>server/modules/playerGames/schema/gameSchema.ts</c>, site commit 0ac2bcf; unchanged at 679f078e). The fixture is the
 /// spec's own example; history rows that describe the same games must map to the same names and values. Every
 /// generated payload also passes <see cref="ProfileEventSchema"/> (the site's check, ported into Core), and uses only documented fields.
 /// </summary>
@@ -108,8 +108,9 @@ public sealed class ProfileEventsContractTests
         var e = ProfileEvents.ForGame(ConstructedExample())!;
 
         Assert.Equal((string?)expected["occurredAt"], e.OccurredAt);
-        // The history has no stars within a level, no rank after the game (it is only read in game) and keeps the
-        // mulligan for the deck page: those example fields are not sent (docs/profile-upload.md).
+        // The history has no stars within a level and no rank after the game (it is only read at the start), and this row
+        // has no saved mulligan: those example fields are not sent (docs/profile-upload.md; the mulligan:
+        // ProfileEventsCardListsTests).
         AssertSameFields(expected["payload"]!.AsObject(), e.Payload, notSent: ["rankAfter", "playerMulligan", "rankBefore.stars"]);
         Assert.Null(ProfileEventSchema.Validate(e.Type, e.Payload));
     }

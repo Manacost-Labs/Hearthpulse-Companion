@@ -56,7 +56,8 @@ public sealed partial class MainViewModel : Observable
 
     public RelayCommand SetHistoryFilter { get; }
 
-    public string Version { get; } = "v" + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0");
+    /// <summary>The sidebar's version, from the same source as Settings → About (<see cref="VersionText"/>).</summary>
+    public string Version { get; } = "v" + Hearthpulse.Core.Updates.UpdateService.CurrentVersion;
 
     public string DataFolder { get; }
 
@@ -104,7 +105,17 @@ public sealed partial class MainViewModel : Observable
 
     /// <summary>Settings → About: Power.log lines the parser skipped since start (empty when none).</summary>
     public string ParseErrorsText { get => _parseErrorsText; private set => Set(ref _parseErrorsText, value); }
-    public string Busy { get => _busy; set => Set(ref _busy, value); }
+    public string Busy
+    {
+        get => _busy;
+        set
+        {
+            if (Set(ref _busy, value))
+            {
+                RaiseBusyPlace();
+            }
+        }
+    }
 
     // ---- history-derived ------------------------------------------------------------------
     private IReadOnlyList<GameRow> _recent = Array.Empty<GameRow>();
@@ -153,6 +164,7 @@ public sealed partial class MainViewModel : Observable
         _historyRows = null;
         Raise(nameof(HistoryRows));
         RaisePageHero();
+        RefreshMatchNeighbours();
     }
     public IReadOnlyList<StatTile> OverviewTiles { get => _overviewTiles; private set => Set(ref _overviewTiles, value); }
     public IReadOnlyList<RatingPoint> RatingPoints
@@ -163,9 +175,13 @@ public sealed partial class MainViewModel : Observable
             if (Set(ref _ratingPoints, value))
             {
                 Raise(nameof(HomeRatingOffShown));
+                Raise(nameof(HasRatingLine));
             }
         }
     }
+
+    /// <summary>Two points or more: Home draws the rating line; with fewer a compact empty box says why (Graphite).</summary>
+    public bool HasRatingLine => _ratingPoints.Count >= 2;
 
     /// <summary>Home shows the Battlegrounds rating and placement cards only once the mode has games to draw.</summary>
     public bool HasBgGames { get => _hasBgGames; private set => Set(ref _hasBgGames, value); }
@@ -332,18 +348,10 @@ public sealed partial class MainViewModel : Observable
                 BattlegroundsAdvisor.TierOf(h.AveragePlace)))
             .ToList();
 
-        var today = data.Recent.Where(g => g.StartedAt.Date == DateTime.Today && !g.IsAbandoned).ToList();
-        var todayBg = today.Where(g => g.IsBattlegrounds && g.Placement > 0).ToList();
-        // The ratings only for a player who has one: a "—" tile is a number nobody reads, and the others take its room.
-        // With reading the client off the solo tile stays and says the rating is not read (SoloRatingTiles).
-        _overviewOtherTiles =
-        [
-            .. (DuosRating == "—" ? (StatTile[])[] : [new StatTile(Loc.T("Main.Tile.DuosRating"), DuosRating, string.Empty)]),
-            new StatTile(Loc.T("Main.Tile.Today"), today.Count.ToString(CultureInfo.CurrentCulture),
-                todayBg.Count > 0 ? Loc.F("Main.Tile.BgAvg", todayBg.Average(g => g.Placement)) : today.Count > 0 ? $"{today.Count(g => g.Result == "Win")}–{today.Count(g => g.Result == "Loss")}" : string.Empty),
-            new StatTile(Loc.T("Main.Tile.AllTime"), HistoryCount.ToString("N0", CultureInfo.CurrentCulture), Loc.T("Main.Tile.GamesTracked")),
-        ];
-        OverviewTiles = [.. SoloRatingTiles(), .. _overviewOtherTiles];
+        // Graphite (the mockup's KPI strip): games, win rate, Battlegrounds place and rating, always the same four once a
+        // game is recorded; a figure with nothing behind it is a muted "—" with a short hint, not a large 0.
+        _overviewOtherTiles = HomeTiles(data.Recent, data.Total, DateTime.Today);
+        OverviewTiles = [.. _overviewOtherTiles, RatingTile()];
 
         await RefreshMyStatsAsync();
     }
@@ -368,6 +376,15 @@ public sealed partial class MainViewModel : Observable
         // A game recorded without its hero (an Arena or Underground Arena record that kept only the class) shows the
         // class's default hero, as a deck does, instead of an empty portrait and no name.
         var hero = g.HeroCardId is { Length: > 0 } ? g.HeroCardId : DeckString.ClassHero(g.PlayerClass) ?? string.Empty;
+        // The dense table's own cells: the mode with the deck (or the tavern tier), the opponent's class as its hero's
+        // portrait, the rank and the turns.
+        var mode = Unbroken(ModeOf(g));
+        var lead = bg
+            ? Unbroken(Loc.P("Main.Game.BgDetail", g.Turns, g.TavernTier).Split(" · ")[0])
+            : g.DeckName is { Length: > 0 } deckName ? Hearthpulse.Core.Stats.DeckName.Display(deckName) : null;
+        var line = string.IsNullOrEmpty(lead) ? mode : mode + GameRow.Separator + lead;
+        var opponent = string.IsNullOrEmpty(g.OpponentClass) ? string.Empty : OverlayViewModel.ClassName(g.OpponentClass);
+        var opponentHero = bg ? string.Empty : DeckString.ClassHero(g.OpponentClass) ?? string.Empty;
         return new GameRow(
             When(g.StartedAt),
             ModeOf(g),
@@ -378,7 +395,13 @@ public sealed partial class MainViewModel : Observable
             detail,
             g.RatingDelta is { } d ? (d >= 0 ? $"+{d}" : $"−{-d}") : string.Empty,
             g.RatingDelta ?? 0,
-            g.Key);
+            g.Key,
+            line,
+            opponentHero,
+            opponent.Length > 0 ? Loc.F("Main.Game.Vs", opponent) : string.Empty,
+            bg ? string.Empty : RankInfo.Localize(g.Rank) ?? string.Empty,
+            // A cell of its own under the "Turns" head: the number alone ("7"), right-aligned in tabular figures
+            g.Turns > 0 ? g.Turns.ToString(CultureInfo.CurrentCulture) : "—");
     }
 
     /// <summary>

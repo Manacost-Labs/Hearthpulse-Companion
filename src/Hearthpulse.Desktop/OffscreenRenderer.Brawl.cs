@@ -34,12 +34,16 @@ internal static partial class OffscreenRenderer
         double.TryParse(Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_HEIGHT"), System.Globalization.NumberStyles.Number,
             System.Globalization.CultureInfo.InvariantCulture, out var height) && height >= 400 ? height : null;
 
-    /// <summary><c>HEARTHPULSE_RENDER_ACCOUNT</c>: the sample account's state in the <c>account</c> group (connected, offline, ended).</summary>
+    /// <summary><c>HEARTHPULSE_RENDER_ACCOUNT</c>: the sample account's state in the <c>account</c> group (connected, offline, ended, ending, signedout, code, code-expired).</summary>
     private static string RenderAccountState =>
         Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_ACCOUNT")?.Trim().ToLowerInvariant() switch
         {
             "offline" => "offline",
             "ended" => "ended",
+            "ending" => "ending",
+            "signedout" => "signedout",
+            "code" => "code",
+            "code-expired" => "code-expired",
             _ => "connected",
         };
 
@@ -77,6 +81,7 @@ internal static partial class OffscreenRenderer
                 dataScroll.Offset = new Avalonia.Vector(0, 360);
             await Save(main, Path.Combine(folder, "main-source-data.png"));
         }
+        if (RenderOnly("replaytab")) await RenderReplayTabAsync(main, view, host, folder);
         if (RenderOnly("brawl"))
         {
             await RenderBrawlPageAsync(main, view, host, folder);
@@ -230,7 +235,7 @@ internal static partial class OffscreenRenderer
         if (RenderOnly("account"))
         {
             // The account center (Settings → Hearthpulse account) and the connection light, signed in as the in-memory
-            // sample "Render" (no network, no real token); HEARTHPULSE_RENDER_ACCOUNT=connected|offline|ended.
+            // sample "Render" (no network, no real token); HEARTHPULSE_RENDER_ACCOUNT=connected|offline|ended|ending|signedout|code|code-expired.
             var state = RenderAccountState;
             await host.Main.ShowRenderAccountAsync(state);
             if (RenderWidth is { } accountWidth)
@@ -345,6 +350,12 @@ internal static partial class OffscreenRenderer
         // The tables are built off the UI thread once the numbers are in.
         await Task.Delay(1000);
         await Save(main, Path.Combine(folder, "main-brawl.png"));
+
+        // main-brawl-busy.png: the start-up busy line, which the Brawl banner carries under its subtitle.
+        host.Main.Busy = Hearthpulse.Core.Localization.Loc.T("Host.Busy.LoadingCards");
+        await Task.Delay(800);
+        await Save(main, Path.Combine(folder, "main-brawl-busy.png"));
+        host.Main.Busy = string.Empty;
 
         var (width, height) = (main.Width, main.Height);
         main.Width = 420;

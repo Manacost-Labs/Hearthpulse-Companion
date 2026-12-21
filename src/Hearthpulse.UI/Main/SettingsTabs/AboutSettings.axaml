@@ -21,21 +21,44 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
+    </UserControl.Styles>
     <StackPanel>
-        <Border Classes="card" Margin="0,0,0,24">
+        <Border Classes="settingsSection" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.About.Title}" Icon="&#xF02FD;" Size="13" Margin="0,0,0,10" />
+                <c:Ornament Text="{i:Loc Settings.About.Title}" Size="12" Margin="0,0,0,10" />
                 <!-- The version and updates first: what players come here for; the description and credits under them -->
                 <TextBlock Text="{Binding VersionText}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" />
-                <TextBlock x:Name="UpdateStatusLine" Text="{Binding UpdateStatus}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="0,2,0,0" TextWrapping="Wrap" />
-                <!-- "Download" opens the release page of a newer version this copy will not install by itself -->
-                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button Classes="ghost" x:Name="UpdateCheckButton" Content="{i:Loc Settings.About.CheckNow}" Command="{Binding CheckUpdatesNow}" IsEnabled="{Binding CanCheckUpdates}"
-                            ToolTip.Tip="{i:Loc Settings.About.CheckNowTip}" Margin="0,0,8,0"
-                            IsVisible="{Binding UpdateCheckSupported}" />
-                    <Button Classes="ghost" x:Name="UpdateDownloadButton" Content="{Binding DownloadUpdateText}" Command="{Binding DownloadUpdate}"
-                            ToolTip.Tip="{i:Loc Settings.About.DownloadTip}" IsVisible="{Binding DownloadUpdateShown}" />
+                <TextBlock x:Name="UpdateStatusLine" Text="{Binding UpdateStatus}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="0,2,0,0" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+                <!-- When the last check finished and where releases come from -->
+                <TextBlock x:Name="UpdateLastCheckLine" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap"
+                           IsVisible="{Binding UpdateCheckSupported}">
+                    <Run Text="{Binding LastCheckText}" /><Run Text=" · " /><Run Text="{Binding UpdateChannelText}" />
+                </TextBlock>
+                <!-- A download in progress: the bar and how far it is -->
+                <StackPanel x:Name="UpdateProgressPanel" Margin="0,8,0,0" MaxWidth="360" HorizontalAlignment="Left" IsVisible="{Binding UpdateDownloading}">
+                    <ProgressBar x:Name="UpdateProgressBar" Classes="flat fill" Height="6" MinHeight="6" Minimum="0" Maximum="1" Value="{Binding UpdateProgressValue}"
+                                 IsIndeterminate="{Binding UpdateProgressIndeterminate}" Width="360" />
+                    <TextBlock Text="{Binding UpdateProgressText}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="0,4,0,0" />
                 </StackPanel>
+                <TextBlock x:Name="InstallAtExitLine" Text="{Binding InstallAtExitText}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="0,2,0,0" TextWrapping="Wrap"
+                           IsVisible="{Binding UpdateInstallsAtExit}" />
+                <!-- "Download" opens the release page of a newer version this copy will not install by itself -->
+                <WrapPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Classes="ghost primary" x:Name="UpdateRestartButton" Content="{i:Loc Settings.About.RestartNow}" Command="{Binding InstallUpdate}"
+                            ToolTip.Tip="{Binding UpdateText}" Margin="0,0,8,8" IsVisible="{Binding UpdateActionsShown}" />
+                    <Button Classes="ghost" x:Name="UpdateInstallAtExitButton" Content="{i:Loc Settings.About.InstallAtExit}" Command="{Binding InstallUpdateAtExit}"
+                            ToolTip.Tip="{i:Loc Settings.About.InstallAtExitTip}" Margin="0,0,8,8" IsVisible="{Binding UpdateActionsShown}" />
+                    <Button Classes="ghost" x:Name="UpdateCheckButton" Content="{i:Loc Settings.About.CheckNow}" Command="{Binding CheckUpdatesNow}" IsEnabled="{Binding CanCheckUpdates}"
+                            ToolTip.Tip="{i:Loc Settings.About.CheckNowTip}" Margin="0,0,8,8"
+                            IsVisible="{Binding UpdateCheckSupported}" />
+                    <Button Classes="ghost primary" x:Name="UpdateRetryButton" Content="{i:Loc Settings.About.Retry}" Command="{Binding RetryUpdate}"
+                            ToolTip.Tip="{i:Loc Settings.About.RetryTip}" Margin="0,0,8,8" IsVisible="{Binding UpdateRetryShown}" />
+                    <Button Classes="ghost" x:Name="UpdateDownloadButton" Content="{Binding DownloadUpdateText}" Command="{Binding DownloadUpdate}"
+                            ToolTip.Tip="{Binding DownloadUpdateTip}" Margin="0,0,8,8" IsVisible="{Binding DownloadUpdateShown}" />
+                </WrapPanel>
                 <!-- The button carries the state in its name; its title and chevron are not read again. -->
                 <Button x:Name="ReleaseNotesToggle" Classes="bare" Command="{Binding ToggleReleaseNotes}" HorizontalAlignment="Left" Margin="0,8,0,0" IsVisible="{Binding HasReleaseNotes}"
                         AutomationProperties.Name="{Binding ReleaseNotesToggleName}">
@@ -74,9 +97,9 @@
             </StackPanel>
         </Border>
         <!-- "Report a problem" (docs/report-a-problem.md); WPF twin: AboutSettings.xaml -->
-        <Border Name="FeedbackCard" Classes="card">
+        <Border Name="FeedbackCard" Classes="settingsSection">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Report.Card.Title}" Icon="&#xF0A30;" Size="13" Margin="0,0,0,12" />
+                <c:Ornament Text="{i:Loc Report.Card.Title}" Size="12" Margin="0,0,0,12" />
                 <TextBlock Text="{i:Loc Report.Card.Text}" TextWrapping="Wrap" Classes="caption" />
                 <Button Name="ReportProblemButton" Classes="ghost" Content="{i:Loc Report.Open}" Click="OnReportProblem"
                         ToolTip.Tip="{i:Loc Report.OpenTip}" HorizontalAlignment="Left" Margin="0,12,0,0" />

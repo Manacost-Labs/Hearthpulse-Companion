@@ -89,37 +89,54 @@ internal static partial class OffscreenRenderer
             ("overlay-game", v => v is { InCombat: false, Turn: >= 6, Shop.Count: >= 3 } && v.Opponents.Count(o => o.LastBoard.Count > 0) >= 3, 3),
             ("overlay-bg-counters", v => v is { IsHeroSelection: false, HeroCardId: not null, InCombat: false, Turn: >= 2, Counters.Count: > 0 }, 0),
         };
-        foreach (var (name, when, hover) in moments)
+        // As the app shows them (WPF: App.FollowBgHub at start): the lobby lists the history's latest games, the hub's
+        // tabs folded so the board is in sight - the data copy keeps whichever tab an earlier render left open.
+        host.Overlay.SetRecentBattlegrounds(await Task.Run(() => host.History.Recent(40, "Battlegrounds")));
+        var keptTab = settings.BgHubTab;
+        settings.BgHubTab = string.Empty;
+        try
         {
-            var battle = await Task.Run(() => host.ReplayLatestBattlegrounds(when));
-            if (battle is null)
-            {
-                Console.WriteLine($"{name}: no kept Battlegrounds log reaches this moment, skipped");
-                continue;
-            }
+            await RenderMomentsAsync();
+        }
+        finally
+        {
+            settings.BgHubTab = keptTab;
+        }
 
-            var advisor = new Core.Battlegrounds.BattlegroundsAdvisor { Meta = host.Meta };
-            var snapshot = LiveSnapshot.Empty with
+        async Task RenderMomentsAsync()
+        {
+            foreach (var (name, when, hover) in moments)
             {
-                Scene = "GAMEPLAY",
-                HearthstoneRunning = true,
-                InGame = true,
-                GameType = "GT_BATTLEGROUNDS",
-                Battlegrounds = advisor.Enrich(battle, rating, host.Cards),
-                Rating = rating is { } r ? new BattlegroundsRating(r, 0) : null,
-            };
-            host.Overlay.Update(snapshot, host.Cards, settings, null);
-            overlayView.Fit(1920, 1080);
-            overlayView.ShowLeaderboardSlot(hover);
-            await Save(overlay, Path.Combine(folder, name + ".png"));
-            if (name == "overlay-game")
-            {
-                // The popup stays on the narrower screens (it shares the top centre with the odds), then the leaderboard
-                // labels alone: they hide while the mouse is on a tile.
-                await SaveOtherScreensAsync(overlay, overlayView, folder, name);
+                var battle = await Task.Run(() => host.ReplayLatestBattlegrounds(when));
+                if (battle is null)
+                {
+                    Console.WriteLine($"{name}: no kept Battlegrounds log reaches this moment, skipped");
+                    continue;
+                }
+
+                var advisor = new Core.Battlegrounds.BattlegroundsAdvisor { Meta = host.Meta };
+                var snapshot = LiveSnapshot.Empty with
+                {
+                    Scene = "GAMEPLAY",
+                    HearthstoneRunning = true,
+                    InGame = true,
+                    GameType = "GT_BATTLEGROUNDS",
+                    Battlegrounds = advisor.Enrich(battle, rating, host.Cards),
+                    Rating = rating is { } r ? new BattlegroundsRating(r, 0) : null,
+                };
+                host.Overlay.Update(snapshot, host.Cards, settings, null);
                 overlayView.Fit(1920, 1080);
-                overlayView.ShowLeaderboardSlot(0);
-                await Save(overlay, Path.Combine(folder, "overlay-game-badges.png"));
+                overlayView.ShowLeaderboardSlot(hover);
+                await Save(overlay, Path.Combine(folder, name + ".png"));
+                if (name == "overlay-game")
+                {
+                    // The popup stays on the narrower screens (it shares the top centre with the odds), then the leaderboard
+                    // labels alone: they hide while the mouse is on a tile.
+                    await SaveOtherScreensAsync(overlay, overlayView, folder, name);
+                    overlayView.Fit(1920, 1080);
+                    overlayView.ShowLeaderboardSlot(0);
+                    await Save(overlay, Path.Combine(folder, "overlay-game-badges.png"));
+                }
             }
         }
     }

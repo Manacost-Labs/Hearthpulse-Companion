@@ -13,7 +13,7 @@ namespace Hearthpulse.Tests;
 /// Sending games to the hearthpulse.net profile without the network: a fake site answers <c>tracker/events/batch</c>,
 /// the queue lives in a temp folder, the clock is moved by hand and send passes are run directly.
 /// </summary>
-public sealed class ProfileUploadTests : IDisposable
+public sealed partial class ProfileUploadTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "hp-upload-" + Guid.NewGuid().ToString("N"));
     private readonly FakeSite _site = new();
@@ -40,14 +40,17 @@ public sealed class ProfileUploadTests : IDisposable
 
     private string QueuePath => Path.Combine(_dir, "profile-upload.json");
 
+    // The batch call on the HTTP client (it reads Retry-After); no jitter unless a test asks, so waits are exact.
     private ProfileUploader Uploader(Func<bool>? enabled = null, int backfillPage = ProfileUploader.BackfillPage,
-        Func<AccountSession, CancellationToken, Task<string?>>? accessToken = null, AccountActivity? activity = null) =>
-        new(new AccountClient(new HttpClient(_site), "https://site.test/api/v1/"),
+        Func<AccountSession, CancellationToken, Task<string?>>? accessToken = null, AccountActivity? activity = null,
+        IAccessTokenProvider? tokens = null, Func<double>? jitter = null) =>
+        new(new ProfileUploadClient(new HttpClient(_site), new Uri("https://site.test/api/v1/")),
             accessToken ?? ((expected, _) => Task.FromResult(expected == Session ? _token : null)),
-            () => Session, enabled ?? (() => _enabled), _history, new ProfileUploadQueue(QueuePath), activity)
+            () => Session, enabled ?? (() => _enabled), _history, new ProfileUploadQueue(QueuePath), activity, tokens)
         {
             UtcNow = () => _now,
             BackfillPageSize = backfillPage,
+            Jitter = jitter ?? (() => 0),
         };
 
     private static int _games;
@@ -125,25 +128,34 @@ public sealed class ProfileUploadTests : IDisposable
     }
 
     [Fact]
-    public async Task Games_are_sent_automatically_with_fresh_settings_until_the_switch_is_turned_off()
+    public async Task Games_are_sent_by_default_until_the_player_turns_the_switch_off()
     {
+        // On by default (owner, 2026-12-17): fresh settings, and a file without the switch, send with no question first.
         var settings = System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{}")!;
         Assert.True(settings.UploadGamesToProfile);
         Assert.True(new AppSettings().UploadGamesToProfile);
+        Assert.True(AppSettings.FromJson("{}").UploadGamesToProfile);
         var first = Saved(Ranked());
         var second = Saved(Ranked("Loss"));
+        var third = Saved(Ranked());
         var uploader = Uploader(() => settings.UploadGamesToProfile);
-
         uploader.OnGameFinished(Outcome(first));
         await uploader.PassAsync(CancellationToken.None);
         Assert.Single(Assert.Single(_site.Requests).Events);
 
+        // Turned off by the player: nothing more goes, not even past games.
         settings.UploadGamesToProfile = false;
         uploader.OnGameFinished(Outcome(second));
         await uploader.PassAsync(CancellationToken.None);
         Assert.False(uploader.StartBackfill());
         Assert.Single(_site.Requests);
         Assert.Equal(0, uploader.PendingCount);
+
+        // On again by the switch: the next game goes.
+        settings.UploadGamesToProfile = true;
+        uploader.OnGameFinished(Outcome(third));
+        await uploader.PassAsync(CancellationToken.None);
+        Assert.Equal(2, _site.Requests.Count);
     }
 
     [Fact]
@@ -725,6 +737,17 @@ public sealed class ProfileUploadTests : IDisposable
         public bool OmitAcknowledgements { get; set; }
         public Action<int>? AfterRequest { get; set; }
 
+        /// <summary>Batches larger than this, or holding <see cref="TooLargeEvent"/>, are refused with 413.</summary>
+        public int TooLargeOver { get; set; } = int.MaxValue;
+
+        public string? TooLargeEvent { get; set; }
+
+        /// <summary>The next answers' statuses, before any other rule (401, 429...).</summary>
+        public Queue<int> Script { get; } = new();
+
+        /// <summary>The <c>Retry-After</c> of every answer that is not a 202.</summary>
+        public System.Net.Http.Headers.RetryConditionHeaderValue? RetryAfter { get; set; }
+
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             if (Offline)
@@ -737,7 +760,9 @@ public sealed class ProfileUploadTests : IDisposable
             var body = await request.Content!.ReadAsStringAsync(cancellationToken);
             var events = JsonNode.Parse(body)!["events"]!.AsArray();
             var ids = events.Select(e => (string)e!["eventId"]!).ToList();
-            var status = Status != 202 ? Status
+            var status = Script.Count > 0 ? Script.Dequeue()
+                : Status != 202 ? Status
+                : events.Count > TooLargeOver || (TooLargeEvent is not null && ids.Contains(TooLargeEvent)) ? 413
                 : events.Count > RefuseBatchesOver || (RefuseEvent is not null && ids.Contains(RefuseEvent)) ? 400
                 : 202;
             Requests.Add((request.Headers.Authorization?.ToString() ?? string.Empty, body, [.. events.Select(e => e!.AsObject())], status));
@@ -754,6 +779,10 @@ public sealed class ProfileUploadTests : IDisposable
                     })]),
                 },
                 400 => new JsonObject { ["error"] = new JsonObject { ["code"] = "INVALID_BATCH", ["message"] = "bad" } },
+                401 => new JsonObject { ["error"] = new JsonObject { ["code"] = "UNAUTHORIZED", ["message"] = "token" } },
+                403 => new JsonObject { ["error"] = new JsonObject { ["code"] = "FORBIDDEN", ["message"] = "scope" } },
+                413 => new JsonObject { ["error"] = new JsonObject { ["code"] = "PAYLOAD_TOO_LARGE", ["message"] = "big" } },
+                429 => new JsonObject { ["error"] = new JsonObject { ["code"] = "RATE_LIMITED", ["message"] = "slow down" } },
                 _ => new JsonObject { ["error"] = new JsonObject { ["code"] = "SERVER_ERROR", ["message"] = "down" } },
             };
             if (status == 202 && ids.Where(Warn.ContainsKey).ToList() is { Count: > 0 } warned)
@@ -764,7 +793,13 @@ public sealed class ProfileUploadTests : IDisposable
                 })]);
             }
 
-            return new HttpResponseMessage((HttpStatusCode)status) { Content = new StringContent(answer.ToJsonString(), Encoding.UTF8, "application/json") };
+            var response = new HttpResponseMessage((HttpStatusCode)status) { Content = new StringContent(answer.ToJsonString(), Encoding.UTF8, "application/json") };
+            if (status != 202)
+            {
+                response.Headers.RetryAfter = RetryAfter;
+            }
+
+            return response;
         }
     }
 }

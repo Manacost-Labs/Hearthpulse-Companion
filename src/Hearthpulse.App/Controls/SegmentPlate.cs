@@ -27,8 +27,8 @@ public sealed class SegmentPlate : Border
     public static readonly DependencyProperty PlateOpacityProperty = DependencyProperty.Register(
         nameof(PlateOpacity), typeof(double), typeof(SegmentPlate), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    /// <summary>The plate's and the tint's corner radius (the theme's segment: 5, nested in the bar's 8).</summary>
-    private const double Corner = 5;
+    /// <summary>The plate's and the tint's corner radius: the theme segment's RadiusSmall (2 square, 4 rounded).</summary>
+    private double Corner => TryFindResource("RadiusSmall") is CornerRadius r ? r.TopLeft : 2;
 
     /// <summary>The hairline: 1 high on the plate's top edge, 6 in from each side, at half strength.</summary>
     private const double EdgeInset = 6;

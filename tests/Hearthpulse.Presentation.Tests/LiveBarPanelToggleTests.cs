@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Hearthpulse.App.Infrastructure;
@@ -42,10 +43,12 @@ public sealed class LiveBarPanelToggleTests
             var property = Assert.Single(bools, p => p.Name == toggle.Id);
             // Every panel starts shown but the Graveyard and the Likely deck, new panels over the game that wait to be turned on (docs/graveyard.md,
             // docs/opponent-deck.md), and the panels that repeat what the game shows: the turn timers, the end-of-game
-            // toast and the lobby list (AppSettings.OverlayDefaultsVersion).
+            // toast and the lobby list (AppSettings.OverlayDefaultsVersion); and the deck rows' draw-chance column, whose
+            // chance the row's hover caption shows (version 4).
             var initial = toggle.IsOn;
             Assert.Equal(toggle.Id is not (nameof(AppSettings.ShowGraveyard) or nameof(AppSettings.ShowLikelyDeck)
-                or nameof(AppSettings.ShowTurnTimer) or nameof(AppSettings.ShowGameToasts) or nameof(AppSettings.ShowLobbyPanel)), initial);
+                or nameof(AppSettings.ShowTurnTimer) or nameof(AppSettings.ShowGameToasts) or nameof(AppSettings.ShowLobbyPanel)
+                or nameof(AppSettings.ShowDrawChance)), initial);
             var before = bools.ToDictionary(p => p.Name, p => (bool)p.GetValue(wpf.Settings)!);
 
             toggle.Toggle.Execute(null);
@@ -87,7 +90,7 @@ public sealed class LiveBarPanelToggleTests
     }
 
     [Fact]
-    public void Wpf_bar_button_turns_the_settings_page_switch_and_saves_once()
+    public void Wpf_panels_menu_item_turns_the_settings_page_switch_and_saves_once()
     {
         Loc.Instance.SetLanguage(Loc.English);
         Exception? failure = null;
@@ -135,46 +138,39 @@ public sealed class LiveBarPanelToggleTests
         Dispatcher.PushFrame(frame);
         root.UpdateLayout();
 
-        // The bar: one button per quick panel, checked while the panel is on.
-        var buttons = Descendants<ToggleButton>(root).Where(b => b.DataContext is WpfToggle && b is not CheckBox).ToList();
-        Assert.Equal(model.QuickPanelToggles.Select(t => t.Id), buttons.Select(b => ((WpfToggle)b.DataContext).Id));
-        Assert.All(buttons, b => Assert.True(b.IsChecked));
-        Assert.All(buttons, b => Assert.True(b.ActualWidth > 0));
+        // Graphite (owner's round 10): the sidebar has no panel tiles any more, only the overlay switch and a "Panels…" link
+        // whose menu lists every panel. A menu item switches the panel's setting like the tile did.
+        Assert.DoesNotContain(Descendants<ToggleButton>(root), b => b.DataContext is WpfToggle && b is not CheckBox);
+        var menuButton = (Button)window.FindName("PanelsMenuButton");
+        Assert.True(menuButton.ActualWidth > 0);
+        // The menu binds the list when it opens (a context menu takes the button's data then).
+        Assert.Equal(nameof(model.PanelToggles), BindingOperations.GetBinding(menuButton.ContextMenu, ItemsControl.ItemsSourceProperty).Path.Path);
+        Assert.Null(window.FindName("ArrangeButton"));
+        Assert.Null(window.FindName("StreamerModeButton"));
 
-        // One row of tiles, no orphan; the card's actions on a row of their own under it.
-        var tops = buttons.Select(b => Math.Round(b.TranslatePoint(default, root).Y)).Distinct().ToList();
-        Assert.Single(tops);
-        var actions = new[] { "PanelsMenuButton", "ArrangeButton", "StreamerModeButton" }.Select(n => (FrameworkElement)window.FindName(n)).ToList();
-        Assert.Single(actions.Select(a => Math.Round(a.TranslatePoint(new Point(0, a.ActualHeight / 2), root).Y)).Distinct());
-        Assert.All(actions, a => Assert.True(a.TranslatePoint(default, root).Y >= tops[0] + buttons[0].ActualHeight, a.Name));
-        var deckButton = buttons.Single(b => ((WpfToggle)b.DataContext).Id == nameof(AppSettings.ShowDeckTracker));
-        Assert.Same(deckButton.FindResource("Accent"), deckButton.Foreground);
-
-        var timerButton = buttons.Single(b => ((WpfToggle)b.DataContext).Id == nameof(AppSettings.ShowTurnTimer));
+        var timer = model.PanelToggles.Single(t => t.Id == nameof(AppSettings.ShowTurnTimer));
         var pageSwitch = Descendants<CheckBox>(root).Single(c => Equals(c.Content, Loc.T("Widgets.Turn.Setting")));
         Assert.True(pageSwitch.IsChecked);
 
-        timerButton.IsChecked = false;
+        timer.Toggle.Execute(null);
         Assert.False(model.Settings.ShowTurnTimer);
         Assert.False(pageSwitch.IsChecked);
         Assert.Equal(1, saves);
-        Assert.Equal(Loc.F("Main.Live.PanelHidden", Loc.T("Main.Live.Panel.TurnTimer")), timerButton.ToolTip);
+        Assert.Equal(Loc.F("Main.Live.PanelHidden", Loc.T("Main.Live.Panel.TurnTimer")), timer.Tip);
 
-        // The settings page changes it back: the bar follows once told.
+        // The settings page changes it back: the menu follows once told.
         model.Settings.ShowTurnTimer = true;
         model.RefreshPanelToggles();
-        Assert.True(timerButton.IsChecked);
+        Assert.True(timer.IsOn);
 
-        // The overlay switched off: an on tile loses the accent and its tip says it waits for the overlay; it still switches.
+        // The overlay switched off: an on panel's tip says it waits for the overlay; it still switches.
         var overlaySwitch = (CheckBox)window.FindName("OverlaySwitch");
         overlaySwitch.IsChecked = false;
         overlaySwitch.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-        Assert.Same(deckButton.FindResource("Muted"), deckButton.Foreground);
-        Assert.True(deckButton.IsEnabled);
-        Assert.Equal(Loc.F("Main.Live.PanelOnOverlayOff", Loc.T("Main.Live.Panel.TurnTimer")), timerButton.ToolTip);
+        Assert.Equal(Loc.F("Main.Live.PanelOnOverlayOff", Loc.T("Main.Live.Panel.TurnTimer")), timer.Tip);
         overlaySwitch.IsChecked = true;
         overlaySwitch.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-        Assert.Same(deckButton.FindResource("Accent"), deckButton.Foreground);
+        Assert.Equal(Loc.F("Main.Live.PanelShown", Loc.T("Main.Live.Panel.TurnTimer")), timer.Tip);
         window.Close();
     }
 

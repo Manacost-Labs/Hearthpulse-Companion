@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
@@ -20,25 +21,34 @@ namespace Hearthpulse.Tests;
 public sealed partial class LocBindingTests
 {
     [Fact]
-    public void Busy_line_tip_carries_the_whole_message() => Headless.Run(() => WithMainView((view, model) =>
+    public void Busy_line_sits_in_the_banner_and_its_tip_carries_the_whole_message() => Headless.Run(() => WithMainView((view, model) =>
     {
+        // Shown, so the banners take their template and join the view's grid that shares the line (PageBanner.Busy).
+        ((Window)view.Parent!).Show();
         model.Busy = Loc.T("Host.Busy.GameNotFound");
         Dispatcher.UIThread.RunJobs();
 
-        var line = view.FindControl<DockPanel>("BusyLine")!;
+        // Home has a hero banner: the line is the banner's muted line under its subtitle, the top bar's stays hidden.
+        Assert.False(view.FindControl<DockPanel>("BusyLine")!.IsVisible);
+        var banner = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>().First(b => b.IsEffectivelyVisible);
+        var line = banner.GetVisualDescendants().OfType<DockPanel>().Single(d => d.Name == "PART_Busy");
         Assert.True(line.IsVisible);
         var shown = line.Children.OfType<TextBlock>().Last();
         Assert.Equal(model.Busy, shown.Text);
         Assert.Equal(Avalonia.Media.TextTrimming.CharacterEllipsis, shown.TextTrimming);
 
         var tip = Assert.IsType<StackPanel>(ToolTip.GetTip(line));
-        // A tooltip takes its owner's data context when it opens; unopened it is handed over here.
-        tip.DataContext ??= model;
+        // A tooltip takes its owner's data context (the banner) when it opens; unopened it is handed over here.
+        tip.DataContext ??= line.DataContext;
         Dispatcher.UIThread.RunJobs();
         var texts = tip.Children.OfType<TextBlock>().ToList();
         Assert.Equal(model.Busy, texts[0].Text);
         Assert.Equal(Avalonia.Media.TextWrapping.Wrap, texts[0].TextWrapping);
         Assert.Equal(Loc.T("Main.Busy.Tip"), texts[1].Text);
+
+        model.Busy = string.Empty;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(line.IsVisible);
     }));
 
     [Fact]
@@ -49,7 +59,7 @@ public sealed partial class LocBindingTests
         string[] cards =
         [
             "Settings.Gallery.Hint", "Overlay.Move.SettingsWindows", "Settings.Leaderboard.CaptionCrossPlatform",
-            "Twitch.Note", "Stream.Windows.Note", "Source.Health.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+            "Twitch.Note", "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
         ];
         var notes = view.FindControl<ScrollViewer>("PageSettings")!.GetLogicalDescendants().OfType<TextBlock>()
             .Where(t => t.Classes.Contains("cardNote")).ToList();
@@ -187,12 +197,12 @@ public sealed partial class LocBindingTests
         Assert.All(banners, b => Assert.False(b.IsVisible));
         Assert.All(headings, h => Assert.Equal(1, Opacity(h, groups[0].Parent!)));
 
-        // The live bar's panel buttons stay at full contrast whatever the overlay switch says.
-        var quick = view.FindControl<ItemsControl>("QuickPanels")!;
+        // The sidebar's panels link stays at full contrast and enabled whatever the overlay switch says.
+        var panels = view.FindControl<Button>("PanelsMenuButton")!;
         view.FindControl<CheckBox>("OverlaySwitch")!.IsChecked = false;
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(1, quick.Opacity);
-        Assert.True(quick.IsEnabled);
+        Assert.Equal(1, panels.Opacity);
+        Assert.True(panels.IsEnabled);
 
         // The opacity a control is drawn with, up to its card.
         static double Opacity(Control control, Avalonia.LogicalTree.ILogical card)
@@ -221,7 +231,6 @@ public sealed partial class LocBindingTests
                 var rows = card.GetLogicalDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("settingLabel")).ToList();
                 Assert.Equal(new[] { "Pages", "Back", "Hide", "Layout", "Refresh" }.Select(r => Loc.T("Settings.Shortcuts." + r)), rows.Select(r => r.Text));
                 Assert.All(new[] { "ShortcutHideRow", "ShortcutLayoutRow", "ShortcutRefreshRow" }, n => Assert.False(Named<Grid>(view, n)!.IsVisible));
-                Assert.Equal(Loc.T("Main.Live.ArrangeTipShort"), ToolTip.GetTip(view.FindControl<Button>("ArrangeButton")!));
                 Assert.Equal(Loc.T("Main.Live.OverlayTipShort"), ToolTip.GetTip(view.FindControl<CheckBox>("OverlaySwitch")!));
             });
 
@@ -236,7 +245,6 @@ public sealed partial class LocBindingTests
                 Assert.True(taken.IsVisible);
                 Assert.Equal(Loc.T("Settings.Shortcuts.Taken"), taken.Text);
                 Assert.False(Named<Grid>(view, "ShortcutRefreshRow")!.IsVisible);
-                Assert.Equal(Loc.T("Main.Live.ArrangeTipShort"), ToolTip.GetTip(view.FindControl<Button>("ArrangeButton")!));
                 Assert.Equal(Loc.T("Main.Live.OverlayTip"), ToolTip.GetTip(view.FindControl<CheckBox>("OverlaySwitch")!));
             });
         }
@@ -309,8 +317,12 @@ public sealed partial class LocBindingTests
     private const string Done = "\U000F05E0";
     private const string Waiting = "\U000F0766";
 
+    /// <summary>
+    /// The status dot's tip carries the whole live line, never trimmed (it used to be the status card's one trimmed line;
+    /// Graphite round 10 moved it into the tip): the title, the detail wrapped, "deck not recognised" at its end.
+    /// </summary>
     [Fact]
-    public void Live_line_tip_carries_the_whole_line() => Headless.Run(() => WithMainView((view, model) =>
+    public void Status_dot_tip_carries_the_whole_live_line() => Headless.Run(() => WithMainView((view, model) =>
     {
         model.Apply(LiveSnapshot.Empty with
         {
@@ -318,40 +330,40 @@ public sealed partial class LocBindingTests
             Constructed = new ConstructedView(5, null, false, "HERO_08", "MAGE", "HERO_01", "WARRIOR", null, [], 30, 4, [], [], 0, 0, 0, null, null),
         });
         Dispatcher.UIThread.RunJobs();
+        var dot = view.FindControl<Avalonia.Controls.Shapes.Ellipse>("StatusDot")!;
+        var tip = Assert.IsType<StackPanel>(ToolTip.GetTip(dot));
         var line = view.FindControl<TextBlock>("LiveDetailLine")!;
+        Assert.Same(tip, line.Parent);
+        tip.DataContext = model;
+        Dispatcher.UIThread.RunJobs();
         Assert.EndsWith(Loc.T("Main.Live.DeckUnknown"), model.LiveDetail);
         Assert.Equal(model.LiveDetail, line.Text);
-        Assert.Equal(model.LiveDetail, ToolTip.GetTip(line));
-        // Bug hunt #10: one line of detail, so the status card is two lines at most and the nav keeps its place.
-        Assert.Equal(Avalonia.Media.TextWrapping.NoWrap, line.TextWrapping);
-        Assert.Equal(Avalonia.Media.TextTrimming.CharacterEllipsis, line.TextTrimming);
+        Assert.Equal(Avalonia.Media.TextWrapping.Wrap, line.TextWrapping);
+        Assert.Equal(model.LiveTitle, Assert.IsType<TextBlock>(tip.Children[0]).Text);
+        Assert.Equal(model.LiveTitle, Avalonia.Automation.AutomationProperties.GetName(dot));
+        Assert.Equal(model.LiveDetail, Avalonia.Automation.AutomationProperties.GetHelpText(dot));
     }));
 
     /// <summary>
-    /// No bar floats over the pages (the owner's pick B, 2026-11-05): the status card under the logo and the overlay card
-    /// at the sidebar's foot; compact keeps the dot, the switch, the ⋯ menu and streamer mode, one under the other.
+    /// No bar floats over the pages (the owner's pick B, 2026-11-05). Graphite (owner's round 10): no status card, no
+    /// overlay card, no panel tiles, arrange or streamer buttons; the sidebar's foot holds the status dot, the overlay switch
+    /// and the panels link under a 1 px rule. Compact keeps the dot, the bare switch and the link as "…".
     /// </summary>
     [Fact]
-    public void Status_and_overlay_cards_live_in_the_sidebar_and_shrink_in_compact() => Headless.Run(() => WithMainView((view, model) =>
+    public void Status_dot_and_overlay_foot_live_in_the_sidebar_and_shrink_in_compact() => Headless.Run(() => WithMainView((view, model) =>
     {
         Assert.Null(view.FindControl<Border>("LiveBar"));
         var sidebar = view.FindControl<RadioButton>("NavSettings")!.FindLogicalAncestorOfType<DockPanel>();
-        string[] names = ["StatusCard", "StatusDot", "LiveDetailLine", "OverlayCard", "OverlaySwitch", "QuickPanels", "PanelsMenuButton", "ArrangeButton", "StreamerModeButton"];
+        string[] names = ["StatusDot", "OverlayFoot", "OverlaySwitch", "PanelsMenuButton"];
         Assert.All(names, n => Assert.Same(sidebar, view.FindControl<Control>(n)!.FindLogicalAncestorOfType<DockPanel>()));
-        var status = view.FindControl<Border>("StatusCard")!;
-        Assert.Equal(model.LiveTitle, Avalonia.Automation.AutomationProperties.GetName(status));
-        Assert.Equal(model.LiveDetail, Avalonia.Automation.AutomationProperties.GetHelpText(status));
-
-        var streamer = view.FindControl<Avalonia.Controls.Primitives.ToggleButton>("StreamerModeButton")!;
-        Assert.Equal((2, 0), (Grid.GetColumn(streamer), Grid.GetRow(streamer)));
+        Assert.All(["StatusCard", "OverlayCard", "QuickPanels", "ArrangeButton", "StreamerModeButton"], n => Assert.Null(view.FindControl<Control>(n)));
+        var foot = view.FindControl<Border>("OverlayFoot")!;
+        Assert.Equal(new Thickness(0, 1, 0, 0), foot.BorderThickness);
+        Assert.Null(foot.Background);
 
         view.Classes.Add("compact");
         Dispatcher.UIThread.RunJobs();
-        Assert.All(["StatusDot", "OverlaySwitch", "PanelsMenuButton", "StreamerModeButton"], n => Assert.True(view.FindControl<Control>(n)!.IsVisible, n));
-        Assert.All(["QuickPanels", "ArrangeButton"], n => Assert.False(view.FindControl<Control>(n)!.IsVisible, n));
-        Assert.False(((Control)view.FindControl<TextBlock>("LiveDetailLine")!.Parent!).IsVisible);
-        // Streamer mode stands under the panels menu, not beside it.
-        Assert.Equal((0, 1), (Grid.GetColumn(streamer), Grid.GetRow(streamer)));
+        Assert.All(["StatusDot", "OverlaySwitch", "PanelsMenuButton"], n => Assert.True(view.FindControl<Control>(n)!.IsVisible, n));
     }));
 
     /// <summary>The turn timer's detail ("of 1:15", "last turn") reads Muted; a burning rope still turns it red.</summary>

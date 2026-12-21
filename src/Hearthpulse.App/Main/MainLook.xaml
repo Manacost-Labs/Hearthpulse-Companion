@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:c="clr-namespace:Hearthpulse.App.Controls">
+                    xmlns:c="clr-namespace:Hearthpulse.App.Controls"
+                    xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
     <!-- Main-window look on top of the theme: page headers, tiles with depth, empty states. Theme tokens only;
          the Avalonia twin is Main/MainLook.axaml. -->
 
@@ -12,18 +13,17 @@
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
-    <!-- Table column heads, list rows and the tier badge: one copy for the pages (MainPages.xaml) and the tier lists
-         (Meta/MetaResources.xaml). A row's highlight reaches 10 past the column on each side, its content stays on it; the
-         card page's column heads count on that (CardPageView). -->
-    <Style x:Key="TableHead" TargetType="TextBlock" BasedOn="{StaticResource Label}">
-        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <!-- List rows: no rules, a soft highlight on hover -->
+    <!-- List rows and the tier badge: one copy for the pages (MainPages.xaml) and the tier lists (Meta/MetaResources.xaml).
+         A row's highlight reaches 10 past the column on each side, its content stays on it; the card page's column heads
+         count on that (CardPageView). The column heads (TableHead) and the table rows of History, Achievements and the
+         home feed (TableRow, TableHeadRow) are the theme's (Themes/Theme.xaml). -->
+    <!-- List rows (Graphite, the mockup's tables): a 1 px line under each row, a soft highlight on hover -->
     <Style x:Key="RowBorder" TargetType="Border">
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="10,8" />
-        <Setter Property="Margin" Value="-10,0,-10,2" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Margin" Value="-10,0,-10,0" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Background" Value="Transparent" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -58,7 +58,7 @@
         <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />
-        <Setter Property="MinHeight" Value="200" />
+        <Setter Property="MinHeight" Value="136" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -97,11 +97,12 @@
                                 <Border Background="{StaticResource BannerShade}" />
                             </Grid>
                             <Grid Margin="{TemplateBinding Padding}">
-                                <!-- 48 kept free at the bottom: the overlapping KPI tiles never cover the text -->
-                                <Grid x:Name="PART_Body" Margin="0,0,0,48">
+                                <!-- Graphite: the KPI strip sits under the banner, not over it, so no floor is kept for it -->
+                                <Grid x:Name="PART_Body">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
+                                        <!-- The actions keep their whole width (Auto); the text column gives way to them (PageBanner.Fit) -->
                                         <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
@@ -111,11 +112,24 @@
                                         <DockPanel>
                                             <TextBlock x:Name="PART_Glyph" Text="{TemplateBinding Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeDisplay}"
                                                        Foreground="{StaticResource Accent}" Margin="0,0,12,0" VerticalAlignment="Top" />
-                                            <TextBlock x:Name="PART_Title" Text="{TemplateBinding Title}" Style="{StaticResource Display}" Foreground="{StaticResource Text}"
+                                            <TextBlock x:Name="PART_Title" Text="{TemplateBinding Title}" Style="{StaticResource Display}" FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource Text}"
                                                        TextWrapping="Wrap" />
                                         </DockPanel>
                                         <TextBlock x:Name="PART_Subtitle" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                         <ContentPresenter x:Name="PART_SubtitleContent" Content="{x:Null}" Margin="0,4,0,0" />
+                                        <!-- What runs in the background ("Loading card data…", MainViewModel.BannerBusy shared from the window's
+                                             grid): a small muted line under the subtitle, not floating in the top bar over the art. The tip
+                                             carries a long message whole. Collapsed while nothing runs. -->
+                                        <DockPanel x:Name="PART_Busy" Margin="0,8,0,0" Background="Transparent" AutomationProperties.LiveSetting="Polite">
+                                            <DockPanel.ToolTip>
+                                                <StackPanel MaxWidth="420">
+                                                    <TextBlock Text="{Binding (c:PageBanner.Busy), RelativeSource={RelativeSource TemplatedParent}}" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{i:Loc Main.Busy.Tip}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                            </DockPanel.ToolTip>
+                                            <TextBlock Text="&#xF04E6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                            <TextBlock Text="{Binding (c:PageBanner.Busy), RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
                                         <ContentPresenter x:Name="PART_Content" Margin="0,12,0,0" />
                                     </StackPanel>
                                     <ContentPresenter x:Name="PART_Actions" Grid.Column="1" Content="{TemplateBinding Actions}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8,4,0,0" />
@@ -130,13 +144,19 @@
                         <Trigger Property="Content" Value="{x:Null}">
                             <Setter TargetName="PART_Content" Property="Visibility" Value="Collapsed" />
                         </Trigger>
+                        <Trigger Property="c:PageBanner.Busy" Value="">
+                            <Setter TargetName="PART_Busy" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="Actions" Value="{x:Null}">
                             <Setter TargetName="PART_Actions" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <!-- Narrow (own width under 640): a smaller title and line, the actions under the subtitle -->
+                        <!-- Narrow (own width under 640): a smaller title and line -->
                         <Trigger Property="IsNarrow" Value="True">
                             <Setter TargetName="PART_Title" Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
                             <Setter TargetName="PART_Subtitle" Property="FontSize" Value="{StaticResource FontSizeBody}" />
+                        </Trigger>
+                        <!-- Narrow, or actions too wide to sit beside the text: the actions under the subtitle -->
+                        <Trigger Property="ActionsBelow" Value="True">
                             <Setter TargetName="PART_Actions" Property="Grid.Row" Value="1" />
                             <Setter TargetName="PART_Actions" Property="Grid.Column" Value="0" />
                             <Setter TargetName="PART_Actions" Property="HorizontalAlignment" Value="Left" />
@@ -159,14 +179,11 @@
             </Trigger>
         </Style.Triggers>
     </Style>
-    <!-- One neutral black shadow (the effect's default colour) under the row of KPI tiles over the banner -->
-    <DropShadowEffect x:Key="KpiShadow" BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.45" RenderingBias="Performance" />
-    <!-- The row of KPI tiles under a PageBanner rises 48 onto its dark floor, its sides in line with the title; one shadow for
-         the whole row (an effect per tile would cost a pass each) -->
+    <!-- The row of KPI tiles under a PageBanner (Graphite, the mockup's KPI strip): flush under the banner, sharing its bottom
+         line, the banner's full width, no shadow. The tiles in it are cells divided by 1 px lines (KpiTile, Margin 0,0,-1,-1). -->
     <Style x:Key="BannerOverlap" TargetType="Border">
-        <Setter Property="Margin" Value="24,-48,24,0" />
+        <Setter Property="Margin" Value="0,-1,0,0" />
         <Setter Property="Panel.ZIndex" Value="1" />
-        <Setter Property="Effect" Value="{StaticResource KpiShadow}" />
     </Style>
 
     <!-- Settings cards: one muted line under the card's Ornament heading says what the card is for -->
@@ -186,23 +203,23 @@
         <Setter Property="Margin" Value="0,10,0,10" />
     </Style>
 
-    <!-- An empty list: the section's glyph in a cookie over one short line, centred. Tag = glyph, Content = text. -->
+    <!-- An empty list (Graphite's compact empty box): the section's glyph, muted, beside one short line on the flat groove
+         fill, the width of the card and 64 high, instead of a centred cookie. Tag = glyph, Content = text. -->
     <Style x:Key="EmptyState" TargetType="ContentControl">
         <Setter Property="Focusable" Value="False" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="Margin" Value="0,14,0,8" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="0,8,0,8" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
-                    <StackPanel>
-                        <Grid Width="48" Height="48" HorizontalAlignment="Center">
-                            <c:Scallop Fill="{StaticResource AccentContainer}" Lobes="9" Depth="0.12" />
-                            <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Icon}" FontSize="22"
-                                       Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Grid>
-                        <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}" TextAlignment="Center"
-                                   TextWrapping="Wrap" MaxWidth="440" Margin="0,10,0,0" />
-                    </StackPanel>
+                    <Border Background="{StaticResource GrooveFill}" MinHeight="64" Padding="16,8">
+                        <DockPanel VerticalAlignment="Center">
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Icon}" FontSize="20"
+                                       Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

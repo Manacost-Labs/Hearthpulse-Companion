@@ -22,7 +22,7 @@ public static class ThemeEngine
     private const string Source = "Themes/Theme.axaml";
 
     /// <summary>Colours that carry meaning never change (same prefixes as the WPF engine).</summary>
-    private static readonly string[] FixedKeys = ["Positive", "Negative", "Info", "Rarity", "Tier", "ManaGem", "PoolStat", "Keyword", "Tribe"];
+    private static readonly string[] FixedKeys = ["Positive", "Negative", "Info", "Rarity", "Tier", "ManaGem", "PoolStat", "Keyword", "Tribe", "NavMode"];
 
     private static readonly ConditionalWeakTable<object, StrongBox<Color>> Originals = new();
     private static readonly ConditionalWeakTable<GeometryDrawing, Geometry> OriginalGeometry = new();
@@ -64,8 +64,15 @@ public static class ThemeEngine
             }
         }
 
+        Applied?.Invoke(null, EventArgs.Empty);
         return true;
     }
+
+    /// <summary>
+    /// The colours or the look changed in place: a page drawn by the web (the 3D replay's) is sent the new ones
+    /// (docs/replay-3d.md, "In the app's colours"), the brushes it cannot share.
+    /// </summary>
+    public static event EventHandler? Applied;
 
     /// <summary>Rewrites every colour of the theme dictionary for <paramref name="theme"/>.</summary>
     public static void Apply(IResourceDictionary resources, ThemeSpec theme)
@@ -124,7 +131,7 @@ public static class ThemeEngine
     public static ThemeLook Look { get; private set; } = ThemeLook.Default;
 
     /// <summary>
-    /// Settings → Appearance: corners and density are the classes <c>sharp</c> and <c>dense</c> on every window (styles
+    /// Settings → Appearance: rounded corners and compact density are the classes <c>rounded</c> and <c>dense</c> on every window (styles
     /// at the end of Theme.axaml); the WPF engine rewrites the same tokens in its theme source instead.
     /// </summary>
     public static void ApplyLook(Application app, ThemeLook look)
@@ -137,12 +144,14 @@ public static class ThemeEngine
                 Dress(window);
             }
         }
+
+        Applied?.Invoke(null, EventArgs.Empty);
     }
 
     /// <summary>Gives a new window (or a render's root) the current <see cref="Look"/>.</summary>
     public static void Dress(StyledElement root)
     {
-        root.Classes.Set("sharp", Look.SharpCorners);
+        root.Classes.Set("rounded", !Look.SharpCorners);
         root.Classes.Set("dense", Look.Dense);
     }
 

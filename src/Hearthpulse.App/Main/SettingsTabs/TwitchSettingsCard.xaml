@@ -5,13 +5,13 @@
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
     <!-- Settings, Stream: the Twitch extension's card (docs/streaming.md). Same tree as the Avalonia TwitchSettingsCard.axaml. -->
     <UserControl.Resources>
-        <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
+        <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
-    <Border Style="{StaticResource Card}">
+    <Border Style="{StaticResource SettingsSection}">
         <StackPanel>
-            <c:Ornament Text="{i:Loc Twitch.Title}" Icon="&#xF0543;" Size="13" Margin="0,0,0,14" />
+            <c:Ornament Text="{i:Loc Twitch.Title}" Size="12" Margin="0,0,0,14" />
             <TextBlock Text="{i:Loc Twitch.Note}" Style="{StaticResource CardNote}" />
-            <CheckBox x:Name="TwitchSetting" Style="{StaticResource Switch}" Content="{i:Loc Twitch.Switch}" IsChecked="{Binding TwitchExtension}" Margin="0,0,0,12"
+            <CheckBox x:Name="TwitchSetting" Style="{StaticResource Switch}" Content="{i:Loc Twitch.Switch}" IsChecked="{Binding TwitchExtension}" Margin="0,0,0,4"
                       ToolTip="{i:Loc Twitch.SwitchTip}" />
             <Grid Margin="0,0,0,16">
                 <Grid.ColumnDefinitions>

@@ -45,7 +45,7 @@ Never propose a new typeface unless the task asks for one.
 
 ## Three fonts, one ramp
 
-`UiFont` for text, `DisplayFont` (Montserrat) for headings and numbers, `IconFont` (Material Design Icons) for glyphs
+`UiFont` for text, `DisplayFont` (Rubik) for headings and numbers, `IconFont` (Material Design Icons) for glyphs
 (`hearthpulse-design`). No fourth font and no image text. Text takes a style or class from the ramp (`Display`, `H2`,
 `Label`, `Caption`, `Stat`; Avalonia `display`, `h2`, `label`, `caption`, `stat`, `number`). A local `FontSize`,
 `FontWeight` or `FontFamily` on a `TextBlock` that a ramp style covers is a finding; a size the ramp lacks is a
@@ -53,10 +53,9 @@ question for `hearthpulse-design`, not a new local value.
 
 ## Weights the font ships
 
-Montserrat ships Bold and ExtraBold only (`Assets/Fonts/`). `DisplayFont` with `Normal`, `Medium` or `SemiBold`
-renders a synthesized or substituted face. The Avalonia `number` class (DisplayFont SemiBold 15) is a known deviation,
-not a finding. `UiFont` (Segoe UI Variable on Windows, Inter elsewhere in Avalonia) carries
-the regular range. Below 18 DIP, use `Normal` or heavier; `Light` and `Thin` only at 28 DIP and up, checked against the
+Rubik ships Medium and SemiBold only, Manrope Regular, Medium, SemiBold and Bold (`Assets/Fonts/`). `DisplayFont`
+with `Normal`, `Bold` or heavier renders a synthesized or substituted face. `UiFont` (Manrope) carries the regular
+range. Below 18 DIP, use `Normal` or heavier; `Light` and `Thin` only at 28 DIP and up, checked against the
 surface even there.
 
 ## Heading sizes descend with level

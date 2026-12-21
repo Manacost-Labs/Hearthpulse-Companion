@@ -9,7 +9,7 @@
          (effects not simulated or values estimated, named in its tooltip); under them the damage you deal (8 fights in 10)
          with the cap's glyph while the hero damage cap cuts it and a skull chip with the share of fights that kill the
          opponent, the tie share, and the damage you take with its cap's glyph and the share of fights that kill you. A red
-         edge while the fight can kill the player. Compact: the top row, under it a strip of glyphs and numbers (damage
+         bar along the top while the fight can kill the player. Compact: the top row, under it a strip of glyphs and numbers (damage
          both ways and the skull shares) while any is there. 320 to 420 wide. The bar grows in from the left
          once per fight (OddsPanel.Fight). DataContext: OverlayViewModel (inherited). Tokens only. Same tree as the Avalonia
          OddsPanel.axaml. -->
@@ -18,7 +18,7 @@
         <!-- Line heights are fixed so the two rows keep the card at 62 units whatever the fonts measure -->
         <Style x:Key="Pct" TargetType="TextBlock" BasedOn="{StaticResource Base}">
             <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
             <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
             <Setter Property="LineHeight" Value="26" />
@@ -45,7 +45,7 @@
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
         </Style>
-        <!-- The compact panel keeps the top row and swaps the worded bottom row for the strip; the red edge stays -->
+        <!-- The compact panel keeps the top row and swaps the worded bottom row for the strip; the red top bar stays -->
         <Style x:Key="Details" TargetType="Grid">
             <Setter Property="Margin" Value="0,4,0,0" />
             <Style.Triggers>
@@ -64,7 +64,7 @@
         </Style>
         <Style x:Key="StripNumber" TargetType="TextBlock" BasedOn="{StaticResource Base}">
             <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
             <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
             <Setter Property="LineHeight" Value="18" />
@@ -85,18 +85,12 @@
         </Style>
     </UserControl.Resources>
 
-    <Border x:Name="OddsCard" Background="{DynamicResource OverlayPanelSolid}" Padding="12,8" MinWidth="320" MaxWidth="420" HorizontalAlignment="Left">
-        <Border.Style>
-            <!-- Red edge while the fight can kill the player -->
-            <Style TargetType="Border" BasedOn="{StaticResource OverlayCard}">
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding LethalDanger}" Value="True">
-                        <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-        </Border.Style>
+    <Border x:Name="OddsCard" Style="{StaticResource OverlayCard}" Background="{DynamicResource OverlayPanelSolid}" Padding="12,8" MinWidth="320" MaxWidth="420" HorizontalAlignment="Left">
         <StackPanel>
+            <!-- While the fight can kill the player: a 2 px red bar along the top (the card keeps its quiet line; the result's colour
+                 stays on the numbers). Its margins cancel its own height, so the card is no taller. -->
+            <Border x:Name="LethalBar" Height="2" Margin="-12,-8,-12,6" Background="{StaticResource Negative}"
+                    Visibility="{Binding LethalDanger, Converter={StaticResource Vis}}" />
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -105,8 +99,8 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="WinPct" Text="{Binding OddsWin}" Style="{StaticResource Pct}" Foreground="{StaticResource Positive}" />
-                <!-- The share bar: win, tie, loss, a gap between shares that are there, a lit hairline on top -->
-                <Border Grid.Column="1" Height="10" CornerRadius="5" c:RoundClip.Radius="5" Margin="12,0" VerticalAlignment="Center" Background="{StaticResource Surface3}">
+                <!-- The share bar (Graphite: 8 high, square ends): win, tie, loss, a gap between shares that are there -->
+                <Border Grid.Column="1" Height="8" ClipToBounds="True" Margin="12,0" VerticalAlignment="Center" Background="{StaticResource Surface3}">
                     <Grid>
                         <Grid x:Name="Shares" RenderTransformOrigin="0,0.5" o:OddsPanel.Fight="{Binding OddsFight}">
                             <Grid.RenderTransform>
@@ -125,7 +119,6 @@
                             <Border Grid.Column="3" Width="2" Visibility="{Binding OddsTieGap, Converter={StaticResource Vis}}" />
                             <Border Grid.Column="4" Background="{StaticResource Negative}" />
                         </Grid>
-                        <Border Height="1" VerticalAlignment="Top" Background="{StaticResource EdgeLight}" />
                     </Grid>
                 </Border>
                 <TextBlock x:Name="LossPct" Grid.Column="2" Text="{Binding OddsLoss}" Style="{StaticResource Pct}" Foreground="{StaticResource Negative}" />

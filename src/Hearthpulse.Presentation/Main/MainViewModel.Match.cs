@@ -6,6 +6,7 @@ using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Main.Match;
 #endif
 using Hearthpulse.Core;
+using Hearthpulse.Core.Localization;
 
 #if HEARTHPULSE_WPF
 namespace Hearthpulse.App.Main;
@@ -40,6 +41,76 @@ public sealed partial class MainViewModel
     /// <summary>Opens a game's match page by its key (also used by the UI render check). False when there is no such game.</summary>
     public Task<bool> OpenMatchPageAsync(string key) => LoadMatchAsync(key, keepPosition: false);
 
+    /// <summary>
+    /// The games the match page steps through with ‹ Older and Newer ›: History's games for its filter (newest first) when
+    /// they hold the open game, else every game (a match opened from Home or a deck page whose game the filter hides).
+    /// </summary>
+    private IReadOnlyList<Core.Data.GameRecord> MatchSequence() =>
+        _openMatchKey is { } key && _historyGames.Any(g => g.Key == key) ? _historyGames : _allGames;
+
+    /// <summary>
+    /// Opens the game next to the open one: +1 the older, -1 the newer (History's order, newest first). The tab on screen
+    /// stays when the other game has it. False at either end, or with no game open.
+    /// </summary>
+    public Task<bool> StepMatchAsync(int direction)
+    {
+        var games = MatchSequence();
+        var index = IndexOfGame(games, _openMatchKey);
+        var next = index < 0 ? -1 : index + Math.Sign(direction);
+        if (direction == 0 || next < 0 || next >= games.Count)
+        {
+            return Task.FromResult(false);
+        }
+
+        return LoadMatchAsync(games[next].Key, keepPosition: false, keepTab: true);
+    }
+
+    private static int IndexOfGame(IReadOnlyList<Core.Data.GameRecord> games, string? key)
+    {
+        if (key is null)
+        {
+            return -1;
+        }
+
+        for (var i = 0; i < games.Count; i++)
+        {
+            if (games[i].Key == key)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>The open match's place among its neighbours, for the page's ‹ Older / Newer › buttons and their tips.</summary>
+    private void RefreshMatchNeighbours()
+    {
+        if (_matchPage is null)
+        {
+            return;
+        }
+
+        var games = MatchSequence();
+        var index = MatchOpen ? IndexOfGame(games, _openMatchKey) : -1;
+        if (index < 0)
+        {
+            _matchPage.SetNeighbours(null, null, string.Empty);
+            return;
+        }
+
+        string Tip(Core.Data.GameRecord game)
+        {
+            var row = Row(game);
+            return string.Join(GameRow.Separator, new[] { row.Hero, row.Result, row.When }.Where(s => s.Length > 0));
+        }
+
+        _matchPage.SetNeighbours(
+            index + 1 < games.Count ? Tip(games[index + 1]) : null,
+            index > 0 ? Tip(games[index - 1]) : null,
+            Loc.F("Match.View.Position", index + 1, games.Count));
+    }
+
     /// <summary>The open match built again in the new language, at the step on screen.</summary>
     private void RebuildMatch()
     {
@@ -49,7 +120,28 @@ public sealed partial class MainViewModel
         }
     }
 
-    private async Task<bool> LoadMatchAsync(string key, bool keepPosition)
+    /// <summary>
+    /// The fights a History game kept (<see cref="Core.Replay.MatchFights.Load"/>; local files, read on a pool thread);
+    /// tests give their own.
+    /// </summary>
+    internal Func<string, IReadOnlyList<Core.Replay.RoundFight>> LoadFights { get; init; } =
+        static key => Core.Replay.MatchFights.Load(key, AppPaths.CombatCaptures);
+
+    /// <summary>The game's saved fights; none when they cannot be read (the page opens without them).</summary>
+    private IReadOnlyList<Core.Replay.RoundFight> SavedFights(string key)
+    {
+        try
+        {
+            return LoadFights(key);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException or System.Text.Json.JsonException)
+        {
+            Diag.Error("Reading the game's saved fights failed", ex);
+            return [];
+        }
+    }
+
+    private async Task<bool> LoadMatchAsync(string key, bool keepPosition, bool keepTab = false)
     {
         var load = ++_matchLoad;
         _openMatchKey = key;
@@ -59,19 +151,29 @@ public sealed partial class MainViewModel
         }
 
         MatchOpen = true;
+        RefreshMatchNeighbours();
         var cards = _cards;
         // A copy for the pool thread: the loaded metas are added on this thread while the page builds.
         var metas = new Dictionary<string, Core.Constructed.ConstructedMeta>(_constructedMetas, StringComparer.Ordinal);
         Core.Replay.MatchPage? page;
+        IReadOnlyList<Core.Replay.RoundFight> fights;
         try
         {
             // A History game's file, else its starred copy; or a library file without a History row (MainViewModel.Library.cs).
-            page = await Background.RunAsync(() => LoadMatch(key, cards, metas)).ConfigureAwait(true);
+            // A History Battlegrounds game also brings the fights this machine kept of it, for the Rounds tab.
+            (page, fights) = await Background.RunAsync(() =>
+            {
+                var built = LoadMatch(key, cards, metas);
+                return (built, built is { IsBattlegrounds: true } && !key.StartsWith(Core.Replay.MatchPage.FileKeyPrefix, StringComparison.Ordinal)
+                    ? SavedFights(key)
+                    : []);
+            }).ConfigureAwait(true);
         }
         catch (Exception ex)
         {
             Diag.Error("Opening the match page failed", ex);
             page = null;
+            fights = [];
         }
 
         if (load != _matchLoad)
@@ -85,11 +187,15 @@ public sealed partial class MainViewModel
             return false;
         }
 
-        MatchPage.Show(page, keepPosition);
+        MatchPage.Show(page, keepPosition, keepTab);
+        MatchPage.SetFights(fights, cards, Background);
         _openMatchHero = page.Header.Local.HeroCardId;
         RaisePageHero();
         var (replay, card, built) = MatchReplayOf(key);
         MatchPage.SetReplay(replay, card, _history);
+        var (shelf3D, file3D) = Replay3DFileOf(key, replay);
+        MatchPage.SetReplay3D(shelf3D, file3D);
+        RefreshMatchProfile();
         if (built && card is { FileName: { } file })
         {
             // A card made for the header (the library shows another tab or filter): whether its file is there and starred.
@@ -152,6 +258,8 @@ public sealed partial class MainViewModel
         _openMatchHero = null;
         MatchOpen = false;
         RaisePageHero();
+        RefreshMatchProfile();
         _matchPage?.Clear();
+        _matchPage?.SetNeighbours(null, null, string.Empty);
     }
 }

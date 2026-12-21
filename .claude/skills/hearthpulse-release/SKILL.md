@@ -81,6 +81,23 @@ Two independent signatures; both scripts run in trial runs too, so a trial run s
 - **Transition.** 0.14.0 and older know no signature and take 0.15.0 by digest; that cannot be fixed. Signature
   checks start with the first build whose `.pub` has a key; from then on every release must be signed. Losing the
   private key means those clients update only by hand: keep two offline copies.
+- **Trusted keys in the app**: every block of `update-signing-key.pub` (today the current key and the backup) is
+  trusted; `UpdateSignature.VerifyingKey` tries each and the log names the one that verified (`key <8 hex>`, the
+  first digits of its SHA-256). Releases stay signed by the backup key ("signs releases"): newer builds accept either
+  key, 0.15.0 only the backup, so a release signed by the current key would reach 0.15.0 as "download manually".
+  Never drop the backup's block while 0.15.0 or 0.16.x clients that only know it are around; never change or rotate
+  keys in a release branch without the owner.
+- **Fallback feed** (`latest.json`): "Fallback feed" step after "Checksums" runs
+  `installer/release-manifest.py dist <version> <owner/repo> installer/RELEASE_NOTES.md`, which re-hashes every file of
+  `SHA256SUMS.txt` (a mismatch fails) and writes compact UTF-8 `{schema:1, version, tag, page, notes, assets:[{name,
+  size, sha256}]}` (every SUMS file plus `SHA256SUMS.txt` itself, sorted). `sign-sums.sh` signs it with the same key
+  into `latest.json.sig` and checks it with the same embedded key; a failure removes both `.sig`s. "Sign the
+  checksums" fails when `SHA256SUMS.txt.sig` exists without `latest.json.sig`. The app asks
+  `releases/latest/download/latest.json` (+ `.sig`) only when the API failed (no network to it, its rate limit, a
+  server error), uses it only when a trusted key signed its exact bytes and it is exactly schema 1, then downloads by
+  tag (`releases/download/vX.Y.Z/<asset>`) and still verifies `SHA256SUMS.txt.sig` and the digest from the manifest.
+  A build without keys never uses it. Tests: `UpdateManifestTests`, `UpdateFallbackTests`,
+  `tools/skill_checks/test_sign_sums.py` (`ReleaseManifestTests`).
 - **Authenticode** (what SmartScreen looks at): `installer/windows/sign.sh` with jsign (Apache-2.0, jar pinned by
   SHA-256, downloaded only when signing; Java is on the runner). Secrets, passed only to the `windows-*` build jobs:
   `WINDOWS_SIGN_PFX` (`base64 -w0 cert.pfx`) + `WINDOWS_SIGN_PFX_PASSWORD`, timestamp DigiCert; else Azure Trusted
@@ -102,7 +119,13 @@ Two independent signatures; both scripts run in trial runs too, so a trial run s
   Server Signature verification: ok", else the job fails; the SUMS step signs with a throwaway Ed25519 key, checks
   that a changed byte and another key are rejected, and (without the real secret) leaves its `.sig` so the count with a
   `.sig` is exercised.
-- Not done yet: the client does not check the Authenticode publisher before `/S` (after a certificate exists).
+- **Authenticode in the client** (`UpdateAuthenticode.cs`): before a downloaded setup runs with `/S`, WinVerifyTrust
+  (no UI, revocation from cache only). A broken signature is refused; a signed setup must come from an expected
+  publisher; an unsigned setup is allowed and logged ("runs on the release's verified Ed25519 signature") while the
+  policy does not require a signature. The policy switches on by itself: required once the running `Hearthpulse.exe`
+  is itself validly signed (its signer becomes the expected publisher) or once `UpdateAuthenticode.KnownPublishers`
+  names one. When the code-signing certificate exists, put its simple name in `KnownPublishers`. A refused setup is
+  deleted and offered as a manual download (`Core.Update.PublisherRefused`).
 
 ## Updater (`src/Hearthpulse.Core/Updates/UpdateService.cs`)
 
@@ -124,7 +147,9 @@ Two independent signatures; both scripts run in trial runs too, so a trial run s
   signature not checked: this build carries no update key" and keeps the digest-only behaviour.
 - **GitHub limits**: the last `releases/latest` answer and its ETag are kept in `<data>/update-state/latest-release.json`
   and sent as `If-None-Match` (304 = same answer, no rate cost). 403 with `X-RateLimit-Remaining: 0` / 429 with
-  `Retry-After` -> `UpdateCheck.RetryAfter`; no request before it, manual or automatic. No fallback source (deferred).
+  `Retry-After` -> `UpdateCheck.RetryAfter`; no request to the API before it, manual or automatic. A failed API
+  answer falls back to the signed `latest.json` (see "Fallback feed"; `UpdateCheck.Source` = `Fallback`), which keeps
+  the API's `RetryAfter`.
 - Staging: `<data>/updates/<asset>`; old downloads deleted; Windows `Zone.Identifier` mark cleared.
 - Apply (Windows): `ApplyStaged` writes `%TEMP%\hearthpulse-update-<pid>.cmd` that waits for the app to exit (at most
   120 s, then installs anyway: NSIS closes a hung process), copies the app folder to `<app>.setup-backup`
@@ -149,10 +174,13 @@ Two independent signatures; both scripts run in trial runs too, so a trial run s
   page). A signature file that could not be fetched is "could not check, retry" (`Core.Update.SignatureUnreachable`), not "unsigned". The ready text follows the install route (`UpdateService.ReadyText`): at exit only
   where `ApplyStaged` installs. WPF skips the exit install at a Windows session end. Callbacks once per version.
   `Checked` reports every finished check before `Available`/`Staged`/`Failed`/`Manual`. Settings -> About
-  "Check now" calls `UpdateTrigger.Request()` (works with AutoUpdate off; refused while a check runs, within 60 s of
+  "Check for updates" (and "Retry" after a failed round, which may ask at once) calls `UpdateTrigger.Request()` (works with AutoUpdate off; refused while a check runs, within 60 s of
   the last one, or before `RetryAfter`, with the reason in `RefusalMessage`); "What's new" shows the release body as
   plain text (at most 1500 chars, so the notes' first 1500 characters must carry the important part) and links the
-  release page. Applied on exit or from the "Update ready - restart" chip. WPF `App.Updates.cs` `StartUpdateChecks`;
+  release page. About also shows the last check (`update-state/last-check.txt`), the channel (stable), the download
+  progress, "Restart now" and "Install on exit"; the state machine both UIs share is `UpdateFlow.cs`. Applied on exit
+  or from the "Update ready - restart" chip, which has "What's new" (opens About with the notes unfolded) and can be
+  dismissed until a newer version. WPF `App.Updates.cs` `StartUpdateChecks`;
   Avalonia `AppHost.cs` (skips mobile). Render mode suppresses update checks in both hosts.
 - Real portable packages contain `portable.txt` and use `AppPaths.IsPortable`: the hosts notify about updates but
   do not download/apply them automatically. This is distinct from the `WindowsPortable` updater target, whose
@@ -214,5 +242,8 @@ Two independent signatures; both scripts run in trial runs too, so a trial run s
    remain accepted. Do not treat a live 0.14.0-to-new-version installation as verified until the Sandbox scenario
    in 7a has actually run against the published release.
 9. Ask the user: tag `vX.Y.Z` and push, or run the workflow by hand. After it finishes: the release has all files +
-   `SHA256SUMS.txt` (23, or 24 with a delta) + `SHA256SUMS.txt.sig` when signed (24 / 25), assets show a `digest`,
+   `SHA256SUMS.txt` (23, or 24 with a delta) + `latest.json` (24 / 25) + `SHA256SUMS.txt.sig` and `latest.json.sig`
+   when signed (26 / 27), assets show a `digest`, `releases/latest/download/latest.json` serves the new version,
    and an older build offers the update.
+10. Fallback check in Sandbox: block `api.github.com` (hosts file) and press "Check for updates" on the previous
+   version: the log says "Update fallback: latest.json of X.Y.Z verified" and the update downloads by tag.

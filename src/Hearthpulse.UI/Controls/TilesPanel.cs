@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 
 namespace Hearthpulse.UI.Controls;
 
@@ -45,18 +46,23 @@ public sealed class TilesPanel : Panel
     {
         var tiles = Shown();
         var top = 0.0;
+        var scale = LayoutHelper.GetLayoutScale(this);
         foreach (var line in Lines(tiles.Count))
         {
-            var cell = finalSize.Width / line.Count;
             var tallest = 0.0;
             for (var i = line.Start; i < line.Start + line.Count; i++)
             {
                 tallest = Math.Max(tallest, tiles[i].DesiredSize.Height);
             }
 
+            // Cells on whole device pixels: a fractional cell (929 / 4) was rounded up by layout rounding together with
+            // the tile's 1 px overlap (Margin 0,0,-1,-1), so the last tile ran a pixel past the strip's right edge and the
+            // page's (Arena, Recap). Each cell ends where the next begins and the last one exactly at the panel's edge.
             for (var i = line.Start; i < line.Start + line.Count; i++)
             {
-                tiles[i].Arrange(new Rect((i - line.Start) * cell, top, cell, tallest));
+                var left = Edge(i - line.Start, line.Count, finalSize.Width, scale);
+                var right = Edge(i - line.Start + 1, line.Count, finalSize.Width, scale);
+                tiles[i].Arrange(new Rect(left, top, right - left, tallest));
             }
 
             top += tallest;
@@ -64,6 +70,10 @@ public sealed class TilesPanel : Panel
 
         return finalSize;
     }
+
+    /// <summary>The left edge of cell <paramref name="index"/> of <paramref name="count"/> across <paramref name="width"/>, on a device pixel.</summary>
+    internal static double Edge(int index, int count, double width, double scale) =>
+        index >= count ? width : Math.Round(index * width / count * scale) / scale;
 
     private List<Control> Shown() => Children.Where(c => c.IsVisible).ToList();
 

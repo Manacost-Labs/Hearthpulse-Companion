@@ -1,8 +1,14 @@
 ## Hearthpulse 0.16.0
 
 ### What's new
+- **New look: Graphite.** A clean, square design across both apps, with game icons, a compact match page (decks tab with drawn and played cards, a toolbar to take a screenshot, copy the deck code, favourite and share) and a theme gallery.
+- **Replays that look like the game.** The Replay tab can show your game on the real Hearthstone board, step by step, and stays on the same step when you switch back to the table. The player takes the app's theme and has one compact control bar and keyboard shortcuts (arrows, Shift+arrows, Space, F; ? lists them).
+- **Sign-in that stays signed in.** Sign in with a code on hs-manacost.ru (mail, Telegram, Google, Discord or Yandex). The session renews while you use the app, a short network drop no longer signs you out, and Settings → Account shows until when you are signed in. Connected apps can be seen and turned off in your account on the site.
+- **Updates you can see.** Settings → About shows the version, "Check for updates", the download progress, "What's new" and "Install on exit". Updates still arrive when GitHub is busy, always checked against our signature, and a failed install rolls back.
+- **Your games in your profile.** Games go to your profile on hearthpulse.net reliably: they wait in a queue when you are offline and are sent later. Settings → Account shows how many were sent and has a switch to stop sending.
 - **Licence.** From this release Hearthpulse comes with an end-user licence agreement: https://github.com/Zulut30/Hearthpulse-Companion/blob/main/LICENSE (also LICENSE.txt next to the app and Settings → About → Licence agreement). It applies to 0.16.0 and later, also when the app updates itself. If you do not agree, turn off automatic updates and keep 0.15.0, or uninstall Hearthpulse.
 - **Collection, Achievements and Recap.** New pages: sets and dust, hero skins, card backs and coins, your achievements and a recap of your month or year. On Windows and Linux they are read from the running game and stay on your computer.
+- **Your fights, checked.** The Rounds tab of a Battlegrounds game shows each fight's forecast next to what happened, what the simulator could not model, "Recalculate" with today's simulator and the fight attack by attack; the Battlegrounds page says how often the forecast was right in your games.
 - **More of Battlegrounds in the combat odds.** Spells, hero powers, trinkets, quests, buddies, Secrets, Timewarped minions and anomalies now act in simulated fights; Duos fights include your partner's board.
 - **Your data.** Game statistics stay on by default, now without an in-app notice. Settings → Data has a switch for each kind of sending and says what each one sends; turning game records off asks the server to delete what was sent (Settings → Data shows when it is done). Battlegrounds fights are sent too, only to measure the simulator. New: "Read data from the game client" (Settings → Data) stops every read of the game's memory. Privacy policy: hearthpulse.net/privacy (in Russian)
 - **Linux reads the game too.** Rating and MMR, ranks, the Battlegrounds lobby, collection, card backs, coins, achievements and the Arena cards on offer now come from Hearthstone running under Wine, read-only, as on Windows. "Read data from the game client" (Settings → Data) turns it off. If the system refuses the reads (kernel.yama.ptrace_scope), the app says how to allow them and what that costs.
@@ -36,7 +42,7 @@
 - Linux packages do not update themselves: download the new package and install it as before.
 - Updating the .deb from 0.15.0 still runs 0.15.0's removal script: it closes Hearthpulse and deletes the desktop shortcut, which comes back only when you install with sudo in a terminal (otherwise start Hearthpulse from the app menu). Updates from 0.16.0 on keep the shortcut as you left it.
 - On macOS the app reads nothing from the game's memory: rating, collection, card backs, coins and achievements stay empty.
-- When a board has a card whose effect the simulator does not model yet, the odds are approximate and say how many effects were not simulated; odds marked "≈" rest on estimates.
+- When a board has a card whose effect the simulator does not model yet, or some of the opponent's values had to be estimated, the odds are approximate: they are marked "≈", and the overlay's tooltip, like each fight on a game's Rounds tab, says how many effects were not simulated.
 - The Arena draft helper is still a beta and off by default.
 
 ### Other

@@ -82,6 +82,7 @@ public sealed partial class MainViewModel
 
         _shownPage = page;
         RaisePageHero();
+        RaiseBusyPlace();
         if (MatchOpen && page != "History")
         {
             CloseMatch();

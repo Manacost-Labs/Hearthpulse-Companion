@@ -8,8 +8,8 @@ using Hearthpulse.UI.Infrastructure;
 namespace Hearthpulse.UI.Controls;
 
 /// <summary>
-/// Section heading: an optional gold icon inside a cookie shape and a bold title, no rule after it, as in WPF; the
-/// centered variant (the share pictures) keeps the gold rules on both sides.
+/// Section heading (Graphite, the mockup's card captions), as in WPF: an optional accent glyph inline before a semibold
+/// title in the UI font, no cookie, no rule; the centered variant (the share pictures) keeps the rules on both sides.
 /// A title longer than the width (compact) ends in an ellipsis, with the whole title as the tooltip.
 /// </summary>
 public sealed class Ornament : Control
@@ -46,12 +46,16 @@ public sealed class Ornament : Control
 
     public bool Centered { get => GetValue(CenteredProperty); set => SetValue(CenteredProperty, value); }
 
-    /// <summary>Material Design Icons glyph shown in a cookie before the title (empty for none).</summary>
+    /// <summary>Material Design Icons glyph shown before the title (empty for none).</summary>
     public string Icon { get => GetValue(IconProperty); set => SetValue(IconProperty, value); }
 
     private bool Large => Size >= 13;
 
-    private double IconSize => Math.Round(Size * 2.3);
+    /// <summary>The glyph's size: a little over the title's, so it reads as the title's mark.</summary>
+    private double IconSize => Math.Round(Size + 3);
+
+    /// <summary>Where the title starts: after the glyph when there is an icon.</summary>
+    private double TextLeft => Icon.Length > 0 ? IconSize + 8 : 0;
 
     /// <summary>"BATTLEGROUNDS RATING" reads as "Battlegrounds rating"; mixed-case text is kept.</summary>
     private static string SentenceCase(string text)
@@ -68,6 +72,26 @@ public sealed class Ornament : Control
     private FontFamily Font(string key) =>
         this.TryFindResource(key, ActualThemeVariant, out var value) && value is FontFamily family ? family : FontFamily.Default;
 
+    private FontFamily? _titleFamily;
+    private Typeface _titleFace;
+
+    /// <summary>
+    /// The title's semibold UI typeface, or the default family's where the UI family has no such face (the bundled Inter
+    /// is registered by the app, not in a bare host): a FormattedText would throw on a face it cannot build.
+    /// </summary>
+    private Typeface TitleFace()
+    {
+        var family = Font("UiFont");
+        if (!ReferenceEquals(family, _titleFamily))
+        {
+            var face = new Typeface(family, FontStyle.Normal, FontWeight.SemiBold);
+            _titleFace = FontManager.Current.TryGetGlyphTypeface(face, out _) ? face : new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
+            _titleFamily = family;
+        }
+
+        return _titleFace;
+    }
+
     /// <summary>
     /// The whole title, built again only when its text, typeface, size or brush (a theme change) differs: measure,
     /// arrange and render ask for it on every layout pass.
@@ -75,8 +99,8 @@ public sealed class Ornament : Control
     private FormattedText Format()
     {
         var text = Text ?? string.Empty;
-        var face = new Typeface(Font(Large ? "DisplayFont" : "UiFont"), FontStyle.Normal, FontWeight.Bold);
-        var size = Large ? Size + 3 : Size + 0.5;
+        var face = TitleFace();
+        var size = Large ? Size + 1 : Size + 0.5;
         var brush = ThemeBrushes.Get(Large ? "Text" : "Muted");
         if (_full is null || !string.Equals(text, _fullText, StringComparison.Ordinal) || face != _fullFace || !size.Equals(_fullSize)
             || !ReferenceEquals(brush, _fullBrush))
@@ -101,7 +125,7 @@ public sealed class Ornament : Control
     protected override Size MeasureOverride(Size availableSize)
     {
         var text = Format();
-        var iconWidth = Icon.Length > 0 ? IconSize + 10 : 0;
+        var iconWidth = TextLeft;
         var width = double.IsInfinity(availableSize.Width) ? iconWidth + text.Width : availableSize.Width;
         return new Size(width, Math.Max(Math.Ceiling(text.Height) + 4, Icon.Length > 0 ? IconSize : 0));
     }
@@ -130,7 +154,7 @@ public sealed class Ornament : Control
     /// <summary>
     /// The room the title has: the width less the icon, or the rules' diamonds when centered.
     /// </summary>
-    private double TitleRoom(double width) => Centered ? width - 40 : width - (Icon.Length > 0 ? IconSize + 10 : 0);
+    private double TitleRoom(double width) => Centered ? width - 40 : width - TextLeft;
 
     protected override Size ArrangeOverride(Size finalSize)
     {
@@ -178,15 +202,10 @@ public sealed class Ornament : Control
         if (Icon.Length > 0)
         {
             var d = IconSize;
-            using (context.PushTransform(Matrix.CreateTranslation(0, mid - (d / 2))))
-            {
-                context.DrawGeometry(ThemeBrushes.Get("Surface3"), null, Scallop.Build(d, d, 9, 0.09, 0));
-            }
-
             var glyph = new FormattedText(Icon, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                new Typeface(Font("IconFont")), d * 0.5, gold);
+                new Typeface(Font("IconFont")), d, gold);
             context.DrawText(glyph, new Point((d - glyph.Width) / 2, mid - (glyph.Height / 2)));
-            x = d + 10;
+            x = TextLeft;
         }
 
         context.DrawText(text, new Point(x, mid - (text.Height / 2)));

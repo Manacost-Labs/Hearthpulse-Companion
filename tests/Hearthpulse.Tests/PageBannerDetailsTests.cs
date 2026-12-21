@@ -126,7 +126,8 @@ public sealed class PageBannerDetailsTests
         Assert.True((string?)bar.Attribute("Style") == "{StaticResource HeaderActions}" || (string?)bar.Attribute("Classes") == "headerActions", bar.ToString());
         var actions = bar.Descendants().Where(e => e.Name.LocalName == "Button")
             .Select(b => (string?)b.Attribute("Click") ?? (string?)b.Attribute("Command")).ToList();
-        Assert.Equal(["OnExportStep", "OnDeckImage", "{Binding ToggleHeaderStar}", "{Binding ShareHeader}", "{Binding ViewHeaderInBrowser}"], actions);
+        // The toolbar (owner, 2026-12-17): Screenshot, Deck (its code), Favourite, Share, Open; the deck's picture went to the Decks tab.
+        Assert.Equal(["OnExportStep", "{Binding CopyDeckCode}", "{Binding ToggleHeaderStar}", "{Binding ShareHeader}", "{Binding ViewHeaderInBrowser}"], actions);
 
         // The status line and the "only copy" question come right after the banner, before the players' card.
         var after = Significant(banner.Parent!).SkipWhile(e => e != banner).Skip(1).Take(2).ToList();

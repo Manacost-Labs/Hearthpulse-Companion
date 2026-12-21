@@ -9,12 +9,17 @@ namespace Hearthpulse.Core.Updates;
 /// <param name="Checked">Every finished check, before the others.</param>
 /// <param name="Manual">A newer version this copy did not download after all (no checksum, no valid signature, a failed
 /// download, blocked after 2 failed installs), with the text saying why; null sends that text to <paramref name="Failed"/>.</param>
+/// <param name="Progress">The download of a new version: bytes received, at most four times a second; null: not reported.</param>
+/// <param name="Retry">A newer version whose download or signature fetch failed on the way (worth another try: the
+/// Settings page offers "Retry"), with the text saying why; null sends it to <paramref name="Manual"/>.</param>
 public sealed record UpdateCallbacks(
     Action<UpdateInfo> Available,
     Action<UpdateInfo> Staged,
     Action<Func<string>> Failed,
     Action<UpdateCheck> Checked,
-    Action<UpdateInfo, Func<string>>? Manual = null);
+    Action<UpdateInfo, Func<string>>? Manual = null,
+    Action<UpdateProgress>? Progress = null,
+    Action<UpdateInfo, Func<string>>? Retry = null);
 
 /// <summary>The "Check now" button's way into the loop.</summary>
 public sealed class UpdateTrigger
@@ -139,12 +144,18 @@ public sealed class UpdateTrigger
     }
 
     /// <summary>The check ended; <paramref name="retryAfter"/> is GitHub's limit it reported (null clears it).</summary>
-    internal void EndCheck(DateTimeOffset? retryAfter)
+    /// <param name="failed">The round failed (no answer, a download cut off): "Retry" may ask again at once, without
+    /// the 60-second gap; GitHub's limit still holds.</param>
+    internal void EndCheck(DateTimeOffset? retryAfter, bool failed = false)
     {
         lock (_gate)
         {
             _busy = false;
             _blockedUntil = retryAfter;
+            if (failed)
+            {
+                _lastRequest = null;
+            }
         }
     }
 
@@ -170,6 +181,9 @@ public sealed class UpdateTrigger
 
 public static partial class UpdateService
 {
+    /// <summary>When the loop last finished a check (kept across restarts); null when it never did.</summary>
+    public static DateTimeOffset? LastCheckTime() => LastCheck.Read(UpdateContext.Default().StateDirectory);
+
     /// <summary>How often the automatic loop asks GitHub.</summary>
     internal static readonly TimeSpan CheckInterval = TimeSpan.FromHours(6);
 
@@ -262,7 +276,7 @@ public static partial class UpdateService
             }
             finally
             {
-                trigger.EndCheck(retryAfter);
+                trigger.EndCheck(retryAfter, failed && !cancellationToken.IsCancellationRequested);
             }
 
             if (cancellationToken.IsCancellationRequested)
@@ -324,7 +338,11 @@ public static partial class UpdateService
     /// <summary>The loop's waits, this copy's target and folder, and the updater's state.</summary>
     /// <param name="Retries">The waits after failed rounds in a row; null is <see cref="RetryWaits"/>.</param>
     internal sealed record WatchOptions(TimeSpan FirstWait, TimeSpan Interval, UpdateTarget Target, string AppDirectory,
-        Func<string, bool> Exists, UpdateContext Context, IReadOnlyList<TimeSpan>? Retries = null);
+        Func<string, bool> Exists, UpdateContext Context, IReadOnlyList<TimeSpan>? Retries = null)
+    {
+        /// <summary>The Authenticode rule for a downloaded setup (path, version) → may it run; tests pass their own.</summary>
+        public Func<string, string, bool> Authenticode { get; init; } = UpdateAuthenticode.Allows;
+    }
 
     /// <summary>One check and what follows it, remembering what was already reported so a version is reported once.</summary>
     private sealed class WatchRound(HttpClient http, bool notifyOnly, UpdateCallbacks callbacks, WatchOptions options)
@@ -370,6 +388,9 @@ public static partial class UpdateService
             var repair = options.Target == UpdateTarget.WindowsInstalled && DeltaUpdate.IsBroken(options.AppDirectory);
             var check = await CheckForUpdateAsync(http, options.Target, options.Context, cancellationToken, repair).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
+            var at = options.Context.Now();
+            check = check with { CheckedAt = at };
+            LastCheck.Write(options.Context.StateDirectory, at);
             var info = repair && check.Update is { } broken ? broken with { Delta = null } : check.Update;
             _checked = true;
             callbacks.Checked(check);
@@ -427,7 +448,7 @@ public static partial class UpdateService
             if (unreachable)
             {
                 Failed = true;
-                Manual(info, () => Loc.F("Core.Update.SignatureUnreachable", info.Version));
+                Retry(info, () => Loc.F("Core.Update.SignatureUnreachable", info.Version));
                 return;
             }
 
@@ -447,16 +468,38 @@ public static partial class UpdateService
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            var downloaded = await DownloadAsync(http, verified, cancellationToken).ConfigureAwait(false);
+            var downloaded = await DownloadAsync(http, verified, callbacks.Progress, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (downloaded is not null)
             {
+                // A setup that runs with /S: its Authenticode signature, when present, must be valid and the expected
+                // publisher's; unsigned is allowed (and logged) until signed builds ship.
+                if (options.Target == UpdateTarget.WindowsInstalled && downloaded.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+                    && !options.Authenticode(downloaded, verified.Version))
+                {
+                    TryDelete(downloaded);
+                    Manual(info, () => Loc.F("Core.Update.PublisherRefused", info.Version));
+                    return;
+                }
+
                 Stage(verified);
                 return;
             }
 
             Failed = true;
-            Manual(info, () => Loc.F("Host.Update.DownloadFailed", info.Version));
+            Retry(info, () => Loc.F("Host.Update.DownloadFailed", info.Version));
+        }
+
+        private void Retry(UpdateInfo info, Func<string> text)
+        {
+            if (callbacks.Retry is { } retry)
+            {
+                retry(info, text);
+            }
+            else
+            {
+                Manual(info, text);
+            }
         }
 
         private void Manual(UpdateInfo info, Func<string> text)

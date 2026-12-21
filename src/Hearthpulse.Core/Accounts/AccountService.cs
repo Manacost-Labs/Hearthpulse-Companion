@@ -4,7 +4,24 @@ using Hearthpulse.Core.Localization;
 namespace Hearthpulse.Core.Accounts;
 
 /// <summary>The signed-in HeartPulse account: the site's user id, its display name and its paid access.</summary>
-public sealed record AccountUser(string Id, string DisplayName, Entitlements Entitlements);
+public sealed record AccountUser(string Id, string DisplayName, Entitlements Entitlements)
+{
+    /// <summary>The avatar's letters as <c>/me</c> names them (the site has no avatar picture): "ZU".</summary>
+    public string AvatarInitials { get; init; } = Initials(null, DisplayName);
+
+    /// <summary>The site's initials when it sent usable ones (1-3 letters or digits), else the first letters of the name.</summary>
+    public static string Initials(string? site, string name)
+    {
+        if (site?.Trim() is { Length: > 0 and <= 3 } given && given.All(char.IsLetterOrDigit))
+        {
+            return given.ToUpperInvariant();
+        }
+
+        var letters = name.Split([' ', '_', '-', '.'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => w.FirstOrDefault(char.IsLetterOrDigit)).Where(c => c != default).Take(2).ToArray();
+        return letters.Length == 0 ? "?" : new string(letters).ToUpperInvariant();
+    }
+}
 
 /// <summary>Why signing in or refreshing failed, in words the player can act on.</summary>
 public sealed record AccountError(string Code, string Message);
@@ -27,6 +44,7 @@ public sealed record AccountSession(string AccountId, long Generation);
 /// site.
 /// </remarks>
 public sealed partial class AccountService(AccountClient client, TokenStore? store = null, Func<Uri, bool>? openBrowser = null, AccountActivity? activity = null)
+    : IAccessTokenProvider
 {
     /// <summary>A sign-in lasts 30 days from the token exchange; refreshing does not extend it.</summary>
     public static readonly TimeSpan SessionLifetime = TimeSpan.FromDays(30);
@@ -34,8 +52,11 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
     // Access tokens live 15 minutes; renew a minute early so a call never goes out with a dying one.
     private static readonly TimeSpan RefreshMargin = TimeSpan.FromMinutes(1);
 
-    // From this close to the end the card asks to sign in again.
-    private static readonly TimeSpan EndingSoonWindow = TimeSpan.FromDays(2);
+    /// <summary>From this close to the end the card shows the "renew the sign-in" banner.</summary>
+    public static readonly TimeSpan EndingSoonWindow = TimeSpan.FromDays(3);
+
+    // How long sign-out waits for the site to take the token back before it clears the session anyway.
+    private static readonly TimeSpan RevokeWait = TimeSpan.FromSeconds(10);
 
     // How often the card's "signed in until" line is re-checked while the app runs (it lives in the tray for days).
     private static readonly TimeSpan PhaseCheck = TimeSpan.FromHours(1);
@@ -72,6 +93,22 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
 
     // One token request at a time (the site treats a second use of a refresh token as theft).
     private readonly SemaphoreSlim _gate = new(1, 1);
+
+    // The refresh under way (single-flight) and whether it also re-reads /me.
+    private readonly Lock _flightGate = new();
+    private Task<AccountError?>? _flight;
+    private bool _flightWithProfile;
+
+    // After a refresh lost on the wire: re-read the saved token before the next one, and back off meanwhile.
+    private static readonly TimeSpan FirstRefreshRetry = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan MaxRefreshRetry = TimeSpan.FromMinutes(2);
+    private bool _refreshUncertain;
+    private int _refreshFailures;
+    private string? _refreshFailure;
+    private DateTime _refreshBlockedUntil;
+
+    // The refresh token this process last wrote to disk (to tell it from one another instance wrote).
+    private string? _savedToken;
     private string? _accessToken;
     private DateTime _accessExpires;
     private string? _refreshToken;
@@ -114,7 +151,7 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
     /// <summary>When the sign-in ends for good (UTC); null when not signed in or not recorded.</summary>
     public DateTime? SessionExpires { get; private set; }
 
-    /// <summary>The sign-in ends within two days, or has ended: time to sign in again.</summary>
+    /// <summary>The sign-in ends within three days, or has ended: time to sign in again.</summary>
     public bool SessionEndingSoon => SessionExpires is { } end && end - UtcNow() < EndingSoonWindow;
 
     /// <summary>
@@ -124,9 +161,9 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
     public string SessionNote => SessionExpires is not { } end
         ? string.Empty
         : UtcNow() >= end
-            ? Loc.F("Core.Account.SignInEnded", Day(end, "d MMM"))
+            ? Loc.F("Core.Account.SignInEnded", Day(end, "d MMMM"))
             : SessionEndingSoon
-                ? Loc.F("Core.Account.SignInEnds", Day(end, "d MMM"))
+                ? Loc.F("Core.Account.SignInEnds", Day(end, "d MMMM"))
                 : Loc.F("Core.Account.SignedInUntil", Day(end, "d MMM yyyy"));
 
     /// <summary>Waits between polls; tests replace it to run the flow without real time.</summary>
@@ -247,6 +284,7 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
         }
 
         _refreshToken = saved.Value.RefreshToken;
+        _savedToken = _refreshToken;
         User = saved.Value.User;
         SetSession(User, newSignIn: true);
         SessionExpires = saved.Value.ExpiresAt;
@@ -272,6 +310,8 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
         try
         {
             var device = await client.BeginAsync(cancellationToken).ConfigureAwait(false);
+            // The countdown on the card and the poll loop run on the same clock.
+            device = device with { ExpiresAt = UtcNow().AddSeconds(device.ExpiresIn) };
             var opened = OpenSignInPage(device);
             if (!opened)
             {
@@ -292,6 +332,9 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
                 _gate.Release();
             }
 
+            // A new sign-in: an ended one or an earlier outage is no longer news.
+            LastCheckError = null;
+            Changed?.Invoke();
             if (previous is not null)
             {
                 await TryRevokeAsync(previous).ConfigureAwait(false);
@@ -310,7 +353,11 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
         }
     }
 
-    /// <summary>Forgets the session here and revokes it on the site (best effort: offline it is still gone locally).</summary>
+    /// <summary>
+    /// Signs out: the session is gone from memory at once (nothing hands out its tokens any more), then the refresh token
+    /// is revoked on the site (<c>oauth/revoke</c>, bounded wait) and the saved session is deleted whether that worked or
+    /// not, so signing out offline still signs out.
+    /// </summary>
     public async Task SignOutAsync(CancellationToken cancellationToken = default)
     {
         string? refresh;
@@ -318,7 +365,7 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
         try
         {
             refresh = _refreshToken;
-            Forget();
+            Forget(keepStore: refresh is not null);
         }
         finally
         {
@@ -329,24 +376,80 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
         LastCheckError = null;
         Activity.ClearFailure(SiteService.Account);
 
-        if (refresh is not null)
+        if (refresh is null)
         {
-            await TryRevokeAsync(refresh).ConfigureAwait(false);
+            return;
+        }
+
+        try
+        {
+            using var wait = new CancellationTokenSource(RevokeWait);
+            await TryRevokeAsync(refresh, wait.Token).ConfigureAwait(false);
+        }
+        finally
+        {
+            await _gate.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+            try
+            {
+                // A sign-in that finished meanwhile wrote its own session: that one stays.
+                if (_refreshToken is null)
+                {
+                    _store.Delete();
+                    _savedToken = null;
+                }
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
     }
 
     /// <summary>
-    /// A valid access token for an authenticated call, renewed when needed; null when signed out, offline, or when the
-    /// site has ended the sign-in (the session is then forgotten). Cancelling stops the wait, not a refresh under way.
+    /// A valid access token for an authenticated call; null when signed out, offline, or when the site has ended the
+    /// sign-in (the session is then forgotten and <see cref="LastCheckError"/> says so). A refresh under way is waited
+    /// for first, so nobody gets a token the refresh is about to rotate away; when the token needs renewing, one refresh
+    /// runs for all callers. Cancelling stops the wait, never a refresh under way.
     /// </summary>
-    public async Task<string?> GetAccessTokenAsync(CancellationToken cancellationToken = default)
+    public async Task<string?> GetValidAccessTokenAsync(CancellationToken cancellationToken = default)
     {
-        if (_accessToken is not null && DateTime.UtcNow < _accessExpires - RefreshMargin)
+        await RefreshInFlight.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        if (CurrentAccessToken() is { } token)
         {
-            return _accessToken;
+            return token;
         }
 
-        return _refreshToken is null || await RefreshAsync(withProfile: false, cancellationToken).ConfigureAwait(false) is not null ? null : _accessToken;
+        return _refreshToken is null || await RefreshAsync(withProfile: false, cancellationToken).ConfigureAwait(false) is not null
+            ? null
+            : Volatile.Read(ref _accessToken);
+    }
+
+    /// <summary>The same as <see cref="GetValidAccessTokenAsync"/> (kept for the callers that use the old name).</summary>
+    public Task<string?> GetAccessTokenAsync(CancellationToken cancellationToken = default) => GetValidAccessTokenAsync(cancellationToken);
+
+    /// <summary>
+    /// The site answered 401 to <paramref name="rejected"/>: renews the token once, even if it looked valid, and returns
+    /// the new one (null when that failed). Single-flight like every refresh: when another caller already renewed it,
+    /// or a refresh is running, its token is returned without a second request. Call it once per 401, not in a loop.
+    /// </summary>
+    public async Task<string?> ForceRefreshAsync(string? rejected, CancellationToken cancellationToken = default)
+    {
+        await RefreshInFlight.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        if (CurrentAccessToken() is { } token && token != rejected)
+        {
+            return token;
+        }
+
+        if (_refreshToken is null)
+        {
+            return null;
+        }
+
+        return await RefreshAsync(withProfile: false, cancellationToken, rejected ?? string.Empty).ConfigureAwait(false) is null
+            ? Volatile.Read(ref _accessToken)
+            : null;
     }
 
     /// <summary>
@@ -355,7 +458,7 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
     /// </summary>
     public async Task<string?> GetAccessTokenForSessionAsync(AccountSession expected, CancellationToken cancellationToken = default)
     {
-        if (Session != expected || await GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null)
+        if (Session != expected || await GetValidAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null)
         {
             return null;
         }
@@ -371,6 +474,10 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
         }
     }
 
+    // The access token while it has more than the margin left; null otherwise.
+    private string? CurrentAccessToken() =>
+        Volatile.Read(ref _accessToken) is { } token && DateTime.UtcNow < _accessExpires - RefreshMargin ? token : null;
+
     /// <summary>Re-checks how close the sign-in is to its end and raises <see cref="Changed"/> when that moved on.</summary>
     internal void CheckSessionPhase()
     {
@@ -385,7 +492,7 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
     {
         var interval = TimeSpan.FromSeconds(device.Interval);
         var outage = TimeSpan.Zero;
-        var deadline = UtcNow().AddSeconds(device.ExpiresIn);
+        var deadline = device.ExpiresAt;
         while (true)
         {
             await Delay(interval + outage, cancellationToken).ConfigureAwait(false);
@@ -429,7 +536,7 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
         var (previous, previousUser, previousExpires) = (_refreshToken, User, SessionExpires);
         if (tokens.RefreshToken is { } fresh)
         {
-            _store.Save(fresh, PendingProfile, expires, client.Site);
+            SaveSession(fresh, PendingProfile, expires);
         }
 
         AccountUser user;
@@ -447,11 +554,12 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
 
             if (previous is not null && previousUser is not null)
             {
-                _store.Save(previous, previousUser, previousExpires, client.Site);
+                SaveSession(previous, previousUser, previousExpires);
             }
             else
             {
                 _store.Delete();
+                _savedToken = null;
             }
 
             throw;

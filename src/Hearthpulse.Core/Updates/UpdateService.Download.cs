@@ -15,7 +15,17 @@ public static partial class UpdateService
     public static string StagedPath(UpdateInfo info) => Path.Combine(AppPaths.Root, "updates", info.AssetName);
 
     /// <summary>Downloads the release file; returns the staged path, or null when it could not be fetched.</summary>
-    public static async Task<string?> DownloadAsync(HttpClient http, UpdateInfo info, CancellationToken cancellationToken = default)
+    public static Task<string?> DownloadAsync(HttpClient http, UpdateInfo info, CancellationToken cancellationToken = default) =>
+        DownloadAsync(http, info, null, cancellationToken);
+
+    /// <summary>How often a download reports its progress at most.</summary>
+    internal static readonly TimeSpan ProgressStep = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>
+    /// <see cref="DownloadAsync(HttpClient, UpdateInfo, CancellationToken)"/> that reports the bytes received: at the
+    /// start, at most every <see cref="ProgressStep"/>, and once at the end (received = total).
+    /// </summary>
+    internal static async Task<string?> DownloadAsync(HttpClient http, UpdateInfo info, Action<UpdateProgress>? progress, CancellationToken cancellationToken)
     {
         // The setup runs silently, so a file that cannot be checked against the published one is never downloaded.
         if (info.Sha256 is null)
@@ -52,11 +62,12 @@ public static partial class UpdateService
                     return null;
                 }
 
+                var total = response.Content.Headers.ContentLength;
                 var source = await response.Content.ReadAsStreamAsync(cts.Token).ConfigureAwait(false);
                 await using var sourceScope = source.ConfigureAwait(false);
                 var file = File.Create(part);
                 await using var fileScope = file.ConfigureAwait(false);
-                await source.CopyToAsync(file, cts.Token).ConfigureAwait(false);
+                await CopyWithProgressAsync(source, file, info.Version, total, progress, cts.Token).ConfigureAwait(false);
             }
 
             // The setup runs silently, so a file that is not exactly the published one is never kept.
@@ -79,6 +90,47 @@ public static partial class UpdateService
         {
             Diag.Error("Update download failed", ex);
             return null;
+        }
+    }
+
+    private static async Task CopyWithProgressAsync(Stream source, Stream target, string version, long? total, Action<UpdateProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        var buffer = new byte[81920];
+        long received = 0;
+        var clock = Stopwatch.StartNew();
+        var last = TimeSpan.Zero;
+        Report(progress, new UpdateProgress(version, 0, total));
+        int read;
+        while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+        {
+            await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+            received += read;
+            if (progress is not null && clock.Elapsed - last >= ProgressStep)
+            {
+                last = clock.Elapsed;
+                Report(progress, new UpdateProgress(version, received, total));
+            }
+        }
+
+        Report(progress, new UpdateProgress(version, received, total ?? received));
+    }
+
+    /// <summary>A progress callback that throws is logged; the download goes on.</summary>
+    private static void Report(Action<UpdateProgress>? progress, UpdateProgress value)
+    {
+        if (progress is null)
+        {
+            return;
+        }
+
+        try
+        {
+            progress(value);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Diag.Error("Update: reporting the download progress failed", ex);
         }
     }
 

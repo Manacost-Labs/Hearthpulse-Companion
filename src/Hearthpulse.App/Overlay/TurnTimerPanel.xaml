@@ -26,7 +26,7 @@
                 </Style.Triggers>
             </Style>
         </Border.Style>
-        <Border CornerRadius="7" Padding="11,6,11,7">
+        <Border CornerRadius="{StaticResource RadiusMedium}" Padding="11,6,11,7">
             <Border.Style>
                 <Style TargetType="Border">
                     <Setter Property="Background" Value="Transparent" />

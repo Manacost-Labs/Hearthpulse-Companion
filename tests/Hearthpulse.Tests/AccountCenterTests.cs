@@ -212,7 +212,7 @@ public sealed class AccountCenterTests : IDisposable
     public async Task The_center_texts_come_from_the_journal()
     {
         var account = await RestoredAsync(activity: new AccountActivity(null));
-        var vm = new MainViewModel(HistoryStore.InMemory(), new AppSettings(), Data());
+        var vm = new MainViewModel(HistoryStore.InMemory(), new AppSettings { UploadGamesToProfile = true }, Data());
         var now = DateTime.UtcNow;
         vm.AccountClock = () => now;
         vm.AttachAccount(account);
@@ -220,7 +220,7 @@ public sealed class AccountCenterTests : IDisposable
         Assert.Equal("No games sent yet.", vm.AccountGamesSent);
         Assert.Equal(string.Empty, vm.AccountGamesProblems);
         account.Activity.CountGames(12, 2, 1);
-        Assert.Equal("12 games sent · the last at " + AccountConnection.Clock(account.Activity.LastGameSentAt!.Value, now), vm.AccountGamesSent);
+        Assert.Equal("12 games sent · last sent just now", vm.AccountGamesSent);
         Assert.Equal("Refused by the site: 2 · stored without statistics: 1", vm.AccountGamesProblems);
 
         // A pause names its reason and the next try.
@@ -282,7 +282,7 @@ public sealed class AccountCenterTests : IDisposable
             OpponentClass = "WARRIOR", Result = "Win",
         };
         Assert.True(history.Add(game));
-        var settings = new AppSettings();
+        var settings = new AppSettings { UploadGamesToProfile = true };
         var uploader = new ProfileUploader(Client(), (_, _) => Task.FromResult<string?>(null), () => new AccountSession("u-42", 1), () => settings.UploadGamesToProfile,
             history, new ProfileUploadQueue(Path.Combine(_dir, "profile-upload.json")));
         uploader.OnGameFinished(new GameOutcome(game.Mode, game.Result, game.Placement, game.RatingBefore, null, game.HeroCardId) { Key = game.Key });
@@ -426,6 +426,37 @@ public sealed class AccountCenterTests : IDisposable
         settled = _site.Requests;
         _time.Advance(TimeSpan.FromHours(1));
         Assert.Equal(settled, _site.Requests);
+    }
+
+    [Fact]
+    public async Task Sending_is_on_after_signing_in_with_no_question_and_only_the_switch_turns_it_off()
+    {
+        // On by default (owner, 2026-12-17): a fresh install sends once signed in; there is no card to answer.
+        var settings = new AppSettings();
+        var vm = new MainViewModel(HistoryStore.InMemory(), settings, Data());
+        var saved = 0;
+        vm.UploadSettingChanged += () => saved++;
+        Assert.True(vm.UploadGames);
+        vm.AttachAccount(await RestoredAsync(activity: new AccountActivity(null)));
+        Assert.True(vm.UploadGames);
+        Assert.Equal(0, saved);
+        Assert.Null(typeof(MainViewModel).GetProperty("UploadConsentAsking"));
+        Assert.False(Loc.Has("Upload.Consent.Title"));
+
+        // The switch turns it off (nothing waits, so no confirmation), and the host saves the choice.
+        vm.UploadGames = false;
+        Assert.False(settings.UploadGamesToProfile);
+        Assert.Equal(1, saved);
+
+        // A player who turned it off stays off when signing in again.
+        var off = new AppSettings { UploadGamesToProfile = false };
+        var vm2 = new MainViewModel(HistoryStore.InMemory(), off, Data());
+        vm2.AttachAccount(await RestoredAsync(activity: new AccountActivity(null)));
+        Assert.False(vm2.UploadGames);
+
+        // And the switch turns it on again.
+        vm2.UploadGames = true;
+        Assert.True(off.UploadGamesToProfile);
     }
 
     [Fact]

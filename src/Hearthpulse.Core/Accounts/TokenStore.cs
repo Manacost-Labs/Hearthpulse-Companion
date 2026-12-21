@@ -17,10 +17,11 @@ public sealed class TokenStore(string path)
     private const int CurrentFormat = 2;
 
     // The last known paid access is kept too, so a start without network shows it as it was. Site is the origin that
-    // issued the token. ExpiresAt is the sign-in's absolute end (refreshing does not extend it).
+    // issued the token. ExpiresAt is the sign-in's absolute end (refreshing does not extend it). AvatarInitials came later:
+    // a file without it still loads (the letters are then taken from the name).
     private sealed record Saved(string RefreshToken, string Id, string DisplayName, bool HasAccess = false, string[]? Sources = null,
         string[]? Sections = null, bool Stale = true, DateTime? CheckedAt = null, DateTime? ExpiresAt = null, int Format = 0,
-        string? Site = null);
+        string? Site = null, string? AvatarInitials = null);
 
     private string TempPath => path + ".tmp";
 
@@ -53,7 +54,10 @@ public sealed class TokenStore(string path)
             }
 
             return (saved.RefreshToken, new AccountUser(saved.Id, saved.DisplayName,
-                new Entitlements(saved.HasAccess, saved.Sources ?? [], saved.Sections ?? [], Stale: true, saved.CheckedAt)), saved.ExpiresAt);
+                new Entitlements(saved.HasAccess, saved.Sources ?? [], saved.Sections ?? [], Stale: true, saved.CheckedAt))
+            {
+                AvatarInitials = AccountUser.Initials(saved.AvatarInitials, saved.DisplayName),
+            }, saved.ExpiresAt);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or CryptographicFailure)
         {
@@ -74,7 +78,7 @@ public sealed class TokenStore(string path)
         {
             var bytes = JsonSerializer.SerializeToUtf8Bytes(new Saved(refreshToken, user.Id, user.DisplayName, user.Entitlements.HasAccess,
                 [.. user.Entitlements.Sources], [.. user.Entitlements.Sections], user.Entitlements.Stale, user.Entitlements.CheckedAt, expiresAt,
-                CurrentFormat, site));
+                CurrentFormat, site, user.AvatarInitials));
             if (OperatingSystem.IsWindows())
             {
                 bytes = Dpapi.Protect(bytes);

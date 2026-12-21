@@ -20,7 +20,7 @@
 
     <!-- A headline tile of Home under the banner (BannerOverlap): label, number, line, the anatomy of StatsTile -->
     <DataTemplate x:Key="StatTileTemplate" DataType="{x:Type m:StatTile}">
-        <Border Style="{StaticResource KpiTile}" Margin="0,0,12,0">
+        <Border Style="{StaticResource KpiTile}" Margin="0,0,-1,0">
             <Border.ToolTip>
                 <!-- The whole tile: a value scaled down or a trimmed detail stays readable here -->
                 <StackPanel MaxWidth="320">
@@ -38,10 +38,21 @@
                         <TextBlock x:Name="Value" Text="{Binding Value}" Style="{StaticResource Stat}" FontSize="{StaticResource FontSizeHeadline}" />
                     </Viewbox>
                 </Grid>
-                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="Detail" Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </Border>
+        <!-- Colour only for a result: the value by Sign, the line under it by DetailSign (a change); a figure with nothing
+             behind it (Missing) is a muted "—" over its hint -->
         <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Missing}" Value="True">
+                <Setter TargetName="Value" Property="Foreground" Value="{StaticResource Muted}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding DetailSign}" Value="1">
+                <Setter TargetName="Detail" Property="Foreground" Value="{StaticResource Positive}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding DetailSign}" Value="-1">
+                <Setter TargetName="Detail" Property="Foreground" Value="{StaticResource Negative}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding Sign}" Value="1">
                 <Setter TargetName="Value" Property="Foreground" Value="{StaticResource Positive}" />
             </DataTrigger>
@@ -51,32 +62,69 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- A recent game: the hero in a gold ring, its name over the mode and one line of details, the date, the result on a
-         pill in its own colour and the rating change. Fixed columns, so Battlegrounds and Constructed rows line up. -->
+    <!-- A recent game (Graphite, HSReplay's dense table): one 44 px row (TableRowDense, Theme.xaml) with the hero's portrait,
+         its name over the mode and the deck (or the tavern tier), then fixed cells: the opponent's class as its hero's
+         portrait, the rank, the turns (the number alone), the rating change (a muted "—" without one), the date (muted) and the result on a tinted pill (its colour
+         at about 15 % under text in its colour, one width for all). Numbers right-aligned in tabular figures. The columns
+         match the head (GameHeadTemplate below). -->
     <DataTemplate x:Key="GameRowTemplate" DataType="{x:Type m:GameRow}">
-        <Border Style="{StaticResource RowBorder}">
+        <Border Style="{StaticResource TableRowDense}">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="52" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="36" />
+                    <ColumnDefinition Width="*" MinWidth="160" />
+                    <ColumnDefinition Width="80" />
                     <ColumnDefinition Width="112" />
                     <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="72" />
+                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="88" />
                 </Grid.ColumnDefinitions>
-                <Border Width="40" Height="40" CornerRadius="20" Background="{StaticResource Surface3}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1.5"
-                        HorizontalAlignment="Left" i:CardArt.Portrait="{Binding HeroCardId}" />
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,16,0">
-                    <TextBlock Text="{Binding Hero}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Hero}" />
-                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}" />
+                <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Hero}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Hero}" />
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}" />
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{Binding When}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
-                <Border Grid.Column="3" CornerRadius="{StaticResource RadiusLarge}" Padding="12,4" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="1"
-                        Background="{Binding ResultKey, Converter={StaticResource KeyBrush}, ConverterParameter=soft}"
-                        BorderBrush="{Binding ResultKey, Converter={StaticResource KeyBrush}}">
-                    <TextBlock Text="{Binding Result}" FontWeight="Bold" FontSize="{StaticResource FontSizeLabel}" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
-                </Border>
-                <TextBlock Grid.Column="4" Text="{Binding Rating}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"
+                <Border Grid.Column="2" Width="22" Height="22" CornerRadius="11" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True" i:CardArt.Portrait="{Binding OpponentHeroCardId}" ToolTip="{Binding Opponent}"
+                        Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}" />
+                <TextBlock Grid.Column="3" Text="{Binding Rank}" Style="{StaticResource TableNum}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Rank}" Margin="0,0,12,0" />
+                <TextBlock Grid.Column="4" Text="{Binding Turns}" Style="{StaticResource TableNum}" Foreground="{StaticResource Muted}" />
+                <!-- A muted "—" (SignBrush of 0) where the game has no rating change (most Constructed games): the column reads as one -->
+                <TextBlock Grid.Column="5" Text="{Binding RatingCell}" Style="{StaticResource TableNum}" FontWeight="SemiBold"
                            Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" ToolTip="{i:Loc Main.Game.RatingChange}" />
+                <TextBlock Grid.Column="6" Text="{Binding When}" Style="{StaticResource TableNum}" Foreground="{StaticResource Muted}" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,12,0" />
+                <Border Grid.Column="7" CornerRadius="{StaticResource RadiusSmall}" Padding="8,2" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                        Background="{Binding ResultKey, Converter={StaticResource KeyBrush}, ConverterParameter=soft}">
+                    <TextBlock Text="{Binding Result}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" HorizontalAlignment="Center"
+                               Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
+                </Border>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <!-- The head over the recent games: the same columns as GameRowTemplate -->
+    <DataTemplate x:Key="GameHeadTemplate">
+        <Border Style="{StaticResource TableHeadRow}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="36" />
+                    <ColumnDefinition Width="*" MinWidth="160" />
+                    <ColumnDefinition Width="80" />
+                    <ColumnDefinition Width="112" />
+                    <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="72" />
+                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="88" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="1" Text="{i:Loc Main.Home.Col.Game}" Style="{StaticResource TableHead}" />
+                <TextBlock Grid.Column="2" Text="{i:Loc Main.Home.Col.Opponent}" Style="{StaticResource TableHead}" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{i:Loc Main.Home.Col.Rank}" Style="{StaticResource TableHeadNum}" Margin="0,0,12,0" />
+                <TextBlock Grid.Column="4" Text="{i:Loc Main.Home.Col.Turns}" Style="{StaticResource TableHeadNum}" />
+                <TextBlock Grid.Column="5" Text="{i:Loc Main.Home.Col.Rating}" Style="{StaticResource TableHeadNum}" />
+                <TextBlock Grid.Column="6" Text="{i:Loc Main.Home.Col.When}" Style="{StaticResource TableHeadNum}" Margin="0,0,12,0" />
+                <TextBlock Grid.Column="7" Text="{i:Loc Main.Home.Col.Result}" Style="{StaticResource TableHead}" HorizontalAlignment="Center" />
             </Grid>
         </Border>
     </DataTemplate>
@@ -96,18 +144,19 @@
         </Setter>
     </Style>
     <DataTemplate x:Key="OpenGameRow" DataType="{x:Type m:GameRow}">
-        <Button Style="{StaticResource BareRow}" Command="{Binding DataContext.OpenMatch, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+        <Button Style="{StaticResource BareRow}" FocusVisualStyle="{StaticResource FocusRingTable}" Command="{Binding DataContext.OpenMatch, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                 Content="{Binding}" ContentTemplate="{StaticResource GameRowTemplate}" ToolTip="{i:Loc Match.View.OpenTip}" />
     </DataTemplate>
 
     <!-- Theme picker: each theme is a small window in its own colours - its backdrop and motif, a sidebar whose first
-         item is lit, a page plate with a title line, a button in its accent and a gem of its second accent.
+         item is lit, a page plate with a title line, a button in its accent and a gem of its second accent. Short enough
+         that two rows with their names fit the setup wizard's look step.
          The Avalonia twin is the ThemeTile template in MainView.axaml. -->
     <DataTemplate x:Key="ThemeTile" DataType="{x:Type m:ThemeChoice}">
-        <Border x:Name="Tile" Width="132" CornerRadius="12" Background="{Binding Background}" BorderBrush="{StaticResource Border}"
-                BorderThickness="1.5" Padding="8" SnapsToDevicePixels="True">
+        <Border x:Name="Tile" Width="132" CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}" BorderBrush="{StaticResource Border}"
+                BorderThickness="1.5" Padding="8,6" SnapsToDevicePixels="True">
             <StackPanel>
-                <Grid Height="66" ClipToBounds="True">
+                <Grid Height="52" ClipToBounds="True">
                     <Path Data="{Binding Motif}" Stretch="Uniform" Width="70" Height="70" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                           Margin="0,0,-18,-20" Stroke="{Binding Accent}" StrokeThickness="1" Opacity="0.3" />
                     <Grid>
@@ -122,20 +171,20 @@
                             <Border Height="9" CornerRadius="3" Background="{Binding Surface}" Opacity="0.45" Margin="0,5,0,0" />
                             <Border Height="9" CornerRadius="3" Background="{Binding Surface}" Opacity="0.45" Margin="0,5,0,0" />
                         </StackPanel>
-                        <Border Grid.Column="1" CornerRadius="6" Background="{Binding Card}" BorderBrush="{Binding Surface}" BorderThickness="1" Padding="7"
+                        <Border Grid.Column="1" CornerRadius="{StaticResource RadiusMedium}" Background="{Binding Card}" BorderBrush="{Binding Surface}" BorderThickness="1" Padding="7"
                                 VerticalAlignment="Top">
                             <StackPanel>
                                 <Border Width="44" Height="5" CornerRadius="2.5" HorizontalAlignment="Left" Background="{Binding Text}" />
                                 <Border Width="60" Height="4" CornerRadius="2" HorizontalAlignment="Left" Background="{Binding Muted}" Opacity="0.7" Margin="0,5,0,0" />
                                 <DockPanel Margin="0,9,0,0" LastChildFill="False">
-                                    <Border DockPanel.Dock="Left" Width="30" Height="11" CornerRadius="3" Background="{Binding Accent}" />
+                                    <Border DockPanel.Dock="Left" Width="30" Height="11" CornerRadius="{StaticResource RadiusSmall}" Background="{Binding Accent}" />
                                     <Ellipse DockPanel.Dock="Right" Width="9" Height="9" Fill="{Binding Secondary}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </StackPanel>
                         </Border>
                     </Grid>
                 </Grid>
-                <DockPanel Margin="2,8,0,0">
+                <DockPanel Margin="2,4,0,0">
                     <TextBlock x:Name="Check" DockPanel.Dock="Right" Text="&#xF012C;" Style="{StaticResource Icon}" FontSize="15" Foreground="{Binding Accent}"
                                Visibility="Collapsed" />
                     <TextBlock Text="{Binding Name}" Foreground="{Binding Text}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"

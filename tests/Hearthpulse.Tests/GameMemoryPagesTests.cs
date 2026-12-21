@@ -136,12 +136,15 @@ public sealed class GameMemoryPagesTests
         Assert.Equal(Loc.T("Stats.Bg.RatingEmpty"), vm.BgRatingEmpty);
         Assert.DoesNotContain(vm.BgStatTiles, t => t.Label == Loc.T("Stats.Bg.HighestMmr"));
         Assert.DoesNotContain(vm.OverviewTiles, t => t.Label == Loc.T("Main.Tile.SoloRating"));
+        // Graphite (design review 3): the strip keeps its four cells, the rating one a muted "—" saying how one comes.
+        Assert.Equal((Loc.T("Main.Tile.BgRating"), "—", true), (vm.OverviewTiles[^1].Label, vm.OverviewTiles[^1].Value, vm.OverviewTiles[^1].Missing));
         Assert.False(vm.BgRatingShown);
 
         // Off again: both come back in place, saying why.
         vm.ReadGameMemory = false;
         Assert.Equal(Loc.T("Main.Tile.ReadingOff"), Assert.Single(vm.OverviewTiles, t => t.Label == Loc.T("Main.Tile.SoloRating")).Detail);
-        Assert.Equal(Loc.T("Main.Tile.SoloRating"), vm.OverviewTiles[0].Label);
+        // Graphite: the rating is the strip's last cell (games, win rate, place, rating), as in the mockup
+        Assert.Equal(Loc.T("Main.Tile.SoloRating"), vm.OverviewTiles[^1].Label);
         Assert.Equal(Loc.T("Main.Tile.ReadingOff"), Assert.Single(vm.BgStatTiles, t => t.Label == Loc.T("Stats.Bg.HighestMmr")).Detail);
         Assert.True(vm.BgRatingShown);
     });
@@ -155,13 +158,13 @@ public sealed class GameMemoryPagesTests
         Assert.Equal(Loc.T("Stats.Ct.RankOff"), vm.CtRankEmpty);
         Assert.Equal(Loc.T("Stats.Ct.RankOff"), vm.RankOffReason);
         Assert.Contains("Настройки → Данные", vm.CtRankEmpty, StringComparison.Ordinal);
-        Assert.Equal(Loc.T("Main.Tile.ReadingOff"), Assert.Single(vm.CtStatTiles, t => t.Label == Loc.T("Stats.Ct.Rank")).Detail);
+        Assert.Equal(Loc.T("Main.Tile.ReadingOff"), Assert.Single(vm.CtMoreTiles, t => t.Label == Loc.T("Stats.Ct.Rank")).Detail);
         Assert.False(vm.CtRankOffShown);
 
         vm.ReadGameMemory = true;
         Assert.Equal(Loc.T("Stats.Ct.RankEmpty"), vm.CtRankEmpty);
         Assert.Equal(string.Empty, vm.RankOffReason);
-        Assert.Equal(Loc.T("Stats.Ct.RankHidden"), Assert.Single(vm.CtStatTiles, t => t.Label == Loc.T("Stats.Ct.Rank")).Detail);
+        Assert.Equal(Loc.T("Stats.Ct.RankHidden"), Assert.Single(vm.CtMoreTiles, t => t.Label == Loc.T("Stats.Ct.Rank")).Detail);
     });
 
     /// <summary>
@@ -216,7 +219,7 @@ public sealed class GameMemoryPagesTests
         Assert.Contains("Linux", vm.BgRatingEmpty, StringComparison.Ordinal);
         Assert.Equal(Loc.T("Main.Tile.Unsupported"), Assert.Single(vm.OverviewTiles, t => t.Label == Loc.T("Main.Tile.SoloRating")).Detail);
         Assert.Equal(Loc.T("Main.Tile.Unsupported"), Assert.Single(vm.BgStatTiles, t => t.Label == Loc.T("Stats.Bg.HighestMmr")).Detail);
-        Assert.Equal(Loc.T("Main.Tile.Unsupported"), Assert.Single(vm.CtStatTiles, t => t.Label == Loc.T("Stats.Ct.Rank")).Detail);
+        Assert.Equal(Loc.T("Main.Tile.Unsupported"), Assert.Single(vm.CtMoreTiles, t => t.Label == Loc.T("Stats.Ct.Rank")).Detail);
         Assert.True(vm.BgRatingShown);
 
         // Reading off as well (settings brought from Windows): the system's reason comes first, and the switch shows so

@@ -57,7 +57,7 @@ public sealed partial class LocBindingTests
             Assert.Contains(game.Result, texts);
             Assert.Contains(game.Rating, texts);
             Assert.DoesNotContain(game.ToString(), texts);
-            var row = Assert.Single(button.GetVisualDescendants().OfType<Border>(), border => border.Classes.Contains("row"));
+            var row = Assert.Single(button.GetVisualDescendants().OfType<Border>(), border => border.Classes.Contains("tableRow"));
             Assert.True(row.Bounds.Width > 0);
             Assert.Equal(button.Bounds.Width, row.Bounds.Width + row.Margin.Left + row.Margin.Right);
         }
@@ -94,18 +94,20 @@ public sealed partial class LocBindingTests
                 .Where(b => b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Decks.DeckDetailsView>() is null
                     && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Cards.CardPageView>() is null).ToList();
             Assert.Equal(10, banners.Count);
-            Assert.All(banners, b => Assert.Equal(200, b.MinHeight));
+            Assert.All(banners, b => Assert.Equal(136, b.MinHeight)); // Graphite's shorter banner (was 200)
             Assert.DoesNotContain(view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.Wave>(), w => w.Classes.Contains("pageRule")
                 && w.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null);
 
-            // An empty list shows its glyph in a cookie over the localized line, not the content's type name.
+            // An empty list shows its glyph beside the localized line, not the content's type name; in Graphite on a flat
+            // compact box (the emptyBox) rather than the old scallop cookie.
             var empty = view.GetLogicalDescendants().OfType<ContentControl>().Single(c => c.Classes.Contains("emptyState") && Equals(c.Tag, "\U000F02DA"));
             empty.ApplyTemplate();
             Dispatcher.UIThread.RunJobs();
             var texts = empty.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToArray();
             Assert.Contains(Loc.T("Main.Home.NoGames"), texts);
             Assert.Contains("\U000F02DA", texts);
-            Assert.Single(empty.GetVisualDescendants().OfType<Hearthpulse.UI.Controls.Scallop>());
+            Assert.Empty(empty.GetVisualDescendants().OfType<Hearthpulse.UI.Controls.Scallop>());
+            Assert.Single(empty.GetVisualDescendants().OfType<Border>(), b => b.Classes.Contains("emptyBox"));
         }
         finally
         {

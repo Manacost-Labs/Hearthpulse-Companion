@@ -27,7 +27,7 @@
     <!-- A Battlegrounds place: gold-edged in the top half -->
     <DataTemplate x:Key="SharePlaceChip" x:DataType="s:SharePlace">
         <Border Classes="placeChip" Classes.top="{Binding Top}" MinWidth="28" Height="28" Padding="8,0" Margin="0,0,4,0">
-            <TextBlock Text="{Binding Text}" Classes="place" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}"
+            <TextBlock Text="{Binding Text}" Classes="place" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
     </DataTemplate>
@@ -47,7 +47,7 @@
                         <Border DockPanel.Dock="Right" MinWidth="24" Height="20" CornerRadius="{StaticResource RadiusPill}" Padding="8,0" Margin="4,0,0,0" VerticalAlignment="Center"
                                 Background="{StaticResource OverlayBadgeShade}" IsVisible="{Binding Count, Converter={StaticResource Truthy}}">
                             <TextBlock Text="{Binding Count}" Classes="shareCopies" Classes.legendary="{Binding Legendary}"
-                                       FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="{StaticResource FontSizeBody}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                       FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeBody}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <TextBlock Text="{Binding Name}" Classes="shareCardName" Classes.legendary="{Binding Legendary}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center" s:ShareTextFit.Mode="Line" />
@@ -63,7 +63,7 @@
         <StackPanel Margin="2,0" VerticalAlignment="Bottom" Classes.none="{Binding Empty}">
             <TextBlock Text="{Binding Count}" Classes="caption shareCurveCount" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" />
             <Panel Height="64">
-                <Border Classes="shareCurveBar" VerticalAlignment="Bottom" MinHeight="2" CornerRadius="2,2,1,1"
+                <Border Classes="shareCurveBar" VerticalAlignment="Bottom" MinHeight="2" CornerRadius="{StaticResource RadiusSmall}"
                         Height="{Binding Fraction, Converter={StaticResource Fraction}, ConverterParameter=64}" />
             </Panel>
             <Border Height="1" Background="{StaticResource Outline}" />

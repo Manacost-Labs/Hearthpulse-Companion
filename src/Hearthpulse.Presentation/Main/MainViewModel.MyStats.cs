@@ -131,8 +131,16 @@ public sealed record VsGlobal(bool Shown, string Text, string Glyph, int Sign) :
 /// <summary>A group in a My Stats table (class, opponent class, archetype, game length).</summary>
 public sealed record StatGroupRow(string Label, string CardId, string Games, string Record, string WinRate, double WinFraction, VsGlobal Vs, int GameCount = 0) : IImmutableView
 {
-    /// <summary>The win rate's colour: +1 from 53 %, -1 up to 47 %, 0 between them and when there is no rate.</summary>
-    public int WinSign => WinRate == "—" ? 0 : MetaTiers.WinRateSign(WinFraction);
+    /// <summary>The win rate's colour: +1 from 53 %, -1 up to 47 %, 0 between them, when there is no rate and with too few games.</summary>
+    public int WinSign => WinRate == "—" || Few ? 0 : MetaTiers.WinRateSign(WinFraction);
+
+    /// <summary>Too few games to tell (when the count is known): the win rate is dimmed, with the reason in its tip.</summary>
+    public bool Few => GameCount > 0 && GameCount < DeckDetails.SmallSample;
+
+    public string WinTip => Few ? DeckVersionsText.FewGamesTip : Loc.T("Stats.Table.WinRate");
+
+    /// <summary>The win rate's colour key (<see cref="DisplayRules.WinKey"/>): Win, Loss, Even, or Few (dimmed).</summary>
+    public string WinKey => Few ? "Few" : WinSign switch { > 0 => "Win", < 0 => "Loss", _ => "Even" };
 
     /// <summary>+1 on the table's best win rate, -1 on its worst (groups with enough games only), else 0.</summary>
     public int WinMark { get; init; }
@@ -192,6 +200,15 @@ public sealed record ArenaRunRow(string ClassName, string HeroCardId, string Rec
     public ArenaRewardsEdit? Edit { get; init; }
 
     public bool Editing => Edit is not null;
+
+    /// <summary>A run that reached the most wins (12): its record is drawn in gold with the trophy.</summary>
+    public bool Perfect => WinFraction >= 1;
+
+    /// <summary>
+    /// The record's colour key for the KeyBrush converter (display only), by its wins: 7 or more "LEGENDARY" (gold),
+    /// 3 to 6 "Even" (plain text), 2 or fewer muted.
+    /// </summary>
+    public string ResultKey => Math.Round(WinFraction * ArenaStats.MaxWins) switch { >= 7 => "LEGENDARY", >= 3 => "Even", _ => "Few" };
 }
 
 public sealed partial class MainViewModel
@@ -205,6 +222,8 @@ public sealed partial class MainViewModel
     private IReadOnlyList<IChartValue> _bgRatingChart = [];
     private IReadOnlyList<BgHeroPerfRow> _bgHeroPerf = [];
     private string _bgStatsNote = string.Empty;
+    private string _bgSimAccuracy = string.Empty;
+    private string _bgSimAccuracyTip = string.Empty;
 
     private string _ctFormat = "FT_STANDARD";
     private StatsPeriod _ctPeriod = StatsPeriod.All;
@@ -288,7 +307,51 @@ public sealed partial class MainViewModel
         OnConstructedFormatShown();
     }
 
-    public RelayCommand SetCtPeriod => _setCtPeriod ??= new RelayCommand(p => { _ctPeriod = ParsePeriod(p); RebuildConstructedStats(); });
+    public RelayCommand SetCtPeriod => _setCtPeriod ??= new RelayCommand(p => SetCtPeriodTo(ParsePeriod(p)));
+
+    /// <summary>
+    /// The Standard / Wild period's segments, checked from the model: the choice stays while the app runs, through a page
+    /// rebuilt by the window, a format switch or a theme change (a segment only sets it; unchecking is the group's doing).
+    /// </summary>
+    public bool CtPeriodAll { get => _ctPeriod == StatsPeriod.All; set => CheckCtPeriod(StatsPeriod.All, value); }
+
+    /// <inheritdoc cref="CtPeriodAll"/>
+    public bool CtPeriodWeek { get => _ctPeriod == StatsPeriod.Week; set => CheckCtPeriod(StatsPeriod.Week, value); }
+
+    /// <inheritdoc cref="CtPeriodAll"/>
+    public bool CtPeriodMonth { get => _ctPeriod == StatsPeriod.Month; set => CheckCtPeriod(StatsPeriod.Month, value); }
+
+    /// <inheritdoc cref="CtPeriodAll"/>
+    public bool CtPeriodSeason { get => _ctPeriod == StatsPeriod.Season; set => CheckCtPeriod(StatsPeriod.Season, value); }
+
+    private void CheckCtPeriod(StatsPeriod period, bool value)
+    {
+        if (value)
+        {
+            SetCtPeriodTo(period);
+        }
+    }
+
+    private void SetCtPeriodTo(StatsPeriod period)
+    {
+        if (period == _ctPeriod)
+        {
+            return;
+        }
+
+        _ctPeriod = period;
+        foreach (var name in new[] { nameof(CtPeriodAll), nameof(CtPeriodWeek), nameof(CtPeriodMonth), nameof(CtPeriodSeason) })
+        {
+            Raise(name);
+        }
+
+        RebuildConstructedStats();
+    }
+
+    private bool _ctMoreOpen;
+
+    /// <summary>The «More» tiles of Standard / Wild are open: kept while the app runs, as the period is.</summary>
+    public bool CtMoreOpen { get => _ctMoreOpen; set => Set(ref _ctMoreOpen, value); }
 
     public RelayCommand SetArenaPeriod => _setArenaPeriod ??= new RelayCommand(p => { _arenaPeriod = ParsePeriod(p); RebuildArenaStats(); });
 
@@ -306,6 +369,8 @@ public sealed partial class MainViewModel
             {
                 Raise(nameof(BgRatingShown));
                 Raise(nameof(BgRatingOffShown));
+                Raise(nameof(BgRatingLine));
+                Raise(nameof(BgRatingNote));
             }
         }
     }
@@ -324,6 +389,14 @@ public sealed partial class MainViewModel
 
     public string BgStatsNote { get => _bgStatsNote; private set => Set(ref _bgStatsNote, value); }
 
+    /// <summary>
+    /// "Fight forecast right in 64% of fights, over 120 fights": the forecasts the overlay showed in the period's games
+    /// against the results (<see cref="BattlegroundsStats.SimAccuracy"/>, local); empty without a forecast fight.
+    /// </summary>
+    public string BgSimAccuracy { get => _bgSimAccuracy; private set => Set(ref _bgSimAccuracy, value); }
+
+    public string BgSimAccuracyTip { get => _bgSimAccuracyTip; private set => Set(ref _bgSimAccuracyTip, value); }
+
     /// <summary>The page's headline numbers: win rate, games, rank, time played (at most four at the top of a page).</summary>
     public IReadOnlyList<StatTile> CtStatTiles { get => _ctStatTiles; private set => Set(ref _ctStatTiles, value); }
 
@@ -338,6 +411,8 @@ public sealed partial class MainViewModel
             if (Set(ref _ctRankChart, value))
             {
                 Raise(nameof(CtRankOffShown));
+                Raise(nameof(CtRankLine));
+                Raise(nameof(CtRankNote));
             }
         }
     }

@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Hearthpulse.UI</RootNamespace>
-    <Version>0.15.0</Version>
+    <Version>0.16.0</Version>
     <HearthpulsePresentationFlavor>Avalonia</HearthpulsePresentationFlavor>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
@@ -15,10 +15,12 @@
     <PackageReference Include="Avalonia" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4" />
+    <!-- The 3D replay's window (Main/Match/ReplayPlayerWindow, docs/replay-3d.md): the system web view. -->
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Montserrat: SIL Open Font License 1.1. Material Design Icons: Pictogrammers (Apache 2.0). -->
+    <!-- Manrope, Rubik: SIL Open Font License 1.1. Material Design Icons: Pictogrammers (Apache 2.0). -->
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 

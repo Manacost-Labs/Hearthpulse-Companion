@@ -31,14 +31,16 @@ public sealed partial class MainViewModel
         {
             Raise(nameof(UploadStatus));
             RaiseAccountCenter();
+            RefreshProfileMarkers();
         });
         Raise(nameof(UploadStatus));
+        RefreshProfileMarkers();
     }
 
     /// <summary>
     /// Send finished games to the hearthpulse.net profile (<see cref="Core.AppSettings.UploadGamesToProfile"/>): on by
-    /// default while signed in, the switch turns it off. Turning it off while games wait asks first
-    /// (<see cref="UploadOffConfirmText"/>): those games would not be sent.
+    /// default, this switch turns it off. Turning it off while games wait asks first (<see cref="UploadOffConfirmText"/>):
+    /// those games would not be sent.
     /// </summary>
     public bool UploadGames
     {
@@ -78,6 +80,7 @@ public sealed partial class MainViewModel
         ShowUploadMessage(() => string.Empty);
         UploadSettingChanged?.Invoke();
         _uploader?.Kick();
+        RefreshProfileMarkers();
     }
 
     /// <summary>The site's privacy policy.</summary>

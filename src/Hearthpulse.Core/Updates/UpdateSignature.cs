@@ -102,7 +102,15 @@ internal static class UpdateSignature
     }
 
     /// <summary>True when the base64 signature text is a valid signature of <paramref name="sums"/> by one of the keys.</summary>
-    public static bool VerifySums(ReadOnlySpan<byte> sums, string? signatureText, IReadOnlyList<byte[]> keys)
+    public static bool VerifySums(ReadOnlySpan<byte> sums, string? signatureText, IReadOnlyList<byte[]> keys) =>
+        VerifyingKey(sums, signatureText, keys) >= 0;
+
+    /// <summary>
+    /// The index in <paramref name="keys"/> of the key whose signature <paramref name="signatureText"/> is over
+    /// <paramref name="data"/>, or -1. Every trusted key is tried: the build carries the current key and the backup
+    /// (update-signing-key.pub), and a release signed by either installs. An empty list verifies nothing (fail closed).
+    /// </summary>
+    public static int VerifyingKey(ReadOnlySpan<byte> data, string? signatureText, IReadOnlyList<byte[]> keys)
     {
         byte[] signature;
         try
@@ -111,19 +119,22 @@ internal static class UpdateSignature
         }
         catch (FormatException)
         {
-            return false;
+            return -1;
         }
 
-        foreach (var key in keys)
+        for (var i = 0; i < keys.Count; i++)
         {
-            if (Ed25519.Verify(key, sums, signature))
+            if (Ed25519.Verify(keys[i], data, signature))
             {
-                return true;
+                return i;
             }
         }
 
-        return false;
+        return -1;
     }
+
+    /// <summary>A short name of a key for the log: the first 8 hex digits of its SHA-256 (never the key's role).</summary>
+    public static string KeyId(byte[] key) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(key))[..8];
 
     /// <summary>
     /// Checks the release's signature for <paramref name="info"/> before anything is downloaded. Returns the update to
@@ -174,9 +185,10 @@ internal static class UpdateSignature
             return (Refuse(info, $"{(sums is null ? ChecksumsName : SignatureName)} is missing or too large"), false);
         }
 
-        if (!VerifySums(sums, Encoding.ASCII.GetString(signature), keys))
+        var keyIndex = VerifyingKey(sums, Encoding.ASCII.GetString(signature), keys);
+        if (keyIndex < 0)
         {
-            return (Refuse(info, $"{SignatureName} does not match {ChecksumsName} for any key this build trusts"), false);
+            return (Refuse(info, $"{SignatureName} does not match {ChecksumsName} for any of the {keys.Count} keys this build trusts"), false);
         }
 
         var lines = ParseSums(Encoding.UTF8.GetString(sums));
@@ -197,7 +209,7 @@ internal static class UpdateSignature
             verified = info with { Delta = null };
         }
 
-        Diag.Info($"Update {info.Version}: release signature verified.");
+        Diag.Info($"Update {info.Version}: release signature verified (key {KeyId(keys[keyIndex])}).");
         return (verified, false);
     }
 
@@ -209,7 +221,7 @@ internal static class UpdateSignature
 
     /// <summary>A small release file (the sums, the signature); null for a 404 or a file too large to be one. Any other
     /// failed answer throws <see cref="HttpRequestException"/>: the file may be there, the server did not give it.</summary>
-    private static async Task<byte[]?> FetchAsync(HttpClient http, string url, CancellationToken cancellationToken)
+    internal static async Task<byte[]?> FetchAsync(HttpClient http, string url, CancellationToken cancellationToken)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cts.CancelAfter(TimeSpan.FromSeconds(30));

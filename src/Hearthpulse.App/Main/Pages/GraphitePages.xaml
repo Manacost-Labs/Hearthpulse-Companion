@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
+    <!-- The Graphite pass of the Collection, Achievements, Recap, Arena and Brawl pages (docs/design-identity.md): a few
+         page-local looks those pages merge last, kept out of the shared Theme/MainLook/StatsResources files. Same keys as
+         the Avalonia GraphitePages.axaml (classes there). FlatBar, ModeArt and ResultPill moved to the theme
+         (review 11); the empty line and the converter stay here. -->
+
+    <!-- An empty state as one muted line with its glyph: no groove box, so it never sits as a box inside a card -->
+    <Style x:Key="EmptyState" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="0,8,0,8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <DockPanel VerticalAlignment="Center" MinHeight="24">
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Icon}"
+                                   FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A mode icon's name ("arena") to its picture in Assets/ModeIcons -->
+    <i:ModeArtImage x:Key="ModeArtImage" />
+</ResourceDictionary>

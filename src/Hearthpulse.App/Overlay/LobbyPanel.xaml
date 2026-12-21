@@ -25,7 +25,7 @@
                         <ColumnDefinition Width="40" />
                         <ColumnDefinition Width="92" />
                     </Grid.ColumnDefinitions>
-                    <Border x:Name="Bg" Grid.ColumnSpan="6" CornerRadius="6" Background="Transparent" Margin="-5,0" />
+                    <Border x:Name="Bg" Grid.ColumnSpan="6" CornerRadius="{StaticResource RadiusMedium}" Background="Transparent" Margin="-5,0" />
                     <TextBlock x:Name="Place" Text="{Binding Place}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
                                VerticalAlignment="Center" />
                     <Border x:Name="Portrait" Grid.Column="1" Width="24" Height="24" CornerRadius="12" Background="{StaticResource Surface3}" HorizontalAlignment="Left"
@@ -36,13 +36,17 @@
                         <Border Style="{StaticResource Pill}" Padding="6,1" VerticalAlignment="Center" Visibility="{Binding You, Converter={StaticResource Vis}}">
                             <TextBlock Text="{i:Loc Overlay.Lobby.You}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource Accent}" />
                         </Border>
-                        <Border Background="{StaticResource Accent}" CornerRadius="4" Padding="6,1" VerticalAlignment="Center" Visibility="{Binding Next, Converter={StaticResource Vis}}">
+                        <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="6,1" VerticalAlignment="Center" Visibility="{Binding Next, Converter={StaticResource Vis}}">
                             <TextBlock Text="{i:Loc Overlay.Lobby.Next}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
                         </Border>
                     </WrapPanel>
-                    <TextBlock x:Name="Tier" Grid.Column="3" Text="{Binding Tier}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <TextBlock x:Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold"
+                    <!-- Tavern tier as a square badge in the tier's colour (Graphite, after HSReplay) -->
+                    <Border x:Name="TierBadge" Grid.Column="3" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Background="{Binding Tier, Converter={StaticResource KeyBrush}, ConverterParameter=tavern}">
+                        <TextBlock x:Name="Tier" Text="{Binding Tier}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" Foreground="{StaticResource TierTavernText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock x:Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
                                Foreground="{StaticResource Text}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     <TextBlock x:Name="Out" Grid.Column="4" Text="{i:Loc Overlay.Lobby.Out}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
                                HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
@@ -62,6 +66,7 @@
                     <DataTrigger Binding="{Binding Dead}" Value="True">
                         <Setter TargetName="Portrait" Property="Opacity" Value="0.5" />
                         <Setter TargetName="Name" Property="Foreground" Value="{StaticResource Muted}" />
+                        <Setter TargetName="TierBadge" Property="Background" Value="{StaticResource Surface3}" />
                         <Setter TargetName="Tier" Property="Foreground" Value="{StaticResource Muted}" />
                         <Setter TargetName="Health" Property="Visibility" Value="Collapsed" />
                         <Setter TargetName="Out" Property="Visibility" Value="Visible" />

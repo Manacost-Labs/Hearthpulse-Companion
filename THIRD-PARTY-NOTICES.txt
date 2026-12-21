@@ -9,12 +9,22 @@ Material Design Icons (font)
   Licence: Apache-2.0
   https://github.com/Templarian/MaterialDesign-Webfont
 
-Montserrat (font)
-  Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+Manrope (font; the Graphite UI text; static instances Regular, Medium, SemiBold, Bold cut from the variable font)
+  Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
   Licence: OFL-1.1
-  https://github.com/JulietaUla/Montserrat
+  https://github.com/google/fonts/tree/main/ofl/manrope
 
-game-icons.net icons (the navigation and page-title glyphs; the Battlegrounds tribe silhouettes, kept as the fallback
+Rubik (font; the Graphite titles, KPI numbers and panel headers; static instances Medium, SemiBold cut from the variable font)
+  Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+  Licence: OFL-1.1
+  https://github.com/google/fonts/tree/main/ofl/rubik
+
+Tabler Icons (the sidebar's Settings line icon, path data in NavIconData.cs: settings)
+  Copyright (c) 2020-2026 Pawel Kuna
+  Licence: MIT
+  https://github.com/tabler/tabler-icons
+
+game-icons.net icons (the setup wizard and page-title glyphs; the Battlegrounds tribe silhouettes, kept as the fallback
 symbols of the tribe emblems)
   "house", "trophy-cup", "present" and "pirate-hat" by Delapouite; "beer-stein", "poker-hand",
   "vine-leaf", "crossed-swords", "fist", "hourglass", "open-book", "cog", "wolf-head", "imp",
@@ -54,6 +64,22 @@ Avalonia
   Copyright (c) AvaloniaUI OÜ
   Licence: MIT
   https://github.com/AvaloniaUI/Avalonia
+
+Avalonia.Controls.WebView (the 3D replay's window in the Avalonia app)
+  Copyright (c) AvaloniaUI OÜ
+  Licence: MIT
+  https://github.com/AvaloniaUI/Avalonia.Controls.WebView
+
+Microsoft.Web.WebView2 (the 3D replay's window in the Windows app; the WebView2 Runtime itself is part of Windows or
+installed by Microsoft's installer, not shipped)
+  Copyright (C) Microsoft Corporation
+  Licence: BSD-3-Clause
+  https://www.nuget.org/packages/Microsoft.Web.WebView2
+
+three.js 0.171.0 (bundled in the 3D replay player, replay-player)
+  Copyright (c) 2010-2024 three.js authors
+  Licence: MIT
+  https://github.com/mrdoob/three.js
 
 SkiaSharp, HarfBuzzSharp
   Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation
@@ -165,26 +191,31 @@ The portrait masks portrait-mask.png and portrait-mask-golden.png are derived fr
 Used by the owner's decision of 2026-12-03 against legal finding LEGAL-2026-12-02 2a, extended to the token's frame,
 gems and tier shields by TASK-2026-12-04-bg-overlay-hsreplay-layout, and to the Deathrattle mark by
 TASK-2026-12-05-bg-board-tokens (legal report LEGAL-2026-12-05-bg-board-tokens: within the accepted risk). The token's
-numbers use Montserrat (below), not the game's licensed font. The way the portrait is fitted to the frame follows the
+numbers use the bundled display font (Rubik, below), not the game's licensed font. The way the portrait is fitted to the frame follows the
 owner's buildbgframe (technique only; no code, sprites or fonts of it are used).
 
 Battlegrounds tribe and tavern tier pictures (Assets/BgIcons), the tribe emblems and tier shields of the Battlegrounds
-overlay. The tribe emblems are round crops of card portraits, (c) Blizzard Entertainment, via HearthstoneJSON
-(https://art.hearthstonejson.com/v1/256x/<card id>.jpg), cut on 2026-12-05 by tools/bgicons/fetch_tribe_emblems.py
-(each portrait pinned by its SHA-256 there):
-  tribe-aberration.png  BG36_101
-  tribe-beast.png       BGS_018
-  tribe-demon.png       BGS_004
-  tribe-dragon.png      BGS_019
-  tribe-elemental.png   BGS_116
-  tribe-mechanical.png  BG26_147
-  tribe-murloc.png      EX1_506
-  tribe-naga.png        BG23_000
-  tribe-pirate.png      BG26_814
-  tribe-quilboar.png    BG36_333
-  tribe-undead.png      BG25_022
+overlay. The tribe emblems are the game's own Battlegrounds minion-type emblems, (c) Blizzard Entertainment, as
+published by hs-manacost.ru (its footer: "Графика Hearthstone (c) Blizzard Entertainment, источники HSReplay.net"),
+supplied by the owner on 2026-12-17 (round 5 of the Graphite beta design) as ~102 px PNGs and scaled to 128 px:
+  tribe-aberration.png  aberration
+  tribe-all.png         minion-type-all (MIXED and ALL: every type)
+  tribe-beast.png       beast
+  tribe-demon.png       demon
+  tribe-dragon.png      dragon
+  tribe-elemental.png   elemental
+  tribe-mechanical.png  mech
+  tribe-murloc.png      murloc
+  tribe-pirate.png      pirate
+  tribe-quilboar.png    quillboar
+  tribe-undead.png      undead
+No emblem was supplied for Naga; tribe-naga.png stays a round crop of the card portrait BG23_000, (c) Blizzard
+Entertainment, via HearthstoneJSON (https://art.hearthstonejson.com/v1/256x/BG23_000.jpg), cut on 2026-12-05 by
+tools/bgicons/fetch_tribe_emblems.py (pinned by its SHA-256 there). The other portrait crops that script made
+before are replaced by the emblems above.
 Used by the owner's decision of 2026-12-05 (task TASK-2026-12-05-bg-overlay-polish-2), which extends the decision of
-2026-12-03 on Blizzard artwork (above, LEGAL-2026-12-02 2a) to the tribe emblems.
+2026-12-03 on Blizzard artwork (above, LEGAL-2026-12-02 2a) to the tribe emblems, and by the owner's request of
+2026-12-17 (Graphite round 5) to show the official emblems.
 The tier shield is cut by tools/bgicons/cut_bg_icons.py from these files, (c) Blizzard Entertainment, via
 hearthstone.wiki.gg, downloaded 2026-12-03:
   tier-shield.png       the tier shield of these Battlegrounds card renders:
@@ -196,8 +227,55 @@ hearthstone.wiki.gg, downloaded 2026-12-03:
 Used by the owner's decision of 2026-12-03 (task TASK-2026-12-03-bg-hub-icons-reconnect: the decision on the keyword
 effects, taken for the tier icon too).
 
+Game mode icons of the sidebar (Assets/Nav in both UIs), the pages' icons of the main window. They are the game's own
+mode, menu and reward icons, (c) Blizzard Entertainment, as published by hs-manacost.ru (its footer: "Графика
+Hearthstone (c) Blizzard Entertainment, источники HSReplay.net"), supplied by the owner on 2026-12-17 (round 10 of the
+Graphite beta design) as PNGs, cut to their visible edges, padded square and scaled to 48 px:
+  nav-home.png           home-logo (Home)
+  nav-battlegrounds.png  battlegrounds
+  nav-standard.png       standard
+  nav-wild.png           wild (brightened 1.5x: the bronze mark was lost on the dark sidebar, review 11)
+  nav-arena.png          arena
+  nav-brawl.png          brawl (Tavern Brawl)
+  nav-history.png        hourglass-item (History)
+  nav-collection.png     collection
+  nav-achievements.png   achievements
+  nav-wrapped.png        star (Recap; review 11, was recap-reward)
+Used by the owner's request of 2026-12-17 (Graphite round 10), under the same acceptance of Blizzard artwork as the
+tribe emblems above (the owner's decisions of 2026-12-03 and 2026-12-05).
+
+Game mode pictures (Assets/ModeIcons), the small art of the Collection, Achievements, Recap, Arena and Brawl pages.
+They are the game's own mode and menu icons, (c) Blizzard Entertainment, supplied by the owner on 2026-12-17 (the
+Graphite beta design, folder mode-icons) as 256-1024 px PNGs and scaled to 128 px:
+  mode-achievements.png           achievements
+  mode-achievements-progress.png  achievements-progress
+  mode-arena.png                  arena
+  mode-arena-trophy.png           arena-trophy (a 12-win Arena run)
+  mode-battlegrounds.png          battlegrounds
+  mode-brawl.png                  brawl
+  mode-casual.png                 casual
+  mode-collection.png             collection
+  mode-journal.png                journal
+  mode-standard.png               standard
+  mode-star.png                   star (the Recap's corner)
+Used by the owner's request of 2026-12-17 (Graphite pages pass), under the same acceptance of Blizzard artwork as the
+tribe emblems above (LEGAL-2026-12-02 2a).
+
+Expansion set symbols (Assets/SetSymbols in both UIs), beside the set names of the Collection page. They are the game's
+own expansion symbols, (c) Blizzard Entertainment, as published by hs-manacost.ru (its footer: "Графика Hearthstone
+(c) Blizzard Entertainment, источники HSReplay.net"), supplied by the owner on 2026-12-17 (the Graphite beta design,
+folder set-symbols) as PNGs, cut to their visible edges, padded square and scaled to 64 px. hs-manacost's names are
+kept (symbols-<name>.png -> <name>.png); only the symbols a card data set maps to are included
+(src/Hearthpulse.Core/Cards/SetSymbols.cs):
+  atticon avicon baricon beicon botbicon boticon bticon cataicon classicicon coreicon-even dalicon dhiicon dmficon
+  drgicon drgicon-miniset edricon eventevergreenicon gangsicon gdbicon gilicon gvgicon halloffameicon iccicon jailicon
+  karaicon loeicon looticon naxxicon ogicon poaicon pricon rev-icon rlkicon scicon schicon swicon tgticon tlcicon
+  toyicon trlicon ttnicon uldumicon ungicon wwicon
+Used by the owner's request of 2026-12-17 (Graphite collection pass), under the same acceptance of Blizzard artwork as
+the tribe emblems above (LEGAL-2026-12-02 2a).
+
 ==============================================================================
-MIT License - Avalonia
+MIT License - Avalonia, Avalonia.Controls.WebView
 ==============================================================================
 The MIT License (MIT)
 
@@ -267,6 +345,31 @@ MIT License - MicroCom.Runtime
 MIT License
 
 Copyright (c) 2021 Nikita Tsukanov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+MIT License - Tabler Icons
+==============================================================================
+MIT License
+
+Copyright (c) 2020-2026 Paweł Kuna
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -358,6 +461,62 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+==============================================================================
+MIT License - three.js
+==============================================================================
+The MIT License
+
+Copyright (c) 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+BSD 3-Clause License - Microsoft.Web.WebView2
+==============================================================================
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * The name of Microsoft Corporation, or the names of its contributors
+may not be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
 Old MIT License - HarfBuzz
@@ -604,13 +763,110 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==============================================================================
-SIL Open Font License 1.1 - Montserrat
+SIL Open Font License 1.1 - Manrope
 ==============================================================================
-Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-https://openfontlicense.org
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+==============================================================================
+SIL Open Font License 1.1 - Rubik
+==============================================================================
+Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------

@@ -135,7 +135,7 @@ public sealed class MatchTimeline : Panel
                 Text = segment.Label,
                 FontFamily = display,
                 FontSize = 10.5,
-                FontWeight = FontWeight.Bold,
+                FontWeight = FontWeight.SemiBold,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };

@@ -20,11 +20,11 @@
         <ItemsControl.ItemTemplate>
             <DataTemplate DataType="{x:Type o:HandMark}">
                 <Border Width="{x:Static o:OverlayViewModel.HandMarkWidth}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{Binding Offset}"
-                        Padding="0,1,0,2" CornerRadius="6" Background="{DynamicResource OverlayPanel}" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="1"
+                        Padding="0,1,0,2" CornerRadius="{StaticResource RadiusMedium}" Background="{DynamicResource OverlayPanel}" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="1"
                         o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding Hint}" c:CardPreview.CardId="{Binding PreviewCardId}" c:CardPreview.ShowRelated="False"
                         c:CardPreview.Placement="Below">
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="{Binding Label}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center"
+                        <TextBlock Text="{Binding Label}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center"
                                    Visibility="{Binding Label, Converter={StaticResource Vis}}" />
                         <Grid Width="20" Height="20" Margin="0,1,0,0" Visibility="{Binding PortraitId, Converter={StaticResource Vis}}">
                             <Border Margin="1.5" CornerRadius="8.5" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding PortraitId}" />

@@ -159,7 +159,11 @@ public sealed class LibraryCard : Observable
     /// <summary>Constructed: the opponent's hero portrait overlapping ours ("" when unknown).</summary>
     public string OpponentHeroCardId { get; init; } = string.Empty;
 
+    /// <summary>"vs Druid": the tooltips and the search.</summary>
     public string Opponent { get; init; } = string.Empty;
+
+    /// <summary>The opponent's class alone ("Druid"), the opponent column's name beside its class portrait (Graphite).</summary>
+    public string OpponentName { get; init; } = string.Empty;
 
     public string OpponentArchetype { get; init; } = string.Empty;
 
@@ -305,6 +309,28 @@ public sealed class LibraryCard : Observable
 
     /// <summary>What the confirm button does.</summary>
     internal Action? PendingConfirm { get; set; }
+
+    private ProfileMarker? _profile;
+
+    /// <summary>The History row behind the card, for its profile marker; null for a file without a row.</summary>
+    internal Core.Data.GameRecord? Game { get; init; }
+
+    /// <summary>Where the game stands with the hearthpulse.net profile (sent, waiting, not sent and why); null: no marker.</summary>
+    public ProfileMarker? Profile
+    {
+        get => _profile;
+        internal set
+        {
+            if (_profile != value)
+            {
+                _profile = value;
+                Raise();
+                Raise(nameof(HasProfile));
+            }
+        }
+    }
+
+    public bool HasProfile => _profile is not null;
 
     /// <summary>Sets the parts read from the replay's header: chips (up to 3, then "+N") and the final board.</summary>
     internal void SetSummary(IReadOnlyList<LibraryChip> chips, IReadOnlyList<LibraryMinion> board) =>

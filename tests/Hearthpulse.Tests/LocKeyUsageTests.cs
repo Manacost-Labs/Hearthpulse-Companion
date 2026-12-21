@@ -22,10 +22,10 @@ public sealed class LocKeyUsageTests
     private static readonly string[] RuntimePrefixes =
     [
         "Card.Rank.", "Core.Account.Section.", "Core.Class.", "Core.Counter.", "Core.MetaOption.", "Core.MinionType.", "Core.MulliganDeckRank.", "Core.MulliganRank.", "Core.MulliganRankSource.",
-        "Core.SpellSchool.", "Core.Tribe.", "Library.ImportError.", "Library.Site.Error.", "Library.Site.DeleteError.", "Main.Live.Panel.", "Main.Mode.", "Main.Theme.", "Match.Format.", "Match.Keyword.", "Migration.Error.",
+        "Core.SpellSchool.", "Core.Tribe.", "Library.ImportError.", "Library.Site.Error.", "Library.Site.DeleteError.", "Main.Live.Panel.", "Main.Mode.", "Main.Theme.", "Match.Fight.Category.", "Match.Fight.Outcome.", "Match.Fight.Reason.", "Match.Format.", "Match.Keyword.","Migration.Error.",
         "Match.Reveal.", "Mulligan.Arena.Basis.", "Overlay.BgIcon.Keyword.", "Overlay.BgIcon.Tribe.", "Overlay.Class.","Overlay.LeaderboardBadge.Tribe.", "Pool.Excavate.Rarity.", "Pool.Mechanic.", "Pool.School.",
         "Pool.Stat.", "Settings.Accent.", "Setup.Step.", "Source.Health.Section.", "Source.Health.State.",
-        "Overlay.Strategies.Term.",
+        "Overlay.Strategies.Term.", "Upload.Skip.",
     ];
 
     /// <summary>A dotted name as a whole: <c>Match.View.Next</c> must not count as used because <c>Match.View.NextTurn</c> is.</summary>

@@ -6,7 +6,7 @@
              x:Class="Hearthpulse.UI.Overlay.DeckPanel"
              x:DataType="o:OverlayViewModel">
     <!-- Your deck (MovablePanel "deck" and the OBS window "Hearthpulse — Deck", docs/streaming.md): the deck name and its
-         record (no line without one), a row per card with its draw chance, and the cards left in the deck. Row sizes,
+         record (no line without one), a row per card (its draw chance in the hover card's caption), and the cards left in the deck. Row sizes,
          compact and the empty row come from
          OverlayLook (included by the overlay view and the OBS window's StreamView); compact needs a compact MovablePanel, so
          the OBS window's rows stay full. DataContext: OverlayViewModel (inherited). Tokens only. -->
@@ -15,33 +15,50 @@
         <i:KeyBrush x:Key="KeyBrush" />
 
         <!-- Deck row (V3 "gold frame"): a capsule with the cost gem at its left end, the name over card art, the copy count
-             (or the legendary star) on a dark pill, and a rarity-lit edge; the draw chance in its own column so it never runs
-             into the name. A card with no copies left dims (art, gem, edge and name sink back, the capsule stays so the row
+             (or the legendary star) on a dark pill, and a rarity-lit edge. The draw chance sits in the hover card's caption;
+             its own column at the right only when the player turns it on (Settings, off by default), so the names keep the
+             width. A card with no copies left dims (art, gem, edge and name sink back, the capsule stays so the row
              keeps its place); the row whose count just moved flashes once (OverlayLook: rowFlash). -->
         <DataTemplate x:Key="DeckTileTemplate" x:DataType="o:DeckTile">
             <Grid Classes="tileRow cardRow" Classes.empty="{Binding Empty}" Classes.changed="{Binding Changed}" Classes.legendary="{Binding Legendary}"
-                  Margin="0,0,0,2" ColumnDefinitions="*,Auto" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
+                  Margin="0,0,0,1" ColumnDefinitions="*,Auto" Background="Transparent" c:CardPreview.CardId="{Binding CardId}" c:CardPreview.Caption="{Binding ChanceTip}">
                 <Border Classes="capsule">
-                    <Panel>
-                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="112" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                        <Rectangle Classes="tileFade" Fill="{StaticResource TileFade}" />
+                    <!-- [gem][name running over the art] 4 [count chip column, 16 wide, kept even with no chip] - the art ends
+                         before the chip. The deck tile at its own shape (256x59: 113 wide at 26 high), as HSReplay's deck lists. -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                        </Grid.ColumnDefinitions>
+                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                        <Rectangle Classes="tileFade" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                        <!-- The chip: a bold number on a faint 16 square, no padding box (the shared countBadge look, sized down here) -->
+                        <Border Grid.Column="1" Classes="countBadge" Width="16" MinWidth="16" Height="16" Padding="0" Margin="0" HorizontalAlignment="Center" IsVisible="{Binding ShowCount}">
+                            <TextBlock Classes="countText tabular" Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
                         <DockPanel Margin="1,0,3,0">
                             <c:ManaCost Classes="cost" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                            <Border Classes="countBadge" DockPanel.Dock="Right" IsVisible="{Binding ShowCount}">
-                                <TextBlock Classes="countText" Text="{Binding Count}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
                             <TextBlock DockPanel.Dock="Left" Text="&#xF0674;" Classes="icon" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Accent}" Margin="0,0,4,0"
                                        VerticalAlignment="Center" IsVisible="{Binding Created}" />
-                            <TextBlock Classes="tileName" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <Panel Margin="0,0,4,0" VerticalAlignment="Center">
+                                <TextBlock Classes="tileShadow" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileShadow nw" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileShadow ne" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileShadow sw" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                <TextBlock Classes="tileName" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            </Panel>
                         </DockPanel>
-                        <Border Classes="rowFlash" />
-                    </Panel>
+                        <Border Grid.ColumnSpan="2" Classes="rowFlash" />
+                    </Grid>
                 </Border>
                 <Border Classes="rarityEdge" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
-                <TextBlock Grid.Column="1" Text="{Binding Chance}" Width="31" TextAlignment="Right" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
-                           VerticalAlignment="Center"
-                           IsVisible="{Binding $parent[ItemsControl].((o:OverlayViewModel)DataContext).ShowChance, FallbackValue=True}" />
+                <!-- The draw chance column, only with the setting on (ShowDrawChance): the row's right column, on the flat row surface right after the art -->
+                <Border Grid.Column="1" Background="{StaticResource Row}" Padding="4,0,4,0"
+                        IsVisible="{Binding $parent[ItemsControl].((o:OverlayViewModel)DataContext).ShowChance, FallbackValue=False}">
+                    <TextBlock Classes="tabular" Text="{Binding Chance}" Width="30" TextAlignment="Right" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}"
+                               VerticalAlignment="Center" />
+                </Border>
             </Grid>
         </DataTemplate>
     </UserControl.Resources>

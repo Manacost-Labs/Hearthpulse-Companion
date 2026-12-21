@@ -42,7 +42,8 @@ public sealed partial class LocBindingTests
             var rows = view.GetVisualDescendants().OfType<Button>().Where(b => b.DataContext is LibraryCard && b.Classes.Contains("libraryCard")).ToList();
             Assert.Equal(3, rows.Count);
             var ring = Assert.IsType<Border>(rows[0].FocusAdorner?.Build());
-            Assert.Equal(new CornerRadius(8), ring.CornerRadius);
+            // The ring follows the card: RadiusMedium (square in Graphite, 8 with rounded corners).
+            Assert.Equal(Application.Current!.FindResource("RadiusMedium"), ring.CornerRadius);
             Assert.Same(Application.Current!.FindResource("Accent"), ring.BorderBrush);
 
             string Stop()

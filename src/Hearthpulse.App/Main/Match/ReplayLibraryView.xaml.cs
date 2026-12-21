@@ -11,8 +11,9 @@ using Microsoft.Win32;
 namespace Hearthpulse.App.Main.Match;
 
 /// <summary>
-/// The History page as the replay library. The platform parts live here: the file picker of Import, the copy to share
-/// on the clipboard as a file, Ctrl+V (the window calls <see cref="PasteFromClipboard"/>), scrolling to a selected card.
+/// The History page as the replay library. The platform parts live here: the file picker of Import, Ctrl+V (the window
+/// calls <see cref="PasteFromClipboard"/>), scrolling to a selected card. Share's copy and an upload's link go to the
+/// clipboard in the main window (MainWindow.Clipboard.cs): the match page's header shares too.
 /// </summary>
 public partial class ReplayLibraryView : UserControl
 {
@@ -243,8 +244,6 @@ public partial class ReplayLibraryView : UserControl
         {
             _model.PickFileRequested -= OnPickFile;
             _model.ExportFileRequested -= OnExportFile;
-            _model.ShareFileRequested -= OnShareFile;
-            _model.CopyLinkRequested -= OnCopyLink;
         }
 
         _model = model;
@@ -252,8 +251,6 @@ public partial class ReplayLibraryView : UserControl
         {
             model.PickFileRequested += OnPickFile;
             model.ExportFileRequested += OnExportFile;
-            model.ShareFileRequested += OnShareFile;
-            model.CopyLinkRequested += OnCopyLink;
         }
     }
 
@@ -286,32 +283,6 @@ public partial class ReplayLibraryView : UserControl
         if (dialog.ShowDialog(Window.GetWindow(this)) == true)
         {
             _model?.ExportTo(dialog.FileName).Forget("History export");
-        }
-    }
-
-    /// <summary>An uploaded replay's link (plan 2.2); the status line shows it too, so a busy clipboard loses nothing.</summary>
-    private static void OnCopyLink(string url)
-    {
-        try
-        {
-            Clipboard.SetText(url);
-        }
-        catch (ExternalException)
-        {
-            // Another program holds the clipboard: the link is in the status line.
-        }
-    }
-
-    private void OnShareFile(string path)
-    {
-        try
-        {
-            Clipboard.SetFileDropList([path]);
-            _model?.ShareDone(copied: true);
-        }
-        catch (ExternalException)
-        {
-            _model?.ShareDone(copied: false);
         }
     }
 

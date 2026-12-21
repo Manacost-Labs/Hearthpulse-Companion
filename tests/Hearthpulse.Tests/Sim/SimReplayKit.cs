@@ -1,6 +1,7 @@
 using Hearthpulse.Bench;
 using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Cards;
+using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Tests.Sim;
 

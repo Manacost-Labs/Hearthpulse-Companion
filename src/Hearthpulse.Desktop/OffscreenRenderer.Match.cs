@@ -44,6 +44,18 @@ internal static partial class OffscreenRenderer
             page.Frame = page.FrameMax * 2 / 3;
             await RenderMatchNavigationAsync(main, view, page, folder);
 
+            // The Replay tab in both modes. The 3D board's NativeWebView is a native child window, which the headless
+            // render cannot draw: the frame shows the tab, its switch and bar, and the page's place.
+            page.Replay3DInline = false;
+            await Save(main, Path.Combine(folder, "main-match-replay-table.png"));
+            if (page.ShowReplay3D)
+            {
+                page.Replay3DInline = true;
+                await Task.Delay(TimeSpan.FromSeconds(3));
+                await Save(main, Path.Combine(folder, "main-match-replay-3d.png"));
+                page.Replay3DInline = false;
+            }
+
             // Phone width: the turn's actions go under the table.
             main.Width = 420;
             main.Height = 2600;
@@ -202,16 +214,64 @@ internal static partial class OffscreenRenderer
             page.ShowRounds = true;
             await Save(main, Path.Combine(folder, "main-match-bg-rounds-full.png"));
             File.Delete(Path.Combine(folder, "main-match-bg-rounds-full.png"));
-            var fullest = page.Rounds[page.Rounds.Select((r, i) => (Count: r.Board.Count + r.OpponentBoard.Count + r.Shop.Count, i)).Max().i];
-            if (view.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().FirstOrDefault(c => ReferenceEquals(c.Content, fullest) && c.IsEffectivelyVisible) is { } round)
+            var fullest = page.Rounds[page.Rounds.Select((r, i) => (Count: r.Round.Board.Count + r.Round.OpponentBoard.Count + r.Round.Shop.Count, i)).Max().i];
+            await SaveRoundAsync(main, view, fullest, folder, "main-match-bg-rounds");
+
+            // A round with its saved fight: the forecast against the result, and the fight step by step against the log.
+            if (await FightSceneAsync(page) is { } fought)
             {
-                round.BringIntoView();
-                await Save(main, Path.Combine(folder, "main-match-bg-rounds-page.png"));
-                File.Delete(Path.Combine(folder, "main-match-bg-rounds-page.png"));
-                SaveCrop(main, round, Path.Combine(folder, "main-match-bg-rounds.png"));
+                await SaveRoundAsync(main, view, fought, folder, "main-match-bg-round-fight");
             }
 
+            await RenderFightLinkAsync(main, view, page, folder);
             page.ShowReplay = true;
+        }
+    }
+
+    /// <summary>
+    /// The round whose saved fight the render shows step by step, opened: the first one the simulator played otherwise
+    /// than the log (a missed forecast first), else the longest; without a checkable fight, the first fight unopened.
+    /// </summary>
+    private static async Task<UI.Main.Match.MatchRoundItem?> FightSceneAsync(UI.Main.Match.MatchViewModel page)
+    {
+        var rounds = page.Rounds.Where(r => r.Fight is not null).ToList();
+        UI.Main.Match.MatchRoundItem? longest = null;
+        foreach (var round in rounds.Where(r => r.Fight!.CanReplay).OrderByDescending(r => r.Fight!.Missed).Take(30))
+        {
+            var fight = round.Fight!;
+            fight.ToggleSteps.Execute(null);
+            for (var wait = 0; wait < 200 && fight.Checking; wait++)
+            {
+                await Task.Delay(100);
+            }
+
+            if (fight.Steps.Count > 1 && fight.Steps.Any(s => s.Diverged))
+            {
+                return round;
+            }
+
+            fight.ToggleSteps.Execute(null);
+            if (longest is null || fight.Steps.Count > longest.Fight!.Steps.Count)
+            {
+                longest = round;
+            }
+        }
+
+        longest?.Fight!.ToggleSteps.Execute(null);
+        return longest ?? rounds.FirstOrDefault();
+    }
+
+    /// <summary>One round of the Rounds tab, brought into view and cropped.</summary>
+    private static async Task SaveRoundAsync(Window main, MainView view, UI.Main.Match.MatchRoundItem item, string folder, string name)
+    {
+        await Save(main, Path.Combine(folder, name + "-full.png"));
+        File.Delete(Path.Combine(folder, name + "-full.png"));
+        if (view.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().FirstOrDefault(c => ReferenceEquals(c.Content, item) && c.IsEffectivelyVisible) is { } round)
+        {
+            round.BringIntoView();
+            await Save(main, Path.Combine(folder, name + "-page.png"));
+            File.Delete(Path.Combine(folder, name + "-page.png"));
+            SaveCrop(main, round, Path.Combine(folder, name + ".png"));
         }
     }
 

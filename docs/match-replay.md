@@ -412,6 +412,9 @@ History row (or a recent game on the Overview) -> match page (replaces the Histo
    scrolled partly out of view, corners transparent; the status line says "Saved: <file>" or that it failed. The card
    holds no names, BattleTags or ranks, and only what the page may show after the game, so the picture carries no more
    than the Share copy. No video or GIF (estimate in the R4 task card).
+   After them, "3D replay" (cube icon; a Constructed game or a Battlegrounds game with a format 4+ file, its file in
+   Recent or Saved, in an app built with the player): the game on the Hearthstone board in a window of its own, from
+   the step on screen; pressing it again brings up that window. See [replay-3d.md](replay-3d.md).
 2. Tabs: **Replay** | **Decks** | **Analysis** (Battlegrounds: **Rounds** | **Lobby**).
 3. Replay (Constructed, and Battlegrounds games with a format 4 file, where it opens first): a player card - the
    whole-game timeline (`MatchPage.Timeline`: mulligan and turns, or tavern and combats coloured by the combat's
@@ -449,7 +452,14 @@ History row (or a recent game on the Overview) -> match page (replaces the Histo
    actor `AccentSoft`/`AccentLine`, the defender `Negative` + shield, the attacker `Accent` + sword); one dying fades to
    0.4 under a skull that stays opaque; damaged health is the token's red number. The full Battlegrounds card rises out
    of the token on hover (`CardPreview.Rise`). A step changes the face of the same item, the token draws it again in
-   place. Constructed: "My side / Opponent's side" (which side is at the bottom), both
+   place. A Rounds round of a History game whose fight this machine kept (`<data>/combat-captures`, read with the page
+   off the UI thread; `MatchFights`, `RoundFightViewModel`) has a fight block over its boards: the forecast the app
+   showed (win/tie/loss, lethal both ways) beside the real result and damage, "Forecast right"/"Forecast missed" in
+   `Positive`/`Negative`, "Not simulated: N effects" with each card, side and reason in its tooltip; "Recompute" runs
+   the fight with today's simulator on a pool thread (the button turns into "Cancel"; a new game or closing the page
+   cancels it) and shows today's odds under the saved ones; "Step by step" replays it once with the log's choices
+   (`FightReplay`) and lists the log's attacks, the first one the simulator made otherwise highlighted in
+   `NegativeSoft` with what differed. Nothing of it is sent. Constructed: "My side / Opponent's side" (which side is at the bottom), both
    heroes, boards, hands, secrets, mana, and the game's event feed. Hands, boards and choices are full card
    renders from HearthstoneJSON (`render/latest/{locale}/256x/{id}.png`, the card-data locale) through `CardArt.Card`
    (disk cache per locale, decoded at 256 px, memory cache bounded in bytes); the current attack and health sit over

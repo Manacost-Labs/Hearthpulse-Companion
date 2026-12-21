@@ -36,7 +36,7 @@
                 <ItemsControl ItemsSource="{Binding SessionPlaces}" VerticalAlignment="Center" ItemsPanel="{StaticResource HRow}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="o:PlaceChip">
-                            <Border Classes="placeChip" Classes.top="{Binding Top}" Width="19" Height="19" CornerRadius="5" Margin="0,0,3,0">
+                            <Border Classes="placeChip" Classes.top="{Binding Top}" Width="19" Height="19" CornerRadius="{StaticResource RadiusSmall}" Margin="0,0,3,0">
                                 <TextBlock Text="{Binding Place}" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </DataTemplate>

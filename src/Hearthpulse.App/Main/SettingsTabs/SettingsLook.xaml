@@ -9,6 +9,9 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
+    <!-- Graphite settings: the flat section (SettingsSection), the pill Switch and the 32 px inputs live in the theme
+         (Themes/Theme.xaml; review 11 promoted them from here), so the sidebar and the settings share one look -->
+
     <!-- "Дополнительно": a muted chevron line that opens the rare options of a card under it -->
     <Style x:Key="AdvancedToggle" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand" />
@@ -50,7 +53,8 @@
 
     <!-- "Сбросить" at the right of a card's heading: puts that card's settings back to their defaults -->
     <Style x:Key="ResetButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
-        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="VerticalAlignment" Value="Top" />
@@ -82,10 +86,10 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- The gallery: each theme as a small main window with its hero, line art, sidebar, a plate with a button in the
+    <!-- The gallery: each theme as a small main window (as wide as its column: the row reaches the section's edge) with its hero, line art, sidebar, a plate with a button in the
          accent, and an overlay panel over the corner with a win/loss mark (meaning colours stay). -->
     <DataTemplate x:Key="GalleryTile" DataType="{x:Type m:ThemeChoice}">
-        <Border Width="172" CornerRadius="12" Background="{Binding Background}" BorderBrush="{Binding Frame}" BorderThickness="2" c:RoundClip.Radius="12" SnapsToDevicePixels="True">
+        <Border CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}" BorderBrush="{Binding Frame}" BorderThickness="2" c:RoundClip.Radius="{Binding TopLeft, Source={StaticResource RadiusLarge}}" SnapsToDevicePixels="True">
             <StackPanel>
                 <Grid Height="96" ClipToBounds="True">
                     <Border Width="112" HorizontalAlignment="Right" i:CardArt.Portrait="{Binding Hero}" Opacity="0.6" OpacityMask="{StaticResource PageHeroFade}" />
@@ -103,7 +107,7 @@
                             <Border Height="8" CornerRadius="4" Background="{Binding Surface}" Opacity="0.45" Margin="0,4,0,0" />
                             <Border Height="8" CornerRadius="4" Background="{Binding Surface}" Opacity="0.45" Margin="0,4,0,0" />
                         </StackPanel>
-                        <Border Grid.Column="1" Width="78" CornerRadius="4" Background="{Binding Card}" BorderBrush="{Binding Edge}" BorderThickness="1"
+                        <Border Grid.Column="1" Width="78" CornerRadius="{StaticResource RadiusSmall}" Background="{Binding Card}" BorderBrush="{Binding Edge}" BorderThickness="1"
                                 Padding="4" HorizontalAlignment="Left" VerticalAlignment="Top">
                             <StackPanel>
                                 <Border Width="40" Height="4" CornerRadius="2" HorizontalAlignment="Left" Background="{Binding Text}" />
@@ -115,7 +119,7 @@
                             </StackPanel>
                         </Border>
                     </Grid>
-                    <Border Width="58" CornerRadius="4" Background="{Binding Panel}" BorderBrush="{Binding Accent}" BorderThickness="1" Padding="4"
+                    <Border Width="58" CornerRadius="{StaticResource RadiusSmall}" Background="{Binding Panel}" BorderBrush="{Binding Accent}" BorderThickness="1" Padding="4"
                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,8">
                         <StackPanel>
                             <Border Height="4" CornerRadius="2" Background="{Binding Text}" />
@@ -139,7 +143,7 @@
 
     <!-- The preview over the gallery: the theme under the pointer or focus, larger, with its full art -->
     <DataTemplate x:Key="GalleryPreview" DataType="{x:Type m:ThemeChoice}">
-        <Border CornerRadius="12" Background="{Binding Background}" BorderBrush="{Binding Accent}" BorderThickness="2" Height="200" c:RoundClip.Radius="12" SnapsToDevicePixels="True">
+        <Border CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}" BorderBrush="{Binding Accent}" BorderThickness="2" Height="200" c:RoundClip.Radius="{Binding TopLeft, Source={StaticResource RadiusLarge}}" SnapsToDevicePixels="True">
             <Grid>
                 <Border Width="300" HorizontalAlignment="Right" i:CardArt.Splash="{Binding Hero}" Opacity="0.8" OpacityMask="{StaticResource PageHeroFade}" />
                 <Path Data="{Binding Motif}" Stretch="Uniform" Width="200" Height="200" HorizontalAlignment="Left" VerticalAlignment="Bottom"
@@ -150,35 +154,35 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,4,12,0">
-                        <Border Height="14" CornerRadius="4" Background="{Binding Surface}">
+                        <Border Height="14" CornerRadius="{StaticResource RadiusSmall}" Background="{Binding Surface}">
                             <Border Width="3" Margin="0,2" HorizontalAlignment="Left" Background="{Binding Accent}" />
                         </Border>
-                        <Border Height="14" CornerRadius="4" Background="{Binding Surface}" Opacity="0.45" Margin="0,8,0,0" />
-                        <Border Height="14" CornerRadius="4" Background="{Binding Surface}" Opacity="0.45" Margin="0,8,0,0" />
-                        <Border Height="14" CornerRadius="4" Background="{Binding Surface}" Opacity="0.45" Margin="0,8,0,0" />
+                        <Border Height="14" CornerRadius="{StaticResource RadiusSmall}" Background="{Binding Surface}" Opacity="0.45" Margin="0,8,0,0" />
+                        <Border Height="14" CornerRadius="{StaticResource RadiusSmall}" Background="{Binding Surface}" Opacity="0.45" Margin="0,8,0,0" />
+                        <Border Height="14" CornerRadius="{StaticResource RadiusSmall}" Background="{Binding Surface}" Opacity="0.45" Margin="0,8,0,0" />
                     </StackPanel>
                     <StackPanel Grid.Column="1">
-                        <TextBlock Text="{Binding Name}" Foreground="{Binding Text}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold"
+                        <TextBlock Text="{Binding Name}" Foreground="{Binding Text}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"
                                    FontSize="{StaticResource FontSizeHeadline}" TextTrimming="CharacterEllipsis" />
-                        <Border Width="200" CornerRadius="8" Background="{Binding Card}" BorderBrush="{Binding Edge}" BorderThickness="1" Padding="12"
+                        <Border Width="200" CornerRadius="{StaticResource RadiusMedium}" Background="{Binding Card}" BorderBrush="{Binding Edge}" BorderThickness="1" Padding="12"
                                 HorizontalAlignment="Left" Margin="0,12,0,0">
                             <StackPanel>
                                 <Border Width="110" Height="8" CornerRadius="4" HorizontalAlignment="Left" Background="{Binding Text}" />
-                                <Border Width="150" Height="6" CornerRadius="3" HorizontalAlignment="Left" Background="{Binding Muted}" Margin="0,8,0,0" />
+                                <Border Width="150" Height="6" HorizontalAlignment="Left" Background="{Binding Muted}" Margin="0,8,0,0" />
                                 <DockPanel Margin="0,12,0,0" LastChildFill="False">
-                                    <Border DockPanel.Dock="Left" Width="64" Height="20" CornerRadius="4" Background="{Binding Accent}" />
+                                    <Border DockPanel.Dock="Left" Width="64" Height="20" CornerRadius="{StaticResource RadiusSmall}" Background="{Binding Accent}" />
                                     <Ellipse DockPanel.Dock="Right" Width="14" Height="14" Fill="{Binding Secondary}" VerticalAlignment="Center" />
                                 </DockPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </Grid>
-                <Border Width="120" CornerRadius="4" Background="{Binding Panel}" BorderBrush="{Binding Accent}" BorderThickness="1" Padding="8"
+                <Border Width="120" CornerRadius="{StaticResource RadiusSmall}" Background="{Binding Panel}" BorderBrush="{Binding Accent}" BorderThickness="1" Padding="8"
                         HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,16">
                     <StackPanel>
-                        <Border Height="6" CornerRadius="3" Background="{Binding Text}" />
-                        <Border Height="6" CornerRadius="3" Background="{Binding Muted}" Margin="0,4,24,0" />
-                        <Border Height="6" CornerRadius="3" Background="{Binding Muted}" Margin="0,4,40,0" />
+                        <Border Height="6" Background="{Binding Text}" />
+                        <Border Height="6" Background="{Binding Muted}" Margin="0,4,24,0" />
+                        <Border Height="6" Background="{Binding Muted}" Margin="0,4,40,0" />
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                             <Border Width="36" Height="8" CornerRadius="4" Background="{StaticResource Positive}" />
                             <Border Width="20" Height="8" CornerRadius="4" Background="{StaticResource Negative}" Margin="4,0,0,0" />

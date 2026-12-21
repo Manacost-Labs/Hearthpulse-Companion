@@ -39,6 +39,7 @@ internal static class DisplayRules
         "LEGENDARY" => "RarityLegendary",
         "Win" or "Won" or "CORE" => "Positive",
         "Loss" or "Lost" => "Negative",
+        "Even" => "Text",
         "ADDON" => "Info",
         _ => "Muted",
     };
@@ -51,17 +52,32 @@ internal static class DisplayRules
         BrushKey(rarity) is var key && key.StartsWith("Rarity", StringComparison.Ordinal) ? key + "Edge" : "OverlayBorder";
 
     /// <summary>
+    /// The brush key of a tavern tier's square badge (Graphite): TierTavern1 to TierTavern6, a higher tier (or none) held
+    /// to the nearest of them.
+    /// </summary>
+    public static string TavernKey(string? tier) =>
+        "TierTavern" + Math.Clamp(int.TryParse(tier, NumberStyles.Integer, CultureInfo.InvariantCulture, out var t) ? t : 1, 1, 6).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
     /// The soft fill under a result in its colour (a game row's result pill): PositiveSoft / NegativeSoft, the groove
     /// for anything else.
     /// </summary>
     public static string SoftKey(string? value) =>
         BrushKey(value) is "Positive" or "Negative" ? BrushKey(value) + "Soft" : "GrooveFill";
 
+    /// <summary>
+    /// A win rate's colour key, the one rule of every win rate in the app: "Few" (muted) with too few games to tell,
+    /// else "Win" from 53 %, "Loss" up to 47 % and "Even" (plain text) between (<see cref="Hearthpulse.Core.Constructed.MetaTiers.WinRateSign"/>).
+    /// </summary>
+    public static string WinKey(double? winRate, bool few) =>
+        winRate is not { } r ? "Even" : few ? "Few" : Hearthpulse.Core.Constructed.MetaTiers.WinRateSign(r) switch { > 0 => "Win", < 0 => "Loss", _ => "Even" };
+
     /// <summary><see cref="EdgeKey"/> when the converter parameter is "edge", <see cref="SoftKey"/> for "soft", else <see cref="BrushKey"/>.</summary>
     public static string BrushKey(string? value, object? parameter) => (parameter as string) switch
     {
         "edge" => EdgeKey(value),
         "soft" => SoftKey(value),
+        "tavern" => TavernKey(value),
         _ => BrushKey(value),
     };
 

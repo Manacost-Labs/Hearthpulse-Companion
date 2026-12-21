@@ -173,7 +173,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Border Name="HubCard" Classes="overlayCard solid" Width="272" CornerRadius="0,0,8,8" BorderThickness="1,0,1,1" HorizontalAlignment="Right"
+    <Border Name="HubCard" Classes="overlayCard solid" Width="272" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1,0,1,1" HorizontalAlignment="Right"
             o:OverlayHit.Interactive="True">
         <DockPanel>
             <!-- The strip: the turn, then the tabs at the right edge; the last label ends as far in from the edge as the turn starts -->
@@ -191,7 +191,7 @@
                             ToolTip.Tip="{Binding HubTurnTip}" AutomationProperties.Name="{Binding HubTurnTip}">
                     <TextBlock Text="&#xF051F;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,4,0"
                                AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock Classes="tnum" Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold"
+                    <TextBlock Classes="tnum" Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold"
                                Foreground="{StaticResource Text}" VerticalAlignment="Center" />
                 </StackPanel>
             </DockPanel>

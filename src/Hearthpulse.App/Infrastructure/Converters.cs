@@ -27,6 +27,34 @@ public sealed class KeyBrush : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>
+/// A mode icon's name ("arena", "standard": Assets/ModeIcons/mode-&lt;name&gt;.png) to its picture, made once and frozen;
+/// null for an empty name, so the image keeps its size and shows nothing.
+/// </summary>
+public sealed class ModeArtImage : IValueConverter
+{
+    private static readonly Dictionary<string, ImageSource> Cache = new(StringComparer.Ordinal);
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not string { Length: > 0 } name)
+        {
+            return null;
+        }
+
+        if (!Cache.TryGetValue(name, out var image))
+        {
+            var bitmap = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Hearthpulse;component/Assets/ModeIcons/mode-" + name + ".png"));
+            bitmap.Freeze();
+            Cache[name] = image = bitmap;
+        }
+
+        return image;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 /// <summary>Placement (1-8) or signed number to positive/negative/muted brush (<see cref="DisplayRules.SignKey"/>).</summary>
 public sealed class SignBrush : IValueConverter
 {

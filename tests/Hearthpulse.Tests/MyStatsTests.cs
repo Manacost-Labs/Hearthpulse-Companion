@@ -240,6 +240,64 @@ public sealed class MyStatsTests
     }
 
     [Fact]
+    public void The_streak_counts_the_newest_games_with_one_result()
+    {
+        var games = new[]
+        {
+            Ranked("Win", at: Now.AddHours(-5)),
+            Ranked("Loss", at: Now.AddHours(-4)),
+            Ranked("Win", at: Now.AddHours(-3)),
+            Ranked("Tie", at: Now.AddHours(-2)),
+            Ranked("Win", at: Now.AddHours(-1)),
+            Ranked(GameRecord.AbandonedResult, at: Now),
+        };
+
+        Assert.Equal((2, "Win"), ConstructedStats.Streak(games));
+        Assert.Equal((1, "Loss"), ConstructedStats.Streak(games.Take(2)));
+        Assert.Equal((0, string.Empty), ConstructedStats.Streak([Ranked("Tie"), Ranked(GameRecord.AbandonedResult)]));
+        Assert.Equal((0, string.Empty), ConstructedStats.Streak([]));
+    }
+
+    /// <summary>
+    /// Graphite headers: the Standard / Wild strip is games, win rate, average turns and streak, the win rate coloured by
+    /// the one win-rate rule (plain under five games) and the streak by how it runs; the words go in the tooltip.
+    /// </summary>
+    [Fact]
+    public void Constructed_kpis_are_games_win_rate_turns_and_streak() => LocBindingTests.Headless.Run(() =>
+    {
+        var games = new[]
+        {
+            Ranked("Win", 6, at: Now.AddHours(-6)),
+            Ranked("Win", 8, at: Now.AddHours(-5)),
+            Ranked("Loss", 10, at: Now.AddHours(-4)),
+            Ranked("Win", 8, at: Now.AddHours(-3)),
+            Ranked("Win", 8, at: Now.AddHours(-2)),
+            Ranked("Win", 8, at: Now.AddHours(-1)),
+        };
+
+        var tiles = Hearthpulse.UI.Main.MainViewModel.ConstructedKpis(games, ConstructedStats.Summary(games));
+
+        Assert.Equal([Loc.T("Stats.Ct.Games"), Loc.T("Stats.WinRate"), Loc.T("Stats.Ct.AvgTurns"), Loc.T("Stats.Ct.Streak")], tiles.Select(t => t.Label));
+        Assert.Equal(6.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), tiles[0].Value);
+        Assert.Equal(Loc.F("Stats.Ct.GamesDetail", 5, 1), tiles[0].Detail);
+        Assert.Equal(1, tiles[1].Sign);
+        Assert.Equal(Loc.T("Stats.Ct.WinRateDetail"), tiles[1].Detail);
+        Assert.Equal(8.0.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture), tiles[2].Value);
+        Assert.Equal((Loc.P("Stats.Ct.StreakWins", 3), 1), (tiles[3].Value, tiles[3].Sign));
+
+        // Too few games: the win rate stays plain and says why; a losing run is red.
+        var few = games.Take(3).ToArray();
+        var short_ = Hearthpulse.UI.Main.MainViewModel.ConstructedKpis(few, ConstructedStats.Summary(few));
+        Assert.Equal(0, short_[1].Sign);
+        Assert.Equal((Loc.P("Stats.Ct.StreakLosses", 1), -1), (short_[3].Value, short_[3].Sign));
+
+        // No games: dashes, nothing coloured.
+        var none = Hearthpulse.UI.Main.MainViewModel.ConstructedKpis([], ConstructedStats.Summary([]));
+        Assert.Equal(["0", "—", "—"], new[] { none[0].Value, none[2].Value, none[3].Value });
+        Assert.All(none, t => Assert.Equal(0, t.Sign));
+    });
+
+    [Fact]
     public void Length_buckets_cover_every_game_length()
     {
         var buckets = ConstructedStats.ByLength([Ranked("Win", 4), Ranked("Loss", 7), Ranked("Win", 7), Ranked("Loss", 15)]);

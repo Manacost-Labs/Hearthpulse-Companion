@@ -207,6 +207,8 @@ public sealed partial class MainViewModel
                 RatingValue = g.RatingDelta ?? 0,
                 When = when,
                 SortKey = SortKeyOf(g, fileName),
+                Game = historyKey is null ? null : g,
+                Profile = ProfileOf(historyKey, g),
             };
         }
 
@@ -232,6 +234,7 @@ public sealed partial class MainViewModel
             ModeText = ModeOf(g),
             OpponentHeroCardId = g.OpponentHeroCardId is { Length: > 0 } ? g.OpponentHeroCardId : DeckString.ClassHero(g.OpponentClass) ?? string.Empty,
             Opponent = g.OpponentClass is { Length: > 0 } opponent ? Loc.F("Main.Game.Vs", OverlayViewModel.ClassName(opponent)) : string.Empty,
+            OpponentName = g.OpponentClass is { Length: > 0 } opponentClass ? OverlayViewModel.ClassName(opponentClass) : string.Empty,
             OpponentArchetype = g.OpponentArchetype is { Length: > 0 } archetype ? ArchetypeNames.DisplaySaved(archetype) : string.Empty,
             Result = ResultText(g.Result),
             ResultKey = resultKey,
@@ -239,7 +242,41 @@ public sealed partial class MainViewModel
             RatingValue = g.RatingDelta ?? 0,
             When = when,
             SortKey = SortKeyOf(g, fileName),
+            Game = historyKey is null ? null : g,
+            Profile = ProfileOf(historyKey, g),
         };
+    }
+
+    /// <summary>A History game's profile marker (only a History row was ever sent: a file's game has none).</summary>
+    private ProfileMarker? ProfileOf(string? historyKey, GameRecord g) =>
+        historyKey is null || _uploader is not { } uploader ? null : ProfileMarker.Of(uploader.SyncOf(g), uploader.Active);
+
+    /// <summary>Re-reads the shown cards' profile markers: a game was sent, sending was turned on or off, the account changed.</summary>
+    private void RefreshProfileMarkers()
+    {
+        foreach (var card in _library?.Cards ?? [])
+        {
+            if (card.Game is { } game)
+            {
+                card.Profile = ProfileOf(card.HistoryKey, game);
+            }
+        }
+
+        RefreshMatchProfile();
+    }
+
+    /// <summary>The open History game's profile marker in the match header; none for a file without a History row.</summary>
+    private void RefreshMatchProfile()
+    {
+        if (_matchPage is null)
+        {
+            return;
+        }
+
+        _matchPage.HeaderProfile = _uploader is not null && MatchOpen && _openMatchKey is { } key && !key.StartsWith(Core.Replay.MatchPage.FileKeyPrefix, StringComparison.Ordinal)
+            && _history.Game(key) is { } game
+                ? ProfileOf(key, game)
+                : null;
     }
 
     private static string SortKeyOf(GameRecord g, string? fileName) =>

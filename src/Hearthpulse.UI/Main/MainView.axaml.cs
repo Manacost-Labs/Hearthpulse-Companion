@@ -92,8 +92,6 @@ public partial class MainView : UserControl
             taken.IsVisible = GlobalShortcuts.IsTaken(id);
         }
 
-        ArrangeButton.Bind(ToolTip.TipProperty,
-            new LocExtension(GlobalShortcuts.Works("layout") ? "Main.Live.ArrangeTip" : "Main.Live.ArrangeTipShort").ProvideValue(null!));
         OverlaySwitch.Bind(ToolTip.TipProperty,
             new LocExtension(GlobalShortcuts.Works("hide") ? "Main.Live.OverlayTip" : "Main.Live.OverlayTipShort").ProvideValue(null!));
     }
@@ -210,6 +208,8 @@ public partial class MainView : UserControl
             _viewModel.HistoryRequested -= ShowHistoryGame;
             _viewModel.ThemeChanged -= OnThemeChanged;
             _viewModel.PanelToggled -= OnPanelToggled;
+            _viewModel.WhatsNewRequested -= ShowUpdateNotes;
+            AttachClipboard(_viewModel, listen: false);
             ReleaseSettingsTools(_viewModel);
             StopMenuListeners();
         }
@@ -224,6 +224,8 @@ public partial class MainView : UserControl
         _viewModel.HistoryRequested += ShowHistoryGame;
         _viewModel.ThemeChanged += OnThemeChanged;
         _viewModel.PanelToggled += OnPanelToggled;
+        _viewModel.WhatsNewRequested += ShowUpdateNotes;
+        AttachClipboard(_viewModel, listen: true);
         InitSettingsTools(_viewModel);
         BuildPanelsMenu(_viewModel);
         ApplyTheme();
@@ -305,8 +307,8 @@ public partial class MainView : UserControl
         {
             case nameof(MainViewModel.HearthstoneRunning):
             case nameof(MainViewModel.MemoryAttached):
-                // One chip, as in WPF: gold while Hearthstone runs, green once its memory is read.
-                StatusDot.Fill = ThemeBrushes.Get(_viewModel.MemoryAttached ? "Positive" : _viewModel.HearthstoneRunning ? "Accent" : "Faint");
+                // The foot's dot, as in WPF (owner's round 10): green once Hearthpulse reads the game, grey until then.
+                StatusDot.Fill = ThemeBrushes.Get(_viewModel.MemoryAttached ? "Positive" : "Faint");
                 break;
             case nameof(MainViewModel.DeckOpen):
                 // A deck opened from the Overview's deck banners goes to its format's page, where the deck page lives.

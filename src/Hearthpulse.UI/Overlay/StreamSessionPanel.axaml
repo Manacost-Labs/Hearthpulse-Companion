@@ -35,8 +35,8 @@
             </DockPanel>
             <DockPanel Margin="0,4,0,0">
                 <TextBlock DockPanel.Dock="Right" Text="{Binding StreamSessionChange}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}"
-                           FontWeight="Bold" Foreground="{Binding StreamSessionChangeValue, Converter={StaticResource SignBrush}}" VerticalAlignment="Center" Margin="8,0,0,0" />
-                <TextBlock Text="{Binding StreamSessionValue}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeHeadline}" FontWeight="Bold"
+                           FontWeight="SemiBold" Foreground="{Binding StreamSessionChangeValue, Converter={StaticResource SignBrush}}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                <TextBlock Text="{Binding StreamSessionValue}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeHeadline}" FontWeight="SemiBold"
                            Foreground="{StaticResource StatText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             </DockPanel>
             <TextBlock Text="{Binding StreamSessionFrom}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}"

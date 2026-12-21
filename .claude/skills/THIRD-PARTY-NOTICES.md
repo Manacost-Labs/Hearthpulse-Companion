@@ -78,7 +78,7 @@ during a game) and the project's B/M/m/n severity. Not imported: `teardown` (JS/
 | `better-layout/spacing-and-adaptivity.md` | `skills/better-layout/spacing-and-adaptivity.md` | `WrapPanel`, `*` columns, horizontal `StackPanel` trap, compact rules, overlay scale and `KeepOnScreen` |
 | `better-writing/SKILL.md` | `skills/better-writing/SKILL.md` | `Loc` keys in both string files, Russian conventions from existing strings (infinitive buttons, «вы», «ёлочки»), game terms from the client |
 | `better-writing/patterns.md` | `skills/better-writing/patterns.md` | ru/en templates; ICU and `Intl` → `Loc.F`, `Loc.P`, `Loc.DateCulture` |
-| `better-typography/SKILL.md` | `skills/better-typography/SKILL.md` | the project's three fonts and ramp, shipped Montserrat weights, WPF/Avalonia trimming and tabular figures, overlay size floor; font loading, `rem`, iOS, `text-box`, bidi removed |
+| `better-typography/SKILL.md` | `skills/better-typography/SKILL.md` | the project's three fonts and ramp, shipped Manrope and Rubik weights, WPF/Avalonia trimming and tabular figures, overlay size floor; font loading, `rem`, iOS, `text-box`, bidi removed |
 | `better-typography/xaml-cheat-sheet.md` | `skills/better-typography/css-cheat-sheet.md` | replaced by a WPF/Avalonia property table |
 | `better-typography/wrapping-and-punctuation.md` | `skills/better-typography/wrapping-and-punctuation.md` | Russian and English characters, JSON/XAML entry; bidi removed |
 | `better-colors/SKILL.md` | `skills/better-colors/SKILL.md` | theme files, `ThemePalette.Map` and fixed meaning prefixes, presets as `ThemeSpec`, `ThemeContrastTests`; OKLCH ramps, gamut, light/dark removed |

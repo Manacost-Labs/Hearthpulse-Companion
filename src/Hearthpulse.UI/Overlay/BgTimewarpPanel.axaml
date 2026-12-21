@@ -42,7 +42,7 @@
                                    IsVisible="{Binding HasMark}" />
                     </StackPanel>
                     <TextBlock Classes="twPlace tnum" Grid.Column="3" Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLead}"
-                               FontWeight="Bold" MinWidth="40" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding Graded}" />
+                               FontWeight="SemiBold" MinWidth="40" TextAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding Graded}" />
                 </Grid>
             </DataTemplate>
 

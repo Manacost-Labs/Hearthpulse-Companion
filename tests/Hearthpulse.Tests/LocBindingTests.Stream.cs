@@ -46,24 +46,22 @@ public sealed partial class LocBindingTests
             Assert.False(view.FindControl<Control>("SettingsOverlay")!.IsVisible);
 
             var page = Named<CheckBox>(view, "StreamerModeSetting")!;
-            var button = view.FindControl<ToggleButton>("StreamerModeButton")!;
+            // Graphite round 10: the sidebar's streamer button is gone; Settings and the tray switch streamer mode.
+            Assert.Null(view.FindControl<ToggleButton>("StreamerModeButton"));
             Assert.False(page.IsChecked);
-            Assert.False(button.IsChecked);
-            Assert.Equal(Loc.T("Stream.Mode.Off"), ToolTip.GetTip(button));
+            Assert.Equal(Loc.T("Stream.Mode.Off"), model.StreamerModeTip);
 
-            // The live bar's button: the setting, the page's switch, the tip, and the host told once.
-            button.IsChecked = true;
+            // The page's switch: the setting, the tip, and the host told once.
+            page.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
             Assert.True(settings.StreamerMode);
-            Assert.True(page.IsChecked);
-            Assert.Equal(Loc.T("Stream.Mode.On"), ToolTip.GetTip(button));
+            Assert.Equal(Loc.T("Stream.Mode.On"), model.StreamerModeTip);
             Assert.Equal(1, told);
 
-            // The tray flips the model: both follow.
+            // The tray flips the model: the switch follows.
             model.StreamerMode = false;
             Dispatcher.UIThread.RunJobs();
             Assert.False(page.IsChecked);
-            Assert.False(button.IsChecked);
             Assert.Equal(2, told);
 
             // A window's switch, and the window closed by hand.
@@ -115,7 +113,7 @@ public sealed partial class LocBindingTests
             var lobby = StreamScene.Lobby(CardDb.Empty);
             var game = LiveSnapshot.Empty with { Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_BATTLEGROUNDS" };
             var view = new StreamView { Spec = StreamWindowSpec.Lobby, DataContext = model };
-            // The headless run has neither Inter nor Montserrat: the default font, so the shown window can measure its text.
+            // The headless run has neither Inter nor Manrope and Rubik: the default font, so the shown window can measure its text.
             view.Resources["UiFont"] = FontFamily.Default;
             view.Resources["DisplayFont"] = FontFamily.Default;
             window.Content = view;

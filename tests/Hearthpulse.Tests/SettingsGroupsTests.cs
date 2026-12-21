@@ -19,14 +19,14 @@ public sealed class SettingsGroupsTests
     {
         var settings = new AppSettings
         {
-            Theme = "Void", ThemeAccent = "Rose", CornerStyle = ThemeLook.Sharp, InterfaceScale = 1.2, BackgroundIntensity = 0.5,
+            Theme = "Void", ThemeAccent = "Rose", CornerStyle = ThemeLook.Rounded, InterfaceScale = 1.2, BackgroundIntensity = 0.5,
             OverlayScale = 1.4, ShowCounters = false, HistoryImported = true, PoolSecret = "key",
         };
 
         Assert.True(SettingsGroups.Reset(settings, SettingsGroups.Appearance));
-        Assert.Equal("Tavern", settings.Theme);
+        Assert.Equal(ThemePalette.GraphiteName, settings.Theme);
         Assert.Equal("", settings.ThemeAccent);
-        Assert.Equal(ThemeLook.Rounded, settings.CornerStyle);
+        Assert.Equal(ThemeLook.Sharp, settings.CornerStyle);
         Assert.Equal(1.0, settings.InterfaceScale);
         Assert.Equal(1.0, settings.BackgroundIntensity);
         Assert.Equal(1.4, settings.OverlayScale);
@@ -91,7 +91,7 @@ public sealed class SettingsGroupsTests
         Assert.True(SettingsGroups.Import(settings,
             "{\"hearthpulseSettings\":1,\"settings\":{\"InterfaceScale\":9,\"CornerStyle\":\"Wavy\",\"Theme\":\"Grove\"}}"));
         Assert.Equal(AppSettings.MaxInterfaceScale, settings.InterfaceScale);
-        Assert.Equal(ThemeLook.Rounded, settings.CornerStyle);
+        Assert.Equal(ThemeLook.Sharp, settings.CornerStyle);
         Assert.Equal("Grove", settings.Theme);
     }
 }

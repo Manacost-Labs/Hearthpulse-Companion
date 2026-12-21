@@ -20,6 +20,8 @@ public static class BgIcons
     private static readonly ConcurrentDictionary<string, Geometry> Parsed = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, ImageSource> Pictures = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, ImageBrush> Faces = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, ImageSource> GreyPictures = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, ImageBrush> GreyFaces = new(StringComparer.Ordinal);
 
     public static Geometry Parse(string data) => Parsed.GetOrAdd(data, static d =>
     {
@@ -38,19 +40,23 @@ public static class BgIcons
 
     /// <summary>
     /// The one way a tribe's emblem is drawn (<see cref="TribeMedallion"/>, the child of a tribe's <see cref="BgIcon"/> too):
-    /// around <paramref name="centre"/>, <paramref name="size"/> across - the disc, the face (the picture filling the disc,
-    /// or the symbol fitted by its bounds), the rim over the picture's edge, dashed when <paramref name="dashed"/>.
+    /// around <paramref name="centre"/>, <paramref name="size"/> across - the game's emblem picture alone,
+    /// round and filling the size (Graphite, owner's round 5: no plate, no rim); without a picture the disc, the symbol fitted
+    /// by its bounds and the rim, dashed when <paramref name="dashed"/>.
     /// Brushes come from <paramref name="owner"/>'s resources. Same as the Avalonia BgIcons.DrawEmblem.
     /// </summary>
-    internal static void DrawEmblem(FrameworkElement owner, DrawingContext drawingContext, TribeEmblemShape shape, Point centre, double size, bool dashed = false)
+    internal static void DrawEmblem(FrameworkElement owner, DrawingContext drawingContext, TribeEmblemShape shape, Point centre, double size, bool dashed = false, bool grey = false)
     {
         var emblem = BgIconSet.Emblem(size);
-        drawingContext.DrawEllipse(owner.TryFindResource(shape.Picture is null ? shape.DiscKey : BgIconSet.PlateKey) as Brush, null, centre, emblem.Radius, emblem.Radius);
         if (shape.Picture is { } picture)
         {
-            drawingContext.DrawEllipse(Face(picture), null, centre, emblem.Radius, emblem.Radius);
+            // Graphite: the game's emblem is the whole icon, its own round edge; no plate, no rim
+            drawingContext.DrawEllipse(grey ? GreyFace(picture) : Face(picture), null, centre, size / 2, size / 2);
+            return;
         }
-        else
+
+        drawingContext.DrawEllipse(owner.TryFindResource(shape.DiscKey) as Brush, null, centre, emblem.Radius, emblem.Radius);
+        if (shape.Symbol.Length > 0)
         {
             var symbol = Parse(shape.Symbol);
             var bounds = symbol.Bounds;
@@ -77,20 +83,45 @@ public static class BgIcons
         return brush;
     });
 
-    /// <summary>
-    /// The red cross over a tribe the lobby lacks, corner to corner (<see cref="BgIconSet.AbsentCrossReach"/>) around the
-    /// emblem's <paramref name="centre"/>, on a dark stroke 2 units wider.
-    /// </summary>
-    internal static void DrawAbsentCross(FrameworkElement owner, DrawingContext drawingContext, Point centre, double size)
+    /// <summary>The picture in greys (luminance, alpha kept), decoded once and frozen: a tribe the lobby lacks.</summary>
+    public static ImageSource GreyPicture(string name) => GreyPictures.GetOrAdd(name, static n =>
     {
-        var width = BgIconSet.AbsentCrossStroke(size);
-        var reach = BgIconSet.AbsentCrossReach(size);
-        foreach (var (key, stroke) in new[] { ("Bg", width + 2), ("Negative", width) })
+        var source = new FormatConvertedBitmap((BitmapSource)Picture(n), PixelFormats.Bgra32, null, 0);
+        var stride = source.PixelWidth * 4;
+        var pixels = new byte[stride * source.PixelHeight];
+        source.CopyPixels(pixels, stride, 0);
+        for (var i = 0; i < pixels.Length; i += 4)
         {
-            var pen = new Pen(owner.TryFindResource(key) as Brush, stroke) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-            drawingContext.DrawLine(pen, new Point(centre.X - reach, centre.Y - reach), new Point(centre.X + reach, centre.Y + reach));
-            drawingContext.DrawLine(pen, new Point(centre.X + reach, centre.Y - reach), new Point(centre.X - reach, centre.Y + reach));
+            var grey = (byte)Math.Round((0.114 * pixels[i]) + (0.587 * pixels[i + 1]) + (0.299 * pixels[i + 2]));
+            pixels[i] = pixels[i + 1] = pixels[i + 2] = grey;
         }
+
+        var image = BitmapSource.Create(source.PixelWidth, source.PixelHeight, source.DpiX, source.DpiY, PixelFormats.Bgra32, null, pixels, stride);
+        image.Freeze();
+        return image;
+    });
+
+    /// <summary>The grey picture (<see cref="GreyPicture"/>) stretched over the disc, one frozen brush per picture.</summary>
+    internal static ImageBrush GreyFace(string picture) => GreyFaces.GetOrAdd(picture, static n =>
+    {
+        var brush = new ImageBrush(GreyPicture(n)) { Stretch = Stretch.Fill };
+        brush.Freeze();
+        return brush;
+    });
+
+    /// <summary>
+    /// The mark of a tribe the lobby lacks: a small red badge (<see cref="BgIconSet.AbsentBadge"/>) in the emblem's
+    /// bottom-right corner with a minus in the text colour. Same as the Avalonia BgIcons.DrawAbsentBadge.
+    /// </summary>
+    internal static void DrawAbsentBadge(FrameworkElement owner, DrawingContext drawingContext, Point centre, double size)
+    {
+        var offset = BgIconSet.AbsentBadgeOffset(size);
+        var badge = new Point(centre.X + offset, centre.Y + offset);
+        var radius = BgIconSet.AbsentBadge(size) / 2;
+        drawingContext.DrawEllipse(owner.TryFindResource("Negative") as Brush, null, badge, radius, radius);
+        var reach = BgIconSet.AbsentMinusReach(size);
+        var pen = new Pen(owner.TryFindResource("Text") as Brush, BgIconSet.AbsentMinusStroke(size)) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        drawingContext.DrawLine(pen, new Point(badge.X - reach, badge.Y), new Point(badge.X + reach, badge.Y));
     }
 
     /// <summary>Gives <paramref name="element"/> its automation name unless the markup set one of its own.</summary>
@@ -253,7 +284,7 @@ public sealed class TavernTierShield : FrameworkElement
 
         var family = TryFindResource("DisplayFont") as FontFamily ?? TextFont.Family;
         var digit = new FormattedText(Tier.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(family, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), height * BgIconSet.TierNumberSize, Brushes.White,
+            new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), height * BgIconSet.TierNumberSize, Brushes.White,
             VisualTreeHelper.GetDpi(this).PixelsPerDip);
         var glyphs = digit.BuildGeometry(new Point((ActualWidth - digit.Width) / 2, (height * BgIconSet.TierNumberMiddle) - (digit.Height / 2)));
 
@@ -368,7 +399,7 @@ public sealed class TierMark : Decorator
         var value = new TextBlock { Text = Value, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         if (graded)
         {
-            value.FontWeight = FontWeights.ExtraBold;
+            value.FontWeight = FontWeights.SemiBold;
             System.Windows.Documents.Typography.SetNumeralAlignment(value, FontNumeralAlignment.Tabular);
             value.SetResourceReference(TextBlock.FontFamilyProperty, "DisplayFont");
             value.SetResourceReference(TextBlock.FontSizeProperty, size.NumberSize);
@@ -437,7 +468,7 @@ public sealed class TierMark : Decorator
         var letter = new TextBlock
         {
             Text = graded ? Letter : "–",
-            FontWeight = size.CapsuleWidth > 0 ? FontWeights.ExtraBold : FontWeights.Bold,
+            FontWeight = FontWeights.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };

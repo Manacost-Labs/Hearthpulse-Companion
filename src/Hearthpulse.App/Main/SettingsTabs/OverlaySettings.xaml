@@ -19,18 +19,18 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <Border Style="{StaticResource Card}" Margin="0,0,0,24">
+        <Border Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
             <StackPanel DataContext="{Binding Settings}">
                 <Grid Margin="0,0,0,12">
-                    <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Icon="&#xF0A07;" Size="13" />
+                    <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Size="12" />
                     <Button Style="{StaticResource ResetButton}" CommandParameter="{x:Static core:SettingsGroups.Overlay}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
                             Command="{Binding DataContext.ResetSettingsGroup, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 </Grid>
-                <CheckBox x:Name="OverlaySetting" Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Enabled}" IsChecked="{Binding OverlayEnabled}" Margin="0,0,0,14"
+                <CheckBox x:Name="OverlaySetting" Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Enabled}" IsChecked="{Binding OverlayEnabled}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.EnabledTip}" />
                 <!-- The overlay is off: said by a banner in the accent container colours (as the setup warning on Home); the
                      headings and switches below keep their full contrast and still work, so panels can be set up ahead -->
-                <Border x:Name="OverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,-4,0,14"
+                <Border x:Name="OverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,9" Margin="0,-4,0,14"
                         Visibility="{Binding IsChecked, ElementName=OverlaySetting, Converter={StaticResource Vis}, ConverterParameter=!}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -50,61 +50,77 @@
                 <Grid x:Name="LookGrid" Margin="0,0,0,18" SizeChanged="OnLookSize">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="16" />
                         <ColumnDefinition Width="272" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
+                    <!-- One label column (LookLabel, as wide as the longest label) and one 264 control column on the right for
+                         the three rows: the density bar and both sliders' tracks start and end on the same lines, the value
+                         inside the column's last 44. The slider's template insets its groove by half the handle (10): the
+                         negative margin puts the groove on the column's edges. -->
                     <StackPanel x:Name="LookControls" Grid.IsSharedSizeScope="True">
-                        <Grid Margin="0,0,0,14">
+                        <Grid MinHeight="32" Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="264" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{i:Loc Settings.Overlay.Density}" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" ToolTip="{i:Loc Settings.Overlay.DensityTip}" />
-                            <Border Grid.Column="1" x:Name="DensityChoice" Style="{StaticResource SegmentBar}" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DensityTip}">
-                                <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{i:Loc Settings.Overlay.Density}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.DensityTip}" />
+                            <Border Grid.Column="2" x:Name="DensityChoice" Style="{StaticResource SegmentBar}" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DensityTip}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
                                     <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Compact}" GroupName="OverlayDensity" Tag="Compact" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Normal}" GroupName="OverlayDensity" Tag="Normal" Click="OnDensity"
+                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Normal}" GroupName="OverlayDensity" Grid.Column="1" Tag="Normal" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityNormal, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Large}" GroupName="OverlayDensity" Tag="Large" Click="OnDensity"
+                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Large}" GroupName="OverlayDensity" Grid.Column="2" Tag="Large" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityLarge, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                </StackPanel>
+                                </Grid>
                             </Border>
                         </Grid>
-                        <Grid Margin="0,0,0,12">
+                        <!-- The value under the density bar's left edge, the track ending at its right one -->
+                        <Grid MinHeight="32" Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="160" SharedSizeGroup="LookLabel" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="220" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="SizeLabel" Text="{i:Loc Settings.Overlay.Size}" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" ToolTip="{i:Loc Settings.Overlay.SizeTip}" />
-                            <Slider x:Name="SizeSlider" Grid.Column="1" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
-                            <TextBlock Grid.Column="2" Text="{Binding OverlayScale, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                            <TextBlock x:Name="SizeLabel" Text="{i:Loc Settings.Overlay.Size}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.SizeTip}" />
+                            <Slider x:Name="SizeSlider" Grid.Column="3" Margin="-10,0" VerticalAlignment="Center" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
+                            <TextBlock Grid.Column="2" Text="{Binding OverlayScale, StringFormat={}{0:P0}}" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                         </Grid>
-                        <Grid>
+                        <Grid MinHeight="32">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="160" SharedSizeGroup="LookLabel" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="220" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="OpacityLabel" Text="{i:Loc Settings.Overlay.Opacity}" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" ToolTip="{i:Loc Settings.Overlay.OpacityTip}" />
-                            <Slider x:Name="OpacitySlider" Grid.Column="1" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
-                            <TextBlock Grid.Column="2" Text="{Binding OverlayOpacity, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                            <TextBlock x:Name="OpacityLabel" Text="{i:Loc Settings.Overlay.Opacity}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.OpacityTip}" />
+                            <Slider x:Name="OpacitySlider" Grid.Column="3" Margin="-10,0" VerticalAlignment="Center" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" ValueChanged="RaiseSliderChanged" />
+                            <TextBlock Grid.Column="2" Text="{Binding OverlayOpacity, StringFormat={}{0:P0}}" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                         </Grid>
                     </StackPanel>
                     <StackPanel x:Name="LookPreview" Grid.Column="2">
                         <TextBlock Text="{i:Loc Settings.Overlay.Preview}" Style="{StaticResource Caption}" Margin="0,0,0,8" />
-                        <!-- The board under the panel: a card's art, so the panel's opacity shows; the panel at the overlay's size,
-                             cut at the box's edge like a panel at the screen's edge -->
-                        <Border x:Name="OverlayPreviewBox" Height="236" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Background="{StaticResource Surface4}"
+                        <!-- The board under the panel: a card's art, so the panel's opacity shows; the panel at the overlay's size
+                             with 10 around it at 100 %, cut at the box's edge like a panel at the screen's edge when larger. The
+                             tall host measures the panel whole, so its list is never squeezed into a half row. -->
+                        <Border x:Name="OverlayPreviewBox" Height="264" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Background="{StaticResource Surface4}"
                                 i:CardArt.Splash="CS2_032" AutomationProperties.Name="{i:Loc Settings.Overlay.Preview}">
-                            <o:DeckPanel x:Name="OverlayPreviewPanel" DataContext="{Binding DataContext.OverlayPreviewModel, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                         o:MovablePanel.Compact="{Binding DataContext.PreviewCompact, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                         HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" IsHitTestVisible="False" Focusable="False" />
+                            <Grid Height="1000" VerticalAlignment="Top">
+                                <o:DeckPanel x:Name="OverlayPreviewPanel" DataContext="{Binding DataContext.OverlayPreviewModel, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                             o:MovablePanel.Compact="{Binding DataContext.PreviewCompact, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                             HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" IsHitTestVisible="False" Focusable="False" />
+                            </Grid>
                         </Border>
                     </StackPanel>
                 </Grid>
@@ -112,13 +128,13 @@
                 <!-- The deck tracker's panels are overlay panels too: their switches come first here, not on a tab of their own (G-1) -->
                 <StackPanel x:Name="TrackerPanelSwitches" Margin="0,0,0,16">
                 <TextBlock Text="{i:Loc Settings.Tracker.Title}" Style="{StaticResource SettingGroup}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Deck}" IsChecked="{Binding ShowDeckTracker}" Margin="0,0,0,14" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.DrawChance}" IsChecked="{Binding ShowDrawChance}" Margin="0,0,0,14" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Opponent}" IsChecked="{Binding ShowOpponentTracker}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Deck}" IsChecked="{Binding ShowDeckTracker}" Margin="0,0,0,4" />
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.DrawChance}" IsChecked="{Binding ShowDrawChance}" Margin="0,0,0,4" />
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Opponent}" IsChecked="{Binding ShowOpponentTracker}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Tracker.OpponentTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Secrets}" IsChecked="{Binding ShowSecrets}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Secrets}" IsChecked="{Binding ShowSecrets}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.SecretsTip}" />
-                <CheckBox x:Name="CardPoolSetting" Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.CardPool}" IsChecked="{Binding ShowCardPool}" Margin="0,0,0,14"
+                <CheckBox x:Name="CardPoolSetting" Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.CardPool}" IsChecked="{Binding ShowCardPool}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Tracker.CardPoolTip}" />
                 <!-- Both rows go off with the switch above, the choice row dimmed as Avalonia's Grid.choiceRow. The hover row
                      needs the game client read (Settings → Data) and says so when it is off; a Discover comes from the logs. -->
@@ -159,7 +175,7 @@
                 </StackPanel>
                 <!-- Battlegrounds: the panels most players keep on; the rest is under "More panels" -->
                 <TextBlock Text="{i:Loc Settings.Overlay.Battlegrounds}" Style="{StaticResource SettingGroup}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Odds}" IsChecked="{Binding ShowCombatOdds}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Odds}" IsChecked="{Binding ShowCombatOdds}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.OddsTip}" />
                 <!-- Pick suggestions: badges over heroes, trinkets, tavern minions and every Discover -->
                 <Grid Margin="0,0,0,14">
@@ -179,7 +195,7 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Boards}" IsChecked="{Binding ShowOpponentBoards}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Boards}" IsChecked="{Binding ShowOpponentBoards}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.BoardsTip}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.TripleGlow}" IsChecked="{Binding ShowTripleGlow}"
                           ToolTip="{i:Loc Settings.Overlay.TripleGlowTip}" />
@@ -189,48 +205,48 @@
                 <StackPanel x:Name="MorePanels" Margin="0,8,0,0" Tag="{Binding ElementName=MorePanelsToggle}" i:Motion.RevealOnShow="True"
                             Visibility="{Binding IsChecked, ElementName=MorePanelsToggle, Converter={StaticResource Vis}}">
                 <TextBlock Text="{i:Loc Widgets.Settings.Section}" Style="{StaticResource SettingGroup}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Widgets.Archetype.Setting}" IsChecked="{Binding ShowOpponentArchetype}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Widgets.Archetype.Setting}" IsChecked="{Binding ShowOpponentArchetype}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Widgets.Archetype.SettingTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Widgets.Turn.Setting}" IsChecked="{Binding ShowTurnTimer}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Widgets.Turn.Setting}" IsChecked="{Binding ShowTurnTimer}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Widgets.Turn.SettingTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Widgets.Ladder.Setting}" IsChecked="{Binding ShowLadderSession}" Margin="0,0,0,10"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Widgets.Ladder.Setting}" IsChecked="{Binding ShowLadderSession}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Widgets.Ladder.SettingTip}" />
                 <Grid Margin="0,0,0,14">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="228" />
+                        <ColumnDefinition Width="52" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Widgets.Ladder.Break}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Widgets.Ladder.BreakTip}" />
                     <Slider Grid.Column="1" Minimum="1" Maximum="12" Value="{Binding LadderSessionBreakHours}" SmallChange="1" LargeChange="2"
                             IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="RaiseSliderChanged" />
-                    <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}">
+                    <TextBlock Grid.Column="2" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}">
                         <Run Text="{Binding LadderSessionBreakHours, Mode=OneWay}" /><Run Text=" " /><Run Text="{i:Loc Widgets.Ladder.HoursUnit}" />
                     </TextBlock>
                 </Grid>
                 <TextBlock Text="{i:Loc Settings.Overlay.Constructed}" Style="{StaticResource SettingGroup}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Related.Graveyard.Setting}" IsChecked="{Binding ShowGraveyard}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Related.Graveyard.Setting}" IsChecked="{Binding ShowGraveyard}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Related.Graveyard.SettingTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc OpponentDeck.Setting}" IsChecked="{Binding ShowLikelyDeck}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc OpponentDeck.Setting}" IsChecked="{Binding ShowLikelyDeck}" Margin="0,0,0,4"
                           ToolTip="{i:Loc OpponentDeck.SettingTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Arena.Settings.Show}" IsChecked="{Binding ShowArenaDraft}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Arena.Settings.Show}" IsChecked="{Binding ShowArenaDraft}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Arena.Settings.ShowTip}" />
                 <!-- The offer is read from the game client: a system without the read gets the picks panel only, and says so -->
                 <TextBlock x:Name="ArenaPicksUnsupportedNote" Text="{i:Loc Arena.Settings.PicksUnsupported}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,-8,0,14"
                            Visibility="{Binding DataContext.GameMemoryUnsupported, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Vis}}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Summary}" IsChecked="{Binding ShowGameToasts}" Margin="0,0,0,14" />
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Summary}" IsChecked="{Binding ShowGameToasts}" Margin="0,0,0,4" />
                 <TextBlock Text="{i:Loc Settings.Overlay.BgPanels}" Style="{StaticResource SettingGroup}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Timewarped}" IsChecked="{Binding ShowTimewarpPool}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Timewarped}" IsChecked="{Binding ShowTimewarpPool}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.TimewarpedTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Lobby}" IsChecked="{Binding ShowLobbyPanel}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Lobby}" IsChecked="{Binding ShowLobbyPanel}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.LobbyTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.BgHub}" IsChecked="{Binding ShowBgHub}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.BgHub}" IsChecked="{Binding ShowBgHub}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.BgHubTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.BgLobby}" IsChecked="{Binding ShowBgLobbyPanel}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.BgLobby}" IsChecked="{Binding ShowBgLobbyPanel}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.BgLobbyTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.BgBadges}" IsChecked="{Binding ShowBgLeaderboardBadges}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.BgBadges}" IsChecked="{Binding ShowBgLeaderboardBadges}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.BgBadgesTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.BgOpponentMmr}" IsChecked="{Binding ShowBgOpponentMmr}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.BgOpponentMmr}" IsChecked="{Binding ShowBgOpponentMmr}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.BgOpponentMmrTip}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Session}" IsChecked="{Binding ShowSessionPanel}"
                           ToolTip="{i:Loc Settings.Overlay.SessionTip}" />
@@ -239,12 +255,12 @@
             </StackPanel>
         </Border>
 
-        <Border Style="{StaticResource Card}">
+        <Border Style="{StaticResource SettingsSection}">
             <StackPanel DataContext="{Binding Settings}">
-                <c:Ornament Text="{i:Loc Settings.Layout.Title}" Icon="&#xF01BE;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Layout.Title}" Size="12" Margin="0,0,0,14" />
                 <TextBlock x:Name="MoveHintLine" Text="{i:Loc Overlay.Move.Settings}" Style="{StaticResource CardNote}" />
                 <CheckBox x:Name="PanelLockSetting" Style="{StaticResource Switch}" Content="{i:Loc Settings.Layout.Unlocked}" IsChecked="{Binding OverlayPanelsUnlocked}"
-                          Margin="0,0,0,14" ToolTip="{i:Loc Settings.Layout.UnlockedCaption}" />
+                          Margin="0,0,0,4" ToolTip="{i:Loc Settings.Layout.UnlockedCaption}" />
                 <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Settings.Layout.Arrange}" HorizontalAlignment="Left" Click="RaiseArrangeOverlayClicked"
                         ToolTip="{i:Loc Settings.Layout.Caption}" />
                 <!-- Rare and expert: the leaderboard calibration -->
@@ -253,45 +269,45 @@
                 <StackPanel x:Name="AdvancedPanel" Margin="0,16,0,0" Tag="{Binding ElementName=AdvancedToggle}" i:Motion.RevealOnShow="True"
                             Visibility="{Binding IsChecked, ElementName=AdvancedToggle, Converter={StaticResource Vis}}">
                 <Grid Margin="0,0,0,12">
-                    <c:Ornament Text="{i:Loc Settings.Leaderboard.Title}" Icon="&#xF01A3;" Size="13" />
+                    <c:Ornament Text="{i:Loc Settings.Leaderboard.Title}" Size="12" />
                     <Button Style="{StaticResource ResetButton}" CommandParameter="{x:Static core:SettingsGroups.Leaderboard}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
                             Command="{Binding DataContext.ResetSettingsGroup, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 </Grid>
                 <TextBlock Text="{i:Loc Settings.Leaderboard.Caption}" Style="{StaticResource CardNote}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Leaderboard.Guides}" IsChecked="{Binding ShowLeaderboardGuides}" Margin="0,0,0,14"
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Leaderboard.Guides}" IsChecked="{Binding ShowLeaderboardGuides}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Leaderboard.Caption}" />
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="228" />
+                        <ColumnDefinition Width="52" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Leaderboard.Top}" Style="{StaticResource SettingLabel}" />
                     <Slider x:Name="LeaderboardTopSlider" Grid.Column="1" Minimum="0.05" Maximum="0.25" Value="{Binding LeaderboardTop}" ValueChanged="RaiseSliderChanged" />
                     <!-- From the slider itself: the settings object does not notify -->
-                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardTopSlider, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardTopSlider, StringFormat={}{0:P0}}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                 </Grid>
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="228" />
+                        <ColumnDefinition Width="52" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Leaderboard.SlotHeight}" Style="{StaticResource SettingLabel}" />
                     <Slider x:Name="LeaderboardSlotSlider" Grid.Column="1" Minimum="0.06" Maximum="0.12" Value="{Binding LeaderboardSlotHeight}" ValueChanged="RaiseSliderChanged" />
                     <!-- From the slider itself: the settings object does not notify -->
-                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardSlotSlider, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardSlotSlider, StringFormat={}{0:P0}}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                 </Grid>
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="228" />
+                        <ColumnDefinition Width="52" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Leaderboard.Width}" Style="{StaticResource SettingLabel}" />
                     <Slider x:Name="LeaderboardWidthSlider" Grid.Column="1" Minimum="0.04" Maximum="0.2" Value="{Binding LeaderboardWidth}" ValueChanged="RaiseSliderChanged" />
                     <!-- From the slider itself: the settings object does not notify -->
-                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardWidthSlider, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=LeaderboardWidthSlider, StringFormat={}{0:P0}}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Caption}" />
                 </Grid>
                 </StackPanel>
             </StackPanel>

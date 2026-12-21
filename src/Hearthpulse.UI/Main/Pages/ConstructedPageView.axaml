@@ -65,20 +65,52 @@
         <StackPanel>
             <!-- The banner, then the headline tiles of My stats rising onto its floor -->
             <Grid Name="BannerHead" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
-                <c:PageBanner Name="Banner" Title="{Binding ConstructedTitle}" Subtitle="{i:Loc Banner.Constructed.Subtitle}" />
+                <c:PageBanner Name="Banner" Title="{Binding ConstructedTitle}" Subtitle="{i:Loc Banner.Constructed.Subtitle}">
+                    <!-- The spotlight deck (Graphite headers): the format's most played deck, whose class hero is the banner's art;
+                         its format icon, name, archetype when the meta places it, and its record with the win rate in its colour.
+                         A click opens its page. -->
+                    <Button Name="CtSpotlight" Classes="bare" HorizontalAlignment="Left"
+                            Command="{Binding OpenDeck}" CommandParameter="{Binding CtSpotlight.Key}" ToolTip.Tip="{i:Loc Main.Ct.SpotlightTip}"
+                            AutomationProperties.Name="{Binding CtSpotlight.Name}" IsVisible="{Binding CtSpotlight, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Border Background="{StaticResource Surface2}" BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="12,8">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel Width="32" Height="32" VerticalAlignment="Center">
+                                    <Image Source="{x:Static c:NavIcons.Standard}" RenderOptions.BitmapInterpolationMode="HighQuality" IsVisible="{Binding !ConstructedWild}" />
+                                    <Image Source="{x:Static c:NavIcons.Wild}" RenderOptions.BitmapInterpolationMode="HighQuality" IsVisible="{Binding ConstructedWild}" />
+                                </Panel>
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding CtSpotlight.Name}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLead}"
+                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="420" VerticalAlignment="Center" />
+                                        <Border Background="{StaticResource Surface4}" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                ToolTip.Tip="{i:Loc Main.Ct.SpotlightArchetypeTip}" IsVisible="{Binding CtSpotlight.HasArchetype, FallbackValue=False}">
+                                            <TextBlock Text="{Binding CtSpotlight.Archetype}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <TextBlock Text="{Binding CtSpotlight.WinRate}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
+                                                   Foreground="{Binding CtSpotlight.WinKey, Converter={StaticResource KeyBrush}}" ToolTip.Tip="{Binding CtSpotlight.WinTip}" />
+                                        <TextBlock Text=" · " FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" />
+                                        <TextBlock Text="{Binding CtSpotlight.Caption}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Button>
+                </c:PageBanner>
                 <!-- The four headline numbers of the page's format -->
                 <Border Name="TilesOverlap" Grid.Row="1" Classes="bannerOverlap">
-                    <ItemsControl Name="CtStatTiles" ItemsSource="{Binding CtStatTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,-12,-12" />
+                    <ItemsControl Name="CtStatTiles" ItemsSource="{Binding CtStatTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,1" />
                 </Border>
             </Grid>
 
             <!-- The period of My stats, on the right of its own row -->
             <Border Name="CtPeriodBar" Classes="segmentBar statsBar" HorizontalAlignment="Right" Margin="0,0,0,14" ToolTip.Tip="{i:Loc Stats.Period.Tip}">
                 <StackPanel Orientation="Horizontal">
-                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.All}" GroupName="CtPeriod" IsChecked="True" Command="{Binding SetCtPeriod}" CommandParameter="All" />
-                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Week}" GroupName="CtPeriod" Command="{Binding SetCtPeriod}" CommandParameter="Week" />
-                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Month}" GroupName="CtPeriod" Command="{Binding SetCtPeriod}" CommandParameter="Month" />
-                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Season}" GroupName="CtPeriod" Command="{Binding SetCtPeriod}" CommandParameter="Season"
+                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.All}" GroupName="CtPeriod" IsChecked="{Binding CtPeriodAll}" Command="{Binding SetCtPeriod}" CommandParameter="All" />
+                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Week}" GroupName="CtPeriod" IsChecked="{Binding CtPeriodWeek}" Command="{Binding SetCtPeriod}" CommandParameter="Week" />
+                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Month}" GroupName="CtPeriod" IsChecked="{Binding CtPeriodMonth}" Command="{Binding SetCtPeriod}" CommandParameter="Month" />
+                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Season}" GroupName="CtPeriod" IsChecked="{Binding CtPeriodSeason}" Command="{Binding SetCtPeriod}" CommandParameter="Season"
                                  ToolTip.Tip="{i:Loc Stats.Period.SeasonTip}" />
                 </StackPanel>
             </Border>
@@ -93,7 +125,7 @@
                         <ItemsControl ItemsSource="{Binding DeckSuggestions}" Margin="0,0,0,6">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="dk:DeckSuggestionRow">
-                                    <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                                    <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Margin="0,0,0,8">
                                         <Grid ColumnDefinitions="Auto,*,Auto">
                                             <TextBlock Text="&#xF062C;" Classes="icon" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0" />
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -117,7 +149,13 @@
                                 <DataTemplate x:DataType="m:DeckRow">
                                     <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                             Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).OpenDeck}" CommandParameter="{Binding}">
-                                        <Border Classes="row" Padding="13,9" Margin="0,0,0,3">
+                                        <Border Classes="row" Padding="12,8" Margin="0,0,0,4">
+                                            <DockPanel>
+                                            <!-- The class hero, a round thumb at the row's edge -->
+                                            <Border Name="DeckHero" DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center"
+                                                    CornerRadius="18" ClipToBounds="True" Background="{StaticResource Surface3}"
+                                                    BorderBrush="{StaticResource Border}" BorderThickness="1" IsVisible="{Binding HasHero}"
+                                                    i:CardArt.Portrait="{Binding HeroCardId}" />
                                             <Grid Classes="deckRow" i:Tight.Below="560" ColumnDefinitions="*,Auto,Auto,22" RowDefinitions="Auto,Auto">
                                                 <StackPanel Classes="deckTitle">
                                                     <TextBlock Text="{Binding Name}" Classes="deckText" FontWeight="SemiBold" ToolTip.Tip="{Binding Name}" />
@@ -125,16 +163,23 @@
                                                     <TextBlock Text="{Binding Versions}" Classes="caption" Foreground="{StaticResource Info}"
                                                                IsVisible="{Binding Versions, Converter={StaticResource Truthy}}" ToolTip.Tip="{i:Loc Main.Ct.VersionsTip}" />
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding Record}" VerticalAlignment="Center" TextAlignment="Right" Classes="caption deckRecord"
+                                                <TextBlock Text="{Binding Record}" VerticalAlignment="Center" TextAlignment="Right" Classes="caption deckRecord tabular"
                                                            ToolTip.Tip="{i:Loc Main.Ct.RecordTip}" />
                                                 <Panel Classes="deckWin" VerticalAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Main.Table.WinRate}">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip.Tip="{Binding WinTip}">
                                                         <c:WinBar Width="80" Height="8" VerticalAlignment="Center" Fraction="{Binding WinFraction}" Games="{Binding Games}" Few="{Binding Few}" />
-                                                        <TextBlock Text="{Binding WinRate}" Width="50" TextAlignment="Right" FontWeight="Bold" />
+                                                        <StackPanel Width="56" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding WinRate}" TextAlignment="Right" FontWeight="Bold" Classes="tabular"
+                                                                       Foreground="{Binding WinKey, Converter={StaticResource KeyBrush}}" />
+                                                            <!-- Too few games to judge: the rate muted and said so -->
+                                                            <TextBlock Text="{i:Loc Deck.Versions.FewGames}" TextAlignment="Right" Classes="caption" FontSize="{StaticResource FontSizeSmall}"
+                                                                       IsVisible="{Binding Few}" />
+                                                        </StackPanel>
                                                     </StackPanel>
                                                 </Panel>
                                                 <TextBlock Grid.Column="3" Grid.RowSpan="2" Text="&#xF0142;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                             </Grid>
+                                            </DockPanel>
                                         </Border>
                                     </Button>
                                 </DataTemplate>

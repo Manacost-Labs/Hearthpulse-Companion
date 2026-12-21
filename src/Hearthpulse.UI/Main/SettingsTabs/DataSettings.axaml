@@ -27,11 +27,11 @@
     <StackPanel>
         <!-- Each sending switch has a one-line hint; its full notice (what goes, how long it is kept, how it is deleted) is
              one click away under it, in a disclosure that names what it opens -->
-        <Border Classes="card" Margin="0,0,0,24">
+        <Border Classes="settingsSection" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Data.Title}" Icon="&#xF01BC;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Data.Title}" Size="12" Margin="0,0,0,14" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Data.PoolSharing}" IsChecked="{Binding PoolSharing}"
-                          IsVisible="{Binding PoolAvailable}" Margin="0,0,0,16" ToolTip.Tip="{i:Loc Settings.Data.PoolSharingTip}" />
+                          IsVisible="{Binding PoolAvailable}" Margin="0,0,0,4" ToolTip.Tip="{i:Loc Settings.Data.PoolSharingTip}" />
                 <!-- Game records of every mode for Hearthpulse's statistics (docs/game-stats.md) -->
                 <StackPanel Margin="0,0,0,16" IsVisible="{Binding GameStatsAvailable}">
                     <CheckBox Classes="switch" Content="{i:Loc Settings.Data.GameStats}" IsChecked="{Binding GameStatsSharing}" Margin="0,0,0,4"
@@ -63,9 +63,9 @@
         <!-- Reading the game client (AppSettings.ReadGameMemory, docs/adr/0006-client-read-only.md): on by default; off, the
              pages that need it say so and send the player here. A system that cannot read it (Windows only) gets the card as
              a read-only list of what it does not get. -->
-        <Border Name="GameClientCard" Classes="card" Margin="0,0,0,24">
+        <Border Name="GameClientCard" Classes="settingsSection" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Data.ClientTitle}" Icon="&#xF0208;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Data.ClientTitle}" Size="12" Margin="0,0,0,14" />
                 <TextBlock Name="GameMemoryUnsupportedNote" Text="{i:Loc Settings.Data.GameMemoryUnsupported}" Classes="caption" TextWrapping="Wrap"
                            IsVisible="{Binding GameMemoryUnsupported}" />
                 <StackPanel Name="GameMemorySwitchBlock" IsVisible="{Binding GameMemorySwitchShown}">
@@ -79,9 +79,9 @@
             </StackPanel>
         </Border>
         <!-- How current the numbers from the data API are, by part of the app (Core/Api/DataHealth.cs) -->
-        <Border Name="DataHealthCard" Classes="card" Margin="0,0,0,24">
+        <Border Name="DataHealthCard" Classes="settingsSection" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Source.Health.Title}" Icon="&#xF0450;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Source.Health.Title}" Size="12" Margin="0,0,0,14" />
                 <TextBlock Text="{i:Loc Source.Health.Caption}" Classes="caption cardNote" TextWrapping="Wrap" />
                 <!-- The date and state columns are as wide as their longest text in any row (shared size), so a long
                      Russian state or month is never cut; the section name takes the rest and wraps -->
@@ -107,10 +107,48 @@
                 <Button Name="DataHealthCheck" Classes="ghost" Content="{i:Loc Source.Health.Check}" Command="{Binding CheckDataHealth}" HorizontalAlignment="Left" />
             </StackPanel>
         </Border>
-        <!-- The settings file (export / import) and "reset everything", which asks first in place -->
-        <Border Name="SettingsFileCard" Classes="card" Margin="0,0,0,24">
+        <!-- The 3D replay's asset pack (docs/replay-3d.md): from hearthpulse.net through the cache by default; a pack of
+             the player's own (built from their Hearthstone files) is the advanced path; only in an app built with the player -->
+        <Border Name="Replay3DCard" Classes="card" Margin="0,0,0,24" IsVisible="{Binding ShowReplayAssets}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.File.Title}" Icon="&#xF0219;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Replay3D.Title}" Icon="&#xF01A7;" Size="13" Margin="0,0,0,14" />
+                <TextBlock Text="{i:Loc Settings.Replay3D.Caption}" Classes="caption cardNote" TextWrapping="Wrap" />
+                <TextBlock Name="Replay3DStatus" Text="{Binding ReplayAssetsStatus}" Classes="caption" TextWrapping="Wrap" />
+                <!-- The board's base downloaded ahead from the site (docs/replay-3d.md, "Downloaded ahead"): where it stands,
+                     its size on disk and "Download now" -->
+                <StackPanel Name="Replay3DPack" Margin="0,8,0,0" IsVisible="{Binding ShowReplayPack}">
+                    <DockPanel>
+                        <Button Name="Replay3DDownloadNow" DockPanel.Dock="Right" Classes="ghost" Content="{i:Loc Settings.Replay3D.DownloadNow}"
+                                Command="{Binding DownloadReplayPack}" ToolTip.Tip="{i:Loc Settings.Replay3D.DownloadNowTip}" Margin="8,0,0,0"
+                                AutomationProperties.Name="{i:Loc Settings.Replay3D.DownloadNow}" IsVisible="{Binding CanDownloadReplayPack}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Name="Replay3DPackState" Text="{Binding ReplayPackStateText}" Classes="caption" TextWrapping="Wrap" />
+                            <TextBlock Name="Replay3DPackSize" Text="{Binding ReplayPackSize}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"
+                                       IsVisible="{Binding ReplayPackSize, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ProgressBar Name="Replay3DPackBar" Classes="flat fill" Maximum="100" Height="4" MinHeight="4" Margin="0,8,0,0" Value="{Binding ReplayPackProgress, Mode=OneWay}"
+                                 AutomationProperties.Name="{Binding ReplayPackStateText}" IsVisible="{Binding ReplayPackBusy}" />
+                </StackPanel>
+                <ToggleButton Name="Replay3DMoreToggle" Classes="advanced" Content="{i:Loc Settings.Replay3D.Advanced}" Margin="0,8,0,0"
+                              AutomationProperties.Name="{i:Loc Settings.Replay3D.Advanced}" />
+                <StackPanel Margin="0,8,0,0" Tag="{Binding #Replay3DMoreToggle}" IsVisible="{Binding #Replay3DMoreToggle.IsChecked}" i:Motion.RevealOnShow="True">
+                    <TextBlock Text="{i:Loc Settings.Replay3D.AdvancedCaption}" Classes="caption" TextWrapping="Wrap" />
+                    <TextBox Name="Replay3DBuildCommand" Text="{Binding ReplayAssetsBuildCommand, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Margin="0,8,0,8"
+                             FontFamily="Consolas,Menlo,DejaVu Sans Mono,monospace" AutomationProperties.Name="{i:Loc Settings.Replay3D.Advanced}" />
+                    <WrapPanel>
+                        <Button Name="Replay3DChoose" Classes="ghost" Content="{i:Loc Settings.Replay3D.Choose}" Click="OnChooseReplayAssets" Margin="0,0,8,8"
+                                AutomationProperties.Name="{i:Loc Settings.Replay3D.Choose}" />
+                        <Button Name="Replay3DAuto" Classes="ghost" Content="{i:Loc Settings.Replay3D.Auto}" Command="{Binding AutoReplayAssets}" Margin="0,0,0,8"
+                                AutomationProperties.Name="{i:Loc Settings.Replay3D.Auto}" IsVisible="{Binding ReplayAssetsChosen}" />
+                    </WrapPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <!-- The settings file (export / import) and "reset everything", which asks first in place -->
+        <Border Name="SettingsFileCard" Classes="settingsSection" Margin="0,0,0,24">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.File.Title}" Size="12" Margin="0,0,0,14" />
                 <TextBlock Text="{i:Loc Settings.File.Caption}" Classes="caption cardNote" />
                 <WrapPanel>
                     <Button Classes="ghost" Content="{i:Loc Settings.File.Export}" Click="RaiseExportSettingsClicked" Margin="0,0,8,8" />

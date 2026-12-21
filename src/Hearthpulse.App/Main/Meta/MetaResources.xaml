@@ -23,8 +23,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Margin="-10,0,-10,3">
-                        <Border x:Name="Bd" CornerRadius="8" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />
-                        <Border x:Name="State" CornerRadius="8" Background="{StaticResource Hover}" Opacity="0" />
+                        <Border x:Name="Bd" CornerRadius="{StaticResource RadiusMedium}" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />
+                        <Border x:Name="State" CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Hover}" Opacity="0" />
                         <ContentPresenter Margin="10,6" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -54,8 +54,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <c:SegmentPlate x:Name="Plate" Padding="12,6" Background="Transparent" SnapsToDevicePixels="True"
-                                    HoverBrush="{StaticResource Hover}" PlateBrush="{StaticResource SelectedFill}" PlateEdge="{StaticResource EdgeLight}">
+                    <c:SegmentPlate x:Name="Plate" Padding="12,4" Background="Transparent" SnapsToDevicePixels="True"
+                                    HoverBrush="{StaticResource Hover}" PlateBrush="{StaticResource PrimaryFill}">
                         <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </c:SegmentPlate>
                     <ControlTemplate.Triggers>
@@ -94,7 +94,7 @@
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
-                            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                            <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

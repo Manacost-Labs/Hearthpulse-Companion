@@ -26,6 +26,7 @@
   "Deck.Tile.OnCoin": "С монеткой",
   "Deck.Tile.OnCoinDetail": "{0}–{1} вторым ходом",
   "Deck.Tile.VsMeta": "Разница с метой",
+  "Deck.Tile.VsMetaDetail": "Архетип: {0}",
 
   "Deck.Chart.Title": "Винрейт по времени",
   "Deck.Chart.Caption": "После каждой игры",
@@ -37,7 +38,7 @@
 
   "Deck.Matchups.Title": "Матчапы",
   "Deck.Matchups.Hint": "Нажмите на матчап, чтобы ниже остались только его игры. Архетип виден, когда его выдали карты соперника.",
-  "Deck.Matchups.Empty": "Соперники пока не записаны.",
+  "Deck.Matchups.Empty": "Соперники пока не записаны. Сыграйте этой колодой, и расклады против классов появятся здесь.",
 
   "Deck.Versions.Title": "Версии",
   "Deck.Versions.MainChip": "Основная версия",

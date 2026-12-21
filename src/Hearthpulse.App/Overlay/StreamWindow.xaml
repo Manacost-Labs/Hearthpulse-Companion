@@ -51,17 +51,17 @@
     <Grid x:Name="Root" Background="Transparent">
         <Viewbox x:Name="Scaler" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="8" IsHitTestVisible="False">
             <!-- The panel's card is a little see-through: on a key colour it would turn green and OBS would eat its edges -->
-            <Border Background="{StaticResource Bg}" CornerRadius="8">
+            <Border Background="{StaticResource Bg}" CornerRadius="{StaticResource RadiusMedium}">
                 <ContentControl x:Name="PanelHost" Focusable="False" />
             </Border>
         </Viewbox>
         <!-- No game of this window's mode: a quiet tile, unscaled, with nothing addressed to the viewers -->
-        <Border x:Name="IdleTile" Background="{StaticResource Bg}" CornerRadius="8" HorizontalAlignment="Center" VerticalAlignment="Center"
+        <Border x:Name="IdleTile" Background="{StaticResource Bg}" CornerRadius="{StaticResource RadiusMedium}" HorizontalAlignment="Center" VerticalAlignment="Center"
                 IsHitTestVisible="False" Visibility="Collapsed">
             <Border Style="{StaticResource OverlayCard}" Padding="12,8">
                 <StackPanel Orientation="Horizontal">
                     <Image Source="{StaticResource HearthpulseLogo}" Width="20" Height="20" VerticalAlignment="Center" />
-                    <TextBlock Text="Hearthpulse" FontFamily="{StaticResource DisplayFont}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Muted}"
+                    <TextBlock Text="Hearthpulse" FontFamily="{StaticResource DisplayFont}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
                                Margin="8,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </Border>

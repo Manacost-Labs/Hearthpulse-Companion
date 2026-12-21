@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Localization;
 
 namespace Hearthpulse.App.Main.Match;
@@ -24,6 +25,9 @@ public partial class MatchView : UserControl
     {
         InitializeComponent();
         DataContextChanged += (_, e) => Watch(e.NewValue as MatchViewModel);
+        // "Deck" reaches the clipboard while the view is on screen only.
+        Loaded += (_, _) => AttachCopy(_model);
+        Unloaded += (_, _) => AttachCopy(null);
         // The feed brings a row that is not built into its own view: the request stops at the feed's card, or the
         // page's scroll viewer would follow it (the feed's passes it on) and the page would jump under the player.
         FeedCard.RequestBringIntoView += (_, e) => e.Handled |= _feedBringsRow;
@@ -49,7 +53,8 @@ public partial class MatchView : UserControl
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
-        if (e.Handled || _model is not { ShowReplay: true } model || model.TurnsOpen || TurnBox.IsDropDownOpen)
+        // On the 3D board the keys are the page's own.
+        if (e.Handled || _model is not { ShowReplay: true, ShowInline3D: false } model || model.TurnsOpen || TurnBox.IsDropDownOpen)
         {
             return;
         }
@@ -114,6 +119,45 @@ public partial class MatchView : UserControl
                 Focus();
             }
         });
+
+    /// <summary>"3D replay": the game in its own window from the step on screen, or the window already open for it.</summary>
+    private void OnReplay3D(object sender, RoutedEventArgs e) => OpenReplay3DAsync().Forget("3D replay window");
+
+    private async Task OpenReplay3DAsync()
+    {
+        if (_model is { } model && await model.Replay3DAsync().ConfigureAwait(true) is { } replay)
+        {
+            ReplayPlayerWindow.Open(replay, Window.GetWindow(this));
+        }
+    }
+
+    /// <summary>
+    /// The 3D board's "window" button: the game in its own window from the board's step, and the page back on the table
+    /// there (one player drawing at a time).
+    /// </summary>
+    private void OnInline3DWindow(object? sender, int step) => OpenInline3DWindowAsync(step).Forget("3D replay window from the board");
+
+    /// <summary>The window button by the switch: the board's view reads its step first.</summary>
+    private void OnInline3DWindowButton(object sender, RoutedEventArgs e) => Inline3D.RequestWindow();
+
+    private async Task OpenInline3DWindowAsync(int step)
+    {
+        if (_model is not { } model)
+        {
+            return;
+        }
+
+        if (step >= 0)
+        {
+            model.Frame = step;
+        }
+
+        model.MoveInline3DToWindow();
+        if (await model.Replay3DAsync().ConfigureAwait(true) is { } replay)
+        {
+            ReplayPlayerWindow.Open(replay, Window.GetWindow(this));
+        }
+    }
 
     /// <summary>"Bookmarks": its menu opens under it on a click, with the bookmarks as they are now.</summary>
     private void OnBookmarksMenu(object sender, RoutedEventArgs e)
@@ -198,6 +242,11 @@ public partial class MatchView : UserControl
         }
 
         _model = model;
+        if (IsLoaded)
+        {
+            AttachCopy(model);
+        }
+
         if (model is not null)
         {
             PropertyChangedEventManager.AddHandler(model, OnModelChanged, string.Empty);
@@ -206,10 +255,20 @@ public partial class MatchView : UserControl
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MatchViewModel.ShowReplay))
+        if (e.PropertyName == nameof(MatchViewModel.ShowInline3D))
+        {
+            FocusPlayer();
+        }
+        else if (e.PropertyName == nameof(MatchViewModel.ShowReplay))
         {
             FocusPlayer();
             _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => KeepCurrentFeedRowInView(bringIn: true));
+        }
+        else if (e.PropertyName == nameof(MatchViewModel.RequestedRound) && _model?.RequestedRound is { } round)
+        {
+            // The Replay tab's badge opened Rounds: its round is brought into view once the tab is laid out.
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+                (ShotRounds.ItemContainerGenerator.ContainerFromItem(round) as FrameworkElement)?.BringIntoView());
         }
         else if (e.PropertyName == nameof(MatchViewModel.ActionCurrentIndex) && _model is { ShowBattlegroundsTable: true })
         {
@@ -320,7 +379,11 @@ public partial class MatchView : UserControl
             : MatchFeedLayout.Offset(scroll.VerticalOffset, scroll.ViewportHeight, top, bottom);
         if (offset is { } to)
         {
-            scroll.ScrollToVerticalOffset(to);
+            // Onto a row's top edge: the first row under the feed's header is shown whole, not cut in half.
+            var scrolled = scroll.VerticalOffset;
+            var tops = Enumerable.Range(0, Feed.Items.Count).Select(FeedRow).OfType<FrameworkElement>()
+                .Select(c => c.TransformToAncestor(scroll).Transform(default).Y + scrolled);
+            scroll.ScrollToVerticalOffset(MatchFeedLayout.Snap(to, scroll.ViewportHeight, tops, top + scrolled, bottom + scrolled));
         }
 
         return true;
@@ -362,10 +425,17 @@ public partial class MatchView : UserControl
         }
     }
 
-    /// <summary>The Replay tab on screen: the page takes the keyboard focus (unless a control in it already has it).</summary>
+    /// <summary>
+    /// The Replay tab on screen: the page takes the keyboard focus (unless a control in it already has it). On the 3D board
+    /// the board's page takes it, so the arrows step the board at once.
+    /// </summary>
     private void FocusPlayer()
     {
-        if (_model is { ShowReplay: true } && IsVisible && !IsKeyboardFocusWithin)
+        if (_model is { ShowReplay: true, ShowInline3D: true } && IsVisible)
+        {
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Inline3D.FocusPage());
+        }
+        else if (_model is { ShowReplay: true } && IsVisible && !IsKeyboardFocusWithin)
         {
             _ = Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Focus());
         }

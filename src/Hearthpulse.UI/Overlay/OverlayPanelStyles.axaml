@@ -276,8 +276,8 @@
                     <LayoutTransformControl Name="PART_Scaler" ClipToBounds="False">
                         <Panel>
                             <!-- Placeholder: its own dashed frame, so a wide pick row frames only its label, not the whole card row -->
-                            <Panel Name="Placeholder" IsVisible="False" HorizontalAlignment="{TemplateBinding PlaceholderAlignment}">
-                                <Border MinWidth="200" MinHeight="36" Background="{StaticResource OverlayPlaceholder}" CornerRadius="8"
+                            <Panel Name="Placeholder" IsVisible="False" HorizontalAlignment="{TemplateBinding PlaceholderAlignment}" Margin="{TemplateBinding PlaceholderMargin}">
+                                <Border MinWidth="200" MinHeight="36" Background="{StaticResource OverlayPlaceholder}" CornerRadius="{StaticResource RadiusMedium}"
                                         BorderBrush="{StaticResource OverlayBorder}" BorderThickness="1">
                                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,8">
                                         <TextBlock Text="{TemplateBinding Title}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" />
@@ -319,7 +319,7 @@
                                                    Margin="4,0,0,0" VerticalAlignment="Center" IsVisible="False" />
                                     </StackPanel>
                                 </Button>
-                                <Border Name="Tag" Height="18" Background="{StaticResource Accent}" CornerRadius="5" Padding="7,0" IsHitTestVisible="False">
+                                <Border Name="Tag" Height="18" Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="7,0" IsHitTestVisible="False">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="{TemplateBinding Title}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
                                         <!-- The size and opacity the player gave it, so two panels can be given the same -->
@@ -335,7 +335,7 @@
                                                    IsVisible="False" />
                                     </StackPanel>
                                 </Border>
-                                <Border Name="Tools" IsVisible="False" Height="18" Background="{StaticResource Accent}" CornerRadius="5" Padding="2,0" Margin="4,0,0,0">
+                                <Border Name="Tools" IsVisible="False" Height="18" Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="2,0" Margin="4,0,0,0">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <Button Name="PART_Smaller" Classes="icon tagButton" Content="&#xF0374;" ToolTip.Tip="{i:Loc Overlay.Layout.Smaller}" AutomationProperties.Name="{i:Loc Overlay.Layout.Smaller}" />
                                         <Button Name="PART_Larger" Classes="icon tagButton" Content="&#xF0415;" ToolTip.Tip="{i:Loc Overlay.Layout.Larger}" AutomationProperties.Name="{i:Loc Overlay.Layout.Larger}" />
@@ -350,7 +350,7 @@
                     </o:PanelTagStrip>
                     <!-- Corner marker: dragged, it resizes the panel like the wheel (layout mode, or Ctrl held during a game) -->
                     <Border Name="PART_Grip" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,-6"
-                            Width="14" Height="14" CornerRadius="4" Background="{StaticResource Accent}" Cursor="BottomRightCorner"
+                            Width="14" Height="14" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Accent}" Cursor="BottomRightCorner"
                             ToolTip.Tip="{i:Loc Overlay.Move.Grip}">
                         <TextBlock Text="&#xF045D;" Classes="icon" FontSize="11" Foreground="{StaticResource OnAccent}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -448,8 +448,8 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{StaticResource Accent}" CornerRadius="5" Height="18">
-                    <Border Name="Plate" CornerRadius="5" Background="Transparent" Padding="6,0,7,0">
+                <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Height="18">
+                    <Border Name="Plate" CornerRadius="{StaticResource RadiusSmall}" Background="Transparent" Padding="6,0,7,0">
                         <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
                     </Border>
                 </Border>

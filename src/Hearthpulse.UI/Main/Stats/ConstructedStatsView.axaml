@@ -27,17 +27,17 @@
                 <TextBlock DockPanel.Dock="Top" Text="{Binding RankOffReason}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
                            IsVisible="{Binding CtRankOffShown}" />
                 <!-- No ranked games of this format yet (or no rank read, with reading off): one line, as the Decks card above, instead of a blank 210 px chart -->
-                <TextBlock DockPanel.Dock="Top" Text="{Binding CtRankEmpty}" Classes="caption" Margin="0,8" TextWrapping="Wrap"
-                           IsVisible="{Binding CtRankChart, Converter={StaticResource Truthy}, ConverterParameter=!}" />
+                <ContentControl DockPanel.Dock="Top" Classes="emptyState" Tag="&#xF012A;" Content="{Binding CtRankNote}"
+                                IsVisible="{Binding !CtRankLine}" />
                 <c:StatsLineChart x:Name="RankChart" Height="210" Points="{Binding CtRankChart}" HoverTemplate="{StaticResource CtHoverCard}"
-                                  EmptyText="{Binding CtRankEmpty}" IsVisible="{Binding CtRankChart, Converter={StaticResource Truthy}}" />
+                                  EmptyText="{Binding CtRankEmpty}" IsVisible="{Binding CtRankLine}" />
             </DockPanel>
         </Border>
 
         <!-- The rest of My stats, closed until asked for: going first / on the coin, classes, opponents, archetypes, length -->
-        <ToggleButton Name="CtMore" Classes="more" />
+        <ToggleButton Name="CtMore" Classes="more" IsChecked="{Binding CtMoreOpen}" />
         <StackPanel IsVisible="{Binding #CtMore.IsChecked}" i:Motion.RevealOnShow="True">
-            <ItemsControl ItemsSource="{Binding CtMoreTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,-12,12" />
+            <ItemsControl ItemsSource="{Binding CtMoreTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,25" />
             <Grid Classes="statsPair" i:Tight.Below="760" Margin="0,0,0,24" RowDefinitions="Auto,Auto">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

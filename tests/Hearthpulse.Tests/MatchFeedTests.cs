@@ -183,6 +183,24 @@ public sealed class MatchFeedTests : IDisposable
         Assert.Equal(0, MatchFeedLayout.Brought(20, 300, 10));
     }
 
+    [Fact]
+    public void The_feed_stops_on_a_row_edge_so_its_first_visible_row_is_never_cut()
+    {
+        double[] tops = [0, 40, 80, 120, 160, 200, 240];
+        // Between two rows: back to the one above, the step's row (200..240) still in the 300 view.
+        Assert.Equal(80, MatchFeedLayout.Snap(97, 300, tops, 200, 240));
+        // Nearer the row below's top: on to it.
+        Assert.Equal(120, MatchFeedLayout.Snap(113, 300, tops, 200, 240));
+        // The row under the offset is not built (above the window): the offset as asked, not the far first built row.
+        Assert.Equal(50, MatchFeedLayout.Snap(50, 300, [200, 240], 200, 240));
+        // On an edge already: unchanged.
+        Assert.Equal(120, MatchFeedLayout.Snap(120, 300, tops, 200, 240));
+        // The row above would push the step's row (380..420 here) under the bottom: on to the row below instead.
+        Assert.Equal(160, MatchFeedLayout.Snap(125, 260, [.. tops, 280, 320, 360, 380], 380, 420));
+        // No row edge keeps the step's row whole: the offset as asked.
+        Assert.Equal(97, MatchFeedLayout.Snap(97, 30, tops, 200, 240));
+    }
+
     /// <summary>
     /// Review M4: the timeline draws its tick marks itself. A mark stands where the layout put the two borders it was
     /// (a zone and the mark centred in it), on whole device pixels at 100, 125 and 150 %: the expected rectangle is

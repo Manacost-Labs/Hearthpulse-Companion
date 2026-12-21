@@ -144,7 +144,6 @@ public sealed class BgIconTests
         var app = Application.Current;
         foreach (var size in EmblemSizes)
         {
-            var metrics = BgIconSet.Emblem(size);
             foreach (var tribe in BgIconSet.Tribes.Append("ALL"))
             {
                 var shape = BgIconSet.Tribe(tribe)!;
@@ -157,57 +156,40 @@ public sealed class BgIconTests
                     Drawn(icon, box);
                     var offset = VisualTreeHelper.GetOffset(icon.Child);
                     Assert.Equal(marks.Select(m => (m.Kind, m.Bounds)), Drawn((FrameworkElement)icon.Child, null).Select(m => (m.Kind, Rect.Offset(m.Bounds, offset))));
-                    var disc = marks.Single(m => m.Kind == "ellipse" && m.Pen is null);
-                    var rim = marks.Single(m => m.Kind == "ellipse" && m.Pen is not null);
-                    Assert.Same(app.FindResource(shape.Picture is null ? shape.DiscKey : BgIconSet.PlateKey), disc.Fill);
-                    Assert.Same(app.FindResource(BgIconSet.RimKey), rim.Pen!.Brush);
-                    Assert.Equal(metrics.Rim, rim.Pen.Thickness);
-                    Assert.False(Dashed(rim.Pen));
-                    foreach (var round in new[] { disc, rim })
-                    {
-                        Near(centre, Centre(round.Bounds), 0.5, $"{tribe} {size} {box}");
-                        Assert.Equal(size - metrics.Rim, round.Bounds.Width, 6);
-                    }
-
-                    if (shape.Picture is not null)
-                    {
-                        var face = marks.Single(m => m.Kind == "picture");
-                        var brush = Assert.IsType<ImageBrush>(face.Fill);
-                        Assert.Same(BgIcons.Picture(shape.Picture), brush.ImageSource);
-                        Assert.Equal(Stretch.Fill, brush.Stretch);
-                        Near(centre, Centre(face.Bounds), 0.5, $"{tribe} {size} picture");
-                        Assert.Equal(disc.Bounds, face.Bounds);
-                        Assert.DoesNotContain(marks, m => m.Kind == "symbol");
-                    }
-                    else
-                    {
-                        var symbol = marks.Single(m => m.Kind == "symbol");
-                        Assert.Same(app.FindResource(BgIconSet.SymbolKey), symbol.Fill);
-                        Near(centre, Centre(symbol.Bounds), 0.03 * size, $"{tribe} {size} symbol");
-                        Assert.Equal(metrics.SymbolSide, Math.Max(symbol.Bounds.Width, symbol.Bounds.Height), 3);
-                        Assert.DoesNotContain(marks, m => m.Kind == "picture");
-                    }
+                    // Graphite (owner's round 5): the game's emblem is the whole icon, the picture alone filling the size; no plate, no rim
+                    var face = marks.Single(m => m.Kind == "picture");
+                    var brush = Assert.IsType<ImageBrush>(face.Fill);
+                    Assert.Same(BgIcons.Picture(shape.Picture!), brush.ImageSource);
+                    Assert.Equal(Stretch.Fill, brush.Stretch);
+                    Near(centre, Centre(face.Bounds), 0.5, $"{tribe} {size} picture");
+                    Assert.Equal(size, face.Bounds.Width, 6);
+                    Assert.DoesNotContain(marks, m => m.Kind is "ellipse" or "symbol");
 
                     Assert.DoesNotContain(marks, m => m.Kind == "line");
                     Assert.All(marks, m => Assert.Equal(1, m.Opacity));
 
-                    // Not in the lobby: the same emblem at AbsentOpacity, the cross over it at full strength.
+                    // Not in the lobby (Graphite, review 7): the emblem in greys at AbsentOpacity, a small red badge with a minus
+                    // in its bottom-right corner at full strength; no cross over the emblem any more.
                     var absent = Drawn(new TribeMedallion { Tribe = tribe, Size = size, Missing = true }, box);
-                    Assert.All(absent.Where(m => m.Kind != "line"), m => Assert.Equal(BgIconSet.AbsentOpacity, m.Opacity));
-                    var cross = absent.Where(m => m.Kind == "line").ToList();
-                    Assert.Equal([app.FindResource("Bg"), app.FindResource("Bg"), app.FindResource("Negative"), app.FindResource("Negative")], cross.Select(m => (object)m.Pen!.Brush));
-                    Assert.Equal(BgIconSet.AbsentCrossStroke(size) + 2, cross[0].Pen!.Thickness);
-                    Assert.Equal(BgIconSet.AbsentCrossStroke(size), cross[3].Pen!.Thickness);
-                    foreach (var line in cross)
-                    {
-                        Assert.Equal(1, line.Opacity);
-                        Near(centre, new Point((line.Start.X + line.End.X) / 2, (line.Start.Y + line.End.Y) / 2), 0.5, $"{tribe} {size} cross");
-                        Assert.Equal(BgIconSet.AbsentCrossReach(size), Math.Abs(line.End.X - centre.X), 6);
-                        Assert.Equal(BgIconSet.AbsentCrossReach(size), Math.Abs(line.End.Y - centre.Y), 6);
-                    }
+                    var grey = absent.Single(m => m.Kind == "picture");
+                    Assert.Same(BgIcons.GreyPicture(shape.Picture!), Assert.IsType<ImageBrush>(grey.Fill).ImageSource);
+                    Assert.Equal(BgIconSet.AbsentOpacity, grey.Opacity);
+                    var corner = new Point(centre.X + BgIconSet.AbsentBadgeOffset(size), centre.Y + BgIconSet.AbsentBadgeOffset(size));
+                    var badge = absent.Single(m => m.Kind == "ellipse");
+                    Assert.Same(app.FindResource("Negative"), badge.Fill);
+                    Assert.Equal(1, badge.Opacity);
+                    Near(corner, Centre(badge.Bounds), 0.5, $"{tribe} {size} badge");
+                    Assert.Equal(BgIconSet.AbsentBadge(size), badge.Bounds.Width, 6);
+                    var minus = absent.Single(m => m.Kind == "line");
+                    Assert.Same(app.FindResource("Text"), minus.Pen!.Brush);
+                    Assert.Equal(BgIconSet.AbsentMinusStroke(size), minus.Pen.Thickness);
+                    Near(corner, new Point((minus.Start.X + minus.End.X) / 2, (minus.Start.Y + minus.End.Y) / 2), 0.5, $"{tribe} {size} minus");
+                    Assert.Equal(2 * BgIconSet.AbsentMinusReach(size), Math.Abs(minus.End.X - minus.Start.X), 6);
+                    Assert.Equal(minus.Start.Y, minus.End.Y, 6);
+                    Assert.True(corner.X + (BgIconSet.AbsentBadge(size) / 2) <= centre.X + (size / 2) + 1e-6, $"{tribe} {size} badge inside");
 
-                    var dashed = Drawn(new TribeMedallion { Tribe = tribe, Size = size, Guessed = true }, box).Single(m => m.Kind == "ellipse" && m.Pen is not null);
-                    Assert.Equal(new[] { 2.0, 2.0 }, dashed.Pen!.DashStyle.Dashes);
+                    // Guessed, not confirmed: the emblem faded (no rim to dash any more)
+                    Assert.All(Drawn(new TribeMedallion { Tribe = tribe, Size = size, Guessed = true }, box), m => Assert.Equal(BgIconSet.GuessedOpacity, m.Opacity));
                 }
             }
         }
@@ -354,8 +336,6 @@ public sealed class BgIconTests
         [.. type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(p => p.Name + ":" + p.PropertyType.Name).Order(StringComparer.Ordinal)];
 
     private sealed record Mark(string Kind, Rect Bounds, Brush? Fill, Pen? Pen, double Opacity, Point Start, Point End);
-
-    private static bool Dashed(Pen pen) => pen.DashStyle is { Dashes.Count: > 0 };
 
     /// <summary>
     /// What <paramref name="element"/> draws (OnRender) laid out in <paramref name="box"/>, or as it was laid out when the box

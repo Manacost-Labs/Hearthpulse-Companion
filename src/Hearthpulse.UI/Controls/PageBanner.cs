@@ -22,7 +22,8 @@ namespace Hearthpulse.UI.Controls;
 /// <para>The hero comes from <see cref="HeroProperty"/>, shared from the view's content grid, and changes through
 /// this banner's own <see cref="HeroSwap"/>. The code keeps the text column clear of the art box, so the title and the
 /// subtitle never lie over the art and read in every theme (ThemeContrastTests). Narrower than
-/// <see cref="NarrowWidth"/>, the banner takes the pseudo-class <c>:tight</c>.</para>
+/// <see cref="NarrowWidth"/>, the banner takes the pseudo-class <c>:tight</c>; with its actions under the subtitle
+/// (narrow, or too wide to sit beside the text: <see cref="PageBannerLayout"/>), <c>:below</c>.</para>
 /// </summary>
 public sealed class PageBanner : ContentControl
 {
@@ -58,6 +59,13 @@ public sealed class PageBanner : ContentControl
     public static readonly AttachedProperty<double> HeroStrengthProperty =
         AvaloniaProperty.RegisterAttached<PageBanner, Control, double>("HeroStrength", 1.0);
 
+    /// <summary>
+    /// What runs in the background ("Loading card data…"), shared like <see cref="HeroProperty"/>: the banner shows it as
+    /// a small muted line under its subtitle, so it does not float in the top bar over the banner's art. Empty: no line.
+    /// </summary>
+    public static readonly AttachedProperty<string> BusyProperty =
+        AvaloniaProperty.RegisterAttached<PageBanner, Control, string>("Busy", string.Empty);
+
     /// <summary>The banners attached under each host, which a change on the host reaches.</summary>
     private static readonly ConditionalWeakTable<Control, List<PageBanner>> Banners = [];
 
@@ -75,6 +83,7 @@ public sealed class PageBanner : ContentControl
     private Control? _art;
     private Grid? _artGrid;
     private Control? _text;
+    private Control? _actions;
     private Border? _artA;
     private Border? _artB;
     private TextBlock? _title;
@@ -85,6 +94,7 @@ public sealed class PageBanner : ContentControl
     {
         HeroProperty.Changed.AddClassHandler<Control>((host, e) => Share(host, HeroProperty, e.NewValue));
         HeroStrengthProperty.Changed.AddClassHandler<Control>((host, e) => Share(host, HeroStrengthProperty, e.NewValue));
+        BusyProperty.Changed.AddClassHandler<Control>((host, e) => Share(host, BusyProperty, e.NewValue));
         IsLowProperty.Changed.AddClassHandler<PageBanner>((banner, e) => banner.PseudoClasses.Set(":low", e.GetNewValue<bool>()));
     }
 
@@ -124,6 +134,10 @@ public sealed class PageBanner : ContentControl
 
     public static void SetHeroStrength(Control element, double value) => element.SetValue(HeroStrengthProperty, value);
 
+    public static string GetBusy(Control element) => element.GetValue(BusyProperty);
+
+    public static void SetBusy(Control element, string value) => element.SetValue(BusyProperty, value);
+
     /// <summary>
     /// The page's title is drawn inside the template: the banner itself is the page's level 1 heading for UI Automation,
     /// named by its title (as <see cref="Ornament"/> is a card's heading).
@@ -136,6 +150,18 @@ public sealed class PageBanner : ContentControl
         _art = e.NameScope.Find<Control>("PART_Art");
         _artGrid = _art as Grid;
         _text = e.NameScope.Find<Control>("PART_Text");
+        if (_actions is not null)
+        {
+            _actions.SizeChanged -= OnActionsSized;
+        }
+
+        _actions = e.NameScope.Find<Control>("PART_Actions");
+        if (_actions is not null)
+        {
+            // Buttons whose labels change (a toolbar's "Favourite" / "In favourites") may no longer fit beside the text.
+            _actions.SizeChanged += OnActionsSized;
+        }
+
         _artA = e.NameScope.Find<Border>("PART_ArtA");
         _artB = e.NameScope.Find<Border>("PART_ArtB");
         _title = e.NameScope.Find<TextBlock>("PART_Title");
@@ -212,6 +238,7 @@ public sealed class PageBanner : ContentControl
 
         SetCurrentValue(HeroProperty, GetHero(host));
         SetCurrentValue(HeroStrengthProperty, GetHeroStrength(host));
+        SetCurrentValue(BusyProperty, GetBusy(host));
     }
 
     /// <summary>The page comes into view: its banner shows the page's hero at once, the page's own fade is the motion.</summary>
@@ -277,6 +304,8 @@ public sealed class PageBanner : ContentControl
         base.OnSizeChanged(e);
         Fit(e.NewSize);
     }
+
+    private void OnActionsSized(object? sender, SizeChangedEventArgs e) => Fit(Bounds.Size);
 
     /// <summary>
     /// The page's hero changed. A hidden banner keeps its art and shows the new hero when it comes into view. A shown one
@@ -348,10 +377,13 @@ public sealed class PageBanner : ContentControl
 
         var inner = size.Width - BorderThickness.Left - BorderThickness.Right;
         var box = Math.Min(grid.ColumnDefinitions[1].MaxWidth, inner * art / (text + art));
+        // The actions' own width: their column is Auto, so it is never cut to the room left beside the text.
+        var (column, below) = PageBannerLayout.Fit(inner - box - ArtGap - Padding.Left, inner - Padding.Left - Padding.Right,
+            _actions is { IsVisible: true } actions ? actions.DesiredSize.Width - actions.Margin.Left - actions.Margin.Right : 0, narrow);
+        PseudoClasses.Set(":below", below);
         if (_text is not null)
         {
-            // Whole pixels down: layout rounding must not eat into the gap.
-            _text.Width = Math.Max(0, Math.Floor(inner - box - ArtGap - Padding.Left));
+            _text.Width = column;
             FitTitle();
         }
 

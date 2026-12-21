@@ -23,12 +23,7 @@ internal static partial class OffscreenRenderer
         var sample = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HEARTHPULSE_DATA"));
         if (sample)
         {
-            foreach (var game in ArenaRunsScene.Games().Concat(ArenaRunsScene.UndergroundGames()))
-            {
-                host.History.Add(game);
-            }
-
-            host.History.SetArenaRewards(ArenaRunsScene.FinishedKey, ArenaRunsScene.FinishedRewards);
+            ArenaRunsScene.AddTo(host.History);
         }
         else
         {

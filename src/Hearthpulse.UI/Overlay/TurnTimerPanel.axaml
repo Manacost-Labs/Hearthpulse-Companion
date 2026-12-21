@@ -38,7 +38,7 @@
         </Style>
     </UserControl.Styles>
     <Border Classes="overlayCard" Classes.active="{Binding Active}" Classes.rope="{Binding Rope}" MinWidth="150">
-        <Border Classes="ropeWash" Classes.rope="{Binding Rope}" CornerRadius="7" Padding="11,6,11,7">
+        <Border Classes="ropeWash" Classes.rope="{Binding Rope}" CornerRadius="{StaticResource RadiusMedium}" Padding="11,6,11,7">
             <StackPanel>
                 <TextBlock Text="{Binding Label}" Classes="headerNote" Margin="0" />
                 <StackPanel Orientation="Horizontal" Margin="0,1,0,0">

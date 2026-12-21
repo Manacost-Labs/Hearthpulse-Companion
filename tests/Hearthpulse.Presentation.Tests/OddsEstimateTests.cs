@@ -262,7 +262,10 @@ public sealed class OddsEstimateTests : IDisposable
         Assert.Equal(Visibility.Collapsed, details.Visibility);
         Assert.InRange(compact.Height, 40, 64);
         Assert.InRange(compact.Width, 320, 420);
-        Assert.Equal(Application.Current.FindResource("Negative"), card.BorderBrush);
+        // Graphite: the danger is a 2 px red bar along the card's top, no longer a red outline round the whole card.
+        var lethalBar = (Border)panel.FindName("LethalBar");
+        Assert.Equal(Visibility.Visible, lethalBar.Visibility);
+        Assert.Equal(Application.Current.FindResource("Negative"), lethalBar.Background);
         var strip = new[] { "StripDealt", "StripKill", "StripLethal", "StripTaken" }.Select(n => (FrameworkElement)panel.FindName(n)).ToList();
         Assert.Equal(Visibility.Visible, ((FrameworkElement)panel.FindName("Strip")).Visibility);
         Assert.Equal(Visibility.Visible, ((FrameworkElement)panel.FindName("StripLine")).Visibility);

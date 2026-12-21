@@ -16,7 +16,8 @@ namespace Hearthpulse.Presentation.Tests;
 /// <summary>
 /// The page banners in the real WPF main window (TASK-2026-12-05-main-window-banner): every page's banner follows the
 /// window's page hero and its brightness through the content grid (review m2 of P2), and on Battlegrounds the headline
-/// tiles rise onto the banner's floor at every width and read to UI Automation (AC5).
+/// tiles sit flush under the banner as a flat strip (Graphite; they used to rise 48 onto its floor) at every width and
+/// read to UI Automation (AC5).
 /// </summary>
 public sealed class PageBannerWindowTests
 {
@@ -76,14 +77,14 @@ public sealed class PageBannerWindowTests
             var (banner, overlap) = (page.Banner, page.TilesOverlap);
             Assert.NotEmpty(model.BgStatTiles);
             var label = model.BgStatTiles[0].Label;
-            Assert.Equal(Top(banner, page) + banner.ActualHeight - 48, Top(overlap, page), 1);
+            Assert.Equal(Top(banner, page) + banner.ActualHeight - 1, Top(overlap, page), 1);
             Assert.True(overlap.IsHitTestVisible);
             Assert.Contains(label, PeerNames(page));
 
-            // The minimum window: the tiles still rise onto the banner's floor.
+            // The minimum window: the strip still sits flush under the banner.
             window.Width = 1040;
             Idle();
-            Assert.Equal(Top(banner, page) + banner.ActualHeight - 48, Top(overlap, page), 1);
+            Assert.Equal(Top(banner, page) + banner.ActualHeight - 1, Top(overlap, page), 1);
         }
         finally
         {

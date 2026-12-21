@@ -26,10 +26,7 @@ internal static partial class OffscreenRenderer
         await host.LoadBrawlMetaAsync();
         if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HEARTHPULSE_DATA")))
         {
-            foreach (var game in ArenaRunsScene.Games())
-            {
-                host.History.Add(game);
-            }
+            ArenaRunsScene.AddTo(host.History, underground: false);
 
             // The history's refresh after a change is debounced.
             await Task.Delay(2500);

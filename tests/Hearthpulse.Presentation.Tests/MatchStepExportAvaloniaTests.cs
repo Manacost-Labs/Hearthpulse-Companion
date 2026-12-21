@@ -13,7 +13,7 @@ namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
 /// "Save the step as PNG" in Avalonia (plan R4): on a headless platform that really draws (Skia, as <c>--render-ui</c>),
-/// either mode's table card comes out as a PNG at twice its size, drawn, with its round corners clear, also when the
+/// either mode's table card comes out as a PNG at twice its size, drawn, with its square corners drawn, also when the
 /// card is partly out of the window. Hearthpulse.Tests' headless platform draws nothing, so the check lives here
 /// (<see cref="AvaloniaSkia"/>).
 /// </summary>

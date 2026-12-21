@@ -561,6 +561,9 @@ public sealed class CombatCaptureStoreTests : IDisposable
         "BattlegroundsTracker.cs", "BattlegroundsTracker.Combat.cs", "BattlegroundsTracker.Entities.cs", "BattlegroundsTracker.Types.cs",
         "SourceCaptureCombat.cs",
         "BattlegroundsTracker.Transcript.cs",
+        // The match page's Rounds tab: reads a History game's fights from the local folder, shows them, simulates them
+        // again on the player's request; nothing of it is sent (docs/bg-combat-sim.md).
+        "FightReplay.cs", "MatchFights.cs", "MainViewModel.Match.cs",
     ];
 
     [Fact]

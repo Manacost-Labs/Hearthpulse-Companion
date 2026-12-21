@@ -7,6 +7,13 @@
         xmlns:mt="using:Hearthpulse.UI.Main.Match">
     <!-- Styles of the match page (MatchView.axaml includes them). Theme tokens only; the WPF twins are in
          Main/Match/MatchResources.xaml. -->
+    <!-- A round's fight on the Rounds tab; outlined when the Replay tab's badge opened it (RoundFightViewModel.Focused) -->
+    <Style Selector="Border.roundFight">
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+    </Style>
+    <Style Selector="Border.roundFight.focused">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+    </Style>
     <Style Selector="TextBlock.turnLabel">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
     </Style>
@@ -15,6 +22,42 @@
     </Style>
     <Style Selector="TextBlock.hp.damaged">
         <Setter Property="Foreground" Value="{StaticResource Negative}" />
+    </Style>
+    <!-- The native board's drawn gems and frames (MatchResources.axaml: Minion, HandCard, HeroLine) -->
+    <Style Selector="TextBlock.gem">
+        <Setter Property="Foreground" Value="{StaticResource KeywordStatPlain}" />
+        <!-- The numeral's dark outline, as on the game's gems: it reads on the light top of a gold or red gem -->
+        <Setter Property="Effect">
+            <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="3" Opacity="1" Color="{StaticResource KeywordStatOutlineColor}" />
+        </Setter>
+    </Style>
+    <Style Selector="Ellipse.hpGem">
+        <Setter Property="Fill" Value="{StaticResource PoolStatHealthBar}" />
+        <Setter Property="Stroke" Value="{StaticResource KeywordStatOutline}" />
+    </Style>
+    <!-- Damaged: the red number on a dark gem with a red ring (red on the red gem did not read) -->
+    <Style Selector="Ellipse.hpGem.damaged">
+        <Setter Property="Fill" Value="{StaticResource KeywordStatOutline}" />
+        <Setter Property="Stroke" Value="{StaticResource KeywordStatDamaged}" />
+    </Style>
+    <Style Selector="TextBlock.gem.hp.damaged">
+        <Setter Property="Foreground" Value="{StaticResource KeywordStatDamaged}" />
+    </Style>
+    <Style Selector="Ellipse.rim">
+        <Setter Property="Stroke" Value="{StaticResource TribeRim}" />
+        <Setter Property="StrokeThickness" Value="3" />
+    </Style>
+    <Style Selector="Ellipse.rim.golden">
+        <Setter Property="Stroke" Value="{StaticResource GlyphGoldLit}" />
+        <Setter Property="StrokeThickness" Value="4" />
+    </Style>
+    <Style Selector="Path.crystal">
+        <Setter Property="Fill" Value="{StaticResource Surface4}" />
+        <Setter Property="Stroke" Value="{StaticResource ManaGem}" />
+    </Style>
+    <Style Selector="Path.crystal.lit">
+        <Setter Property="Fill" Value="{StaticResource ManaGem}" />
+        <Setter Property="Stroke" Value="{StaticResource KeywordStatOutline}" />
     </Style>
     <Style Selector="TextBlock.glyph">
         <Setter Property="Foreground" Value="{StaticResource Accent2}" />
@@ -62,6 +105,11 @@
         <Setter Property="Background" Value="{StaticResource NegativeSoft}" />
         <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
     </Style>
+    <!-- A Battlegrounds first place is gold (the legendary rarity colour, fixed across themes) -->
+    <Style Selector="Border.resultPlate.first">
+        <Setter Property="Background" Value="{StaticResource RarityLegendarySoft}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RarityLegendary}" />
+    </Style>
     <Style Selector="Border.resultPlate TextBlock.resultGlyph">
         <Setter Property="IsVisible" Value="False" />
     </Style>
@@ -74,6 +122,12 @@
     <Style Selector="Border.resultPlate.win TextBlock.resultGlyph.win, Border.resultPlate.loss TextBlock.resultGlyph.loss">
         <Setter Property="IsVisible" Value="True" />
     </Style>
+    <Style Selector="Border.resultPlate.first TextBlock.resultGlyph.win">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.resultPlate.first TextBlock.resultGlyph.first">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
     <Style Selector="TextBlock.glyph.mine">
         <Setter Property="Foreground" Value="{StaticResource Accent}" />
     </Style>
@@ -83,6 +137,27 @@
     </Style>
     <Style Selector="StackPanel.unusedTile">
         <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <!-- A deck row's name: a legendary in its rarity colour; its right column's short marks and their glyphs -->
+    <Style Selector="TextBlock.deckRowName.legendary">
+        <Setter Property="Foreground" Value="{StaticResource RarityLegendary}" />
+    </Style>
+    <Style Selector="TextBlock.deckRowMark">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="TextBlock.deckRowMark.played">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="TextBlock.icon.deckRowGlyph">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+        <Setter Property="Margin" Value="0,0,3,0" />
+    </Style>
+    <Style Selector="TextBlock.icon.deckRowGlyph.played">
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
     </Style>
     <Style Selector="StackPanel.dimmed">
         <Setter Property="Opacity" Value="0.45" />
@@ -138,7 +213,7 @@
     <Style Selector="Border.bgBadge">
         <Setter Property="Width" Value="20" />
         <Setter Property="Height" Value="20" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Background" Value="{StaticResource Surface3}" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="HorizontalAlignment" Value="Right" />
@@ -242,7 +317,7 @@
     <Style Selector="Panel.mark Border.badge">
         <Setter Property="Width" Value="20" />
         <Setter Property="Height" Value="20" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="Background" Value="{StaticResource Surface3}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -282,7 +357,7 @@
     <Style Selector="Border.change">
         <Setter Property="MinWidth" Value="30" />
         <Setter Property="Height" Value="22" />
-        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="6,0" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="VerticalAlignment" Value="Top" />
@@ -290,7 +365,7 @@
     </Style>
     <Style Selector="Border.change TextBlock">
         <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -384,6 +459,11 @@
     <Style Selector="DockPanel.opponent">
         <Setter Property="Grid.Column" Value="2" />
     </Style>
+    <!-- Battlegrounds has no opponent side (bg = !ShowOpponent, true even without a replay): the placement block takes the header's right edge (review 6) -->
+    <Style Selector="Border.result.bg">
+        <Setter Property="Grid.Column" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
     <Style Selector="m|MainView.compact DockPanel.local">
         <Setter Property="Grid.ColumnSpan" Value="3" />
     </Style>
@@ -418,13 +498,66 @@
         <Setter Property="Margin" Value="0,12,0,0" />
     </Style>
 
-    <!-- The header's icon buttons on one opaque framed bar in the banner's actions, beside the hero art (its visibility is
-         bound in the view); a narrow banner puts it under the title itself -->
+    <!-- The header's toolbar in the banner's actions, beside the hero art: one solid, square, framed strip of labelled
+         buttons (Graphite), always the same five; a button with nothing to act on is dimmed and its tooltip says why -->
     <Style Selector="Border.headerActions">
-        <Setter Property="Padding" Value="4" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusPill}" />
-        <Setter Property="Background" Value="{StaticResource Surface2}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Background" Value="{StaticResource Surface}" />
         <Setter Property="BorderBrush" Value="{StaticResource Border}" />
         <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- A toolbar button: icon and label, a hairline before it (none before the first), a flat hover -->
+    <Style Selector="Button.headerTool">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderThickness" Value="1,0,0,0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="10,0,12,0" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+            </FocusAdornerTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" />
+                    <Border Name="State" Background="{StaticResource Surface3}" Margin="{TemplateBinding BorderThickness}" IsVisible="False" />
+                    <!-- Not PART_ContentPresenter: the base Button:disabled style would paint a grey box behind the dimmed label -->
+                    <ContentPresenter Name="Label" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.headerTool.first">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.headerTool:pointerover /template/ Border#State">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.headerTool:pressed /template/ Border#State">
+        <Setter Property="Background" Value="{StaticResource Pressed}" />
+    </Style>
+    <Style Selector="Button.headerTool:disabled /template/ ContentPresenter#Label">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="Button.headerTool:disabled">
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <!-- The toolbar button's icon: the theme's icon font, muted, a size under the default; the star gold when on -->
+    <Style Selector="TextBlock.icon.headerToolIcon">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="TextBlock.icon.headerToolIcon.starred">
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
     </Style>
 </Styles>

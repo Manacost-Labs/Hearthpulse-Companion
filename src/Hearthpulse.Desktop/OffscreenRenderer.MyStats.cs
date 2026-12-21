@@ -1,5 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Hearthpulse.Core.Arena;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.UI;
 using Hearthpulse.UI.Controls;
@@ -12,11 +14,24 @@ internal static partial class OffscreenRenderer
 {
     private static async Task RenderMyStatsAsync(Window main, MainView view, AppHost host, string folder)
     {
-        // A tall window shows a page's whole stats; the Battlegrounds page goes on into its tier lists below them.
+        // The Arena page's runs with the finished one's rewards, whatever ran before in this data copy (as WPF does).
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HEARTHPULSE_DATA")))
+        {
+            ArenaRunsScene.AddTo(host.History);
+            await host.Main.RefreshAsync();
+        }
+
+        // A tall window shows a page's whole stats; the Battlegrounds page goes on into its tier lists below them. The
+        // Arena page is shot whole, as WPF shoots it: the window grows to its content (1300 cut its last class row).
         foreach (var (page, height) in new[] { ("Battlegrounds", 1900), ("Constructed", 2000), ("Arena", 1300) })
         {
             main.Height = height;
             view.ShowPage(page);
+            if (page == "Arena")
+            {
+                await GrowToPageAsync(main, view);
+            }
+
             await Save(main, Path.Combine(folder, $"main-{page.ToLowerInvariant()}-full.png"));
         }
 
@@ -67,6 +82,27 @@ internal static partial class OffscreenRenderer
 
         main.Width = 1260;
         main.Height = 840;
+    }
+
+    /// <summary>Makes the window tall enough that the shown page's scroller has nothing left below its viewport.</summary>
+    private static async Task GrowToPageAsync(Window main, MainView view)
+    {
+        for (var pass = 0; pass < 3; pass++)
+        {
+            await Task.Delay(500);
+            Dispatcher.UIThread.RunJobs();
+            var page = view.GetVisualDescendants().OfType<ScrollViewer>()
+                .Where(s => s.Classes.Contains("page") && s.IsEffectivelyVisible && s.Viewport.Height > 0)
+                .OrderByDescending(s => s.Extent.Height)
+                .FirstOrDefault();
+            var missing = page is null ? 0 : page.Extent.Height - page.Viewport.Height;
+            if (missing <= 1)
+            {
+                return;
+            }
+
+            main.Height += Math.Ceiling(missing) + 24;
+        }
     }
 }
 

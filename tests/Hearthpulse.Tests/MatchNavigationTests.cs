@@ -461,4 +461,77 @@ public sealed class MatchNavigationTests : IDisposable
         Assert.Equal(string.Empty, model.HeaderStatus);
         Assert.Equal(string.Empty, main.Library.Status);
     }
+
+    /// <summary>Three History games a day apart, each with its replay file; newest first in the list.</summary>
+    private async Task<(MainViewModel Main, string[] Keys)> ThreeGames(HistoryStore history)
+    {
+        var files = new ReplayLibrary(_store, Path.Combine(_folder, "saved"), Path.Combine(_folder, "imported"));
+        var keys = new List<string>();
+        for (var day = 0; day < 3; day++)
+        {
+            var at = new DateTime(2026, 10, 27 + day, 12, 0, 0);
+            var key = $"{at:yyyyMMddHHmmss}|step|GT_RANKED";
+            var name = _store.Save(key, ReplayFile.Write(new ReplayHeader(), MatchTimelineTests.Events))!;
+            history.Add(MatchTimelineTests.Game(name) with { Key = key, StartedAt = at, EndedAt = at.AddMinutes(6), Result = day == 1 ? "Loss" : "Win" });
+            keys.Add(key);
+        }
+
+        var main = new MainViewModel(history, new AppSettings(), TestDataFolder.App) { LibraryFiles = files };
+        await main.RefreshAsync();
+        keys.Reverse();
+        return (main, [.. keys]);
+    }
+
+    [Fact]
+    public async Task Older_and_newer_step_through_the_games_and_stop_at_either_end()
+    {
+        var (main, keys) = await ThreeGames(History());
+        var page = main.MatchPage;
+
+        Assert.True(await main.OpenMatchPageAsync(keys[1]));
+        Assert.Equal("Loss", page.Header!.ResultKey);
+        Assert.True(page.HasOlderGame);
+        Assert.True(page.HasNewerGame);
+        Assert.Equal(Loc.F("Match.View.Position", 2, 3), page.GamePosition);
+        Assert.StartsWith(Loc.F("Match.View.OlderTip", string.Empty), page.OlderGameTip);
+
+        Assert.True(await main.StepMatchAsync(+1));
+        Assert.Equal("Win", page.Header!.ResultKey);
+        Assert.False(page.HasOlderGame);
+        Assert.Equal(Loc.T("Match.View.NoOlder"), page.OlderGameTip);
+        Assert.Equal(Loc.F("Match.View.Position", 3, 3), page.GamePosition);
+        Assert.False(await main.StepMatchAsync(+1));
+
+        Assert.True(await main.StepMatchAsync(-1));
+        Assert.True(await main.StepMatchAsync(-1));
+        Assert.Equal(Loc.F("Match.View.Position", 1, 3), page.GamePosition);
+        Assert.False(page.HasNewerGame);
+        Assert.Equal(Loc.T("Match.View.NoNewer"), page.NewerGameTip);
+        Assert.False(await main.StepMatchAsync(-1));
+
+        // Closed: nothing to step through.
+        main.MatchPage.Back.Execute(null);
+        Assert.False(page.HasOlderGame);
+        Assert.False(page.HasNewerGame);
+        Assert.Equal(string.Empty, page.GamePosition);
+        Assert.False(await main.StepMatchAsync(+1));
+    }
+
+    [Fact]
+    public async Task The_next_game_opens_on_the_tab_on_screen_and_a_fresh_one_on_its_replay()
+    {
+        var (main, keys) = await ThreeGames(History());
+        var page = main.MatchPage;
+        Assert.True(await main.OpenMatchPageAsync(keys[0]));
+        Assert.True(page.ShowReplay);
+
+        page.SetTab.Execute("Decks");
+        page.Frame = 4;
+        Assert.True(await main.StepMatchAsync(+1));
+        Assert.True(page.ShowDecks);
+        Assert.Equal(0, page.Frame);
+
+        Assert.True(await main.OpenMatchPageAsync(keys[2]));
+        Assert.True(page.ShowReplay);
+    }
 }

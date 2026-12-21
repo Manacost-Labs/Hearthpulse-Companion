@@ -72,32 +72,49 @@ public partial class App
             ("overlay-game", v => v is { InCombat: false, Turn: >= 6, Shop.Count: >= 3 } && v.Opponents.Count(o => o.LastBoard.Count > 0) >= 3, 3),
             ("overlay-bg-counters", v => v is { IsHeroSelection: false, HeroCardId: not null, InCombat: false, Turn: >= 2, Counters.Count: > 0 }, 0),
         };
-        foreach (var (name, when, hover) in moments)
+        // As the Avalonia render: the lobby lists the history's latest games, the hub's tabs folded so the board is in
+        // sight - the data copy keeps whichever tab an earlier render left open.
+        _overlayViewModel.SetRecentBattlegrounds(await Task.Run(() => _history.Recent(HubGamesRead, "Battlegrounds")));
+        var keptTab = _settings.BgHubTab;
+        _settings.BgHubTab = string.Empty;
+        try
         {
-            var view = await Task.Run(() => ReplayLatestBattlegrounds(when));
-            if (view is null)
-            {
-                continue;
-            }
+            await RenderMomentsAsync();
+        }
+        finally
+        {
+            _settings.BgHubTab = keptTab;
+        }
 
-            var advisor = new BattlegroundsAdvisor { Meta = _meta };
-            var snapshot = LiveSnapshot.Empty with
+        async Task RenderMomentsAsync()
+        {
+            foreach (var (name, when, hover) in moments)
             {
-                Scene = "GAMEPLAY",
-                HearthstoneRunning = true,
-                InGame = true,
-                GameType = "GT_BATTLEGROUNDS",
-                Battlegrounds = advisor.Enrich(view, rating, _cards),
-                Rating = rating is { } r ? new Core.Memory.BattlegroundsRating(r, 0) : null,
-            };
-            _overlayViewModel.Update(snapshot, _cards, _settings, null);
-            await _overlay.RenderToFileAsync(Path.Combine(folder, name + ".png"), 1920, 1080, hover);
-            if (name == "overlay-game")
-            {
-                // The popup stays on the narrower screens (it shares the top centre with the odds), then the leaderboard
-                // labels alone: they hide while the mouse is on a tile.
-                await RenderOtherScreensAsync(folder, name, hover);
-                await _overlay.RenderToFileAsync(Path.Combine(folder, "overlay-game-badges.png"), 1920, 1080, 0);
+                var view = await Task.Run(() => ReplayLatestBattlegrounds(when));
+                if (view is null)
+                {
+                    continue;
+                }
+
+                var advisor = new BattlegroundsAdvisor { Meta = _meta };
+                var snapshot = LiveSnapshot.Empty with
+                {
+                    Scene = "GAMEPLAY",
+                    HearthstoneRunning = true,
+                    InGame = true,
+                    GameType = "GT_BATTLEGROUNDS",
+                    Battlegrounds = advisor.Enrich(view, rating, _cards),
+                    Rating = rating is { } r ? new Core.Memory.BattlegroundsRating(r, 0) : null,
+                };
+                _overlayViewModel.Update(snapshot, _cards, _settings, null);
+                await _overlay.RenderToFileAsync(Path.Combine(folder, name + ".png"), 1920, 1080, hover);
+                if (name == "overlay-game")
+                {
+                    // The popup stays on the narrower screens (it shares the top centre with the odds), then the leaderboard
+                    // labels alone: they hide while the mouse is on a tile.
+                    await RenderOtherScreensAsync(folder, name, hover);
+                    await _overlay.RenderToFileAsync(Path.Combine(folder, "overlay-game-badges.png"), 1920, 1080, 0);
+                }
             }
         }
     }

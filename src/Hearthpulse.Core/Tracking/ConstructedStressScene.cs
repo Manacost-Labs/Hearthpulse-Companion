@@ -5,14 +5,16 @@ namespace Hearthpulse.Core.Tracking;
 /// <summary>
 /// <c>overlay-constructed-stress</c>: 30 deck cards with the locale's longest names plus two added, a long opponent name,
 /// more played cards than the panel lists and ten hand marks of every origin. Made up from the card database, so it
-/// renders without a kept Constructed log; null without cards.
+/// renders without a kept Constructed log; null without cards. CORE_HIDDEN is left out: the game keeps those old Core
+/// printings out of sight and no deck holds them, and the card data names some of them with a raw set tag
+/// ("[Основной набор 2024] …" in ruRU), which no real list ever shows.
 /// </summary>
 public static class ConstructedStressScene
 {
     public static ConstructedView? Build(CardDb cards)
     {
         var longest = cards.All
-            .Where(c => c.Collectible && c.Type is "MINION" or "SPELL" && c.Name.Length > 0)
+            .Where(c => c.Collectible && c.Type is "MINION" or "SPELL" && c.Set != "CORE_HIDDEN" && c.Name.Length > 0)
             .OrderByDescending(c => c.Name.Length).ThenBy(c => c.Id, StringComparer.Ordinal)
             .DistinctBy(c => c.Name)
             .Take(48)

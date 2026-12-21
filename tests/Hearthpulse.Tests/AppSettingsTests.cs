@@ -52,13 +52,14 @@ public sealed class AppSettingsTests : IDisposable
             ThemeAccent = "Amber",
             BackgroundHero = "HERO_01",
             BackgroundIntensity = 0.5,
-            CornerStyle = ThemeLook.Sharp,
+            CornerStyle = ThemeLook.Rounded,
             Density = ThemeLook.Compact,
             InterfaceScale = 1.1,
             ClientLocale = "deDE",
             HearthstonePath = "game",
             CompFocus = "MURLOC",
             HdtFolder = "migration",
+            ReplayAssetsDir = "replay-pack",
             LastMigration = new() { At = at, Added = 1, Already = 2, Skipped = 3, Decks = 4, Replays = 5 },
             StreamSessionStart = at,
             PoolConsent = true,
@@ -70,9 +71,11 @@ public sealed class AppSettingsTests : IDisposable
             StreamWindows = { ["session"] = new() { X = -20, Y = 30, Width = 400, Height = 500 } },
             TrackedAchievements = [12, 7],
             LeaderboardGeometryVersion = 2,
-            OverlayDefaultsVersion = 3,
+            OverlayDefaultsVersion = 4,
             OverlayDensityVersion = 1,
             MetaDefaultsVersion = 1,
+            AppearanceVersion = 1,
+            ProfileUploadConsentVersion = 2,
             PinnedBgStrategies = ["murloc_mrrgl", "beast_goldrinn"],
             PinnedBgMinions = ["BG_A"],
             BgHubTab = "Strategies",
@@ -119,8 +122,8 @@ public sealed class AppSettingsTests : IDisposable
     {
         var json = $$$"""
             {"PickHints":{{{hints}}},"PanelLooks":{"deck":{"Compact":true}},"PanelLooks":{},
-             "SettingsTab":"Tracker","SettingsTab":"Data","LeaderboardGeometryVersion":2,"OverlayDefaultsVersion":3,
-             "OverlayDensityVersion":1,"MetaDefaultsVersion":1,"ClientLocale":{"ignored":true},"TimestampLeadInSeconds":30,"unknown":[1,{"nested":true}]}
+             "SettingsTab":"Tracker","SettingsTab":"Data","LeaderboardGeometryVersion":2,"OverlayDefaultsVersion":4,
+             "OverlayDensityVersion":1,"MetaDefaultsVersion":1,"AppearanceVersion":1,"ClientLocale":{"ignored":true},"TimestampLeadInSeconds":30,"unknown":[1,{"nested":true}]}
             """;
         var reference = JsonSerializer.Deserialize<AppSettings>(json, ReflectionJson);
         Assert.Equal(JsonSerializer.Serialize(reference, ReflectionJson), AppSettings.FromJson(json).ToJson());
@@ -132,6 +135,29 @@ public sealed class AppSettingsTests : IDisposable
     {
         File.WriteAllText(FilePath, """{"TimestampLeadInSeconds":45,"Theme":"Grove"}""");
         Assert.Equal("Grove", AppSettings.Load(FilePath).Theme);
+    }
+
+    /// <summary>
+    /// The Graphite beta: a file from before it on the old default theme takes Graphite and square corners once; a theme
+    /// the player chose stays, and a choice made after it stays too.
+    /// </summary>
+    [Fact]
+    public void An_older_file_on_the_old_default_moves_to_graphite_once_and_a_later_choice_stays()
+    {
+        File.WriteAllText(FilePath, """{"Theme":"Tavern","CornerStyle":"Rounded"}""");
+        var moved = AppSettings.Load(FilePath);
+        Assert.Equal(ThemePalette.GraphiteName, moved.Theme);
+        Assert.Equal(ThemeLook.Sharp, moved.CornerStyle);
+
+        File.WriteAllText(FilePath, """{"Theme":"Shadow"}""");
+        Assert.Equal("Shadow", AppSettings.Load(FilePath).Theme);
+
+        moved.Theme = "Shadow";
+        moved.CornerStyle = ThemeLook.Rounded;
+        moved.Save(FilePath);
+        var kept = AppSettings.Load(FilePath);
+        Assert.Equal("Shadow", kept.Theme);
+        Assert.Equal(ThemeLook.Rounded, kept.CornerStyle);
     }
 
     [Fact]
@@ -162,7 +188,7 @@ public sealed class AppSettingsTests : IDisposable
 
         Assert.Empty(settings.Panels);
         Assert.Empty(settings.CounterModes);
-        Assert.Equal(("auto", "auto", "General", "standard", "diamond_to_legend", "patch", "Tavern"),
+        Assert.Equal(("auto", "auto", "General", "standard", "diamond_to_legend", "patch", ThemePalette.GraphiteName),
             (settings.Locale, settings.Language, settings.SettingsTab, settings.MetaFormat, settings.MetaRank, settings.MetaPeriod, settings.Theme));
         Assert.False(settings.OverlayEnabled);
         Assert.Equal(AppSettings.DefaultLeaderboardTop, settings.LeaderboardTop);
@@ -281,7 +307,7 @@ public sealed class AppSettingsTests : IDisposable
              "Panels":{"bgbar":{"X":0.1,"Y":0.1,"Scale":1},"bg-hub":{"X":0.8,"Y":0.2,"Scale":1},"bg-lobby":{"X":0.8,"Y":0.1,"Scale":1},
                        "bg-timewarp-pool":{"X":0,"Y":0.6,"Scale":1},"deck":{"X":0.9,"Y":0.1,"Scale":1}}}
             """);
-        Assert.Equal((string.Empty, true, 3), (old.BgHubTab, old.ShowBgLobbyPanel, old.OverlayDefaultsVersion));
+        Assert.Equal((string.Empty, true, 4), (old.BgHubTab, old.ShowBgLobbyPanel, old.OverlayDefaultsVersion));
         Assert.Equal(["deck"], old.Panels.Keys);
         // Version 1's own defaults are not applied again.
         Assert.True(old.ShowTurnTimer);

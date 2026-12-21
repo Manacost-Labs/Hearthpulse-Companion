@@ -9,8 +9,8 @@ namespace Hearthpulse.UI.Overlay;
 
 /// <summary>
 /// A tribe's emblem as the lobby shows it (design section 1.1): <see cref="Size"/> 32 in the lobby panel, 28 at the
-/// leaderboard; <see cref="Missing"/>: not in the lobby (the emblem faded under a red cross, <see cref="BgIconSet.AbsentCrossReach"/>);
-/// <see cref="Guessed"/>: seen in the tavern, not confirmed (dashed rim). Emblem and cross are drawn in one pass around
+/// leaderboard; <see cref="Missing"/>: not in the lobby (the emblem in greys, faded, with a small red minus badge, <see cref="BgIconSet.AbsentBadge"/>);
+/// <see cref="Guessed"/>: seen in the tavern, not confirmed (the emblem faded to <see cref="BgIconSet.GuessedOpacity"/>). Emblem and cross are drawn in one pass around
 /// one centre (<see cref="BgIcons.DrawEmblem"/>). An unknown tribe draws nothing. Same as the WPF TribeMedallion.
 /// </summary>
 public sealed class TribeMedallion : Control
@@ -95,14 +95,14 @@ public sealed class TribeMedallion : Control
         }
 
         var centre = new Point(Bounds.Width / 2, Bounds.Height / 2);
-        using (context.PushOpacity(Missing ? BgIconSet.AbsentOpacity : 1))
+        using (context.PushOpacity(Missing ? BgIconSet.AbsentOpacity : Guessed ? BgIconSet.GuessedOpacity : 1))
         {
-            BgIcons.DrawEmblem(context, shape, centre, Size, Guessed);
+            BgIcons.DrawEmblem(context, shape, centre, Size, Guessed, grey: Missing);
         }
 
         if (Missing)
         {
-            BgIcons.DrawAbsentCross(context, centre, Size);
+            BgIcons.DrawAbsentBadge(context, centre, Size);
         }
     }
 }

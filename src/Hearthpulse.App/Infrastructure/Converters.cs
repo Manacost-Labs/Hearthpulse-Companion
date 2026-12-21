@@ -6,6 +6,15 @@ using Hearthpulse.App.Main.Match;
 
 namespace Hearthpulse.App.Infrastructure;
 
+/// <summary>Compares a layout width in device-independent units with a XAML breakpoint.</summary>
+public sealed class WidthBelow : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is double width && parameter is string text && int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var threshold) && width < threshold;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 /// <summary>Visible when the value is truthy: true, non-zero, non-empty, non-null. Parameter "!" inverts.</summary>
 public sealed class VisibleWhen : IValueConverter
 {

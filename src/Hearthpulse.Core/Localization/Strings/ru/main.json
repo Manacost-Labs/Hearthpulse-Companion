@@ -31,6 +31,8 @@
   "Main.Update.Ready": "Обновление готово — перезапустить",
   "Main.Update.Compact": "Обновить",
   "Main.Update.CompactName": "Обновить и перезапустить",
+  "Main.Update.OpenPackage": "Открыть обновление",
+  "Main.Update.OpenCompact": "Открыть",
   "Main.Update.NotChecked": "Обновления ещё не проверялись.",
   "Main.Update.WhatsNew": "Что нового",
   "Main.Update.WhatsNewTip": "Посмотреть, что изменилось в новой версии, до перезапуска.",

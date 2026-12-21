@@ -51,6 +51,15 @@ public sealed partial class MainViewModel
     /// <summary>The indicator's word: "Подключено", "Нет связи", "Вход истёк".</summary>
     public string AccountLinkShort => AccountConnection.Short;
 
+    /// <summary>At compact widths the connection state is also readable without its colour.</summary>
+    public string AccountLinkGlyph => AccountConnection.Link switch
+    {
+        AccountLink.Connected => "\U000F012C", // check
+        AccountLink.Offline => "\U000F0026", // alert
+        AccountLink.SessionEnded => "\U000F033E", // lock
+        _ => string.Empty,
+    };
+
     /// <summary>The indicator's tip and accessible name: the state line and what a click does.</summary>
     public string AccountLinkTip => Loc.F("Account.Link.Tip", AccountLinkText);
 
@@ -343,6 +352,7 @@ public sealed partial class MainViewModel
         Raise(nameof(AccountConnection));
         Raise(nameof(AccountLinkText));
         Raise(nameof(AccountLinkShort));
+        Raise(nameof(AccountLinkGlyph));
         Raise(nameof(AccountLinkTip));
         Raise(nameof(AccountLinkVisible));
         Raise(nameof(AccountLinkOk));

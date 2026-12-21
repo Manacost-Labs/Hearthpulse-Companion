@@ -63,12 +63,17 @@ public sealed partial class MainViewModel
 
     public RelayCommand InstallUpdate { get; }
 
+    /// <summary>A package or manual archive opens outside this app, without an automatic restart.</summary>
+    public bool OpensUpdatePackage { get; private set; }
+
     /// <summary>Tells the dashboard that a downloaded update is waiting; <paramref name="text"/> says what installs it
     /// here (<see cref="UpdateService.ReadyText(UpdateInfo)"/>). A newer one replaces it.</summary>
-    public void SetUpdateReady(string version, Func<string> text)
+    public void SetUpdateReady(string version, Func<string> text, bool opensPackage = false)
     {
         _updateVersion = version;
         _updateReadyText = text;
+        OpensUpdatePackage = opensPackage;
+        Raise(nameof(OpensUpdatePackage));
         _updateStatus = null;
         Raise(nameof(UpdateText));
         _flow.Staged(version);
@@ -448,7 +453,9 @@ public sealed partial class MainViewModel
     public bool UpdateActionsShown => UpdateReady;
 
     /// <summary>"Version 0.16.0 installs when you close Hearthpulse." once the player chose it.</summary>
-    public string InstallAtExitText => _flow.InstallsAtExit && _updateVersion is { } version ? Loc.F("Settings.About.InstallAtExitChosen", version) : string.Empty;
+    public string InstallAtExitText => _flow.InstallsAtExit && _updateVersion is { } version
+        ? Loc.F(OpensUpdatePackage ? "Settings.About.OpenAtExitChosen" : "Settings.About.InstallAtExitChosen", version)
+        : string.Empty;
 
     /// <summary>"Install on exit": remembered for this version, the banner goes, the host installs at close.</summary>
     public RelayCommand InstallUpdateAtExit => _installUpdateAtExit ??= new RelayCommand(() =>

@@ -26,6 +26,7 @@
             <ResourceDictionary Source="Logo.xaml" />
             <ResourceDictionary Source="MainPages.xaml" />
         </ResourceDictionary.MergedDictionaries>
+        <i:WidthBelow x:Key="WidthBelow" />
 
         <!-- The Arena and Tavern Brawl pages' content, built on their first visit (MainWindow.Pages.cs) -->
         <DataTemplate x:Key="ArenaPageContent">
@@ -230,7 +231,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
-                    <Grid>
+                    <Grid x:Name="TopBar">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -263,10 +264,23 @@
                                     FocusVisualStyle="{StaticResource FocusRing}"
                                     WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
                                     ToolTip="{Binding UpdateText}">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Content" Value="{i:Loc Main.Update.Ready}" />
+                                        <Setter Property="AutomationProperties.Name" Value="{i:Loc Main.Update.Ready}" />
+                                        <Style.Triggers>
+                                            <!-- ActualWidth here excludes the sidebar and already accounts for the UI scale. -->
+                                            <DataTrigger Binding="{Binding ActualWidth, ElementName=TopBar, Converter={StaticResource WidthBelow}, ConverterParameter=720}" Value="True">
+                                                <Setter Property="Content" Value="{i:Loc Main.Update.Compact}" />
+                                                <Setter Property="AutomationProperties.Name" Value="{i:Loc Main.Update.CompactName}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,5">
-                                            <TextBlock Text="{i:Loc Main.Update.Ready}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" />
+                                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" />
                                         </Border>
                                     </ControlTemplate>
                                 </Button.Template>

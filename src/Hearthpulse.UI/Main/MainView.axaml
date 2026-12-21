@@ -145,6 +145,13 @@
             <Setter Property="Content" Value="{i:Loc Main.Update.Compact}" />
             <Setter Property="Padding" Value="10,6" />
         </Style>
+        <Style Selector="Button#InstallUpdateButton.package">
+            <Setter Property="Content" Value="{i:Loc Main.Update.OpenPackage}" />
+        </Style>
+        <Style Selector="Grid#TopBar.tight Button#InstallUpdateButton.package">
+            <Setter Property="AutomationProperties.Name" Value="{i:Loc Main.Update.OpenPackage}" />
+            <Setter Property="Content" Value="{i:Loc Main.Update.OpenCompact}" />
+        </Style>
         <Style Selector="Button#UpdateWhatsNewButton">
             <Setter Property="Padding" Value="10,4" />
         </Style>
@@ -404,7 +411,8 @@
                                 <TextBlock Classes="icon updateInfoIcon" Text="&#xF02FD;" AutomationProperties.AccessibilityView="Raw" />
                             </Panel>
                         </Button>
-                        <Button Name="InstallUpdateButton" Classes="ghost primary" Command="{Binding InstallUpdate}" IsVisible="{Binding UpdateBannerShown}"
+                        <Button Name="InstallUpdateButton" Classes="ghost primary" Classes.package="{Binding OpensUpdatePackage}"
+                                Command="{Binding InstallUpdate}" IsVisible="{Binding UpdateBannerShown}"
                                 VerticalAlignment="Center" Margin="0,0,2,0" ToolTip.Tip="{Binding UpdateText}" />
                         <Button Name="DismissUpdateButton" Classes="bare" MinWidth="32" MinHeight="32" Command="{Binding DismissUpdateBanner}" IsVisible="{Binding UpdateBannerShown}"
                                 VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,4,0"
@@ -422,7 +430,7 @@
                                         <Ellipse Fill="{StaticResource InfoCaution}" IsVisible="{Binding AccountLinkWarn}" />
                                         <Ellipse Fill="{StaticResource Negative}" IsVisible="{Binding AccountLinkBad}" />
                                     </Panel>
-                                    <TextBlock Classes="icon accountIcon" Text="&#xF0004;" FontSize="{StaticResource FontSizeLead}" Margin="4,0,0,0"
+                                    <TextBlock Classes="icon accountIcon" Text="{Binding AccountLinkGlyph}" FontSize="{StaticResource FontSizeLead}" Margin="4,0,0,0"
                                                VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
                                     <TextBlock Classes="accountText" Text="{Binding AccountLinkShort}" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,0,0" />
                                 </StackPanel>

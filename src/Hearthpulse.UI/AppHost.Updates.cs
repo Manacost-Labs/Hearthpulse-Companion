@@ -62,7 +62,8 @@ public sealed partial class AppHost
                 _stagedUpdate = info;
                 Dispatcher.UIThread.Post(() =>
                 {
-                    Main.SetUpdateReady(info.Version, () => UpdateService.ReadyText(info));
+                    Main.SetUpdateReady(info.Version, () => UpdateService.ReadyText(info),
+                        opensPackage: UpdateService.Delivery == UpdateDelivery.SystemInstaller);
                     Main.SetReleaseNotes(info.Version, info.Notes, info.PageUrl);
                 });
                 // What follows differs per install: at exit, or a system installer that asks for the password.

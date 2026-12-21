@@ -23,6 +23,20 @@
     </UserControl.Resources>
     <UserControl.Styles>
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
+        <Style Selector="Button#UpdateRestartButton">
+            <Setter Property="Content" Value="{i:Loc Settings.About.RestartNow}" />
+        </Style>
+        <Style Selector="Button#UpdateRestartButton.package">
+            <Setter Property="Content" Value="{i:Loc Main.Update.OpenPackage}" />
+        </Style>
+        <Style Selector="Button#UpdateInstallAtExitButton">
+            <Setter Property="Content" Value="{i:Loc Settings.About.InstallAtExit}" />
+            <Setter Property="ToolTip.Tip" Value="{i:Loc Settings.About.InstallAtExitTip}" />
+        </Style>
+        <Style Selector="Button#UpdateInstallAtExitButton.package">
+            <Setter Property="Content" Value="{i:Loc Settings.About.OpenAtExit}" />
+            <Setter Property="ToolTip.Tip" Value="{i:Loc Settings.About.OpenAtExitTip}" />
+        </Style>
     </UserControl.Styles>
     <StackPanel>
         <Border Classes="settingsSection" Margin="0,0,0,24">
@@ -47,10 +61,10 @@
                            IsVisible="{Binding UpdateInstallsAtExit}" />
                 <!-- "Download" opens the release page of a newer version this copy will not install by itself -->
                 <WrapPanel Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button Classes="ghost primary" x:Name="UpdateRestartButton" Content="{i:Loc Settings.About.RestartNow}" Command="{Binding InstallUpdate}"
+                    <Button Classes="ghost primary" x:Name="UpdateRestartButton" Classes.package="{Binding OpensUpdatePackage}" Command="{Binding InstallUpdate}"
                             ToolTip.Tip="{Binding UpdateText}" Margin="0,0,8,8" IsVisible="{Binding UpdateActionsShown}" />
-                    <Button Classes="ghost" x:Name="UpdateInstallAtExitButton" Content="{i:Loc Settings.About.InstallAtExit}" Command="{Binding InstallUpdateAtExit}"
-                            ToolTip.Tip="{i:Loc Settings.About.InstallAtExitTip}" Margin="0,0,8,8" IsVisible="{Binding UpdateActionsShown}" />
+                    <Button Classes="ghost" x:Name="UpdateInstallAtExitButton" Classes.package="{Binding OpensUpdatePackage}" Command="{Binding InstallUpdateAtExit}"
+                            Margin="0,0,8,8" IsVisible="{Binding UpdateActionsShown}" />
                     <Button Classes="ghost" x:Name="UpdateCheckButton" Content="{i:Loc Settings.About.CheckNow}" Command="{Binding CheckUpdatesNow}" IsEnabled="{Binding CanCheckUpdates}"
                             ToolTip.Tip="{i:Loc Settings.About.CheckNowTip}" Margin="0,0,8,8"
                             IsVisible="{Binding UpdateCheckSupported}" />

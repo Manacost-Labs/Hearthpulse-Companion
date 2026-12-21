@@ -31,6 +31,8 @@
   "Main.Update.Ready": "Update ready — restart",
   "Main.Update.Compact": "Update",
   "Main.Update.CompactName": "Update and restart",
+  "Main.Update.OpenPackage": "Open update",
+  "Main.Update.OpenCompact": "Open",
   "Main.Update.NotChecked": "Updates have not been checked yet.",
   "Main.Update.WhatsNew": "What's new",
   "Main.Update.WhatsNewTip": "Read what changed in the new version before you restart.",

@@ -105,6 +105,19 @@ public sealed partial class LocBindingTests
             Assert.True(atExit.IsEffectivelyVisible);
             Assert.Equal("Установить при выходе", atExit.Content);
             Assert.False(retry.IsEffectivelyVisible);
+
+            model.SetUpdateReady("0.15.1", () => Loc.F("Core.Update.ReadyLinuxPackage", "0.15.1"), opensPackage: true);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Открыть обновление", restart.Content);
+            Assert.Equal("Открыть при выходе", atExit.Content);
+            Assert.Equal(Loc.T("Settings.About.OpenAtExitTip"), ToolTip.GetTip(atExit));
+            Click(atExit);
+            Assert.Equal(Loc.F("Settings.About.OpenAtExitChosen", "0.15.1"), model.InstallAtExitText);
+            model.SetUpdateReady("0.15.2", () => Loc.F("Core.Update.ReadyAtExit", "0.15.2"));
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Loc.T("Settings.About.RestartNow"), restart.Content);
+            Assert.Equal("Установить при выходе", atExit.Content);
+            Assert.Equal(string.Empty, model.InstallAtExitText);
         }
         finally
         {

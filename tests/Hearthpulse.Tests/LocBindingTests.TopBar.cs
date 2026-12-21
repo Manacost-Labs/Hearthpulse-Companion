@@ -81,10 +81,42 @@ public sealed partial class LocBindingTests
             var accountButton = Named<Button>(view, "AccountLinkButton");
             var accountLabel = accountButton.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == model.AccountLinkShort);
             Assert.False(accountLabel.IsEffectivelyVisible);
+            var state = accountButton.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("accountIcon"));
+            string Glyph(AccountLink expected)
+            {
+                PageRowsPanelAvaloniaTests.Settle(window);
+                Assert.Equal(expected, model.AccountConnection.Link);
+                Assert.True(state.IsEffectivelyVisible);
+                Assert.Equal(model.AccountLinkTip, Avalonia.Automation.AutomationProperties.GetName(accountButton));
+                return Assert.IsType<string>(state.Text);
+            }
+
+            var offline = Glyph(AccountLink.Offline);
+            account.Activity.Succeeded(SiteService.Account);
+            var online = Glyph(AccountLink.Connected);
+            model.AccountClock = () => DateTime.UtcNow.AddDays(40);
+            account.Activity.Succeeded(SiteService.Account);
+            var expired = Glyph(AccountLink.SessionEnded);
+            Assert.Equal(3, new[] { offline, online, expired }.Distinct(StringComparer.Ordinal).Count());
             model.DismissUpdateBanner.Execute(null);
             PageRowsPanelAvaloniaTests.Settle(window);
             Assert.True(accountLabel.IsEffectivelyVisible);
             Assert.False(Named<Button>(view, "InstallUpdateButton").IsEffectivelyVisible);
+
+            model.SetUpdateReady("9.0.1", () => Loc.F("Core.Update.ReadyMacPackage", "9.0.1"), opensPackage: true);
+            var open = Named<Button>(view, "InstallUpdateButton");
+            foreach (var width in new[] { 320, 1280, 480 })
+            {
+                window.Width = width;
+                PageRowsPanelAvaloniaTests.Settle(window);
+                Assert.True(open.IsEffectivelyVisible);
+                Assert.Equal(Loc.T(width < 1280 ? "Main.Update.OpenCompact" : "Main.Update.OpenPackage"), open.Content);
+                Assert.True(accountButton.TranslatePoint(default, view)!.Value.X + accountButton.Bounds.Width <= width + 0.5);
+                if (width < 1280)
+                {
+                    Assert.Equal(Loc.T("Main.Update.OpenPackage"), Avalonia.Automation.AutomationProperties.GetName(open));
+                }
+            }
         }
         finally
         {

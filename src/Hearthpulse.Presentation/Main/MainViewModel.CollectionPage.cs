@@ -17,11 +17,10 @@ namespace Hearthpulse.UI.Main;
 #endif
 
 /// <summary>
-/// The Collection page (docs/collection-page.md): every card with the copies owned (the card browser,
-/// MainViewModel.CollectionCards.cs), how full each expansion is, the hero skins by class, the coins and the card backs
-/// by group, each tab with its status line and its empty states. The cards, sets and skins are counted on a pool thread
-/// once per collection and card data (a newer count replaces an older one by its number); the tiles of one class or
-/// group are built at a time. Everything stays on this machine.
+/// The Collection page (docs/collection-page.md): the card browser (MainViewModel.CollectionCards.cs), how full each
+/// expansion is, the hero skins by class, the coins and the card backs by group, each tab with its status line and
+/// empty states. The cards, sets and skins are counted on a pool thread once per collection and card data (a newer
+/// count replaces an older one by its number); one class or group is built at a time. Everything stays on this machine.
 /// </summary>
 public sealed partial class MainViewModel
 {
@@ -66,10 +65,8 @@ public sealed partial class MainViewModel
     private double _collectionArtOpacity = 1;
     private RelayCommand? _setCollectionSkinClass;
 
-    /// <summary>
-    /// The sets, hero skins and cards counted from one collection and card data (on a pool thread); the cards are found by
-    /// the names of <paramref name="Names"/> other languages.
-    /// </summary>
+    /// <summary>The sets, hero skins and cards counted from one collection and card data (on a pool thread); the cards
+    /// are found by the names of <paramref name="Names"/> other languages too.</summary>
     private sealed record CollectionPageData(IReadOnlyList<SetCompletion> Sets, IReadOnlyList<HeroSkin> Skins, CollectionCards Cards, int Names);
 
     /// <summary>The tab shown: Cards, Sets, Skins, Coins or Backs (<see cref="CollectionTabs"/>).</summary>
@@ -308,9 +305,8 @@ public sealed partial class MainViewModel
         var names = OtherCardNames();
         try
         {
-            data = await Background.RunAsync(() => new CollectionPageData(
-                    ExpansionCompletion.Build(collection, cards), HeroSkins.Build(collection, cards), CollectionCards.Build(collection, cards, names), names.Count))
-                .ConfigureAwait(true);
+            data = await Background.RunAsync(() => new CollectionPageData(ExpansionCompletion.Build(collection, cards), HeroSkins.Build(collection, cards),
+                CollectionCards.Build(collection, cards, names), names.Count)).ConfigureAwait(true);
         }
         catch (Exception ex)
         {
@@ -378,7 +374,6 @@ public sealed partial class MainViewModel
 
     private (string Text, string Glyph) CollectionEmpty()
     {
-        // The card browser says where its cards come from: the collection opened in the game.
         var cardsTab = _collectionTab == "Cards";
         if (_collection is null)
         {

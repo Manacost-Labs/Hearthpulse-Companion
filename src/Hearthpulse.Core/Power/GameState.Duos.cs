@@ -6,6 +6,7 @@ public sealed partial class GameState
     // history follows our updated armour and place while HERO_ENTITY points to a temporary portrait.
     private Entity? _tavernHero;
     private int _tavernPlayerId;
+    private int _tavernAt = -1;
     private int _fighter;
 
     internal Entity? LocalLobbyHero
@@ -30,9 +31,13 @@ public sealed partial class GameState
     internal int LocalLobbyId => _tavernPlayerId > 0 ? _tavernPlayerId :
         LocalLobbyHero?.GetInt(GameTag.PlayerId) is > 0 and var id ? id : LocalPlayerId;
 
+    // When the game clears PLAYER_ID during cleanup the leaderboard still has the same owner.
+    internal int LobbySlot(Entity hero) => hero == _tavernHero && _tavernPlayerId > 0
+        ? _tavernPlayerId : hero.GetInt(GameTag.PlayerId);
+
     private void RememberTavernHero()
     {
-        if (LocalHero is not { InPlay: true, IsHero: true } hero || hero.Controller != LocalPlayerId
+        if (_tavernAt == BattlegroundsTurn || LocalHero is not { InPlay: true, IsHero: true } hero || hero.Controller != LocalPlayerId
             || hero.CardId is "" or "TB_BaconShop_HERO_PH")
         {
             return;
@@ -42,6 +47,7 @@ public sealed partial class GameState
         if ((id > 0 && id == TeammateId) || (_tavernPlayerId > 0 && id != _tavernPlayerId)) return;
         _tavernHero = hero;
         _tavernPlayerId = id;
+        _tavernAt = BattlegroundsTurn;
     }
 
     internal int LocalFighterId
@@ -68,10 +74,36 @@ public sealed partial class GameState
             var id = LocalFighterId;
             if (id > 0 && id == LocalLobbyId) return false;
             if (id > 0 && id == TeammateId) return true;
-            return _tavernHero is not null && LocalHero is { } hero && hero != _tavernHero
-                && hero.GetInt(GameTag.BaconDuoTeamId) is > 0 and var team && team == TeamOf(LocalPlayerId);
+            return _tavernHero is not null && LocalHero is { } hero && hero != _tavernHero && OnOurTeam(hero);
         }
     }
+
+    // Unknown or contradictory team data is not enough to show a partner's table. It still
+    // rules out using that table as our own or revealing a new card in the shared controller's hand.
+    internal bool OtherDuosBoard => IsDuos && (PartnerFighting ||
+        (_tavernPlayerId > 0 && LocalFighterId is > 0 and var id && id != _tavernPlayerId));
+
+    private bool OnOurTeam(Entity hero)
+    {
+        var team = LocalPlayerEntity?.GetInt(GameTag.BaconDuoTeamId) ?? 0;
+        if (team == 0) team = _tavernHero?.GetInt(GameTag.BaconDuoTeamId) ?? 0;
+        return team > 0 && hero.GetInt(GameTag.BaconDuoTeamId) == team;
+    }
+
+    // With no phase marker the partner's portrait can identify the first fighter earlier than the
+    // fighter tag. Begin before their minions appear under our controller. A slot alone is not proof.
+    internal bool DuosCombatSignal(Entity entity, string tag)
+    {
+        if (!IsDuos || Turn <= 0 || Turn % 2 != 0) return false;
+        if (tag == GameTag.CurrentCombatPlayerId) return entity == LocalPlayerEntity && entity.GetInt(tag) > 0;
+        if (tag != GameTag.HeroEntity && tag != GameTag.PlayerId) return false;
+        if (LocalHero is not { IsHero: true, InPlay: true } hero ||
+            (tag == GameTag.HeroEntity ? entity != LocalPlayerEntity : entity != hero)) return false;
+        return PartnerFighting && hero.Controller == LocalPlayerId
+            && hero.GetInt(GameTag.PlayerId) is > 0 and var owner && IsPartner(hero, owner);
+    }
+
+    private bool IsPartner(Entity hero, int owner) => TeammateId > 0 ? owner == TeammateId : OnOurTeam(hero);
 
     // A combat copy can land the final hit before the portrait changes. Require confirmation
     // of both the owner and the active fighter, since the controller alone can represent either.
@@ -80,8 +112,7 @@ public sealed partial class GameState
         if (hero.Controller != LocalPlayerId) return false;
         if (!PartnerFighting && hero == LocalLobbyHero) return true;
         var owner = hero.GetInt(GameTag.PlayerId);
-        var expected = PartnerFighting ? TeammateId : LocalLobbyId;
-        return owner > 0 && owner == expected
+        return owner > 0 && (PartnerFighting ? IsPartner(hero, owner) : owner == LocalLobbyId)
             && (hero == LocalHero || LocalPlayerEntity?.GetInt(GameTag.CurrentCombatPlayerId) == owner);
     }
 
@@ -89,10 +120,20 @@ public sealed partial class GameState
     // member wins. A zero during cleanup or a change to an unrelated hero cannot identify the next leg.
     internal void NoteDuosTag(Entity entity, string tag)
     {
-        if (tag == GameTag.Turn && entity.Id == GameEntityId)
+        if (!IsDuos) return;
+        if (entity.Id == GameEntityId)
         {
-            _fighter = 0;
-            if (Turn > 0 && Turn % 2 == 0) RememberTavernHero();
+            if (tag == GameTag.Turn)
+            {
+                _fighter = 0;
+                if (Turn > 0 && Turn % 2 == 0) RememberTavernHero();
+            }
+            else if ((tag == GameTag.BoardVisualState && entity.GetInt(tag) == 2)
+                || (tag == GameTag.BaconInCombatPhase && entity.GetInt(tag) == 1))
+            {
+                RememberTavernHero();
+            }
+
             return;
         }
 

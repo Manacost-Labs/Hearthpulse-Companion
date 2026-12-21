@@ -1,4 +1,5 @@
 using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using Hearthpulse.Core.Power;
 
 namespace Hearthpulse.Core.Tracking;
@@ -41,17 +42,18 @@ public sealed partial class BattlegroundsTracker
             return;
         }
 
+        PrepareCombatInputs();
+        _duosTavernTurn = game.BattlegroundsTurn;
         _duosNoted.Clear();
-        if (game.LocalLobbyHero?.GetInt(GameTag.PlayerId) is > 0 and var id)
+        if (game.LocalLobbyHero is { } hero && game.LobbySlot(hero) is > 0 and var id)
         {
-            if (game.LocalHero != game.LocalLobbyHero)
+            if (game.LocalHero != hero)
             {
                 // A log that starts during a partner's fight cannot supply our unseen tavern board.
                 _duosOwnId = id;
                 return;
             }
 
-            _duosTavernTurn = game.BattlegroundsTurn;
             _lastOwnBoard = Minions(game, game.LocalPlayerId).Select(ToMinion).ToList();
             _duosOwnId = id;
             _duosSides[id] = new SeenSide(game.BattlegroundsTurn, OwnTavernBoard(game));
@@ -217,6 +219,9 @@ public sealed partial class BattlegroundsTracker
             PlayerEnchantments = Array.Empty<SimEnchantment>(),
             Tags = tags,
             ExtraTags = SimSide.EmptyExtraTags,
+            RemovedByExtras = side.RemovedByExtras.ContainsKey(LockAndLoad.Id)
+                ? side.RemovedByExtras.Where(p => p.Key != LockAndLoad.Id).ToDictionary(StringComparer.Ordinal)
+                : side.RemovedByExtras,
         };
         return stripped with { Estimates = SimEstimates.For(stripped, isOpponent: true, tags, LocalPlayerSide(game, enchantments, isOpponent: true)) };
     }
@@ -249,7 +254,7 @@ public sealed partial class BattlegroundsTracker
     /// <summary>The lobby PLAYER_ID of the hero a player of the game shows now, else 0.</summary>
     private static int LobbyIdOf(GameState game, int controller) =>
         game.Players.TryGetValue(controller, out var slot) && game.HeroOf(game.Entities.GetValueOrDefault(slot.EntityId)) is { } hero
-            ? hero.GetInt(GameTag.PlayerId)
+            ? game.LobbySlot(hero)
             : 0;
 
     /// <summary>The lobby PLAYER_ID of the other member of <paramref name="playerId"/>'s Duos team, else 0.</summary>
@@ -261,7 +266,7 @@ public sealed partial class BattlegroundsTracker
         }
 
         var heroes = LeaderboardHeroes(game).ToList();
-        var team = heroes.FirstOrDefault(h => h.GetInt(GameTag.PlayerId) == playerId)?.GetInt(GameTag.BaconDuoTeamId) ?? 0;
+        var team = heroes.FirstOrDefault(h => game.LobbySlot(h) == playerId)?.GetInt(GameTag.BaconDuoTeamId) ?? 0;
         if (team <= 0 && playerId == _duosOwnId)
         {
             // Our hero may not carry the team: our player entity does.
@@ -273,6 +278,7 @@ public sealed partial class BattlegroundsTracker
             return 0;
         }
 
-        return heroes.FirstOrDefault(h => h.GetInt(GameTag.PlayerId) != playerId && h.GetInt(GameTag.BaconDuoTeamId) == team)?.GetInt(GameTag.PlayerId) ?? 0;
+        var mate = heroes.FirstOrDefault(h => game.LobbySlot(h) != playerId && h.GetInt(GameTag.BaconDuoTeamId) == team);
+        return mate is null ? 0 : game.LobbySlot(mate);
     }
 }

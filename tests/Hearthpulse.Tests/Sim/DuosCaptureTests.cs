@@ -200,9 +200,11 @@ public sealed class DuosCaptureTests
             .Minion(52, "BG25_001", Them, 1, 5, 5)
             .Attack(41, Me);
 
-        var capture = log.Replay().LastCapture!;
+        var tracker = log.Replay();
+        var capture = tracker.LastCapture!;
 
         Assert.Equal(PartnerId, capture.Ours.PlayerId);
+        Assert.Equal(new[] { (5, 5), (3, 3) }, tracker.LastOwnBoard.Select(m => (m.Attack, m.Health)));
         var second = capture.Ours.Teammate!;
         Assert.Equal(OwnId, second.PlayerId);
         Assert.Equal(new[] { (5, 5), (3, 3) }, second.Minions.Select(m => (m.Attack, m.Health)));

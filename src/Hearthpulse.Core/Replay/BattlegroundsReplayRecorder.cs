@@ -130,6 +130,7 @@ public sealed partial class BattlegroundsReplayRecorder
 
     private readonly HashSet<int> _heldPanel = new();
     private readonly HashSet<int> _ourCards = new();
+    private readonly HashSet<int> _waitingForFighter = new();
     private readonly HashSet<int> _partnerCards = new();
     private int _lastDuoFight;
     private HeroAttack? _heroAttack;
@@ -190,6 +191,7 @@ public sealed partial class BattlegroundsReplayRecorder
         _ownHeroId = 0;
         _heldPanel.Clear();
         _ourCards.Clear();
+        _waitingForFighter.Clear();
         _partnerCards.Clear();
         _lastDuoFight = 0;
         _heroSlots.Clear();
@@ -273,8 +275,8 @@ public sealed partial class BattlegroundsReplayRecorder
         }
 
         // Some logs omit both phase tags but still name the first fighter. Only a Duos combat can do this.
-        if (!_combat && tag == GameTag.CurrentCombatPlayerId && game.IsDuos && game.Turn > 0 && game.Turn % 2 == 0
-            && entity.Id == game.LocalPlayerEntity?.Id && entity.GetInt(tag) > 0)
+        if (!_combat && tag is GameTag.CurrentCombatPlayerId or GameTag.HeroEntity or GameTag.PlayerId
+            && game.DuosCombatSignal(entity, tag))
         {
             BeginCombat(game);
         }

@@ -72,21 +72,22 @@ public sealed partial class BattlegroundsTracker
 
     /// <summary>Opponents' persistent leaderboard heroes (not combat copies or hero choices).</summary>
     private static IEnumerable<Entity> LeaderboardHeroes(GameState game) =>
-        LeaderboardHeroes(game.Entities.Values.Where(e => e.IsHero), game.LocalLobbyHero);
+        LeaderboardHeroes(game.Entities.Values.Where(e => e.IsHero), game);
 
     /// <summary>The leaderboard heroes among <paramref name="heroes"/> (every hero entity, in the game's order).</summary>
-    private static IEnumerable<Entity> LeaderboardHeroes(IEnumerable<Entity> heroes, Entity? local)
+    private static IEnumerable<Entity> LeaderboardHeroes(IEnumerable<Entity> heroes, GameState game)
     {
+        var local = game.LocalLobbyHero;
         return heroes
-            .Where(e => e.GetInt(GameTag.PlayerId) > 0 && e.GetInt(GameTag.PlayerLeaderboardPlace) > 0
+            .Where(e => game.LobbySlot(e) > 0 && e.GetInt(GameTag.PlayerLeaderboardPlace) > 0
                         && (e.Zone == "SETASIDE" || e == local) && e.CardId != PlaceholderHero)
-            .GroupBy(e => e.GetInt(GameTag.PlayerId))
+            .GroupBy(game.LobbySlot)
             // Combat copies share PLAYER_ID; the persistent leaderboard entity is the oldest one.
             .Select(g => g.MinBy(e => e.Id)!);
     }
 
     private static Entity? LeaderboardHero(GameState game, int playerId) =>
-        LeaderboardHeroes(game).FirstOrDefault(h => h.GetInt(GameTag.PlayerId) == playerId);
+        LeaderboardHeroes(game).FirstOrDefault(h => game.LobbySlot(h) == playerId);
 
     /// <summary>
     /// A minion left the board during start of combat inside a TRIGGER block of another minion or of a player-level card

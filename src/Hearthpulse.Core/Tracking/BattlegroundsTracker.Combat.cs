@@ -129,6 +129,22 @@ public sealed partial class BattlegroundsTracker
 
     public int FinalTechLevel => _tiers.Count > 0 ? _tiers[^1].Tier : 1;
 
+    // The local tavern board may be captured before the first fighter or phase marker. Move
+    // start-of-combat inputs over before that snapshot and consume the shop's shot exactly once.
+    private void PrepareCombatInputs()
+    {
+        _deathsBeforeCapture.Clear();
+        _enteredAfterDeaths.Clear();
+        _removedBy.Clear();
+        if (_loadedShot is { } shot)
+        {
+            _removedBy[shot.PowerId] = [shot.Shot];
+            _loadedShot = null;
+        }
+
+        _slotBeforeRemoval.Clear();
+    }
+
     private void BeginCombat(GameState game)
     {
         if (game.IsDuos && (_combatTurn > 0 && _combatTurn == game.BattlegroundsTurn || LocalFinished))
@@ -142,8 +158,7 @@ public sealed partial class BattlegroundsTracker
         }
 
         game.CombatOnScreen = true;
-        _deathsBeforeCapture.Clear();
-        _enteredAfterDeaths.Clear();
+        if (!game.IsDuos) PrepareCombatInputs();
         FinishTranscript(game, complete: false, "cut");
         _inCombat = true;
         _combatBlockBase = game.OpenBlocks.Count;
@@ -151,14 +166,6 @@ public sealed partial class BattlegroundsTracker
         _combatActivityAt = Environment.TickCount64;
         _boardCaptured = false;
         _boardsSnapshotted = false;
-        _removedBy.Clear();
-        if (_loadedShot is { } shot)
-        {
-            _removedBy[shot.PowerId] = [shot.Shot];
-            _loadedShot = null;
-        }
-
-        _slotBeforeRemoval.Clear();
         // A fight captured for a combat that was never recorded (no opponent named) is not the next combat's.
         _captures.RemoveAll(c => c.CombatIndex >= _combats.Count);
         _combatOdds = null;
@@ -398,7 +405,7 @@ public sealed partial class BattlegroundsTracker
         var theirs = Minions(game, game.OpponentPlayerId).Select(ToMinion).ToList();
         var active = Minions(game, game.LocalPlayerId).Select(ToMinion).ToList();
         // The attacking side can be our partner. In that case history keeps our own board from the tavern.
-        if (!game.PartnerFighting)
+        if (!game.OtherDuosBoard)
         {
             _lastOwnBoard = active;
         }
@@ -442,7 +449,7 @@ public sealed partial class BattlegroundsTracker
         if (game.IsDuos && _heroBlow is not { Ours: true })
         {
             var taken = Math.Max(_heroBlow?.Damage ?? 0, _localHealthAtCombat - Durability(game.LocalLobbyHero));
-            _heroBlow = taken > 0 ? (false, taken) : null;
+            if (taken > 0) _heroBlow = (false, taken);
         }
 
         var result = _heroBlow is { } blow ? (blow.Ours ? "Win" : "Loss")

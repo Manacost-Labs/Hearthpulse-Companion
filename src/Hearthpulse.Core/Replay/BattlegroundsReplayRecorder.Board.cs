@@ -36,9 +36,23 @@ public sealed partial class BattlegroundsReplayRecorder
         }
 
         _shown.TryGetValue(entity.Id, out var shown);
+        // New combat cards can appear under our controller or Bob's before either fighter is
+        // identified. Hold only their IDs until the combat starts, then apply the usual visibility rules.
+        var waiting = !_combat && game.IsDuos && game.Turn > 0 && game.Turn % 2 == 0 && _lastDuoFight != game.BattlegroundsTurn;
+        if (waiting && shown is { Side: 'L' })
+        {
+            _ourCards.Add(entity.Id);
+        }
+
+        if (waiting && shown is null && entity.Zone is "PLAY" or "HAND" or "SECRET")
+        {
+            _waitingForFighter.Add(entity.Id);
+            return;
+        }
+
         // The game parks the local panel while our partner fights. Its health and armour can still change.
         // Keep only already visible slots, never an entity from a hidden zone or a card in hand.
-        if (_combat && game.IsDuos && entity.Controller == game.LocalPlayerId && entity.Zone == "SETASIDE"
+        if ((_combat || waiting) && game.IsDuos && entity.Controller == game.LocalPlayerId && entity.Zone == "SETASIDE"
             && shown is { Side: 'L', Zone: "PLAY", Type: "HERO" or "HERO_POWER" or "BATTLEGROUND_TRINKET" or "BATTLEGROUND_QUEST_REWARD" }
             && entity.CardId == shown.Card && entity.CardType == shown.Type)
         {
@@ -110,6 +124,17 @@ public sealed partial class BattlegroundsReplayRecorder
         PendingCard(shown.Id, line.ToString(), full: true);
     }
 
+    // A card can arrive before the fighter is named. Combat shows new minions on the table,
+    // but only the panel and hand already seen in the tavern can be attributed to us.
+    // Keep unknown cards hidden through cleanup. A later local play or receive can prove ownership.
+    private bool WithholdFromLocalSide(GameState game, Entity entity, char seen)
+    {
+        if (_partnerCards.Contains(entity.Id)) return true;
+        if (!_combat || seen == 'L' || _ourCards.Contains(entity.Id)) return false;
+        return seen == 'P' || game.OtherDuosBoard || entity.Zone is "HAND" or "SECRET"
+            || (entity.InPlay && entity.CardType is not ("MINION" or "HERO"));
+    }
+
     /// <summary>
     /// Which side shows the entity now: ours (L), Bob's offer (B), the combat opponent's (O), our Duos partner's board in
     /// combat (P), or none. The partner's tavern is never on our screen, so only their table in combat is written.
@@ -141,17 +166,14 @@ public sealed partial class BattlegroundsReplayRecorder
                 return '\0';
             }
 
-            // A zone update can arrive on either side of the handoff. Our minions can leave PLAY and return
-            // ahead of our hero. A partner's hidden cards must stay hidden even during late cleanup in the shop.
-            if (game.IsDuos && (_partnerCards.Contains(entity.Id) || (_combat && seen != 'L'
-                && !_ourCards.Contains(entity.Id) && (seen == 'P' || game.PartnerFighting))))
+            if (game.IsDuos && WithholdFromLocalSide(game, entity, seen))
             {
                 if (zone is "PLAY" or "HAND" or "SECRET")
                 {
                     _partnerCards.Add(entity.Id);
                 }
 
-                return _combat && zone == "PLAY" && type == "MINION" ? 'P' : '\0';
+                return _combat && zone == "PLAY" && type == "MINION" && (seen == 'P' || game.PartnerFighting) ? 'P' : '\0';
             }
 
             if (_combat && game.IsDuos && zone == "PLAY" && TableTypes.Contains(type))
@@ -297,7 +319,7 @@ public sealed partial class BattlegroundsReplayRecorder
                 continue;
             }
 
-            var slot = hero.GetInt(GameTag.PlayerId);
+            var slot = game.LobbySlot(hero);
             if (!rows.TryGetValue(slot, out var other) || hero.Id < other.Id)
             {
                 rows[slot] = hero;

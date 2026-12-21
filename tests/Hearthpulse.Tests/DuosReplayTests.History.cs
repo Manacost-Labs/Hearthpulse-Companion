@@ -137,18 +137,35 @@ public sealed partial class DuosReplayTests
         Assert.Equal("BG26_801", Assert.Single(tracker.LastOwnBoard).CardId);
     }
 
-    [Fact]
-    public void A_late_fighter_signal_does_not_replace_our_tavern_board_with_the_partners()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_late_fighter_signal_does_not_replace_our_tavern_board_with_the_partners(bool earlyPortrait)
     {
         var signals = PartnerOpens().ToList();
         var fighter = Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner);
         Assert.True(signals.Remove(fighter));
         signals.Insert(signals.IndexOf(Start("ATTACK", 120)), fighter);
-        var (_, _, tracker) = Play([.. signals]);
+        if (!earlyPortrait)
+        {
+            Assert.True(signals.Remove(Player("HERO_ENTITY", 121)));
+            signals.Add(Player("HERO_ENTITY", 121));
+        }
+
+        signals.InsertRange(signals.IndexOf(fighter), Entity(171, "BG25_001", Me, "HAND", "MINION"));
+        var (_, recorder, tracker) = Play([.. signals,
+            Start("ATTACK", 121), Tag(110, "DAMAGE", 9), End, Game("TURN", 3)]);
         var fight = Assert.Single(tracker.Captures).Capture.Ours;
         Assert.Equal(Partner, fight.PlayerId);
         Assert.Equal("BG26_801", Assert.Single(fight.Teammate!.Minions).CardId);
         Assert.Equal("BG26_801", Assert.Single(tracker.LastOwnBoard).CardId);
+        Assert.Equal(9, Assert.Single(tracker.Combats).DamageDealt);
+        Assert.Contains("f WIN 0 9", recorder.Events);
+        Assert.Contains(recorder.Events, e => e.Contains(" P PLAY 1 BG25_011 ", StringComparison.Ordinal));
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" L PLAY 1 BG25_011 ", StringComparison.Ordinal));
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" BG25_001 ", StringComparison.Ordinal));
+        Assert.Contains(recorder.Events, e => e.Contains(" O PLAY 1 BGS_119 ", StringComparison.Ordinal));
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" B PLAY 1 BGS_119 ", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -173,15 +190,85 @@ public sealed partial class DuosReplayTests
         Assert.Equal((row.HeroCardId, row.Placement, 30), (view.HeroCardId, view.Place, view.Health));
     }
 
-    [Fact]
-    public void The_local_lobby_slot_and_final_placement_survive_a_temporary_partner_portrait()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_local_lobby_slot_and_final_placement_survive_a_temporary_partner_portrait(bool clearSlot)
     {
-        var (game, recorder, tracker) = Play([.. PartnerOpens(visual: true), Player("PLAYSTATE", "WON"), Tag(10, "PLAYER_LEADERBOARD_PLACE", 1)]);
+        var (game, recorder, tracker) = Play([.. PartnerOpens(visual: true),
+            .. clearSlot ? new[] { Tag(10, "PLAYER_ID", 0) } : Array.Empty<string>(),
+            Player("PLAYSTATE", "WON"), Tag(10, "PLAYER_LEADERBOARD_PLACE", 1)]);
         var replay = tracker.ReplayData(game);
         Assert.True(tracker.FinalPlaceKnown);
         Assert.Equal("TB_BaconShop_HERO_50", Assert.Single(replay.Lobby, l => l.Local).HeroCardId);
         var text = recorder.Battlegrounds.Text(TeamHeader, replay);
         Assert.Contains("R 1", text.Split('\n').Select(x => x.TrimEnd()));
         Assert.DoesNotContain("TB_BaconShop_HERO_08", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("L 0 L ", text, StringComparison.Ordinal);
+        Assert.Contains("L 1 L TB_BaconShop_HERO_50", text, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("BOARD_VISUAL_STATE", 2)]
+    [InlineData("BACON_IN_COMBAT_PHASE", 1)]
+    public void An_explicit_boundary_without_a_turn_change_keeps_the_partner_hand_private(string tag, int value)
+    {
+        var (game, recorder, tracker) = Play([.. HdtSetup(), Game(tag, value),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5", "BACON_DUO_TEAM_ID=1"),
+            Player("HERO_ENTITY", 121),
+            .. Entity(122, "BG25_011", Me, "HAND", "MINION", "ATK=2", "HEALTH=2"),
+            Game("BOARD_VISUAL_STATE", 1), Game("TURN", 3)]);
+        Assert.DoesNotContain(recorder.Events, e => e.Contains("BG25_011", StringComparison.Ordinal));
+        Assert.DoesNotContain("BG25_011", recorder.Battlegrounds.Text(TeamHeader, tracker.ReplayData(game)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_confirmed_team_hero_can_finish_the_fight_without_a_separate_teammate_tag()
+    {
+        var (_, recorder, tracker) = Play([.. HdtSetup(), .. CombatSetup(), Tag(3, "BACON_CURRENT_COMBAT_PLAYER_ID", 4),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5", "BACON_DUO_TEAM_ID=1"),
+            Player("HERO_ENTITY", 121), Start("ATTACK", 121), Tag(110, "DAMAGE", 5), End,
+            Game("BOARD_VISUAL_STATE", 1), Game("TURN", 3)]);
+        Assert.Equal(5, Assert.Single(tracker.Combats).DamageDealt);
+        Assert.Contains("f WIN 0 5", recorder.Events);
+    }
+
+    [Fact]
+    public void A_foreign_combat_portrait_is_not_proof_that_the_team_won_or_owns_a_new_hand_card()
+    {
+        var (_, recorder, tracker) = Play([.. HdtSetup(), .. CombatSetup(), Tag(3, "BACON_CURRENT_COMBAT_PLAYER_ID", 4),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5", "BACON_DUO_TEAM_ID=2"),
+            Player("HERO_ENTITY", 121), .. Entity(122, "BG25_011", Me, "HAND", "MINION"),
+            Start("ATTACK", 121), Tag(110, "DAMAGE", 5), End, Game("TURN", 3)]);
+        Assert.Equal("Tie", Assert.Single(tracker.Combats).Result);
+        Assert.Contains("f TIE 0 0", recorder.Events);
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" BG25_011 ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_prevented_attack_on_our_hero_is_still_a_loss()
+    {
+        var (_, recorder, tracker) = Play([.. HdtSetup(), .. CombatSetup(), Tag(3, "BACON_CURRENT_COMBAT_PLAYER_ID", 4),
+            Start("ATTACK", 110), Game("PROPOSED_DEFENDER", 10), End,
+            Game("BOARD_VISUAL_STATE", 1), Game("TURN", 3)]);
+        Assert.Contains("f LOSS 0 0", recorder.Events);
+        Assert.Equal("Loss", Assert.Single(tracker.Combats).Result);
+    }
+
+    [Fact]
+    public void The_shot_loaded_in_the_tavern_is_on_the_second_board()
+    {
+        var signals = PartnerOpens(visual: true).ToList();
+        signals.InsertRange(signals.IndexOf(Game("TURN", 2)), [
+            Tag(11, "ZONE", "REMOVEDFROMGAME"),
+            .. Entity(149, "BG22_HERO_000p_Alt", Me, "PLAY", "HERO_POWER", "BACON_HERO_POWER_ACTIVATED=1"),
+            Tag(149, "CARD_TARGET", 50)]);
+        var (_, _, tracker) = Play([.. signals]);
+        var us = Assert.Single(tracker.Captures).Capture.Ours;
+        var second = us.Teammate!;
+        Assert.Equal(Me, second.PlayerId);
+        Assert.True(second.RemovedByExtras.TryGetValue("BG22_HERO_000p_Alt", out var shot));
+        Assert.Equal("BGS_004", Assert.Single(shot).CardId);
+        Assert.False(us.RemovedByExtras.ContainsKey("BG22_HERO_000p_Alt"));
     }
 }

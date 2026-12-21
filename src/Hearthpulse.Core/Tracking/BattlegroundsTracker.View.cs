@@ -46,9 +46,9 @@ public sealed partial class BattlegroundsTracker
             techLevel = localHero?.GetInt(GameTag.PlayerTechLevel) ?? 0;
         }
 
-        var localBgId = localHero?.GetInt(GameTag.PlayerId) ?? 0;
-        var opponents = LeaderboardHeroes(scan.Heroes, localHero)
-            .Where(h => h.GetInt(GameTag.PlayerId) != localBgId)
+        var localBgId = localHero is null ? 0 : game.LobbySlot(localHero);
+        var opponents = LeaderboardHeroes(scan.Heroes, game)
+            .Where(h => game.LobbySlot(h) != localBgId)
             .Select(h =>
             {
                 var playerId = h.GetInt(GameTag.PlayerId);

@@ -115,6 +115,19 @@ public sealed class Entity
         && GetInt(GameTag.Creator) == 0
         && CardId != "GAME_005";
 
+    internal void NoteZoneEntry(GameState game)
+    {
+        if (InHand)
+        {
+            EnteredHandTurn = game.Turn;
+            EnteredOpeningHand = game.InOpeningHand(Controller);
+        }
+        else if (InPlay)
+        {
+            EnteredPlayTurn = game.Turn;
+        }
+    }
+
     public int GetInt(string tag)
     {
         if (!_tags.TryGetValue(tag, out var value))

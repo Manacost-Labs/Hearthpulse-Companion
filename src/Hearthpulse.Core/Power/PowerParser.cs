@@ -384,15 +384,7 @@ public sealed partial class PowerParser
             entity.CreatedTurn = game.Turn;
             entity.InitialZone = entity.Zone;
             entity.InitialController = entity.Controller;
-            if (entity.InHand)
-            {
-                entity.EnteredHandTurn = game.Turn;
-                entity.EnteredOpeningHand = game.InOpeningHand(entity.Controller);
-            }
-            else if (entity.InPlay)
-            {
-                entity.EnteredPlayTurn = game.Turn;
-            }
+            entity.NoteZoneEntry(game);
 
             game.TryResolveLocalPlayer();
             foreach (var listener in _listeners) listener.OnEntityCreated(game, entity);
@@ -415,16 +407,7 @@ public sealed partial class PowerParser
 
         if (tag == GameTag.Zone)
         {
-            if (value == "HAND")
-            {
-                entity.EnteredHandTurn = game.Turn;
-                entity.EnteredOpeningHand = game.InOpeningHand(entity.Controller);
-            }
-            else if (value == "PLAY")
-            {
-                entity.EnteredPlayTurn = game.Turn;
-            }
-
+            entity.NoteZoneEntry(game);
             if (value != "HAND" && previous == "HAND")
             {
                 entity.LeftHandTurn = game.Turn;
@@ -436,7 +419,8 @@ public sealed partial class PowerParser
             }
         }
 
-        if (tag is GameTag.Turn or GameTag.HeroEntity or GameTag.CurrentCombatPlayerId or GameTag.PlayerId && game.IsDuos)
+        if (tag is GameTag.Turn or GameTag.HeroEntity or GameTag.CurrentCombatPlayerId
+            or GameTag.PlayerId or GameTag.BoardVisualState or GameTag.BaconInCombatPhase)
         {
             game.NoteDuosTag(entity, tag);
         }

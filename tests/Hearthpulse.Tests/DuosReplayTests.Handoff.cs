@@ -165,6 +165,38 @@ public sealed partial class DuosReplayTests
     }
 
     [Theory]
+    [InlineData("HAND", "MINION", "BG25_011")]
+    [InlineData("PLAY", "HERO_POWER", "TB_BaconShop_HP_008")]
+    [InlineData("PLAY", "BATTLEGROUND_TRINKET", "BG32_MagicItem_817")]
+    public void The_shared_controller_is_not_proof_of_ownership_before_the_fighter_is_known(string zone, string type, string card)
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            Game("TURN", 2), Game("BOARD_VISUAL_STATE", 2),
+            .. Entity(122, card, Me, zone, type), Tag(122, "ZONE_POSITION", 2),
+            Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            Tag(122, "ZONE_POSITION", 1), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me),
+            Tag(122, "ZONE_POSITION", 0), Game("TURN", 3), Tag(122, "ZONE_POSITION", 1),
+        ]);
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        Assert.DoesNotContain($" {card} ", shared, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_shared_controller_keeps_a_card_already_seen_in_our_hand()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. Entity(122, "BG25_011", Me, "HAND", "MINION", "ZONE_POSITION=1"),
+            Game("TURN", 2), Game("BOARD_VISUAL_STATE", 2), Tag(122, "ZONE_POSITION", 2),
+            Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner), Game("TURN", 3),
+        ]);
+        var events = recorder.Events;
+        var id = IdOf(events, "BG25_011");
+        Assert.Contains(events, e => e.StartsWith($"E {id} L HAND ", StringComparison.Ordinal));
+        Assert.DoesNotContain($"X {id}", events);
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void Only_our_own_tavern_play_confirms_a_hidden_hand_card_from_a_partner_leg(bool ours)

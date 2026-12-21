@@ -162,6 +162,8 @@ public sealed partial class BattlegroundsReplayRecorder
         }
 
         _tavernTurn = game.BattlegroundsTurn;
+        _ourCards.Clear();
+        _waitingForFighter.Clear();
         EndStep(game);
         Marker(string.Create(CultureInfo.InvariantCulture, $"T {game.BattlegroundsTurn} {Seconds(game)}"));
         NoteOwnHero(game);
@@ -183,7 +185,6 @@ public sealed partial class BattlegroundsReplayRecorder
         if (game.IsDuos)
         {
             _lastDuoFight = game.BattlegroundsTurn;
-            _ourCards.Clear();
             foreach (var (id, card) in _shown)
             {
                 if (card.Side == 'L')
@@ -207,6 +208,13 @@ public sealed partial class BattlegroundsReplayRecorder
             _offer.Add(entityId);
             Remove(shown, entityId, died: false);
         }
+
+        foreach (var id in _waitingForFighter)
+        {
+            if (game.Entities.TryGetValue(id, out var entry)) Sync(game, entry);
+        }
+
+        _waitingForFighter.Clear();
     }
 
     /// <summary>

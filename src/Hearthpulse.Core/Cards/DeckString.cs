@@ -25,8 +25,9 @@ public static class DeckString
 
     /// <summary>
     /// The deck of a code (surrounding white space ignored), or null when it does not read. Beyond the package's rules,
-    /// what older readers took still reads: white space inside the base64, bytes after a whole deck (ignored) and a
-    /// sideboard tail that does not read (the deck is kept, <see cref="DeckDefinition.SideboardUnread"/> is set).
+    /// what older readers took still reads: white space inside the base64, a deck that names no hero (none is made up),
+    /// bytes after a whole deck (ignored) and a sideboard tail that does not read (the deck is kept,
+    /// <see cref="DeckDefinition.SideboardUnread"/> is set).
     /// </summary>
     public static DeckDefinition? TryDecode(string code, string name = "", long deckId = 0)
     {
@@ -130,6 +131,13 @@ public static class DeckString
             return null;
         }
 
+        // The package reads no deck without a hero: it gets one to read by, left out of the answer.
+        var noHero = bytes is [0, 1, _, 0, ..];
+        if (noHero)
+        {
+            bytes = [.. bytes[..3], 1, 1, .. bytes[4..]];
+        }
+
         string? wholeError = null;
         for (var length = bytes.Length; length > 0; length--)
         {
@@ -137,7 +145,8 @@ public static class DeckString
             {
                 var deck = Deckstrings.Decode(Convert.ToBase64String(bytes, 0, length));
                 var unread = length < bytes.Length && wholeError != DeckstringErrorCodes.TrailingData;
-                return Definition(deck, name, deckId, code, unread);
+                var definition = Definition(deck, name, deckId, code, unread);
+                return noHero ? definition with { HeroDbfIds = [] } : definition;
             }
             catch (DeckstringException ex)
             {

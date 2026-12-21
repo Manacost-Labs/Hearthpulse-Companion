@@ -48,6 +48,24 @@ public sealed class DeckStringSideboardTests
         Assert.False(deck.SideboardUnread);
     }
 
+    /// <summary>The deckstrings package refuses a code of no hero; the stats pool and older files hold such codes.</summary>
+    [Theory]
+    [MemberData(nameof(Codes))]
+    public void A_code_that_names_no_hero_reads_the_same_deck_without_one(string code, string format, int hero, int cards, string sideboard)
+    {
+        var bytes = Convert.FromBase64String(code);
+        var heroBytes = hero < 128 ? 1 : 2;
+        var bare = Convert.ToBase64String([.. bytes[..3], 0, .. bytes[(4 + heroBytes)..]]);
+
+        var deck = DeckString.TryDecode(bare);
+
+        Assert.NotNull(deck);
+        Assert.Equal(bare, deck.Code);
+        Assert.Empty(deck.HeroDbfIds);
+        Assert.Equal((format, cards, sideboard), (deck.Format, deck.CardCount, Key(deck.Sideboard)));
+        Assert.False(deck.SideboardUnread);
+    }
+
     [Theory]
     [MemberData(nameof(Codes))]
     public void A_cut_sideboard_keeps_the_deck_and_says_so_and_a_byte_after_the_code_is_ignored(string code, string format, int hero, int cards, string sideboard)

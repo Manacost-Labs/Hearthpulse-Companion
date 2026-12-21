@@ -26,6 +26,7 @@ public sealed partial class HearthpulseData
         {
             using var doc = await FetchAsync(BrawlMetaPath, BrawlCacheName, cancellationToken).ConfigureAwait(false);
             var meta = doc is null ? BrawlMeta.Empty : Read(() => ParseBrawlMeta(Data(doc)), "brawl meta", BrawlMeta.Empty);
+            // The cache file is written on each fetch: its time is when the numbers came.
             var file = new FileInfo(Path.Combine(_cacheDirectory, BrawlCacheName));
             return ReferenceEquals(meta, BrawlMeta.Empty) || !file.Exists ? meta : meta with { FetchedAt = file.LastWriteTimeUtc };
         }
@@ -58,6 +59,7 @@ public sealed partial class HearthpulseData
         }
 
         var archetypes = Items(data.TryGetProperty("items", out var items) ? items : default)
+            // An archetype without a name or win rate still counts its games (as games no class could be told for).
             .Select(i => Num(i, "games") is { } games
                 ? new BrawlArchetype(Str(i, "archetype") ?? string.Empty, Num(i, "winrate"), Num(i, "popularity") ?? 0, (int)games)
                 : null)

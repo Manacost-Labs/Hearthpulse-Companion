@@ -23,6 +23,7 @@ public sealed partial class AppHost
         }
 
         Main.SetBrawlDecks(await data.LoadBrawlDecksAsync());
+        // The week's article of hs-manacost.ru (the owner's site): never throws, nothing current hides the card.
         Main.SetBrawlArticles(await new ManacostArticles(Http).LoadAsync());
     }
 }

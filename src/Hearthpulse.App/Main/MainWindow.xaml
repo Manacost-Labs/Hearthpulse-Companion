@@ -181,9 +181,8 @@
                 <StackPanel DockPanel.Dock="Top">
                     <StackPanel Orientation="Horizontal" Margin="24,24,0,18">
                         <!-- The logo with the BETA flag on its lower edge (owner's pick E, 2026-11-07): a small outlined tag over the
-                             sidebar fill, accent capitals; the wordmark's line stays clean. The flag opens the feedback
-                             dialog, as the foot's Feedback row does (roadmap K2). Its 8 px capitals stay in Display
-                             formatting: on whole pixels they keep their stems, smoothed they blur. -->
+                             sidebar fill, accent capitals. It opens the feedback dialog, as the foot's Feedback row does (roadmap
+                             K2). Its 8 px capitals stay in Display formatting: on whole pixels they keep their stems, smoothed they blur. -->
                         <Grid Width="42" Height="42">
                             <Image Source="{StaticResource HearthpulseLogo}" />
                             <Button x:Name="BetaLink" Style="{StaticResource BareRow}" Margin="0,0,0,-8" HorizontalAlignment="Center" VerticalAlignment="Bottom"
@@ -242,15 +241,12 @@
                     </ScrollViewer>
 
                 <StackPanel Grid.Row="1" Margin="0,0,0,16">
-                    <!-- The foot (owner, 2026-12-21: "the overlay looks bad in the sidebar"): rows on the nav's own grid, an icon in
-                         the 26 px column and a label from x 62, under a 1 px rule. The overlay: its line icon and the switch
-                         as a nav row (lit while on), every panel in the ⋯ menu beside it, and under them the game's status in
-                         words beside its lamp (grey: no game, amber: Hearthstone runs, green: Hearthpulse reads it); the
-                         line's tip has the live line, its detail, the connection and this session. Then Feedback and
-                         Settings. Arrange and streamer mode live in Settings and the tray. Same as the Avalonia MainView. -->
+                    <!-- The foot (owner, 2026-12-21): rows on the nav's own grid under a 1 px rule, an icon in the 26 px column and a
+                         label from x 62. The overlay's row: line icon, switch (lit while on) and the ⋯ panels menu; under it the
+                         game's status beside its lamp (grey: no game, amber: Hearthstone runs, green: Hearthpulse reads it). -->
                     <Border x:Name="OverlayFoot" Margin="12,0,12,0" Padding="12,6,0,6" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
                         <StackPanel>
-                            <Grid x:Name="OverlayRow" Height="40">
+                            <Grid Height="40">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="26" />
                                     <ColumnDefinition Width="*" />

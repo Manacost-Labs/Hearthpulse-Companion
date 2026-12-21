@@ -112,8 +112,10 @@ class PlayerPublishTests(unittest.TestCase):
         legacy = (script.parent / "windows/legacy_files.nsh").read_text(encoding="utf-8")
         self.assertIn('!include "${__FILEDIR__}\\legacy_files.nsh"', setup)
         receipt = setup.split("Function RecordPlayerFiles\n", 1)[1].split("FunctionEnd", 1)[0]
-        self.assertLess(receipt.index('$2 == $INSTDIR'), receipt.index("Call RemoveRetiredFiles"))
-        self.assertLess(receipt.index("FileClose $0"), receipt.index("Call RemoveRetiredFiles"))
+        self.assertLess(receipt.index('$2 == $INSTDIR'), receipt.index("Call PrepareRetiredFiles"))
+        self.assertLess(receipt.index("Call PrepareRetiredFiles"), receipt.index("FileOpen $0"))
+        self.assertLess(receipt.index("FileClose $0"), receipt.index("Call CloseRetiredFiles"))
+        self.assertIn("Call CloseRetiredFiles", receipt.split("receiptFailed:", 1)[1])
         self.assertIn("!insertmacro SkipRetiredEntries", setup)
         for build in ["1326.50504", "1426.52326", "1526.53008"]:
             self.assertIn(f'"mscordaccore_amd64_amd64_10.0.{build}.dll"', legacy)

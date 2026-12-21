@@ -227,6 +227,21 @@ Function RecordPlayerFiles
     !insertmacro RequireAppClosed
     ReadRegStr $1 HKCU "${UNINSTALL_KEY}" "DisplayVersion"
     ReadRegStr $2 HKCU "${UNINSTALL_KEY}" "InstallLocation"
+    StrCpy $R5 0
+    ${If} $2 == $INSTDIR
+    ${AndIf} ${FileExists} "$INSTDIR\${APP_EXE}"
+      ${If} $1 == "0.12.0"
+      ${OrIf} $1 == "0.13.0"
+      ${OrIf} $1 == "0.14.0"
+      ${OrIf} $1 == "0.15.0"
+        Call PrepareRetiredFiles
+        ${If} $R5 == 0
+          MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(LegacyInUse)" /SD IDCANCEL IDRETRY retryReceipt
+          SetErrorLevel 1
+          Abort
+        ${EndIf}
+      ${EndIf}
+    ${EndIf}
     ClearErrors
     FileOpen $0 "$INSTDIR\uninstall-extra.txt" a
     IfErrors receiptFailed
@@ -236,24 +251,17 @@ Function RecordPlayerFiles
     IfErrors closeFailedReceipt
     FileClose $0
     IfErrors receiptFailed
-    ${If} $2 == $INSTDIR
-    ${AndIf} ${FileExists} "$INSTDIR\${APP_EXE}"
-      ${If} $1 == "0.12.0"
-      ${OrIf} $1 == "0.13.0"
-      ${OrIf} $1 == "0.14.0"
-      ${OrIf} $1 == "0.15.0"
-        Call RemoveRetiredFiles
-        ${If} $R5 == 0
-          MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(LegacyInUse)" /SD IDCANCEL IDRETRY retryReceipt
-          SetErrorLevel 1
-          Abort
-        ${EndIf}
-      ${EndIf}
+    ${If} $R5 == 1
+      Call CloseRetiredFiles
     ${EndIf}
     Return
   closeFailedReceipt:
     FileClose $0
   receiptFailed:
+    ${If} $R5 == 1
+      StrCpy $R5 0
+      Call CloseRetiredFiles
+    ${EndIf}
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(ReceiptFailed)" /SD IDCANCEL IDRETRY retryReceipt
     SetErrorLevel 1
     Abort

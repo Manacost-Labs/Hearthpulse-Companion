@@ -39,11 +39,18 @@ OutFile "probe.exe"
 Section
   StrCpy $INSTDIR "$EXEDIR"
   StrCpy $1 "0.15.0"
-  Call RemoveRetiredFiles
+  Call PrepareRetiredFiles
   ${If} $R5 == 0
     SetErrorLevel 1
     Abort
   ${EndIf}
+  IfFileExists "$EXEDIR\cancel" 0 commit
+    StrCpy $R5 0
+    Call CloseRetiredFiles
+    SetErrorLevel 3
+    Abort
+  commit:
+  Call CloseRetiredFiles
   FileOpen $0 "$EXEDIR\receipt.txt" r
   ${Do}
     ClearErrors
@@ -69,6 +76,11 @@ SectionEnd
             # An open file without FILE_SHARE_DELETE must leave earlier matches untouched.
             with third.open("rb"):
                 self.assertEqual(probe(), 1)
+            # A busy receipt must cancel the pending removal of every verified component.
+            cancel = folder / "cancel"
+            cancel.touch()
+            self.assertEqual(probe(), 3)
+            cancel.unlink()
             for path in (first, second, third):
                 self.assertEqual(path.read_bytes(), content)
             first.write_bytes(content + b" extra")

@@ -85,9 +85,9 @@ FunctionEnd
   ${EndIf}
 !macroend
 
-; $1 is the registered version for this directory. Called after the receipt is closed,
-; before unpacking files or updating the registration. $R5 signals success to the caller.
-Function RemoveRetiredFiles
+; $1 is the registered version for this directory. Reserve the exact files before opening
+; the receipt. Keep the handles in $R0..$R4 until the caller closes or cancels them.
+Function PrepareRetiredFiles
   StrCpy $R0 0
   StrCpy $R1 0
   StrCpy $R2 0
@@ -117,12 +117,18 @@ Function RemoveRetiredFiles
   !insertmacro Retire $R3
   !insertmacro Retire $R4
   StrCpy $R5 1
+  Return
   releaseFiles:
-    !insertmacro CloseRetired $R0
-    !insertmacro CloseRetired $R1
-    !insertmacro CloseRetired $R2
-    !insertmacro CloseRetired $R3
-    !insertmacro CloseRetired $R4
+    Call CloseRetiredFiles
+FunctionEnd
+
+; With $R5 set the receipt was closed successfully. Otherwise cancel the pending deletes.
+Function CloseRetiredFiles
+  !insertmacro CloseRetired $R0
+  !insertmacro CloseRetired $R1
+  !insertmacro CloseRetired $R2
+  !insertmacro CloseRetired $R3
+  !insertmacro CloseRetired $R4
 FunctionEnd
 
 ; A previous delta's receipt may list one of the files above. Its name says nothing about

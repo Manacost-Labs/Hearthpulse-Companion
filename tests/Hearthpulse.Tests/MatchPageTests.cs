@@ -36,6 +36,19 @@ public sealed class MatchPageTests : IDisposable
     };
 
     [Fact]
+    public void A_played_hero_card_does_not_stand_in_for_an_unknown_opening_skin()
+    {
+        var cards = CardDb.Parse("enUS", new MemoryStream("""
+            [{"id":"CATA_190h","dbfId":123,"type":"HERO","collectible":true}]
+            """u8.ToArray()));
+        var game = Game(null) with { HeroCardId = "CATA_190h", PlayerClass = "", OpponentHeroCardId = "HERO_03cd" };
+        var page = MatchPage.Load(game, _store, cards, null);
+        Assert.Empty(page.Header.Local.HeroCardId);
+        Assert.Equal("HERO_03cd", page.Header.Opponent.HeroCardId);
+        Assert.Equal("ROGUE", page.Game.OpponentClass);
+    }
+
+    [Fact]
     public void A_game_without_a_replay_says_why()
     {
         var page = MatchPage.Load(Game(null), _store, CardDb.Empty, null);

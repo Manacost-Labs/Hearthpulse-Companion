@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
+using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Core.Replay;
 
@@ -319,6 +320,21 @@ public static partial class ReplayImport
         if (summary is null)
         {
             return null;
+        }
+
+        // Old summaries can hold the final heroes, even on a copy kept in Saved.
+        if (header.Summary is not null)
+        {
+            var (local, opponent) = ReplayHeroes.Opening(events);
+            if (local?.StartsWith("HERO_", StringComparison.Ordinal) == true)
+            {
+                summary = summary with { HeroCardId = local, PlayerClass = GameRecords.ClassOfHero(local, cards) ?? summary.PlayerClass };
+            }
+
+            if (opponent?.StartsWith("HERO_", StringComparison.Ordinal) == true)
+            {
+                summary = summary with { OpponentHeroCardId = opponent, OpponentClass = GameRecords.ClassOfHero(opponent, cards) ?? summary.OpponentClass };
+            }
         }
 
         var clean = new ReplayHeader { Kind = ReplayFile.Constructed, Summary = summary, Truncated = header.Truncated, Events = events.Count };

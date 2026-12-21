@@ -2,12 +2,10 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
-using System.Windows.Interop;
 using System.Windows.Media;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Localization;
 using Microsoft.Win32;
-using Forms = System.Windows.Forms;
 
 namespace Hearthpulse.App.Main.Report;
 
@@ -27,7 +25,7 @@ public partial class ReportProblemWindow : Window
         _model = model;
         DataContext = model;
         model.PropertyChanged += OnModelChanged;
-        SizeChanged += (_, _) => KeepOnScreen();
+        SizeChanged += (_, _) => ScreenFit.Keep(this);
         Closed += (_, _) =>
         {
             model.PropertyChanged -= OnModelChanged;
@@ -42,11 +40,7 @@ public partial class ReportProblemWindow : Window
     public static async Task<ReportProblemWindow> OpenAsync(Window? owner, ReportProblemViewModel model)
     {
         var window = new ReportProblemWindow(model) { Owner = owner };
-        if (owner is not null && WorkArea(owner) is { } area)
-        {
-            window.MaxHeight = area.Height;
-        }
-
+        ScreenFit.Cap(window, owner);
         await window.LoadAsync();
         window.Show();
         return window;
@@ -54,35 +48,6 @@ public partial class ReportProblemWindow : Window
 
     /// <summary>Lists the files, with the monitors as Windows reports them and the main window's scale.</summary>
     public Task LoadAsync() => _model.LoadAsync(DisplayList.All(), VisualTreeHelper.GetDpi(Owner ?? this).DpiScaleX);
-
-    /// <summary>A save or a list that made the window taller moves it up rather than past the screen's bottom edge.</summary>
-    private void KeepOnScreen()
-    {
-        if (!IsVisible || WorkArea(this) is not { } area)
-        {
-            return;
-        }
-
-        MaxHeight = area.Height;
-        if (Top + ActualHeight > area.Bottom)
-        {
-            Top = Math.Max(area.Top, area.Bottom - ActualHeight);
-        }
-    }
-
-    /// <summary>The work area of the screen <paramref name="window"/> is on, in its device-independent units.</summary>
-    private static Rect? WorkArea(Window window)
-    {
-        var handle = new WindowInteropHelper(window).Handle;
-        if (handle == IntPtr.Zero)
-        {
-            return null;
-        }
-
-        var area = Forms.Screen.FromHandle(handle).WorkingArea;
-        var dpi = VisualTreeHelper.GetDpi(window);
-        return new Rect(area.Left / dpi.DpiScaleX, area.Top / dpi.DpiScaleY, area.Width / dpi.DpiScaleX, area.Height / dpi.DpiScaleY);
-    }
 
     /// <summary>The status line is a live region: WPF announces its new text only when told (better-accessibility).</summary>
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)

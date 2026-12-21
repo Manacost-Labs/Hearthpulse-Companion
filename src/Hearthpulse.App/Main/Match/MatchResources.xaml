@@ -489,7 +489,7 @@
     </ItemsPanelTemplate>
 
     <!-- The header's toolbar in the banner's actions, beside the hero art: one solid, square, framed strip of labelled
-         buttons (Graphite), always the same five; a button with nothing to act on is dimmed and its tooltip says why -->
+         buttons (Graphite). All six stay visible. A disabled button is dimmed and its tooltip explains why. -->
     <Style x:Key="HeaderActions" TargetType="Border">
         <Setter Property="Padding" Value="0" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />

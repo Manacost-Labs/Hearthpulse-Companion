@@ -119,7 +119,16 @@ internal static class WideBoardSample
         HeroName = Loc.Instance.Language == Loc.Russian
             ? "Ноздорму на курорте в бухте Злачной Тени"
             : "Nozdormu on vacation at the Gilded Cove!",
-        Board = [.. new[] { (186, 195), (373, 138), (955, 955), (1240, 1300), (12_500, 9800), (9999, 10_000), (99_960, 7) }
+        Board = [.. new[]
+            {
+                (186, 195, FaceMarks.Taunt | FaceMarks.DivineShield),
+                (373, 138, FaceMarks.Windfury),
+                (955, 955, FaceMarks.Reborn),
+                (1240, 1300, FaceMarks.Poisonous),
+                (12_500, 9800, FaceMarks.Stealth),
+                (9999, 10_000, FaceMarks.Venomous),
+                (99_960, 7, FaceMarks.MegaWindfury),
+            }
             .Select((s, i) =>
             {
                 var id = point.Board.Count > 0 ? point.Board[i % point.Board.Count].CardId : "BG21_001";
@@ -127,7 +136,7 @@ internal static class WideBoardSample
                 var golden = i % 3 == 0;
                 return new BoardMinionRow(id, name, s.Item1, s.Item2, golden)
                 {
-                    Face = MinionFaces.Build(cards, id, s.Item1, s.Item2, golden, FaceMarks.None),
+                    Face = MinionFaces.Build(cards, id, s.Item1, s.Item2, golden, s.Item3),
                 };
             })],
     };

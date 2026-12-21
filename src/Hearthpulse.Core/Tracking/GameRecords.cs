@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Constructed;
@@ -93,7 +94,11 @@ public static class GameRecords
             var placement = left ? 0 : hero.GetInt(GameTag.PlayerLeaderboardPlace);
             var top = game.IsDuos ? 2 : 4;
             var board = battlegrounds.LastOwnBoard
-                .Select(m => new { id = m.CardId, atk = m.Attack, hp = m.Health, gold = m.Golden })
+                .Select(m =>
+                {
+                    var tags = MinionFaces.TagsOf(MinionFaces.MarksOf(m.Keywords));
+                    return new FinalBoardEntry(m.CardId, m.Attack, m.Health, m.Golden, tags.Count > 0 ? tags : null);
+                })
                 .ToList();
             return new GameRecord
             {
@@ -269,4 +274,11 @@ public static class GameRecords
 
     private static object? Spread(DamageSpread? spread) =>
         spread is null ? null : new { mean = Math.Round(spread.Mean, 2), low = spread.Low, high = spread.High, max = spread.Max };
+
+    private sealed record FinalBoardEntry(
+        [property: JsonPropertyName("id")] string CardId,
+        [property: JsonPropertyName("atk")] int Attack,
+        [property: JsonPropertyName("hp")] int Health,
+        [property: JsonPropertyName("gold")] bool Golden,
+        [property: JsonPropertyName("marks"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Marks = null);
 }

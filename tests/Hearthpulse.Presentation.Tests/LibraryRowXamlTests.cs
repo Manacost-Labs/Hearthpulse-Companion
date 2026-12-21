@@ -4,7 +4,9 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Hearthpulse.App.Infrastructure;
 using Hearthpulse.App.Main.Match;
+using Hearthpulse.App.Overlay;
 using Hearthpulse.Core;
+using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Replay;
 
 namespace Hearthpulse.Presentation.Tests;
@@ -52,7 +54,10 @@ public sealed class LibraryRowXamlTests
         var view = new ReplayLibraryView();
         var card = new LibraryCard(ReplayShelf.Recent, "a.hpr", "key", battlegrounds: true) { Title = "Hero", Caption = "Уровень 5 · 14 ходов", When = "Today 12:49 · 27 min" };
         card.SetSummary([Chip("A"), Chip("B"), Chip("C"), Chip("D"), Chip("E")],
-            Enumerable.Range(1, 7).Select(i => new LibraryMinion("BG21_00" + i, "136/63", false, false, false, "Minion " + i)).ToList());
+            Enumerable.Range(1, 7).Select(i => new LibraryMinion("BG21_00" + i, "136/63", i % 2 == 0, i == 1, i == 2, "Minion " + i, 136, 63)
+            {
+                Face = new MinionFace("BG21_00" + i, 136, 63, i % 2 == 0) { Marks = i == 1 ? FaceMarks.Taunt : i == 2 ? FaceMarks.DivineShield : FaceMarks.Reborn },
+            }).ToList());
         var row = (FrameworkElement)((DataTemplate)view.Resources["LibraryCard"]).LoadContent();
         row.DataContext = card;
         // The width is the card's: its own 12 px padding on each side comes off the row's room.
@@ -62,6 +67,14 @@ public sealed class LibraryRowXamlTests
             Layout(row, width);
             var minions = Descendants(row).OfType<Grid>().Where(p => p.DataContext is LibraryMinion && Shown(p, row)).ToList();
             Assert.Equal(shown, minions.Count);
+            foreach (var cell in minions)
+            {
+                var minion = (LibraryMinion)cell.DataContext!;
+                Assert.Equal(minion.Tooltip, cell.ToolTip);
+                Assert.Equal(minion.Tooltip, System.Windows.Automation.AutomationProperties.GetName(cell));
+                var token = Assert.Single(Descendants(cell).OfType<MinionToken>());
+                Assert.Equal(minion.Face, token.Face);
+            }
             var pill = Descendants(row).OfType<Border>().Single(b => b.DataContext is LibraryBoardView && b.ToolTip is not null);
             Assert.Equal(more.Length > 0, Shown(pill, row));
             if (more.Length > 0)

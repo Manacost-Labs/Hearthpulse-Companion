@@ -5,7 +5,7 @@ using Hearthpulse.Core.Data;
 namespace Hearthpulse.Core.Stats;
 
 /// <summary>A minion of a saved final board.</summary>
-public sealed record BgBoardMinion(string CardId, int Attack, int Health, bool Golden);
+public sealed record BgBoardMinion(string CardId, int Attack, int Health, bool Golden, FaceMarks Marks = FaceMarks.None);
 
 /// <summary>One saved combat, from the player's side.</summary>
 public sealed record BgCombatResult(int Turn, string Result, string OpponentHeroCardId, int DamageTaken, int DamageDealt);
@@ -134,7 +134,7 @@ public static class BattlegroundsStats
                 ? []
                 : doc.RootElement.EnumerateArray()
                     .Where(m => m.ValueKind == JsonValueKind.Object)
-                    .Select(m => new BgBoardMinion(Str(m, "id"), Int(m, "atk"), Int(m, "hp"), m.TryGetProperty("gold", out var g) && g.ValueKind == JsonValueKind.True))
+                    .Select(m => new BgBoardMinion(Str(m, "id"), Int(m, "atk"), Int(m, "hp"), m.TryGetProperty("gold", out var g) && g.ValueKind == JsonValueKind.True, Marks(m)))
                     .Where(m => m.CardId.Length > 0)
                     .ToList();
         }
@@ -324,4 +324,9 @@ public static class BattlegroundsStats
 
     private static int Int(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i) ? i : 0;
+
+    private static FaceMarks Marks(JsonElement m) =>
+        m.TryGetProperty("marks", out var arr) && arr.ValueKind == JsonValueKind.Array
+            ? MinionFaces.MarksOf(arr.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!))
+            : FaceMarks.None;
 }

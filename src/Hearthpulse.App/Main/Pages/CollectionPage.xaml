@@ -33,7 +33,7 @@
                  under it; a card not owned dims and has no count. The large card shows on hover. -->
             <DataTemplate x:Key="CollectionCardTile" DataType="{x:Type m:CollectionCardView}">
                 <StackPanel Width="148" HorizontalAlignment="Center" Background="Transparent" AutomationProperties.Name="{Binding A11y, Mode=OneTime}"
-                            c:CardPreview.CardId="{Binding CardId, Mode=OneTime}" c:CardPreview.Caption="{Binding Caption, Mode=OneTime}">
+                            c:CardPreview.CardId="{Binding CardId, Mode=OneTime}" c:CardPreview.Caption="{Binding Caption, Mode=OneTime}" c:CardPreview.Placement="Adjacent">
                     <Grid Width="148" Height="208">
                         <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface2}" BorderBrush="{StaticResource CardEdge}" BorderThickness="1"
                                 Opacity="{Binding ArtOpacity, Mode=OneTime}" Visibility="{Binding Source, ElementName=Art, Converter={StaticResource Vis}, ConverterParameter=!}">

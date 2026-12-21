@@ -156,8 +156,10 @@ public sealed partial class BattlegroundsReplayRecorder
         _ended = true;
     }
 
+    // A log without PLAYSTATE lines (an anonymized one) ends with the game complete and our place on the leaderboard.
     private static bool Finished(GameState game) =>
-        game.LocalPlayerEntity?.GetString(GameTag.PlayState) is "WON" or "LOST" or "TIED" or "CONCEDED";
+        game.LocalPlayerEntity?.GetString(GameTag.PlayState) is "WON" or "LOST" or "TIED" or "CONCEDED"
+        || (game.GameEntity?.GetString(GameTag.State) == "COMPLETE" && game.LocalLobbyHero?.GetInt(GameTag.PlayerLeaderboardPlace) > 0);
 
     private static string ResultLine(GameState game) =>
         string.Create(CultureInfo.InvariantCulture, $"R {game.LocalLobbyHero?.GetInt(GameTag.PlayerLeaderboardPlace) ?? 0}");

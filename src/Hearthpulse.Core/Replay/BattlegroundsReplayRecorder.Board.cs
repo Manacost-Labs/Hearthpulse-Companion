@@ -423,6 +423,14 @@ public sealed partial class BattlegroundsReplayRecorder
         return lines;
     }
 
+    /// <summary>
+    /// Duos: the hero of our partner's leaderboard row (the lobby slot in our BACON_DUO_TEAMMATE_PLAYER_ID), which the
+    /// game shows beside ours; null in other games or before that row is written.
+    /// </summary>
+    internal string? PartnerHero(GameState game) =>
+        game.IsDuos && game.LocalPlayerEntity?.GetInt(GameTag.BaconDuoTeammatePlayerId) is > 0 and var slot
+        && _leaders.GetValueOrDefault(slot) is { } row ? row.Split(' ')[3] : null;
+
     private string IdOf(int entityId) =>
         entityId > 0 && _ids.TryGetValue(entityId, out var id) ? id.ToString(CultureInfo.InvariantCulture) : "-";
 

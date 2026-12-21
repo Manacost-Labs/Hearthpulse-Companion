@@ -179,6 +179,7 @@ public sealed partial class BattlegroundsReplayRecorder
     internal void Reset()
     {
         _boardSkins.Clear();
+        _finishers.Clear();
         _events.Clear();
         _pending.Clear();
         _tagLines.Clear();
@@ -360,6 +361,7 @@ public sealed partial class BattlegroundsReplayRecorder
         {
             var defender = ours ? _opponentHero : OwnHero(game);
             _heroAttack = new HeroAttack(ours, defender, Durability(defender), depth);
+            NoteFinisher(game, hero);
             if (_step is null)
             {
                 // The hero attack (no step when nested in the game's block) ends the fight: what came since the last

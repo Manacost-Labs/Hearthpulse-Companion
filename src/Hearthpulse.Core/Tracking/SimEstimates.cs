@@ -83,7 +83,7 @@ internal static class SimEstimates
         if (!isOpponent)
         {
             // Our own values are on our screen and our player entity carries every one (a tag never set is 0).
-            return estimates;
+            return SimInputs.WithCreationTier(side, estimates);
         }
 
         foreach (var (card, total) in ProgressCards)
@@ -129,7 +129,7 @@ internal static class SimEstimates
                                           "the ship's Discovered crew is hidden from the player: a random Pirate up to their Tavern tier"));
         }
 
-        return estimates;
+        return SimInputs.WithCreationTier(side, estimates);
     }
 
     /// <summary>Prestidigitation, The Great Akazamzarak's hero power: "Choose a Secret. Put it into the battlefield."</summary>

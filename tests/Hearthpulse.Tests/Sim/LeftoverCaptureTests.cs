@@ -93,6 +93,46 @@ public sealed class LeftoverCaptureTests
     }
 
     [Fact]
+    public void A_reconnected_local_ship_with_a_deathrattle_and_no_discover_has_incomplete_inputs()
+    {
+        var ship = Ref(30, "Timewarped Nellie's Ship", "BG34_Giant_074t", Me, "PLAY");
+        var afterReconnect = new PowerLog().BattlegroundsGame()
+            .Minion(30, "BG34_Giant_074t", Me, 1, 2, 6, ("DEATHRATTLE", "1"))
+            .Minion(40, "BG_PIRATE_B", Them, 1, 8, 1)
+            .CombatStarts().Block("ATTACK", ship).Replay(Cards).Tracker.LastCapture!;
+        var ours = afterReconnect.Ours;
+        Assert.Empty(Assert.Single(ours.Minions).Crew);
+        Assert.Equal(UnsimulatedReason.MissingInput, Assert.Single(CombatSimulator.Explain(ours, isOpponent: false)).Reason);
+        Assert.Equal(1, CombatSimulator.Run(ours, afterReconnect.Theirs, true, new SimOptions { Runs = 1 }).Unsimulated);
+        Assert.Empty(SimTestKit.Fight(ours, afterReconnect.Theirs).Lines("summoned our "));
+    }
+
+    [Theory]
+    [InlineData(true, 1, 1)]
+    [InlineData(true, 2, 0)]
+    [InlineData(false, 1, 0)]
+    [InlineData(false, 0, 0)]
+    public void A_local_ship_summons_only_known_picks_and_flags_a_missing_second_pick(bool golden, int picks, int missing)
+    {
+        var ship = Ref(30, "Timewarped Nellie's Ship", "BG34_Giant_074t", Me, "PLAY");
+        var pirate = Ref(50, "Pirate A", "BG_PIRATE_A", Me, "SETASIDE");
+        var other = Ref(51, "Pirate B", "BG_PIRATE_B", Me, "SETASIDE");
+        var log = new PowerLog().BattlegroundsGame()
+            .Minion(30, "BG34_Giant_074t", Me, 1, 2, 6, ("PREMIUM", golden ? "1" : "0"), ("DEATHRATTLE", picks > 0 ? "1" : "0"))
+            .Minion(40, "BG_PIRATE_B", Them, 1, 8, 1)
+            .Entity(50, "BG_PIRATE_A", Me, "SETASIDE", "MINION", ("ATK", "3"), ("HEALTH", "4"))
+            .Entity(51, "BG_PIRATE_B", Me, "SETASIDE", "MINION", ("ATK", "5"), ("HEALTH", "1"));
+        if (picks > 0) log.Choices(ship, pirate, other).Chosen(pirate);
+        if (picks > 1) log.Choices(ship, pirate, other).Chosen(other);
+        var capture = log.CombatStarts().Block("ATTACK", ship).Replay(Cards).Tracker.LastCapture!;
+        var minion = Assert.Single(capture.Ours.Minions);
+        Assert.Equal((golden, picks), (minion.Golden, minion.Crew.Count));
+        Assert.Equal(missing, CombatSimulator.Explain(capture.Ours, isOpponent: false).Count);
+        Assert.Equal(missing, CombatSimulator.Run(capture.Ours, capture.Theirs, true, new SimOptions { Runs = 1 }).Unsimulated);
+        Assert.Equal(picks, SimTestKit.Fight(capture.Ours, capture.Theirs).Lines("summoned our ").Count);
+    }
+
+    [Fact]
     public void An_opposing_ship_without_the_deathrattle_tag_has_no_crew_or_pirate_estimate()
     {
         // 14.12 22:05 #4/7. The ship is in play but no Pirate was discovered yet.

@@ -203,18 +203,12 @@ public sealed partial class BattlegroundsTracker
         // Start-of-combat effects have resolved by the first regular attack, so these boards are what actually fights.
         _minionFacts.Clear();
         var enchantments = Enchantments(game);
-        // Health for lethal comes from the leaderboard heroes (the fighting heroes are copies), as it was when the fight
-        // started; an opponent tier the combat copy lacks comes from there too.
-        var opponentHero = LeaderboardHero(game, _combatOpponent);
+        // Health for lethal comes from the leaderboard heroes as it was when the fight started.
         var ours = BuildSide(game, game.LocalPlayerId, isOpponent: false, enchantments) with { Health = _localHealthAtCombat, Turn = game.BattlegroundsTurn };
         var theirs = BuildSide(game, game.OpponentPlayerId, isOpponent: true, enchantments) with { Health = _opponentHealthAtCombat, Turn = game.BattlegroundsTurn };
         // Only our own cards' values: whether the client shows the opponent's is not established, so theirs stay out
         // (their effects that need one report missing_input).
         ours = ours with { ExtraTags = ExtraTagsOf(game, game.LocalPlayerId, ours.Extras) };
-        if (theirs.TavernTier == 0 && opponentHero?.GetInt(GameTag.PlayerTechLevel) is > 0 and var opponentTier)
-        {
-            theirs = theirs with { TavernTier = opponentTier };
-        }
 
         // Duos: each team's second board, entering when the first is cleared (BattlegroundsTracker.Duos.cs).
         (ours, theirs) = WithTeammates(game, ours, theirs, enchantments);

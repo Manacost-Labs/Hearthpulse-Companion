@@ -7,6 +7,20 @@ namespace Hearthpulse.Tests.Sim;
 public sealed class FestergutTests
 {
     [Theory]
+    [InlineData("BG34_Giant_590", 0, 1)]
+    [InlineData("BG25_HERO_100_Buddy", 0, 1)]
+    [InlineData("BG34_Giant_590", 6, 0)]
+    [InlineData("BG25_HERO_100_Buddy", 3, 0)]
+    public void The_full_pool_fallback_is_visible_even_without_a_tracker(string id, int tier, int expected)
+    {
+        var side = Side(Minion(1, 1, cardId: id)) with { TavernTier = tier };
+        var estimates = CombatSimulator.ExplainEstimates(side, isOpponent: false);
+        Assert.Equal(expected, estimates.Count);
+        Assert.Equal(expected, CombatSimulator.Run(side, Side(), true, new SimOptions { Runs = 1 }).Estimated);
+        Assert.Equal(expected, CombatSimulator.Run(Side(), side, true, new SimOptions { Runs = 1 }).Estimated);
+    }
+
+    [Theory]
     [InlineData("BG34_Giant_590", true, 2)]
     [InlineData("BG34_Giant_328", false, 4)]
     public void When_only_one_summon_fits_the_other_draws_are_hand_choices(string id, bool golden, int count)

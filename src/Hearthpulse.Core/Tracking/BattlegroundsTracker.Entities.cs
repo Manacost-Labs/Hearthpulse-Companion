@@ -325,6 +325,14 @@ public sealed partial class BattlegroundsTracker
             }
         }
 
+        // Resolve the combat copy's missing tier before estimating any tier-limited pool.
+        var tavernTier = hero?.GetInt(GameTag.PlayerTechLevel) is > 0 and var tier ? tier : player?.GetInt(GameTag.PlayerTechLevel) ?? 0;
+        if (tavernTier == 0 && isOpponent)
+        {
+            var lobbyId = hero?.GetInt(GameTag.PlayerId) is > 0 and var id ? id : _combatOpponent;
+            tavernTier = LeaderboardHero(game, lobbyId)?.GetInt(GameTag.PlayerTechLevel) ?? 0;
+        }
+
         var side = new SimSide(minions)
         {
             HeroCardId = hero?.CardId ?? string.Empty,
@@ -334,7 +342,7 @@ public sealed partial class BattlegroundsTracker
             Hand = hand,
             Tags = tags,
             RemovedByExtras = RemovedByExtras(game, controller),
-            TavernTier = hero?.GetInt(GameTag.PlayerTechLevel) is > 0 and var tier ? tier : player?.GetInt(GameTag.PlayerTechLevel) ?? 0,
+            TavernTier = tavernTier,
             // Lobby PLAYER_ID: on our hero and on the opponent's combat hero copy (decides the death order).
             PlayerId = hero?.GetInt(GameTag.PlayerId) ?? 0,
             // Our own secrets are on our screen; the opponent's are hidden and never read.

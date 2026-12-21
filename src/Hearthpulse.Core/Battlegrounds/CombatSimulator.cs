@@ -330,7 +330,7 @@ public static partial class CombatSimulator
 
     /// <summary>The inputs of a side the fight was simulated with an estimate for, and what each estimate rests on.</summary>
     public static IReadOnlyList<EstimatedItem> ExplainEstimates(SimSide side, bool isOpponent) =>
-        side.Estimates.Concat(side.Teammate?.Estimates ?? [])
+        side.CombatEstimates.Concat(side.Teammate?.CombatEstimates ?? [])
             .Select(e => new EstimatedItem(e.Input, e.Value1, e.Value2, e.Basis, isOpponent)).ToList();
 
     private static CombatOdds RunFights(SimSide ours, SimSide theirs, bool? firstAttackerIsOurs, SimOptions options, DamageRule rules)
@@ -404,7 +404,7 @@ public static partial class CombatSimulator
     /// the card data has a row, so an unknown one is newer than the data) or whose effect lacks a captured value.
     /// </summary>
     private static int Unsimulated(SimSide side, bool isOpponent, EffectRegistry effects) =>
-        side.Minions.Count(m => m.HasUnsimulatedEffect || isOpponent && LacksOpponentInput(side, m, effects))
+        side.Minions.Count(m => m.HasUnsimulatedEffect || LacksInput(side, m, isOpponent, effects))
         + side.Extras.Count(id => ExtraReason(side, id, isOpponent, effects) is not null)
         + side.Secrets.Count(id => ExtraReason(side, id, isOpponent, effects) is not null)
         + (side.Teammate is { } teammate ? Unsimulated(teammate, isOpponent, effects) : 0);
@@ -423,7 +423,7 @@ public static partial class CombatSimulator
             {
                 items.Add(new UnsimulatedItem(m.CardId, m.Golden, isOpponent, MinionReason(m, isOpponent, effects), Extra: false));
             }
-            else if (isOpponent && LacksOpponentInput(side, m, effects))
+            else if (LacksInput(side, m, isOpponent, effects))
             {
                 items.Add(new UnsimulatedItem(m.CardId, m.Golden, isOpponent, UnsimulatedReason.MissingInput, Extra: false));
             }

@@ -48,6 +48,15 @@ public static class SimInputs
     /// <summary>The crew of the opponent's Timewarped Nellie's Ship: a Discover pick the player does not see.</summary>
     public const string ShipCrew = "ship_crew";
 
+    /// <summary>The Tavern tier limiting the two parts of Festergut's Undead Creation.</summary>
+    public const string CreationTier = "creation_tier";
+
+    internal static IReadOnlyList<SimEstimate> WithCreationTier(SimSide side, IReadOnlyList<SimEstimate> estimates) =>
+        side.TavernTier <= 0 && side.Minions.Any(m => m.CardId is "BG34_Giant_590" or "BG25_HERO_100_Buddy")
+            && !estimates.Any(e => e.Input == CreationTier)
+            ? [.. estimates, new SimEstimate(CreationTier, 6, 0, "unknown Tavern tier, drawing from all six tiers of Undead Creations")]
+            : estimates;
+
     /// <summary>
     /// The opponent's Secrets (The Great Akazamzarak, the Eleventh Hour anomaly): the player sees how many there are, not
     /// which. <see cref="SimEstimate.Value1"/> = how many; <see cref="SimEstimate.Value2"/> = 1 when the only Secret the

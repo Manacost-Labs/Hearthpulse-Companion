@@ -473,7 +473,9 @@ internal sealed class CombatCaptureStore(string directory)
         // power or trinket removed at Start of Combat (E3; written in the side's own JSON).
         side = side.HiddenTags is null ? side with { HiddenTags = SimSide.EmptyTags } : side;
         side = side.RemovedByExtras is null ? side with { RemovedByExtras = SimSide.EmptyRemovedByExtras } : side;
-        return inputs?.ApplyTo(side) ?? side;
+        side = inputs?.ApplyTo(side) ?? side;
+        // Files predating this estimate still draw from all tiers when the tier was not logged.
+        return side with { Estimates = side.CombatEstimates };
     }
 
     private static bool ValidInputs(SavedInputs? inputs) =>

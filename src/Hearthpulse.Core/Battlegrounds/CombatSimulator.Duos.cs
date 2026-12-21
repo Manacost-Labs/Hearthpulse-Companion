@@ -47,7 +47,7 @@ public static partial class CombatSimulator
     private static readonly SimSide NoBoard = new([]);
 
     /// <summary>Estimated inputs of a side and of its Duos teammate.</summary>
-    private static int EstimateCount(SimSide side) => side.Estimates.Count + (side.Teammate?.Estimates.Count ?? 0);
+    private static int EstimateCount(SimSide side) => side.CombatEstimates.Count + (side.Teammate?.CombatEstimates.Count ?? 0);
 
     /// <summary><see cref="SimInputs.PostGame"/> for a side and its Duos teammate.</summary>
     private static SimSide PostGameTeam(SimSide side)

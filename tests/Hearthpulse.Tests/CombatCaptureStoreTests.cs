@@ -334,6 +334,18 @@ public sealed class CombatCaptureStoreTests : IDisposable
     }
 
     [Fact]
+    public void Old_files_without_festerguts_tier_are_estimates_on_either_side()
+    {
+        var side = new SimSide([SimMinion.Create("BG25_HERO_100_Buddy", 1, 1), SimMinion.Create("BG34_Giant_590", 1, 1)]);
+        var saved = new SavedCaptures { Version = 1, Fights = [new SavedFight { Ours = side, Theirs = side }] };
+        var store = new CombatCaptureStore(_dir);
+        var restored = Assert.Single(store.Load(store.Save("20261215122400|tier", saved)!)!.Fights);
+        Assert.Equal("creation_tier", Assert.Single(restored.Ours.Estimates).Input);
+        Assert.Equal("creation_tier", Assert.Single(restored.Theirs.Estimates).Input);
+        Assert.Equal(2, CombatSimulator.Run(restored.Ours, restored.Theirs, true, new SimOptions { Runs = 1, PostGame = true }).Estimated);
+    }
+
+    [Fact]
     public void The_opponents_removed_minions_keep_visible_bonuses_without_hand_or_crew()
     {
         var hidden = SimMinion.Create("BG_HIDDEN_CARD", 1, 1) with { EnchantmentValues = [new SimEnchantment("BG_HIDDEN_ENCHANT")] };

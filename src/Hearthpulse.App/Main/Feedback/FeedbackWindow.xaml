@@ -1,0 +1,123 @@
+<Window x:Class="Hearthpulse.App.Main.Feedback.FeedbackWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
+        xmlns:d="clr-namespace:Hearthpulse.Core.Diagnostics;assembly=Hearthpulse.Core"
+        Title="{i:Loc Feedback.Title}" Width="560" SizeToContent="Height" MinWidth="480" MinHeight="200"
+        Background="{StaticResource Bg}" Icon="/Hearthpulse;component/Assets/hearthpulse.ico"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True" Style="{StaticResource AppWindow}">
+    <!-- Feedback (docs/report-a-problem.md, "Feedback"); Avalonia twin: FeedbackWindow.axaml. On a short screen only the
+         message box gives way (the code-behind caps the window at the work area). DataContext: FeedbackViewModel. -->
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{i:Loc Feedback.Title}" Style="{StaticResource H2}" FontSize="{StaticResource FontSizeSubhead}" Margin="0,0,0,8" />
+        <TextBlock x:Name="IntroLine" Grid.Row="1" Text="{i:Loc Feedback.Intro}" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                   Visibility="{Binding IsSent, Converter={StaticResource Vis}, ConverterParameter=!}" />
+
+        <!-- The form; a sent message leaves the thanks in its place -->
+        <Grid x:Name="Form" Grid.Row="2" Visibility="{Binding IsSent, Converter={StaticResource Vis}, ConverterParameter=!}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="{i:Loc Feedback.Kind}" Style="{StaticResource SettingGroup}" Margin="0,24,0,8" />
+            <Border Grid.Row="1" Style="{StaticResource SegmentBar}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanEdit}">
+                    <RadioButton x:Name="KindBug" Style="{StaticResource Segment}" Content="{i:Loc Feedback.Kind.Bug}" GroupName="FeedbackKind" IsChecked="{Binding IsBug}" />
+                    <RadioButton x:Name="KindData" Style="{StaticResource Segment}" Content="{i:Loc Feedback.Kind.Data}" GroupName="FeedbackKind" IsChecked="{Binding IsData}" />
+                    <RadioButton x:Name="KindIdea" Style="{StaticResource Segment}" Content="{i:Loc Feedback.Kind.Idea}" GroupName="FeedbackKind" IsChecked="{Binding IsIdea}" />
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="2" Margin="0,16,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{i:Loc Feedback.Message}" Style="{StaticResource SettingGroup}" />
+                <TextBlock x:Name="RemainingLine" Grid.Column="1" Text="{Binding Remaining}" Style="{StaticResource Caption}" Margin="16,0,0,0" VerticalAlignment="Bottom" />
+            </Grid>
+            <Grid Grid.Row="3">
+                <TextBox x:Name="MessageInput" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                         MinHeight="96" MaxHeight="240" VerticalContentAlignment="Top" MaxLength="{x:Static d:FeedbackMessage.MaxMessage}" IsEnabled="{Binding CanEdit}"
+                         AutomationProperties.Name="{i:Loc Feedback.Message}" AutomationProperties.HelpText="{Binding MessageHint}" />
+                <TextBlock Text="{Binding MessageHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="13,7,13,0" VerticalAlignment="Top" IsHitTestVisible="False"
+                           Visibility="{Binding Text, ElementName=MessageInput, Converter={StaticResource Vis}, ConverterParameter=!}" />
+            </Grid>
+
+            <TextBlock Grid.Row="4" Text="{i:Loc Feedback.Contact}" Style="{StaticResource SettingGroup}" Margin="0,16,0,8" />
+            <Grid Grid.Row="5">
+                <TextBox x:Name="ContactInput" Text="{Binding Contact, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static d:FeedbackMessage.MaxContact}" IsEnabled="{Binding CanEdit}"
+                         AutomationProperties.Name="{i:Loc Feedback.Contact}" AutomationProperties.HelpText="{i:Loc Feedback.ContactHint}" />
+                <TextBlock Text="{i:Loc Feedback.ContactHint}" Style="{StaticResource Caption}" Margin="13,0,13,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                           Visibility="{Binding Text, ElementName=ContactInput, Converter={StaticResource Vis}, ConverterParameter=!}" />
+            </Grid>
+
+            <CheckBox x:Name="AttachSwitch" Grid.Row="6" Style="{StaticResource Switch}" Content="{i:Loc Feedback.Attach}" IsChecked="{Binding AttachDiagnostics}" IsEnabled="{Binding CanEdit}"
+                      AutomationProperties.HelpText="{i:Loc Feedback.AttachNote}" Margin="0,16,0,0" />
+            <TextBlock Grid.Row="7" Text="{i:Loc Feedback.AttachNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            <TextBlock x:Name="SendsLine" Grid.Row="8" Text="{i:Loc Feedback.Sends}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,12,0,0" />
+        </Grid>
+
+        <!-- Always in the tree: a screen reader hears its text change (the code-behind raises LiveRegionChanged) -->
+        <Grid Grid.Row="3" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="SentMark" Text="&#xF012C;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Positive}" Margin="0,0,8,0" VerticalAlignment="Top"
+                       Visibility="{Binding IsSent, Converter={StaticResource Vis}}" />
+            <TextBlock x:Name="StatusLine" Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                        <Setter Property="Foreground" Value="{StaticResource Text}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Negative}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+        <!-- The other ways to report: the diagnostics archive (always) and, after a failed send, GitHub's form -->
+        <WrapPanel x:Name="OtherWays" Grid.Row="4" Margin="0,8,0,0" Visibility="{Binding IsSent, Converter={StaticResource Vis}, ConverterParameter=!}">
+            <Button x:Name="ArchiveButton" Style="{StaticResource GhostButton}" Content="{i:Loc Feedback.Archive}" Click="OnArchive" ToolTip="{i:Loc Feedback.ArchiveTip}" Margin="0,0,8,0" />
+            <Button x:Name="OpenFormButton" Style="{StaticResource GhostButton}" Content="{i:Loc Report.OpenForm}" Command="{Binding OpenIssueForm}" ToolTip="{i:Loc Report.OpenFormTip}"
+                    Visibility="{Binding HasFailed, Converter={StaticResource Vis}}" />
+        </WrapPanel>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button x:Name="SendButton" Style="{StaticResource PrimaryButton}" Content="{i:Loc Feedback.Send}" Command="{Binding Send}" IsEnabled="{Binding CanSend}"
+                    ToolTip="{Binding SendTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding SendTip}"
+                    Visibility="{Binding IsSent, Converter={StaticResource Vis}, ConverterParameter=!}" />
+            <Button x:Name="AnotherButton" Style="{StaticResource PrimaryButton}" Content="{i:Loc Feedback.Another}" Command="{Binding WriteAnother}"
+                    Visibility="{Binding IsSent, Converter={StaticResource Vis}}" />
+            <Button x:Name="CloseButton" Style="{StaticResource GhostButton}" Content="{i:Loc Report.Close}" Click="OnClose" IsCancel="True" Margin="8,0,0,0" />
+        </StackPanel>
+    </Grid>
+</Window>

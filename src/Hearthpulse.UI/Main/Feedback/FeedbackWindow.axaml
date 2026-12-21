@@ -1,0 +1,75 @@
+<Window x:Class="Hearthpulse.UI.Main.Feedback.FeedbackWindow"
+        x:DataType="f:FeedbackViewModel"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:i="using:Hearthpulse.UI.Infrastructure"
+        xmlns:f="using:Hearthpulse.UI.Main.Feedback"
+        xmlns:d="using:Hearthpulse.Core.Diagnostics"
+        Title="{i:Loc Feedback.Title}" Width="560" SizeToContent="Height" MinWidth="480" MinHeight="200"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <!-- Feedback (docs/report-a-problem.md, "Feedback"); WPF twin: Main/Feedback/FeedbackWindow.xaml. On a short screen only
+         the message box gives way (the code-behind caps the window at the work area). -->
+    <Window.Styles>
+        <Style Selector="TextBlock.status">
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+        </Style>
+        <Style Selector="TextBlock.status.error">
+            <Setter Property="Foreground" Value="{StaticResource Negative}" />
+        </Style>
+    </Window.Styles>
+
+    <Grid Margin="24" RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
+        <TextBlock Text="{i:Loc Feedback.Title}" Classes="h2" FontSize="{StaticResource FontSizeSubhead}" Margin="0,0,0,8" />
+        <TextBlock Name="IntroLine" Grid.Row="1" Text="{i:Loc Feedback.Intro}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !IsSent}" />
+
+        <!-- The form; a sent message leaves the thanks in its place -->
+        <Grid Name="Form" Grid.Row="2" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto" IsVisible="{Binding !IsSent}">
+            <TextBlock Text="{i:Loc Feedback.Kind}" Classes="label" Margin="0,24,0,8" />
+            <Border Grid.Row="1" Classes="segmentBar" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanEdit}">
+                    <RadioButton Name="KindBug" Classes="segment" Content="{i:Loc Feedback.Kind.Bug}" GroupName="FeedbackKind" IsChecked="{Binding IsBug}" />
+                    <RadioButton Name="KindData" Classes="segment" Content="{i:Loc Feedback.Kind.Data}" GroupName="FeedbackKind" IsChecked="{Binding IsData}" />
+                    <RadioButton Name="KindIdea" Classes="segment" Content="{i:Loc Feedback.Kind.Idea}" GroupName="FeedbackKind" IsChecked="{Binding IsIdea}" />
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,16,0,8">
+                <TextBlock Text="{i:Loc Feedback.Message}" Classes="label" />
+                <TextBlock Name="RemainingLine" Grid.Column="1" Text="{Binding Remaining}" Classes="caption" Margin="16,0,0,0" VerticalAlignment="Bottom" />
+            </Grid>
+            <TextBox Name="MessageInput" Grid.Row="3" Text="{Binding Message}" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     MinHeight="96" MaxHeight="240" VerticalContentAlignment="Top" MaxLength="{x:Static d:FeedbackMessage.MaxMessage}" IsEnabled="{Binding CanEdit}"
+                     PlaceholderText="{Binding MessageHint}" AutomationProperties.Name="{i:Loc Feedback.Message}" AutomationProperties.HelpText="{Binding MessageHint}" />
+
+            <TextBlock Grid.Row="4" Text="{i:Loc Feedback.Contact}" Classes="label" Margin="0,16,0,8" />
+            <TextBox Name="ContactInput" Grid.Row="5" Text="{Binding Contact}" MaxLength="{x:Static d:FeedbackMessage.MaxContact}" IsEnabled="{Binding CanEdit}"
+                     PlaceholderText="{i:Loc Feedback.ContactHint}" AutomationProperties.Name="{i:Loc Feedback.Contact}" />
+
+            <CheckBox Name="AttachSwitch" Grid.Row="6" Classes="switch" Content="{i:Loc Feedback.Attach}" IsChecked="{Binding AttachDiagnostics}" IsEnabled="{Binding CanEdit}"
+                      AutomationProperties.HelpText="{i:Loc Feedback.AttachNote}" Margin="0,16,0,0" />
+            <TextBlock Grid.Row="7" Text="{i:Loc Feedback.AttachNote}" Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0" />
+            <TextBlock Name="SendsLine" Grid.Row="8" Text="{i:Loc Feedback.Sends}" Classes="caption" TextWrapping="Wrap" Margin="0,12,0,0" />
+        </Grid>
+
+        <!-- Always in the tree: a screen reader hears its text change -->
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,*" Margin="0,16,0,0">
+            <TextBlock Name="SentMark" Text="&#xF012C;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Positive}" Margin="0,0,8,0" VerticalAlignment="Top"
+                       IsVisible="{Binding IsSent}" />
+            <TextBlock Name="StatusLine" Grid.Column="1" Text="{Binding Status}" Classes="caption status" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+        <!-- The other ways to report: the diagnostics archive (always) and, after a failed send, GitHub's form -->
+        <WrapPanel Name="OtherWays" Grid.Row="4" Margin="0,8,0,0" IsVisible="{Binding !IsSent}">
+            <Button Name="ArchiveButton" Classes="ghost" Content="{i:Loc Feedback.Archive}" Click="OnArchive" ToolTip.Tip="{i:Loc Feedback.ArchiveTip}" Margin="0,0,8,0" />
+            <Button Name="OpenFormButton" Classes="ghost" Content="{i:Loc Report.OpenForm}" Command="{Binding OpenIssueForm}" ToolTip.Tip="{i:Loc Report.OpenFormTip}"
+                    IsVisible="{Binding HasFailed}" />
+        </WrapPanel>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,24,0,0">
+            <Button Name="SendButton" Classes="primary" Content="{i:Loc Feedback.Send}" Command="{Binding Send}" IsEnabled="{Binding CanSend}"
+                    ToolTip.Tip="{Binding SendTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding SendTip}" IsVisible="{Binding !IsSent}" />
+            <Button Name="AnotherButton" Classes="primary" Content="{i:Loc Feedback.Another}" Command="{Binding WriteAnother}" IsVisible="{Binding IsSent}" />
+            <Button Name="CloseButton" Classes="ghost" Content="{i:Loc Report.Close}" Click="OnClose" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

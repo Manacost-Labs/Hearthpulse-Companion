@@ -170,6 +170,9 @@ public abstract class CombatEffect
     /// <summary>After one friendly deathrattle trigger resolved (per trigger, multipliers included).</summary>
     public virtual void OnFriendlyDeathrattle(Fight fight, Unit self, Unit source) { }
 
+    /// <summary>Advance a death-counting objective after Deathrattles, before Avenge for the same death.</summary>
+    public virtual void OnDeathObjective(Fight fight, Unit self, Unit dead) { }
+
     /// <summary>After a friendly minion died (its deathrattles have resolved, its Reborn comes after): Avenge, "after a friendly X dies".</summary>
     public virtual void AfterFriendlyDeath(Fight fight, Unit self, Unit dead) { }
 
@@ -335,6 +338,7 @@ public abstract class CombatEffect
         (nameof(Deathrattle), Hook.Deathrattle),
         (nameof(ExtraDeathrattles), Hook.ExtraDeathrattles),
         (nameof(OnFriendlyDeathrattle), Hook.FriendlyDeathrattle),
+        (nameof(OnDeathObjective), Hook.DeathObjective),
         (nameof(AfterFriendlyDeath), Hook.FriendlyDeath),
         (nameof(AfterEnemyDeath), Hook.EnemyDeath),
         (nameof(AfterDeathPhase), Hook.DeathPhaseEnd),
@@ -410,6 +414,7 @@ internal enum Hook : long
     // Package R's bits are 50-53.
     DeathPhaseEnd = 1L << 50,
     AttackSequenceEnd = 1L << 51,
+    DeathObjective = 1L << 52,
     Summoned = 1L << 16,
     AfterThisSummoned = 1L << 31,
     WheneverSummon = 1L << 17,

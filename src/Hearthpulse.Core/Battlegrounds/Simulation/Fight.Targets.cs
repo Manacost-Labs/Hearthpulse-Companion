@@ -244,6 +244,7 @@ public sealed partial class Fight
                         case Hook.FriendlyDealtDamage: effect.AfterFriendlyDealtDamage(this, observer, a!, b!, amount); break;
                         case Hook.ShieldLost: effect.OnFriendlyShieldLost(this, observer, a!); break;
                         case Hook.FriendlyDeathrattle: effect.OnFriendlyDeathrattle(this, observer, a!); break;
+                        case Hook.DeathObjective: effect.OnDeathObjective(this, observer, a!); break;
                         case Hook.FriendlyDeath: effect.AfterFriendlyDeath(this, observer, a!); break;
                         case Hook.EnemyDeath: effect.AfterEnemyDeath(this, observer, a!); break;
                         case Hook.DeathPhaseEnd: effect.AfterDeathPhase(this, observer); break;

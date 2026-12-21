@@ -21,6 +21,40 @@ public sealed class DeityTests
     private static List<(int, int)> Stats(IEnumerable<SimMinion> minions) =>
         minions.Select(m => (m.Attack, m.Health)).ToList();
 
+    [Theory]
+    [InlineData(false, 48, 48)]
+    [InlineData(true, 36, 36)]
+    [InlineData(false, 0, 3)]
+    [InlineData(true, 0, 6)]
+    public void Reborn_converter_keeps_the_players_discard_bonus(bool golden, int captured, int bonus)
+    {
+        // 05.12 14:36 #11, events 9–13, 35–39: C'Thun goes from 249/203 to 297/251 and then to 345/299.
+        // Keep it asleep here to isolate the two buffs from C'Thun's split.
+        var converter = Minion(7, 5, Keyword.Reborn, "BG37_Giant_528", Tribe.Aberration, golden, CardMechanic.Deathrattle)
+            with { ScriptData1 = captured, ScriptData2 = captured };
+        var result = Fight(DeitySide(Tokens.CThunId, 249, 203, converter), Side(Minion(20, 100)), false);
+        Assert.Equal([
+            $"our Deity gets +{bonus}/+{bonus} ({249 + bonus}/{203 + bonus})",
+            $"our Deity gets +{bonus}/+{bonus} ({249 + 2 * bonus}/{203 + 2 * bonus})",
+        ], result.Lines("our Deity gets"));
+    }
+
+    [Fact]
+    public void The_deity_objective_resolves_before_avenge_for_the_same_death()
+    {
+        // 09.12 08:54 #12, events 29–45. The fourth death awakens C'Thun, then a 5-Attack Merciless
+        // Warden hits for 65. Use a multiple of four here to remove both random remainders.
+        var ours = DeitySide(Tokens.CThunId, 240, 200,
+            Minion(1, 1, Keyword.Taunt, "AB4", Tribe.Aberration),
+            Minion(1, 1), Minion(2, 2), Minion(3, 3),
+            Minion(5, 11, cardId: "BG37_510") with { FriendlyDeathsBeforeCapture = 3 })
+            with { DeityAwakening = new DeityAwakening(3, 4) };
+
+        var result = Fight(ours, Side(Minion(1, 66, cardId: "TARGET")), false);
+        Assert.Contains(result.Log, line => line.Contains("takes 65 from our BG37_510 65/61", StringComparison.Ordinal));
+        Assert.Single(result.Log, line => line.Contains(" attacks ", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Both_deities_are_registered()
     {

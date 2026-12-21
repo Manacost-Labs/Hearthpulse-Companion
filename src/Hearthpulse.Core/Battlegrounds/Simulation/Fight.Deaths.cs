@@ -80,6 +80,8 @@ public sealed partial class Fight
 
                 foreach (var unit in dead)
                 {
+                    // 09.12 08:54 #12, events 29–45: C'Thun awakens, the Warden goes from 5 to 65, then hits for 65.
+                    Raise(unit.Side, Hook.DeathObjective, unit);
                     Raise(unit.Side, Hook.FriendlyDeath, unit);
                     Raise(unit.Enemy, Hook.EnemyDeath, unit);
                 }

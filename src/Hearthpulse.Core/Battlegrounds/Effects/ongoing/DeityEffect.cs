@@ -75,7 +75,7 @@ internal abstract class DeityEffect : CombatEffect
         return false;
     }
 
-    public override void AfterFriendlyDeath(Fight fight, Unit self, Unit dead)
+    public override void OnDeathObjective(Fight fight, Unit self, Unit dead)
     {
         // Only the sleeping holder counts deaths; Deities themselves do not count towards awakening, nor do the minions that
         // died together with N'Zoth (NZoth.cs).

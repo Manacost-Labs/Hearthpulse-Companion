@@ -29,16 +29,19 @@ internal sealed class TimewarpedRylak : CombatEffect
 /// game!)" Golden: "+6/+6" (patch 37.2.2; it was +4/+4 and +8/+8).
 /// </summary>
 /// <remarks>
-/// The improved value is the captured TAG_SCRIPT_DATA_NUM_1/2 (as cards that "improve" keep theirs there), else the
-/// printed +3/+3 (golden +6/+6): no log shows the card yet. Cards discarded in the fight do not improve it (discards are
-/// out of the simulation's scope).
+/// The captured TAG_SCRIPT_DATA_NUM_1/2 improves for the player, so a Reborn copy keeps it.
+/// 05.12 14:36 #11: both the original and the copy give +48/+48. With no count, use the printed
+/// +3/+3 (golden +6/+6). Discards in combat are outside the simulation's scope.
 /// </remarks>
 [CardEffect("BG37_Giant_528")]
 internal sealed class TimewarpedConverter : CombatEffect
 {
+    public override void OnSummoned(Fight fight, Unit self) => PlayerCount.Inherit(self, sameGolden: true);
+
     public override void Deathrattle(Fight fight, Unit self)
     {
-        var (attack, health) = DeathKit.Shown(self, (3, 3), (6, 6));
+        var fallback = self.Pick(3, 6);
+        var (attack, health) = self.Counter > 0 || self.Counter2 > 0 ? (self.Counter, self.Counter2) : (fallback, fallback);
         Deity.Give(fight, self.Side, attack, health);
     }
 }

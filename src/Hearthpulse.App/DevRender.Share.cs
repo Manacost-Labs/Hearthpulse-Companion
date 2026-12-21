@@ -46,7 +46,8 @@ public partial class App
 
     /// <summary>
     /// <c>HEARTHPULSE_RENDER_ONLY=sharecards</c>: every share picture on fixed decks (TASK-2026-11-09-deck-cover): the
-    /// session recap, the year, and a Warrior deck of 21, 30, 15, 12 and 8 rows and a Priest of 17 in both layouts, long card names included.
+    /// session recap, the year, a Warrior deck of 21, 30, 15, 12 and 8 rows and a Priest of 17 in both layouts, long card names included,
+    /// and the final board (<see cref="BoardShareScene.Scenes"/>).
     /// Each layout gets a fresh model: a model is never changed after its window closed (TASK-2026-11-09-deck-cover, M2).
     /// </summary>
     private async Task RenderShareCardsAsync(string folder)
@@ -67,6 +68,14 @@ public partial class App
                     var cover = _mainViewModel.DeckShare(code, string.Empty, heroClass)!;
                     cover.Cover = true;
                     await RenderSharePictureAsync(cover, folder, $"share-deck-cover-{rows}.png");
+                }
+            }
+
+            foreach (var (name, game) in BoardShareScene.Scenes)
+            {
+                if (_mainViewModel.BoardShare(game) is { } board)
+                {
+                    await RenderSharePictureAsync(board, folder, name + ".png");
                 }
             }
         }

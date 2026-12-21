@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Hearthpulse.Core;
+using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Share;
@@ -18,8 +19,8 @@ namespace Hearthpulse.Tests;
 public sealed partial class LocBindingTests
 {
     /// <summary>
-    /// The share pictures and windows (TASK-2026-11-07-growth-app) load and bind in Avalonia: every kind of picture, the
-    /// layout switch, the Session panel, and the buttons that open them on Home and Settings → Stream.
+    /// The share pictures and windows (TASK-2026-11-07-growth-app) load and bind in Avalonia: every kind of picture (the
+    /// final board's too), the layout switch, the Session panel, and the buttons that open them on Home and Settings → Stream.
     /// </summary>
     [Fact]
     public void Share_windows_pictures_and_their_buttons_bind() => Headless.Run(ShareWindows);
@@ -58,6 +59,22 @@ public sealed partial class LocBindingTests
             deckShare.Cover = true;
             Dispatcher.UIThread.RunJobs();
             Assert.IsType<DeckCoverView>(deckWindow.Card);
+
+            var minions = Enumerable.Range(0, 7).Select(i => new MinionFace("CARD" + i, i + 1, 30 * i, i == 3)).ToList();
+            var board = new BoardPictureCard("Final board", "January 15, 2026", "HERO", "Hero", "Battlegrounds · Duos, your board", [new ShareStat("Place", "3", "of 4", -1)], minions);
+            var boardWindow = new ShareWindow(new ShareViewModel(ShareKind.Board, board, "Final board", "file", settings, null));
+            windows.Add(boardWindow);
+            Show(boardWindow);
+            Dispatcher.UIThread.RunJobs();
+            Assert.IsType<BoardCardView>(boardWindow.Card);
+            // The title, the mode and the place show, each minion as a token; no BattleTag switch: the picture carries no name.
+            var boardTexts = boardWindow.Card.GetLogicalDescendants().OfType<TextBlock>().Select(b => b.Text).ToList();
+            Assert.Contains("Final board", boardTexts);
+            Assert.Contains("Battlegrounds · Duos, your board", boardTexts);
+            Assert.Contains("of 4", boardTexts);
+            Assert.Equal(7, boardWindow.Card.GetVisualDescendants().OfType<MinionToken>().Count());
+            Assert.False(Named<CheckBox>(boardWindow, "SignSwitch").IsVisible);
+            Assert.False(Named<RadioButton>(boardWindow, "LayoutCover").IsEffectivelyVisible);
 
             var year = new YearCard("Hearthpulse 2026 in review", "sub", "2026", "Year in review", new ShareStat("Games this year", "73"), [new ShareStat("Time played", "12 h")],
                 [new YearSection("Battlegrounds", "12 games", "BG_HERO", "Hero", "Favourite hero · 4 games", string.Empty, [new ShareStat("Top 4", "50%"), new ShareStat("Highest rating", "7,100")])], "empty");

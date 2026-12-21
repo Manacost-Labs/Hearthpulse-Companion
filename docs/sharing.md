@@ -31,6 +31,13 @@ layout switch (deck only), "Show BattleTag", "Copy image", "Save", "Close" and a
 | Deck, list | the deck page's list card, "Deck image"; the match page's header (deck icon) | 420 wide → 840 | the class portrait, the name, cards · dust · average cost, the rows as the tracker lists them, the curve, the deck code |
 | Deck, 16:9 cover | the same, layout "16:9 cover" | 960 × 540 → 1920 × 1080 | the class art behind the name and facts, the curve, the cards in two columns (a 40-card deck shrinks to fit) |
 | Year in review | the year page, "Share as a picture" | 720 wide → 1440 | the brand and the year, the games as the lead number, then a section per kind of play (below) |
+| Final board | the match page's header, "Board" (a Battlegrounds game opened from History) | 960 wide → 1920 | the date, the hero and the mode (Duos: the player's own board), the place among 8 (Duos: 4 teams) in the result's colour and the rating change, then the board the game saved (`GameRecord.FinalBoard`, the same as My Stats' final board): up to seven minions in board order, each a `MinionToken` with its stats, golden frame and keywords, a row of tokens as Mino draws one |
+
+The final board picture (owner, 2026-12-21; `MainViewModel.ShareBoard.cs`, `Main/Share/BoardCardView`) has no names
+and never a BattleTag, so its window has no "Show BattleTag". "Board" stays in the header for every game: dimmed, its
+tooltip says why there is no picture (a Constructed game; a game without a saved board, such as one opened from its
+replay file alone). History rows have no share menu, so the picture opens only from the match page. Render scenes:
+group `sharecards`, `share-board-solo-7`, `-solo-2`, `-duos-7`, `-duos-2` (`Core/Share/BoardShareScene.cs`).
 
 The deck picture is built from the deck code (`Core/Share/DeckImage.cs`), so the deck page (the main version) and the
 match page (the game's deck) draw the same thing. Dust: 40 / 100 / 400 / 1600 by rarity, Core cards free.

@@ -25,7 +25,7 @@ data comes from. Code comments and skills link to them by path, so keep the name
 | [wrapped-page.md](wrapped-page.md) | Recap page ("Wrapped"): the player's month or year from their own games and achievements |
 | [mulligan-v2.md](mulligan-v2.md) | Mulligan guide: research, what the app computes, proposed endpoints |
 | [match-replay.md](match-replay.md) | Match page: turn-by-turn replay and what it may reveal |
-| [replay-3d.md](replay-3d.md) | 3D replay: the hearthpulse-replay player in a window, its local server, the asset pack |
+| [replay-3d.md](replay-3d.md) | 3D replay: the Prometeusz player in a window, its local server, the asset pack |
 | [replay-library.md](replay-library.md) | History as the replay library: Saved, Imported, the import filter, Share |
 | [history-export.md](history-export.md) | History as a CSV file: columns, format, what is never written |
 | [web-replays.md](web-replays.md) | Upload to the site: what is sent (no post-game lines), the site's checks, limits, deleting |

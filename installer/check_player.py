@@ -42,10 +42,7 @@ def build_directory(root: Path, configured: str | None) -> Path:
     """Match src/ReplayPlayer.targets for a local installer without an explicit player."""
     if configured:
         return Path(configured)
-    current = root.parent / "Prometeusz" / "packages" / "player" / "dist"
-    if (current / "app.html").is_file():
-        return current
-    return root.parent / "hearthpulse-replay" / "packages" / "player" / "dist"
+    return root.parent / "Prometeusz" / "packages" / "player" / "dist"
 
 
 def linked(path: Path) -> bool:

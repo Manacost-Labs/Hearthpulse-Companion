@@ -443,7 +443,7 @@ app's import refuses such a file, as any line outside its grammar.
   `BattlegroundsMatchReplay.Parse` and compares its frames as JSON (camelCase, enums by name, nulls left out) byte for
   byte; the player's TypeScript parser must give the same frames. A change to what the frames hold changes that
   contract: `HEARTHPULSE_GOLDEN_UPDATE=1` rewrites both files with the `.hpr`, and the player's copy
-  (`hearthpulse-replay/packages/hpr/test/fixtures/`, the Hearthpulse commit in its `README.md`) is updated with it.
+  (`Prometeusz/packages/hpr/test/fixtures/`, the Hearthpulse commit in its `README.md`) is updated with it.
 - `ReplayStore` - path, save (gzip, atomic), load, delete, trim.
 - `ReplayCapture` - saves a finished game's replay and puts its name on the history row.
 - `MatchReplay.Parse(text)` - folds events into `ReplayFrame`s (one per step: game start, mulligan, turn start, play,

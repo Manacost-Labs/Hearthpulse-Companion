@@ -1,7 +1,7 @@
 namespace Hearthpulse.Core.Replay3D;
 
 /// <summary>
-/// Where the 3D replay's two folders are (<c>docs/replay-3d.md</c>): the player's page (built in the hearthpulse-replay
+/// Where the 3D replay's two folders are (<c>docs/replay-3d.md</c>): the player's page (built in the Prometeusz
 /// repository and copied next to the app) and the asset pack (built from the player's own Hearthstone files, never
 /// shipped).
 /// </summary>
@@ -55,7 +55,7 @@ public static class ReplayPlayerFolders
     public static string DefaultAssets => Path.Combine(AppPaths.Root, DataPackFolder);
 
     /// <summary>
-    /// The pack's build command, run in the hearthpulse-replay checkout with Hearthstone and Battle.net closed
+    /// The pack's build command, run in the Prometeusz checkout with Hearthstone and Battle.net closed
     /// (<c>docs/replay-3d.md</c>): the game folder the app knows (else a placeholder) and the pack folder filled in.
     /// </summary>
     public static string BuildCommand(string? hearthstone, string pack) =>

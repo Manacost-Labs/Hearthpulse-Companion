@@ -1,6 +1,6 @@
 # 3D replay (match page → "3D replay")
 
-The match page's "3D replay" button plays the game's replay file in the hearthpulse-replay player: the Hearthstone
+The match page's "3D replay" button plays the game's replay file in the Prometeusz player: the Hearthstone
 board, card frames and models, right in the Replay tab or in a window of its own, starting from the step on screen.
 Both UIs have it. The window
 shows the player's page in the system web view. "Open in browser" shows the same page in the default browser.
@@ -9,7 +9,7 @@ shows the player's page in the system web view. "Open in browser" shows the same
 
 | Piece | Where | Shipped |
 |---|---|---|
-| The player (page, scripts, three.js) | hearthpulse-replay `packages/player/dist`, copied to `replay-player\` next to the app | yes, in every build that had the dist |
+| The player (page, scripts, three.js) | Prometeusz `packages/player/dist`, copied to `replay-player\` next to the app | yes, in every build that had the dist |
 | The asset pack (board, frames, models) | built from the player's own Hearthstone files | never |
 | Card art | HearthstoneJSON CDN, loaded by the page | no |
 | The local server | `Core/Replay3D/ReplayPlayerServer*.cs` | yes |
@@ -20,8 +20,8 @@ shows the player's page in the system web view. "Open in browser" shows the same
 
 `src/ReplayPlayer.targets` (imported by Hearthpulse.App and Hearthpulse.Desktop) copies the player's dist into
 `replay-player\` on build and on publish. An explicit `-p:HpReplayPlayerDist=<folder>` or the matching environment variable wins.
-Otherwise MSBuild looks for `packages/player/dist` in sibling checkouts of `Prometeusz`
-and then `hearthpulse-replay`. Local development without the player still supports the table.
+Otherwise MSBuild looks for `packages/player/dist` in the sibling checkout `Prometeusz`.
+Local development without the player still supports the table.
 
 A release uses the exact Prometeusz commit in the read-only `player` job of `release.yml`.
 The checkout can use a read-only `PROMETEUSZ_TOKEN` for a private repository.
@@ -97,7 +97,7 @@ instead ("3D-стол появится позже…" / "The 3D board comes late
 again by itself: "Retry", and choosing "3D board" again, ask the site at once. The window's notice keeps its build
 command for both cases.
 
-Build the pack in the hearthpulse-replay checkout with Hearthstone and Battle.net closed:
+Build the pack in the Prometeusz checkout with Hearthstone and Battle.net closed:
 
 ```
 uv run --project pipeline python -m hp_assets.build --game "<Hearthstone>" --out "<data>\replay-assets" --wiki-dir "<Hearthpulse>\src\Hearthpulse.App\Assets\BgKeywords"

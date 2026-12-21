@@ -175,14 +175,10 @@ class PlayerPublishTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "symlink"):
             player.check(self.publish, self.source)
 
-    def test_unset_source_uses_the_same_siblings_as_msbuild(self):
+    def test_unset_source_uses_the_same_sibling_as_msbuild(self):
         self.assertEqual(self.source, player.build_directory(self.publish, str(self.source)))
-        root = self.publish.parent
-        for repo in ("hearthpulse-replay", "Prometeusz"):
-            folder = root / repo / "packages" / "player" / "dist"
-            folder.mkdir(parents=True)
-            (folder / "app.html").touch()
-            self.assertEqual(folder, player.build_directory(self.publish, ""))
+        folder = self.publish.parent / "Prometeusz" / "packages" / "player" / "dist"
+        self.assertEqual(folder, player.build_directory(self.publish, ""))
 
     def test_incomplete_or_unexpected_package(self):
         for file in ("app.html", "ui/logo.svg", "assets/app-hash.js", "assets/app-hash.css", "assets/decode.worker-hash.js"):

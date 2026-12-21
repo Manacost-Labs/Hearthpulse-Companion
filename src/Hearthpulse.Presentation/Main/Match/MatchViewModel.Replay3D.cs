@@ -15,7 +15,7 @@ namespace Hearthpulse.UI.Main.Match;
 #endif
 
 /// <summary>
-/// "3D replay" in the match page's header (<c>docs/replay-3d.md</c>): the game's file played by the hearthpulse-replay
+/// "3D replay" in the match page's header (<c>docs/replay-3d.md</c>): the game's file played by the Prometeusz
 /// player in a window of its own, at the step on screen. The steps are the same: the player folds a Battlegrounds file
 /// as <see cref="BattlegroundsMatchReplay"/> and a Constructed one as <see cref="MatchReplay"/> does.
 /// </summary>

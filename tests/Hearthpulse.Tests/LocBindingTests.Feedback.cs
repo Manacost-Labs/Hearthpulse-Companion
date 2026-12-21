@@ -74,6 +74,16 @@ public sealed partial class LocBindingTests
             Assert.False(another.IsEffectivelyVisible);
             Assert.False(Named<TextBlock>(window, "SentMark").IsEffectivelyVisible);
 
+            // The count of characters left shows near the site's limit only.
+            var remaining = Named<TextBlock>(window, "RemainingLine");
+            Assert.True(string.IsNullOrEmpty(remaining.Text));
+            message.Text = new string('x', FeedbackMessage.MaxMessage - 100);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Loc.P("Feedback.Remaining", 100), remaining.Text);
+
+            Named<RadioButton>(window, "KindIdea").IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Loc.T("Feedback.Hint.Idea"), message.PlaceholderText);
             Named<RadioButton>(window, "KindData").IsChecked = true;
             message.Text = typed;
             Dispatcher.UIThread.RunJobs();

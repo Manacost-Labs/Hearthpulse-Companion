@@ -65,7 +65,9 @@
                 <TextBox x:Name="MessageInput" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                          MinHeight="96" MaxHeight="240" VerticalContentAlignment="Top" MaxLength="{x:Static d:FeedbackMessage.MaxMessage}" IsEnabled="{Binding CanEdit}"
                          AutomationProperties.Name="{i:Loc Feedback.Message}" AutomationProperties.HelpText="{Binding MessageHint}" />
-                <TextBlock x:Name="MessageHintLine" Text="{Binding MessageHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="13,7,13,0" VerticalAlignment="Top" IsHitTestVisible="False"
+                <!-- The theme's text box applies Padding twice (frame and text view): typed text starts 27 px in and 13 px down, and so do the hints -->
+                <TextBlock x:Name="MessageHintLine" Text="{Binding MessageHint}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="27,13,27,0"
+                           VerticalAlignment="Top" IsHitTestVisible="False"
                            Visibility="{Binding Text, ElementName=MessageInput, Converter={StaticResource Vis}, ConverterParameter=!}" />
             </Grid>
 
@@ -73,7 +75,8 @@
             <Grid Grid.Row="5">
                 <TextBox x:Name="ContactInput" Text="{Binding Contact, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static d:FeedbackMessage.MaxContact}" IsEnabled="{Binding CanEdit}"
                          AutomationProperties.Name="{i:Loc Feedback.Contact}" AutomationProperties.HelpText="{i:Loc Feedback.ContactHint}" />
-                <TextBlock Text="{i:Loc Feedback.ContactHint}" Style="{StaticResource Caption}" Margin="13,0,13,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                <TextBlock Text="{i:Loc Feedback.ContactHint}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" Margin="27,0,27,0" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
                            Visibility="{Binding Text, ElementName=ContactInput, Converter={StaticResource Vis}, ConverterParameter=!}" />
             </Grid>
 

@@ -73,6 +73,23 @@ public sealed class FeedbackWindowXamlTests
             Assert.Equal(Visibility.Collapsed, another.Visibility);
             Assert.Equal(Visibility.Collapsed, ((TextBlock)window.FindName("SentMark")).Visibility);
 
+            // The hints start where typed text does: the theme's box insets its text by Padding twice.
+            var caret = message.GetRectFromCharacterIndex(0);
+            var hintAt = hint.TranslatePoint(default, message);
+            Assert.InRange(hintAt.X - caret.X, -1, 1);
+            Assert.InRange(hintAt.Y - caret.Y, -1, 1);
+            var contact = (TextBox)window.FindName("ContactInput");
+            var contactHint = ((Grid)contact.Parent).Children.OfType<TextBlock>().Single();
+            Assert.InRange(contactHint.TranslatePoint(default, contact).X - contact.GetRectFromCharacterIndex(0).X, -1, 1);
+
+            // The count of characters left shows near the site's limit only.
+            var remaining = (TextBlock)window.FindName("RemainingLine");
+            Assert.Equal(string.Empty, remaining.Text);
+            message.Text = new string('я', FeedbackMessage.MaxMessage - 100);
+            Assert.Equal(Loc.P("Feedback.Remaining", 100), remaining.Text);
+
+            ((RadioButton)window.FindName("KindIdea")).IsChecked = true;
+            Assert.Equal(Loc.T("Feedback.Hint.Idea"), hint.Text);
             ((RadioButton)window.FindName("KindData")).IsChecked = true;
             message.Text = Typed;
             Layout(content);

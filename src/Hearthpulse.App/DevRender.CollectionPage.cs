@@ -4,6 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Hearthpulse.App.Controls;
+using Hearthpulse.App.Infrastructure;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Collection;
 using Hearthpulse.Core.Localization;
@@ -16,13 +18,19 @@ public partial class App
 {
     /// <summary>
     /// <c>HEARTHPULSE_RENDER_ONLY=collectionpage</c>: the Collection page on the data copy's own <c>collection.json</c> and
-    /// <c>cosmetics.json</c> (the owner asked for frames of their data; the PNGs stay out of the repository): each tab
-    /// (<c>main-collection-sets</c>, <c>-skins</c>, <c>-coins</c>, <c>-backs</c>), the golden copies turned on by the
-    /// scene's own switch (<c>-sets-golden</c>), the sets in English (<c>-sets-en</c>); then the states on the made-up
-    /// data of <see cref="CosmeticsScene"/>: <c>-none</c>, <c>-notread</c>, <c>-saved</c>, <c>-unsupported</c>,
-    /// <c>-readingoff</c> (reading the client turned off), <c>-nocards</c>, <c>-nocosmetics</c>. Full-length frames are the page's content; <c>-window</c> is the whole window on
-    /// the sets (the sidebar with the library pages). The card backs show their largest group. The session's data comes
-    /// back afterwards. Without the data copy's files the own-data frames are skipped (said on the console).
+    /// <c>cosmetics.json</c> (the owner asked for frames of their data; the PNGs stay out of the repository): the card
+    /// browser in window frames (its grid builds the rows in sight only) once the card renders in sight are in -
+    /// <c>main-collection-cards</c>, owned and missing (<c>-cards-owned</c>, <c>-cards-missing</c>), a search in the other
+    /// language in Wild (<c>-cards-search</c>), a class and a cost (<c>-cards-class</c>), no card left (<c>-cards-none</c>),
+    /// halfway down (<c>-cards-scrolled</c>), the large card of a tile (<c>-cards-hover</c>), at the 1040 px minimum width
+    /// (<c>-cards-narrow</c>); each other tab (<c>main-collection-sets</c>, <c>-skins</c>, <c>-coins</c>, <c>-backs</c>), the
+    /// golden copies turned on by the scene's own switch (<c>-sets-golden</c>), the sets in English (<c>-sets-en</c>); then
+    /// the states on the made-up data of <see cref="CosmeticsScene"/>: <c>-none</c>, <c>-cards-empty</c> (the card browser
+    /// without a collection), <c>-notread</c>, <c>-saved</c>, <c>-unsupported</c>, <c>-readingoff</c> (reading the client
+    /// turned off), <c>-nocards</c>, <c>-nocosmetics</c>. Full-length frames are the page's content; <c>-window</c> is the
+    /// whole window on the sets (the sidebar with the library pages). The card backs show their largest group. The
+    /// session's data comes back afterwards. Without the data copy's files the own-data frames are skipped (said on the
+    /// console).
     /// </summary>
     private async Task RenderCollectionPageAsync(string folder)
     {
@@ -41,9 +49,78 @@ public partial class App
             }
         }
 
+        async Task CardShot(string name)
+        {
+            await Task.Delay(1500);
+            var deadline = DateTime.UtcNow.AddSeconds(40);
+            while (CardRender.InFlight > 0 && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(250);
+            }
+
+            await Task.Delay(500);
+            _main.UpdateLayout();
+            Save(_main, Path.Combine(folder, $"main-collection-{name}.png"));
+        }
+
+        async Task Cards()
+        {
+            var model = _mainViewModel;
+            model.ShowCollectionTab("Cards");
+            await CardShot("cards");
+            model.CollectionCardsOwned = true;
+            await CardShot("cards-owned");
+            model.CollectionCardsMissing = true;
+            await CardShot("cards-missing");
+
+            // The other language's names come from HearthstoneJSON: the search finds nothing until they are in.
+            model.CollectionCardsAll = true;
+            model.CollectionFilterWild = true;
+            model.CollectionCardSearch = _cards.Locale == "enUS" ? "дракон" : "dragon";
+            for (var deadline = DateTime.UtcNow.AddSeconds(30); model.CollectionCardItems.Count == 0 && DateTime.UtcNow < deadline;)
+            {
+                await Task.Delay(250);
+            }
+
+            await CardShot("cards-search");
+            model.ResetCollectionCards.Execute(null);
+            model.CollectionCardClassIndex = model.CollectionCardClasses.ToList().FindIndex(c => c.Key == "MAGE");
+            model.SetCollectionCardCost.Execute("7");
+            await CardShot("cards-class");
+            model.CollectionCardSearch = "zzzz";
+            await CardShot("cards-none");
+            model.ResetCollectionCards.Execute(null);
+            model.CollectionFilterStandard = true;
+
+            if (page.Content is ScrollViewer scroll)
+            {
+                _main.UpdateLayout();
+                scroll.ScrollToVerticalOffset(scroll.ScrollableHeight / 2);
+                await CardShot("cards-scrolled");
+                scroll.ScrollToTop();
+            }
+
+            if (page.FindName("CardGrid") is ItemsControl grid && model.CollectionCardItems.Count > 2 && CardPreviewHost.For(page) is { } preview)
+            {
+                var third = model.CollectionCardItems[2].CardId;
+                await CardArt.GetFirstAsync(Hearthpulse.Core.Cards.ArtKind.Card, third);
+                _main.UpdateLayout();
+                if (preview.ShowFirst(grid, e => CardPreview.GetCardId(e) == third))
+                {
+                    await CardShot("cards-hover");
+                    preview.Hide();
+                }
+            }
+
+            var width = _main.Width;
+            _main.Width = 1040;
+            await CardShot("cards-narrow");
+            _main.Width = width;
+        }
+
         async Task Tabs(string suffix)
         {
-            foreach (var tab in Hearthpulse.App.Main.MainViewModel.CollectionTabs)
+            foreach (var tab in Hearthpulse.App.Main.MainViewModel.CollectionTabs.Where(t => t != "Cards"))
             {
                 _mainViewModel.ShowCollectionTab(tab);
                 if (tab == "Backs" && _mainViewModel.CollectionBackGroups.Count > 0)
@@ -63,6 +140,7 @@ public partial class App
         {
             _mainViewModel.SetCollection(collection);
             _mainViewModel.SetCosmetics(cosmetics);
+            await Cards();
             await Tabs(string.Empty);
             _mainViewModel.ShowCollectionTab("Sets");
             await Task.Delay(1500);
@@ -84,6 +162,9 @@ public partial class App
             _mainViewModel.SetCollection(null);
             _mainViewModel.SetCosmetics(null);
             await Shot("none");
+            _mainViewModel.ShowCollectionTab("Cards");
+            await Shot("cards-empty");
+            _mainViewModel.ShowCollectionTab("Sets");
             _mainViewModel.SetCollection(saved.Collection);
             await Shot("saved");
             _mainViewModel.SetCollection(null);
@@ -115,7 +196,7 @@ public partial class App
 
         _mainViewModel.SetCollection(_session.Collection);
         _mainViewModel.SetCosmetics(_session.Cosmetics);
-        _mainViewModel.ShowCollectionTab("Sets");
+        _mainViewModel.ShowCollectionTab("Cards");
     }
 
     /// <summary>The key of the card back group with the most backs (a frame of one back says little).</summary>

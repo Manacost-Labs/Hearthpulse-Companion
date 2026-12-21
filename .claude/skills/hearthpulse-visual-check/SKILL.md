@@ -90,9 +90,11 @@ the made-up lobby of `BgHubScenes`; the Timewarped cards' content has its own gr
 mulligan numbers (skipped without a meta).
 `HEARTHPULSE_RENDER_ONLY=collectionpage` (`DevRender.CollectionPage.cs` / `OffscreenRenderer.CollectionPage.cs`) renders the
 Collection page (`docs/collection-page.md`): each tab on the data copy's own `collection.json` / `cosmetics.json`
-(`main-collection-sets`, `-skins`, `-coins`, `-backs`, `-sets-golden`, `-sets-en`; Avalonia also `-sets-compact`,
-`-backs-compact`) and the states on made-up data (`-none`, `-saved`, `-notread`, `-nocosmetics`, `-unsupported`,
-`-readingoff`, `-nocards`). Frames of a player's own data go only to the task folder, never into the repository.
+(the card browser in window frames once the card renders are in: `main-collection-cards`, `-cards-owned`,
+`-cards-missing`, `-cards-search`, `-cards-class`, `-cards-none`, `-cards-scrolled`, `-cards-hover`, `-cards-narrow` at
+1040, Avalonia also `-cards-compact`; then `main-collection-sets`, `-skins`, `-coins`, `-backs`, `-sets-golden`,
+`-sets-en`; Avalonia also `-sets-compact`, `-backs-compact`) and the states on made-up data (`-none`, `-cards-empty`,
+`-saved`, `-notread`, `-nocosmetics`, `-unsupported`, `-readingoff`, `-nocards`). Frames of a player's own data go only to the task folder, never into the repository.
 `HEARTHPULSE_RENDER_ONLY=datahealth` renders `main-datahealth-settings` (Settings, Data with the "Data status" card) and
 `main-datahealth-arena` (the Arena page with the delay line) on the made-up summary of `Core/Api/DataHealthScene.cs`.
 `HEARTHPULSE_RENDER_ONLY=report` (`DevRender.ReportProblem.cs` / `OffscreenRenderer.ReportProblem.cs`) renders "Report a

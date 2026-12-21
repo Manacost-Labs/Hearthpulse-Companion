@@ -150,6 +150,11 @@ public sealed class UpdateFallbackTests
     {
         var server = Release().Api("ok");
         var events = new UpdateTests.Events();
+        const string previous = "98.9.0";
+        var oldName = UpdateService.AssetName(previous, UpdateTarget.WindowsInstalled, UpdateService.RuntimeArchitecture());
+        var oldPath = UpdateService.StagedPath(new UpdateInfo(previous, oldName, "https://example.invalid/old.exe"));
+        Directory.CreateDirectory(Path.GetDirectoryName(oldPath)!);
+        File.WriteAllText(oldPath, "previously verified");
         var checkedPaths = new List<string>();
         var options = UpdateTests.Options(server.Context()) with
         {
@@ -170,6 +175,8 @@ public sealed class UpdateFallbackTests
         // it stops; every refused copy is gone.
         Assert.NotEmpty(checkedPaths);
         Assert.All(checkedPaths, path => Assert.False(File.Exists(path)));
+        Assert.Equal("previously verified", File.ReadAllText(oldPath));
+        File.Delete(oldPath);
     }
 
     [Theory]

@@ -184,6 +184,13 @@ public sealed class UpdateFlowContractTests
 
         model.InstallUpdateAtExit.Execute(null);
         Assert.Equal(1, requested);
+        Assert.Equal("0.16.0", (string)model.InstallAtExitVersion);
+        model.SetUpdateReady("0.17.0", AtExit("0.17.0"));
+        Assert.False((bool)model.UpdateInstallsAtExit);
+        Assert.Null((string?)model.InstallAtExitVersion);
+        model.InstallUpdateAtExit.Execute(null);
+        Assert.Equal("0.17.0", (string)model.InstallAtExitVersion);
+        Assert.Equal(2, requested);
     }
 
     [Theory]

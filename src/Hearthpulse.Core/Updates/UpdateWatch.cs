@@ -462,7 +462,6 @@ public static partial class UpdateService
             if (verified.Delta is not null && options.Target == UpdateTarget.WindowsInstalled
                 && await DeltaUpdate.PrepareAsync(http, verified, options.AppDirectory, CurrentVersion, cancellationToken).ConfigureAwait(false))
             {
-                DeleteOldDownloads(StagedPath(verified));
                 Stage(verified);
                 return;
             }
@@ -516,6 +515,8 @@ public static partial class UpdateService
 
         private void Stage(UpdateInfo info)
         {
+            // The previous installer remains usable until the new one has passed every check, including publisher.
+            DeleteOldDownloads(StagedPath(info));
             _staged = info.Version;
             callbacks.Staged(info);
         }

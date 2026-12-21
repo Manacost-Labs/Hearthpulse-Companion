@@ -441,6 +441,9 @@ public sealed partial class MainViewModel
     /// <summary>The waiting update installs at exit on the player's word (no restart now).</summary>
     public bool UpdateInstallsAtExit => _flow.InstallsAtExit;
 
+    // The download loop can replace the staged file before its notification reaches the UI thread.
+    public string? InstallAtExitVersion => _flow.InstallsAtExit ? _flow.ReadyVersion : null;
+
     /// <summary>"Restart now" / "Install on exit" show in About: an update waits.</summary>
     public bool UpdateActionsShown => UpdateReady;
 

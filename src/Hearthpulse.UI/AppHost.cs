@@ -38,8 +38,6 @@ public sealed partial class AppHost : IDisposable
     // Written by the update loop on the pool, read on the UI thread.
     private volatile UpdateInfo? _stagedUpdate;
 
-    // The player chose "Install on exit" (UI thread only).
-    private bool _installAtExit;
     private readonly UpdateTrigger _updateTrigger = new();
     private readonly UpdateLoop _updateLoop = new();
     private readonly AppServices _services;
@@ -477,7 +475,7 @@ public sealed partial class AppHost : IDisposable
             {
                 _stagedUpdate = null;
             }
-            else if (_installAtExit && !OperatingSystem.IsWindows() && UpdateService.StagedFileMatches(staged))
+            else if (Main.InstallAtExitVersion == staged.Version && !OperatingSystem.IsWindows() && UpdateService.StagedFileMatches(staged))
             {
                 // A .deb/.rpm/.pkg or a folder only root can write: the system installer, as the player asked.
                 UpdateService.OpenInstaller(UpdateService.StagedPath(staged));

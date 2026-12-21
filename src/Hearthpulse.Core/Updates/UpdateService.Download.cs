@@ -79,7 +79,6 @@ public static partial class UpdateService
             }
 
             File.Move(part, staged, overwrite: true);
-            DeleteOldDownloads(staged);
             ClearDownloadMark(staged);
             Diag.Info($"Update {info.Version} downloaded ({info.AssetName}).");
             return staged;

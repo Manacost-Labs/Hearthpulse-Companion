@@ -87,11 +87,7 @@ public sealed partial class AppHost
             }));
         // "Install on exit": at close, a package that needs the system installer is opened there (Windows and a
         // writable AppImage/tar.gz install by themselves at every exit).
-        Main.InstallAtExitRequested += () =>
-        {
-            _installAtExit = true;
-            Diag.Info($"Update: the player chose to install {_stagedUpdate?.Version} at exit.");
-        };
+        Main.InstallAtExitRequested += () => Diag.Info($"Update: the player chose to install {Main.InstallAtExitVersion} at exit.");
         Main.UpdateCheckRequested += () =>
         {
             if (!_updateTrigger.Request())

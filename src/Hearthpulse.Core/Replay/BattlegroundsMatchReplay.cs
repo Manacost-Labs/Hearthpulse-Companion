@@ -117,7 +117,7 @@ public sealed class BattlegroundsMatchReplay
         }
 
         var replay = new BattlegroundsMatchReplay(header);
-        new Folder(replay).Run(body.Take(header.Events));
+        new Folder(replay).Run(body);
         return replay.Frames.Count > 0 ? replay : null;
     }
 
@@ -137,13 +137,14 @@ public sealed class BattlegroundsMatchReplay
         // Only T and F lines carry a time: every other step takes that of its tavern or combat.
         private int _seconds;
 
-        public void Run(IEnumerable<string> lines)
+        public void Run(IReadOnlyList<string> lines)
         {
-            foreach (var line in lines)
+            var count = Math.Min(lines.Count, replay.Header.Events);
+            for (var i = 0; i < count; i++)
             {
                 try
                 {
-                    Apply(line.Split(' '));
+                    Apply(lines[i], i + 1 < count ? lines[i + 1] : string.Empty);
                 }
                 catch (Exception ex) when (ex is FormatException or IndexOutOfRangeException or OverflowException)
                 {
@@ -155,8 +156,9 @@ public sealed class BattlegroundsMatchReplay
             replay.Frames = _frames;
         }
 
-        private void Apply(string[] t)
+        private void Apply(string line, string next)
         {
+            var t = line.Split(' ');
             switch (t[0])
             {
                 case "T":
@@ -183,6 +185,17 @@ public sealed class BattlegroundsMatchReplay
                     break;
                 case "M":
                     var kind = KindOf(t[1]);
+                    if (kind is MatchStepKind.Pass or MatchStepKind.Receive)
+                    {
+                        if (_phase == MatchPhase.Shop && replay.Header.Version >= ReplayFile.PartnerVersion
+                            && replay.Header.Summary?.Mode == "Duos" && BattlegroundsReplayGrammar.IsLine(line))
+                        {
+                            Transfer(t, kind, next);
+                        }
+
+                        break;
+                    }
+
                     var actor = Id(t, 2);
                     Step(new StepInfo(_phase, kind, _turn, _seconds)
                     {
@@ -229,6 +242,12 @@ public sealed class BattlegroundsMatchReplay
                     }
 
                     _cards[id] = card;
+                    if (_action is { Kind: MatchStepKind.Receive, TransferCard: null } receive && id > 0
+                        && receive.ActorId == id && card is { Side: 'L', Zone: "HAND" })
+                    {
+                        _action = receive with { TransferCard = card.ToCard() };
+                    }
+
                     break;
                 case "X":
                     if (_cards.Remove(Int(t[1]), out var gone))
@@ -275,6 +294,20 @@ public sealed class BattlegroundsMatchReplay
             }
         }
 
+        private void Transfer(string[] tokens, MatchStepKind kind, string next)
+        {
+            var id = Id(tokens, 2);
+            var card = _cards.GetValueOrDefault(id);
+            var paired = BattlegroundsReplayGrammar.TransferMatches(tokens[1], tokens[2],
+                card is null ? null : (card.Side, card.Zone), next) && BattlegroundsReplayGrammar.IsLine(next);
+            // An untrusted raw file may have skipped import. Never use a stale id from an earlier step.
+            Step(new StepInfo(_phase, kind, _turn, _seconds)
+            {
+                ActorId = paired ? id : 0,
+                TransferCard = paired && kind == MatchStepKind.Pass && id > 0 ? card?.ToCard() : null,
+            });
+        }
+
         /// <summary>Closes the open step with a frame of the table as it is now, and opens <paramref name="next"/>.</summary>
         private void Step(StepInfo? next)
         {
@@ -286,7 +319,7 @@ public sealed class BattlegroundsMatchReplay
                 var resources = Tag("RESOURCES");
                 _frames.Add(new BgReplayFrame(_frames.Count, action.Turn, action.Phase, action.Kind, action.Seconds)
                 {
-                    Actor = Find(action.ActorId),
+                    Actor = action.Kind is MatchStepKind.Pass or MatchStepKind.Receive ? action.TransferCard : Find(action.ActorId),
                     Target = Find(action.TargetId),
                     Cards = cards,
                     Leaderboard = _leaders.Values.ToList(),
@@ -342,6 +375,8 @@ public sealed class BattlegroundsMatchReplay
 
     private sealed record StepInfo(MatchPhase Phase, MatchStepKind Kind, int Turn, int Seconds)
     {
+        public BgReplayCard? TransferCard { get; init; }
+
         public int ActorId { get; init; }
 
         public int TargetId { get; init; }

@@ -92,7 +92,9 @@ public sealed partial class BattlegroundsReplayRecorder
 
         if (received)
         {
-            Marker(string.Create(CultureInfo.InvariantCulture, $"M RECEIVE {shown.Id}"));
+            // A second E of the same card may follow. Keep the one that proves the arrival in hand.
+            Marker(string.Create(CultureInfo.InvariantCulture, $"M RECEIVE {shown.Id}"), line.ToString());
+            return;
         }
 
         PendingCard(shown.Id, line.ToString(), full: true);

@@ -37,7 +37,7 @@ public sealed class ReplayCosmeticsTests
             Summary = new ReplaySummary
             {
                 Mode = "Battlegrounds", BoardSkinId = -1, BartenderDbfId = int.MaxValue, BartenderCardId = "Player_Tag",
-                BoardSkins = [new(1, 4), null!, new(1, 25), new(2, -1), new(3, 40), new(1000, 3)],
+                BoardSkins = [new(1, 4), null!, new(1, 25), new(2, -1), new(3, 40), new(1, 46), new(1000, 3)],
             },
         };
         var upload = ReplayUpload.Prepare(ReplayFile.WriteBattlegrounds(header, new BattlegroundsReplayData(), ["T 1 0"]), CardDb.Empty);
@@ -46,6 +46,6 @@ public sealed class ReplayCosmeticsTests
         Assert.Null(saved.BoardSkinId);
         Assert.Null(saved.BartenderCardId);
         Assert.Null(saved.BartenderDbfId);
-        Assert.Equal([new ReplayBoardSkin(1, 4), new ReplayBoardSkin(3, 40)], saved.BoardSkins);
+        Assert.Equal([new ReplayBoardSkin(1, 46), new ReplayBoardSkin(3, 40)], saved.BoardSkins);
     }
 }

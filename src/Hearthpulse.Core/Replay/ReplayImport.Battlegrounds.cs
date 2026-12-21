@@ -25,7 +25,7 @@ public static partial class ReplayImport
         }
 
         var events = new List<string>(count);
-        var shown = new Dictionary<string, char>(StringComparer.Ordinal);
+        var shown = new Dictionary<string, (char Side, string Zone)>(StringComparer.Ordinal);
         var duos = header.Version >= ReplayFile.PartnerVersion && header.Summary?.Mode == "Duos";
         bool tavern = false, fight = false, opponentInView = false, offerLeaving = false;
         for (var i = 0; i < count; i++)
@@ -37,7 +37,7 @@ public static partial class ReplayImport
             }
 
             var t = line.Split(' ');
-            if (offerLeaving && !(t[0] == "X" && shown.TryGetValue(t[1], out var side) && side == 'B'))
+            if (offerLeaving && !(t[0] == "X" && shown.TryGetValue(t[1], out var side) && side.Side == 'B'))
             {
                 // Bob's offer leaves view when the combat starts: the X lines right after F keep the file's order, the
                 // cards it did not take away go now, before anything else of the fight is shown.
@@ -49,7 +49,7 @@ public static partial class ReplayImport
             {
                 case "F":
                     events.Add(line);
-                    offerLeaving = shown.ContainsValue('B');
+                    offerLeaving = shown.Values.Any(card => card.Side == 'B');
                     tavern = false;
                     fight = opponentInView = true;
                     continue;
@@ -61,8 +61,14 @@ public static partial class ReplayImport
                 case "R":
                     tavern = false;
                     break;
-                case "M" when t[1] is "PASS" or "RECEIVE" && (!duos || !tavern):
-                    return null;
+                case "M" when t[1] is "PASS" or "RECEIVE":
+                    if (!duos || !tavern || !BattlegroundsReplayGrammar.TransferMatches(t[1], t[2],
+                        shown.TryGetValue(t[2], out var previous) ? previous : null, body[i + 1]))
+                    {
+                        return null;
+                    }
+
+                    break;
                 case "T":
                     // The combat opponent and our Duos partner's table leave view by the next tavern.
                     LeaveView(events, shown, 'O');
@@ -75,7 +81,7 @@ public static partial class ReplayImport
                     // The partner's table only in a fight of a version 5 file: never their tavern.
                     continue;
                 case "E":
-                    shown[t[1]] = t[2][0];
+                    shown[t[1]] = (t[2][0], t[3]);
                     break;
                 case "X" or "Y" when !shown.Remove(t[1]):
                     continue;
@@ -102,9 +108,9 @@ public static partial class ReplayImport
     }
 
     /// <summary>Every card of <paramref name="side"/> still shown leaves view (<c>X</c>), by id: not in the dictionary's order, which removals shuffle.</summary>
-    private static void LeaveView(List<string> events, Dictionary<string, char> shown, char side)
+    private static void LeaveView(List<string> events, Dictionary<string, (char Side, string Zone)> shown, char side)
     {
-        foreach (var id in shown.Where(s => s.Value == side).Select(s => s.Key).OrderBy(id => int.Parse(id, CultureInfo.InvariantCulture)).ToList())
+        foreach (var id in shown.Where(s => s.Value.Side == side).Select(s => s.Key).OrderBy(id => int.Parse(id, CultureInfo.InvariantCulture)).ToList())
         {
             shown.Remove(id);
             events.Add("X " + id);

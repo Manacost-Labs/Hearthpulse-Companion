@@ -49,7 +49,9 @@ public sealed partial class BattlegroundsReplayRecorder
             && _shown.TryGetValue(entity.Id, out var shown) && shown is { Side: 'L', Zone: "HAND" })
         {
             EndStep(game);
-            Marker(string.Create(CultureInfo.InvariantCulture, $"M PASS {shown.Id}"));
+            _shown.Remove(entity.Id);
+            var id = shown.Id.ToString(CultureInfo.InvariantCulture);
+            Marker("M PASS " + id, "X " + id);
         }
         else if (from == partner && entity.Controller == game.LocalPlayerId && !_shown.ContainsKey(entity.Id))
         {
@@ -309,7 +311,7 @@ public sealed partial class BattlegroundsReplayRecorder
     }
 
     /// <summary>A step line: what is pending belongs to the step before it.</summary>
-    private void Marker(string line)
+    private void Marker(string line, string? transfer = null)
     {
         if (_game is { } game)
         {
@@ -317,7 +319,18 @@ public sealed partial class BattlegroundsReplayRecorder
         }
 
         Flush();
+        if (transfer is not null && _events.Count == MaxEvents - 1)
+        {
+            // Only the direction fits. Never leave a transfer id without its hand change.
+            line = line[..line.LastIndexOf(' ')] + " -";
+        }
+
         Write(line);
+        if (transfer is not null)
+        {
+            Write(transfer);
+        }
+
         _looseMove = false;
     }
 }

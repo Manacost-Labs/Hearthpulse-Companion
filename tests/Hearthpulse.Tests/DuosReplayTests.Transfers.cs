@@ -36,6 +36,22 @@ public sealed partial class DuosReplayTests
     }
 
     [Fact]
+    public void The_marker_keeps_the_received_card_even_when_it_moves_again_before_the_next_step()
+    {
+        var recorder = Run([.. DuosSetup(),
+            .. Entity(91, "BG25_011", Partner, "HAND", "MINION", "ZONE_POSITION=1"),
+            Tag(91, "CONTROLLER", Me), Tag(91, "ZONE", "PLAY"),
+        ]);
+        var text = recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData());
+        var shared = ReplayUpload.Prepare(text, CardDb.Empty);
+        Assert.NotNull(shared);
+        var receive = Assert.Single(BattlegroundsMatchReplay.Parse(shared)!.Frames, f => f.Kind == MatchStepKind.Receive);
+        Assert.Equal("BG25_011", receive.Actor?.CardId);
+        Assert.Equal("HAND", receive.Actor?.Zone);
+        Assert.Contains(receive.Cards, c => c is { CardId: "BG25_011", Zone: "PLAY" });
+    }
+
+    [Fact]
     public void A_controller_change_in_combat_or_bobs_shop_is_not_a_pass()
     {
         var recorder = Run([.. DuosSetup(),
@@ -78,6 +94,24 @@ public sealed partial class DuosReplayTests
         Assert.Contains(lines, e => e.Contains(" P PLAY 1 BG25_011 MINION", StringComparison.Ordinal));
         Assert.Contains(lines, e => e.Contains(" L PLAY 1 BGS_100 MINION", StringComparison.Ordinal));
         Assert.Single(lines, e => e.StartsWith("f ", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("E 9 B PLAY 1 BGS_004 MINION", "M PASS 9", "X 9")]
+    [InlineData("E 9 L PLAY 1 BGS_004 MINION", "M PASS 9", "X 9")]
+    [InlineData("E 9 L HAND 1 BGS_004 MINION", "M PASS 9", "X 8")]
+    [InlineData("E 9 L HAND 1 BGS_004 MINION", "M PASS 9", "M REFRESH -")]
+    [InlineData("E 9 L HAND 1 BGS_004 MINION", "M RECEIVE 9", "E 9 L HAND 1 BGS_039 MINION")]
+    [InlineData("V L RESOURCES_USED 3", "M RECEIVE 9", "E 9 B PLAY 1 BGS_039 MINION")]
+    [InlineData("V L RESOURCES_USED 3", "M RECEIVE 9", "E 10 L HAND 1 BGS_039 MINION")]
+    public void Transfers_with_an_id_must_match_the_change_of_our_hand(string before, string move, string after)
+    {
+        var header = new ReplayHeader { Summary = new ReplaySummary { Mode = "Duos" } };
+        var body = ReplayFile.WriteBattlegrounds(header, new BattlegroundsReplayData(), ["T 1 0", before, move, after]);
+        Assert.Null(ReplayImport.Sanitize(body, CardDb.Empty, out _));
+        var direct = BattlegroundsMatchReplay.Parse(body);
+        var transfer = Assert.Single(direct!.Frames, frame => frame.Kind is MatchStepKind.Pass or MatchStepKind.Receive);
+        Assert.Null(transfer.Actor);
     }
 
     [Theory]

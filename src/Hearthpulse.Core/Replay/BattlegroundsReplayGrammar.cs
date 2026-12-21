@@ -23,6 +23,19 @@ internal static partial class BattlegroundsReplayGrammar
     private const string SigilTag = "(?:BACON_EVOLUTION_CARD_ID|EXHAUSTED|QUEST_PROGRESS|QUEST_PROGRESS_TOTAL|TAG_SCRIPT_DATA_NUM_2|TAG_SCRIPT_DATA_NUM_3)";
     private const string At = " " + Small + " " + Card + " ";
 
+    // A transfer with an id is a pair. With no visible card, the marker contains only a direction and "-".
+    public static bool TransferMatches(string kind, string id, (char Side, string Zone)? previous, string next)
+    {
+        if (id == "-")
+        {
+            return true;
+        }
+
+        return kind == "PASS"
+            ? previous is ('L', "HAND") && next == "X " + id
+            : previous is null && next.StartsWith("E " + id + " L HAND ", StringComparison.Ordinal);
+    }
+
     /// <summary>True when <paramref name="line"/> is a Battlegrounds event line of format 4.</summary>
     public static bool IsLine(string line) => Line().IsMatch(line);
 

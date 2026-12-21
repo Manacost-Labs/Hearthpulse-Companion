@@ -107,9 +107,11 @@ rule:
   A direct controller change between our player and the partner in a recruit phase yields `M PASS n` before
   the local card leaves or `M RECEIVE n` before it arrives (`-` when no id is visible). There is no guess from a
   disappearing card or a new draw. A log without that evidence can still show the partner in combat.
+  For a known id, the next event must remove the local hand card (`X n`) or show a new one (`E n L HAND …`).
+  Import and sharing reject mismatched pairs. Direct playback never substitutes a stale card.
 - Battlegrounds summaries keep the first positive `boardSkinId`, observed combat choices as `boardSkins`
   (objects with `turn` and `id`), `bartenderDbfId` and, when available, `bartenderCardId`. They are optional.
-  The recorder ignores a zero reset between choices. A missing skin can use the pack's original board.
+  The recorder ignores a zero reset between choices. The last valid entry for each turn wins. A missing skin can use the pack's original board.
 - Format 2 (`HPR2`, events only) is still read: its games show as seen, without later reveals. Format 3 (`HPR3`) is
   read too: its Battlegrounds games have rounds and lobby but no steps (they cannot be rebuilt without the log). A log
   import of the same game replaces either with format 4 (`ReplayStore.Save` overwrites any file that is not of the

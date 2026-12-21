@@ -428,16 +428,16 @@ public static partial class ReplayImport
             return null;
         }
 
-        var clean = new List<ReplayBoardSkin>();
+        var clean = new SortedDictionary<int, ReplayBoardSkin>();
         foreach (var board in skins)
         {
-            if (board is { Turn: > 0 and <= 999, Id: > 0 and < 10_000_000 } && (clean.Count == 0 || clean[^1].Turn < board.Turn))
+            if (board is { Turn: > 0 and <= 999, Id: > 0 and < 10_000_000 })
             {
-                clean.Add(board);
+                clean[board.Turn] = board;
             }
         }
 
-        return clean.Count > 0 ? clean : null;
+        return clean.Count > 0 ? [.. clean.Values] : null;
     }
 
     private static IReadOnlyList<T> Safe<T>(IReadOnlyList<T>? list) => list ?? [];

@@ -59,4 +59,13 @@ public static class BoardShareScene
             Source = "scene",
         };
     }
+
+    /// <summary>The render scenes by PNG name: solo and Duos, each with a full board and with two minions.</summary>
+    public static IReadOnlyList<(string Name, GameRecord Game)> Scenes { get; } =
+    [
+        ("share-board-solo-7", Game(duos: false, minions: 7)),
+        ("share-board-solo-2", Game(duos: false, minions: 2)),
+        ("share-board-duos-7", Game(duos: true, minions: 7)),
+        ("share-board-duos-2", Game(duos: true, minions: 2)),
+    ];
 }

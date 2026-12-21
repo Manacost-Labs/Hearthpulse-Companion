@@ -11,8 +11,9 @@ namespace Hearthpulse.App;
 public partial class App
 {
     /// <summary>
-    /// Render group <c>baseline</c>: the main-window pages with the made-up games, and the overlay's moments on 16:9, 16:10
-    /// and 4:3 screens (<see cref="VisualBaseline"/>), as <c>tools/visual/visual_check.py</c> compares them.
+    /// Render group <c>baseline</c>: the main-window pages with the made-up games, the overlay's moments on 16:9, 16:10
+    /// and 4:3 screens and the final board picture (<see cref="VisualBaseline"/>), as <c>tools/visual/visual_check.py</c>
+    /// compares them.
     /// </summary>
     private async Task RenderBaselineAsync(string folder)
     {
@@ -40,6 +41,13 @@ public partial class App
         }
 
         _overlayViewModel.Update(LiveSnapshot.Empty, _cards, _settings, null);
+        foreach (var (name, game) in VisualBaseline.Pictures)
+        {
+            if (_mainViewModel.BoardShare(game) is { } share)
+            {
+                await RenderSharePictureAsync(share, folder, $"share-{name}.png");
+            }
+        }
     }
 
     /// <summary>

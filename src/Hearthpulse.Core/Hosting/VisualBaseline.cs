@@ -35,13 +35,10 @@ public static class VisualBaseline
     ];
 
     /// <summary>
-    /// Share pictures, each saved as <c>share-&lt;name&gt;.png</c> as "Save" writes it: <c>board</c>, the final board
-    /// picture of <see cref="BoardGame"/>.
+    /// The final board pictures, each saved as <c>share-&lt;name&gt;.png</c> as "Save" writes it: <c>board</c>, a solo
+    /// game's full board of seven (<see cref="BoardShareScene"/>).
     /// </summary>
-    public static IReadOnlyList<string> Pictures { get; } = ["board"];
-
-    /// <summary>The game of the <c>board</c> picture: solo, a full board of seven (<see cref="BoardShareScene"/>).</summary>
-    public static GameRecord BoardGame { get; } = BoardShareScene.Game(duos: false, minions: 7);
+    public static IReadOnlyList<(string Name, GameRecord Game)> Pictures { get; } = [("board", BoardShareScene.Game(duos: false, minions: 7))];
 
     /// <summary>
     /// The games the pages show, added to the empty copy of the fixture before they open: a Battlegrounds game and two

@@ -10,8 +10,9 @@ namespace Hearthpulse.Desktop;
 internal static partial class OffscreenRenderer
 {
     /// <summary>
-    /// Render group <c>baseline</c>: the main-window pages with the made-up games, and the overlay's moments on 16:9, 16:10
-    /// and 4:3 screens (<see cref="VisualBaseline"/>), as <c>tools/visual/visual_check.py</c> compares them.
+    /// Render group <c>baseline</c>: the main-window pages with the made-up games, the overlay's moments on 16:9, 16:10
+    /// and 4:3 screens and the final board picture (<see cref="VisualBaseline"/>), as <c>tools/visual/visual_check.py</c>
+    /// compares them.
     /// </summary>
     private static async Task RenderBaselineAsync(Window main, MainView view, AppHost host, string folder)
     {
@@ -39,5 +40,12 @@ internal static partial class OffscreenRenderer
         }
 
         host.Overlay.Update(LiveSnapshot.Empty, host.Cards, host.Settings, null);
+        foreach (var (name, game) in VisualBaseline.Pictures)
+        {
+            if (host.Main.BoardShare(game) is { } share)
+            {
+                await RenderSharePictureAsync(share, folder, $"share-{name}.png");
+            }
+        }
     }
 }

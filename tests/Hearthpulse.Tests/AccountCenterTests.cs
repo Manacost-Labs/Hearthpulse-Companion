@@ -250,7 +250,7 @@ public sealed class AccountCenterTests : IDisposable
 
         // Replays and crash reports, counted in the data folder.
         await vm.RefreshAccountCountsAsync();
-        Assert.StartsWith("You haven't uploaded any replays yet.", vm.AccountReplaysText, StringComparison.Ordinal);
+        Assert.Equal("No replays uploaded yet. In History, use the cloud on a game or above the list to upload several.", vm.AccountReplaysText);
         var uploads = new ReplayUploads(Path.Combine(_dir, "uploads.json"));
         var uploaded = new DateTime(2026, 11, 3, 12, 0, 0, DateTimeKind.Utc);
         uploads.Set("games/a.hpr", new ReplayUploadResult("abcdefghij", "https://site.test/r/abcdefghij", "t1") { UploadedAt = uploaded.AddDays(-1) });

@@ -476,7 +476,14 @@ public sealed class SimReplayTests
         ReplayedFight Replay(string key, SimSide side) =>
             SimReplay.Replay(key, fixture with { Ours = ours, Theirs = side }, FixtureCards.Value)!;
 
+        // The match page needs decisions only. Skipping the audit must never mark a fight as strict.
+        var page = FightReplay.Replay("a", fixture with { Ours = ours, Theirs = known }, FixtureCards.Value)!;
+        Assert.Null(page.Unsimulated);
+        Assert.Equal("unchecked", page.InputGroup);
+
         var strict = Replay("a", known);
+        Assert.Equal(strict.Decisions, page.Decisions);
+        Assert.Equal((strict.SimResult, strict.SimDamage), (page.SimResult, page.SimDamage));
         var missing = Replay("b", known with { Minions = flagged });
         var both = Replay("c", theirs with { Minions = flagged });
         Assert.All([strict, missing, both], fight => Assert.True(fight.Clean && fight.OutcomeMatches));

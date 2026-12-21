@@ -16,41 +16,15 @@ internal abstract class MultiHitShield : CombatEffect
     /// <summary>Hits one Divine Shield takes.</summary>
     protected abstract int Hits(Unit self);
 
-    public sealed class State
+    /// <summary>A captured count includes every bonus. Only a new or unrecorded shield starts at its innate strength.</summary>
+    internal static int Strength(Unit unit, int captured = 0)
     {
-        /// <summary>Hits left before the current shield breaks; 0 without a shield.</summary>
-        public int Remaining;
-    }
-
-    /// <summary>A shield with no hit count yet (captured, or given by another effect) starts with all of its hits.</summary>
-    public override void Refresh(Fight fight, Unit self)
-    {
-        var state = UnitState<State>.Of(self);
-        if (self.DivineShield && state.Remaining <= 0)
+        if (captured > 0) return captured;
+        foreach (var effect in unit.Effects)
         {
-            state.Remaining = Hits(self);
+            if (effect is MultiHitShield shield) return shield.Hits(unit);
         }
-    }
-
-    /// <summary>The engine removes the shield on a hit; hand it back while hits are left.</summary>
-    public override void OnFriendlyShieldLost(Fight fight, Unit self, Unit unit)
-    {
-        if (unit != self)
-        {
-            return;
-        }
-
-        var state = UnitState<State>.Of(self);
-        if (state.Remaining <= 0)
-        {
-            return;
-        }
-
-        if (--state.Remaining > 0 && self.IsOnBoard)
-        {
-            if (fight.Tracing) fight.Trace($"{self} Divine Shield holds ({state.Remaining} hits left)");
-            fight.KeepDivineShield(self);
-        }
+        return 1;
     }
 }
 

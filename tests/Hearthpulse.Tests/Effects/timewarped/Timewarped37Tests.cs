@@ -149,6 +149,45 @@ public sealed class Timewarped37Tests
     }
 
     [Fact]
+    public void The_captured_shield_keeps_all_three_hits_after_the_bubblebot_is_gone()
+    {
+        var shielded = Minion(1, 1, Keyword.DivineShield) with { ShieldHits = 3 };
+        var result = Fight(Side(shielded), Side(Minion(1, 3)), oursFirst: false);
+
+        Assert.Empty(result.Theirs);
+        var survivor = Assert.Single(result.Ours);
+        Assert.Equal((1, false, 0), (survivor.Health, survivor.DivineShield, survivor.ShieldHits));
+    }
+
+    [Theory]
+    [InlineData("", 2, 1)]
+    [InlineData("BG36_360t4", 1, 0)]
+    [InlineData("BG36_360t4", 2, 1)]
+    [InlineData("BG36_360t4", 3, 2)]
+    [InlineData("BG36_360t4", 5, 4)]
+    [InlineData("BG36_360t4", 0, 4)]
+    public void A_captured_total_replaces_the_bubblebot_and_innate_shield_counts(string id, int captured, int holds)
+    {
+        var shielded = Minion(0, 1, Keyword.DivineShield | Keyword.Taunt, id) with { ShieldHits = captured };
+        var bot = Card("BG37_Giant_172", 0, 8, Tribe.Mech, false);
+        var result = Fight(Side(shielded, bot), Side(Minion(1, 100)), oursFirst: false);
+
+        Assert.Equal(holds, result.Log.Count(line => line.Contains("Divine Shield holds", StringComparison.Ordinal)));
+        Assert.Equal(holds + 1, result.Log.Count(line => line.Contains("loses Divine Shield", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void A_copy_keeps_only_the_hits_still_left_on_the_shield()
+    {
+        var shielded = Minion(1, 1, Keyword.DivineShield) with { ShieldHits = 3 };
+        var copy = Assert.Single(Fight(Side(shielded), Side(Minion(1, 1)), oursFirst: false).Ours);
+        Assert.Equal((true, 2), (copy.DivineShield, copy.ShieldHits));
+        var next = Fight(Side(copy), Side(Minion(1, 3)), oursFirst: false);
+        Assert.Empty(next.Ours);
+        Assert.Empty(next.Theirs);
+    }
+
+    [Fact]
     public void Bubblebot_reads_which_neighbour_already_had_a_shield_from_the_captured_shield_value()
     {
         // Power.log 2026-12-15 12:24 L601814: the Bubblebot's Start of Combat sets DIVINE_SHIELD 3 on an Amalgam whose shield

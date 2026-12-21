@@ -1,4 +1,5 @@
 using Hearthpulse.Core.Battlegrounds.Effects;
+using Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 
 namespace Hearthpulse.Core.Battlegrounds;
 
@@ -38,7 +39,7 @@ public sealed class Unit
         Health = spec.Health;
         MaxHealth = Math.Max(spec.MaxHealth, spec.Health);
         Taunt = spec.Taunt;
-        DivineShield = spec.DivineShield;
+        ShieldHits = spec.DivineShield ? MultiHitShield.Strength(this, spec.ShieldHits) : 0;
         Poisonous = spec.Poisonous;
         Venomous = spec.Venomous;
         Reborn = spec.Reborn;
@@ -104,7 +105,17 @@ public sealed class Unit
 
     public bool Taunt { get; set; }
 
-    public bool DivineShield { get; set; }
+    internal int ShieldHits { get; set; }
+
+    public bool DivineShield
+    {
+        get => ShieldHits > 0;
+        set
+        {
+            if (!value) ShieldHits = 0;
+            else if (ShieldHits <= 0) ShieldHits = MultiHitShield.Strength(this);
+        }
+    }
 
     public bool Poisonous { get; set; }
 
@@ -238,6 +249,7 @@ public sealed class Unit
             Health = Health,
             Taunt = Taunt,
             DivineShield = DivineShield,
+            ShieldHits = ShieldHits,
             Poisonous = Poisonous,
             Venomous = Venomous,
             Reborn = Reborn,

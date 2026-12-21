@@ -1,5 +1,6 @@
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
+using Hearthpulse.Core.Share;
 using Hearthpulse.Core.Tracking;
 using Hearthpulse.Core.Tracking.Counters;
 
@@ -7,9 +8,9 @@ namespace Hearthpulse.Core.Hosting;
 
 /// <summary>
 /// The frames both renderers draw for the visual baselines (render group <c>baseline</c>, compared by
-/// <c>tools/visual/visual_check.py</c>): main-window pages with a few made-up games, and the overlay over two made-up
-/// game moments on game screens of three shapes. Rendered isolated on the fixture data folder (<c>tests/visual/data</c>),
-/// so they show the same on any PC and day.
+/// <c>tools/visual/visual_check.py</c>): main-window pages with a few made-up games, the overlay over two made-up
+/// game moments on game screens of three shapes, and share pictures. Rendered isolated on the fixture data folder
+/// (<c>tests/visual/data</c>), so they show the same on any PC and day.
 /// </summary>
 public static class VisualBaseline
 {
@@ -32,6 +33,15 @@ public static class VisualBaseline
         ("counters", cards => InGame("GT_RANKED") with { Constructed = CounterScene.Synthetic(cards) }),
         ("odds", _ => InGame("GT_BATTLEGROUNDS") with { Battlegrounds = CombatOddsScene.Synthetic() }),
     ];
+
+    /// <summary>
+    /// Share pictures, each saved as <c>share-&lt;name&gt;.png</c> as "Save" writes it: <c>board</c>, the final board
+    /// picture of <see cref="BoardGame"/>.
+    /// </summary>
+    public static IReadOnlyList<string> Pictures { get; } = ["board"];
+
+    /// <summary>The game of the <c>board</c> picture: solo, a full board of seven (<see cref="BoardShareScene"/>).</summary>
+    public static GameRecord BoardGame { get; } = BoardShareScene.Game(duos: false, minions: 7);
 
     /// <summary>
     /// The games the pages show, added to the empty copy of the fixture before they open: a Battlegrounds game and two

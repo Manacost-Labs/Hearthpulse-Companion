@@ -109,15 +109,20 @@ class PlayerPublishTests(unittest.TestCase):
 
     def test_legacy_files_are_scoped_to_the_registered_upgrade_and_known_builds(self):
         setup = (script.parent / "windows/hearthpulse.nsi").read_text(encoding="utf-8")
-        runtime = setup.split("!macro RecordOldRuntime ", 1)[1].split("!macroend", 1)[0]
-        self.assertIn('GetDLLVersion "$INSTDIR\\$3" $4 $5', runtime)
-        self.assertIn('${If} $4 = 0x000A0000', runtime)  # integer comparison, not string equality
-        self.assertIn('${AndIf} $5 = $6', runtime)
+        legacy = (script.parent / "windows/legacy_files.nsh").read_text(encoding="utf-8")
+        self.assertIn('!include "${__FILEDIR__}\\legacy_files.nsh"', setup)
         receipt = setup.split("Function RecordPlayerFiles\n", 1)[1].split("FunctionEnd", 1)[0]
-        for build in ["1326 50504", "1426 52326", "1526 53008"]:
-            self.assertIn("!insertmacro RecordOldRuntime " + build, receipt)
-        self.assertLess(receipt.index('$2 == $INSTDIR'), receipt.index("!insertmacro RecordOldRuntime"))
-        self.assertLess(receipt.index('FileClose $0'), receipt.index("!insertmacro RemoveOldSymbols"))
+        self.assertLess(receipt.index('$2 == $INSTDIR'), receipt.index("Call RemoveRetiredFiles"))
+        self.assertLess(receipt.index("FileClose $0"), receipt.index("Call RemoveRetiredFiles"))
+        self.assertIn("!insertmacro SkipRetiredEntries", setup)
+        for build in ["1326.50504", "1426.52326", "1526.53008"]:
+            self.assertIn(f'"mscordaccore_amd64_amd64_10.0.{build}.dll"', legacy)
+        cases = [row for row in legacy.splitlines() if row.lstrip().startswith("!insertmacro CheckRetired ")]
+        self.assertEqual(len(cases), 7)
+        for row in cases:
+            self.assertRegex(row, r" \d+ [0-9A-F]{64}$")
+        self.assertIn("bcrypt::BCryptHash", legacy)
+        self.assertIn("kernel32::SetFileInformationByHandle", legacy)
         self.assertNotIn('Delete "$INSTDIR\\Hearthpulse.pdb"', setup)
         self.assertNotIn('Delete "$INSTDIR\\Hearthpulse.Core.pdb"', setup)
 

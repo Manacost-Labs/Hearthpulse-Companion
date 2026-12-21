@@ -4,47 +4,63 @@
              xmlns:c="clr-namespace:Hearthpulse.App.Controls"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
              xmlns:st="clr-namespace:Hearthpulse.App.Main.SettingsTabs">
-    <!-- The Settings page: tabs General / Appearance / Overlay / Tracker / Stream / Account / Data / About (the last one
+    <!-- The Settings page: sections General / Appearance / Overlay / Tracker / Stream / Account / Data / About (the last one
          shown is kept in AppSettings.SettingsTab) and the search over them. Built on the first visit
-         (MainWindow.SettingsView); the window keeps its scrolling frame PageSettings and the logic (MainWindow.Settings.cs). -->
+         (MainWindow.SettingsView); the window keeps its scrolling frame PageSettings and the logic (MainWindow.Settings.cs).
+         Same tree as the Avalonia page in MainView.axaml. -->
     <UserControl.Resources>
-        <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
+        <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
-    <!-- One 780 column, left-aligned: the banner, the search, the tabs and their sections share both edges -->
-    <Grid Margin="40,0,40,120">
-    <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" MaxWidth="780" />
-    </Grid.ColumnDefinitions>
-    <StackPanel>
+    <StackPanel Margin="40,0,40,120">
         <c:PageBanner x:Name="Banner" Title="{i:Loc Settings.Title}" Subtitle="{i:Loc Banner.Settings.Subtitle}" Margin="0,0,0,24" />
-        <StackPanel MaxWidth="780">
 
-        <!-- Search over every tab; while a query is typed its matches replace the tabs -->
-        <st:SettingsSearchBox x:Name="SettingsSearchBar" />
+        <!-- The sections' list left of the open one, kept in view while it scrolls; on a narrow page (SettingsPage.xaml.cs)
+             the list becomes tiles over it -->
+        <Grid x:Name="SettingsLayout" SizeChanged="OnLayoutSize">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="NavColumn" Width="208" />
+                <ColumnDefinition x:Name="GapColumn" Width="24" />
+                <ColumnDefinition x:Name="ContentColumn" Width="*" MaxWidth="780" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-        <StackPanel x:Name="SettingsTabsArea" i:Motion.RevealOnShow="True" Visibility="{Binding SettingsSearching, Converter={StaticResource Vis}, ConverterParameter=!}">
-        <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Left" Margin="0,0,0,20">
-            <WrapPanel>
-                <RadioButton x:Name="SettingsTabGeneral" Style="{StaticResource Tab}" Content="{i:Loc Settings.Tab.General}" GroupName="SettingsTab" Tag="General" IsChecked="True" Checked="OnTab" />
-                <RadioButton x:Name="SettingsTabAppearance" Style="{StaticResource Tab}" Content="{i:Loc Settings.Tab.Appearance}" GroupName="SettingsTab" Tag="Appearance" Checked="OnTab" />
-                <RadioButton x:Name="SettingsTabOverlay" Style="{StaticResource Tab}" Content="{i:Loc Settings.Tab.Overlay}" GroupName="SettingsTab" Tag="Overlay" Checked="OnTab" />
-                <RadioButton x:Name="SettingsTabTracker" Style="{StaticResource Tab}" Content="{i:Loc Settings.Tab.Tracker}" GroupName="SettingsTab" Tag="Tracker" Checked="OnTab" />
-                <RadioButton x:Name="SettingsTabStream" Style="{StaticResource Tab}" Content="{i:Loc Stream.Tab}" GroupName="SettingsTab" Tag="Stream" Checked="OnTab" />
-                <RadioButton x:Name="SettingsTabAccount" Style="{StaticResource Tab}" Content="{i:Loc Settings.Tab.Account}" GroupName="SettingsTab" Tag="Account" Checked="OnTab" />
-                <RadioButton x:Name="SettingsTabData" Style="{StaticResource Tab}" Content="{i:Loc Settings.Tab.Data}" GroupName="SettingsTab" Tag="Data" Checked="OnTab" />
-                <RadioButton x:Name="SettingsTabAbout" Style="{StaticResource Tab}" Content="{i:Loc Settings.Tab.About}" GroupName="SettingsTab" Tag="About" Checked="OnTab" />
-            </WrapPanel>
-        </Border>
+            <!-- The list's cell is as tall as the open section, so the list stops at its end -->
+            <Grid x:Name="SettingsNavCell">
+                <UniformGrid x:Name="SettingsNavList" Columns="1" VerticalAlignment="Top" c:StickyHeader.IsEnabled="True"
+                             ButtonBase.Click="OnNavClick" AutomationProperties.Name="{i:Loc Settings.Nav.Name}">
+                    <RadioButton x:Name="SettingsTabGeneral" Style="{StaticResource SettingsNavItem}" Content="{i:Loc Settings.Tab.General}" GroupName="SettingsTab" Tag="General"
+                                 st:SettingsNav.Glyph="&#xF08BB;" st:SettingsNav.Note="{i:Loc Settings.Nav.General}" IsChecked="True" Checked="OnTab" />
+                    <RadioButton x:Name="SettingsTabAppearance" Style="{StaticResource SettingsNavItem}" Content="{i:Loc Settings.Tab.Appearance}" GroupName="SettingsTab" Tag="Appearance"
+                                 st:SettingsNav.Glyph="&#xF0E0C;" st:SettingsNav.Note="{i:Loc Settings.Nav.Appearance}" Checked="OnTab" />
+                    <RadioButton x:Name="SettingsTabOverlay" Style="{StaticResource SettingsNavItem}" Content="{i:Loc Settings.Tab.Overlay}" GroupName="SettingsTab" Tag="Overlay"
+                                 st:SettingsNav.Glyph="&#xF09FE;" st:SettingsNav.Note="{i:Loc Settings.Nav.Overlay}" Checked="OnTab" />
+                    <RadioButton x:Name="SettingsTabTracker" Style="{StaticResource SettingsNavItem}" Content="{i:Loc Settings.Tab.Tracker}" GroupName="SettingsTab" Tag="Tracker"
+                                 st:SettingsNav.Glyph="&#xF0199;" st:SettingsNav.Note="{i:Loc Settings.Nav.Tracker}" Checked="OnTab" />
+                    <RadioButton x:Name="SettingsTabStream" Style="{StaticResource SettingsNavItem}" Content="{i:Loc Stream.Tab}" GroupName="SettingsTab" Tag="Stream"
+                                 st:SettingsNav.Glyph="&#xF1720;" st:SettingsNav.Note="{i:Loc Settings.Nav.Stream}" Checked="OnTab" />
+                    <RadioButton x:Name="SettingsTabAccount" Style="{StaticResource SettingsNavItem}" Content="{i:Loc Settings.Tab.Account}" GroupName="SettingsTab" Tag="Account"
+                                 st:SettingsNav.Glyph="&#xF0B55;" st:SettingsNav.Note="{i:Loc Settings.Nav.Account}" Checked="OnTab" />
+                    <RadioButton x:Name="SettingsTabData" Style="{StaticResource SettingsNavItem}" Content="{i:Loc Settings.Tab.Data}" GroupName="SettingsTab" Tag="Data"
+                                 st:SettingsNav.Glyph="&#xF1632;" st:SettingsNav.Note="{i:Loc Settings.Nav.Data}" Checked="OnTab" />
+                    <RadioButton x:Name="SettingsTabAbout" Style="{StaticResource SettingsNavItem}" Content="{i:Loc Settings.Tab.About}" GroupName="SettingsTab" Tag="About"
+                                 st:SettingsNav.Glyph="&#xF02FD;" st:SettingsNav.Note="{i:Loc Settings.Nav.About}" Checked="OnTab" />
+                </UniformGrid>
+            </Grid>
 
-        <!-- The tabs follow the bar, each built when first shown (the others in the background once the page is drawn), in
-             this order: General (language, app), Appearance (theme gallery, accent, page background, corners, density,
-             size), Overlay (what is drawn over the game, its size, panel layout), Tracker (the Constructed deck tracker,
-             counters and mulligan), Stream (streamer mode and the OBS windows), Account (the hearthpulse.net sign-in), Data
-             (history, the data folder, where the numbers come from), About (version, updates, licences).
-             SettingsPage.xaml.cs -->
-        </StackPanel>
+            <StackPanel x:Name="SettingsContent" Grid.Column="2" MaxWidth="780">
+                <!-- Search over every section; while a query is typed its matches replace the section -->
+                <st:SettingsSearchBox x:Name="SettingsSearchBar" />
 
-        </StackPanel>
+                <!-- The sections, each built when first shown (the others in the background once the page is drawn), in the
+                     list's order: General (language, app, shortcuts), Appearance (theme, accent, interface, page background),
+                     Overlay (what is drawn over the game, its look, panel layout), Tracker (counters and mulligan), Stream
+                     (streamer mode and the OBS windows), Account (the hearthpulse.net sign-in), Data (what is sent, the data
+                     folder, where the numbers come from), About (version, updates, licences). SettingsPage.xaml.cs -->
+                <StackPanel x:Name="SettingsTabsArea" i:Motion.RevealOnShow="True" Visibility="{Binding SettingsSearching, Converter={StaticResource Vis}, ConverterParameter=!}" />
+            </StackPanel>
+        </Grid>
     </StackPanel>
-    </Grid>
 </UserControl>

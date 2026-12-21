@@ -25,15 +25,19 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
-        <!-- One card: the language first (its reset is this card's, SettingsGroups.General), then how the app starts and closes -->
-        <Border Classes="settingsSection">
+        <!-- The section's head: its name and the reset of its settings (SettingsGroups.General) -->
+        <DockPanel Classes="settingsHead">
+            <Button Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}"
+                    AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" Command="{Binding ResetSettingsGroup}"
+                    CommandParameter="{x:Static core:SettingsGroups.General}" />
+            <TextBlock Text="{i:Loc Settings.Tab.General}" Classes="h2 settingsHeadTitle" />
+        </DockPanel>
+
+        <!-- The language first, then how the app updates, starts and closes -->
+        <Border Classes="card settingsCard">
             <StackPanel>
-                <Grid Margin="0,0,0,12" ColumnDefinitions="*,Auto">
-                    <c:Ornament Text="{i:Loc Settings.App.Title}" Size="12" />
-                    <Button Grid.Column="1" Margin="12,0,0,0" Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}"
-                            AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" Command="{Binding ResetSettingsGroup}"
-                            CommandParameter="{x:Static core:SettingsGroups.General}" />
-                </Grid>
+                <c:Ornament Text="{i:Loc Settings.App.Title}" Size="13" />
+                <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.App.Note}" />
                 <!-- Each radio's Tag is applied in MainView.Settings.cs (ApplyChoice) -->
                 <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12" DataContext="{Binding Settings}" x:DataType="core:AppSettings">
                     <TextBlock Text="{i:Loc Settings.Language.Label}" Classes="settingLabel" ToolTip.Tip="{i:Loc Settings.Language.Caption}" />
@@ -64,9 +68,10 @@
 
         <!-- Every shortcut in one place (they were only in tips). The overlay's global ones show only once the host has
              registered them, with a note when another app holds the keys (MainView.UseShortcutTips). -->
-        <Border Name="ShortcutsCard" Classes="settingsSection" Margin="0,24,0,0">
+        <Border Name="ShortcutsCard" Classes="card settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Shortcuts.Title}" Size="12" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Shortcuts.Title}" Size="13" />
+                <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Shortcuts.Note}" />
                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
                     <TextBlock Text="{i:Loc Settings.Shortcuts.Pages}" Classes="settingLabel" TextWrapping="Wrap" Margin="0,0,16,0" />
                     <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center">

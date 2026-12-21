@@ -1,10 +1,95 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:m="using:Hearthpulse.UI.Main">
-    <!-- What the Settings tabs share: the "Advanced" disclosure and the per-group reset button. The WPF twin is
-         SettingsLook.xaml (AdvancedToggle, ResetButton). -->
-    <!-- Graphite settings: the flat section (Border.settingsSection), the pill CheckBox.switch and the 32 px inputs live
-         in the theme (Themes/Theme.axaml; review 11 promoted them from here), so the sidebar and the settings share one look -->
+        xmlns:m="using:Hearthpulse.UI.Main"
+        xmlns:st="using:Hearthpulse.UI.Main.SettingsTabs">
+    <!-- What the Settings page and its tabs share: the section buttons, the card, the "Advanced" disclosure and the
+         per-group reset button. The WPF twin is SettingsLook.xaml (SettingsNavItem, SettingsCard, AdvancedToggle,
+         ResetButton). -->
+
+    <!-- A section of the page in its list (MainView.axaml): the glyph, the name and under it what is inside
+         (SettingsNav.Glyph / Note); the open one on the selected plate with the accent bar, as the sidebar's page. As
+         tiles over a narrow page (the list's class tiles) the line under the name is left out. -->
+    <Style Selector="RadioButton.settingsNav">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Margin" Value="0,0,8,4" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+            </FocusAdornerTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent">
+                    <Border Name="Plate" CornerRadius="{StaticResource RadiusMedium}" />
+                    <Border Name="HoverLayer" CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Hover}" Opacity="0">
+                        <Border.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
+                            </Transitions>
+                        </Border.Transitions>
+                    </Border>
+                    <Border Name="Bar" Width="2" HorizontalAlignment="Left" Background="{StaticResource Accent}" Opacity="0" />
+                    <Grid ColumnDefinitions="28,*" Margin="12,8" DataContext="{Binding $parent[RadioButton]}" x:DataType="RadioButton">
+                        <TextBlock Name="Glyph" Classes="icon" Text="{Binding (st:SettingsNav.Glyph)}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <ContentPresenter Content="{TemplateBinding Content}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Name="Note" Classes="caption" Text="{Binding (st:SettingsNav.Note)}" FontWeight="Normal" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.settingsNav:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="RadioButton.settingsNav:pointerover /template/ Border#HoverLayer">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="RadioButton.settingsNav:pointerover /template/ TextBlock#Glyph">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="RadioButton.settingsNav:pressed /template/ Border#Plate">
+        <Setter Property="Background" Value="{StaticResource Pressed}" />
+    </Style>
+    <Style Selector="RadioButton.settingsNav:checked">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="RadioButton.settingsNav:checked /template/ Border#Plate">
+        <Setter Property="Background" Value="{StaticResource NavSelectedFill}" />
+    </Style>
+    <Style Selector="RadioButton.settingsNav:checked /template/ Border#Bar">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="RadioButton.settingsNav:checked /template/ TextBlock#Glyph">
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="UniformGrid.tiles > RadioButton.settingsNav /template/ TextBlock#Note">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- A group of settings: the Graphite card (Border.card), the next one 16 under it. Its head: the title (Ornament,
+         Size 13) with the card's reset button at the right where it has one, then one cardNote line on what the card is
+         for; its rows under that: the label left, the control right. -->
+    <Style Selector="Border.card.settingsCard">
+        <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+
+    <!-- A section's head over its cards: its name, and at the right the reset of its settings where it has them -->
+    <Style Selector="DockPanel.settingsHead">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+    <Style Selector="TextBlock.settingsHeadTitle">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
     <Style Selector="ToggleButton.advanced">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
@@ -29,6 +114,7 @@
         <Setter Property="Foreground" Value="{StaticResource Text}" />
     </Style>
     <Style Selector="Button.ghost.reset">
+        <Setter Property="DockPanel.Dock" Value="Right" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />

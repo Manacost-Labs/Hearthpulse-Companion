@@ -11,15 +11,18 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
+        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Appearance) -->
+        <DockPanel Style="{StaticResource SettingsHead}">
+            <Button Style="{StaticResource ResetButton}" Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Appearance}"
+                    AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" />
+            <TextBlock Text="{i:Loc Settings.Tab.Appearance}" Style="{StaticResource SettingsHeadTitle}" />
+        </DockPanel>
+
         <!-- Theme gallery: the preview follows the pointer and the keyboard, a click applies -->
-        <Border Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
+        <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <Grid Margin="0,0,0,12">
-                    <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Size="12" />
-                    <Button Style="{StaticResource ResetButton}" Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Appearance}"
-                            AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" />
-                </Grid>
-                <TextBlock Text="{i:Loc Settings.Gallery.Hint}" Style="{StaticResource CardNote}" Margin="0,0,0,12" />
+                <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Gallery.Hint}" Style="{StaticResource CardNote}" />
                 <ContentControl x:Name="Preview" Content="{Binding PreviewTheme}" ContentTemplate="{StaticResource GalleryPreview}" Focusable="False" Margin="0,0,0,16"
                                 AutomationProperties.Name="{i:Loc Settings.Gallery.Preview}" />
                 <ItemsControl x:Name="Gallery" ItemsSource="{Binding Themes}" Focusable="False" Margin="0,0,-8,0" MouseLeave="OnGalleryLeave"
@@ -40,8 +43,14 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Accent swatches over the theme -->
-                <TextBlock Text="{i:Loc Settings.Accent.Title}" Style="{StaticResource SettingGroup}" Margin="0,12,0,8" />
+            </StackPanel>
+        </Border>
+
+        <!-- Accent swatches over the theme, and the custom theme's three hues -->
+        <Border Style="{StaticResource SettingsCard}">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.Accent.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Accent.Note}" Style="{StaticResource CardNote}" />
                 <ItemsControl ItemsSource="{Binding AccentChoices}" Focusable="False">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -102,10 +111,11 @@
             </StackPanel>
         </Border>
 
-        <!-- The interface in one card, its size first -->
-        <Border Style="{StaticResource SettingsSection}">
+        <!-- The main window: its size, density, corners and motion -->
+        <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="12" Margin="0,0,0,16" />
+                <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Shape.Note}" Style="{StaticResource CardNote}" />
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="180" />
@@ -120,11 +130,11 @@
                 </Grid>
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Shape.Density}" Style="{StaticResource SettingLabel}" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" HorizontalAlignment="Left">
+                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Shape.Comfortable}" GroupName="Density" IsChecked="{Binding InterfaceComfortable}" />
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Shape.Compact}" GroupName="Density" IsChecked="{Binding InterfaceCompact}" />
@@ -133,24 +143,33 @@
                 </Grid>
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Shape.Corners}" Style="{StaticResource SettingLabel}" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" HorizontalAlignment="Left">
+                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Shape.Rounded}" GroupName="Corners" IsChecked="{Binding CornersRounded}" />
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Shape.Sharp}" GroupName="Corners" IsChecked="{Binding CornersSharp}" />
                         </StackPanel>
                     </Border>
                 </Grid>
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.App.ReduceMotion}" IsChecked="{Binding Settings.ReduceMotion}" ToolTip="{i:Loc Settings.App.ReduceMotionTip}" />
+            </StackPanel>
+        </Border>
+
+        <!-- The hero art in every page's banner -->
+        <Border Style="{StaticResource SettingsCard}">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.Background.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Background.Note}" Style="{StaticResource CardNote}" />
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{i:Loc Settings.Background.Title}" Style="{StaticResource SettingLabel}" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" HorizontalAlignment="Left">
+                    <TextBlock Text="{i:Loc Settings.Background.Choice}" Style="{StaticResource SettingLabel}" />
+                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Background.Auto}" GroupName="Background" IsChecked="{Binding BackgroundAuto}"
                                          ToolTip="{i:Loc Settings.Background.AutoTip}" />
@@ -159,7 +178,7 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-                <ItemsControl ItemsSource="{Binding BackgroundHeroes}" Focusable="False" Margin="180,0,0,4"
+                <ItemsControl ItemsSource="{Binding BackgroundHeroes}" Focusable="False" Margin="0,0,0,4"
                               Visibility="{Binding BackgroundChosen, Converter={StaticResource Vis}}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -182,7 +201,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Grid Margin="0,0,0,16" Visibility="{Binding BackgroundOff, Converter={StaticResource Vis}, ConverterParameter=!}">
+                <Grid Visibility="{Binding BackgroundOff, Converter={StaticResource Vis}, ConverterParameter=!}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
@@ -193,7 +212,6 @@
                             SmallChange="0.05" LargeChange="0.25" AutomationProperties.Name="{i:Loc Settings.Background.Strength}" />
                     <TextBlock Grid.Column="2" Text="{Binding BackgroundIntensityText}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                 </Grid>
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.App.ReduceMotion}" IsChecked="{Binding Settings.ReduceMotion}" ToolTip="{i:Loc Settings.App.ReduceMotionTip}" />
             </StackPanel>
         </Border>
     </StackPanel>

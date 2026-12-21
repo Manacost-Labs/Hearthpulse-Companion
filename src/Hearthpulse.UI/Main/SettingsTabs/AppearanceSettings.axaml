@@ -19,16 +19,19 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
+        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Appearance) -->
+        <DockPanel Classes="settingsHead">
+            <Button Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}"
+                    AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" Command="{Binding ResetSettingsGroup}"
+                    CommandParameter="{x:Static core:SettingsGroups.Appearance}" />
+            <TextBlock Text="{i:Loc Settings.Tab.Appearance}" Classes="h2 settingsHeadTitle" />
+        </DockPanel>
+
         <!-- Theme gallery: the preview follows the pointer and the keyboard, a click applies -->
-        <Border Classes="settingsSection" Margin="0,0,0,24">
+        <Border Classes="card settingsCard">
             <StackPanel>
-                <Grid Margin="0,0,0,12" ColumnDefinitions="*,Auto">
-                    <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Size="12" />
-                    <Button Grid.Column="1" Margin="12,0,0,0" Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}"
-                            AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" Command="{Binding ResetSettingsGroup}"
-                            CommandParameter="{x:Static core:SettingsGroups.Appearance}" />
-                </Grid>
-                <TextBlock Text="{i:Loc Settings.Gallery.Hint}" Classes="caption cardNote" Margin="0,0,0,12" />
+                <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Gallery.Hint}" Classes="caption cardNote" />
                 <ContentControl Name="Preview" Content="{Binding PreviewTheme}" ContentTemplate="{StaticResource GalleryPreview}" Focusable="False" Margin="0,0,0,16"
                                 Classes="wide" AutomationProperties.Name="{i:Loc Settings.Gallery.Preview}" />
                 <ItemsControl Name="Gallery" ItemsSource="{Binding Themes}" Margin="0,0,-8,0" PointerExited="OnGalleryLeave">
@@ -48,8 +51,14 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Accent swatches over the theme -->
-                <TextBlock Text="{i:Loc Settings.Accent.Title}" Classes="label settingGroup" Margin="0,12,0,8" />
+            </StackPanel>
+        </Border>
+
+        <!-- Accent swatches over the theme, and the custom theme's three hues -->
+        <Border Classes="card settingsCard">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.Accent.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Accent.Note}" Classes="caption cardNote" />
                 <ItemsControl ItemsSource="{Binding AccentChoices}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -98,10 +107,11 @@
             </StackPanel>
         </Border>
 
-        <!-- The interface in one card, its size first -->
-        <Border Classes="settingsSection">
+        <!-- The main window: its size, density, corners and motion -->
+        <Border Classes="card settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="12" Margin="0,0,0,16" />
+                <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Shape.Note}" Classes="caption cardNote" />
                 <Grid ColumnDefinitions="180,*,56" Margin="0,0,0,12">
                     <TextBlock Text="{i:Loc Settings.Shape.Scale}" Classes="settingLabel" ToolTip.Tip="{i:Loc Settings.Shape.ScaleTip}" />
                     <Slider Grid.Column="1" Minimum="{x:Static core:AppSettings.MinInterfaceScale}" Maximum="{x:Static core:AppSettings.MaxInterfaceScale}"
@@ -131,8 +141,17 @@
                         </WrapPanel>
                     </Border>
                 </Grid>
+                <CheckBox Classes="switch" Content="{i:Loc Settings.App.ReduceMotion}" IsChecked="{Binding Settings.ReduceMotion}" ToolTip.Tip="{i:Loc Settings.App.ReduceMotionTip}" />
+            </StackPanel>
+        </Border>
+
+        <!-- The hero art in every page's banner -->
+        <Border Classes="card settingsCard">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.Background.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Background.Note}" Classes="caption cardNote" />
                 <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
-                    <TextBlock Text="{i:Loc Settings.Background.Title}" Classes="settingLabel" />
+                    <TextBlock Text="{i:Loc Settings.Background.Choice}" Classes="settingLabel" />
                     <Border Classes="segmentBar choice">
                         <WrapPanel>
                             <RadioButton Classes="segment" Content="{i:Loc Settings.Background.Auto}" GroupName="Background" IsChecked="{Binding BackgroundAuto, Mode=OneWay}"
@@ -162,13 +181,12 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Grid ColumnDefinitions="180,*,56" Margin="0,0,0,16" IsVisible="{Binding !BackgroundOff}">
+                <Grid ColumnDefinitions="180,*,56" IsVisible="{Binding !BackgroundOff}">
                     <TextBlock Text="{i:Loc Settings.Background.Strength}" Classes="settingLabel" />
                     <Slider Grid.Column="1" Minimum="{x:Static core:AppSettings.MinBackgroundIntensity}" Maximum="1" Value="{Binding BackgroundIntensity}"
                             SmallChange="0.05" LargeChange="0.25" AutomationProperties.Name="{i:Loc Settings.Background.Strength}" />
                     <TextBlock Grid.Column="2" Text="{Binding BackgroundIntensityText}" Classes="caption" HorizontalAlignment="Right" VerticalAlignment="Center" />
                 </Grid>
-                <CheckBox Classes="switch" Content="{i:Loc Settings.App.ReduceMotion}" IsChecked="{Binding Settings.ReduceMotion}" ToolTip.Tip="{i:Loc Settings.App.ReduceMotionTip}" />
             </StackPanel>
         </Border>
     </StackPanel>

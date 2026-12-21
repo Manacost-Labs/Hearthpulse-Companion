@@ -1,0 +1,17 @@
+{
+  "Settings.Nav.Name": "Settings sections",
+  "Settings.Nav.General": "Language, startup, keys",
+  "Settings.Nav.Appearance": "Theme, colour, size",
+  "Settings.Nav.Overlay": "Panels over the game",
+  "Settings.Nav.Tracker": "Counters and mulligan",
+  "Settings.Nav.Stream": "Streamer mode, OBS",
+  "Settings.Nav.Account": "hearthpulse.net sign-in",
+  "Settings.Nav.Data": "Sharing, folder, files",
+  "Settings.Nav.About": "Version and updates",
+  "Settings.App.Note": "Language, updates, starting and closing.",
+  "Settings.Shortcuts.Note": "Keys for pages and the overlay.",
+  "Settings.Accent.Note": "The colour of buttons, links and highlights.",
+  "Settings.Shape.Note": "Size, density and shape of the main window.",
+  "Settings.Background.Note": "Art behind each page's title.",
+  "Settings.Background.Choice": "Hero"
+}

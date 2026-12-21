@@ -1,0 +1,17 @@
+{
+  "Settings.Nav.Name": "Разделы настроек",
+  "Settings.Nav.General": "Язык, запуск, клавиши",
+  "Settings.Nav.Appearance": "Тема, цвет, размер",
+  "Settings.Nav.Overlay": "Панели поверх игры",
+  "Settings.Nav.Tracker": "Счётчики и муллиган",
+  "Settings.Nav.Stream": "Режим стримера, OBS",
+  "Settings.Nav.Account": "Вход на hearthpulse.net",
+  "Settings.Nav.Data": "Отправка, папка, файлы",
+  "Settings.Nav.About": "Версия и обновления",
+  "Settings.App.Note": "Язык, обновления, запуск и закрытие.",
+  "Settings.Shortcuts.Note": "Клавиши для страниц и оверлея.",
+  "Settings.Accent.Note": "Цвет кнопок, ссылок и выделения.",
+  "Settings.Shape.Note": "Размер, плотность и форма главного окна.",
+  "Settings.Background.Note": "Арт за названием каждой страницы.",
+  "Settings.Background.Choice": "Герой"
+}

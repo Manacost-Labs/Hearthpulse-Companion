@@ -1,10 +1,10 @@
 {
-  "Report.Card.Title": "Feedback",
-  "Report.Card.Text": "Found a bug or wrong numbers? Save a diagnostics archive and attach it to an issue on GitHub. Hearthpulse sends nothing by itself.",
+  "Report.Card.Title": "Diagnostics archive",
+  "Report.Card.Text": "For a bug that takes the logs to work out, save a diagnostics archive and attach it to an issue on GitHub. Hearthpulse never sends the archive itself. A short message is quicker through Feedback in the sidebar.",
   "Report.Open": "Report a problem",
   "Report.OpenTip": "Shows what goes into the archive, then saves it where you choose",
   "Report.Title": "Report a problem",
-  "Report.Intro": "Hearthpulse puts together an archive that shows us what happened. Save it and attach it to an issue on GitHub. Hearthpulse sends nothing by itself.",
+  "Report.Intro": "Hearthpulse puts together an archive that shows us what happened. Save it and attach it to an issue on GitHub. Hearthpulse never sends the archive itself.",
   "Report.Contents": "In the archive",
   "Report.Loading": "Listing the files…",
   "Report.Total": "{0} file, {1} before compression|{0} files, {1} before compression",

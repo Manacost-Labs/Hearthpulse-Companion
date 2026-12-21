@@ -80,11 +80,16 @@ internal static class SimReplayBench
         }
 
         var fights = games.SelectMany(g => g.Fights).ToList();
-        // HP_REPLAY_DUMP=<part of a fight key>: that fight's transcript, boards and the engine's own trace.
+        var replayed = fights.Select(f => SimReplay.Replay(f.Key, f.Fight, cards)).OfType<ReplayedFight>().ToList();
+        // HP_REPLAY_DUMP=<suffix of a fight key> or "failed" for every divergence, including a different hero hit.
         if (Environment.GetEnvironmentVariable("HP_REPLAY_DUMP") is { Length: > 0 } dump)
         {
-            foreach (var f in fights.Where(f => f.Key.EndsWith(dump, StringComparison.Ordinal)))
+            var failed = dump == "failed"
+                ? replayed.Where(f => !f.Clean || !f.OutcomeMatches).Select(f => f.Key).ToHashSet(StringComparer.Ordinal)
+                : null;
+            foreach (var f in fights.Where(f => failed?.Contains(f.Key) ?? f.Key.EndsWith(dump, StringComparison.Ordinal)))
             {
+                Console.WriteLine($"[dump] fight {f.Key}");
                 foreach (var line in SimReplay.Dump(f.Fight, cards))
                 {
                     Console.WriteLine($"[dump] {line}");
@@ -92,7 +97,6 @@ internal static class SimReplayBench
             }
         }
 
-        var replayed = fights.Select(f => SimReplay.Replay(f.Key, f.Fight, cards)).OfType<ReplayedFight>().ToList();
         var lines = new List<string>
         {
             string.Create(CultureInfo.InvariantCulture,

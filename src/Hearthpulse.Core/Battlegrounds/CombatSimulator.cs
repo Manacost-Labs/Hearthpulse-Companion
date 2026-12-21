@@ -99,33 +99,6 @@ public sealed partial record SimMinion(
         | (Venomous ? Keyword.Venomous : 0) | (Reborn ? Keyword.Reborn : 0) | (Stealth ? Keyword.Stealth : 0)
         | (Resilient ? Keyword.Resilient : 0)
         | (AttacksPerTurn >= 4 ? Keyword.MegaWindfury : AttacksPerTurn >= 2 ? Keyword.Windfury : 0);
-
-    /// <summary>
-    /// A minion with the given printed stats and keywords: a token an effect summons, or a test minion.
-    /// Base stats and keywords are the given ones.
-    /// </summary>
-    public static SimMinion Create(string cardId, int attack, int health, Tribe tribes = Tribe.None, Keyword keywords = Keyword.None,
-                                   bool golden = false, CardMechanic mechanics = CardMechanic.None) =>
-        new(attack, health,
-            (keywords & Keyword.Taunt) != 0,
-            (keywords & Keyword.DivineShield) != 0,
-            (keywords & Keyword.Poisonous) != 0,
-            (keywords & Keyword.Venomous) != 0,
-            (keywords & Keyword.Reborn) != 0,
-            Traits.AttacksPerTurn(keywords),
-            (keywords & Keyword.Stealth) != 0,
-            attack,
-            false)
-        {
-            CardId = cardId,
-            Golden = golden,
-            Tribes = tribes,
-            MaxHealth = health,
-            BaseHealth = health,
-            BaseKeywords = keywords,
-            Mechanics = mechanics,
-            Resilient = (keywords & Keyword.Resilient) != 0,
-        };
 }
 
 /// <summary>

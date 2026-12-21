@@ -67,6 +67,33 @@ public sealed partial record SimMinion
     internal bool ShowsGameBonuses { get; init; }
 
     /// <summary>
+    /// A minion with the given printed stats and keywords: a token an effect summons, or a test minion.
+    /// Base stats and keywords are the given ones.
+    /// </summary>
+    public static SimMinion Create(string cardId, int attack, int health, Tribe tribes = Tribe.None, Keyword keywords = Keyword.None,
+                                   bool golden = false, CardMechanic mechanics = CardMechanic.None) =>
+        new(attack, health,
+            (keywords & Keyword.Taunt) != 0,
+            (keywords & Keyword.DivineShield) != 0,
+            (keywords & Keyword.Poisonous) != 0,
+            (keywords & Keyword.Venomous) != 0,
+            (keywords & Keyword.Reborn) != 0,
+            Traits.AttacksPerTurn(keywords),
+            (keywords & Keyword.Stealth) != 0,
+            attack,
+            false)
+        {
+            CardId = cardId,
+            Golden = golden,
+            Tribes = tribes,
+            MaxHealth = health,
+            BaseHealth = health,
+            BaseKeywords = keywords,
+            Mechanics = mechanics,
+            Resilient = (keywords & Keyword.Resilient) != 0,
+        };
+
+    /// <summary>
     /// What Reborn brings back: a fresh copy of the card with its printed Attack, 1 Health and its printed keywords
     /// (not buffs, not enchantments), golden if the minion was golden, without Reborn. Its maximum Health is the printed
     /// Health, so it is a damaged minion (Power.log: HEALTH = printed, DAMAGE = printed - 1; rules-evidence 4e, 12 copies).

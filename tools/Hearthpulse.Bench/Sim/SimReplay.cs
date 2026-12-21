@@ -240,11 +240,11 @@ internal static class SimReplay
         foreach (var (name, side) in new[] { ("ours", fight.Ours), ("theirs", fight.Theirs) })
         {
             // The side's player-level inputs: Deity, trinkets, exact and hidden player values, estimates.
+            yield return string.Create(CultureInfo.InvariantCulture, $"hero {name}: {side.HeroCardId} tier {side.TavernTier}, power {side.HeroPowerCardId}, player {side.PlayerId}");
             yield return $"inputs {name}: extras [{string.Join(", ", side.Extras)}]; deity tags [{Pairs(side.Tags.Where(t => t.Key.StartsWith("BACON_OLD_GOD", StringComparison.Ordinal)))}]; awakening {side.DeityAwakening?.Progress}/{side.DeityAwakening?.Total}; hidden [{Pairs(side.HiddenTags)}]; estimates [{string.Join(", ", side.Estimates.Select(e => string.Create(CultureInfo.InvariantCulture, $"{e.Input} {e.Value1}/{e.Value2}")))}]";
         }
 
         yield return string.Create(CultureInfo.InvariantCulture, $"first: {fight.OursFirst} #{fight.FirstAttackerEntityId}; complete {transcript.Complete} ({transcript.Ending})");
-        var boards = transcript.Boards.ToDictionary(b => b.Event, b => b);
         var depth = 0;
         for (var i = 0; i <= transcript.Events.Count; i++)
         {

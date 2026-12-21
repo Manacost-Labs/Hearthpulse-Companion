@@ -70,6 +70,24 @@ public sealed class StatsXamlLoadTests
             });
         }
 
+        // Games of the same deck with their cards saved: the card table lists only the cards that were in hand in enough of them.
+        for (var i = 0; i < DeckDetails.SmallSample; i++)
+        {
+            history.Add(new GameRecord
+            {
+                Key = "stats-xaml-cards-" + i,
+                StartedAt = DateTime.Now.AddMinutes(-40 + (i * 10)),
+                EndedAt = DateTime.Now.AddMinutes(-32 + (i * 10)),
+                Mode = "Ranked", GameType = "GT_RANKED", Format = "FT_STANDARD",
+                Result = i % 2 == 0 ? "Win" : "Loss",
+                PlayerClass = "MAGE", OpponentClass = "WARRIOR", DeckName = "Load deck",
+                DeckCode = DeckLookContractTests.Code((1001, 2), (1002, 2), (1003, 1), (1004, 1)),
+                Mulligan = GameCards.MulliganJson(new MulliganFacts(["CARD_A", "CARD_B"], [], [])),
+                CardsDrawn = GameCards.TurnsJson([new CardTurn("CARD_C", 3)]),
+                CardsPlayed = GameCards.TurnsJson([new CardTurn("CARD_A", 1), new CardTurn("CARD_B", 2)]),
+            });
+        }
+
         var main = new MainViewModel(history, new AppSettings(), TestApp.Data);
         var refresh = main.RefreshAsync();
         PumpUntil(() => refresh.IsCompleted);
@@ -107,6 +125,7 @@ public sealed class StatsXamlLoadTests
         page.UpdateLayout();
         PumpUntil(() => true);
         page.UpdateLayout();
+        Assert.NotEmpty(deck.PerformanceRows);
         CheckRows(page, deck.PerformanceRows);
     }
 

@@ -54,7 +54,6 @@ public sealed partial class DeckDetailsViewModel : Observable
     private IReadOnlyList<StatTile> _tiles = [];
     private IReadOnlyList<StatTile> _moreTiles = [];
     private bool _mulliganAllColumns;
-    private bool _cardsAllColumns;
     private IReadOnlyList<IChartValue> _chart = [];
     private IReadOnlyList<int> _lengthWins = [];
     private IReadOnlyList<int> _lengthLosses = [];
@@ -62,9 +61,12 @@ public sealed partial class DeckDetailsViewModel : Observable
     private IReadOnlyList<DeckMatchupRow> _matchups = [];
     private IReadOnlyList<DeckCardStatRow> _cardRows = [];
     private IReadOnlyList<DeckCardStatRow> _mulliganRows = [];
+    private IReadOnlyList<DeckCardStatRow> _cardTableRows = [];
     private IReadOnlyList<DeckCardStatRow> _performanceRows = [];
     private string _mulliganNote = string.Empty;
-    private string _cardsNote = string.Empty;
+    private string _cardsIntro = string.Empty;
+    private string _cardsEmpty = string.Empty;
+    private string _cardsFootnote = string.Empty;
     private IReadOnlyList<DeckVersionRow> _versions = [];
     private IReadOnlyList<DeckSuggestionRow> _suggestionRows = [];
     private bool _renaming;
@@ -93,7 +95,8 @@ public sealed partial class DeckDetailsViewModel : Observable
         });
         MatchupSort = new TableSort("Games", Rebuild, "Name");
         MulliganSort = new TableSort("Card", () => MulliganRows = MulliganSort!.Apply(_cardRows, (r, c) => r.SortValue(c)), "Card");
-        CardsSort = new TableSort("Card", () => PerformanceRows = CardsSort!.Apply(_cardRows, (r, c) => r.SortValue(c)), "Card");
+        // The card table opens on its last column: the best cards first.
+        CardsSort = new TableSort("VsDeck", () => PerformanceRows = CardsSort!.Apply(_cardTableRows, (r, c) => r.SortValue(c)), "Card");
         StartRename = new RelayCommand(() =>
         {
             EditName = _family?.Name ?? string.Empty;
@@ -164,7 +167,7 @@ public sealed partial class DeckDetailsViewModel : Observable
     /// </summary>
     public TableSort MulliganSort { get; }
 
-    /// <summary>The card table's column heads: "Card", "Drawn", "DrawnWinRate", "Played", "PlayedWinRate", "AverageTurn".</summary>
+    /// <summary>The card table's column heads: "Card", "Drawn", "DrawnWinRate", "PlayedWinRate", "VsDeck" (the opening one).</summary>
     public TableSort CardsSort { get; }
 
     /// <summary>Saves <see cref="EditName"/> as the deck's name.</summary>
@@ -244,9 +247,6 @@ public sealed partial class DeckDetailsViewModel : Observable
     /// <summary>The mulligan table's rarely read columns (win rate if replaced, the meta's keep rate and win rate); off by default.</summary>
     public bool MulliganAllColumns { get => _mulliganAllColumns; set => Set(ref _mulliganAllColumns, value); }
 
-    /// <summary>The card table's rarely read columns (played, win rate if played, average turn); off by default.</summary>
-    public bool CardsAllColumns { get => _cardsAllColumns; set => Set(ref _cardsAllColumns, value); }
-
     public IReadOnlyList<IChartValue> Chart { get => _chart; private set => Set(ref _chart, value); }
 
     public IReadOnlyList<int> LengthWins { get => _lengthWins; private set => Set(ref _lengthWins, value); }
@@ -265,12 +265,19 @@ public sealed partial class DeckDetailsViewModel : Observable
     /// <summary>The mulligan table: <see cref="CardRows"/> in <see cref="MulliganSort"/> order.</summary>
     public IReadOnlyList<DeckCardStatRow> MulliganRows { get => _mulliganRows; private set => Set(ref _mulliganRows, value); }
 
-    /// <summary>The card table: <see cref="CardRows"/> in <see cref="CardsSort"/> order.</summary>
+    /// <summary>The card table: the cards of <see cref="CardRows"/> that were in hand in enough games, in <see cref="CardsSort"/> order.</summary>
     public IReadOnlyList<DeckCardStatRow> PerformanceRows { get => _performanceRows; private set => Set(ref _performanceRows, value); }
 
     public string MulliganNote { get => _mulliganNote; private set => Set(ref _mulliganNote, value); }
 
-    public string CardsNote { get => _cardsNote; private set => Set(ref _cardsNote, value); }
+    /// <summary>The line over the card table: what it is for, and the win rate its last column is measured against.</summary>
+    public string CardsIntro { get => _cardsIntro; private set => Set(ref _cardsIntro, value); }
+
+    /// <summary>What stands in the card table's place while it has no rows (no game saved its cards, or none was in hand often enough); empty with rows.</summary>
+    public string CardsEmpty { get => _cardsEmpty; private set => Set(ref _cardsEmpty, value); }
+
+    /// <summary>Under the card table: how many cards it leaves out for too few games; empty when it leaves none out.</summary>
+    public string CardsFootnote { get => _cardsFootnote; private set => Set(ref _cardsFootnote, value); }
 
     public IReadOnlyList<DeckVersionRow> Versions { get => _versions; private set => Set(ref _versions, value); }
 

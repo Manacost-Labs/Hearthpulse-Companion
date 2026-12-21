@@ -154,9 +154,15 @@ public sealed partial class CollectionContractTests
             Assert.Contains(build.Name, texts);
             Assert.Contains(CollectionFixture.LongName, texts);
             Assert.All(build.Missing, m => Assert.Contains(m.Price, texts));
-            Assert.Contains(build.Total, texts);
-            Assert.Contains(model.CollectionStatus, texts);
             Assert.Equal(build.Name, AutomationProperties.GetName((ContentControl)page.FindName("DeckBuild")));
+            // The reason, the sum and the status line are the block's help text, not lines of it.
+            var help = Assert.IsType<string>(block.ToolTip);
+            Assert.Equal(model.DeckPage.CollectionHelp, help);
+            Assert.DoesNotContain(build.Total, texts);
+            Assert.DoesNotContain(model.CollectionStatus, texts);
+            Assert.Contains(build.Tip, help, StringComparison.Ordinal);
+            Assert.Contains(build.Total, help, StringComparison.Ordinal);
+            Assert.Contains(model.CollectionStatus, help, StringComparison.Ordinal);
 
             // A new collection reaches the open page: with dust for everything the label changes.
             model.SetCollection(CollectionFixture.Collection(dust: 5000));
@@ -164,12 +170,11 @@ public sealed partial class CollectionContractTests
             Assert.Equal("CraftableNow", model.DeckPage.Collection.Build!.Kind);
             Assert.Contains(model.DeckPage.Collection.Build.Name, Descendants(block).OfType<TextBlock>().Where(t => t.IsVisible).Select(t => t.Text));
 
-            // None: the status line alone.
+            // None: no label, so no block (what the collection lacks is the Collection page's to say).
             model.SetCollection(null);
             Pump();
-            Assert.False(((ContentControl)page.FindName("DeckBuild")).IsVisible);
-            Assert.False(((ContentControl)page.FindName("DeckMissing")).IsVisible);
-            Assert.Equal(Loc.T("Collection.Status.None"), ((TextBlock)page.FindName("DeckCollectionStatus")).Text);
+            Assert.False(block.IsVisible);
+            Assert.Equal(string.Empty, model.DeckPage.CollectionHelp);
         }
         finally
         {

@@ -339,8 +339,10 @@ Both apps show the same, from shared view models (`Presentation/Main/MainViewMod
 The hosts hand the view model `GameSession.Collection` at start and on every `CollectionChanged`, on the UI thread
 (`App.Collection.cs`, `AppHost.Collection.cs`).
 
-**Where.** The own deck page: a block "Collection" under the deck list with the label of the main version, its
-missing cards and the status line; and the Collection page ([collection-page.md](collection-page.md)). Until
+**Where.** The own deck page: a block "Collection" under the deck list with the label of the main version and its
+first five missing cards ("and N more cards" for the rest). The reason, the whole list, the sum and the status line are
+the block's tooltip and help text (`DeckDetailsViewModel.CollectionHelp`), not lines of it; a deck with no label has no
+block. And the Collection page ([collection-page.md](collection-page.md)). Until
 2026-12-06 the label also stood under the top decks of the Standard and Wild pages, with a "Can build" filter and an
 order by missing dust; the owner removed those community tabs (the app shows the player's own statistics, the tier
 lists are on the site).
@@ -358,8 +360,8 @@ lists are on the site).
 The words and the glyph carry the meaning; no colour is used for it. `Estimated` adds the mark "estimate" / «оценка»
 and the reason in the label's help text (another printing in the collection; a card the game hands out). The label's
 accessible name is the label with its marks, its help text and tooltip the reason. The missing cards are listed
-under it: a missing card shows its name ("2 × Name"), its price ("2 × 400 dust", or "can't be crafted") and what
-makes it an estimate.
+under it: a missing card shows its name ("2 × Name") and its price ("2 × 400 dust", or "can't be crafted"); what
+makes it an estimate is in its tooltip.
 Copies are counted as `OwnedCopies.Total`: the split by finish is not shown anywhere (`CollectionMarkupTests`).
 
 **Two dust numbers, told apart.** The label of a deck that lacks dust names what is **lacking** (`DustShort`: "400 dust short"). Its reason puts all of it in one sentence:
@@ -372,7 +374,7 @@ that is null (`CraftableNow` without `DustNeeded` or `DustAvailable`, `NeedsDust
 label, like `Unknown`. Core gives these numbers for these
 states today; the views do not depend on it.
 
-**Why a deck has no label** (the deck page says it under the block's title, by `DeckCost.Gap`): no deck code; card
+**Why a deck has no label** (`DeckCost.Gap`; the deck page shows no block then and does not say why): no deck code; card
 data not loaded; a card the card data does not know; a missing card without a known rarity (so without a price); a
 sideboard in the code that cannot be read; and a neutral "couldn't work out what this deck is missing" for anything
 else.
@@ -412,7 +414,8 @@ collection nobody vouches for now, the app does not state "you can build this" a
 
 - Every label is dimmed (`DeckBuildView.SavedOpacity`) and carries the mark "by a saved collection" / «по сохранённой
   коллекции», in its text, its accessible name and its help text. Both UIs do the same (`CollectionContractTests`).
-**The status line** (`MainViewModel.CollectionStatus`; the date of `ReadAt` is always in it when there is a collection):
+**The status line** (`MainViewModel.CollectionStatus`; the date of `ReadAt` is always in it when there is a collection;
+on the deck page it ends the block's help text):
 
 | State | Text (ru) |
 |---|---|

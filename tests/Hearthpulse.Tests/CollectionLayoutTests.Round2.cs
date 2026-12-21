@@ -102,7 +102,6 @@ public sealed partial class CollectionLayoutTests
             T Named<T>(string name) where T : Control => page.GetVisualDescendants().OfType<T>().Single(c => c.Name == name);
 
             var block = Named<StackPanel>("DeckCollection");
-            Assert.True(block.IsEffectivelyVisible);
             var card = block.FindAncestorOfType<Border>()!;
             while (!card.Classes.Contains("card"))
             {
@@ -112,13 +111,21 @@ public sealed partial class CollectionLayoutTests
             var room = card.Bounds.Width - card.Padding.Left - card.Padding.Right - card.BorderThickness.Left - card.BorderThickness.Right;
             Assert.True(room > 180, $"room {room}");
 
-            // The status line, always; with a collection the label and the missing cards of this deck.
-            var status = Named<TextBlock>("DeckCollectionStatus");
-            Assert.Equal(model.CollectionStatus, status.Text);
-            Assert.True(status.IsEffectivelyVisible);
+            // No collection, no label: no block, and nothing in its help text.
+            if (state == "none")
+            {
+                Assert.False(block.IsEffectivelyVisible);
+                Assert.Equal(string.Empty, model.DeckPage.CollectionHelp);
+                return;
+            }
+
+            // With a collection: the label and the missing cards of this deck, whole. The reason, the sum and the status line
+            // are the block's help text, not lines of it.
+            Assert.True(block.IsEffectivelyVisible);
             var label = Named<ContentControl>("DeckBuild");
-            var missing = Named<ContentControl>("DeckMissing");
-            Assert.Equal((state != "none", state != "none"), (label.IsEffectivelyVisible, missing.IsEffectivelyVisible));
+            var missing = Named<ItemsControl>("DeckMissing");
+            Assert.True(label.IsEffectivelyVisible);
+            Assert.True(missing.IsEffectivelyVisible);
             var texts = block.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text)).ToList();
             foreach (var text in texts)
             {
@@ -126,32 +133,28 @@ public sealed partial class CollectionLayoutTests
             }
 
             var shown = texts.Select(t => t.Text!).ToList();
-            if (state == "none")
-            {
-                Assert.Equal(new[] { model.CollectionStatus }, shown);
-            }
-            else
-            {
-                var build = model.DeckPage.Collection.Build!;
-                Assert.Equal("NeedsDust", build.Kind);
-                Assert.Equal(build.Name, AutomationProperties.GetName(label));
-                Assert.Contains(build.Name, shown);
-                Assert.Contains(build.Tip, shown);
-                Assert.Contains(CollectionFixture.LongName, shown);
-                Assert.All(build.Missing, m => Assert.Contains(m.Price, shown));
-                Assert.Contains(build.Total, shown);
-                Assert.Equal(state == "saved", build.Name.Contains(Loc.T("Collection.Mark.Saved"), StringComparison.Ordinal));
-                Assert.Equal(state == "saved" ? DeckBuildView.SavedOpacity : 1, label.GetVisualDescendants().OfType<DockPanel>().First().Opacity);
-            }
+            var build = model.DeckPage.Collection.Build!;
+            Assert.Equal("NeedsDust", build.Kind);
+            Assert.Equal(build.Name, AutomationProperties.GetName(label));
+            Assert.Contains(build.Name, shown);
+            Assert.Contains(CollectionFixture.LongName, shown);
+            Assert.All(build.Missing, m => Assert.Contains(m.Price, shown));
+            Assert.DoesNotContain(build.Total, shown);
+            Assert.DoesNotContain(model.CollectionStatus, shown);
+            var help = Assert.IsType<string>(ToolTip.GetTip(block));
+            Assert.Equal(model.DeckPage.CollectionHelp, help);
+            Assert.Contains(build.Tip, help, StringComparison.Ordinal);
+            Assert.Contains(build.Total, help, StringComparison.Ordinal);
+            Assert.Contains(model.CollectionStatus, help, StringComparison.Ordinal);
+            Assert.Equal(state == "saved", build.Name.Contains(Loc.T("Collection.Mark.Saved"), StringComparison.Ordinal));
+            Assert.Equal(state == "saved" ? DeckBuildView.SavedOpacity : 1, label.GetVisualDescendants().OfType<DockPanel>().First().Opacity);
 
-            // A deck that cannot be checked says why in the same block (here: the card data went away).
+            // A deck that cannot be priced has no label, so no block (here: the card data went away).
             if (state == "confirmed")
             {
                 model.SetCards(Hearthpulse.Core.Cards.CardDb.Empty);
                 PageRowsPanelAvaloniaTests.Settle(window);
-                var note = block.GetVisualDescendants().OfType<TextBlock>().Single(t => t.IsEffectivelyVisible && t.Text == Loc.T("Collection.Deck.NoCardData"));
-                Whole(note, card, room, note.Text!);
-                Assert.False(label.IsEffectivelyVisible);
+                Assert.False(block.IsEffectivelyVisible);
             }
         }
         finally

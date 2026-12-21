@@ -37,12 +37,13 @@ public sealed partial class CollectionMarkupTests
     {
         string[] names =
         [
-            "DeckCollection", "DeckBuild", "DeckMissing", "DeckCollectionStatus",
+            "DeckCollection", "DeckBuild", "DeckMissing",
         ];
         string[] bindings =
         [
-            "{Binding Build}", "{Binding Build.Name}",
-            "{Binding HasBuild", "{Binding Collection}", "{Binding Status}", "{Binding Glyph}", "{Binding Name}", "{Binding Opacity}",
+            "{Binding Collection.Build}", "{Binding Collection.Build.Name}", "{Binding Collection.HasBuild",
+            "{Binding CollectionMissing}", "{Binding CollectionMore}", "{Binding CollectionHelp}",
+            "{Binding Glyph}", "{Binding Name}", "{Binding Opacity}",
             "{Binding Missing}", "{Binding Total", "{Binding Price}", "{Binding Note}", "{Binding Tip}",
         ];
         var wpf = string.Concat(Pairs.Select(p => Read(p.Wpf)));

@@ -21,10 +21,9 @@ public enum FeedbackKind
 }
 
 /// <summary>
-/// A feedback message as hearthpulse.net takes it (docs/report-a-problem.md, "Feedback"): what the player wrote and,
-/// if they gave one, where to answer; the app and the system; with "Attach technical data" also the page that was open
-/// and the tail of Hearthpulse's log, cleaned as the diagnostics archive's copy is. <see cref="Build"/> keeps it inside
-/// the site's limits.
+/// A feedback message as hearthpulse.net takes it (docs/report-a-problem.md, "Feedback"): the player's text and
+/// contact, the app and the system and, with "Attach technical data", the open page and the tail of Hearthpulse's
+/// log, cleaned as the diagnostics archive's copy is. <see cref="Build"/> keeps it inside the site's limits.
 /// </summary>
 public sealed partial record FeedbackMessage(
     int V,
@@ -63,10 +62,9 @@ public sealed partial record FeedbackMessage(
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>
-    /// The message ready to send. <paramref name="id"/> is the app's UUID for it (a resend carries the same one);
-    /// <paramref name="page"/> and <paramref name="log"/> are null without "Attach technical data". The text is trimmed
-    /// and cut to the site's limits, a page name the site would refuse is left out, and the log loses its oldest lines
-    /// until the whole body fits.
+    /// The message ready to send, under the app's UUID <paramref name="id"/> (a resend carries the same one);
+    /// <paramref name="page"/> and <paramref name="log"/> are null without "Attach technical data". The text is cut to the
+    /// site's limits, a page name the site would refuse is left out, and the log loses its oldest lines until the body fits.
     /// </summary>
     public static FeedbackMessage Build(
         string id, FeedbackKind kind, string message, string? contact, string? page, string? log, string ui, string version, string language, DateTime utcNow)

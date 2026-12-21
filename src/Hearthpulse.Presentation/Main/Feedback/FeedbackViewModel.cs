@@ -15,10 +15,9 @@ namespace Hearthpulse.UI.Main.Feedback;
 #endif
 
 /// <summary>
-/// The feedback dialog (docs/report-a-problem.md, "Feedback"): the kind, the text, an optional contact and "Attach
-/// technical data", then one send per press of "Send". Nothing leaves the machine before that. A failed send keeps
-/// the text and offers the diagnostics archive and GitHub's form instead. The main window's model keeps one for the
-/// whole run, so a closed dialog opens again with its text and with what a send did meanwhile; all of it in memory only.
+/// The feedback dialog (docs/report-a-problem.md, "Feedback"): nothing leaves the machine before "Send", one send per
+/// press; a failed send keeps the text and offers the diagnostics archive and GitHub's form. The main window's model
+/// keeps one for the whole run, in memory only: a closed dialog opens again with its text and the last send's result.
 /// </summary>
 public sealed class FeedbackViewModel : Observable
 {

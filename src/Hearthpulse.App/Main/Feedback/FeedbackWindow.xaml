@@ -65,7 +65,7 @@
                 <TextBox x:Name="MessageInput" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                          MinHeight="96" MaxHeight="240" VerticalContentAlignment="Top" MaxLength="{x:Static d:FeedbackMessage.MaxMessage}" IsEnabled="{Binding CanEdit}"
                          AutomationProperties.Name="{i:Loc Feedback.Message}" AutomationProperties.HelpText="{Binding MessageHint}" />
-                <TextBlock Text="{Binding MessageHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="13,7,13,0" VerticalAlignment="Top" IsHitTestVisible="False"
+                <TextBlock x:Name="MessageHintLine" Text="{Binding MessageHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="13,7,13,0" VerticalAlignment="Top" IsHitTestVisible="False"
                            Visibility="{Binding Text, ElementName=MessageInput, Converter={StaticResource Vis}, ConverterParameter=!}" />
             </Grid>
 

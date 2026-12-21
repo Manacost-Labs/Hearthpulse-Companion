@@ -85,6 +85,7 @@ public sealed class FeedbackContractTests : IDisposable
     {
         var model = Model(wpf);
         Assert.False((bool)model.CanSend);
+        Assert.Equal(Loc.T("Feedback.SendEmptyTip"), (string?)model.SendTip);
         Assert.True((bool)model.CanEdit);
         Assert.True((bool)model.AttachDiagnostics);
         Assert.Equal(string.Empty, (string)model.Status);
@@ -96,6 +97,10 @@ public sealed class FeedbackContractTests : IDisposable
 
         Assert.Empty(_sent);
         Assert.False((bool)model.HasFailed);
+
+        model.Message = "The deck page shows 31 cards";
+        Assert.True((bool)model.CanSend);
+        Assert.Null((string?)model.SendTip);
         model.Detach();
     }
 

@@ -5,12 +5,14 @@ using Hearthpulse.App.Infrastructure;
 using Hearthpulse.App.Main.Decks;
 using Hearthpulse.App.Main.Share;
 using Hearthpulse.Core;
+using Hearthpulse.Core.Battlegrounds;
 
 namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
 /// The WPF share window (TASK-2026-11-07-growth-app): every picture comes out at twice its size and opaque (the
-/// clipboard's bitmap keeps no transparency), the deck layouts switch, and the 16:9 cover is 1920 × 1080.
+/// clipboard's bitmap keeps no transparency), the deck layouts switch, the 16:9 cover is 1920 × 1080 and the final board
+/// picture is 1920 wide.
 /// </summary>
 public sealed class ShareWindowContractTests
 {
@@ -64,6 +66,12 @@ public sealed class ShareWindowContractTests
         var year = new YearCard("Hearthpulse 2026 in review", "sub", "2026", "Year in review", new ShareStat("Games this year", "73"), [new ShareStat("Time played", "12 h")],
             [new YearSection("Games with decks", "60 games", "HERO_11", "Warrior", "Favourite class · 40 games", "Favourite deck: Control · 12 games", [new ShareStat("Win rate", "55%")])], "empty");
         Picture(new ShareViewModel(ShareKind.Year, year, "Year", "file", settings, null), 720).Close();
+
+        var minions = Enumerable.Range(0, 7).Select(i => new MinionFace("CARD" + i, i + 1, 30 * i, i == 3) { Marks = FaceMarks.Taunt }).ToList();
+        var board = new BoardPictureCard("Final board", "January 15, 2026", "HERO", "Hero", "Battlegrounds · Solo", [new ShareStat("Place", "1", "of 8", 1)], minions);
+        var boardWindow = Picture(new ShareViewModel(ShareKind.Board, board, "Final board", "file", settings, null), 960);
+        Assert.IsType<BoardCardView>(boardWindow.Card);
+        boardWindow.Close();
         Assert.Equal("a_b_c", ShareWindow.SafeFileName("a/b:c"));
     }
 

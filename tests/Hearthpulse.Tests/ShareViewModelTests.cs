@@ -1,5 +1,8 @@
+using System.Globalization;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Arena;
+using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Share;
@@ -172,5 +175,72 @@ public sealed class ShareViewModelTests
         Assert.Equal(2, told);
         Assert.Null(model.DeckShare("not a code", "Deck", "MAGE"));
         Assert.True(model.SessionRecapShare().Recap!.IsEmpty);
+    }
+    [Fact]
+    public void The_board_picture_keeps_the_saved_board_in_order_with_the_place_and_the_rating_change()
+    {
+        var game = BoardShareScene.Game(duos: false, minions: 7);
+
+        var card = MainViewModel.BoardPicture(game, CardDb.Empty);
+
+        Assert.Equal(Loc.T("Growth.Board.Title"), card.Title);
+        Assert.Equal(Loc.F("Growth.Board.When", game.StartedAt), card.When);
+        Assert.Equal(Loc.T("Growth.Board.Solo"), card.Mode);
+        Assert.True(card.HasHero);
+        Assert.Equal(["BG21_004", "BG20_104", "BG28_583", "BG35_431", "BG26_175", "BG19_010", "BG22_403"], card.Minions.Select(m => m.CardId));
+        var golden = card.Minions[3];
+        Assert.Equal((92, 106, true), (golden.Attack, golden.Health, golden.Golden));
+        Assert.Equal(FaceMarks.MegaWindfury, golden.Marks);
+        Assert.Equal(FaceMarks.Taunt | FaceMarks.DivineShield, card.Minions[0].Marks);
+
+        // Second of eight is a top-four place; the rating went from 6,500 to 6,560.
+        Assert.Collection(
+            card.Stats,
+            place => Assert.Equal((Loc.T("Growth.Board.Place"), "2", Loc.F("Growth.Board.PlaceOf", 8), 1), (place.Label, place.Value, place.Detail, place.Sign)),
+            rating =>
+            {
+                Assert.Equal((Loc.T("Growth.Recap.Mmr"), "+60", 1), (rating.Label, rating.Value, rating.Sign));
+                Assert.Equal(Loc.F("Widgets.Ladder.Ranks", 6500.ToString("N0", CultureInfo.CurrentCulture), 6560.ToString("N0", CultureInfo.CurrentCulture)), rating.Detail);
+            });
+    }
+
+    [Fact]
+    public void A_duos_board_picture_counts_four_teams_and_says_the_board_is_the_player_s()
+    {
+        var card = MainViewModel.BoardPicture(BoardShareScene.Game(duos: true, minions: 2), CardDb.Empty);
+
+        Assert.Equal(Loc.T("Growth.Board.Duos"), card.Mode);
+        Assert.Equal(["BG21_004", "BG20_104"], card.Minions.Select(m => m.CardId));
+        // Third of four teams is out of the top two: the place and the lost rating are both in the loss colour.
+        Assert.Equal(("3", Loc.F("Growth.Board.PlaceOf", 4), -1), (card.Stats[0].Value, card.Stats[0].Detail, card.Stats[0].Sign));
+        Assert.Equal(("−39", -1), (card.Stats[1].Value, card.Stats[1].Sign));
+    }
+
+    [Fact]
+    public void The_board_picture_leaves_out_what_the_game_did_not_record()
+    {
+        // Eight saved minions (a board holds seven), no rating, no place, no hero, no start time.
+        var eight = string.Join(",", Enumerable.Range(1, 8).Select(i => $$"""{"id":"BG_{{i}}","atk":{{i}},"hp":{{i}}}"""));
+        var game = BoardShareScene.Game(duos: false, minions: 7) with
+        {
+            FinalBoard = "[" + eight + "]",
+            RatingBefore = null,
+            RatingAfter = 6500,
+            Placement = 0,
+            HeroCardId = string.Empty,
+            StartedAt = DateTime.MinValue,
+        };
+
+        var card = MainViewModel.BoardPicture(game, CardDb.Empty);
+
+        Assert.Equal(7, card.Minions.Count);
+        Assert.Equal("BG_7", card.Minions[^1].CardId);
+        Assert.Empty(card.Stats);
+        Assert.False(card.HasHero);
+        Assert.Equal(string.Empty, card.Hero);
+        Assert.Equal(string.Empty, card.When);
+
+        var placeOnly = MainViewModel.BoardPicture(game with { Placement = 5 }, CardDb.Empty);
+        Assert.Equal(("5", -1), (Assert.Single(placeOnly.Stats).Value, placeOnly.Stats[0].Sign));
     }
 }

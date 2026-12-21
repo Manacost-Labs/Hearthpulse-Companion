@@ -78,6 +78,8 @@ public sealed class MatchCardItem(MatchCardView view) : MatchItem<MatchCardView>
 
     public bool ShowStats => View.ShowStats;
 
+    public MinionFace? Face => View.Face;
+
     public bool Damaged => View.Damaged;
 
     public bool Golden => View.Golden;
@@ -124,6 +126,7 @@ public sealed class MatchCardItem(MatchCardView view) : MatchItem<MatchCardView>
         Changed(old.Health, now.Health, nameof(Health));
         Changed(old.Cost, now.Cost, nameof(Cost));
         Changed(old.ShowStats, now.ShowStats, nameof(ShowStats));
+        Changed(old.Face, now.Face, nameof(Face));
         Changed(old.Damaged, now.Damaged, nameof(Damaged));
         Changed(old.Golden, now.Golden, nameof(Golden));
         Changed(old.Taunt, now.Taunt, nameof(Taunt));

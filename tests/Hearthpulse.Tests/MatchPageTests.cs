@@ -65,6 +65,35 @@ public sealed class MatchPageTests : IDisposable
     }
 
     [Fact]
+    public void The_board_token_shows_current_stats_and_only_sleeps_with_recorded_sleep_data()
+    {
+        var cards = CardDb.Parse("enUS", new MemoryStream("""
+            [{"id":"BE_012","dbfId":123,"type":"MINION","name":"Test","attack":2,"health":3,"mechanics":["ELUSIVE","TRIGGER_VISUAL"]},
+             {"id":"BE_013","dbfId":124,"type":"MINION","referencedTags":["AUTO_ATTACK"]}]
+            """u8.ToArray()));
+        Record(out var recorder,
+        [
+            .. Card(66, "BE_012", "PLAY", 1, "MINION", "tag=ATK value=4", "tag=HEALTH value=6", "tag=DAMAGE value=1", "tag=TAUNT value=1"),
+            .. Card(67, "BE_013", "PLAY", 1, "MINION"),
+            .. Card(68, "BE_012", "PLAY", 1, "MINION", "tag=RUSH value=1", "tag=FROZEN value=1", "tag=SILENCED value=1"),
+        ]);
+        var name = _store.Save(Game(null).Key, recorder.Text(new ReplayHeader { Summary = new ReplaySummary { Mode = "Ranked", MinionSleep = true } }));
+        var page = MatchPage.Load(Game(name), _store, cards, null);
+        var board = page.Step(page.FrameCount - 1, ReplayPlayer.Local)!.Bottom.Board;
+        var face = Assert.IsType<MinionFace>(board[0].Face);
+        Assert.Equal((StatTone.Buffed, StatTone.Damaged), (face.AttackTone, face.HealthTone));
+        Assert.Equal(FaceMarks.Taunt | FaceMarks.Elusive | FaceMarks.Trigger, face.Marks);
+        Assert.Equal("Zzz", board[0].Note);
+        foreach (var label in new[] { "4/5", "Taunt", "Asleep", "Elusive", "Triggered effect" })
+        {
+            Assert.Contains(label, board[0].Tooltip, StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain(board.Skip(1), c => c.Note == "Zzz");
+        Assert.Equal(FaceMarks.Frozen | FaceMarks.Silenced, board[2].Face!.Marks);
+    }
+
+    [Fact]
     public void The_table_turns_around_and_their_hand_stays_card_backs()
     {
         Record(out var recorder,
@@ -82,8 +111,8 @@ public sealed class MatchPageTests : IDisposable
         var mine = page.Step(last, ReplayPlayer.Local)!;
         Assert.True(mine.Bottom.IsLocal);
         Assert.Equal("BE_012", Assert.Single(mine.Bottom.Board).CardId);
-        // The Battlegrounds token's face is not for Constructed minions.
-        Assert.Null(mine.Bottom.Board[0].Face);
+        Assert.Equal(new MinionFace("BE_012", 3, 2, false), mine.Bottom.Board[0].Face);
+        Assert.DoesNotContain("Zzz", mine.Bottom.Board[0].Note, StringComparison.Ordinal);
         var back = Assert.Single(mine.Top.Hand);
         Assert.True(back.CardBack);
         Assert.Null(back.CardId);

@@ -15,7 +15,7 @@ public static class LogBackfill
     {
         int sessions = 0, added = 0;
         // One trim of the replays folder at the end instead of one per imported game.
-        var replays = new Replay.ReplayStore(AppPaths.Replays) { AutoPrune = false };
+        var replays = new Replay.ReplayStore(history.Replays?.Directory ?? AppPaths.Replays) { AutoPrune = false };
         foreach (var session in HearthstoneInstall.AllLogSessions(installDir))
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -106,11 +106,20 @@ public static class LogBackfill
     /// <summary>
     /// Fills the deck of Constructed games saved without a code (imported games, and live games from before the
     /// Decks.log fix) from the "Finding Game With Deck" block the same log session wrote just before each game.
-    /// Cheap: reads only the small Decks.log files and the history. Returns how many games changed.
+    /// Also runs the one-time replay repair. Returns how many decks changed.
     /// </summary>
     public static int FillDecks(string installDir, HistoryStore history, CardDb cards)
     {
         // Runs in the background at every start: a busy database or an unreadable log must only cost this pass.
+        try
+        {
+            RepairReplays(installDir, history, cards);
+        }
+        catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or IOException or UnauthorizedAccessException)
+        {
+            Diag.Error("Repairing past replays failed", ex);
+        }
+
         try
         {
             var entries = DecksLog.ReadAll(installDir);
@@ -137,12 +146,57 @@ public static class LogBackfill
         }
     }
 
+    /// <summary>One background pass over old games. Never add deleted games or announce repairs as new games.</summary>
+    internal static void RepairReplays(string installDir, HistoryStore history, CardDb cards)
+    {
+        if (history.Replays is not { } store || history.ReplaysRepaired()) return;
+
+        var games = history.Recent(int.MaxValue).Where(g => !g.FromOtherTracker && !g.IsAbandoned && g.Mode != "Mercenaries").ToList();
+        var missing = games.Where(g => !store.Contains(g.Replay)).ToDictionary(g => g.Key, StringComparer.Ordinal);
+        var keys = missing.Keys.ToHashSet(StringComparer.Ordinal);
+        var fixes = new Dictionary<string, GameRecord>(StringComparer.Ordinal);
+        foreach (var session in HearthstoneInstall.AllLogSessions(installDir))
+        {
+            if (keys.Count == 0) break;
+            if (HearthstoneInstall.SessionStart(session) is not { } start) continue;
+
+            foreach (var file in new[] { "Power_old.log", "Power.log" })
+            {
+                var path = Path.Combine(session, file);
+                if (!File.Exists(path)) continue;
+                var end = File.GetLastWriteTime(path);
+                if (!keys.Any(k => missing[k].StartedAt >= start && missing[k].StartedAt <= end)) continue;
+
+                foreach (var row in Parse(path, start, cards, replays: store, onlyKeys: keys))
+                {
+                    if (row.Replay is not null && keys.Remove(row.Key))
+                    {
+                        fixes.Add(row.Key, row);
+                    }
+                }
+            }
+        }
+
+        var restored = fixes.Count;
+        foreach (var game in games)
+        {
+            if (game.IsBattlegrounds || fixes.ContainsKey(game.Key)) continue;
+            var text = store.Load(game.Replay);
+            var events = text is null ? null : Replay.ReplayFile.Read(text)?.Body;
+            var repaired = Replay.ReplayHeroes.Restore(game, events ?? [], cards);
+            if (repaired != game) fixes.Add(game.Key, repaired);
+        }
+
+        history.ApplyReplayRepairs(fixes.Values);
+        Diag.Info($"History repair: {restored} replays restored from logs, {keys.Count} unavailable, {fixes.Count - restored} hero rows corrected");
+    }
+
     /// <summary>
     /// The finished games of one Power log, with <paramref name="after"/> only those that started after it. With
     /// <paramref name="replays"/>, each game's match replay is saved there (a replay already saved for the game is kept).
     /// </summary>
     public static IReadOnlyList<GameRecord> Parse(string powerLogPath, DateTime sessionStart, CardDb cards, CancellationToken cancellationToken = default,
-        Replay.ReplayStore? replays = null, DateTime? after = null)
+        Replay.ReplayStore? replays = null, DateTime? after = null, IReadOnlySet<string>? onlyKeys = null)
     {
         var records = new List<GameRecord>();
         var parser = new PowerParser(sessionStart);
@@ -150,7 +204,7 @@ public static class LogBackfill
         var battlegrounds = new BattlegroundsTracker { Cards = cards };
         var facts = new GameFactsTracker();
         var recorder = new Replay.ReplayRecorder();
-        var collector = new Collector(records, battlegrounds, cards, facts, recorder, replays, after);
+        var collector = new Collector(records, battlegrounds, cards, facts, recorder, replays, after, onlyKeys);
         parser.AddListener(constructed);
         parser.AddListener(battlegrounds);
         parser.AddListener(facts);
@@ -181,12 +235,12 @@ public static class LogBackfill
         GameFactsTracker facts,
         Replay.ReplayRecorder recorder,
         Replay.ReplayStore? replays,
-        DateTime? after) : IPowerListener
+        DateTime? after, IReadOnlySet<string>? onlyKeys) : IPowerListener
     {
         public void OnGameEnded(GameState game)
         {
             // A game watched in spectator mode is somebody else's: not imported, no replay either.
-            if (game.IsSpectated)
+            if (game.IsSpectated || (onlyKeys is not null && !onlyKeys.Contains(GameRecords.KeyOf(game))))
             {
                 return;
             }

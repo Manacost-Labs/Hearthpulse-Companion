@@ -1,5 +1,5 @@
 {
-  "Match.Missing.NotRecorded": "No replay for this game: it was played before Hearthpulse recorded replays.",
+  "Match.Missing.NotRecorded": "No replay was saved for this match.",
   "Match.Missing.Gone": "The replay file of this game is gone (old replays are deleted when the folder is full).",
   "Match.Missing.Unreadable": "The replay file of this game could not be read.",
   "Match.Step.Start": "Game start",

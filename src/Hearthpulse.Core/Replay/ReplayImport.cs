@@ -331,11 +331,8 @@ public static partial class ReplayImport
     /// <summary>A format 2 or 3 game has no summary: the heroes from the events, the result from the <c>R</c> line.</summary>
     private static ReplaySummary RebuildConstructedSummary(IReadOnlyList<string> events, CardDb cards)
     {
-        string? Hero(string side) => events.Select(e => e.Split(' '))
-            .FirstOrDefault(t => t is ["E", _, var s, "PLAY", _, var card, "HERO", ..] && s == side && card != "-")?[5];
-
-        var hero = Hero("L") ?? string.Empty;
-        var opponent = Hero("O");
+        var (local, opponent) = ReplayHeroes.Opening(events);
+        var hero = local ?? string.Empty;
         var result = events.LastOrDefault(e => e.StartsWith("R ", StringComparison.Ordinal))?[2..] switch
         {
             "WON" => "Win",

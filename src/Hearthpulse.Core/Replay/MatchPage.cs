@@ -98,12 +98,15 @@ public sealed partial class MatchPage
     {
         names ??= ArchetypeTranslations.Empty;
         var file = text is null ? null : ReplayFile.Read(text);
+        game = ReplayHeroes.Restore(game, file?.Body ?? [], cards);
         var header = BuildHeader(game, cards, file?.Header, names);
         if (file is null)
         {
             return new MatchPage(game, cards, header)
             {
-                Missing = game.Replay is null ? Loc.T("Match.Missing.NotRecorded") : Loc.T("Match.Missing.Gone"),
+                Missing = Loc.T(text is not null ? "Match.Missing.Unreadable"
+                    : game.Replay is not null ? "Match.Missing.Gone"
+                    : game.Source == "backfill" ? "Match.Missing.Backfill" : "Match.Missing.NotRecorded"),
             };
         }
 

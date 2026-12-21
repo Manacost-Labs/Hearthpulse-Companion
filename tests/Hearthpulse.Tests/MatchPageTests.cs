@@ -39,7 +39,9 @@ public sealed class MatchPageTests : IDisposable
     public void A_game_without_a_replay_says_why()
     {
         var page = MatchPage.Load(Game(null), _store, CardDb.Empty, null);
-        Assert.Contains("before Hearthpulse recorded replays", page.Missing);
+        Assert.Equal("No replay was saved for this match.", page.Missing);
+        var imported = MatchPage.Load(Game(null) with { Source = "backfill" }, _store, CardDb.Empty, null);
+        Assert.Contains("imported from the game log", imported.Missing);
         Assert.Null(page.Step(0, ReplayPlayer.Local));
         Assert.Equal("Priest vs Warrior", page.Header.Title);
         Assert.Equal("Rival", page.Header.Opponent.Name);

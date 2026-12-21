@@ -130,6 +130,9 @@ public sealed partial class BattlegroundsReplayRecorder
 
     private int _ownTeam;
     private readonly HashSet<int> _heldPanel = new();
+    private readonly HashSet<int> _ourCards = new();
+    private readonly HashSet<int> _partnerCards = new();
+    private int _lastDuoFight;
     private bool? _partnerLeg;
     private HeroAttack? _heroAttack;
     private string? _fightResult;
@@ -190,6 +193,9 @@ public sealed partial class BattlegroundsReplayRecorder
         _ownTeam = 0;
         _partnerLeg = null;
         _heldPanel.Clear();
+        _ourCards.Clear();
+        _partnerCards.Clear();
+        _lastDuoFight = 0;
         _heroSlots.Clear();
         _game = null;
         _step = null;

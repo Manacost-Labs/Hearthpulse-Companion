@@ -133,20 +133,28 @@ public sealed partial class BattlegroundsReplayRecorder
             var seen = _shown.TryGetValue(entity.Id, out var shownNow) ? shownNow.Side : '\0';
             // A combat hero can be created on our controller before PLAYER_ID, HERO_ENTITY and the
             // current fighter change. Only the hero confirmed in our tavern can hold our portrait.
-            if (_combat && game.IsDuos && type == "HERO" && _ownHeroId != 0 && entity.Id != _ownHeroId)
+            if (game.IsDuos && type == "HERO" && ((_combat && _ownHeroId != 0 && entity.Id != _ownHeroId)
+                || (entity.GetInt(GameTag.PlayerId) is > 0 and var owner && owner != game.LocalPlayerId)))
             {
                 return '\0';
             }
 
-            // A minion shown as the partner's stays theirs until the fight ends, whatever our hero entity does meanwhile.
-            if (_combat && seen == 'P')
+            // A zone update can arrive on either side of the handoff. Our minions can leave PLAY and return
+            // ahead of our hero. A partner's hidden cards must stay hidden even during late cleanup in the shop.
+            if (game.IsDuos && (_partnerCards.Contains(entity.Id) || (_combat && seen != 'L'
+                && !_ourCards.Contains(entity.Id) && (seen == 'P' || PartnerOnTable(game)))))
             {
-                return zone == "PLAY" && type == "MINION" ? 'P' : '\0';
+                if (zone is "PLAY" or "HAND" or "SECRET")
+                {
+                    _partnerCards.Add(entity.Id);
+                }
+
+                return _combat && zone == "PLAY" && type == "MINION" ? 'P' : '\0';
             }
 
-            if (seen != 'L' && PartnerOnTable(game))
+            if (_combat && game.IsDuos && zone == "PLAY" && TableTypes.Contains(type))
             {
-                return zone == "PLAY" && type == "MINION" ? 'P' : '\0';
+                _ourCards.Add(entity.Id);
             }
 
             return zone switch
@@ -190,17 +198,23 @@ public sealed partial class BattlegroundsReplayRecorder
     /// <summary>True for our team, false for the opponent, null when the attack gives no team result.</summary>
     private bool? TeamAttacker(GameState game, Entity hero)
     {
-        if (!PartnerOnTable(game))
+        var partnerLeg = PartnerOnTable(game);
+        if (!partnerLeg && _shown.TryGetValue(hero.Id, out var shown))
         {
-            return _shown.TryGetValue(hero.Id, out var shown) ? shown.Side == 'L' : null;
+            return shown.Side == 'L';
         }
 
-        // The teammate's portrait never appears on either side. A confirmed teammate striking the opposing
-        // hero still wins the round. In the other direction the shared damage appears on our own hero;
-        // EndCombat measures it there once, even when both heroes took the hit.
-        var partner = game.LocalPlayerEntity?.GetInt(GameTag.BaconDuoTeammatePlayerId) ?? 0;
-        return partner > 0 && partner != game.LocalPlayerId && hero == game.LocalHero && hero.Controller == game.LocalPlayerId
-            && hero.GetInt(GameTag.PlayerId) == partner && _opponentHero is { Zone: "PLAY" } enemy && _shown.ContainsKey(enemy.Id)
+        // A combat copy can land the final hit before HERO_ENTITY changes. Confirm its owner and the fighter
+        // separately. Incoming team damage is measured once on our own hero in EndCombat.
+        if (!game.IsDuos || game.LocalPlayerEntity is not { } player || hero.Controller != game.LocalPlayerId
+            || _opponentHero is not { Zone: "PLAY" } enemy || !_shown.ContainsKey(enemy.Id))
+        {
+            return null;
+        }
+
+        var owner = hero.GetInt(GameTag.PlayerId);
+        var expected = partnerLeg ? player.GetInt(GameTag.BaconDuoTeammatePlayerId) : game.LocalPlayerId;
+        return owner > 0 && owner == expected && (hero == game.LocalHero || player.GetInt(GameTag.CurrentCombatPlayerId) == owner)
             ? true : null;
     }
 
@@ -227,7 +241,7 @@ public sealed partial class BattlegroundsReplayRecorder
         else if (((tag == GameTag.HeroEntity && entity == local) || (tag == GameTag.PlayerId && entity == game.LocalHero))
                  && game.LocalHero is { } hero)
         {
-            fighter = hero.Id == _ownHeroId ? game.LocalPlayerId : hero.GetInt(GameTag.PlayerId);
+            fighter = tag == GameTag.HeroEntity && hero.Id == _ownHeroId ? game.LocalPlayerId : hero.GetInt(GameTag.PlayerId);
         }
         else
         {

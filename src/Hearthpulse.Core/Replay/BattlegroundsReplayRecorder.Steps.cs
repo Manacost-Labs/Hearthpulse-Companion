@@ -56,6 +56,7 @@ public sealed partial class BattlegroundsReplayRecorder
         else if (from == partner && entity.Controller == game.LocalPlayerId && !_shown.ContainsKey(entity.Id))
         {
             EndStep(game);
+            _partnerCards.Remove(entity.Id);
             if (SideOf(game, entity) == 'L')
             {
                 return true;
@@ -168,7 +169,7 @@ public sealed partial class BattlegroundsReplayRecorder
 
     private void BeginCombat(GameState game)
     {
-        if (_combat || _ended)
+        if (_combat || _ended || (game.IsDuos && _lastDuoFight > 0 && _lastDuoFight == game.BattlegroundsTurn))
         {
             return;
         }
@@ -179,6 +180,19 @@ public sealed partial class BattlegroundsReplayRecorder
         // Our hero as the tavern left it, noted before the fight starts; a recording that starts mid-combat notes it at
         // the next tavern.
         NoteOwnHero(game);
+        if (game.IsDuos)
+        {
+            _lastDuoFight = game.BattlegroundsTurn;
+            _ourCards.Clear();
+            foreach (var (id, card) in _shown)
+            {
+                if (card.Side == 'L')
+                {
+                    _ourCards.Add(id);
+                }
+            }
+        }
+
         _combat = true;
         _combatSteps = 0;
         _localHeroAtStart = Durability(OwnHero(game));

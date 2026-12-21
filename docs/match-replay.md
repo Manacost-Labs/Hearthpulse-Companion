@@ -78,9 +78,11 @@ rule:
   The local hero and powers already shown can be set aside while the partner fights. The recorder keeps the
   local panel until it returns or the combat ends. A new combat hero on the same controller cannot replace it.
   A minion first shown while the partner is fighting gets side `P`. Our minions already visible stay
-  `L`. A separate player on our team can also own the partner's minions. Only minions in play during a
+  `L` even if taken off the board and returned before our portrait. A late position change on the
+  partner's power cannot move it to our panel. Returning to the local player after the combat has closed
+  cannot start a second fight in that round. A separate player on our team can also own the partner's minions. Only minions in play during a
   fight are shown. The partner's hand, shop, hero, hero power, trinkets and choices stay private.
-  A confirmed partner hero hitting the opposing hero counts as a team win without exposing that hero on the
+  A confirmed combat copy of a team hero hitting the opposing hero counts as a win without replacing our hero on the
   board. A loss uses our own change in health and armor once, even if the partner also takes the damage.
 - **No names**: no player name, BattleTag, account id, rating or MMR of anybody (the bg-mmr rule); the leaderboard is
   hero card ids with place, health, armor and tavern tier, as the game shows them. The file's summary has our hero,

@@ -61,24 +61,92 @@ public sealed partial class DuosReplayTests
         }
     }
 
-    [Fact]
-    public void The_partner_finishes_the_enemy_and_the_team_gets_one_win_without_a_second_hero()
+    [Theory]
+    [InlineData(Partner, true)]
+    [InlineData(Partner, false)]
+    [InlineData(Me, true)]
+    public void A_confirmed_team_hero_can_finish_the_enemy_without_a_second_portrait(int fighter, bool heroBeforeAttack)
     {
         var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
             .. CombatSetup(), Tag(110, "ARMOR", 4),
-            Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner), Tag(10, "ZONE", "SETASIDE"),
-            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5"),
-            Player("HERO_ENTITY", 121), Start("TRIGGER", 46), Start("ATTACK", 121),
+            Player("BACON_CURRENT_COMBAT_PLAYER_ID", fighter), Tag(10, "ZONE", "SETASIDE"),
+            .. Entity(121, fighter == Partner ? "TB_BaconShop_HERO_08" : "TB_BaconShop_HERO_50", Me, "PLAY", "HERO", "HEALTH=30", $"PLAYER_ID={fighter}"),
+            .. heroBeforeAttack ? new[] { Player("HERO_ENTITY", 121) } : Array.Empty<string>(),
+            Start("TRIGGER", 46), Start("ATTACK", 121),
             Tag(110, "ARMOR", 0), Tag(110, "DAMAGE", 5), End, End,
+            .. heroBeforeAttack ? Array.Empty<string>() : new[] { Player("HERO_ENTITY", 121) },
             Tag(121, "ZONE", "REMOVEDFROMGAME"), Tag(110, "ZONE", "REMOVEDFROMGAME"),
             Tag(10, "ZONE", "PLAY"), Player("HERO_ENTITY", 10), Game("BOARD_VISUAL_STATE", 1),
             Game("TURN", 3),
         ]);
         var outcome = Assert.Single(recorder.Events, e => e.StartsWith("f ", StringComparison.Ordinal));
         Assert.Equal("f WIN 0 9", outcome);
+        Assert.Single(recorder.Events, e => e.StartsWith("E ", StringComparison.Ordinal) && e.Contains(" L PLAY 0 TB_BaconShop_HERO_50 HERO", StringComparison.Ordinal));
         Assert.DoesNotContain(recorder.Events, e => e.StartsWith("E ", StringComparison.Ordinal) && e.Contains(" TB_BaconShop_HERO_08 ", StringComparison.Ordinal));
         var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
         Assert.Contains("f WIN 0 9", shared, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_restored_tavern_card_can_precede_the_returning_hero_and_fighter()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. CombatSetup(), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            Tag(101, "ZONE", "SETASIDE"), Tag(10, "ZONE", "SETASIDE"),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5"),
+            Player("HERO_ENTITY", 121), Tag(101, "ZONE", "PLAY"),
+            Tag(10, "ZONE", "PLAY"), Player("HERO_ENTITY", 10), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me),
+            Start("ATTACK", 101), Tag(111, "DAMAGE", 4), End,
+            Game("BOARD_VISUAL_STATE", 1), Game("TURN", 3),
+        ]);
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" P PLAY 1 BG26_801 ", StringComparison.Ordinal));
+        Assert.Equal(2, recorder.Events.Count(e => e.Contains(" L PLAY 1 BG26_801 ", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData("HERO_POWER", "TB_BaconShop_HP_008")]
+    [InlineData("BATTLEGROUND_TRINKET", "BG32_MagicItem_817")]
+    public void A_late_tag_on_a_partner_card_cannot_move_it_to_the_local_panel(string type, string card)
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. CombatSetup(), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5"),
+            Player("HERO_ENTITY", 121), .. Entity(122, card, Me, "PLAY", type),
+            Player("HERO_ENTITY", 10), Tag(122, "ZONE_POSITION", 1),
+            Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me), Tag(122, "ZONE_POSITION", 2),
+            Game("BOARD_VISUAL_STATE", 1), Tag(122, "ZONE_POSITION", 3),
+            Tag(122, "ZONE", "REMOVEDFROMGAME"), Game("TURN", 3),
+        ]);
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        Assert.DoesNotContain($" {card} ", shared, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_old_combat_portrait_is_never_our_hero_after_the_visual_end()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. CombatSetup(), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5"),
+            Player("HERO_ENTITY", 121), Player("HERO_ENTITY", 10), Game("BOARD_VISUAL_STATE", 1),
+            Tag(121, "ZONE_POSITION", 2), Game("TURN", 3), Tag(121, "ZONE", "REMOVEDFROMGAME"),
+        ]);
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        Assert.DoesNotContain(" L PLAY 2 TB_BaconShop_HERO_08 ", shared, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Restoring_the_fighter_after_a_visual_end_does_not_open_another_fight_this_turn()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. CombatSetup(), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            Game("BOARD_VISUAL_STATE", 1), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me), Game("TURN", 3),
+            Game("TURN", 4), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner), Game("TURN", 5),
+        ]);
+        Assert.Single(recorder.Events, e => e.StartsWith("F 1 ", StringComparison.Ordinal));
+        Assert.Single(recorder.Events, e => e.StartsWith("F 2 ", StringComparison.Ordinal));
+        Assert.Equal(2, recorder.Events.Count(e => e.StartsWith("f ", StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -118,6 +186,18 @@ public sealed partial class DuosReplayTests
         var id = IdOf(recorder.Events, "TB_BaconShop_HP_050");
         Assert.Contains($"X {id}", recorder.Events);
         Assert.Equal(["BG20_HERO_202p"], recorder.Battlegrounds.HeroPowers);
+    }
+
+    [Fact]
+    public void Clearing_an_old_player_id_cannot_turn_a_confirmed_partner_into_us()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            Tag(10, "PLAYER_ID", 0),
+            .. Entity(120, "BG25_011", Me, "PLAY", "MINION", "ZONE_POSITION=1"),
+            Game("TURN", 3),
+        ]);
+        Assert.Contains(recorder.Events, e => e.Contains(" P PLAY 1 BG25_011 ", StringComparison.Ordinal));
     }
 
     [Fact]

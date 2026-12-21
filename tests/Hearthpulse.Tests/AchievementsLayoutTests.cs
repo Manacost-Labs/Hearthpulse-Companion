@@ -57,8 +57,11 @@ public sealed class AchievementsLayoutTests
         try
         {
             Assert.Equal(width < 900, view.Classes.Contains("compact"));
+            var page = Page(view);
+            Assert.False(page.TrackedCard.IsEffectivelyVisible);
+
             // With nothing tracked the stars are the journal's, whose rows are built only near the viewport.
-            Page(view).BrowseCard.BringIntoView();
+            page.BrowseCard.BringIntoView();
             PageRowsPanelAvaloniaTests.Settle(window);
             var stars = view.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("star") && b.IsEffectivelyVisible).ToList();
             Assert.NotEmpty(stars);
@@ -72,18 +75,20 @@ public sealed class AchievementsLayoutTests
 
             Assert.True(row.Tracked);
             Assert.Equal(Loc.F("Achievements.Star.Remove", row.Title), AutomationProperties.GetName(star));
-            var tracked = Page(view).TrackedList;
+            Assert.True(page.TrackedCard.IsEffectivelyVisible);
+            var tracked = page.TrackedList;
             Assert.Equal(1, tracked.ItemCount);
             Assert.Contains(tracked.GetVisualDescendants().OfType<Button>(), b => b.Classes.Contains("star") && b.DataContext is AchievementRow { Tracked: true });
 
             // The bars are the theme's accent (LibraryLook's shareBar.fill over the stats' red bar).
-            var bar = view.GetVisualDescendants().OfType<ProgressBar>().First(b => b.Classes.Contains("fill") && b.IsEffectivelyVisible);
+            var bar = view.GetVisualDescendants().OfType<ProgressBar>().First(b => b.Classes.Contains("fill") && !b.Classes.Contains("calmBar") && b.IsEffectivelyVisible);
             Assert.Equal(((ISolidColorBrush)bar.FindResource("Accent")!).Color, ((ISolidColorBrush)bar.Foreground!).Color);
 
-            // Compact: the categories go under the points, a tracked row's bar and gain under its text.
+            // Compact: the points move under the headline, a tracked row's bar and gain under its text.
             var compact = width < 900;
-            var categories = Page(view).SummaryCard.GetVisualDescendants().OfType<ItemsControl>().Single(c => c.Classes.Contains("statsRight"));
-            Assert.Equal((compact ? 1 : 0, compact ? 0 : 2), (Grid.GetRow(categories), Grid.GetColumn(categories)));
+            Assert.Equal(5, page.SummaryCategories.ItemCount);
+            var summaryPoints = page.SummaryCard.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Classes.Contains("summaryPoints"));
+            Assert.Equal((compact ? 1 : 0, compact ? 1 : 2), (Grid.GetRow(summaryPoints), Grid.GetColumn(summaryPoints)));
             var right = tracked.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Classes.Contains("trackedRight"));
             Assert.Equal((compact ? 1 : 0, compact ? 2 : 4), (Grid.GetRow(right), Grid.GetColumn(right)));
             var name = tracked.GetVisualDescendants().OfType<TextBlock>().First(t => t.Classes.Contains("chainName"));
@@ -122,16 +127,17 @@ public sealed class AchievementsLayoutTests
             Assert.Equal(!compact, page.Subcategories.IsEffectivelyVisible);
             Assert.Equal(compact, page.SubcategoryChips.IsEffectivelyVisible);
 
-            // The progress lines up from row to row (review m3): one column of 176 on the right, in compact the line under
-            // the name.
-            var progress = rows.GetVisualDescendants().OfType<Grid>().Where(p => p.Classes.Contains("browseProgress") && p.IsEffectivelyVisible).ToList();
+            // The progress lines up from row to row: one column of 152 on the right, in compact the line under the name.
+            var progress = rows.GetVisualDescendants().OfType<StackPanel>().Where(p => p.Classes.Contains("browseProgress") && p.IsEffectivelyVisible).ToList();
             Assert.NotEmpty(progress);
             Assert.Single(progress.Select(p => Math.Round(p.TranslatePoint(default, rows)!.Value.X)).Distinct());
             Assert.All(progress, p => Assert.Equal(compact ? 1 : 0, Grid.GetRow(p)));
             if (!compact)
             {
-                Assert.All(progress, p => Assert.Equal(176, p.Bounds.Width));
+                Assert.All(progress, p => Assert.Equal(152, p.Bounds.Width));
             }
+
+            Assert.Equal(Loc.T("Achievements.Search.Label"), AutomationProperties.GetName(page.SearchBox));
 
             // A category's name wraps instead of being cut to a few letters in compact (review m4).
             var names = page.SummaryCard.GetVisualDescendants().OfType<TextBlock>().Where(t => model.AchievementSummary.Categories.Any(c => c.Title == t.Text)).ToList();
@@ -207,9 +213,8 @@ public sealed class AchievementsLayoutTests
             PageRowsPanelAvaloniaTests.Settle(window);
             var compact = width < 900;
 
-            // Each row's count - the check, "All levels completed" (compact: "Completed") or "8,601 of 10,000" - fits its
-            // column of 176 (review m7); in compact it starts the line under the name and the level follows it, never over it.
-            var columns = page.BrowseRows.GetVisualDescendants().OfType<Grid>().Where(p => p.Classes.Contains("browseProgress") && p.IsEffectivelyVisible).ToList();
+            // Each row's count and level fit inside the progress column without overflowing.
+            var columns = page.BrowseRows.GetVisualDescendants().OfType<StackPanel>().Where(p => p.Classes.Contains("browseProgress") && p.IsEffectivelyVisible).ToList();
             Assert.Equal(2, columns.Count); // the secret chain has no progress column
             foreach (var column in columns)
             {
@@ -218,24 +223,23 @@ public sealed class AchievementsLayoutTests
                 var needed = texts.Sum(t => Natural(t) + t.Margin.Left + t.Margin.Right);
                 Assert.True(needed <= column.Bounds.Width + 0.5, $"{string.Join(" ", texts.Select(t => t.Text))}: {needed} > {column.Bounds.Width}");
                 var level = column.Children.OfType<TextBlock>().Single(t => t.Classes.Contains("browseLevel"));
-                Assert.Equal(compact ? 0 : 1, Grid.GetRow(level));
-                if (compact)
+                if (level.IsEffectivelyVisible)
                 {
-                    Assert.True(level.Bounds.X >= count.Bounds.Right, $"the level starts at {level.Bounds.X}, the count ends at {count.Bounds.Right}");
-                    Assert.True(level.Bounds.Right <= column.Bounds.Width + 0.5, $"the level ends at {level.Bounds.Right} of {column.Bounds.Width}");
+                    Assert.True(Natural(level) <= column.Bounds.Width + 0.5, $"{level.Text}: {Natural(level)} > {column.Bounds.Width}");
                 }
             }
 
-            // A chain's name is one line, trimmed (whole in the row's tip), so no word of it is broken; in compact it has
-            // the row's width - as much as the line under it - and its description goes to the tip.
+            // A chain's name is one line, trimmed (whole in the row's tip), so no word of it is broken; the 8,601 / 10,000
+            // row is highlighted as close to done while the finished row stays calm.
             var names = page.BrowseRows.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("chainName") && t.IsEffectivelyVisible).ToList();
             Assert.Equal(3, names.Count);
             Assert.All(names, n => Assert.Equal((TextWrapping.NoWrap, TextTrimming.CharacterEllipsis), (n.TextWrapping, n.TextTrimming)));
+            var closeRow = page.BrowseRows.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("achRow") && b.DataContext is AchievementRow { HeadId: 3 });
+            Assert.Contains("closeRow", closeRow.Classes);
             var longName = names.Single(n => n.DataContext is AchievementRow { HeadId: 3 });
             var longColumn = columns.Single(c => c.DataContext is AchievementRow { HeadId: 3 });
             if (compact)
             {
-                Assert.Equal(longColumn.Bounds.Width, longName.Bounds.Width, 1);
                 Assert.Equal(longColumn.TranslatePoint(default, page.BrowseRows)!.Value.X, longName.TranslatePoint(default, page.BrowseRows)!.Value.X, 1);
             }
 

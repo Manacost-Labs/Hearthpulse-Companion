@@ -53,18 +53,24 @@ public sealed class AchievementsViewModelTests : IDisposable
         var book = Book();
         var vm = Shown(book);
         var summary = book.Summary;
+        var expectedShare = (double)summary.Completed / summary.Total;
 
         Assert.True(vm.AchievementsShown);
         Assert.False(vm.AchievementsEmptyShown);
         Assert.Equal(summary.PointsEarned.ToString("N0", CultureInfo.CurrentCulture), vm.AchievementSummary.Points);
+        Assert.Equal(Loc.F("Achievements.PointsOf", summary.PointsTotal), vm.AchievementSummary.Of);
         Assert.Equal(Loc.F("Achievements.Completed", summary.Completed, summary.Total), vm.AchievementSummary.Completed);
-        Assert.StartsWith(Loc.F("Achievements.PointsOf", summary.PointsTotal, string.Empty).TrimEnd(), vm.AchievementSummary.Of, StringComparison.Ordinal);
-        Assert.Equal((double)summary.PointsEarned / summary.PointsTotal, vm.AchievementSummary.Share, 6);
+        Assert.Equal(expectedShare, vm.AchievementSummary.Share, 6);
+        Assert.Equal(Loc.F("Achievements.CompletedShare", expectedShare.ToString("P0", CultureInfo.CurrentCulture)), vm.AchievementSummary.CompletedShareText);
 
         Assert.Equal(5, vm.AchievementSummary.Categories.Count);
         Assert.Equal(summary.Categories.Select(c => c.Category.Name), vm.AchievementSummary.Categories.Select(c => c.Title));
-        Assert.Equal(summary.Categories.Select(c => Loc.F("Achievements.Fraction", c.PointsEarned, c.PointsTotal)), vm.AchievementSummary.Categories.Select(c => c.Fraction));
-        Assert.Equal(summary.Categories.Select(c => Loc.F("Achievements.Category.Line", c.Completed, c.Total)), vm.AchievementSummary.Categories.Select(c => c.Line));
+        Assert.Equal(summary.Categories.Select(c => Loc.F("Achievements.Category.Points", c.PointsEarned, c.PointsTotal)), vm.AchievementSummary.Categories.Select(c => c.Fraction));
+        Assert.Equal(
+            summary.Categories.Select(c => Loc.F("Achievements.Category.Line", c.Completed, c.Total, ((double)c.Completed / c.Total).ToString("P0", CultureInfo.CurrentCulture))),
+            vm.AchievementSummary.Categories.Select(c => c.Line));
+        Assert.Equal(summary.Categories.Select(c => (double)c.Completed / c.Total), vm.AchievementSummary.Categories.Select(c => c.Share));
+        Assert.Equal([true, false, false, false, false], vm.AchievementSummary.Categories.Select(c => c.IsSelected));
         Assert.Equal(["\U000F01A5", "\U000F0787", "\U000F0639", "\U000F034D", "\U000F0297"], vm.AchievementSummary.Categories.Select(c => c.Glyph));
     }
 
@@ -280,26 +286,34 @@ public sealed class AchievementsViewModelTests : IDisposable
 
         var tiered = chains[0];
         Assert.Equal("Уровень 2 из 3", tiered.Level);
-        Assert.Equal(Loc.P("Achievements.PointsCount", 20), tiered.Points);
+        Assert.Equal(Loc.P("Achievements.Reward", 20), tiered.Points);
         Assert.Equal("Соберите 50 разных карт.", tiered.Description);
+        Assert.False(tiered.CalmTitle);
+        Assert.True(tiered.ShowsActiveBar);
+        Assert.False(tiered.ShowsCalmBar);
 
         // The row shows tier 2, not done: tier 1's date is not its date, in the row or in the tip (review M1).
         var tierOneDone = vm.AchievementBookShown!.States[AchievementsScene.TieredHead].CompletedAt!.Value.ToLocalTime();
-        Assert.Equal("—", tiered.Date);
+        Assert.Equal(string.Empty, tiered.Date);
+        Assert.False(tiered.HasDate);
         Assert.DoesNotContain(Loc.F("Achievements.CompletedOn", tierOneDone), tiered.Tip, StringComparison.Ordinal);
 
         var secret = chains[1];
         Assert.True(secret.Secret);
         Assert.False(secret.CanStar);
+        Assert.True(secret.CalmTitle);
         Assert.Equal("Скрытое достижение", secret.Title);
         Assert.Equal(Loc.T("Achievements.HiddenNote"), secret.Description);
         Assert.Equal((string.Empty, string.Empty, false), (secret.ProgressText, secret.Points, secret.ShowsBar));
 
+        var secretDone = chains[2];
+        Assert.Equal((Loc.T("Achievements.Done"), true, true), (secretDone.ProgressText, secretDone.Done, secretDone.CalmTitle));
+
         var binary = chains[3];
-        Assert.Equal((Loc.T("Achievements.NotDone"), false), (binary.ProgressText, binary.ShowsBar));
+        Assert.Equal((Loc.F("Achievements.Progress", 0, 1), true, true, false), (binary.ProgressText, binary.ShowsBar, binary.ShowsActiveBar, binary.IsCloseToDone));
         var done = chains[4];
-        Assert.Equal((Loc.T("Achievements.Done"), true, false), (done.ProgressText, done.Done, done.ShowsBar));
-        Assert.NotEqual("—", done.Date);
+        Assert.Equal((Loc.F("Achievements.Progress", 100, 100), true, true, true, false), (done.ProgressText, done.Done, done.CalmTitle, done.ShowsCalmBar, done.ShowsActiveBar));
+        Assert.True(done.HasDate);
 
         vm.ShowAchievementSubcategory.Execute("12");
         Assert.Equal(12, vm.ShownAchievementSubcategory);
@@ -308,6 +322,70 @@ public sealed class AchievementsViewModelTests : IDisposable
         Assert.Contains(1310, other);
         Assert.DoesNotContain(AchievementsScene.TieredHead, other);
         Assert.Equal(new AchievementSectionRow("Испытания"), vm.AchievementBrowseRows[0]);
+    }
+
+    [Fact]
+    public void Status_filters_narrow_the_rows_highlight_close_ones_and_order_in_progress_by_share()
+    {
+        var vm = Shown(Book());
+        Assert.Equal(["all", "completed", "in_progress", "not_started"], vm.AchievementFilters.Select(f => f.Key));
+        Assert.Equal(["Все", "Выполнены", "В процессе", "Не начаты"], vm.AchievementFilters.Select(f => f.Label));
+
+        vm.SetAchievementFilter.Execute(MainViewModel.AchievementFilterCompleted);
+        var completed = vm.AchievementBrowseRows.OfType<AchievementRow>().ToList();
+        Assert.NotEmpty(completed);
+        Assert.All(completed, r =>
+        {
+            Assert.True(r.Done);
+            Assert.True(r.CalmTitle);
+            Assert.True(r.ShowsCalmBar);
+            Assert.False(r.IsCloseToDone);
+        });
+
+        vm.SetAchievementFilter.Execute(MainViewModel.AchievementFilterInProgress);
+        var inProgress = vm.AchievementBrowseRows.OfType<AchievementRow>().ToList();
+        Assert.NotEmpty(inProgress);
+        Assert.All(inProgress, r => Assert.False(r.Done));
+        Assert.Equal(inProgress.OrderByDescending(r => r.Share).Select(r => r.Share), inProgress.Select(r => r.Share));
+        Assert.Contains(inProgress, r => r.IsCloseToDone && r.Share >= AchievementRow.CloseToDoneThreshold);
+
+        vm.SetAchievementFilter.Execute(MainViewModel.AchievementFilterNotStarted);
+        var notStarted = vm.AchievementBrowseRows.OfType<AchievementRow>().ToList();
+        Assert.NotEmpty(notStarted);
+        Assert.All(notStarted, r =>
+        {
+            Assert.False(r.Done);
+            Assert.Equal(0, r.Share);
+            Assert.False(r.IsCloseToDone);
+        });
+    }
+
+    [Fact]
+    public void Search_finds_achievements_across_categories_and_clear_restores_the_section_view()
+    {
+        var book = Book();
+        var target = book.Chains.First(c => c.CategoryId == 3 && !c.Hidden && c.Current.Name.Length > 0);
+        var vm = Shown(book);
+        Assert.Equal(1, vm.ShownAchievementCategory);
+        Assert.True(vm.AchievementSubcategoriesShown);
+
+        vm.AchievementSearch = target.Current.Name;
+        Assert.True(vm.AchievementSearching);
+        Assert.False(vm.AchievementSubcategoriesShown);
+        var hits = vm.AchievementBrowseRows.OfType<AchievementRow>().ToList();
+        Assert.Contains(hits, r => r.HeadId == target.HeadId);
+        Assert.NotEmpty(vm.AchievementBrowseRows.OfType<AchievementSectionRow>());
+        Assert.NotEmpty(vm.AchievementBrowseCount);
+
+        vm.AchievementSearch = "несуществующий_запрос_999";
+        Assert.True(vm.AchievementBrowseEmpty);
+        Assert.Contains("несуществующий_запрос_999", vm.AchievementBrowseEmptyText, StringComparison.Ordinal);
+
+        vm.ClearAchievementSearch.Execute(null);
+        Assert.False(vm.AchievementSearching);
+        Assert.Equal(1, vm.ShownAchievementCategory);
+        Assert.True(vm.AchievementSubcategoriesShown);
+        Assert.False(vm.AchievementBrowseEmpty);
     }
 
     // ------------------------------------------------------------------------------------------ AC27 the states

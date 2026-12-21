@@ -36,8 +36,9 @@ public sealed class AchievementsContractTests
         [
             "AchievementsStatusLine", "AchievementsEmpty", "AchievementsEmptyShown", "AchievementsShown", "AchievementsGraphicsOpacity",
             "AchievementSummary", "TrackedAchievementRows", "TrackedAchievementsCount", "TrackedAchievementsFull", "TrackedAchievementsMissing",
-            "TrackedAchievementsEmpty", "RecentAchievementRows", "AchievementCategories", "AchievementSubcategories",
-            "AchievementBrowseRows",
+            "TrackedAchievementsEmpty", "TrackedAchievementsShown", "RecentAchievementRows", "AchievementFilters", "AchievementFilterKey",
+            "AchievementSearch", "AchievementCategories", "AchievementSubcategories", "AchievementSubcategoriesShown",
+            "AchievementBrowseRows", "AchievementBrowseCount", "AchievementBrowseEmptyText",
         ];
         var lines = new List<string>();
         foreach (var name in names)
@@ -134,6 +135,18 @@ public sealed class AchievementsContractTests
             ava.ShowAchievementSubcategory.Execute("32");
             Same("category 3, its second subcategory");
 
+            wpf.SetAchievementFilter.Execute(WpfMain.AchievementFilterInProgress);
+            ava.SetAchievementFilter.Execute(AvaMain.AchievementFilterInProgress);
+            Same("in progress filter");
+
+            wpf.AchievementSearch = "Коллекционер";
+            ava.AchievementSearch = "Коллекционер";
+            Same("search");
+
+            wpf.ClearAchievementSearch.Execute(null);
+            ava.ClearAchievementSearch.Execute(null);
+            Same("search cleared");
+
             Loc.Instance.SetLanguage(Loc.English);
             Same("English");
         }
@@ -169,8 +182,9 @@ public sealed class AchievementsContractTests
             var texts = VisualChildren(page).OfType<TextBlock>().Where(t => t.IsVisible).Select(t => t.Text).ToList();
             Assert.Contains(model.AchievementsStatusLine!.Text, texts);
             Assert.Contains(model.AchievementSummary.Points, texts);
+            Assert.Contains(model.AchievementSummary.Completed, texts);
             Assert.Contains(model.TrackedAchievementRows[0].Detail, texts);
-            Assert.Contains(model.RecentAchievementRows[0].Title, texts);
+            Assert.Equal(Loc.T("Achievements.Search.Label"), AutomationProperties.GetName(page.SearchBox));
 
             // The stars: buttons named for their chain, in the Tab order; one per chain row that can be starred.
             var stars = VisualChildren(page).OfType<Button>().Where(b => b.DataContext is WpfRow && b.IsVisible).ToList();

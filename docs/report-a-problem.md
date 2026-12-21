@@ -14,8 +14,8 @@ Security problems go a different way: [SECURITY.md](../SECURITY.md).
 - **The sidebar's foot**, the row "Feedback" (`FeedbackButton`, always there, also in Avalonia's compact sidebar), and
   **the BETA flag** under the logo (its tip says what it is for, `Main.BetaTip`): both open the Feedback dialog
   (`Main/Feedback/FeedbackWindow.xaml|.axaml`, not modal, one per main window: a second click brings it forward).
-- **The Feedback dialog**, "Build a diagnostics archive…", and **Settings → About**, card "Feedback", the button
-  "Report a problem" (`AboutSettings.xaml|.axaml`): both open the window "Report a problem"
+- **The Feedback dialog**, "Build a diagnostics archive…", and **Settings → About**, card "Diagnostics archive"
+  (`FeedbackCard`), the button "Report a problem" (`AboutSettings.xaml|.axaml`): both open the window "Report a problem"
   (`Main/Report/ReportProblemWindow.xaml|.axaml`, not modal) on a fresh `ReportProblemViewModel`
   (`src/Hearthpulse.Presentation/Main/Report/`).
 
@@ -52,7 +52,8 @@ the rest of the site's API), JSON, no `Authorization` header and no account id (
 | `at` | UTC, seconds | |
 
 The player's own text and contact go as typed: the dialog says so before "Send". Nothing else is read: no settings, no
-history, no game logs, no account.
+history, no game logs, no account. The log's lines are Hearthpulse's own notes on its work; one of them may name a
+collection read by its number of cards (`docs/collection.md`, "Privacy").
 
 ### Answers
 
@@ -134,6 +135,15 @@ own files also the account name as a word, `<user>`.
 `DiagnosticsBundleTests` (contents with and without game logs, no token, key or password in any entry, the user's
 folder and name cut, cut logs, unreadable settings, `system.txt`, the game log lookup, secret field names);
 `ReportProblemContractTests` (both UIs' model: the list, the switch and its note, save by path and by stream, a failed
-save, the folder and the form); `ReportProblemWindowXamlTests` (WPF: the BETA flag, the Feedback card, the window's
-bindings) and `LocBindingTests.Report_a_problem_card_and_window_bind` (Avalonia, ru and en). Render group `report`
-(`hearthpulse-visual-check`).
+save, the folder and the form); `ReportProblemWindowXamlTests` (WPF: the BETA flag, the "Diagnostics archive" card,
+the window's bindings) and `LocBindingTests.Report_a_problem_card_and_window_bind` (Avalonia, ru and en).
+
+Feedback: `FeedbackTests` (the message's shape and limits, the log's tail and its cleaning, every answer of the site
+through a fake `HttpMessageHandler`, the journal); `FeedbackContractTests` (both UIs' model: nothing goes without a
+text, what a message carries with and without technical data, the form while a message is on its way, every failure
+keeps the text, a resend keeps its id, one form between openings);
+`FeedbackWindowXamlTests` (WPF) and `LocBindingTests.Feedback_dialog_shows_the_form_and_every_state_of_a_send`
+(Avalonia, ru and en): the window empty, sending, failed and sent; `LocBindingTests.Feedback_row_and_beta_flag_open_one_dialog`
+(Avalonia); `CollectionPrivacyTests` runs the sender with the log's tail among the usual senders.
+
+Render group `report` (`hearthpulse-visual-check`): the card, both windows in their states and the sidebar's foot.

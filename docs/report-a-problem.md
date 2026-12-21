@@ -1,18 +1,82 @@
-# Report a problem (roadmap E1, E2, M2)
+# Feedback and "Report a problem" (roadmap E1, E2, M2)
 
-The player puts together a diagnostics archive, saves it where they choose and attaches it to a GitHub issue by hand.
-The app sends nothing: no request leaves the machine on this path. Security problems go a different way:
-[SECURITY.md](../SECURITY.md).
+Two ways to reach the developers from the app:
+
+- **Feedback**: a short message typed in the app. It goes to hearthpulse.net when the player presses "Send" and never
+  before ("Feedback" below).
+- **Report a problem**: the player puts together a diagnostics archive, saves it where they choose and attaches it to
+  a GitHub issue by hand. The app sends nothing: no request leaves the machine on this path.
+
+Security problems go a different way: [SECURITY.md](../SECURITY.md).
 
 ## Where
 
-- **Settings → About**, card "Feedback": the button "Report a problem" (`AboutSettings.xaml|.axaml`).
-- **The BETA flag** under the logo in the sidebar: a button with the same action; its tip says so (`Main.BetaTip`).
+- **The sidebar's foot**, the row "Feedback" (`FeedbackButton`, always there, also in Avalonia's compact sidebar), and
+  **the BETA flag** under the logo (its tip says what it is for, `Main.BetaTip`): both open the Feedback dialog
+  (`Main/Feedback/FeedbackWindow.xaml|.axaml`, not modal, one per main window: a second click brings it forward).
+- **The Feedback dialog**, "Build a diagnostics archive…", and **Settings → About**, card "Feedback", the button
+  "Report a problem" (`AboutSettings.xaml|.axaml`): both open the window "Report a problem"
+  (`Main/Report/ReportProblemWindow.xaml|.axaml`, not modal) on a fresh `ReportProblemViewModel`
+  (`src/Hearthpulse.Presentation/Main/Report/`).
 
-Both open the window "Report a problem" (`Main/Report/ReportProblemWindow.xaml|.axaml`, not modal) on a fresh
-`ReportProblemViewModel` (`src/Hearthpulse.Presentation/Main/Report/`).
+## Feedback
 
-## The window
+`FeedbackViewModel` (`src/Hearthpulse.Presentation/Main/Feedback/`), one for the whole run (`MainViewModel.Feedback`):
+a closed dialog opens again with its unsent text; all of it is in memory only.
+
+1. **What it is about**: Bug, Wrong data or Idea. The choice changes the example shown in the empty text box.
+2. **Message**: required, at most 4000 characters; the count of what is left shows over the last 200. "Send" is off
+   while the box is empty, and its tip says why. Enter adds a line: only the button sends.
+3. **Contact for a reply**: optional, an e-mail, Discord or Telegram name, at most 200 characters.
+4. **Attach technical data** (on until the player turns it off): the page that was open and the last 200 lines of
+   `hearthpulse.log`. Under it: what that is and what is replaced in it. Below: what goes with every message.
+5. **Send**: one request per press. While it runs: "Sending…", the form locked. Stored by the site: the form gives way
+   to a check mark, the thanks and "Write another". Failed: the text stays, the line says in the error colour what
+   happened and what to do, and "Open the form on GitHub" appears next to the archive button.
+
+### What is sent
+
+`POST https://hearthpulse.net/api/v1/feedback` (`AccountClient.ResolveBaseUri`, so `HEARTHPULSE_SITE_API` moves it with
+the rest of the site's API), JSON, no `Authorization` header and no account id (`Core/Diagnostics/FeedbackMessage.cs`):
+
+| Field | What | Limit |
+|---|---|---|
+| `v`, `app` | `1`, `hearthpulse` | |
+| `id` | UUID v4 made by the app for this message; the same content sent again carries the same id, so the site stores it once even when only the answer was lost | |
+| `version`, `ui`, `os`, `language` | the app's version, `wpf` / `avalonia`, the OS and its architecture, the interface language | `os` 120 characters |
+| `kind` | `bug`, `data`, `idea` | |
+| `message` | the player's text, trimmed | 4000 characters |
+| `contact` | what the player typed, or `null` | 200 characters |
+| `page` | only with "Attach technical data": the open page's name (`MainViewModel.NavPages`: `Overview`, `Battlegrounds`, `Settings`…), else `null` | `^[A-Za-z0-9._-]{1,40}$` |
+| `diagnostics` | only with "Attach technical data": the last 200 lines of `hearthpulse.log`, cleaned with the archive's `ArchiveScrubber.Own` (below, "Text cleaning": tokens, e-mails, BattleTags, the home folder, the account name); `null` when there is no log, it cannot be read or the cleaning did not finish, never uncleaned | 48 KB; the oldest lines go first until the whole body fits 64 KB |
+| `at` | UTC, seconds | |
+
+The player's own text and contact go as typed: the dialog says so before "Send". Nothing else is read: no settings, no
+history, no game logs, no account.
+
+### Answers
+
+`Core/Diagnostics/FeedbackClient.cs`, 20 s for one attempt; nothing is queued and nothing is sent again by itself.
+
+| The site | The dialog |
+|---|---|
+| 201 or 200 with `{"data":{"id":"<the sent id>"}}` | sent: the text is cleared |
+| 2xx without that id (a proxy's page) | failed, "the site answered with an error" |
+| 404 (the site has no route yet) | "the site does not take messages from the app yet": the GitHub form |
+| 429 (10 an hour per address) | "too many messages": later, or the GitHub form |
+| 413 | "too large": turn "Attach technical data" off and send again |
+| 400, 422 | "the site did not take the message": the GitHub form |
+| no network, no answer in 20 s | "no connection": check it and send again |
+
+Every result goes to the account center's journal as the service `Feedback` (`AccountActivity`, like crash reports;
+no row in Settings → Account shows it yet) and to `Diag`: `feedback: sent`, `feedback: not sent (<exception type>)`,
+`feedback: the site answered <status> (<code>)`, `feedback: the log is not attached (<exception type>)`. No text of the
+message, no contact.
+
+How long the site keeps a message, and whether it keeps the address it came from, is the site's side (HeartPulse,
+built from the same contract): not verified here.
+
+## The window "Report a problem"
 
 1. **In the archive**: one line per file with what it holds and its size before compression; the crash reports and the
    game logs are one line each. Below it, the count and the total.
@@ -53,7 +117,8 @@ own files also the account name as a word, `<user>`.
 
 - `Diag`: `Report a problem: archive saved, <n> file(s), <bytes> bytes, game logs included|not included`; a failed save
   with its exception; a game log gone between the list and the save. No paths, no names.
-- No upload, queue or retry: nothing to watch on a server.
+- The archive has no upload, queue or retry: nothing to watch on a server. Feedback: the `feedback:` lines and the
+  journal entry above; one attempt per press, so there is no queue to watch either.
 
 ## GitHub
 

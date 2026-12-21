@@ -53,6 +53,25 @@ internal static partial class WpfBench
             }
         }
 
+        // The card browser: the first opening counts the cards with the sets on a pool thread; the filters, the search and
+        // the scroll run on the UI thread.
+        time("Collection/Cards/Standard", () =>
+        {
+            main.ShowPage("Collection");
+            vm.ShowCollectionTab("Cards");
+            vm.ShowCollectionFilter("Standard");
+            WaitFor(() => !hasCollection || vm.CollectionCardsShown);
+        });
+        time("Collection/Cards/All", () => vm.ShowCollectionFilter("All"));
+        time("Collection/Cards/Missing", () => vm.CollectionCardsMissing = true);
+        time("Collection/Cards/Search", () => vm.CollectionCardSearch = "дракон");
+        time("Collection/Cards/Reset", () => vm.ResetCollectionCards.Execute(null));
+        if (Scroller(main, "PageCollection") is { } cards)
+        {
+            time("Collection/Cards/ScrollEnd", cards.ScrollToEnd);
+            time("Collection/Cards/ScrollHome", cards.ScrollToHome);
+        }
+
         time("Collection/Sets/Standard", () =>
         {
             main.ShowPage("Collection");

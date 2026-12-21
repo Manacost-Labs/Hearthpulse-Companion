@@ -133,8 +133,8 @@ public abstract class CombatEffect
     /// <summary>A friendly minion (possibly self) is attacked, before damage.</summary>
     public virtual void OnFriendlyAttacked(Fight fight, Unit self, Unit defender, Unit attacker) { }
 
-    /// <summary>During this minion's combat damage, after the main exchange: deal extra simultaneous damage here (cleave).</summary>
-    public virtual void OnAttackDamage(Fight fight, Unit self, Unit target) { }
+    /// <summary>Extra simultaneous damage (cleave). <paramref name="attack"/> is the raw Attack at the start of the exchange.</summary>
+    public virtual void OnAttackDamage(Fight fight, Unit self, Unit target, int attack) { }
 
     /// <summary>After this minion attacked, before the death phase (self and target may be mortally wounded).</summary>
     public virtual void AfterAttack(Fight fight, Unit self, Unit target, AttackOutcome outcome) { }

@@ -458,6 +458,83 @@ public sealed class Timewarped37Tests
     }
 
     [Theory]
+    [InlineData("BG26_817")]
+    [InlineData("BG34_Giant_680")]
+    [InlineData("BG31_HERO_811t10")]
+    [InlineData("BG34_Treasure_994")]
+    public void Mecherels_shield_from_retaliation_cannot_increase_damage_already_in_flight(string cleaver)
+    {
+        var ours = Side(Minion(3, 2, Keyword.DivineShield, cleaver), Minion(1, 1, cardId: "BG37_181"), Minion(1, 1, cardId: "BG37_888"));
+        var theirs = Side(Minion(0, 4, cardId: "L"), Minion(1, 3, Keyword.Taunt), Minion(0, 4, cardId: "R"));
+        Fight fight = new(ours, theirs, EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+        var attacker = fight.Ours.Minions[0];
+
+        fight.AttackNow(attacker);
+
+        Assert.False(attacker.DivineShield);
+        Assert.True(fight.Ours.Minions[1].DivineShield);
+        Assert.Equal((9, 8), (attacker.Attack, attacker.Health));
+        Assert.Equal([("L", 1), ("R", 1)], fight.Theirs.Minions.Select(m => (m.Spec.CardId, m.Health)));
+    }
+
+    [Fact]
+    public void Cleave_includes_rally_but_only_the_main_target_halves_damage_with_resilient()
+    {
+        // Rally gives the Collector a shield and the Duelist's +6/+6. Retaliation breaks that
+        // shield, so the Mecherel gains one and the Duelist buffs the board a second time.
+        var ours = Side(Minion(3, 2, cardId: "BG34_Giant_680"), Minion(1, 1, cardId: "BG37_181", golden: true), Minion(1, 1, cardId: "BG37_888"));
+        var theirs = Side(Minion(0, 10), Minion(1, 6, Keyword.Taunt | Keyword.Resilient), Minion(0, 10));
+        Fight fight = new(ours, theirs, EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+        var attacker = fight.Ours.Minions[0];
+
+        fight.AttackNow(attacker);
+
+        Assert.Equal((15, 14), (attacker.Attack, attacker.Health));
+        Assert.True(fight.Ours.Minions[1].DivineShield);
+        Assert.Equal([1, 1, 1], fight.Theirs.Minions.Select(m => m.Health));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Only_mecherels_shield_can_save_a_neighbour_during_cleave(bool fishLeft)
+    {
+        // The middle shield breaks. The Mecherel blocks its own hit, but the Duelist buff
+        // from that new shield cannot save the other neighbour from the same attack.
+        var fish = Minion(1, 1, cardId: "BG37_181");
+        var middle = Minion(0, 1, Keyword.Taunt | Keyword.DivineShield);
+        var other = Minion(0, 3, cardId: "X");
+        var theirs = Side(fishLeft ? fish : other, middle, fishLeft ? other : fish, Minion(1, 1, cardId: "BG37_888"));
+        Fight fight = new(Side(Minion(3, 2, cardId: "BG26_817")), theirs, EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+
+        fight.AttackNow(fight.Ours.Minions[0]);
+
+        var survivor = Assert.Single(fight.Theirs.Minions, m => m.Spec.CardId == fish.CardId);
+        Assert.Equal((7, 7, false), (survivor.Attack, survivor.Health, survivor.DivineShield));
+        Assert.DoesNotContain(fight.Theirs.Minions, m => m.Spec.CardId == other.CardId);
+    }
+
+    [Theory]
+    [InlineData(false, true, 13)]
+    [InlineData(false, false, 7)]
+    [InlineData(true, false, 1)]
+    public void Duelist_counts_each_new_mecherel_shield_even_if_cleave_breaks_it(bool startsShielded, bool rightShield, int expected)
+    {
+        // The middle shield can grant one before the left hit, the right shield one after it.
+        // A shield the Mecherel already had is not a gain.
+        var fish = Minion(1, 1, startsShielded ? Keyword.DivineShield : Keyword.None, "BG37_181");
+        var middle = Minion(0, 1, Keyword.Taunt | Keyword.DivineShield);
+        var right = Minion(0, 1, rightShield ? Keyword.DivineShield : Keyword.None);
+        var theirs = Side(fish, middle, right, Minion(1, 1, cardId: "BG37_888"));
+        Fight fight = new(Side(Minion(3, 2, cardId: "BG26_817")), theirs, EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+
+        fight.AttackNow(fight.Ours.Minions[0]);
+
+        var survivor = Assert.Single(fight.Theirs.Minions, m => m.Spec.CardId == fish.CardId);
+        Assert.Equal((expected, expected, rightShield), (survivor.Attack, survivor.Health, survivor.DivineShield));
+    }
+
+    [Theory]
     [InlineData(false, 3, new[] { "BG37_515 12/4" })]
     [InlineData(true, 3, new[] { "BG37_515(G) 24/8" })]
     [InlineData(false, 1, new string[0])]

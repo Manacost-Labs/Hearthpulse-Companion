@@ -64,7 +64,15 @@ public sealed partial class Fight
         {
             foreach (var keyword in BonusKeywords.HookOrder)
             {
-                if ((gained & keyword) != 0)
+                if ((gained & keyword) == 0) continue;
+
+                // A restored shield can block the next hit of this cleave. Its observers (e.g. Desert Duelist)
+                // see the complete exchange, so their buffs cannot save a neighbour from that same cleave.
+                if (keyword == Keyword.DivineShield && _batchDepth > 0)
+                {
+                    QueueDamageEvent(new DamageEvent(null, target, 0, Killed: false, ShieldGained: true));
+                }
+                else
                 {
                     Raise(target.Side, Hook.FriendlyGainedBonusKeyword, target, amount: (int)keyword);
                 }

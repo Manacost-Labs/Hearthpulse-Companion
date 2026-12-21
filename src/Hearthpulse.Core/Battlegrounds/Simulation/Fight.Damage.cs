@@ -97,6 +97,8 @@ public sealed partial class Fight
         _batch ??= events;
     }
 
+    private void QueueDamageEvent(DamageEvent e) => (_batch ??= new List<DamageEvent>()).Add(e);
+
     private void Emit(DamageEvent e)
     {
         if (((Ours.Hooks | Theirs.Hooks) & DamageHooks) == 0)
@@ -106,7 +108,7 @@ public sealed partial class Fight
 
         if (_batchDepth > 0)
         {
-            (_batch ??= new List<DamageEvent>()).Add(e);
+            QueueDamageEvent(e);
         }
         else
         {
@@ -116,6 +118,12 @@ public sealed partial class Fight
 
     private void Fire(DamageEvent e)
     {
+        if (e.ShieldGained)
+        {
+            Raise(e.Target.Side, Hook.FriendlyGainedBonusKeyword, e.Target, amount: (int)Keyword.DivineShield);
+            return;
+        }
+
         if (e.RemainingShieldHits is { } remaining)
         {
             if (remaining == 0) Raise(e.Target.Side, Hook.ShieldLost, e.Target);
@@ -166,7 +174,8 @@ public sealed partial class Fight
         }
     }
 
-    // RemainingShieldHits is null for actual damage, zero for a broken shield, positive for a shield that held.
+    // ShieldGained records a gain even if the next hit breaks it. For hits, RemainingShieldHits is null for
+    // actual damage, zero for a broken shield, positive for a shield that held.
     internal readonly record struct DamageEvent(Unit? Source, Unit Target, int Amount, bool Killed, bool VenomLost = false,
-                                                 int? RemainingShieldHits = null);
+                                                 int? RemainingShieldHits = null, bool ShieldGained = false);
 }

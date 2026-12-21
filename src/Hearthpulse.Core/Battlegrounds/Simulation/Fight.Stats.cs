@@ -62,20 +62,26 @@ public sealed partial class Fight
         RefreshUnit(target);
         if (gained != Keyword.None && target.IsOnBoard && (target.Side.Hooks & Hook.FriendlyGainedBonusKeyword) != 0)
         {
-            foreach (var keyword in BonusKeywords.HookOrder)
+            // A recovered shield blocks the next hit immediately. Notify observers of the whole grant
+            // together after the exchange, even if a later hit has already spent that shield.
+            if (_batchDepth > 0)
             {
-                if ((gained & keyword) == 0) continue;
+                QueueDamageEvent(new DamageEvent(null, target, 0, Killed: false, GainedKeywords: gained));
+            }
+            else
+            {
+                RaiseBonusKeywords(target, gained);
+            }
+        }
+    }
 
-                // A restored shield can block the next hit of this cleave. Its observers (e.g. Desert Duelist)
-                // see the complete exchange, so their buffs cannot save a neighbour from that same cleave.
-                if (keyword == Keyword.DivineShield && _batchDepth > 0)
-                {
-                    QueueDamageEvent(new DamageEvent(null, target, 0, Killed: false, ShieldGained: true));
-                }
-                else
-                {
-                    Raise(target.Side, Hook.FriendlyGainedBonusKeyword, target, amount: (int)keyword);
-                }
+    private void RaiseBonusKeywords(Unit target, Keyword gained)
+    {
+        foreach (var keyword in BonusKeywords.HookOrder)
+        {
+            if ((gained & keyword) != 0)
+            {
+                Raise(target.Side, Hook.FriendlyGainedBonusKeyword, target, amount: (int)keyword);
             }
         }
     }

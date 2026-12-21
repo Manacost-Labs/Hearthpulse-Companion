@@ -300,6 +300,7 @@ public abstract class CombatEffect
     /// <paramref name="keyword"/> (one <see cref="BonusKeywords"/> flag) it did not have, by <see cref="Fight.GiveKeywords"/>.
     /// Once per keyword gained, in the order Taunt, Divine Shield, Windfury, Venomous, Reborn, Resilient; not for keywords a
     /// minion is summoned with (tokens, reborn copies), nor for a Divine Shield that holds for another hit.
+    /// During simultaneous damage, observers react after the exchange. A minion must still be alive to react.
     /// </summary>
     public virtual void OnFriendlyGainedBonusKeyword(Fight fight, Unit self, Unit unit, Keyword keyword) { }
 

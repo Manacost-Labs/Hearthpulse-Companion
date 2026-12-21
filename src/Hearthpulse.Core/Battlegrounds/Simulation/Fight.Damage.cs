@@ -118,9 +118,9 @@ public sealed partial class Fight
 
     private void Fire(DamageEvent e)
     {
-        if (e.ShieldGained)
+        if (e.GainedKeywords != Keyword.None)
         {
-            Raise(e.Target.Side, Hook.FriendlyGainedBonusKeyword, e.Target, amount: (int)Keyword.DivineShield);
+            RaiseBonusKeywords(e.Target, e.GainedKeywords);
             return;
         }
 
@@ -174,8 +174,7 @@ public sealed partial class Fight
         }
     }
 
-    // ShieldGained records a gain even if the next hit breaks it. For hits, RemainingShieldHits is null for
-    // actual damage, zero for a broken shield, positive for a shield that held.
+    // For hits, RemainingShieldHits is null for actual damage, zero for a broken shield, positive for a shield that held.
     internal readonly record struct DamageEvent(Unit? Source, Unit Target, int Amount, bool Killed, bool VenomLost = false,
-                                                 int? RemainingShieldHits = null, bool ShieldGained = false);
+                                                 int? RemainingShieldHits = null, Keyword GainedKeywords = Keyword.None);
 }

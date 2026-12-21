@@ -50,13 +50,14 @@ public sealed partial class ReplayRecorder
 
     /// <summary>
     /// A tag a face-up card's lines carry: <see cref="CardTags"/> always, <see cref="SleepTags"/> for a minion in play,
-    /// <see cref="SecretTags"/> for a card in a secret zone (a quest, a questline, a secret), <see cref="ScriptTags"/> for
-    /// a card in hand, <see cref="LocationCooldown"/> for a location in play.
+    /// <see cref="SecretTags"/> for a card in a secret zone (a quest, a questline, a secret), <see cref="Exhausted"/> for a
+    /// secret there, <see cref="ScriptTags"/> for a card in hand, <see cref="LocationCooldown"/> for a location in play.
     /// </summary>
     private static bool Writes(Entity entity, Shown shown, string tag) =>
         CardTags.Contains(tag)
         || (SleepTags.Contains(tag) && shown.Zone == "PLAY" && entity.CardType == "MINION")
         || (SecretTags.Contains(tag) && shown.Zone == "SECRET")
+        || (tag == Exhausted && shown.Zone == "SECRET" && entity.Has(GameTag.Secret))
         || (ScriptTags.Contains(tag) && shown.Zone == "HAND")
         || (tag == LocationCooldown && shown.Zone == "PLAY" && entity.CardType == "LOCATION");
 

@@ -86,8 +86,8 @@ public sealed record ReplaySummary
 
     /// <summary>
     /// Constructed: true when the file's events carry the target a play or a use was given, both players' fatigue, secret
-    /// locks and location cooldowns (<c>docs/match-replay.md</c>, "Data for the 3D player"). Null in files recorded
-    /// before them, whose plays mostly show no target.
+    /// locks and sheaths and location cooldowns (<c>docs/match-replay.md</c>, "Data for the 3D player"). Null in files
+    /// recorded before them, whose plays mostly show no target.
     /// </summary>
     public bool? PlayDetails { get; init; }
 

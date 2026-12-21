@@ -55,10 +55,16 @@ public sealed partial class ReplayRecorder : IPowerListener
     };
 
     /// <summary>
-    /// A face-up card in a secret zone: a quest's or questline's progress, and SECRET_LOCKED (2676), a secret that cannot
-    /// trigger yet (the client sheathes its icon).
+    /// A face-up card in a secret zone: a quest's or questline's progress, and SECRET_LOCKED (2676), which only dims the
+    /// glow of a secret's icon.
     /// </summary>
     private static readonly HashSet<string> SecretTags = new(StringComparer.Ordinal) { "QUEST_PROGRESS", "QUEST_PROGRESS_TOTAL", SecretLocked };
+
+    /// <summary>
+    /// A secret (SECRET=1) the client shows sheathed: EXHAUSTED is 1 from its play or its owner's turn start to the end
+    /// of that turn. Not written for a quest or another card of the zone, nor for a card in another zone.
+    /// </summary>
+    private const string Exhausted = "EXHAUSTED";
 
     /// <summary>A location in play waiting for its next use (LOCATION_ACTION_COOLDOWN, 2353).</summary>
     private const string LocationCooldown = "LOCATION_ACTION_COOLDOWN";

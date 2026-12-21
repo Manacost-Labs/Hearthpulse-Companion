@@ -6,8 +6,8 @@ namespace Hearthpulse.Tests;
 
 /// <summary>
 /// What the 3D player (Prometeusz) needed from a Constructed replay: the target of a play or a use, both players'
-/// fatigue, a secret's lock and a location's cooldown (<c>docs/match-replay.md</c>, "Data for the 3D player"). The
-/// line shapes are the ones real logs have; each test names its source.
+/// fatigue, a secret's lock and sheath and a location's cooldown (<c>docs/match-replay.md</c>, "Data for the 3D
+/// player"). The line shapes are the ones real logs have; each test names its source.
 /// </summary>
 public sealed class ReplayPlayDetailsTests
 {
@@ -154,6 +154,38 @@ public sealed class ReplayPlayDetailsTests
     }
 
     [Fact]
+    public void Our_secret_is_exhausted_through_its_owner_s_turn_and_a_card_back_a_quest_or_a_minion_is_not()
+    {
+        // 176014_friendly_sideboard.power.log (.hp-cache/ext-logs) lines 7775-7999: Judgment of Justice, played on its
+        // owner's turn, gets EXHAUSTED 1 after ZONE=SECRET and 0 at that turn's MAIN_END. arena.power.log line 6921: the
+        // opponent's quest Bazaar Burglary gets it too.
+        var events = Record(
+            [
+                .. Card(117, "WC_033", "HAND", 1, "SPELL", "tag=SECRET value=1"),
+                Start("PLAY", 117, "HAND", "WC_033", 1),
+                Zone(117, "SECRET", "WC_033", player: 1),
+                Tag(117, "EXHAUSTED", "1", player: 1),
+                End,
+                .. Card(118, "EX1_130", "SECRET", 1, "SPELL", "tag=SECRET value=1", "tag=EXHAUSTED value=1"),
+                .. Card(65, "", "SECRET", 2, "", "tag=SECRET value=1"),
+                Tag(65, "EXHAUSTED", "1"),
+                .. Card(62, "ULD_326", "SECRET", 2, "SPELL", "tag=QUEST value=1", "tag=QUEST_PROGRESS_TOTAL value=4"),
+                Tag(62, "EXHAUSTED", "1"),
+                .. Card(4, "EX1_509", "PLAY", 1, "MINION", "tag=ATK value=1", "tag=HEALTH value=2", "tag=EXHAUSTED value=1"),
+                Tag(117, "EXHAUSTED", "0", player: 1),
+                Zone(118, "GRAVEYARD", "EX1_130", player: 1),
+            ]);
+
+        ReplayChecks.AssertNothingHidden(events);
+        var played = IdOf(events, "WC_033");
+        var created = IdOf(events, "EX1_130");
+        Assert.Equal(
+            [$"V {played} EXHAUSTED 1", $"E {created} L SECRET 0 EX1_130 SPELL EXHAUSTED=1", $"V {played} EXHAUSTED 0"],
+            events.Where(e => e.Contains("EXHAUSTED", StringComparison.Ordinal)));
+        Assert.Contains($"E {created} L GRAVEYARD 0 EX1_130 SPELL", events);
+    }
+
+    [Fact]
     public void A_location_in_play_carries_its_cooldown_and_its_use_its_target()
     {
         // reference/repos/firestone/test-tools/top.log line 2293: Spawning Pool (SC_000), LOCATION_ACTION_COOLDOWN 1.
@@ -183,8 +215,9 @@ public sealed class ReplayPlayDetailsTests
     {
         var events = Record(
             [
-                .. Card(69, "EX1_130", "SECRET", 1, "SPELL", "tag=SECRET_LOCKED value=1"),
+                .. Card(69, "EX1_130", "SECRET", 1, "SPELL", "tag=SECRET value=1", "tag=SECRET_LOCKED value=1", "tag=EXHAUSTED value=1"),
                 Tag(69, "SECRET_LOCKED", "0", player: 1),
+                Tag(69, "EXHAUSTED", "0", player: 1),
                 .. Card(70, "SC_000", "PLAY", 1, "LOCATION", "tag=HEALTH value=3", "tag=LOCATION_ACTION_COOLDOWN value=1"),
                 Tag(70, "LOCATION_ACTION_COOLDOWN", "0", player: 1),
                 "DebugPrintPower() - TAG_CHANGE Entity=velox#21276 tag=FATIGUE value=1 ",
@@ -208,11 +241,26 @@ public sealed class ReplayPlayDetailsTests
         Assert.NotNull(upload);
         var (sent, body) = ReplayFile.Read(upload)!.Value;
         Assert.DoesNotContain(body, e => e.Contains("FATIGUE", StringComparison.Ordinal) || e.Contains("SECRET_LOCKED", StringComparison.Ordinal)
-            || e.Contains("LOCATION_ACTION_COOLDOWN", StringComparison.Ordinal));
+            || e.Contains("EXHAUSTED", StringComparison.Ordinal) || e.Contains("LOCATION_ACTION_COOLDOWN", StringComparison.Ordinal));
         Assert.Contains(body, e => e.StartsWith("E ", StringComparison.Ordinal) && e.EndsWith(" EX1_130 SPELL", StringComparison.Ordinal));
         Assert.Contains($"P {IdOf(events, "NEW1_017")} {IdOf(events, "SC_000")}", body);
         Assert.Equal(body.Count, sent.Events);
-        Assert.Equal(events.Count - 3, sent.Events);
+        Assert.Equal(events.Count - 4, sent.Events);
+    }
+
+    [Fact]
+    public void A_deity_sigil_s_exhausted_state_stays_in_a_battlegrounds_upload()
+    {
+        // The site's filter takes a sigil's EXHAUSTED: only a Constructed secret's is left out of the upload.
+        var recorder = BattlegroundsReplayTests.Run(BattlegroundsReplayTests.SigilGame());
+        var sigil = Assert.Single(recorder.Events, e => e.StartsWith("E ", StringComparison.Ordinal) && e.Contains(" L SECRET ", StringComparison.Ordinal)).Split(' ')[1];
+
+        var upload = ReplayUpload.Prepare(recorder.Battlegrounds.Text(new ReplayHeader(), new BattlegroundsReplayData()), CardDb.Empty);
+
+        Assert.NotNull(upload);
+        var lines = upload.Split('\n');
+        Assert.Contains($"V {sigil} EXHAUSTED 1", lines);
+        Assert.Contains($"V {sigil} EXHAUSTED 0", lines);
     }
 
     /// <summary>A use of a hero power (a PLAY block, then its POWER block that deals 1 damage); no target line when null.</summary>

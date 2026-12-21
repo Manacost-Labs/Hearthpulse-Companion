@@ -440,25 +440,29 @@ and what a reader does with it:
 |---|---|---|---|
 | Target of a play or a use (Constructed) | `P n t`, `U n t` (unchanged lines; `t` was mostly `-` before) | `TAG_CHANGE Entity=[... id=84 zone=HAND ...] tag=CARD_TARGET value=4` inside `BLOCK_START BlockType=PLAY` (arena.power.log of `.hp-cache/arena-logs`, line 1136) | the card or hero the player aimed at, `-` for none or a card back. A `U` comes after the use's mana (`V L RESOURCES_USED`) and before its effects |
 | Fatigue (Constructed) | `V L FATIGUE v`, `V O FATIGUE v` | `TAG_CHANGE Entity=<player> tag=FATIGUE value=1` in a `BLOCK_START BlockType=FATIGUE` (toki.power.log of `.hp-cache/ext-logs`, line 8642) | the damage of the player's last draw from an empty deck: each failed draw raises it by 1 |
-| Secret lock (Constructed) | `SECRET_LOCKED` (2676) on `E` and `V` lines of a face-up card in `SECRET` | `TAG_CHANGE Entity=[... zone=SETASIDE ...] tag=SECRET_LOCKED value=0` (Hearthstone_2026_12_15_12_24_01/Power.log, line 5332) | 1: the secret cannot trigger yet, the client sheathes its icon (`fsm.json`, states `Sheathed`/`UnSheathed`) |
+| Secret lock (Constructed) | `SECRET_LOCKED` (2676) on `E` and `V` lines of a face-up card in `SECRET` | `TAG_CHANGE Entity=[... zone=SETASIDE ...] tag=SECRET_LOCKED value=0` (Hearthstone_2026_12_15_12_24_01/Power.log, line 5332) | 1: the client dims the glow of the secret's icon; the sheath is `EXHAUSTED` (next row) |
+| Secret sheath (Constructed) | `EXHAUSTED` on `E` and `V` lines of a face-up secret (`SECRET` 1) in `SECRET` | `TAG_CHANGE Entity=[entityName=Judgment of Justice id=117 zone=HAND ...] tag=EXHAUSTED value=1` just after its `tag=ZONE value=SECRET` in the play's block, `value=0` at that turn's `MAIN_END` (176014_friendly_sideboard.power.log of `.hp-cache/ext-logs`, lines 7794 and 7999); a secret already in play gets 1 at its owner's `MAIN_READY` (34104_subspell.power.log, Dart Trap, line 11174) | 1: the client shows the secret sheathed, from its play or its owner's turn start to the end of that turn |
 | Location cooldown (Constructed) | `LOCATION_ACTION_COOLDOWN` (2353) on `E` and `V` lines of a face-up `LOCATION` in `PLAY` | `TAG_CHANGE Entity=[... cardId=SC_000 ...] tag=LOCATION_ACTION_COOLDOWN value=1` (Firestone's `test-tools/top.log`, line 2293) | 1: the location waits for the next turn |
 | Arena run score | summary `arena`: `winsBefore`, `lossesBefore`, `winsAfter`, `lossesAfter` | none: the history, runs split as My Stats splits them (`ArenaStats.Runs`) | the run's score before and after this game |
 | Finishers (Battlegrounds) | summary `finisherId` (ours), `finishers` (`turn`, `id`; `turn` as on the `F` line) | `TAG_CHANGE Entity=94 tag=BATTLEGROUNDS_FAVORITE_FINISHER value=100` on our hero (Hearthstone_2026_12_20_18_16_01/Power.log, line 530); a combat copy of a hero gets its player's on creation (line 10830, value 86) and 0 after its strike | the strike that ends a combat: `finishers` holds the one of the hero that attacked after the fight, ours or the opponent's, per combat |
 | Duos end | `R place` (the existing line) | `TAG_CHANGE Entity=GameEntity tag=STATE value=COMPLETE` with our `PLAYER_LEADERBOARD_PLACE` set, in a log without `PLAYSTATE` lines (the anonymized Duos logs) | the result; it also closes the last combat (`f`) |
 | Duos partner's hero | summary `partnerHeroCardId` | `tag=BACON_DUO_TEAMMATE_PLAYER_ID value=1` on our player (b253216_duos.power.log, line 13): the lobby slot of the partner's `L` row | the hero the leaderboard shows beside ours (the card id of that `L` row) |
 
-The summary flag `"playDetails":true` says a Constructed file carries the first four (a reader of a file without it
-shows plays without targets and no fatigue, lock or cooldown). Only what the player sees: an opponent's secret is a
-card back and gets no `SECRET_LOCKED`; a target that is a card back is `-`. A target the log keeps from an earlier play
-of a card from hand is not used (a hero power or location used on the same target again keeps its `CARD_TARGET`: the
-log does not write an unchanged value).
+The summary flag `"playDetails":true` says a Constructed file carries the first five (a reader of a file without it
+shows plays without targets and no fatigue, lock, sheath or cooldown). Only what the player sees: an opponent's secret
+is a card back and gets no `SECRET_LOCKED` or `EXHAUSTED`; a target that is a card back is `-`. A quest or another card
+of the zone that is no secret gets no `EXHAUSTED`, though the log gives it one (the opponent's quest Bazaar Burglary,
+arena.power.log of `.hp-cache/arena-logs`, line 6921). A target the log keeps from an earlier play of a card from hand
+is not used (a hero power or location used on the same target again keeps its `CARD_TARGET`: the log does not write an
+unchanged value).
 
 Compatibility: the current web player (`packages/hpr/src`) keeps `V` lines of any tag, the `TAG=v` of any `E` line
 and `P`/`U` targets, and passes summary fields it does not know; files written before 2026-12-21 read as before. The
 import, Share and upload filter (`ReplayImport`) of this version accepts the new tags and keeps the new fields; an
 older app's import refuses a file with them, as any line outside its grammar. The upload to the site
-(`ReplayUpload.Prepare`) leaves `SECRET_LOCKED`, `LOCATION_ACTION_COOLDOWN` and `FATIGUE` out until the site's filter
-takes them (its grammar would refuse the whole file); the site drops the new summary fields.
+(`ReplayUpload.Prepare`) leaves `SECRET_LOCKED`, a secret's `EXHAUSTED`, `LOCATION_ACTION_COOLDOWN` and `FATIGUE` out
+of a Constructed file until the site's filter takes them (its grammar would refuse the whole file; a Battlegrounds
+sigil's `EXHAUSTED` goes as before); the site drops the new summary fields.
 
 Not recorded: the bartender's look and the board skin were already there (`bartenderDbfId`, `bartenderCardId`,
 `boardSkinId`, `boardSkins`, "Storage"). No saved log has a secret with `SECRET_LOCKED` 1 or a location; no game of

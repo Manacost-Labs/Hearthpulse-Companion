@@ -45,9 +45,9 @@ public static class ReplayUpload
 
     /// <summary>
     /// Constructed tags the site's filter does not take yet (docs/web-replays.md): a line with one would reject the whole
-    /// upload. They stay in the local file and its Share copy.
+    /// upload. They stay in the local file and its Share copy. A Battlegrounds sigil's EXHAUSTED is not touched.
     /// </summary>
-    private static readonly string[] NotOnSite = ["SECRET_LOCKED", "LOCATION_ACTION_COOLDOWN", "FATIGUE"];
+    private static readonly string[] NotOnSite = ["SECRET_LOCKED", "EXHAUSTED", "LOCATION_ACTION_COOLDOWN", "FATIGUE"];
 
     /// <summary>The upload text of a replay, or null when it does not pass the Share filter.</summary>
     public static string? Prepare(string text, CardDb cards)

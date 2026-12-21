@@ -359,20 +359,30 @@ internal sealed class CombatCaptureStore(string directory)
             Tags = side.Tags.Where(t => CounterTags.Contains(t.Key)).ToDictionary(t => t.Key, t => t.Value, StringComparer.Ordinal),
             Hand = opponent ? [] : side.Hand,
             ExtraTags = opponent ? SimSide.EmptyExtraTags : side.ExtraTags,
+            Teammate = side.Teammate is { } mate ? Minimize(mate, opponent: true) : null,
         };
-        // The player's enchantments are the local player's only (whether the client shows the opponent's is not established);
-        // so are live secrets, which the opponent's side never carries (its Secrets the log showed by the end of the game are
-        // post-game values, HiddenSecrets, like HiddenTags).
-        static SavedInputs? MinimizeInputs(SavedInputs? inputs, bool opponent) =>
-            opponent && inputs is not null ? inputs with { PlayerEnchantments = null, Secrets = null } : inputs;
+
+        static SavedInputs? OpponentInputs(SavedFight fight)
+        {
+            if (fight.TheirsInputs is not { } inputs) return null;
+            // Even a manually assembled capture must omit the opponent's hand and nested crew at the file boundary.
+            var visible = SavedInputs.Of(fight.Theirs, opponent: true);
+            return inputs with
+            {
+                PlayerEnchantments = null,
+                Secrets = null,
+                Minions = visible?.Minions,
+                RemovedByExtras = visible?.RemovedByExtras,
+            };
+        }
+
         captures = captures with
         {
             Fights = captures.Fights.Select(f => f with
             {
                 Ours = Minimize(f.Ours, false),
                 Theirs = Minimize(f.Theirs, true),
-                OursInputs = MinimizeInputs(f.OursInputs, opponent: false),
-                TheirsInputs = MinimizeInputs(f.TheirsInputs, opponent: true),
+                TheirsInputs = OpponentInputs(f),
             }).ToList(),
         };
 

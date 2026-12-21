@@ -345,8 +345,10 @@ public sealed class CombatCaptureStoreTests : IDisposable
         Assert.Equal(2, CombatSimulator.Run(restored.Ours, restored.Theirs, true, new SimOptions { Runs = 1, PostGame = true }).Estimated);
     }
 
-    [Fact]
-    public void The_opponents_removed_minions_keep_visible_bonuses_without_hand_or_crew()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_opponents_removed_minions_keep_visible_bonuses_without_hand_or_crew(bool filteredAtCapture)
     {
         var hidden = SimMinion.Create("BG_HIDDEN_CARD", 1, 1) with { EnchantmentValues = [new SimEnchantment("BG_HIDDEN_ENCHANT")] };
         var copy = SimMinion.Create(SimInputs.NelliesShip, 1, 1) with
@@ -357,14 +359,16 @@ public sealed class CombatCaptureStoreTests : IDisposable
         var theirs = new SimSide([SimMinion.Create("BG31_999", 1, 1) with { Remembered = [copy] }])
         {
             Hand = [hidden],
+            Teammate = new SimSide([]) { Hand = [hidden] },
             RemovedByExtras = new Dictionary<string, IReadOnlyList<SimMinion>> { ["BG25_HERO_103p"] = [copy] },
         };
         var store = new CombatCaptureStore(_dir);
-        var saved = new SavedCaptures { Fights = [new SavedFight { Theirs = theirs, TheirsInputs = SavedInputs.Of(theirs, opponent: true) }] };
+        var saved = new SavedCaptures { Fights = [new SavedFight { Theirs = theirs, TheirsInputs = SavedInputs.Of(theirs, filteredAtCapture) }] };
         var file = store.Save("20261215122400|removed", saved)!;
         Assert.DoesNotContain("BG_HIDDEN", ReadJson(Path.Combine(_dir, file)), StringComparison.Ordinal);
         var read = Assert.Single(store.Load(file)!.Fights).Theirs;
         Assert.Empty(read.Hand);
+        Assert.Empty(read.Teammate!.Hand);
         Assert.Equal(4, Assert.Single(Assert.Single(read.Minions[0].Remembered).EnchantmentValues).Attack);
         Assert.Equal(4, Assert.Single(Assert.Single(read.RemovedByExtras["BG25_HERO_103p"]).EnchantmentValues).Attack);
     }

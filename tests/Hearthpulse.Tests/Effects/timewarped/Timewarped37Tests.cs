@@ -148,10 +148,12 @@ public sealed class Timewarped37Tests
         Assert.DoesNotContain(result.Log, l => l.StartsWith("Q ", StringComparison.Ordinal) && l.Contains("Divine Shield", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void The_captured_shield_keeps_all_three_hits_after_the_bubblebot_is_gone()
+    [Theory]
+    [InlineData(Keyword.DivineShield)]
+    [InlineData(Keyword.None)]
+    public void The_captured_shield_keeps_all_three_hits_after_the_bubblebot_is_gone(Keyword printed)
     {
-        var shielded = Minion(1, 1, Keyword.DivineShield) with { ShieldHits = 3 };
+        var shielded = Minion(1, 1, printed) with { ShieldHits = 3 };
         var result = Fight(Side(shielded), Side(Minion(1, 3)), oursFirst: false);
 
         Assert.Empty(result.Theirs);

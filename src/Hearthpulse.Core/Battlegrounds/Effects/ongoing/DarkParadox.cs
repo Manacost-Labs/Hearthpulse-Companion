@@ -16,10 +16,9 @@ internal abstract class MultiHitShield : CombatEffect
     /// <summary>Hits one Divine Shield takes.</summary>
     protected abstract int Hits(Unit self);
 
-    /// <summary>A captured count includes every bonus. Only a new or unrecorded shield starts at its innate strength.</summary>
-    internal static int Strength(Unit unit, int captured = 0)
+    /// <summary>Innate strength of a new shield or one with no recorded hit count.</summary>
+    internal static int Strength(Unit unit)
     {
-        if (captured > 0) return captured;
         foreach (var effect in unit.Effects)
         {
             if (effect is MultiHitShield shield) return shield.Hits(unit);

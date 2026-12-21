@@ -69,8 +69,8 @@ internal sealed record ReplayedFight(string Key, int Turn, string Result, int Lo
     /// <summary>
     /// The replayed fight's result (Win, Tie, Loss from the player's side) and the hero damage it gives by
     /// <see cref="DamageRules"/>; empty when the replay stopped early. A clean replay whose result and damage are the
-    /// log's shows that the rules and inputs give the real outcome once the random decisions are the log's: a missed
-    /// forecast of such a fight comes from chance, not from the engine.
+    /// log's is consistent with the recorded decisions. It can still depend on estimates or miss an effect that
+    /// did not affect these boards.
     /// </summary>
     public string SimResult { get; init; } = string.Empty;
 
@@ -82,6 +82,14 @@ internal sealed record ReplayedFight(string Key, int Turn, string Result, int Lo
 
     /// <summary>The random decisions the log made in this fight: kind, number of candidates, index picked.</summary>
     public IReadOnlyList<(ChoiceKind Kind, int Count, int Pick)> Decisions { get; init; } = [];
+
+    /// <summary>Inputs still estimated after applying what the completed log revealed.</summary>
+    public IReadOnlyList<string> Estimates { get; init; } = [];
+
+    /// <summary>Effects or inputs flagged by the engine on either board, even if they did not affect the result.</summary>
+    public int Unsimulated { get; init; }
+
+    public string InputGroup => Estimates.Count > 0 ? "estimated" : Unsimulated > 0 ? "unresolved" : "strict";
 
     /// <summary>The replay gave the log's result and, for a decided fight, its hero damage.</summary>
     public bool OutcomeMatches => SimResult == Result && (Result == "Tie" || SimDamage == LogDamage);
@@ -206,6 +214,9 @@ internal static class SimReplay
         {
             LogDamage = fight.Result switch { "Win" => fight.DamageDealt, "Loss" => fight.DamageTaken, _ => 0 },
             Decisions = recorder.Decisions,
+            Estimates = CombatSimulator.ExplainEstimates(ours, false).Concat(CombatSimulator.ExplainEstimates(theirs, true))
+                .Select(e => e.Input).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(),
+            Unsimulated = CombatSimulator.Explain(ours, false, effects).Count + CombatSimulator.Explain(theirs, true, effects).Count,
         };
         if (result is null)
         {
@@ -313,14 +324,25 @@ internal static class SimReplay
             yield return string.Create(CultureInfo.InvariantCulture, $"  {group.Key,-15} {group.Count(),3}  {Percent(group.Count(), complete.Count)}");
         }
 
-        // The result and hero damage of the clean replays against the log's: with the log's decisions the engine gives
-        // the real outcome, so what is left of a missed forecast is chance (or a damage rule when only damage differs).
+        // Check the outcome independently. A matching board can still deal the wrong damage (e.g. token tier).
         var outcome = complete.Where(f => f.Clean && f.SimResult.Length > 0).ToList();
         yield return string.Create(CultureInfo.InvariantCulture,
             $"clean replays with the log's result and hero damage: {outcome.Count(f => f.OutcomeMatches)} / {outcome.Count}");
+        foreach (var group in complete.GroupBy(f => f.InputGroup).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            yield return string.Create(CultureInfo.InvariantCulture,
+                $"post-game inputs {group.Key}: {group.Count(f => f.Clean)} / {group.Count()} clean, {group.Count(f => f.Clean && f.OutcomeMatches)} with matching outcome and damage");
+        }
+
         foreach (var line in DecisionCheck(outcome))
         {
             yield return line;
+        }
+
+        foreach (var fight in complete.Where(f => f.Estimates.Count > 0 || f.Unsimulated > 0))
+        {
+            yield return string.Create(CultureInfo.InvariantCulture,
+                $"inputs {fight.InputGroup} {fight.Key} unsimulated={fight.Unsimulated} estimates={string.Join(',', fight.Estimates)}");
         }
 
         yield return "per fight (key, turn, result, attacks replayed / in the log, ending, first divergence; replayed result and damage when not the log's):";

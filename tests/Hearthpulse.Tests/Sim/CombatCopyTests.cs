@@ -27,6 +27,25 @@ public sealed class CombatCopyTests
     }
 
     [Fact]
+    public void Kangors_plain_copy_keeps_both_halves_of_a_creation_that_died_before_the_first_attack()
+    {
+        var capture = Capture("""
+            [{"id":"BG_GIL_681","dbfId":96780,"type":"MINION","attack":3,"health":4,"techLevel":2,"races":["ALL"]},
+             {"id":"BG_ULD_275","dbfId":99524,"type":"MINION","attack":2,"health":5,"techLevel":3,"races":["UNDEAD"],
+              "mechanics":["TAUNT","REBORN"]}]
+            """,
+            [
+                .. Entity(120, "BG_GIL_681", Me, "PLAY", "MINION", "ATK=29", "HEALTH=16", "ZONE_POSITION=2",
+                    "BACON_PUTRICIDES_CREATION_TOOLTIP=1", "MODULAR_ENTITY_PART_1=99524", "MODULAR_ENTITY_PART_2=96780"),
+                Tag(120, "ZONE", "GRAVEYARD"),
+            ]);
+        var plain = Assert.Single(capture.Ours.DeathsBeforeCapture).PlainCopy();
+        Assert.True((plain.Tribes & Tribe.Mech) != 0);
+        Assert.Equal((5, 9, 3, 99524), (plain.Attack, plain.Health, plain.TechLevel, plain.CreationPart));
+        Assert.Equal(Keyword.Taunt | Keyword.Reborn, plain.Keywords);
+    }
+
+    [Fact]
     public void A_captured_creation_uses_both_printed_halves_only_once_when_reborn()
     {
         // A 4/2 primary with Rally and Bone Wraith (2/5, Taunt and Reborn). The visible stats include both halves.

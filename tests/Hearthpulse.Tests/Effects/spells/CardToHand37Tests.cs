@@ -147,8 +147,7 @@ public sealed class CardToHand37Tests
         }
 
         Assert.True(EffectRegistry.Default.Implements("BG37_900e", golden: false, isOpponent: true));
-        // Cunning names no source for its copied Deathrattle in the capture: no effect, so a Chameleon carrying it stays
-        // "not simulated" rather than silently doing nothing.
+        // The bare enchantment has no default effect. A copied Deathrattle requires a verified visible source.
         Assert.False(EffectRegistry.Default.Implements("BG37_321e", golden: false));
     }
 }

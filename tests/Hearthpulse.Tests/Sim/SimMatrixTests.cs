@@ -195,7 +195,7 @@ public sealed partial class SimMatrixTests
     [InlineData("BG37_Giant_825", "BG37_Giant_825_Ge")] // golden: "Summon 2 copies of {0}"
     public void Copied_deathrattles_without_a_source_are_missing_input(string minion, string enchantment)
     {
-        // Patch 37.2, R11: the enchantment does not name the minion it copies, and the capture holds only its id.
+        // Patch 37.2, R11: without a confirmed source, the enchantment id alone is insufficient.
         var coverage = SimCoverage.Classify(enchantment, CoverageKind.Enchantment);
         Assert.Equal(CoverageStatus.MissingInput, coverage.Status);
         Assert.Contains("R11", coverage.Note, StringComparison.Ordinal);

@@ -1317,7 +1317,7 @@
 | BG30_MagicItem_917e | Trident's Treasure | implemented | пул не подтверждён | нет в таблице релевантности |
 | BG31_HERO_801ptje | Ultra-Capacitor | implemented | пул не подтверждён | BC_REBORN_FULL |
 | BG37_900e | Unholy Ritual | implemented | пул не подтверждён | нет в таблице релевантности |
-| BG37_321e | Cunning | missing_input | пул не подтверждён | источник скопированного Deathrattle не виден в захвате (R11) |
+| BG37_321e | Cunning | missing_input | пул не подтверждён | для копии нужны оба ID и подтверждённый источник на видимом столе (R11) |
 | BG37_Giant_825_Ge | Fading Reflection | missing_input | пул не подтверждён | источник копий Graverobber (уничтоженное существо) не виден в захвате (R11) |
 | BG37_Giant_825e | Fading Reflection | missing_input | пул не подтверждён | источник копии Graverobber (уничтоженное существо) не виден в захвате (R11) |
 

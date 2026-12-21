@@ -25,7 +25,9 @@ internal sealed class Manasaber : CombatEffect
 
     private static readonly SimMinion Cubling = Tokens.Make(CublingId, 0, 1, Tribe.Beast, keywords: Keyword.Taunt);
 
-    public override void Deathrattle(Fight fight, Unit self) => fight.SummonAt(self, Cubling, self.Pick(2, 4));
+    public override void Deathrattle(Fight fight, Unit self) => SummonCublings(fight, self, self);
+
+    internal static void SummonCublings(Fight fight, Unit owner, Unit source) => fight.SummonAt(owner, Cubling, source.Pick(2, 4));
 }
 
 /// <summary>

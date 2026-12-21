@@ -146,7 +146,8 @@ internal sealed class TimewarpedWarghoul : CombatEffect
 /// <remarks>
 /// The Pirates come from the public pool (<see cref="PiratePool"/>, printed stats, their own effects). Each one is summoned
 /// in its slot, left to right, while there is room, and a copy goes to the hand (<see cref="Fight.AddToHand"/>: "a card is
-/// added to your hand" effects react, and a later summon from the hand can take it). Assumption (no log with this card):
+/// added to your hand" effects react, and a later summon from the hand can take it). 03.12 21:12 #10, events 35–44:
+/// two Pirates fill the board and Peggy triggers three times after she arrives. Assumption:
 /// "random Pirates" are drawn from the pool up to the player's Tavern tier (every tier when the tier is unknown), with
 /// repeats, as the simulator does for "a random Undead"; the same Pirate is summoned and got.
 /// </remarks>

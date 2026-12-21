@@ -397,6 +397,52 @@ public sealed class SimReplayTests
     }
 
     [Fact]
+    public void Cthuns_remainder_can_go_to_the_second_recipient_after_the_trigger_ends()
+    {
+        // 05.12 14:36 #11, events 12–26. Reborn is inside C'Thun's trigger, all stat tags follow its End.
+        var dying = new MinionState(11, "AB", 1, 1, Keyword.Reborn);
+        var wall = new MinionState(12, "WALL", 2, 2, Keyword.None);
+        var enemy = new MinionState(21, "E", 1, 1, Keyword.None);
+        var ours = Side(Minion(1, 1, Keyword.Reborn, "AB", Tribe.Aberration) with { EntityId = 11 },
+            Minion(2, 2, cardId: "WALL") with { EntityId = 12 }) with
+        {
+            Extras = [Tokens.CThunId],
+            DeityAwakening = new DeityAwakening(3, 4),
+            Tags = new Dictionary<string, int> { ["BACON_OLD_GOD_ATTACK"] = 2, ["BACON_OLD_GOD_HEALTH"] = 3 },
+        };
+        ReplayedFight Replay(int secondHealth) => SimReplay.Replay("split", new SavedFight
+        {
+            Ours = ours, Theirs = Side(Minion(1, 1, cardId: "E") with { EntityId = 21 }),
+            OursFirst = true, FirstAttackerEntityId = 11,
+            Transcript = new CombatTranscript
+            {
+                Complete = true,
+                Events =
+                [
+                    new(CombatEventKind.Attack, 11) { Other = 21 },
+                    new(CombatEventKind.Death, 11), new(CombatEventKind.Death, 21),
+                    new(CombatEventKind.Summon, 13) { Card = Tokens.CThunId },
+                    new(CombatEventKind.Trigger, 13) { Card = Tokens.CThunId },
+                    new(CombatEventKind.Summon, 14) { Card = "AB" }, new(CombatEventKind.End, 0),
+                    new(CombatEventKind.Tag, 14) { Tag = "HEALTH", Value = 2 },
+                    new(CombatEventKind.Tag, 14) { Tag = "ATK", Value = 2 },
+                    new(CombatEventKind.Tag, 12) { Tag = "HEALTH", Value = secondHealth },
+                    new(CombatEventKind.Tag, 12) { Tag = "ATK", Value = 3 },
+                ],
+                Boards =
+                [
+                    new BoardSnapshot(0, [dying, wall], [enemy]),
+                    new BoardSnapshot(11, [new(13, Tokens.CThunId, 2, 3, Keyword.None), new(14, "AB", 2, 2, Keyword.None),
+                        wall with { Attack = 3, Health = secondHealth }], []),
+                ],
+            },
+        }, CardDb.Empty)!;
+
+        Assert.Null(Replay(4).First);
+        Assert.Equal("health", Replay(5).First?.Field);
+    }
+
+    [Fact]
     public void A_random_pick_of_an_effect_is_answered_from_what_the_log_did()
     {
         var replayed = SimReplay.Replay("pick", Picking(buffed: 13), CardDb.Empty, Effects(typeof(PickBuff)));
@@ -415,6 +461,31 @@ public sealed class SimReplayTests
         var first = Assert.IsType<Divergence>(replayed!.First);
         Assert.Equal(("choice:RandomTarget", ReplayCategory.Trigger), (first.Field, first.Category));
         Assert.Equal(1, first.Attack);
+    }
+
+    [Fact]
+    public void The_report_separates_unresolved_effects_and_remaining_estimates_even_when_the_boards_match()
+    {
+        var fixture = FixtureFight().Fight;
+        var estimate = new SimEstimate(SimInputs.BloodGemBonus, 1, 1, "visible bonus") { Tags = ["BONUS"] };
+        var ours = fixture.Ours with { Extras = [], Estimates = [] };
+        var theirs = fixture.Theirs with { Extras = [], Estimates = [estimate] };
+        var flagged = theirs.Minions.Select(m => m with { HasUnsimulatedEffect = true }).ToArray();
+        var known = theirs with { HiddenTags = new Dictionary<string, int> { ["BONUS"] = 2 } };
+
+        ReplayedFight Replay(string key, SimSide side) =>
+            SimReplay.Replay(key, fixture with { Ours = ours, Theirs = side }, FixtureCards.Value)!;
+
+        var strict = Replay("a", known);
+        var missing = Replay("b", known with { Minions = flagged });
+        var both = Replay("c", theirs with { Minions = flagged });
+        Assert.All([strict, missing, both], fight => Assert.True(fight.Clean && fight.OutcomeMatches));
+        Assert.Equal(("strict", "unresolved", "estimated"), (strict.InputGroup, missing.InputGroup, both.InputGroup));
+        Assert.Empty(strict.Estimates);
+        Assert.Equal(SimInputs.BloodGemBonus, Assert.Single(both.Estimates));
+        var report = SimReplay.Report([strict, missing, both]).ToList();
+        Assert.Equal(3, report.Count(line => line.StartsWith("post-game inputs ", StringComparison.Ordinal)));
+        Assert.Contains($"inputs estimated c unsimulated={flagged.Length} estimates=blood_gem_bonus", report);
     }
 
     [Fact]

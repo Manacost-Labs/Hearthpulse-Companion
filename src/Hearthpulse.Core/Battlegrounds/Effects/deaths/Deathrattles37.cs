@@ -115,10 +115,12 @@ internal sealed class UchaTheMighty : CombatEffect
         self.Counter2 = health + step;
     }
 
-    public override void Deathrattle(Fight fight, Unit self)
+    public override void Deathrattle(Fight fight, Unit self) => SummonMonkey(fight, self, self);
+
+    internal static void SummonMonkey(Fight fight, Unit owner, Unit source)
     {
-        var (attack, health) = Monkey(self);
-        fight.SummonAt(self, Tokens.Monkey(self.Golden) with { Attack = attack, Health = health, MaxHealth = health });
+        var (attack, health) = Monkey(source);
+        fight.SummonAt(owner, Tokens.Monkey(source.Golden) with { Attack = attack, Health = health, MaxHealth = health });
     }
 
     private static (int Attack, int Health) Monkey(Unit self) =>

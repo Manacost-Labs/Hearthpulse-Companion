@@ -41,6 +41,20 @@ internal static class Deity
     /// </summary>
     public const int FallingAsleep = 3;
 
+    /// <summary>The global card is named in the log, but neither player has its objective.</summary>
+    public const int Inactive = 4;
+
+    // BACON_GLOBAL_OLD_GOD_DBID is present even in lobbies without Aberrations. In 10 of the 19 games
+    // of 14–16.12 the objective and the local player's stats were absent together throughout the game.
+    // Require two identified players with the same global card. Older or partial inputs retain the fallback.
+    public static bool InactiveInLobby(SimSide ours, SimSide theirs, string cardId) =>
+        ours.PlayerId > 0 && theirs.PlayerId > 0 && ours.PlayerId != theirs.PlayerId
+        && ours.DeityAwakening is null && theirs.DeityAwakening is null
+        && ((ours.LobbyTribes | theirs.LobbyTribes) & Tribe.Aberration) == 0
+        && !ours.Tags.ContainsKey(AttackTag) && !ours.Tags.ContainsKey(HealthTag)
+        && !ours.Tags.ContainsKey(AttackTagNumber) && !ours.Tags.ContainsKey(HealthTagNumber)
+        && ours.Extras.Contains(cardId) && theirs.Extras.Contains(cardId);
+
     /// <summary>N'Zoth (season 15 Deity), kept here rather than in <see cref="Tokens"/>.</summary>
     public const string NZothId = "BGFYM_009";
 
@@ -51,7 +65,7 @@ internal static class Deity
     {
         foreach (var extra in side.Extras)
         {
-            if (IsDeity(extra.CardId))
+            if (IsDeity(extra.CardId) && extra.Counter2 != Inactive)
             {
                 return extra;
             }

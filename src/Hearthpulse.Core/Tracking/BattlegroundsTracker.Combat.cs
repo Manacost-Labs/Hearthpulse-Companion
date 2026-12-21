@@ -52,10 +52,27 @@ public sealed partial class BattlegroundsTracker
         }
     }
 
+    /// <summary>The printed card for Nellie's crew and Kangor's plain copies, including both halves of a Creation.</summary>
+    private SimMinion FreshCard(string id, int part = 0)
+    {
+        var card = Cards.Get(id);
+        var extra = part > 0 && card is not null ? Cards.Get(part) : null;
+        var (cardId, golden) = CombatRelevance.Normalize(id, Cards);
+        return SimMinion.Create(cardId, (card?.Attack ?? 0) + (extra?.Attack ?? 0),
+            Math.Max(1, (card?.Health ?? 0) + (extra?.Health ?? 0)),
+            Traits.ParseTribes(card?.Races) | Traits.ParseTribes(extra?.Races),
+            Traits.KeywordsFromMechanics(card?.Mechanics) | Traits.KeywordsFromMechanics(extra?.Mechanics), golden,
+            Traits.MechanicsFrom(card?.Mechanics) | Traits.MechanicsFrom(extra?.Mechanics)) with
+        {
+            CreationPart = part,
+            TechLevel = Math.Max(card?.TechLevel ?? 0, extra?.TechLevel ?? 0),
+        };
+    }
+
     /// <summary>A death before the first attack. Keep the printed card too, for Kangor's plain copies.</summary>
     private SimMinion DeadMinion(Entity e)
     {
-        var card = FreshCard(e.CardId);
+        var card = FreshCard(e.CardId, CreationPart(e));
         return card with
         {
             EntityId = e.Id,

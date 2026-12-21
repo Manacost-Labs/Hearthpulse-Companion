@@ -129,6 +129,11 @@ public sealed class EffectRegistry
             }
         }
 
+        if (minion.CardId == "BG37_321" && minion.Enchantments.Contains(Deaths.CunningChameleon.Enchantment))
+        {
+            (all ??= new List<CombatEffect>(card)).Add(Deaths.CunningChameleon.Instance);
+        }
+
         if (minion.EstimatedDeathrattle is { } id && Get(id, golden: false) is { } estimated
             && (all ?? card.AsEnumerable()).All(effect => (effect.Hooks & Hook.Deathrattle) == 0))
         {

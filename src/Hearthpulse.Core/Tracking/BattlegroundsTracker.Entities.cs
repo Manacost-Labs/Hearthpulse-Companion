@@ -258,16 +258,7 @@ public sealed partial class BattlegroundsTracker
 
     /// <summary>The crew of ship <paramref name="e"/> as fresh cards (printed stats and keywords), or none.</summary>
     private IReadOnlyList<SimMinion> CrewOf(Entity e) =>
-        _crew.TryGetValue(e.Id, out var crew) ? crew.Pirates.Select(FreshCard).ToArray() : Array.Empty<SimMinion>();
-
-    private SimMinion FreshCard(string id)
-    {
-        var card = Cards.Get(id);
-        var (cardId, golden) = CombatRelevance.Normalize(id, Cards);
-        var mechanics = card?.Mechanics ?? Array.Empty<string>();
-        return SimMinion.Create(cardId, card?.Attack ?? 0, Math.Max(1, card?.Health ?? 1), Traits.ParseTribes(card?.Races),
-            Traits.KeywordsFromMechanics(mechanics), golden, Traits.MechanicsFrom(mechanics)) with { TechLevel = card?.TechLevel ?? 0 };
-    }
+        _crew.TryGetValue(e.Id, out var crew) ? crew.Pirates.Select(id => FreshCard(id)).ToArray() : Array.Empty<SimMinion>();
 
     /// <summary>
     /// One side for the simulator: board minions plus what the player can see about that player. The opponent's hand

@@ -263,6 +263,25 @@ public sealed class DeityTests
     }
 
     [Fact]
+    public void Cthun_includes_the_awakening_deaths_reborn_copy_in_the_split_once()
+    {
+        // 09.12 08:54 #11, events 64–75: C'Thun awakened with 652 Attack alongside three survivors.
+        // The fourth recipient (Faceless Necromancer, Reborn) got the same +163, going from 5 to 168.
+        var ours = DeitySide(
+            Tokens.CThunId, 652, 448,
+            Minion(0, 1, cardId: "AB1", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB2", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB3", tribes: Tribe.Aberration),
+            Minion(0, 1, Keyword.Reborn, "BG37_512", Tribe.Aberration) with { RebornAttack = 5 },
+            Minion(0, 10, cardId: "A"), Minion(0, 10, cardId: "B"), Minion(0, 10, cardId: "C"));
+        var result = Fight(ours, Side(Minion(1, 1)), oursFirst: false, Effects(typeof(CThun)));
+
+        var reborn = Assert.Single(result.Ours, m => m.CardId == "BG37_512");
+        Assert.Equal((168, 113), (reborn.Attack, reborn.Health));
+        Assert.All(result.Ours.Where(m => m.CardId is "A" or "B" or "C"), m => Assert.Equal((163, 122), (m.Attack, m.Health)));
+    }
+
+    [Fact]
     public void Cthun_splits_its_stats_evenly_as_in_the_real_log()
     {
         // Real log 15.11.2026 (build 255790, game 2): C'Thun awakened as 726/793 with three other minions; each got

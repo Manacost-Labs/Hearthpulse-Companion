@@ -68,10 +68,8 @@ public static class SimCoverage
     {
         // Blood Golem Sticker was here until E3 (2026-11-19) found "its Blood Gems" in the dying Quilboar's tags 4235/4236
         // (Effects/player/BloodGolemSticker.cs).
-        // Patch 37.2 (R11 of the task bgsim-37-2): Cunning Chameleon's "Copy its Deathrattle until next turn" leaves the
-        // enchantment Cunning ("Copied Deathrattle from 0."; one id for the normal and the golden Chameleon), which does not
-        // name the minion it copied; the log of 02.12 has no BG37_321e.
-        ["BG37_321e"] = "источник скопированного Deathrattle не виден в захвате (R11)",
+        // CunningChameleon can resolve a subset of public source pairs. The enchantment alone is insufficient.
+        ["BG37_321e"] = "для копии нужны оба ID и подтверждённый источник на видимом столе (R11)",
         // Timewarped Graverobber's Activate leaves Fading Reflection ("Deathrattle: Summon a copy of 0.", golden "2 copies"):
         // the enchantment does not name the destroyed minion it summons (R11; P4 left it unregistered).
         ["BG37_Giant_825e"] = "источник копии Graverobber (уничтоженное существо) не виден в захвате (R11)",

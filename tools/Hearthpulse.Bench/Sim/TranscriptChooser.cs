@@ -368,7 +368,9 @@ internal sealed partial class TranscriptChooser : ICombatChooser
     private int FromSplit(in CombatChoice choice, string tag)
     {
         var units = choice.Units!;
-        foreach (var (from, to) in Regions(choice.Source))
+        // 05.12 14:36 #11: a Reborn inside C'Thun's trigger, then all five recipients' tags after End.
+        // Taking the first pair alone would give the extra Health to #14149 instead of #12676.
+        foreach (var (from, to) in Regions(choice.Source, split: true))
         {
             var best = -1;
             var bestGain = int.MinValue;
@@ -514,7 +516,7 @@ internal sealed partial class TranscriptChooser : ICombatChooser
     /// target's ATK/HEALTH come right after its end (Power.log 2026-12-16 22:43 L775236: Roogug 9441's gem 9855 targets
     /// 9432, whose stats change after BLOCK_END). Without this a later gem of the same deathrattle answers it.
     /// </remarks>
-    private IEnumerable<(int From, int To)> Regions(Unit? source)
+    private IEnumerable<(int From, int To)> Regions(Unit? source, bool split = false)
     {
         var (from, to) = Window();
         if (source is not null)
@@ -529,7 +531,7 @@ internal sealed partial class TranscriptChooser : ICombatChooser
 
             for (var i = from; i < to; i++)
             {
-                if (_events[i].Kind == CombatEventKind.Trigger && IsSource(_events[i], source) && After(_end[i] + 1, to) is { } tail)
+                if (_events[i].Kind == CombatEventKind.Trigger && IsSource(_events[i], source) && After(_end[i] + 1, to, split) is { } tail)
                 {
                     yield return tail;
                 }
@@ -539,8 +541,8 @@ internal sealed partial class TranscriptChooser : ICombatChooser
         yield return (from, to);
     }
 
-    /// <summary>The ATK/HEALTH changes of one minion that start at <paramref name="start"/>, if any.</summary>
-    private (int From, int To)? After(int start, int to)
+    /// <summary>Consecutive ATK/HEALTH changes of one minion, or all recipients of a stat split.</summary>
+    private (int From, int To)? After(int start, int to, bool split)
     {
         if (start >= to || _events[start] is not { Kind: CombatEventKind.Tag, Tag: "ATK" or "HEALTH" } first)
         {
@@ -548,7 +550,7 @@ internal sealed partial class TranscriptChooser : ICombatChooser
         }
 
         var end = start;
-        while (end < to && _events[end] is { Kind: CombatEventKind.Tag, Tag: "ATK" or "HEALTH" } e && e.Entity == first.Entity)
+        while (end < to && _events[end] is { Kind: CombatEventKind.Tag, Tag: "ATK" or "HEALTH" } e && (split || e.Entity == first.Entity))
         {
             end++;
         }

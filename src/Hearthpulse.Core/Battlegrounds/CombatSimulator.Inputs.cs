@@ -89,7 +89,8 @@ public sealed partial record SimSide
     /// The side's sleeping Deity at capture as its "Secret Deity" objective (<see cref="SimInputs.DeityObjective"/> in the
     /// SECRET zone) shows it: Aberration deaths counted so far and the count that awakens it. Both sides': the client
     /// reveals the opponent's objective when the combat starts (I2, docs/bg-combat-sim.md). Null when the capture has no
-    /// objective (older captures, lobbies without a Deity): the effect falls back to its printed four.
+    /// objective. Older or partial captures fall back to the printed threshold. A global id alone in a paired
+    /// capture does not establish that the lobby has a Deity (see Deity.InactiveInLobby).
     /// </summary>
     [JsonIgnore]
     public DeityAwakening? DeityAwakening { get; init; }

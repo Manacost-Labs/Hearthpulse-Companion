@@ -7,6 +7,34 @@ namespace Hearthpulse.Tests.Sim;
 public sealed class FestergutTests
 {
     [Theory]
+    [InlineData("BG34_Giant_590", true, 2)]
+    [InlineData("BG34_Giant_328", false, 4)]
+    public void When_only_one_summon_fits_the_other_draws_are_hand_choices(string id, bool golden, int count)
+    {
+        var ours = Side([Minion(1, 1, Keyword.Taunt, id, golden: golden), .. Enumerable.Repeat(Minion(0, 5), 6)]);
+        var chooser = new CapacityChoices();
+        var fight = new Fight(ours, Side(Minion(1, 1)), EffectRegistry.Default, chooser, trace: true);
+        fight.Run(false, 0);
+
+        Assert.Equal(7, fight.Ours.Count);
+        Assert.Equal(count, fight.Ours.Hand.Count);
+        Assert.Equal(ChoiceKind.RandomSummon, chooser.Draws[0]);
+        Assert.Equal(count, chooser.Draws.Count);
+        Assert.All(chooser.Draws.Skip(1), kind => Assert.Equal(ChoiceKind.RandomCard, kind));
+    }
+
+    private sealed class CapacityChoices : ICombatChooser
+    {
+        public List<ChoiceKind> Draws { get; } = [];
+
+        public int Choose(Fight fight, in CombatChoice choice)
+        {
+            if (choice.Kind is ChoiceKind.RandomCard or ChoiceKind.RandomSummon) Draws.Add(choice.Kind);
+            return 0;
+        }
+    }
+
+    [Theory]
     [InlineData("BG25_HERO_100_Buddy", false, 1)]
     [InlineData("BG34_Giant_590", false, 1)]
     [InlineData("BG25_HERO_100_Buddy", true, 2)]

@@ -86,29 +86,58 @@ public sealed class ReplayUploads(string path)
     public static string KeyOf(ReplayShelf shelf, string fileName) =>
         (shelf == ReplayShelf.Imported ? "imported/" : "games/") + fileName;
 
-    /// <summary>Every upload, read once (for a whole library tab).</summary>
+    // A server reply is authoritative even when saving the local index fails. Merge these changes into the
+    // next successful read, and persist them with the next write. A null value records an acknowledged deletion.
+    private readonly Dictionary<string, ReplayUploadResult?> _pending = new(StringComparer.Ordinal);
+
+    public sealed record Index(IReadOnlyDictionary<string, ReplayUploadResult> Links, bool Readable);
+    private Index _current = new(new Dictionary<string, ReplayUploadResult>(StringComparer.Ordinal), true);
+
+    /// <summary>The latest completed read or write. The UI can use it without touching disk or waiting on I/O.</summary>
+    public Index Current => Volatile.Read(ref _current);
+
+    /// <summary>Reads the index once for the whole tab. A read failure preserves the last known links.</summary>
     public IReadOnlyDictionary<string, ReplayUploadResult> All()
     {
         lock (_gate)
         {
-            return Load() ?? new(StringComparer.Ordinal);
+            return Refresh().Links;
         }
     }
 
-    public ReplayUploadResult? Get(string key)
-    {
-        lock (_gate)
-        {
-            return Load()?.GetValueOrDefault(key);
-        }
-    }
+    public ReplayUploadResult? Get(string key) => All().GetValueOrDefault(key);
 
     /// <summary>No upload or removal can proceed on an unreadable index. A missing file is a new library.</summary>
     public IReadOnlyDictionary<string, ReplayUploadResult>? ReadForWrite()
     {
         lock (_gate)
         {
-            return Load();
+            return Refresh() is { Readable: true } index ? index.Links : null;
+        }
+    }
+
+    private Index Refresh()
+    {
+        var disk = Load();
+        var links = disk ?? new Dictionary<string, ReplayUploadResult>(Current.Links, StringComparer.Ordinal);
+        MergePending(links);
+        var index = new Index(links, disk is not null);
+        Volatile.Write(ref _current, index);
+        return index;
+    }
+
+    private void MergePending(Dictionary<string, ReplayUploadResult> links)
+    {
+        foreach (var (key, upload) in _pending)
+        {
+            if (upload is null)
+            {
+                links.Remove(key);
+            }
+            else
+            {
+                links[key] = upload;
+            }
         }
     }
 
@@ -116,26 +145,20 @@ public sealed class ReplayUploads(string path)
     {
         lock (_gate)
         {
-            if (Load() is not { } all)
+            _pending[key] = upload;
+            var index = Refresh();
+            if (!index.Readable)
             {
                 return false;
-            }
-
-            if (upload is null)
-            {
-                all.Remove(key);
-            }
-            else
-            {
-                all[key] = upload;
             }
 
             var temp = $"{path}.{Guid.NewGuid():N}.tmp";
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-                File.WriteAllText(temp, JsonSerializer.Serialize(all, Json));
+                File.WriteAllText(temp, JsonSerializer.Serialize(index.Links, Json));
                 File.Move(temp, path, overwrite: true);
+                _pending.Clear();
                 return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

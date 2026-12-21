@@ -23,7 +23,7 @@ public sealed partial class ReplayUploadTests
         var copied = new List<string>();
         library.CopyLinkRequested += copied.Add;
         var game = new LibraryCard(ReplayShelf.Recent, name, null, false) { HasReplay = true };
-        var another = new LibraryCard(ReplayShelf.Saved, name, null, false) { HasReplay = true };
+        var another = new LibraryCard(ReplayShelf.Saved, name, "same-history-key", false) { HasReplay = true };
         var imported = new LibraryCard(ReplayShelf.Imported, "guest.hpr", null, false) { HasReplay = true };
         var existing = new LibraryCard(ReplayShelf.Recent, "existing.hpr", null, false) { HasReplay = true };
         uploads.Set(ReplayUploads.KeyOf(existing.Shelf, existing.FileName!), new ReplayUploadResult("already123", site.ReplayUrl, "saved"));
@@ -172,5 +172,13 @@ public sealed partial class ReplayUploadTests
         Assert.True(first.OnSite);
         Assert.Contains(Loc.T("Library.Site.Error.LOCAL_WRITE"), vm.Library.Status, StringComparison.Ordinal);
         Assert.False(vm.Library.BatchRunning);
+
+        // A successful POST already has a usable delete token, even before local storage recovers.
+        Directory.Delete(Path.Combine(_dir, "uploads.json"));
+        vm.RemoveLibraryCardFromSite(first, name);
+        await vm.LibraryIdleAsync();
+        Assert.Single(site.Deletes);
+        Assert.False(first.OnSite);
+        Assert.Single(site.Posts);
     }
 }

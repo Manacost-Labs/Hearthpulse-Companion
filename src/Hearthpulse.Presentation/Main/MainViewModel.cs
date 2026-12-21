@@ -271,6 +271,7 @@ public sealed partial class MainViewModel : Observable
         HistoryFilter = "All";
         if (_recentGames is null)
         {
+            InvalidateLibraryFilter();
             return RefreshAsync();
         }
 
@@ -283,6 +284,7 @@ public sealed partial class MainViewModel : Observable
     {
         if (_recentGames is not { } recent)
         {
+            InvalidateLibraryFilter();
             RefreshAsync().Forget("History refresh");
             return;
         }

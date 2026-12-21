@@ -42,10 +42,15 @@ Changing the tab or filter before confirmation cancels the question. Imported fi
 unavailable files and known links are skipped. The app checks recorded links again before sending. The queue sends one
 game at a time for the sign-in that confirmed it. The list shows progress and Cancel. No browser tabs open and the
 clipboard is untouched. Each success is saved at once, so a new selection after a restart skips acknowledged uploads.
-There is no automatic upload on launch. Cancellation stops the request and all subsequent games.
+If a local write fails after the site accepts a replay, the app keeps its
+link and delete token in memory and stops the queue. The next local write
+includes those changes. An unreadable index blocks writes and shows the
+last known links for this session. Without the matching token the app
+leaves the link in place. There is no automatic upload on launch. Cancellation stops the request and all subsequent games.
 
-The app retries a network or server error twice, after one and two seconds, with a single random `retryId` (UUID)
-per game in that batch. The site returns the same link for the same owner, id, profile association and sanitized payload,
+The app retries a network or server error twice with one random `retryId` (UUID)
+per game in the batch. It waits one second then two seconds or, if longer,
+the remaining refresh backoff (initially five seconds). The site returns the same link for the same owner, id, profile association and sanitized payload,
 renewing the delete token. A refused, unreadable or oversized game is counted and skipped. A quota, rate limit,
 sign-in change or persistent service error stops the batch. A request accepted just before cancellation can still
 appear on the account page.

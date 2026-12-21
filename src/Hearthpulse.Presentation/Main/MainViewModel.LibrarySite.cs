@@ -28,6 +28,17 @@ public sealed partial class MainViewModel
     /// </summary>
     private readonly HashSet<string> _siteUploads = new(StringComparer.Ordinal);
 
+    private IReadOnlyDictionary<string, ReplayUploadResult> LibraryLinks()
+    {
+        var index = LibraryUploads.Current;
+        if (!index.Readable)
+        {
+            Library.Failed(UploadError("LOCAL_READ"));
+        }
+
+        return index.Links;
+    }
+
     /// <summary>The card's link on the site, from the uploads read once for the tab (only own games are uploaded).</summary>
     private static string SiteUrlOf(IReadOnlyDictionary<string, ReplayUploadResult> uploads, LibraryCard card) =>
         card is { CanUpload: true, FileName: { } name } && uploads.GetValueOrDefault(ReplayUploads.KeyOf(card.Shelf, name)) is { } upload
@@ -307,9 +318,10 @@ public sealed partial class MainViewModel
                 return;
             }
 
-            if (!known.TryGetValue(key, out var upload))
+            if (!known.TryGetValue(key, out var upload) || upload.Url != card.SiteUrl)
             {
-                ShowOnSite(key, string.Empty, card);
+                // A missing token is not proof of deletion. Never delete a replacement link on old consent.
+                Library.Failed(UploadError("LOCAL_READ"));
                 return;
             }
 

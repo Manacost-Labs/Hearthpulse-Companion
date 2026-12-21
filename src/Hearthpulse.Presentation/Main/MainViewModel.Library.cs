@@ -41,6 +41,14 @@ public sealed partial class MainViewModel
     /// <summary>Replays uploaded to the site, by file name (plan 2.2).</summary>
     internal ReplayUploads LibraryUploads { get; init; }
 
+    // A shelf can open before the first history read. Invalidate its confirmation and outstanding read
+    // synchronously, before the new mode waits for history.
+    private void InvalidateLibraryFilter()
+    {
+        ++_libraryLoad;
+        _library?.BeginLoading();
+    }
+
     /// <summary>History's games for the current filter (from <c>ApplyHistoryFilter</c>): the library shows its tab again.</summary>
     private void ShowLibrary(IReadOnlyList<GameRecord> games)
     {
@@ -87,19 +95,21 @@ public sealed partial class MainViewModel
                 ? files.Header(ReplayShelf.Recent, name) ?? (saved.Contains(name) ? files.Header(ReplayShelf.Saved, name) : null)
                 : null).ToList();
             PruneBookmarks(files);
-            return (Saved: saved, Headers: headers, Imported: files.Imported.Names().Count, Uploads: uploads.All());
+            uploads.All();
+            return (Saved: saved, Headers: headers, Imported: files.Imported.Names().Count);
         }).ConfigureAwait(true);
         if (load != _libraryLoad)
         {
             return;
         }
 
+        var links = LibraryLinks();
         for (var i = 0; i < cards.Count; i++)
         {
             var card = cards[i];
             card.Starred = card.FileName is { } name && read.Saved.Contains(name);
             card.HasReplay = read.Headers[i] is not null;
-            card.SiteUrl = SiteUrlOf(read.Uploads, card);
+            card.SiteUrl = SiteUrlOf(links, card);
             if (read.Headers[i]?.Summary is { } summary)
             {
                 ApplySummary(card, summary);
@@ -122,14 +132,15 @@ public sealed partial class MainViewModel
             // A file of these folders may have been put there by hand: its card shows only what the import filter keeps.
             var headers = names.Select(n => files.CheckedHeader(shelf, n, cardDb)).ToList();
             var owned = shelf == ReplayShelf.Saved ? _history.WithReplayFiles(names) : [];
-            return (Owned: owned, Saved: saved, Names: names, Headers: headers, Imported: shelf == ReplayShelf.Imported ? names.Count : files.Imported.Names().Count,
-                Uploads: uploads.All());
+            uploads.All();
+            return (Owned: owned, Saved: saved, Names: names, Headers: headers, Imported: shelf == ReplayShelf.Imported ? names.Count : files.Imported.Names().Count);
         }).ConfigureAwait(true);
         if (load != _libraryLoad)
         {
             return;
         }
 
+        var links = LibraryLinks();
         // Newest game first; a starred History game keeps its row (and opens by it).
         var rows = read.Owned.GroupBy(g => g.Replay!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         var cards = new List<LibraryCard>();
@@ -162,7 +173,7 @@ public sealed partial class MainViewModel
 
             var card = LibraryCardOf(game, shelf, name, row?.Key);
             card.Starred = read.Saved.Contains(name);
-            card.SiteUrl = SiteUrlOf(read.Uploads, card);
+            card.SiteUrl = SiteUrlOf(links, card);
             if (header?.Summary is { } summary)
             {
                 ApplySummary(card, summary);

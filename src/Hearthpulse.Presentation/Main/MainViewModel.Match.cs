@@ -210,15 +210,15 @@ public sealed partial class MainViewModel
     {
         var files = LibraryFiles;
         var uploads = LibraryUploads;
-        var (hasReplay, starred, site) = await Background.RunAsync(() =>
+        var (hasReplay, starred) = await Background.RunAsync(() =>
         {
             var saved = files.SavedNames().Contains(file);
-            return (saved || files.Header(Core.Replay.ReplayShelf.Recent, file) is not null, saved,
-                uploads.Get(Core.Replay.ReplayUploads.KeyOf(card.Shelf, file))?.Url);
+            uploads.All();
+            return (saved || files.Header(Core.Replay.ReplayShelf.Recent, file) is not null, saved);
         }).ConfigureAwait(true);
         card.HasReplay = hasReplay;
         card.Starred = starred;
-        card.SiteUrl = site ?? string.Empty;
+        card.SiteUrl = SiteUrlOf(LibraryLinks(), card);
     }
 
     /// <summary>

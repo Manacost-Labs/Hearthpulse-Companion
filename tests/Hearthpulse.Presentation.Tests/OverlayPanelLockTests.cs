@@ -1,6 +1,8 @@
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Hearthpulse.App.Infrastructure;
@@ -105,6 +107,47 @@ public sealed class OverlayPanelLockTests
 
     [Fact]
     public void Wpf_panels_offer_the_unlock_button_then_move_without_ctrl_except_on_the_game_cards() => WpfThread.Run(WpfPanels);
+
+    [Fact]
+    public void Hiding_the_overlay_while_hovering_a_button_returns_clicks_to_the_game() => WpfThread.RunFresh(() =>
+    {
+        var window = new OverlayWindow(new WpfOverlay { LayoutEditing = true }, new AppSettings { OverlayMoveTipShown = true })
+        {
+            Offscreen = true, Left = -20000, Top = -20000, Width = 1280, Height = 720,
+        };
+        try
+        {
+            window.Show();
+            Idle();
+            var handle = new WindowInteropHelper(window).Handle;
+            bool ClickThrough() => ((long)Native.GetWindowLongPtr(handle, Native.GWL_EXSTYLE) & Native.WS_EX_TRANSPARENT) != 0;
+            Assert.True(ClickThrough());
+            // Use this offscreen HWND as its own target. Never look up the game or move the cursor.
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var type = typeof(OverlayWindow);
+            type.GetField("_nextWindowLookup", flags)!.SetValue(window, DateTime.MaxValue);
+            type.GetField("_hearthstone", flags)!.SetValue(window, handle);
+            var tick = type.GetMethod("Tick", flags)!;
+            tick.Invoke(window, null);
+            window.UpdateLayout();
+            Idle();
+            var root = (Grid)window.Content;
+            var done = Assert.Single(Descendants<Button>(root), b => b.Command == window.ViewModel.FinishLayout && b.IsVisible);
+            var center = done.PointToScreen(new Point(done.ActualWidth / 2, done.ActualHeight / 2));
+            var area = Native.ClientRectOnScreen(handle)!.Value;
+            type.GetMethod("UpdateClickThrough", flags)!.Invoke(window,
+                [new Native.POINT { X = (int)center.X, Y = (int)center.Y }, area, false]);
+            Assert.False(ClickThrough());
+            window.Suppressed = true;
+            tick.Invoke(window, null);
+            Assert.False(root.IsVisible);
+            Assert.True(ClickThrough());
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
 
     private static void WpfPanels()
     {

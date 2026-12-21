@@ -185,7 +185,8 @@ public partial class OverlayWindow : Window
             {
                 Root.Visibility = Visibility.Hidden;
                 _shown = false;
-                PreviewHost.Hide();
+                // Hidden frames skip the hit test, even if the pointer was on a button.
+                PassClicksThrough();
                 ViewModel.HoverLeaderboard(0);
             }
 
@@ -368,17 +369,27 @@ public partial class OverlayWindow : Window
             return;
         }
 
-        _clickThrough = !interactive;
         if (interactive)
         {
+            _clickThrough = false;
             Native.SetExStyle(_hwnd, 0, Native.WS_EX_TRANSPARENT);
         }
         else
         {
-            Native.SetExStyle(_hwnd, Native.WS_EX_TRANSPARENT, 0);
-            // A click-through window gets no mouse-leave, so the hover preview would stay up.
-            PreviewHost.Hide();
+            PassClicksThrough();
         }
+    }
+
+    private void PassClicksThrough()
+    {
+        if (!_clickThrough)
+        {
+            _clickThrough = true;
+            Native.SetExStyle(_hwnd, Native.WS_EX_TRANSPARENT, 0);
+        }
+
+        // A click-through window gets no mouse-leave, so the hover preview would stay up.
+        PreviewHost.Hide();
     }
 
     private readonly PanelArming _arming = new();

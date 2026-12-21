@@ -464,7 +464,7 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
         return part;
     }
 
-    internal static DateTime NextWednesdayChangeoverUtc(DateTime postDateUtc, bool twoWeeks = false)
+    public static DateTime NextWednesdayChangeoverUtc(DateTime postDateUtc, bool twoWeeks = false)
     {
         var utc = postDateUtc.Kind == DateTimeKind.Utc ? postDateUtc : postDateUtc.ToUniversalTime();
         var daysUntilWednesday = ((int)DayOfWeek.Wednesday - (int)utc.DayOfWeek + 7) % 7;

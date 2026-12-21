@@ -4,89 +4,232 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:m="using:Hearthpulse.UI.Main"
              xmlns:c="using:Hearthpulse.UI.Controls"
-             xmlns:i="using:Hearthpulse.UI.Infrastructure">
-    <!-- Tavern Brawl page (docs/brawl.md): this week's class win rates by everyone's games on the left, the player's
-         classes in the Brawl played last on the right (under it in compact) -->
+             xmlns:i="using:Hearthpulse.UI.Infrastructure"
+             xmlns:sys="using:System">
+    <!-- WPF twin: Main/Stats/BrawlView.xaml -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsResources.axaml" />
             </ResourceDictionary.MergedDictionaries>
             <i:LocalImage x:Key="LocalImage" />
+            <DataTemplate x:Key="BrawlDeckRowTemplate" x:DataType="m:BrawlDeckRow">
+                <Border Classes="row" Padding="8,8" Margin="-8,0,-8,2">
+                    <Grid Classes="brawlDeckRow" ColumnDefinitions="Auto,*,12,Auto" RowDefinitions="Auto,Auto">
+                        <Border Grid.RowSpan="2" Width="32" Height="32" CornerRadius="16" Margin="0,0,12,0"
+                                Background="{StaticResource Surface4}" ClipToBounds="True" VerticalAlignment="Center"
+                                i:CardArt.Portrait="{Binding HeroCardId}" IsVisible="{Binding HasHero}" />
+                        <StackPanel Grid.Column="1" Classes="brawlDeckText" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Subtitle}" Classes="caption" FontSize="{StaticResource FontSizeLabel}"
+                                       TextTrimming="CharacterEllipsis" IsVisible="{Binding HasSubtitle}" />
+                        </StackPanel>
+                        <Button Classes="ghost primary copyDeckButton" VerticalAlignment="Center" Click="OnCopyDeck"
+                                AutomationProperties.Name="{Binding CopyAutomationName}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding ButtonGlyph}" Classes="icon" FontSize="{StaticResource FontSizeBody}"
+                                           VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding ButtonText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
     <UserControl.Styles>
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatRowStyles.axaml" />
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/GraphitePages.axaml" />
-        <!-- Graphite: the win rate is coloured text only; the best and the worst keep their tooltip, not the soft box -->
         <Style Selector="Border.markCell.best, Border.markCell.worst">
             <Setter Property="Background" Value="Transparent" />
         </Style>
+        <Style Selector="Grid.weekHead > Border.endsPill">
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.weekHead > Border.endsPill">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <Style Selector="Grid.articleHead > Border.articleCover">
+            <Setter Property="Width" Value="144" />
+            <Setter Property="Height" Value="80" />
+            <Setter Property="Margin" Value="0,0,16,0" />
+        </Style>
+        <Style Selector="Grid.articleHead > StackPanel.articleBody">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="Grid.articleHead > StackPanel.articleActions">
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Margin" Value="16,0,0,0" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.articleHead > Border.articleCover">
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Height" Value="120" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.articleHead > StackPanel.articleBody">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.articleHead > StackPanel.articleActions">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <Style Selector="Grid.brawlDeckRow > Button.copyDeckButton">
+            <Setter Property="Grid.Column" Value="3" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.brawlDeckRow > StackPanel.brawlDeckText">
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.brawlDeckRow > Button.copyDeckButton">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <Style Selector="Grid.mineHead > TextBlock.mineSummary">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.mineHead > TextBlock.mineSummary">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
     </UserControl.Styles>
-    <Grid Classes="statsPair" i:Tight.Below="760" Margin="0,0,0,24" RowDefinitions="Auto,Auto">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="24" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Border Classes="card statsLeft" VerticalAlignment="Top">
+    <StackPanel Margin="0,0,0,24">
+        <Border Name="WeekCard" Classes="card" Margin="0,0,0,24">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Brawl.Classes}" Icon="&#xF0127;" Size="13" Margin="0,0,0,8" />
-                <TextBlock Text="{Binding BrawlClassesNote}" Classes="caption cardNote" />
-                <ContentControl Content="{i:Loc Stats.Table.Class}" Tag="{Binding BrawlClassesSort}" c:StickyHeader.IsEnabled="True" ContentTemplate="{StaticResource StatsRatesHead}"
-                                IsVisible="{Binding BrawlClasses, Converter={StaticResource Truthy}}" />
-                <ItemsControl ItemsSource="{Binding BrawlClasses}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
-                <ContentControl Classes="emptyState" Tag="&#xF051F;" Content="{i:Loc Arena.Page.CommunityLoading}" IsVisible="{Binding BrawlClassesLoading}" />
-                <ContentControl Classes="emptyState" Tag="&#xF002A;" Content="{i:Loc Arena.Page.CommunityEmpty}" IsVisible="{Binding BrawlClassesUnavailable}" />
-                <ContentControl Classes="emptyState" Tag="&#xF0127;" Content="{i:Loc Brawl.Classes.None}" IsVisible="{Binding BrawlClassesNone}" />
-                <TextBlock Text="{Binding BrawlUnclassed}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" TextWrapping="Wrap" Margin="0,8,0,0"
-                           IsVisible="{Binding BrawlUnclassed, Converter={StaticResource Truthy}}" />
-                <TextBlock Text="{Binding BrawlSource}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" TextWrapping="Wrap" Margin="0,4,0,0"
-                           IsVisible="{Binding BrawlSource, Converter={StaticResource Truthy}}" />
+                <Grid Classes="weekHead" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                    <Image Grid.RowSpan="2" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" Width="40" Height="40"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <c:Ornament Text="{i:Loc Brawl.Week.Eyebrow}" Icon="&#xF04E6;" Size="13" Margin="0,0,0,2" IsVisible="{Binding BrawlHasNamedTitle}" />
+                        <TextBlock Name="WeekTitle" Text="{Binding BrawlWeekTitle}" FontSize="{StaticResource FontSizeHeadline}" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Name="EndsPill" Classes="endsPill" Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}"
+                            BorderThickness="1" CornerRadius="{StaticResource RadiusPill}" Padding="12,4" VerticalAlignment="Center"
+                            IsVisible="{Binding BrawlHasEnds}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xF0150;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}"
+                                       VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding BrawlEndsText}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <TextBlock Text="{Binding BrawlRulesSummary}" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" Margin="0,12,0,0"
+                           IsVisible="{Binding BrawlHasRules}" />
+                <ItemsControl ItemsSource="{Binding BrawlRuleBullets}" Margin="0,8,0,0" IsVisible="{Binding BrawlHasRuleBullets}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="sys:String">
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,4">
+                                <Ellipse Width="4" Height="4" Fill="{StaticResource Accent}" VerticalAlignment="Top" Margin="0,8,8,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding}" Classes="caption" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </StackPanel>
         </Border>
-        <StackPanel Classes="statsRight" VerticalAlignment="Top">
-            <!-- The week's article of hs-manacost.ru (the owner's site, docs/brawl.md): shown while one is current -->
-            <Border Classes="card" Margin="0,0,0,24" IsVisible="{Binding BrawlArticleShown}">
+
+        <Border Name="ArticleDecksCard" Classes="card" Margin="0,0,0,24" IsVisible="{Binding BrawlDecksCardShown}">
+            <StackPanel>
+                <StackPanel Name="ArticleSection" IsVisible="{Binding BrawlArticleShown}">
+                    <c:Ornament Text="{i:Loc Brawl.Article.Title}" Icon="&#xF0219;" Size="13" Margin="0,0,0,12" />
+                    <Grid Classes="articleHead" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto">
+                        <Border Classes="articleCover" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True"
+                                Background="{StaticResource Surface3}" VerticalAlignment="Top" IsVisible="{Binding BrawlArticleHasCover}">
+                            <Image Source="{Binding BrawlArticleCover, Converter={StaticResource LocalImage}}" Stretch="UniformToFill" />
+                        </Border>
+                        <StackPanel Classes="articleBody" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding BrawlArticleTitle}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding BrawlArticleMeta}" Classes="caption" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding BrawlArticleExcerpt}" Classes="caption" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"
+                                       Margin="0,4,0,0" IsVisible="{Binding BrawlArticleShowExcerpt}" />
+                            <TextBlock Text="{i:Loc Brawl.Article.InRussian}" Classes="caption" FontStyle="Italic" Margin="0,4,0,0"
+                                       IsVisible="{Binding BrawlArticleInRussianNote}" />
+                        </StackPanel>
+                        <StackPanel Classes="articleActions" VerticalAlignment="Center">
+                            <Button Classes="ghost" Content="{i:Loc Brawl.Article.Read}" Command="{Binding OpenBrawlArticle}"
+                                    ToolTip.Tip="{i:Loc Brawl.Article.ReadTip}" />
+                            <Button Classes="ghost" Command="{Binding OpenBrawlDecks}" ToolTip.Tip="{i:Loc Brawl.Article.ReadTip}"
+                                    AutomationProperties.Name="{Binding BrawlDecksTitle}" Margin="0,8,0,0" IsVisible="{Binding BrawlDecksShown}">
+                                <TextBlock Text="{Binding BrawlDecksTitle}" TextWrapping="Wrap" MaxWidth="220" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource CardEdge}" Margin="0,16,0,16" />
+                </StackPanel>
+
+                <StackPanel Name="DecksSection">
+                    <c:Ornament Text="{i:Loc Brawl.Decks.Title}" Icon="&#xF018F;" Size="13" Margin="0,0,0,8" IsVisible="{Binding !BrawlArticleShown}" />
+                    <TextBlock Text="{i:Loc Brawl.Decks.Title}" Classes="label" Margin="0,0,0,8" IsVisible="{Binding BrawlArticleShown}" />
+                    <ItemsControl Name="DeckRows" ItemsSource="{Binding BrawlDeckRows}" ItemTemplate="{StaticResource BrawlDeckRowTemplate}"
+                                  IsVisible="{Binding BrawlHasDeckRows}" />
+                    <ContentControl Classes="emptyState" Tag="&#xF018F;" Content="{Binding BrawlDecksEmptyText}" IsVisible="{Binding BrawlDecksEmpty}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid Classes="statsPair" i:Tight.Below="760" RowDefinitions="Auto,Auto">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Name="MineCard" Classes="card statsLeft" VerticalAlignment="Top">
                 <StackPanel>
-                    <c:Ornament Text="{i:Loc Brawl.Article.Title}" Icon="&#xF0219;" Size="13" Margin="0,0,0,8" />
-                    <Border ClipToBounds="True" Height="150" Margin="0,0,0,8" Background="{StaticResource Surface3}" IsVisible="{Binding BrawlArticleHasCover}">
-                        <Image Source="{Binding BrawlArticleCover, Converter={StaticResource LocalImage}}" Stretch="UniformToFill" />
-                    </Border>
-                    <TextBlock Text="{Binding BrawlArticleTitle}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding BrawlArticleMeta}" Classes="caption" Margin="0,2,0,0" />
-                    <TextBlock Text="{Binding BrawlArticleExcerpt}" Classes="caption" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"
-                               Margin="0,4,0,0" IsVisible="{Binding BrawlArticleHasExcerpt}" />
-                    <TextBlock Text="{i:Loc Brawl.Article.InRussian}" Classes="caption" FontStyle="Italic" Margin="0,4,0,0" IsVisible="{Binding BrawlArticleInRussianNote}" />
-                    <Button Classes="ghost primary" Content="{i:Loc Brawl.Article.Read}" Command="{Binding OpenBrawlArticle}" ToolTip.Tip="{i:Loc Brawl.Article.ReadTip}"
-                            HorizontalAlignment="Left" Margin="0,12,0,0" />
-                    <Button Classes="ghost" Command="{Binding OpenBrawlDecks}" ToolTip.Tip="{i:Loc Brawl.Article.ReadTip}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                            IsVisible="{Binding BrawlDecksShown}">
-                        <TextBlock Text="{Binding BrawlDecksTitle}" TextWrapping="Wrap" />
-                    </Button>
+                    <Grid Classes="mineHead" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0,0,0,8">
+                        <c:Ornament Name="BrawlMineTitle" Classes="wide" Text="{i:Loc Brawl.Mine}" Icon="&#xF0004;" Size="13" VerticalAlignment="Center" />
+                        <c:Ornament Name="BrawlMineTitleCompact" Classes="narrow" Text="{i:Loc Brawl.Mine}" Size="13" VerticalAlignment="Center" />
+                        <TextBlock Classes="caption mineSummary" Text="{Binding BrawlMineSummary}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" IsVisible="{Binding BrawlMineSummary, Converter={StaticResource Truthy}}" />
+                    </Grid>
+                    <ContentControl Content="{i:Loc Stats.Table.Class}" Tag="{Binding BrawlMineSort}" c:StickyHeader.IsEnabled="True"
+                                    ContentTemplate="{StaticResource StatsTableHead}" IsVisible="{Binding BrawlMine, Converter={StaticResource Truthy}}" />
+                    <ItemsControl ItemsSource="{Binding BrawlMine}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
+                    <DockPanel IsVisible="{Binding BrawlMineEmpty}">
+                        <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" Width="40" Height="40"
+                               RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                        <TextBlock Text="{i:Loc Brawl.Mine.Empty}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DockPanel IsVisible="{Binding BrawlMineOld}">
+                        <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" Width="40" Height="40"
+                               RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                        <TextBlock Text="{i:Loc Brawl.Mine.EmptyOld}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
                 </StackPanel>
             </Border>
-            <Border Classes="card">
-            <StackPanel>
-                <c:Ornament Name="BrawlMineTitle" Classes="wide" Text="{i:Loc Brawl.Mine}" Icon="&#xF0004;" Size="13" Margin="0,0,0,8" />
-                <!-- Compact: the same heading without its icon, so the long Russian title is whole (bug-hunt #23) -->
-                <c:Ornament Name="BrawlMineTitleCompact" Classes="narrow" Text="{i:Loc Brawl.Mine}" Size="13" Margin="0,0,0,8" />
-                <TextBlock Text="{Binding BrawlMineNote}" Classes="caption cardNote" IsVisible="{Binding BrawlMineNote, Converter={StaticResource Truthy}}" />
-                <ContentControl Content="{i:Loc Stats.Table.Class}" Tag="{Binding BrawlMineSort}" c:StickyHeader.IsEnabled="True" ContentTemplate="{StaticResource StatsTableHead}"
-                                IsVisible="{Binding BrawlMine, Converter={StaticResource Truthy}}" />
-                <ItemsControl ItemsSource="{Binding BrawlMine}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
-                <!-- Empty for most players most weeks: one line, not a big empty card -->
-                <!-- Graphite: the brawl's own art (44 px) beside the line -->
-                <DockPanel IsVisible="{Binding BrawlMineEmpty}">
-                    <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" Width="44" Height="44" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
-                    <TextBlock Text="{i:Loc Brawl.Mine.Empty}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </DockPanel>
-                <DockPanel IsVisible="{Binding BrawlMineOld}">
-                    <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" Width="44" Height="44" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
-                    <TextBlock Text="{i:Loc Brawl.Mine.EmptyOld}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </DockPanel>
-            </StackPanel>
-        </Border>
-        </StackPanel>
-    </Grid>
+
+            <Border Name="ClassesCard" Classes="card statsRight" VerticalAlignment="Top">
+                <StackPanel>
+                    <c:Ornament Text="{i:Loc Brawl.Classes}" Icon="&#xF0127;" Size="13" Margin="0,0,0,8" />
+                    <TextBlock Text="{Binding BrawlClassesNote}" Classes="caption cardNote" IsVisible="{Binding BrawlClassesStale}" />
+                    <ContentControl Content="{i:Loc Stats.Table.Class}" Tag="{Binding BrawlClassesSort}" c:StickyHeader.IsEnabled="True"
+                                    ContentTemplate="{StaticResource StatsRatesHead}" IsVisible="{Binding BrawlClasses, Converter={StaticResource Truthy}}" />
+                    <ItemsControl ItemsSource="{Binding BrawlClasses}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
+                    <ContentControl Classes="emptyState" Tag="&#xF051F;" Content="{i:Loc Arena.Page.CommunityLoading}" IsVisible="{Binding BrawlClassesLoading}" />
+                    <ContentControl Classes="emptyState" Tag="&#xF002A;" Content="{i:Loc Arena.Page.CommunityEmpty}" IsVisible="{Binding BrawlClassesUnavailable}" />
+                    <ContentControl Classes="emptyState" Tag="&#xF0127;" Content="{i:Loc Brawl.Classes.None}" IsVisible="{Binding BrawlClassesNone}" />
+                    <TextBlock Text="{Binding BrawlUnclassed}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               IsVisible="{Binding BrawlUnclassed, Converter={StaticResource Truthy}}" />
+                    <TextBlock Text="{Binding BrawlSource}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               IsVisible="{Binding BrawlSource, Converter={StaticResource Truthy}}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
 </UserControl>

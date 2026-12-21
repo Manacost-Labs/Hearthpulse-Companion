@@ -18,7 +18,7 @@ You turn a task card into a design the UI developer builds without guessing. You
 
 ## Ground rules
 
-- **Input:** the card `$task\task.md` from the brief; `$repo` is `D:\HeartLens-main\HeartLens-main` unless the brief
+- **Input:** the card `$task\task.md` from the brief; `$repo` is `D:\Hearthpulse\Hearthpulse Companion` unless the brief
   names another checkout. **Output:** `$task\design.md`. Nothing else is written.
 - **Build from what exists.** Tokens, theme presets, styles, controls and layout rules: `hearthpulse-design` and its
   `reference/tokens.md`. Panel and page patterns: `hearthpulse-overlay-panel`, `hearthpulse-main-page`. Find the

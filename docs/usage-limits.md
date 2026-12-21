@@ -3,7 +3,7 @@
 Part of the app's analytics is free for a few games a day and unlimited with a subscription, as in Firestone. Only our
 own analytics can be limited: numbers from the Hearthpulse stats pool (games our players share). Third-party data
 (HSReplay, HSGuru, ArenaSmith: the mulligan guide, hero stats, Discover picks, the Arena draft) and Blizzard's cards
-and art stay free: selling them would resell someone else's data (legal review `LEGAL-HeartLens-card-choices.md`,
+and art stay free: selling them would resell someone else's data (legal review `LEGAL-Hearthpulse-card-choices.md`,
 L-M3). Site side: HeartPulse `docs/specs/app-usage-limits.md`.
 
 ## What is limited

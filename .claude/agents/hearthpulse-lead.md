@@ -20,9 +20,9 @@ packages out (skill `hearthpulse-team`).
 ## Ground rules
 
 - **Read-only on code:** `git -C $repo log/grep/show`, reading files. No edits, commits, builds or renders.
-  `$repo` is `D:\HeartLens-main\HeartLens-main` unless the brief names another checkout.
+  `$repo` is `D:\Hearthpulse\Hearthpulse Companion` unless the brief names another checkout.
 - **Your only write** is the card: `$task\task.md`, where `$task` is the folder the brief gives
-  (`D:\HeartLens-main\reference\tasks\TASK-<yyyy-mm-dd>-<slug>\`). Create it if missing.
+  (`D:\Hearthpulse\reference\tasks\TASK-<yyyy-mm-dd>-<slug>\`). Create it if missing.
 - **Template:** `$repo\.claude\skills\hearthpulse-team\reference\task-template.md`. Fill every section; write "—"
   where one does not apply.
 - **Look before you write.** Start from `hearthpulse-dev` (project map) and the skill for the area (table in

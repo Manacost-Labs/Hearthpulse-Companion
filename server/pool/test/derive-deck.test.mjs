@@ -156,10 +156,10 @@ test('a broken code gives cards: null, deckKey: null (AC10)', () => {
   for (const value of [undefined, null, 42, {}, [], true]) assert.equal(decodeDeck(value), null, String(value));
 });
 
-test('codes no game writes are broken here in every mode, though the client still reads them', () => {
+test('codes no game writes are broken here in every mode, whether the client reads them or not', () => {
   assert.ok(fixture.stricter.length >= 8);
   for (const c of fixture.stricter) {
-    assert.equal(typeof c.client, 'string', c.name);
+    assert.ok(c.client === null || typeof c.client === 'string', c.name);
     assert.equal(decodeDeck(c.code), null, c.name);
     // Modes and formats without deck rules too: there the reader alone refuses such a code.
     for (const [mode, fmt] of [['ranked', 'standard'], ['ranked', null], ['arena', null], ['brawl', 'wild'], ['casual', 'classic']]) {

@@ -39,7 +39,7 @@ Typed calls: `HearthpulseData(HearthpulseApi api, string? cacheDirectory = null)
 | `v1/system/sources` (~110 rows: `id`, `freshness_state`, `stale`, `age_hours`, `stale_after_hours`, `last_success_at`, `next_run_at`), then `v1/system/health` (only `hard_failed_sources[]` is read) | `data-health.json`, 30 min, trimmed to id/state/age/threshold/dates; offline the kept copy is served with every state unknown | `Core/Api/DataHealth.cs` (not `HearthpulseData`; `LoadAsync(force)`, thread pool, never throws; loads go one at a time and each report has a `Sequence`, so an older answer never replaces a newer one on disk or on screen; `Dispose` at exit cancels them) -> `DataHealthReport.Section(DataSection)` -> Settings, Data "Data status" card, the pages' "update is delayed" line, the overlay's date line. The table "section -> source ids" is `DataSections` in the same file: change it when a route above changes its collector |
 
 Not used: `/v1/meta-intelligence/*` (needs a token). `v1/hsreplay/mulligan` and `v1/hsreplay/card-choices` are HSReplay
-Premium data, once a Blocker (L-B1) in `../reference/reviews/LEGAL-HeartLens-card-choices.md`; the owner accepted the
+Premium data, once a Blocker (L-B1) in `../reference/reviews/LEGAL-Hearthpulse-card-choices.md`; the owner accepted the
 card-choices risk on 2026-10-27 and confirmed permission for HSReplay and HSGuru data on 2026-11-15
 (`docs/data-permissions.md`), so both are called (table above) and shown as "Hearthpulse data". Of the per-deck
 mulligan only `/slices`, `/history` and `/coverage` are not called.

@@ -26,7 +26,7 @@ By concern, only when the task is about it: Avalonia framework mechanics -
 
 | Project | Target | Purpose |
 |---|---|---|
-| `src/Hearthpulse.Core` | net10.0 | Domain logic and services, UI-free. Only package: `Microsoft.Data.Sqlite`. |
+| `src/Hearthpulse.Core` | net10.0 | Domain logic and services, UI-free. Packages: `Microsoft.Data.Sqlite`, `ManacostLabs.Deckstrings` (deck codes). |
 | `src/Hearthpulse.App` | net10.0-windows, WPF, AssemblyName `Hearthpulse` | The Windows app the installer ships. |
 | `src/Hearthpulse.UI` | net10.0, Avalonia 12.1.4 | Cross-platform views/view models ("preview"). |
 | `src/Hearthpulse.Desktop` | net10.0, AssemblyName `Hearthpulse` | Avalonia desktop host: windows, per-OS overlay platform. |
@@ -62,7 +62,7 @@ Core folders:
 - `Hearthstone/HearthstoneInstall.cs` - install/log folder discovery per OS; `LogConfig.EnsureAll` writes the needed
   `log.config` sections; `ClientConfig` sets `Log.FileSizeLimit.Int=-1` in `client.config`.
 - `Cards/` - `CardDb` (HearthstoneJSON `https://api.hearthstonejson.com/v1/latest/{locale}/cards.json`, cached in
-  `AppPaths.Cache`, plus hsbg.cards via `BgCardSource`), `Card`, `DeckString` (deck codes), `Races`.
+  `AppPaths.Cache`, plus hsbg.cards via `BgCardSource`), `Card`, `DeckString` (deck codes, through the owner's ManacostLabs.Deckstrings), `Races`.
 - `Battlegrounds/` - `BattlegroundsMeta` (community stats: heroes/minions from the Hearthpulse API, the rest from the
   stats pool when set up; `docs/bg-meta-sources.md`),
   `BattlegroundsAdvisor` (hero/trinket/shop/Discover/comp advice), `CombatSimulator` + `Simulation/`
@@ -157,9 +157,7 @@ the normal simulation options and cancellation). Read `BattlegroundsTracker.Comb
 
 - `%APPDATA%\Hearthpulse` (Windows), `~/Library/Application Support/Hearthpulse` (macOS),
   `~/.local/share/Hearthpulse` (Linux). `HEARTHPULSE_DATA` overrides it (use a scratch folder in experiments).
-- A legacy `Hearthlens` folder is copied (never moved) to `Hearthpulse` on first start, without its logs and
-  `updates/`, so an old install keeps its own data. Always set `HEARTHPULSE_DATA` to a scratch copy when running the
-  app or `--render-ui` during development.
+- Always set `HEARTHPULSE_DATA` to a scratch copy when running the app or `--render-ui` during development.
 - Contents: `settings.json`, `history.db`, `account.dat` (signed-in session; never copy it into scratch data),
   `updates/` (staged update), `hearthpulse.log` (`Diag.Info/Debug/Error`, rotated at 4 MB to
   `.old.log`), `cache/` (card JSON, meta), `cache/images/`, `replays/`, `combat-captures/` (each Battlegrounds game's
@@ -212,7 +210,7 @@ dotnet test tests/Hearthpulse.Tests/Hearthpulse.Tests.csproj --no-restore
   `dotnet restore` and `dotnet test`. Keep `<dir>` **short** (e.g. `<scratch>\hpa-<name>`) - under a long path
   `e_sqlite3.dll` fails to load and every `HistoryStore` test fails.
 - `<scratch>` is the dev tools' scratch folder, on the repository's drive rather than `%TEMP%` on C:
-  `HEARTHPULSE_SCRATCH`, else `.hp-cache` beside the main checkout (`D:\HeartLens-main\.hp-cache` on the owner's PC),
+  `HEARTHPULSE_SCRATCH`, else `.hp-cache` beside the main checkout (`D:\Hearthpulse\.hp-cache` on the owner's PC),
   shared by every worktree. `check.ps1` builds there (`hpa-<checkout>`, `-InPlace` for `bin\`), `test_shards.py` puts
   the tests' temp files there (`tmp\`), `render.py` and `visual_check.py` their builds, data copies and renders.
   `Get-ScratchPath` (`tools/dev/LocalCheckGate.psm1`) prints it; `powershell -File tools/dev/clean-scratch.ps1`
@@ -235,7 +233,7 @@ Tagging/pushing/publishing only with explicit permission.
 
 ## External code and data
 
-What may be borrowed from HDT, Firestone, HdtArenaHelper, bgtracker, tavern-ledger and upstream HeartLens, and the
+What may be borrowed from HDT, Firestone, HdtArenaHelper, bgtracker and tavern-ledger, and the
 rules for every network source: [hearthpulse-data-sources](../hearthpulse-data-sources/SKILL.md). The reference
 index `<repo>/../reference/index/` (`hdt.md`, `firestone.md`, `feature-gap.md`,
 `ideas-bg-arena.md`, `*.jsonl`, `LICENSES.md`) is for orientation only - never copy code from it, and never consult it

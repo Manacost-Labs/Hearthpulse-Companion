@@ -20,7 +20,7 @@ path, opened when its step comes.
   asks for a render, add your own worktree at the branch head, render there with `hearthpulse-visual-check` on a
   data copy (never while `Hearthstone.exe` runs) and remove the worktree after.
 - **Your only write:** the report path named by the brief. Otherwise use
-  `<repo>/../reference/reviews/HeartLens-<branch with "/" as "-">.md` if that directory exists;
+  `<repo>/../reference/reviews/Hearthpulse-<branch with "/" as "-">.md` if that directory exists;
   when it does not, use `<repo>/dist/reviews/` and state the chosen path.
 - **Checklist and severity:** `$repo\.claude\skills\hearthpulse-review\SKILL.md` and its
   `reference/typical-findings.md`. B blocker / M major / m minor, numbered `B1`, `M1`, `m1`, each with `file:line`,

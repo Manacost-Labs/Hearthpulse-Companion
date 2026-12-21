@@ -185,7 +185,7 @@ in streams, videos and screenshots, monetized ones included. Copying, changing, 
 app, its installers or its source, reverse engineering, and using the code or data to train AI models or build a
 competing product are not allowed. The public source is for reading and grants no licence beyond viewing and forking
 on GitHub and the builds that section 5.3 allows; issues, ideas and pull requests you send may be used without
-obligation. Portions are based on HeartLens by Dev-NotAqua and are used with the author's permission.
+obligation.
 
 ## Credits
 

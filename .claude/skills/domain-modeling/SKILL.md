@@ -25,7 +25,7 @@ Hearthpulse is one context:
 
 Hearthstone game terms (Discover, tavern tier, the Coin…) are not glossary material: they live in
 [hearthstone-context](../hearthstone-context/SKILL.md). A decision that matters only inside one task stays in that task
-card's "Решения" (`D:\HeartLens-main\reference\tasks\TASK-…\task.md`); an ADR is for a decision later tasks must not
+card's "Решения" (`D:\Hearthpulse\reference\tasks\TASK-…\task.md`); an ADR is for a decision later tasks must not
 re-litigate.
 
 Create files lazily: only when you have something to write. If no `docs/GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed. Each new file gets a row under "Project records" in `docs/README.md`. In the coordinating session, record terms and ADR text in the task card ("Решения"); the files land via a `wt-*` session through `hearthpulse-ship`.

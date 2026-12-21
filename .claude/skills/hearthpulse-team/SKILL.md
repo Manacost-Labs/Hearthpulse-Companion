@@ -28,7 +28,7 @@ gsd-build/get-shit-done (MIT) - see [notices](../THIRD-PARTY-NOTICES.md).
 | Core developer | [hearthpulse-core-dev](../../agents/hearthpulse-core-dev.md) | session in `wt-*` | code on `claude/*`, `handover-P<n>.md` |
 | UI developer | [hearthpulse-ui-dev](../../agents/hearthpulse-ui-dev.md) | session in `wt-*` | code on `claude/*`, `handover-P<n>.md` |
 | QA | [hearthpulse-qa](../../agents/hearthpulse-qa.md) | subagent | `qa-P<n>.md` |
-| Reviewer | [hearthpulse-reviewer](../../agents/hearthpulse-reviewer.md) | subagent | `reference/reviews/HeartLens-claude-*.md` |
+| Reviewer | [hearthpulse-reviewer](../../agents/hearthpulse-reviewer.md) | subagent | `reference/reviews/Hearthpulse-claude-*.md` |
 
 - **Subagent:** run the role as a subagent ([tools](../hearthpulse-ship/SKILL.md#2-start-the-sessions)).
   The session lists the role as an agent type: use it, the role's skills come preloaded. Otherwise a general
@@ -72,7 +72,7 @@ Per package, when its inputs exist (design.md, a contract from another package):
   Первым делом загрузи скиллы: <список `skills` из файла роли + 1-2 скилла области пакета по таблице CLAUDE.md>.
   Задача: <$task>\task.md, пакет P<n>. Дизайн: <$task>\design.md (если есть).
   Worktree <path>, ветка claude/<slug>-<pkg>. Коммить каждый небольшой шаг в неё и сразу пушь ветку: git push -u origin HEAD
-  (не main и не upstream, без force-push и без merge).
+  (только в origin, не main, без force-push и без merge).
   Рендер — через hearthpulse-visual-check только групп изменённых страниц (render.py --only <группа>, кадры «до» —
   --base main), оба UI, никогда при запущенном Hearthstone.exe. <Или «Без рендера».>
   Локальная проверка пакета через tools/dev/check.ps1. Укажи, какие тесты проверили критерии приёмки.

@@ -1,4 +1,4 @@
-"""Build the uninstaller list and record changing player names for future upgrades."""
+"""Build the uninstaller list and remember versioned files across full upgrades."""
 import os
 from pathlib import Path
 import re
@@ -28,7 +28,8 @@ with open(out, "w", encoding="utf-8") as f:
 print(f"uninstall list: {len(files)} files, {len(dirs)} folders")
 # A later full setup replaces this uninstaller. Remember these names like delta updates remember
 # their additions, so even a future uninstaller can remove the old bundles without using wildcards.
+player = r"replay-player\\assets\\(?:app-[A-Za-z0-9_-]+\.(?:js|css)|decode\.worker-[A-Za-z0-9_-]+\.js)"
 with open(out + ".player", "w", encoding="utf-8") as receipt:
     for name in sorted(files):
-        if re.fullmatch(r"replay-player\\assets\\(?:app-[A-Za-z0-9_-]+\.(?:js|css)|decode\.worker-[A-Za-z0-9_-]+\.js)", name):
+        if re.fullmatch(player, name) or re.fullmatch(r"mscordaccore_amd64_amd64_\d+\.\d+\.\d+\.\d+\.dll", name):
             receipt.write(f'  FileWrite $0 "{name}$\\r$\\n"\n')

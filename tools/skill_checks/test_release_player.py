@@ -52,6 +52,28 @@ class PlayerPublishTests(unittest.TestCase):
             for name in ("app-hash.js", "app-hash.css", "decode.worker-hash.js"):
                 self.assertIn(f'  FileWrite $0 "replay-player\\assets\\{name}$\\r$\\n"', receipt)
 
+    def test_full_upgrades_remember_the_versioned_runtime_file_without_wildcards(self):
+        with tempfile.TemporaryDirectory() as work:
+            app = Path(work) / "app"
+            app.mkdir()
+            runtime = "mscordaccore_amd64_amd64_10.0.1626.57010.dll"
+            for filename in (runtime, "mscordaccore_custom.dll", "notes.txt"):
+                (app / filename).touch()
+            out = Path(work) / "files.nsh"
+            generate = script.with_name("windows") / "uninstall_list.py"
+            subprocess.run([sys.executable, "-B", "-I", str(generate), str(app), str(out)], check=True,
+                           capture_output=True)
+            receipt = Path(str(out) + ".player").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(receipt, [f'  FileWrite $0 "{runtime}$\\r$\\n"'])
+
+    def test_uninstaller_stops_before_removing_shortcuts_if_the_list_is_locked(self):
+        setup = (script.parent / "windows/hearthpulse.nsi").read_text(encoding="utf-8")
+        uninstall = setup.split('Section "un.$(UnSecAppName)"', 1)[1].split('SectionEnd', 1)[0]
+        before_delete = uninstall.split('Delete "', 1)[0]
+        self.assertIn('FileOpen $0 "$INSTDIR\\uninstall-extra.txt" r', before_delete)
+        self.assertIn('/SD IDCANCEL', before_delete)
+        self.assertIn('Abort', before_delete)
+
     def test_setup_uses_delta_names_for_every_generated_entry(self):
         generate = script.with_name("windows") / "uninstall_list.py"
         with tempfile.TemporaryDirectory() as work:

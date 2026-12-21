@@ -193,6 +193,10 @@ LangString ReceiptFailed ${LANG_ENGLISH} "Setup could not save the list of files
 LangString ReceiptFailed ${LANG_ITALIAN} "Impossibile salvare l'elenco dei file da rimuovere durante la disinstallazione. Libera spazio su disco e chiudi le applicazioni che usano la cartella di installazione, poi riprova."
 LangString ReceiptFailed ${LANG_RUSSIAN} "Не удалось сохранить список файлов для удаления. Проверьте свободное место и закройте программы, которые используют папку установки. Затем нажмите «Повторить»."
 
+LangString ReceiptInUse ${LANG_ENGLISH} "Cannot read the list of installed files. Close any program using the installation folder and choose Retry."
+LangString ReceiptInUse ${LANG_ITALIAN} "Impossibile leggere l'elenco dei file installati. Chiudi le applicazioni che usano la cartella di installazione e scegli Riprova."
+LangString ReceiptInUse ${LANG_RUSSIAN} "Не удалось прочитать список установленных файлов. Закройте программы, использующие папку установки, и нажмите «Повторить»."
+
 ; ---- Helpers -------------------------------------------------------------------------------
 ; The updater waits for its own process. For a manual install or uninstall, check only the target
 ; executable. Another portable or preview instance can be recording a match in a different folder.
@@ -210,15 +214,26 @@ LangString ReceiptFailed ${LANG_RUSSIAN} "Не удалось сохранить
   targetAvailable:
 !macroend
 
-; Each full setup replaces the old uninstaller. Save the exact player names alongside delta
+; Each full setup replaces the old uninstaller. Save the exact versioned names alongside delta
 ; additions before replacing any installed file. A silent update must fail if the list is busy.
 Function RecordPlayerFiles
   retryReceipt:
+    ReadRegStr $1 HKCU "${UNINSTALL_KEY}" "DisplayVersion"
+    ReadRegStr $2 HKCU "${UNINSTALL_KEY}" "InstallLocation"
     ClearErrors
     FileOpen $0 "$INSTDIR\uninstall-extra.txt" a
     IfErrors receiptFailed
     FileSeek $0 0 END
     IfErrors closeFailedReceipt
+    ; The 0.15.0 setup predated this list. Its signed manifest has one version-specific
+    ; runtime filename. Record it only when updating that registered installation.
+    ${If} $1 == "0.15.0"
+    ${AndIf} $2 == $INSTDIR
+    ${AndIf} ${FileExists} "$INSTDIR\${APP_EXE}"
+    ${AndIf} ${FileExists} "$INSTDIR\mscordaccore_amd64_amd64_10.0.1526.53008.dll"
+      FileWrite $0 "mscordaccore_amd64_amd64_10.0.1526.53008.dll$\r$\n"
+      IfErrors closeFailedReceipt
+    ${EndIf}
     !include "${UNINSTALL_LIST}.player"
     IfErrors closeFailedReceipt
     FileClose $0
@@ -393,15 +408,17 @@ SectionEnd
 Section "un.$(UnSecAppName)" UnSecApp
   SectionIn RO
   !insertmacro RequireAppClosed
-  Delete "$DESKTOP\Hearthpulse.lnk"
-  Delete "$SMPROGRAMS\Hearthpulse.lnk"
-  DeleteRegValue HKCU "${RUN_KEY}" "Hearthpulse"
-
-  ; Hashed player files and files a delta update added after setup: one path a line, relative to
-  ; the app folder; a line ending in "\" is a folder the delta made, listed after its files.
-  ClearErrors
-  FileOpen $0 "$INSTDIR\uninstall-extra.txt" r
-  ${IfNot} ${Errors}
+  ; Check a previous receipt before removing anything. Older installations may have no list.
+  ; Paths are relative to the app folder. A final "\" marks an empty folder to remove.
+  openReceipt:
+  ${If} ${FileExists} "$INSTDIR\uninstall-extra.txt"
+    ClearErrors
+    FileOpen $0 "$INSTDIR\uninstall-extra.txt" r
+    ${If} ${Errors}
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(ReceiptInUse)" /SD IDCANCEL IDRETRY openReceipt
+      SetErrorLevel 1
+      Abort
+    ${EndIf}
     StrCpy $8 0
     ${Do}
       ClearErrors
@@ -430,6 +447,9 @@ Section "un.$(UnSecAppName)" UnSecApp
     FileClose $0
   ${EndIf}
   Delete "$INSTDIR\uninstall-extra.txt"
+  Delete "$DESKTOP\Hearthpulse.lnk"
+  Delete "$SMPROGRAMS\Hearthpulse.lnk"
+  DeleteRegValue HKCU "${RUN_KEY}" "Hearthpulse"
 
   ; Only the files this setup installed (generated at build time), never the whole folder blindly.
   !include "${UNINSTALL_LIST}"

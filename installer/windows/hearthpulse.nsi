@@ -206,6 +206,15 @@ Section "$(SecAppName)" SecApp
   ; is no longer needed.
   RMDir /r "$INSTDIR.update-old"
   RMDir /r "$INSTDIR.update-new"
+  ; Upgrading with a newer setup replaces this version's exact file list. Leave the changing
+  ; player names on the same ledger as delta additions. No folder is deleted as a unit.
+  ClearErrors
+  FileOpen $0 "$INSTDIR\uninstall-extra.txt" a
+  ${IfNot} ${Errors}
+    FileSeek $0 0 END
+    !include "${UNINSTALL_LIST}.player"
+    FileClose $0
+  ${EndIf}
   WriteUninstaller "$INSTDIR\${UNINSTALLER}"
 
   ; Apps & features entry.
@@ -245,7 +254,7 @@ Section "un.$(UnSecAppName)" UnSecApp
   Delete "$SMPROGRAMS\Hearthpulse.lnk"
   DeleteRegValue HKCU "${RUN_KEY}" "Hearthpulse"
 
-  ; Files a delta update added after this setup ran (DeltaUpdate.cs writes the list): one path a line, relative to
+  ; Hashed player files and files a delta update added after setup: one path a line, relative to
   ; the app folder; a line ending in "\" is a folder the delta made, listed after its files.
   ClearErrors
   FileOpen $0 "$INSTDIR\uninstall-extra.txt" r

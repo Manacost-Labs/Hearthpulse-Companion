@@ -1,6 +1,8 @@
 """The publish must contain one complete copy of the exact approved player."""
 import importlib.util
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -21,19 +23,84 @@ class PlayerPublishTests(unittest.TestCase):
             (root / "assets").mkdir(parents=True)
             (root / "ui").mkdir()
             (root / "app.html").write_text(
-                '<script src="./assets/app-hash.js"></script><link href="./assets/app-hash.css">', encoding="utf-8")
-            (root / "assets/app-hash.js").write_text('new Worker("./decode.worker-hash.js")', encoding="utf-8")
+                '<script type="module" src="./assets/app-hash.js"></script>'
+                '<link rel="stylesheet" href="./assets/app-hash.css"><div id="app"></div>', encoding="utf-8")
+            (root / "assets/app-hash.js").write_text(
+                'new Worker(new URL(new URL("decode.worker-hash.js",import.meta.url).href,import.meta.url))', encoding="utf-8")
             (root / "assets/app-hash.css").write_text("body {}", encoding="utf-8")
             (root / "assets/decode.worker-hash.js").write_text("self.onmessage = () => {};", encoding="utf-8")
             (root / "ui/logo.svg").write_text("<svg/>", encoding="utf-8")
+
+    def test_next_setup_can_remove_only_the_previously_installed_bundles(self):
+        # The next uninstaller knows only the next hashes. Keep these alongside the delta additions.
+        with tempfile.TemporaryDirectory() as work:
+            app = Path(work) / "app"
+            app.mkdir()
+            self.publish.rename(app / "replay-player")
+            (app / "Hearthpulse.exe").touch()
+            out = Path(work) / "files.nsh"
+            generate = script.with_name("windows") / "uninstall_list.py"
+            subprocess.run([sys.executable, "-B", "-I", str(generate), str(app), str(out)], check=True,
+                           capture_output=True)
+            removes = out.read_text(encoding="utf-8")
+            self.assertIn(r'  Delete "$INSTDIR\Hearthpulse.exe"', removes)
+            self.assertIn(r'  RMDir "$INSTDIR\replay-player\ui"', removes)
+            receipt = Path(str(out) + ".player").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(receipt), 3)
+            for name in ("app-hash.js", "app-hash.css", "decode.worker-hash.js"):
+                self.assertIn(f'  FileWrite $0 "replay-player\\assets\\{name}$\\r$\\n"', receipt)
 
     def test_exact_copy(self):
         player.check(self.publish, self.source)
 
     def test_changed_script(self):
-        (self.publish / "assets/app-hash.js").write_text("/* decode.worker-hash.js */", encoding="utf-8")
+        with (self.publish / "assets/app-hash.js").open("a", encoding="utf-8") as file:
+            file.write("/* different content */")
         with self.assertRaisesRegex(ValueError, "differs from the build"):
             player.check(self.publish, self.source)
+
+    def test_required_attributes_and_host(self):
+        page = self.publish / "app.html"
+        html = page.read_text(encoding="utf-8")
+        for missing in ('type="module"', 'rel="stylesheet"', 'id="app"'):
+            with self.subTest(missing=missing):
+                page.write_text(html.replace(missing, ""), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    player.check(self.publish)
+
+    def test_invalid_decoder_paths(self):
+        js = self.publish / "assets/app-hash.js"
+        for code in ('/* decode.worker-hash.js */',
+                     'new Worker("./decode.worker-hash.js")',
+                     'new Worker(new URL("../decode.worker-hash.js",import.meta.url))'):
+            with self.subTest(code=code):
+                js.write_text(code, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    player.check(self.publish)
+
+    def test_symlink_in_original_build(self):
+        link = self.source / "ui"
+        (link / "logo.svg").unlink()
+        link.rmdir()
+        target = self.publish / "ui"
+        if sys.platform == "win32":
+            # Junctions do not require Developer Mode. Cleanup removes only the directory entry.
+            import _winapi
+            _winapi.CreateJunction(str(target), str(link))
+            self.addCleanup(link.rmdir)
+        else:
+            link.symlink_to(target, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            player.check(self.publish, self.source)
+
+    def test_unset_source_uses_the_same_siblings_as_msbuild(self):
+        self.assertEqual(self.source, player.build_directory(self.publish, str(self.source)))
+        root = self.publish.parent
+        for repo in ("hearthpulse-replay", "Prometeusz"):
+            folder = root / repo / "packages" / "player" / "dist"
+            folder.mkdir(parents=True)
+            (folder / "app.html").touch()
+            self.assertEqual(folder, player.build_directory(self.publish, ""))
 
     def test_incomplete_or_unexpected_package(self):
         for file in ("app.html", "ui/logo.svg", "assets/app-hash.js", "assets/app-hash.css", "assets/decode.worker-hash.js"):

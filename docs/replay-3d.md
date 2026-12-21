@@ -25,11 +25,13 @@ and then `hearthpulse-replay`. Local development without the player still suppor
 
 A release uses the exact Prometeusz commit in the read-only `player` job of `release.yml`.
 The checkout can use a read-only `PROMETEUSZ_TOKEN` for a private repository.
-The job runs Node 22 and `npm ci --ignore-scripts`, builds once, then shares just the
-player files with the installer matrix. No signing key is needed for this job.
+The job runs Node 22 and `npm ci --ignore-scripts`, builds once, launches the built page
+in Chromium and checks that its worker decodes an image before sharing the files with installers. No signing key is needed for this job.
 A missing build fails the workflow. Each installer runs `installer/check_player.py`
 against the published directory. It checks the page, its script, styles, decoder and logo,
-rejects unexpected files and compares the bytes to the supplied build.
+rejects unexpected files or links, and compares the bytes to the selected build. Windows setup records
+the three hashed bundle names in the delta uninstaller list. A newer uninstaller can then remove
+the previous version’s files without matching unrelated names.
 For local installers build Prometeusz first (`npm ci`, `npm run build -w @hearthpulse/player`).
 Set `HpReplayPlayerDist` to the absolute path of its `packages/player/dist` in a separate worktree.
 

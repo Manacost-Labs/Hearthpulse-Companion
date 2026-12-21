@@ -41,10 +41,10 @@ jobs:
     steps:
       # Always, even when CI passed on this commit: a documentation-only push skips CI's .NET steps, so its green CI says
       # nothing about the code. Beside the installer builds, not on their critical path.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: 10.0.x
       - name: Tests
@@ -55,13 +55,13 @@ jobs:
     name: Replay player
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: Manacost-Labs/Prometeusz
-          ref: 51c81918fadc4fa53ef6ace588af52805ade648b
+          ref: bd00d55a01fc415982aee1701e48c2e049e44686
           token: ${{ secrets.PROMETEUSZ_TOKEN || github.token }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Build the replay player
@@ -69,7 +69,11 @@ jobs:
           npm ci --no-audit --no-fund --ignore-scripts
           npm run build -w @hearthpulse/player
           test -s packages/player/dist/app.html
-      - uses: actions/upload-artifact@v4
+      - name: Launch the bundled player and test the image decoder
+        run: |
+          npx --no-install playwright install --with-deps --only-shell chromium
+          npm run -w @hearthpulse/player shots -- --browser chromium dist.spec.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: replay-player
           path: packages/player/dist/
@@ -111,13 +115,13 @@ jobs:
             os: macos-latest
             build: installer/macos/build.sh "$V" arm64 x64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: 10.0.x
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: replay-player
           path: .replay-player
@@ -210,7 +214,7 @@ jobs:
             grep -q "shortcuts hide=ok layout=ok refresh=ok, esc probe ok" "$dir/smoke.txt"
             if grep -q "Quit was refused" "$dir/smoke.txt"; then exit 1; fi
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ matrix.id }}
           if-no-files-found: error
@@ -236,7 +240,7 @@ jobs:
       contents: write
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Version
@@ -253,7 +257,7 @@ jobs:
           if [ "$SELFTEST" = "true" ] && [ "$PUBLISH" != "false" ]; then
             echo "::error::sign_selftest is for trial runs: set publish to false"; exit 1
           fi
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: "{windows-*,linux-*,macos}"
           path: dist

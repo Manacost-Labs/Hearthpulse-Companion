@@ -2,14 +2,42 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Hearthpulse.Core.Cards;
 
 namespace Hearthpulse.Core.Api;
+
+/// <summary>One Brawl deck parsed from an hs-manacost.ru post: plain title, Hearthstone class key, format, card count and validated deck code.</summary>
+public sealed record ManacostDeck(string Title, string? Class, string Format, int CardCount, string Code);
 
 /// <summary>One article of hs-manacost.ru: plain text title and teaser, the post's date, its link and cover (both on the site).</summary>
 public sealed record ManacostArticle(string Title, string Excerpt, DateTime Date, Uri Link, Uri? Cover)
 {
     /// <summary>The cover downloaded into the cache folder (the views show a local file), or null.</summary>
     public string? CoverFile { get; init; }
+
+    /// <summary>True when this entry was parsed with <c>content.rendered</c> support (older cache files lack rules and decks).</summary>
+    public bool ContentParsed { get; init; }
+
+    /// <summary>Short Brawl name extracted from the post title (e.g. "Битва зомбозверей", "2 на 2"), or empty.</summary>
+    public string BrawlName { get; init; } = string.Empty;
+
+    /// <summary>Concise 1-2 sentence Brawl description from the post body, or empty.</summary>
+    public string RulesSummary { get; init; } = string.Empty;
+
+    /// <summary>Up to four concise rule bullets from the post body.</summary>
+    public IReadOnlyList<string> RulePoints { get; init; } = [];
+
+    /// <summary>True when the post explicitly states that players do not build a deck for this Brawl.</summary>
+    public bool NoDeckNeeded { get; init; }
+
+    /// <summary>True when the post states that the Brawl runs for two weeks.</summary>
+    public bool TwoWeeks { get; init; }
+
+    /// <summary>Validated deck codes embedded in the post body.</summary>
+    public IReadOnlyList<ManacostDeck> Decks { get; init; } = [];
+
+    /// <summary>Estimated EU/RU Wednesday 18:00 UTC changeover time for this Brawl.</summary>
+    public DateTime EndsAtUtc => ManacostArticles.NextWednesdayChangeoverUtc(Date, TwoWeeks);
 }
 
 /// <summary>The site's article on this week's Tavern Brawl and, when there is one, its deck collection (docs/brawl.md).</summary>
@@ -22,9 +50,9 @@ public sealed record BrawlArticles(ManacostArticle? Main, ManacostArticle? Decks
 
 /// <summary>
 /// The Tavern Brawl articles of hs-manacost.ru (the owner's site; WordPress REST, category "Потасовка", id 1036): the
-/// newest "Потасовка недели" post as the week's article, the newest deck collection beside it. Cached on disk for
-/// <see cref="MaxAge"/>; offline, the cached list stands in. Only links and covers on the site itself are kept. Never
-/// throws.
+/// newest weekly Brawl post as the week's article, its rules and embedded deck codes, and any separate Brawl deck
+/// collection beside it. Cached on disk for <see cref="MaxAge"/>; offline, the cached list stands in. Only links and
+/// covers on the site itself are kept. Never throws.
 /// </summary>
 /// <param name="cacheDirectory">Where the list is cached; the app's API cache folder by default (tests pass a scratch one).</param>
 public sealed partial class ManacostArticles(HttpClient http, string? cacheDirectory = null)
@@ -32,7 +60,7 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
     /// <summary>The site; every link and cover must be on it.</summary>
     public const string Host = "hs-manacost.ru";
 
-    internal const string PostsUrl = "https://hs-manacost.ru/wp-json/wp/v2/posts?categories=1036&per_page=10&_fields=id,date,link,title,excerpt,featured_media";
+    internal const string PostsUrl = "https://hs-manacost.ru/wp-json/wp/v2/posts?categories=1036&per_page=10&_fields=id,date,link,title,excerpt,content,featured_media";
 
     internal const string MediaUrl = "https://hs-manacost.ru/wp-json/wp/v2/media/{0}?_fields=source_url,media_details";
 
@@ -44,8 +72,11 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
     /// <summary>How long a list whose week's cover could not be downloaded is kept before asking again.</summary>
     public static readonly TimeSpan CoverRetry = TimeSpan.FromMinutes(20);
 
-    /// <summary>A week's article older than this is not this week's.</summary>
+    /// <summary>A single-week Brawl article older than this is not current.</summary>
     public static readonly TimeSpan MaxCurrent = TimeSpan.FromDays(14);
+
+    /// <summary>A two-week Brawl article older than this is not current.</summary>
+    public static readonly TimeSpan MaxTwoWeekCurrent = TimeSpan.FromDays(16);
 
     /// <summary>A deck collection older than this is not shown.</summary>
     public static readonly TimeSpan MaxDecks = TimeSpan.FromDays(10);
@@ -53,13 +84,24 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
     /// <summary>One request's limit: the page must not wait on a slow site.</summary>
     internal static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-    private const string WeekPrefix = "Потасовка недели";
-
     /// <summary>The largest cover kept (a mid-size JPEG is about 60 KB).</summary>
     internal const int MaxCover = 1024 * 1024;
 
     /// <summary>The longest teaser kept: one or two lines on the card.</summary>
     internal const int MaxExcerpt = 220;
+
+    internal const int MaxRulesSummary = 240;
+    internal const int MaxRuleBullet = 160;
+    internal const int MaxRuleBullets = 4;
+    internal const int MaxPostDecks = 12;
+
+    private static readonly string[] WeekPrefixes =
+    [
+        "Потасовка недели",
+        "Новая потасовка",
+        "Предрелизная потасовка",
+        "Героическая потасовка",
+    ];
 
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
@@ -89,14 +131,13 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
             var file = Path.Combine(_cacheDirectory, CacheName);
             var info = new FileInfo(file);
             var cached = info.Exists ? ReadCache(file) : null;
-            // A week's post whose cover did not come down is asked for again sooner.
+            var legacy = cached is not null && cached.Exists(a => !a.ContentParsed);
             var fresh = cached is not null && Select(cached, null, Clock()).Main is { Cover: not null, CoverFile: null } ? CoverRetry : MaxAge;
-            if (cached is not null && Clock() - info.LastWriteTimeUtc <= fresh)
+            if (cached is not null && !legacy && Clock() - info.LastWriteTimeUtc <= fresh)
             {
                 return Select(cached, brawlName, Clock());
             }
 
-            // An answer that is not a list of posts (a maintenance page, an empty list) keeps the cache as it is.
             if (await FetchAsync(cancellationToken).ConfigureAwait(false) is { Count: > 0 } fetched)
             {
                 Directory.CreateDirectory(_cacheDirectory);
@@ -114,7 +155,6 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
         }
     }
 
-    /// <summary>The posts with the covers of the two that will show, or null when the site did not answer.</summary>
     private async Task<List<ManacostArticle>?> FetchAsync(CancellationToken cancellationToken)
     {
         if (await GetAsync(PostsUrl, cancellationToken).ConfigureAwait(false) is not { } posts)
@@ -167,7 +207,6 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
         return result;
     }
 
-    /// <summary>The cover as a file in the cache folder (kept between loads), or null when it could not be had.</summary>
     private async Task<string?> DownloadCoverAsync(Uri cover, int media, CancellationToken cancellationToken)
     {
         var extension = Path.GetExtension(cover.AbsolutePath).ToLowerInvariant();
@@ -187,7 +226,6 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
         try
         {
             using var response = await http.GetAsync(cover, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
-            // A redirect must not leave the site either.
             if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > MaxCover || OnSite(response.RequestMessage?.RequestUri?.AbsoluteUri) is null)
             {
                 return null;
@@ -200,8 +238,6 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
             }
 
             Directory.CreateDirectory(_cacheDirectory);
-            // Two loads at once (start-up and a refresh) may fetch the same cover: written aside, then moved in; the
-            // loser keeps the winner's file.
             var part = file + "." + Guid.NewGuid().ToString("N") + ".part";
             await File.WriteAllBytesAsync(part, bytes, timeout.Token).ConfigureAwait(false);
             try
@@ -251,13 +287,13 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
         }
     }
 
-    /// <summary>WordPress posts (<c>title.rendered</c>, <c>excerpt.rendered</c>, <c>date</c>, <c>link</c>, <c>featured_media</c>); posts off the site are dropped.</summary>
+    /// <summary>WordPress posts (<c>title.rendered</c>, <c>excerpt.rendered</c>, <c>content.rendered</c>, <c>date</c>, <c>link</c>, <c>featured_media</c>); posts off the site are dropped.</summary>
     internal static List<(ManacostArticle Article, int Media)> ParsePosts(JsonElement root)
     {
-        var result = new List<(ManacostArticle, int)>();
+        var posts = new List<(ManacostArticle, int)>();
         if (root.ValueKind != JsonValueKind.Array)
         {
-            return result;
+            return posts;
         }
 
         foreach (var post in root.EnumerateArray())
@@ -271,10 +307,23 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
             }
 
             var media = post.TryGetProperty("featured_media", out var m) && m.ValueKind == JsonValueKind.Number && m.TryGetInt32(out var id) ? id : 0;
-            result.Add((new ManacostArticle(title, Cut(Rendered(post, "excerpt") ?? string.Empty), date.ToUniversalTime(), link, null), media));
+            var excerpt = Cut(Rendered(post, "excerpt") ?? string.Empty, MaxExcerpt);
+            var contentHtml = Rendered(post, "content") ?? string.Empty;
+            var (rulesSummary, rulePoints, noDeckNeeded, twoWeeks, decks) = ParseContent(contentHtml);
+            var article = new ManacostArticle(title, excerpt, date.ToUniversalTime(), link, null)
+            {
+                ContentParsed = true,
+                BrawlName = ExtractBrawlName(title),
+                RulesSummary = rulesSummary,
+                RulePoints = rulePoints,
+                NoDeckNeeded = noDeckNeeded,
+                TwoWeeks = twoWeeks,
+                Decks = decks,
+            };
+            posts.Add((article, media));
         }
 
-        return result;
+        return posts;
     }
 
     /// <summary>The cover in a mid size (<c>medium_large</c>, else <c>medium</c>), never the original; null when it is off the site.</summary>
@@ -301,27 +350,68 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
     }
 
     /// <summary>
-    /// The newest "Потасовка недели" post (with a Brawl name: the one sharing most words with it), when under
-    /// <see cref="MaxCurrent"/> old; and the newest deck collection under <see cref="MaxDecks"/> old, not older than the
-    /// week's post.
+    /// The newest weekly Brawl post (with a Brawl name: the one sharing most words with it), when still current; and the
+    /// newest Brawl deck collection under <see cref="MaxDecks"/> old, not older than the week's post.
     /// </summary>
     internal static BrawlArticles Select(IReadOnlyList<ManacostArticle> posts, string? brawlName, DateTime now)
     {
-        var weeks = posts.Where(p => p.Title.StartsWith(WeekPrefix, StringComparison.OrdinalIgnoreCase))
+        var weeks = posts.Where(p => IsWeeklyBrawlTitle(p.Title))
             .OrderByDescending(p => p.Date)
             .ToList();
         var main = brawlName is { Length: > 0 } name && weeks.MaxBy(p => SharedWords(p.Title, name)) is { } named && SharedWords(named.Title, name) > 0
             ? named
             : weeks.FirstOrDefault();
-        if (main is not null && now - main.Date > MaxCurrent)
+        if (main is not null && now - main.Date > (main.TwoWeeks ? MaxTwoWeekCurrent : MaxCurrent))
         {
             main = null;
         }
 
-        var decks = posts.Where(p => !ReferenceEquals(p, main) && p.Title.Contains("колод", StringComparison.OrdinalIgnoreCase)
-                                     && now - p.Date <= MaxDecks && (main is null || p.Date >= main.Date.AddDays(-1)))
+        var decks = posts.Where(p => !ReferenceEquals(p, main)
+                                     && p.Title.Contains("колод", StringComparison.OrdinalIgnoreCase)
+                                     && p.Title.Contains("потасовк", StringComparison.OrdinalIgnoreCase)
+                                     && now - p.Date <= MaxDecks
+                                     && (main is null || p.Date >= main.Date.AddDays(-1)))
             .MaxBy(p => p.Date);
         return main is null && decks is null ? BrawlArticles.Empty : new BrawlArticles(main, decks);
+    }
+
+    internal static bool IsWeeklyBrawlTitle(string title) =>
+        WeekPrefixes.Any(prefix => title.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+
+    internal static string ExtractBrawlName(string title)
+    {
+        if (!IsWeeklyBrawlTitle(title))
+        {
+            return string.Empty;
+        }
+
+        var colon = title.IndexOf(':', StringComparison.Ordinal);
+        var part = (colon >= 0 ? title[(colon + 1)..] : title).Trim().TrimEnd('!', '.').Trim();
+        if (part.Length >= 3 && part[0] == '«' && part[^1] == '»'
+            && !part[1..^1].Contains('«', StringComparison.Ordinal) && !part[1..^1].Contains('»', StringComparison.Ordinal))
+        {
+            part = part[1..^1].Trim();
+        }
+
+        return part;
+    }
+
+    public static DateTime NextWednesdayChangeoverUtc(DateTime postDateUtc, bool twoWeeks = false)
+    {
+        var utc = postDateUtc.Kind == DateTimeKind.Utc ? postDateUtc : postDateUtc.ToUniversalTime();
+        var daysUntilWednesday = ((int)DayOfWeek.Wednesday - (int)utc.DayOfWeek + 7) % 7;
+        if (daysUntilWednesday == 0)
+        {
+            daysUntilWednesday = 7;
+        }
+
+        if (twoWeeks)
+        {
+            daysUntilWednesday += 7;
+        }
+
+        var endDay = utc.Date.AddDays(daysUntilWednesday);
+        return new DateTime(endDay.Year, endDay.Month, endDay.Day, 18, 0, 0, DateTimeKind.Utc);
     }
 
     /// <summary>A link on the site over https (<c>hs-manacost.ru</c> or <c>www.hs-manacost.ru</c>, no other subdomain), else null.</summary>
@@ -334,16 +424,16 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
     /// <summary>HTML to one line of plain text: script and style blocks and tags out, entities decoded once, spaces collapsed.</summary>
     internal static string Plain(string html) => Spaces.Replace(WebUtility.HtmlDecode(Tags.Replace(Blocks.Replace(html, " "), " ")), " ").Trim();
 
-    private static string Cut(string html)
+    private static string Cut(string html, int maxLength) => CutPlain(Plain(html).Replace("[…]", "…", StringComparison.Ordinal), maxLength);
+
+    private static string CutPlain(string text, int maxLength)
     {
-        var text = Plain(html).Replace("[…]", "…", StringComparison.Ordinal);
-        if (text.Length <= MaxExcerpt)
+        if (text.Length <= maxLength)
         {
             return text;
         }
 
-        // Never between the two halves of a surrogate pair (an emoji).
-        var length = MaxExcerpt - 1;
+        var length = maxLength - 1;
         if (char.IsHighSurrogate(text[length - 1]))
         {
             length--;
@@ -352,7 +442,6 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
         return string.Concat(text.AsSpan(0, length).TrimEnd(), "…");
     }
 
-    /// <summary>Covers of posts no longer in the list are deleted from the cache folder.</summary>
     private void DropOldCovers(List<ManacostArticle> kept)
     {
         var keep = kept.Select(a => a.CoverFile).OfType<string>().Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -381,7 +470,6 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
         return Words(title).Count(words.Contains);
     }
 
-    /// <summary>The raw HTML of <c>name.rendered</c> (made plain text once, by the caller).</summary>
     private static string? Rendered(JsonElement post, string name) =>
         post.TryGetProperty(name, out var e) && e.ValueKind == JsonValueKind.Object ? Text(e, "rendered") : null;
 
@@ -393,9 +481,14 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
         try
         {
             var list = JsonSerializer.Deserialize<List<ManacostArticle>>(File.ReadAllText(file), Json);
-            // The cache is ours, but a link is checked again before it is shown or opened.
             return list?.Where(a => a.Title is { Length: > 0 } && OnSite(a.Link?.AbsoluteUri) is not null)
-                .Select(a => a with { Cover = OnSite(a.Cover?.AbsoluteUri), CoverFile = a.CoverFile is { } f && File.Exists(f) ? f : null })
+                .Select(a => a with
+                {
+                    Cover = OnSite(a.Cover?.AbsoluteUri),
+                    CoverFile = a.CoverFile is { } f && File.Exists(f) ? f : null,
+                    RulePoints = a.RulePoints ?? [],
+                    Decks = (a.Decks ?? []).Where(d => DeckString.TryDecode(d.Code) is { CardCount: > 0 }).ToList(),
+                })
                 .ToList();
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)

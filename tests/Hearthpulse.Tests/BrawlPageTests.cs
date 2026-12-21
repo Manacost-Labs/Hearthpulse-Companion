@@ -121,11 +121,13 @@ public sealed class BrawlPageTests
         vm.SetBrawlMeta(fresh);
         await Until(() => vm.BrawlClasses.Count == 1);
         Assert.Equal(Loc.T("Brawl.Classes.Note"), vm.BrawlClassesNote);
+        Assert.False(vm.BrawlClassesStale);
 
         var fetched = DateTime.UtcNow.AddDays(-8);
         vm.SetBrawlMeta(fresh with { FetchedAt = fetched });
         await Until(() => vm.BrawlClassesNote != Loc.T("Brawl.Classes.Note"));
         Assert.Equal(Loc.F("Brawl.Classes.NoteStale", fetched.ToLocalTime()), vm.BrawlClassesNote);
+        Assert.True(vm.BrawlClassesStale);
     }
 
     [Fact]
@@ -181,6 +183,7 @@ public sealed class BrawlPageTests
         Assert.Equal((2 / 3.0).ToString("P0", CultureInfo.CurrentCulture), mage.WinRate);
         Assert.Equal("0–1", vm.BrawlMine[1].Record);
         Assert.Equal(Loc.F("Brawl.Mine.Note", Monday.AddDays(7).AddHours(1)), vm.BrawlMineNote);
+        Assert.Equal(Loc.F("Brawl.Mine.Summary", 2, 2, 0.5.ToString("P0", CultureInfo.CurrentCulture), Monday.AddDays(7).AddHours(1)), vm.BrawlMineSummary);
         Assert.False(vm.BrawlMineEmpty);
         Assert.False(vm.BrawlMineOld);
 

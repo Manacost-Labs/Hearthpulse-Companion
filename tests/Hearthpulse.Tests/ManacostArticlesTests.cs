@@ -225,6 +225,7 @@ public sealed class ManacostArticlesTests : IDisposable
         [
             Post("Потасовка недели: Битва зомбозверей", 4),
             Post("Потасовка недели: Огненный фестиваль", 3),
+            Post("10 лучших колод Темной Империи для взятия Легенды", 6),
             Post("12 колод для Потасовки", 5),
             Post("Старые колоды", 1),
         ];
@@ -235,5 +236,105 @@ public sealed class ManacostArticlesTests : IDisposable
         Assert.Equal("12 колод для Потасовки", picked.Decks?.Title);
 
         Assert.Equal("Потасовка недели: Огненный фестиваль", ManacostArticles.Select(posts, "Огненный фестиваль", now).Main?.Title);
+    }
+
+    [Fact]
+    public void New_brawl_titles_rules_end_date_and_embedded_decks_are_parsed_from_content()
+    {
+        var warriorCode = SampleDeckCode(heroDbf: 7, cardDbf: 42);
+        var dkCode = SampleDeckCode(heroDbf: 99999, cardDbf: 43);
+        var html = $"""
+            <p><em><strong>Описание потасовки:</strong></em> Объединитесь с другим игроком против общего босса. Эта Потасовка продлится две недели.</p>
+            <ul>
+              <li>За первую победу вы получите стандартный комплект карт;</li>
+              <li>На второй неделе можно собрать свою колоду Вольного формата;</li>
+              <li>Подписывайтесь на наш Telegram-канал!</li>
+              <li>Ледяной удар х2</li>
+            </ul>
+            <div class="deck-card" data-class="voin" data-title="Контроль Воин">
+              <button class="copy-code-btn" data-code="{warriorCode}">Copy</button>
+            </div>
+            <div class="deck-card" data-class="rycar-smerti">
+              <h3 class="deck-title">Чумной Рыцарь смерти</h3>
+              <button class="copy-code-btn" data-code="{dkCode}">Copy</button>
+            </div>
+            <div class="deck-card" data-title="Broken">
+              <button class="copy-code-btn" data-code="not-a-valid-code">Copy</button>
+            </div>
+            """;
+
+        using var doc = JsonDocument.Parse(JsonSerializer.Serialize(new[]
+        {
+            new
+            {
+                id = 327658,
+                date = "2026-12-09T20:00:02+03:00",
+                link = "https://hs-manacost.ru/novaya-potasovka-2-na-2/",
+                title = new { rendered = "Новая потасовка: &#171;2 на 2&#187;!" },
+                excerpt = new { rendered = "" },
+                content = new { rendered = html },
+                featured_media = 0,
+            },
+        }));
+
+        var parsed = Assert.Single(ManacostArticles.ParsePosts(doc.RootElement)).Article;
+        Assert.True(parsed.ContentParsed);
+        Assert.Equal("2 на 2", parsed.BrawlName);
+        Assert.True(parsed.TwoWeeks);
+        Assert.False(parsed.NoDeckNeeded);
+        Assert.Equal(new DateTime(2026, 12, 23, 18, 0, 0, DateTimeKind.Utc), parsed.EndsAtUtc);
+        Assert.Equal("Объединитесь с другим игроком против общего босса. Эта Потасовка продлится две недели.", parsed.RulesSummary);
+        Assert.Equal(
+            [
+                "За первую победу вы получите стандартный комплект карт",
+                "На второй неделе можно собрать свою колоду Вольного формата",
+            ],
+            parsed.RulePoints);
+        Assert.Equal(2, parsed.Decks.Count);
+        Assert.Equal(("Контроль Воин", "WARRIOR", warriorCode), (parsed.Decks[0].Title, parsed.Decks[0].Class, parsed.Decks[0].Code));
+        Assert.Equal(("Чумной Рыцарь смерти", "DEATHKNIGHT", dkCode), (parsed.Decks[1].Title, parsed.Decks[1].Class, parsed.Decks[1].Code));
+
+        var selected = ManacostArticles.Select([parsed], null, new DateTime(2026, 12, 21, 18, 0, 0, DateTimeKind.Utc));
+        Assert.Same(parsed, selected.Main);
+    }
+
+    [Fact]
+    public async Task Legacy_cache_without_parsed_content_refreshes_once_when_online()
+    {
+        Directory.CreateDirectory(_dir);
+        var cacheFile = Path.Combine(_dir, ManacostArticles.CacheName);
+        File.WriteAllText(cacheFile, """
+            [{"title":"Потасовка недели: Старый кеш","excerpt":"","date":"2026-11-01T18:00:00Z","link":"https://hs-manacost.ru/old/","cover":null}]
+            """);
+        File.SetLastWriteTimeUtc(cacheFile, Now);
+
+        var site = new Site();
+        var loaded = await Articles(site).LoadAsync();
+        Assert.NotEmpty(site.Asked);
+        Assert.StartsWith("Потасовка недели: Битва зомбозверей", loaded.Main?.Title, StringComparison.Ordinal);
+        Assert.True(loaded.Main?.ContentParsed);
+    }
+
+    internal static string SampleDeckCode(int heroDbf, int cardDbf)
+    {
+        var bytes = new List<byte> { 0, 1, 2, 1 };
+        WriteVarint(bytes, heroDbf);
+        bytes.Add(0);
+        bytes.Add(1);
+        WriteVarint(bytes, cardDbf);
+        bytes.Add(0);
+        return Convert.ToBase64String([.. bytes]);
+
+        static void WriteVarint(List<byte> buffer, int value)
+        {
+            var v = (uint)value;
+            while (v >= 0x80)
+            {
+                buffer.Add((byte)(v | 0x80));
+                v >>= 7;
+            }
+
+            buffer.Add((byte)v);
+        }
     }
 }

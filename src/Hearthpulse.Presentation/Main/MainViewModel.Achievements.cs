@@ -16,15 +16,18 @@ namespace Hearthpulse.UI.Main;
 #endif
 
 /// <summary>
-/// The achievements page (docs/achievements-page.md): the summary of points and completed tiers, the tracked chains
-/// with their latest gain, the chains close to done, the recent completions and the browse view of one subcategory at a
-/// time. The book comes from the host (<see cref="SetAchievements"/>); its views are worked out off the UI thread, only
-/// once the page has been shown, and a newer book wins over an older one still being worked out.
+/// The achievements page: overall progress and per-category bars, optional tracked achievements, status filters
+/// (All / Completed / In progress / Not started), search across the journal, and the section browse list.
 /// </summary>
 public sealed partial class MainViewModel
 {
-    /// <summary>How many rows "Recently completed" shows.</summary>
+    public const string AchievementFilterAll = "all";
+    public const string AchievementFilterCompleted = "completed";
+    public const string AchievementFilterInProgress = "in_progress";
+    public const string AchievementFilterNotStarted = "not_started";
+
     internal const int AchievementListLength = 12;
+    internal const int MaxSearchMatches = 200;
 
     private const string GlyphConfirmed = "\U000F05E0";
     private const string GlyphSaved = "\U000F02DA";
@@ -32,6 +35,14 @@ public sealed partial class MainViewModel
     private const string GlyphNone = "\U000F0538";
     private const string GlyphWaiting = "\U000F051F";
     private const string GlyphFailed = "\U000F05D6";
+
+    private static readonly (string Key, string LocKey)[] FilterChoices =
+    [
+        (AchievementFilterAll, "Achievements.Filter.All"),
+        (AchievementFilterCompleted, "Achievements.Filter.Completed"),
+        (AchievementFilterInProgress, "Achievements.Filter.InProgress"),
+        (AchievementFilterNotStarted, "Achievements.Filter.NotStarted"),
+    ];
 
     private AchievementBook? _achievementBook;
     private bool _achievementsReadable = HearthstoneMemory.IsSupported;
@@ -41,21 +52,24 @@ public sealed partial class MainViewModel
     private int _achievementsBuild;
     private int _achievementCategory;
     private int _achievementSubcategory;
+    private string _achievementFilter = AchievementFilterAll;
+    private string _achievementSearch = string.Empty;
     private AchievementSummaryView _achievementSummary = AchievementSummaryView.Empty;
     private IReadOnlyList<AchievementRecentRow> _recentAchievementRows = [];
+    private IReadOnlyList<MetaChoice> _achievementFilters = [];
     private IReadOnlyList<MetaChoice> _achievementCategories = [];
     private SyncList<AchievementSubcategoryRow> _achievementSubcategories = [];
     private IReadOnlyList<object> _achievementBrowseRows = [];
+    private string _achievementBrowseCount = string.Empty;
+    private string _achievementBrowseEmptyText = string.Empty;
     private int _trackedMissing;
     private RelayCommand? _toggleAchievementStar;
     private RelayCommand? _showAchievementCategory;
     private RelayCommand? _showAchievementSubcategory;
+    private RelayCommand? _setAchievementFilter;
+    private RelayCommand? _clearAchievementSearch;
     private RelayCommand? _retryAchievements;
 
-    /// <summary>
-    /// Whether this system can read achievements from the game client at all (Windows). The host leaves the default; a
-    /// test sets it to see the other system's empty state.
-    /// </summary>
     public bool AchievementsReadable
     {
         get => _achievementsReadable;
@@ -68,20 +82,12 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>The book the page shows (render scenes and tests).</summary>
     internal AchievementBook? AchievementBookShown => _achievementBook;
 
-    /// <summary>The work of the last change of book or page; a render scene waits for it.</summary>
     internal Task AchievementsWork { get; private set; } = Task.CompletedTask;
 
-    /// <summary>Writes the settings once a star changed them (<see cref="AppSettings.Save()"/>); a test gives a file of its own.</summary>
     internal Action<AppSettings> SaveSettings { get; init; } = static settings => settings.Save();
 
-    /// <summary>
-    /// The newest known achievement book, from the host on the UI thread (it listens to
-    /// <c>GameSession.AchievementsChanged</c> and reads <c>GameSession.Achievements</c> after dispatching). Null: none known.
-    /// <paramref name="readFailing"/>: the running client gave none to several reads in a row (<c>GameSession.AchievementsReadFailing</c>).
-    /// </summary>
     public void SetAchievements(AchievementBook? book, bool readFailing = false)
     {
         if (_achievementsReadFailing != readFailing)
@@ -105,21 +111,14 @@ public sealed partial class MainViewModel
         }
         else
         {
-            // Nothing is worked out for a page nobody opened; the next opening starts from this book.
             _achievementsData = null;
         }
     }
 
-    /// <summary>A book is known, read from the game now or saved earlier.</summary>
     public bool HasAchievementBook => _achievementBook is not null;
 
-    /// <summary>The known book is a saved one: its numbers are marked and its graphics dimmed.</summary>
     public bool AchievementsSaved => _achievementBook is { Confirmed: false };
 
-    /// <summary>
-    /// The status line (design §0, <see cref="LibraryStatus"/>): read from the game today at 14:05, or saved data of a
-    /// date with the next step and the "from saved data" mark. Null without a book: the page's empty state says why.
-    /// </summary>
     public LibraryStatus? AchievementsStatusLine
     {
         get
@@ -136,7 +135,6 @@ public sealed partial class MainViewModel
                     Loc.F("Achievements.Status.Confirmed", Loc.F(read.Date == DateTime.Today ? "Collection.When.Today" : "Collection.When.Date", read)), Saved: false);
             }
 
-            // Saved data is always named with its full date: it is "as of then".
             return new LibraryStatus(GlyphSaved,
                 Loc.F(!_achievementsReadable ? "Achievements.Status.SavedUnsupported" : AchievementsReadOff ? "Achievements.Status.SavedOff"
                     : HearthstoneRunning && _achievementsReadFailing ? "Achievements.Status.SavedReadFailing"
@@ -145,51 +143,81 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>The page's blocks are shown: the book's views are worked out.</summary>
     public bool AchievementsShown => _achievementsData is not null;
 
-    /// <summary>Bars and glyphs of a saved book are dimmed (<see cref="DeckBuildView.SavedOpacity"/>); text stays readable.</summary>
     public double AchievementsGraphicsOpacity => AchievementsSaved ? DeckBuildView.SavedOpacity : 1;
 
-    /// <summary>Points and completed tiers in all and by category.</summary>
     public AchievementSummaryView AchievementSummary { get => _achievementSummary; private set => Set(ref _achievementSummary, value); }
 
-    /// <summary>The tracked chains in the order they were added; a star press adds or removes one row in place.</summary>
     public SyncList<AchievementRow> TrackedAchievementRows { get; } = [];
 
-    /// <summary>"3 of 10": chains tracked of the limit (the ones missing from the book count too: they stay in the settings).</summary>
     public string TrackedAchievementsCount => Loc.F("Achievements.Tracked.Count", Settings.TrackedAchievements.Count, AppSettings.MaxTrackedAchievements);
 
-    /// <summary>The limit is reached: the other stars are off, and this line says why.</summary>
     public bool TrackedAchievementsFull => Settings.TrackedAchievements.Count >= AppSettings.MaxTrackedAchievements;
 
     public string TrackedAchievementsFullText => Loc.F("Achievements.Tracked.Full", AppSettings.MaxTrackedAchievements);
 
-    /// <summary>"1 more tracked chain isn't in the journal…": tracked chains the book does not have.</summary>
     public string TrackedAchievementsMissing => _trackedMissing > 0 ? Loc.P("Achievements.Tracked.Missing", _trackedMissing) : string.Empty;
 
     public bool HasTrackedAchievementsMissing => _trackedMissing > 0;
 
-    /// <summary>Nothing tracked: the block says how to track a chain.</summary>
     public bool TrackedAchievementsEmpty => Settings.TrackedAchievements.Count == 0;
 
-    /// <summary>Tiers completed most recently, newest first.</summary>
+    public bool TrackedAchievementsShown => !TrackedAchievementsEmpty;
+
     public IReadOnlyList<AchievementRecentRow> RecentAchievementRows { get => _recentAchievementRows; private set => Set(ref _recentAchievementRows, value); }
 
-    public bool RecentAchievementsEmpty => _recentAchievementRows.Count == 0;
+    public IReadOnlyList<MetaChoice> AchievementFilters { get => _achievementFilters; private set => Set(ref _achievementFilters, value); }
 
-    /// <summary>The categories of the browse view, the chosen one marked (keys are the categories' ids).</summary>
+    public string AchievementFilterKey => _achievementFilter;
+
+    public string AchievementSearch
+    {
+        get => _achievementSearch;
+        set
+        {
+            var next = value ?? string.Empty;
+            if (Set(ref _achievementSearch, next))
+            {
+                Raise(nameof(AchievementSearching));
+                ShowAchievementBrowse(autoPickSubcategory: false);
+            }
+        }
+    }
+
+    public bool AchievementSearching => _achievementSearch.Trim().Length > 0;
+
     public IReadOnlyList<MetaChoice> AchievementCategories { get => _achievementCategories; private set => Set(ref _achievementCategories, value); }
 
-    /// <summary>The chosen category's subcategories, the chosen one marked.</summary>
     public IReadOnlyList<AchievementSubcategoryRow> AchievementSubcategories => _achievementSubcategories;
 
-    /// <summary>The chosen subcategory's rows: a heading for each named section, then its chains (one height for all).</summary>
+    public bool AchievementSubcategoriesShown
+    {
+        get
+        {
+            if (AchievementSearching || _achievementSubcategories.Count == 0)
+            {
+                return false;
+            }
+
+            if (_achievementSubcategories.Count > 1)
+            {
+                return true;
+            }
+
+            var categoryName = _achievementsData?.Categories.GetValueOrDefault(_achievementCategory)?.Name ?? string.Empty;
+            return !string.Equals(_achievementSubcategories[0].Title, categoryName, StringComparison.Ordinal);
+        }
+    }
+
     public IReadOnlyList<object> AchievementBrowseRows { get => _achievementBrowseRows; private set => Set(ref _achievementBrowseRows, value); }
 
     public bool AchievementBrowseEmpty => _achievementBrowseRows.Count == 0;
 
-    /// <summary>Tracks the chain whose key (head id) is the parameter, or stops tracking it; saves the settings.</summary>
+    public string AchievementBrowseCount { get => _achievementBrowseCount; private set => Set(ref _achievementBrowseCount, value); }
+
+    public string AchievementBrowseEmptyText { get => _achievementBrowseEmptyText; private set => Set(ref _achievementBrowseEmptyText, value); }
+
     public RelayCommand ToggleAchievementStar => _toggleAchievementStar ??= new RelayCommand(p =>
     {
         if (KeyOf(p) is { } head)
@@ -198,37 +226,55 @@ public sealed partial class MainViewModel
         }
     });
 
-    /// <summary>Shows the category whose key is the parameter in the browse view, at its first subcategory.</summary>
     public RelayCommand ShowAchievementCategory => _showAchievementCategory ??= new RelayCommand(p =>
     {
-        if (KeyOf(p) is { } id && id != _achievementCategory)
+        if (KeyOf(p) is { } id)
         {
+            var changed = id != _achievementCategory;
             _achievementCategory = id;
-            _achievementSubcategory = 0;
-            ShowAchievementBrowse();
+            if (changed)
+            {
+                _achievementSubcategory = 0;
+            }
+
+            if (AchievementSearching)
+            {
+                _achievementSearch = string.Empty;
+                Raise(nameof(AchievementSearch));
+                Raise(nameof(AchievementSearching));
+            }
+
+            ShowAchievementSummary();
+            ShowAchievementBrowse(autoPickSubcategory: true);
         }
     });
 
-    /// <summary>Shows the subcategory whose key is the parameter in the browse view.</summary>
     public RelayCommand ShowAchievementSubcategory => _showAchievementSubcategory ??= new RelayCommand(p =>
     {
         if (KeyOf(p) is { } id && id != _achievementSubcategory)
         {
             _achievementSubcategory = id;
-            ShowAchievementBrowse();
+            ShowAchievementBrowse(autoPickSubcategory: false);
         }
     });
 
-    /// <summary>The chosen category's id (0 before the page was built).</summary>
+    public RelayCommand SetAchievementFilter => _setAchievementFilter ??= new RelayCommand(p =>
+    {
+        if (p is string key && FilterChoices.Any(f => f.Key == key) && !string.Equals(key, _achievementFilter, StringComparison.Ordinal))
+        {
+            _achievementFilter = key;
+            Raise(nameof(AchievementFilterKey));
+            UpdateAchievementFilterChoices();
+            ShowAchievementBrowse(autoPickSubcategory: true);
+        }
+    });
+
+    public RelayCommand ClearAchievementSearch => _clearAchievementSearch ??= new RelayCommand(() => AchievementSearch = string.Empty);
+
     internal int ShownAchievementCategory => _achievementCategory;
 
-    /// <summary>The chosen subcategory's id (0 before the page was built).</summary>
     internal int ShownAchievementSubcategory => _achievementSubcategory;
 
-    /// <summary>
-    /// Tracks <paramref name="headId"/> or stops tracking it and saves the settings at once. A chain is added only while
-    /// fewer than the limit are tracked and when its current tier is not a secret one (the game shows nothing of it).
-    /// </summary>
     internal void ToggleAchievement(int headId)
     {
         var tracked = Settings.TrackedAchievements;
@@ -250,8 +296,6 @@ public sealed partial class MainViewModel
         ShowTrackedAchievements(reuse: true);
         UpdateAchievementStars();
     }
-
-    // ---- hooks of the library pages (MainViewModel.LibraryPages.cs) ---------------------------------------------------
 
     partial void AchievementsPageShown()
     {
@@ -277,8 +321,6 @@ public sealed partial class MainViewModel
         RaiseAchievementsStatus();
     }
 
-    // ---- building -----------------------------------------------------------------------------------------------------
-
     private void BuildAchievements()
     {
         var build = ++_achievementsBuild;
@@ -291,7 +333,6 @@ public sealed partial class MainViewModel
             return;
         }
 
-        // A retry turns the error back into "loading" at once.
         RaiseAchievementsStatus();
         AchievementsWork = BuildAchievementsAsync(book, build);
     }
@@ -300,8 +341,6 @@ public sealed partial class MainViewModel
     {
         try
         {
-            // The chains and their sums are worked out once per book, on first use; a journal of thousands of tiers
-            // is not something to do on the UI thread.
             var data = await Background.RunAsync(() => AchievementsData.Of(book)).ConfigureAwait(true);
             if (build != _achievementsBuild)
             {
@@ -314,7 +353,6 @@ public sealed partial class MainViewModel
         }
         catch (Exception ex)
         {
-            // Any failure, not only the expected kinds: without a result the page would say "loading" for good.
             Diag.Error("Achievements page not built", ex);
             if (build == _achievementsBuild)
             {
@@ -324,9 +362,9 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>Every block from the worked-out data, in the current language.</summary>
     private void ShowAchievementRows()
     {
+        UpdateAchievementFilterChoices();
         if (_achievementsData is not { } data)
         {
             AchievementSummary = AchievementSummaryView.Empty;
@@ -334,33 +372,64 @@ public sealed partial class MainViewModel
             AchievementCategories = [];
             _achievementSubcategories.Clear();
             AchievementBrowseRows = [];
+            AchievementBrowseCount = string.Empty;
+            AchievementBrowseEmptyText = Loc.T("Achievements.Browse.Empty");
             TrackedAchievementRows.Sync([]);
             _trackedMissing = 0;
             RaiseAchievementBlocks();
             return;
         }
 
-        var opacity = AchievementsGraphicsOpacity;
-        var summary = data.Book.Summary;
-        AchievementSummary = new AchievementSummaryView(
-            summary.PointsEarned.ToString("N0", CultureInfo.CurrentCulture),
-            Loc.F("Achievements.PointsOf", summary.PointsTotal, AchShare(summary.PointsEarned, summary.PointsTotal).ToString("P0", CultureInfo.CurrentCulture)),
-            AchShare(summary.PointsEarned, summary.PointsTotal),
-            Loc.F("Achievements.Completed", summary.Completed, summary.Total),
-            [.. summary.Categories.Select(c => new AchievementCategoryRow(
-                c.Category.Id.ToString(CultureInfo.InvariantCulture),
-                c.Category.Name,
-                CategoryGlyph(c.Category.Icon),
-                Loc.F("Achievements.Category.Line", c.Completed, c.Total),
-                Loc.F("Achievements.Fraction", c.PointsEarned, c.PointsTotal),
-                AchShare(c.PointsEarned, c.PointsTotal),
-                Loc.F("Achievements.Category.A11y", c.Category.Name, c.PointsEarned, c.PointsTotal, c.Completed, c.Total),
-                opacity) { Art = CategoryArt(c.Category.Icon) })],
-            opacity);
+        var categories = data.Book.Categories;
+        if (!categories.Any(c => c.Id == _achievementCategory))
+        {
+            _achievementCategory = categories.Count > 0 ? categories[0].Id : 0;
+            _achievementSubcategory = 0;
+        }
 
+        ShowAchievementSummary();
         RecentAchievementRows = [.. data.Recent.Select(c => RecentRow(data, c))];
         ShowTrackedAchievements(reuse: false);
-        ShowAchievementBrowse();
+        ShowAchievementBrowse(autoPickSubcategory: false);
+    }
+
+    private void UpdateAchievementFilterChoices() =>
+        AchievementFilters = [.. FilterChoices.Select(f => new MetaChoice(f.Key, Loc.T(f.LocKey), string.Equals(f.Key, _achievementFilter, StringComparison.Ordinal)))];
+
+    private void ShowAchievementSummary()
+    {
+        if (_achievementsData is not { } data)
+        {
+            return;
+        }
+
+        var opacity = AchievementsGraphicsOpacity;
+        var summary = data.Book.Summary;
+        var completedShare = AchShare(summary.Completed, summary.Total);
+        AchievementSummary = new AchievementSummaryView(
+            summary.PointsEarned.ToString("N0", CultureInfo.CurrentCulture),
+            Loc.F("Achievements.PointsOf", summary.PointsTotal),
+            completedShare,
+            Loc.F("Achievements.Completed", summary.Completed, summary.Total),
+            Loc.F("Achievements.CompletedShare", completedShare.ToString("P0", CultureInfo.CurrentCulture)),
+            [.. summary.Categories.Select(c =>
+            {
+                var catShare = AchShare(c.Completed, c.Total);
+                return new AchievementCategoryRow(
+                    c.Category.Id.ToString(CultureInfo.InvariantCulture),
+                    c.Category.Name,
+                    CategoryGlyph(c.Category.Icon),
+                    Loc.F("Achievements.Category.Line", c.Completed, c.Total, catShare.ToString("P0", CultureInfo.CurrentCulture)),
+                    Loc.F("Achievements.Category.Points", c.PointsEarned, c.PointsTotal),
+                    catShare,
+                    !AchievementSearching && c.Category.Id == _achievementCategory,
+                    Loc.F("Achievements.Category.A11y", c.Category.Name, c.PointsEarned, c.PointsTotal, c.Completed, c.Total),
+                    opacity)
+                {
+                    Art = CategoryArt(c.Category.Icon),
+                };
+            })],
+            opacity);
     }
 
     private void ShowTrackedAchievements(bool reuse)
@@ -385,83 +454,13 @@ public sealed partial class MainViewModel
         _trackedMissing = missing;
         Raise(nameof(TrackedAchievementsCount));
         Raise(nameof(TrackedAchievementsFull));
+        Raise(nameof(TrackedAchievementsFullText));
         Raise(nameof(TrackedAchievementsMissing));
         Raise(nameof(HasTrackedAchievementsMissing));
         Raise(nameof(TrackedAchievementsEmpty));
+        Raise(nameof(TrackedAchievementsShown));
     }
 
-    /// <summary>The browse view: the categories, the chosen one's subcategories, and the chosen subcategory's rows.</summary>
-    private void ShowAchievementBrowse()
-    {
-        if (_achievementsData is not { } data)
-        {
-            return;
-        }
-
-        var categories = data.Book.Categories;
-        if (!categories.Any(c => c.Id == _achievementCategory))
-        {
-            _achievementCategory = categories.Count > 0 ? categories[0].Id : 0;
-            _achievementSubcategory = 0;
-        }
-
-        var subcategories = data.Book.Subcategories.Where(s => s.CategoryId == _achievementCategory).ToList();
-        if (!subcategories.Exists(s => s.Id == _achievementSubcategory))
-        {
-            _achievementSubcategory = subcategories.Count > 0 ? subcategories[0].Id : 0;
-        }
-
-        var opacity = AchievementsGraphicsOpacity;
-        AchievementCategories = [.. categories.Select(c => new MetaChoice(c.Id.ToString(CultureInfo.InvariantCulture), c.Name, c.Id == _achievementCategory))];
-        var choices = subcategories.Select(s =>
-        {
-            var (completed, total) = data.Counts.GetValueOrDefault(s.Id);
-            return new AchievementSubcategoryRow(
-                s.Id.ToString(CultureInfo.InvariantCulture),
-                s.Name,
-                Loc.F("Achievements.Fraction", completed, total),
-                AchShare(completed, total),
-                s.Id == _achievementSubcategory,
-                Loc.F("Achievements.Browse.SubA11y", s.Name, completed, total),
-                Loc.F("Achievements.Browse.Chip", s.Name, completed, total),
-                opacity);
-        }).ToList();
-        // A different category replaces the whole menu. Within one category only the two selection marks move.
-        if (choices.Count > 0 && (_achievementSubcategories.Count == 0 || _achievementSubcategories[0].Key != choices[0].Key))
-        {
-            _achievementSubcategories = new SyncList<AchievementSubcategoryRow>(choices);
-            Raise(nameof(AchievementSubcategories));
-        }
-        else
-        {
-            _achievementSubcategories.Sync(choices);
-        }
-
-        var rows = new List<object>();
-        if (data.BySubcategory.TryGetValue(_achievementSubcategory, out var chains))
-        {
-            var section = -1;
-            foreach (var chain in chains)
-            {
-                if (chain.SectionId != section)
-                {
-                    section = chain.SectionId;
-                    if (data.Sections.TryGetValue(section, out var s) && s.Name.Length > 0)
-                    {
-                        rows.Add(new AchievementSectionRow(s.Name));
-                    }
-                }
-
-                rows.Add(Row(data, chain));
-            }
-        }
-
-        AchievementBrowseRows = rows;
-        UpdateAchievementStars();
-        RaiseAchievementBlocks();
-    }
-
-    /// <summary>Lights the stars of the tracked chains and turns the others off at the limit, in every block, in place.</summary>
     private void UpdateAchievementStars()
     {
         var tracked = Settings.TrackedAchievements.ToHashSet();
@@ -503,11 +502,11 @@ public sealed partial class MainViewModel
 
     private void RaiseAchievementBlocks()
     {
-        Raise(nameof(RecentAchievementsEmpty));
         Raise(nameof(AchievementBrowseEmpty));
+        Raise(nameof(AchievementSubcategoriesShown));
+        Raise(nameof(AchievementSearching));
     }
 
-    /// <summary>The MDI glyph of a category by the client's icon name; a trophy for one this list does not know.</summary>
     internal static string CategoryGlyph(string icon) => icon switch
     {
         "general" => "\U000F01A5",
@@ -518,7 +517,6 @@ public sealed partial class MainViewModel
         _ => "\U000F0538",
     };
 
-    /// <summary>The category's pin among the mode icons (display only), the achievements pin for an unknown one.</summary>
     internal static string CategoryArt(string icon) => icon switch
     {
         "gameplay" => "standard",
@@ -538,48 +536,4 @@ public sealed partial class MainViewModel
         AchievementRow row => row.HeadId,
         _ => null,
     };
-
-    /// <summary>What the page needs of one book, worked out off the UI thread; texts are made from it on the UI thread.</summary>
-    private sealed class AchievementsData
-    {
-        private AchievementsData(AchievementBook book)
-        {
-            Book = book;
-            Categories = book.Categories.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
-            Subcategories = book.Subcategories.GroupBy(s => s.Id).ToDictionary(g => g.Key, g => g.First());
-            Sections = book.Sections.GroupBy(s => s.Id).ToDictionary(g => g.Key, g => g.First());
-            BySubcategory = book.Chains.GroupBy(c => c.SubcategoryId).ToDictionary(g => g.Key, g => (IReadOnlyList<AchievementChain>)[.. g]);
-            Counts = BySubcategory.ToDictionary(p => p.Key, p => (p.Value.Sum(c => c.CompletedTiers), p.Value.Sum(c => c.Tiers.Count)));
-            Recent = book.RecentlyCompleted(AchievementListLength);
-            _ = book.Summary;
-        }
-
-        public AchievementBook Book { get; }
-
-        public IReadOnlyDictionary<int, AchievementCategory> Categories { get; }
-
-        public IReadOnlyDictionary<int, AchievementSubcategory> Subcategories { get; }
-
-        public IReadOnlyDictionary<int, AchievementSection> Sections { get; }
-
-        /// <summary>Each subcategory's chains in the book's order (by section, then the first tier's order).</summary>
-        public IReadOnlyDictionary<int, IReadOnlyList<AchievementChain>> BySubcategory { get; }
-
-        /// <summary>Completed and all tiers of each subcategory.</summary>
-        public IReadOnlyDictionary<int, (int Completed, int Total)> Counts { get; }
-
-        public IReadOnlyList<CompletedAchievement> Recent { get; }
-
-        public static AchievementsData Of(AchievementBook book) => new(book);
-
-        /// <summary>A chain's "category › subcategory" (the category alone when the two are named alike).</summary>
-        public string PathOf(int categoryId, int subcategoryId)
-        {
-            var category = Categories.GetValueOrDefault(categoryId)?.Name ?? string.Empty;
-            var subcategory = Subcategories.GetValueOrDefault(subcategoryId)?.Name ?? string.Empty;
-            return subcategory.Length == 0 || string.Equals(subcategory, category, StringComparison.Ordinal) ? category
-                : category.Length == 0 ? subcategory
-                : Loc.F("Achievements.Path", category, subcategory);
-        }
-    }
 }

@@ -23,6 +23,9 @@ public sealed record BrawlMeta(IReadOnlyList<BrawlClassStat> Classes, int TotalG
 /// <summary>One HSGuru Brawl archetype as the API sends it: win rate and popularity in percent (no win rate: null).</summary>
 public sealed record BrawlArchetype(string Name, double? WinRate, double Popularity, int Games);
 
+/// <summary>One community Brawl deck with a validated deck code, win rate as a fraction (0..1), and sample size.</summary>
+public sealed record BrawlDeckStat(string Title, string Class, string Code, double? WinRate, int Games, int CardCount);
+
 public static class BrawlStats
 {
     /// <summary>

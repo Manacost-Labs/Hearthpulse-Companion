@@ -70,18 +70,7 @@ THEMES = {
     "Shadow": ["main-overview", "main-settings", "overlay-counters-16x9"],
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
-PENDING: dict[str, str] = {
-    "main-overview": "smooth text (WPF Ideal formatting) and the sidebar foot on the nav grid",
-    "main-battlegrounds": "smooth text (WPF Ideal formatting) and the sidebar foot on the nav grid",
-    "main-standard": "smooth text (WPF Ideal formatting) and the sidebar foot on the nav grid",
-    "main-history": "smooth text (WPF Ideal formatting) and the sidebar foot on the nav grid",
-    "main-settings": "Settings: a section list beside cards with a note line each (owner, 2026-12-21); smooth text (WPF "
-                     "Ideal formatting) and the sidebar foot on the nav grid",
-    "overlay-counters-16x9": "smooth text: WPF Ideal formatting, Avalonia grey-scale smoothing",
-    "overlay-counters-16x10": "smooth text: WPF Ideal formatting, Avalonia grey-scale smoothing",
-    "overlay-counters-4x3": "smooth text: WPF Ideal formatting, Avalonia grey-scale smoothing",
-    "overlay-odds-16x9": "smooth text: WPF Ideal formatting, Avalonia grey-scale smoothing",
-}
+PENDING: dict[str, str] = {}
 # Areas left out of the comparison (left, top, right, bottom), by scene prefix: the app version under the sidebar
 # changes with every release.
 MASKS = {

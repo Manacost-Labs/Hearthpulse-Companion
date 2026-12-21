@@ -231,33 +231,33 @@ public sealed partial class BattlegroundsTracker
     private static bool DeityStatsShown(Entity? objective) =>
         objective is not null && objective.GetInt(GameTag.BaconEvolutionOverwriteAttack) > 0;
 
-    /// <summary>A local Discover offer opened: remember it when it is a Timewarped Nellie's Ship crewing itself.</summary>
-    private void NoteCrewOffer(GameState game, Entity? source)
+    private void NoteCrewOffer(GameState game, Entity? source, IReadOnlyList<Entity> options)
     {
-        _crewShip = source is { CardId.Length: > 0 } ship && CombatRelevance.Normalize(ship.CardId, Cards).CardId == SimInputs.NelliesShip ? source.Id : 0;
-        // A missing Chosen must not carry a previous turn's pirate forward. A golden ship gets two offers this turn.
-        if (_crewShip != 0 && (!_crew.TryGetValue(_crewShip, out var crew) || crew.Turn != game.BattlegroundsTurn))
-        {
-            _crew[_crewShip] = (game.BattlegroundsTurn, []);
-        }
+        _crewOffer = null;
+        if (source is not { CardId.Length: > 0 } ||
+            CombatRelevance.Normalize(source.CardId, Cards) is not (SimInputs.NelliesShip, var golden)) return;
+
+        var turn = game.BattlegroundsTurn;
+        var slots = golden || source.GetInt(GameTag.Premium) > 0 ? 2 : 1;
+        if (!_crew.TryGetValue(source.Id, out var crew) || crew.Turn != turn) _crew[source.Id] = (turn, []);
+        else if (crew.Pirates.Count >= slots) return;
+        _crewOffer = (source.Id, options);
     }
 
-    /// <summary>
-    /// The local player picked <paramref name="chosen"/> in the ship's Discover ("At the start of each turn, Discover a
-    /// Pirate to crew the ship"): it is the crew for this turn (golden: two picks a turn). The
-    /// player made the pick, so it is on their screen; the opponent's picks are never seen.
-    /// </summary>
+    // Each local Discover resolves once, even if the next offer is missing from the log.
     private void NoteCrewPick(GameState game, Entity chosen)
     {
-        if (chosen.CardId.Length > 0 && _crew.TryGetValue(_crewShip, out var crew) && crew.Turn == game.BattlegroundsTurn)
-        {
-            crew.Pirates.Add(chosen.CardId);
-        }
+        if (_crewOffer is not { } offer) return;
+        _crewOffer = null;
+        var crew = _crew[offer.ShipId];
+        if (crew.Turn != game.BattlegroundsTurn || chosen.CardId.Length == 0) return;
+        if (!offer.Options.Any(o => o.Id == chosen.Id) || crew.Pirates.Exists(p => p.EntityId == chosen.Id)) return;
+
+        crew.Pirates.Add((chosen.Id, chosen.CardId));
     }
 
-    /// <summary>The crew of ship <paramref name="e"/> as fresh cards (printed stats and keywords), or none.</summary>
     private IReadOnlyList<SimMinion> CrewOf(Entity e, int turn) =>
-        _crew.TryGetValue(e.Id, out var crew) && crew.Turn == turn ? crew.Pirates.Select(id => FreshCard(id)).ToArray() : [];
+        _crew.TryGetValue(e.Id, out var crew) && crew.Turn == turn ? crew.Pirates.Select(p => FreshCard(p.CardId)).ToArray() : [];
 
     /// <summary>
     /// One side for the simulator: board minions plus what the player can see about that player. The opponent's hand

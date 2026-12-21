@@ -1,6 +1,7 @@
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Battlegrounds.Effects.Deaths;
+using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using Hearthpulse.Core.Battlegrounds.Effects.Rewards;
 using Hearthpulse.Core.Battlegrounds.Effects.Spells;
 using Hearthpulse.Core.Battlegrounds.Effects.Timewarped;
@@ -48,6 +49,58 @@ public sealed class LeftoverTimewarpedTests
         Assert.Equal(2, summoned.Count);
         Assert.Equal(2, result.Log.Count(l => l.StartsWith("they get ", StringComparison.Ordinal)));
         Assert.All(summoned, line => Assert.Contains(PiratePool.Minions, p => p.TechLevel <= 2 && line.StartsWith($"summoned their {p.CardId} ", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData(6, false, false, 1)]
+    [InlineData(10, false, false, 1)]
+    [InlineData(10, true, false, 1)]
+    [InlineData(12, true, true, 2)]
+    public void An_exact_ship_copy_keeps_the_earned_deathrattle_without_reusing_its_entity(int attack, bool fermenter, bool golden, int pirates)
+    {
+        var ship = ShipMinion(golden) with { GrantedMechanics = CardMechanic.Deathrattle };
+        var first = Minion(1, 1, cardId: fermenter ? "FIRST" : "BG31_999");
+        var theirs = fermenter
+            ? Side(first) with
+            {
+                Extras = [SoulFermenter.Id],
+                RemovedByExtras = new Dictionary<string, IReadOnlyList<SimMinion>> { [SoulFermenter.Id] = [ship] },
+            }
+            : Side(first with { Remembered = [ship] });
+        theirs = theirs with { TavernTier = 2 };
+        var estimate = Assert.Single(CombatSimulator.ExplainEstimates(theirs, true));
+        Assert.Equal((SimInputs.ShipCrew, pirates), (estimate.Input, estimate.Value1));
+
+        // Two 1/1s trade, leaving the returned ship alone. The larger attacker also trades with the ship.
+        var copy = Assert.Single(Fight(Side(Minion(1, 1)), theirs).Theirs);
+        Assert.Equal((Ship, 0), (copy.CardId, copy.EntityId));
+        var result = Fight(Side(Minion(attack, golden ? 5 : 3)), theirs);
+        Assert.Single(result.Lines($"summoned their {Ship}"));
+        Assert.Equal(-1, result.Outcome);
+        Assert.Empty(result.Ours);
+        Assert.Equal(pirates, result.Theirs.Count);
+        Assert.All(result.Theirs, m => Assert.Contains(PiratePool.Minions, p => p.TechLevel <= 2 && p.CardId == m.CardId));
+        Assert.Equal(pirates, result.Lines("they get ").Count);
+    }
+
+    [Theory]
+    [InlineData(CardMechanic.Deathrattle)]
+    [InlineData(CardMechanic.None)]
+    public void A_fresh_ship_and_an_exact_copy_of_an_uncrewed_ship_do_not_summon_pirates(CardMechanic granted)
+    {
+        var ship = ShipMinion() with { GrantedMechanics = granted };
+        var empty = ShipMinion() with { Mechanics = CardMechanic.None };
+        foreach (var fresh in new[] { ship.RebornCopy(), ship.PlainCopy(), PlayerCards.CopyOf(empty, SoulFermenter.Id) })
+        {
+            Assert.Equal(0, fresh.EntityId);
+            var theirs = Side(fresh) with { TavernTier = 2 };
+            Assert.Empty(CombatSimulator.ExplainEstimates(theirs, true));
+            var result = Fight(Side(Minion(10, 2)), theirs);
+            Assert.Equal(0, result.Outcome);
+            Assert.Empty(result.Lines("deathrattle of their "));
+            Assert.Empty(result.Lines("summoned their "));
+            Assert.Empty(result.Lines("they get "));
+        }
     }
 
     [Fact]

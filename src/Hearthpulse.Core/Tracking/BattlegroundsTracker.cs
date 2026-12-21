@@ -37,10 +37,9 @@ public sealed partial class BattlegroundsTracker : IPowerListener
     private readonly Dictionary<int, List<SimMinion>> _removedBy = new();
     private (int PowerId, SimMinion Shot)? _loadedShot;
 
-    // Timewarped Nellie's Ship: the Pirates the local player Discovered for each ship's crew, by the ship's entity id,
-    // with the turn of the pick; and the ship whose Discover is open (0 = none).
-    private readonly Dictionary<int, (int Turn, List<string> Pirates)> _crew = new();
-    private int _crewShip;
+    // Two offers can give the same Pirate card, but each offered entity can be picked only once.
+    private readonly Dictionary<int, (int Turn, List<(int EntityId, string CardId)> Pirates)> _crew = new();
+    private (int ShipId, IReadOnlyList<Entity> Options)? _crewOffer;
 
     // Minions that died after combat started and before the boards were captured (Start of Combat), in order, with
     // their controller; and for minions that entered the board in that time, how many of those deaths came before.
@@ -222,7 +221,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         _hiddenOpponentEnchantments.Clear();
         _opponentSecrets.Clear();
         _crew.Clear();
-        _crewShip = 0;
+        _crewOffer = null;
         _gameEnded = false;
         _transcript = null;
         ResetRounds();
@@ -233,7 +232,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
     public void OnChoices(GameState game, string choiceType, Entity? source, IReadOnlyList<Entity> options)
     {
         RememberChoice(game, choiceType, source, options);
-        NoteCrewOffer(game, source);
+        NoteCrewOffer(game, choiceType == "GENERAL" ? source : null, options);
 
         // Lesser/Greater Trinket offers arrive as a GENERAL choice of trinket cards.
         if (options.Count > 0 && options.All(IsTrinket))

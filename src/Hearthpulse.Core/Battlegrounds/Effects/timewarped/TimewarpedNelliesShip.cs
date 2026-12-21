@@ -8,8 +8,7 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Timewarped;
 /// <list type="bullet">
 /// <item>Our ship: the crew is the Pirate(s) the player picked in the ship's Discover on the latest turn
 /// (<see cref="SimMinion.Crew"/>, recorded by the tracker from the player's own pick), each summoned in the ship's slot
-/// as the fresh card, then a copy added to the hand. A ship without a recorded crew (bought this turn: no start of turn
-/// yet; a copy made in combat) summons nothing.</item>
+/// as the fresh card, then a copy added to the hand. Without a recorded pick we summon nothing.</item>
 /// <item>The opponent's ship: estimate the hidden pick only for a ship that has gained a Deathrattle. Power.log
 /// 14.12 22:05 #4/7, L864912: no tag, no trigger. 20.12 L249648: the golden ship gained DEATHRATTLE and triggered
 /// at L252771 and L252856. Estimate one random Pirate up to the Tavern tier per crew member.</item>
@@ -33,7 +32,8 @@ internal sealed class TimewarpedNelliesShip : CombatEffect
             return;
         }
 
-        if (!side.IsOpponent || self.Spec.EntityId == 0)
+        // EffectsFor excludes uncrewed ships. Exact copies keep the earned Deathrattle but have no entity id.
+        if (!side.IsOpponent)
         {
             return;
         }

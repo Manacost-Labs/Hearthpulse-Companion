@@ -12,7 +12,15 @@ public sealed partial record SimMinion
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public CardMechanic GrantedMechanics { get; init; }
 
-    internal CardMechanic PrintedMechanics => Mechanics & ~GrantedMechanics;
+    // Nellie's Ship earns its Deathrattle on Discover, even when the capture does not flag it in GrantedMechanics.
+    internal CardMechanic PrintedMechanics
+    {
+        get
+        {
+            var printed = Mechanics & ~GrantedMechanics;
+            return CardId == SimInputs.NelliesShip ? printed & ~CardMechanic.Deathrattle : printed;
+        }
+    }
 
     // Polarizing Beatboxer folds its copied Magnetic modules into BG26_149e. On 14.12 22:05 #4/12 and #4/15
     // the unexplained DEATHRATTLE tag belonged to Auto Assemblers. One ordinary summon is an estimate.

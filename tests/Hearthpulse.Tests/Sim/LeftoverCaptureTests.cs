@@ -123,6 +123,57 @@ public sealed class LeftoverCaptureTests
         Assert.Equal(picked ? 1 : 0, fight.Lines("summoned our ").Count);
     }
 
+    [Theory]
+    [InlineData(false, "foreign", 1)]
+    [InlineData(false, "foreign-first", 0)]
+    [InlineData(false, "duplicate", 1)]
+    [InlineData(false, "other", 1)]
+    [InlineData(false, "new", 1)]
+    [InlineData(true, "foreign", 1)]
+    [InlineData(true, "foreign-first", 0)]
+    [InlineData(true, "duplicate", 1)]
+    [InlineData(true, "other", 1)]
+    [InlineData(true, "replayed", 1)]
+    [InlineData(true, "new", 2)]
+    [InlineData(true, "third", 2)]
+    public void A_ship_takes_one_pick_from_each_matching_offer(bool golden, string followUp, int picks)
+    {
+        var ship = Ref(30, "Timewarped Nellie's Ship", "BG34_Giant_074t", Me, "PLAY");
+        var a = Ref(50, "Pirate A", "BG_PIRATE_A", Me, "SETASIDE");
+        var b = Ref(51, "Pirate B", "BG_PIRATE_B", Me, "SETASIDE");
+        var c = Ref(52, "Turquoise Skitterer", "BG31_809", Me, "SETASIDE");
+        var anotherA = Ref(53, "Another A", "BG_PIRATE_A", Me, "SETASIDE");
+        var log = new PowerLog().BattlegroundsGame()
+            .Minion(30, "BG34_Giant_074t", Me, 1, 2, 6, ("PREMIUM", golden ? "1" : "0"), ("DEATHRATTLE", "1"))
+            .Minion(40, "BG_PIRATE_B", Them, 1, 8, 1)
+            .Entity(50, "BG_PIRATE_A", Me, "SETASIDE", "MINION")
+            .Entity(51, "BG_PIRATE_B", Me, "SETASIDE", "MINION")
+            .Entity(52, "BG31_809", Me, "SETASIDE", "MINION")
+            .Entity(53, "BG_PIRATE_A", Me, "SETASIDE", "MINION")
+            .Choices(ship, a, b);
+        log = followUp switch
+        {
+            "foreign" => log.Chosen(a).Chosen(c),
+            "foreign-first" => log.Chosen(anotherA),
+            "duplicate" => log.Chosen(a).Chosen(a),
+            "other" => log.Chosen(a).Chosen(b),
+            "replayed" => log.Chosen(a).Choices(ship, a, b).Chosen(a),
+            "new" => log.Chosen(a).Choices(ship, b, anotherA).Chosen(anotherA),
+            "third" => log.Chosen(a).Choices(ship, b, anotherA).Chosen(anotherA).Choices(ship, a, b).Chosen(b),
+            _ => throw new ArgumentOutOfRangeException(nameof(followUp)),
+        };
+
+        var capture = log.CombatStarts().Block("ATTACK", ship).Replay(Cards).Tracker.LastCapture!;
+        var fight = SimTestKit.Fight(capture.Ours, capture.Theirs);
+        Assert.Equal(picks, fight.Lines("summoned our ").Count);
+        Assert.Equal(picks, fight.Lines("we get ").Count);
+        Assert.Equal(picks > 0 ? 1 : 0, fight.Outcome);
+        Assert.Equal(picks, fight.Ours.Count);
+        Assert.All(fight.Ours, p => Assert.Equal("BG_PIRATE_A", p.CardId));
+        Assert.Equal(picks, Assert.Single(capture.Ours.Minions).Crew.Count);
+        Assert.Equal(picks < (golden ? 2 : 1), CombatSimulator.Explain(capture.Ours, false).Any(m => m.Reason == UnsimulatedReason.MissingInput));
+    }
+
     [Fact]
     public void A_reconnected_local_ship_with_a_deathrattle_and_no_discover_has_incomplete_inputs()
     {
@@ -179,6 +230,35 @@ public sealed class LeftoverCaptureTests
         Assert.Equal(0, fight.Outcome);
         Assert.Empty(fight.Lines("deathrattle of their "));
         Assert.Empty(fight.Lines("summoned their "));
+    }
+
+    [Theory]
+    [InlineData(true, -1)]
+    [InlineData(false, 0)]
+    public void A_salvager_returns_a_ship_with_the_deathrattle_it_had_at_capture(bool earned, int outcome)
+    {
+        var ship = Ref(40, "Timewarped Nellie's Ship", "BG34_Giant_074t", Them, "PLAY");
+        var capture = new PowerLog().BattlegroundsGame()
+            .Power("TAG_CHANGE Entity=3 tag=PLAYER_TECH_LEVEL value=2 ")
+            .Minion(30, "BG_PIRATE_A", Me, 1, 6, 3)
+            .Minion(40, "BG34_Giant_074t", Them, 1, 2, 6, ("DEATHRATTLE", earned ? "1" : "0"))
+            .Minion(41, "BG31_999", Them, 2, 1, 1)
+            .CombatStarts()
+            .Block("TRIGGER", Ref(41, "Stitched Salvager", "BG31_999", Them, "PLAY"))
+            .Power($"TAG_CHANGE Entity={ship} tag=ZONE value=GRAVEYARD ")
+            .Power("BLOCK_END")
+            .Block("ATTACK", Ref(30, "Pirate A", "BG_PIRATE_A", Me, "PLAY"))
+            .Replay(Cards).Tracker.LastCapture!;
+
+        var remembered = Assert.Single(Assert.Single(capture.Theirs.Minions).Remembered);
+        Assert.Empty(remembered.Crew);
+        Assert.Equal(earned, remembered.Mechanics.HasFlag(CardMechanic.Deathrattle));
+        Assert.Equal(earned, capture.Theirs.Estimates.Any(e => e.Input == SimInputs.ShipCrew));
+        Assert.Equal(2, capture.Theirs.TavernTier);
+        var fight = SimTestKit.Fight(capture.Ours, capture.Theirs);
+        Assert.Equal(outcome, fight.Outcome);
+        Assert.Equal(earned ? 2 : 1, fight.Lines("summoned their ").Count);
+        Assert.Equal(earned ? 1 : 0, fight.Lines("they get ").Count);
     }
 
     [Fact]

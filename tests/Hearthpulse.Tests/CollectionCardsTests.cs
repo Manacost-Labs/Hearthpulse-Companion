@@ -83,7 +83,8 @@ public sealed class CollectionCardsTests
         Assert.Equal(["CA_DK", "CA_DUAL", "CA_GANG", "CORE_FB", "LEG_FB", "TI_N", "EV_N"], Ids(cards.Find(new() { Format = CollectionFormat.Wild })));
         Assert.Equal(8, cards.Find(new()).Count);
         Assert.Equal(["CA_DUAL", "CA_GANG", "CORE_FB", "LEG_FB"], Ids(cards.Find(new() { Ownership = CardOwnership.Owned })));
-        Assert.Equal(["CA_DK", "VA_N", "TI_N", "EV_N"], Ids(cards.Find(new() { Ownership = CardOwnership.Missing })));
+        // Missing: fewer copies than a deck holds, so one Fireball and one golden Gang Member of two are in both.
+        Assert.Equal(["CA_DK", "CA_GANG", "CORE_FB", "LEG_FB", "VA_N", "TI_N", "EV_N"], Ids(cards.Find(new() { Ownership = CardOwnership.Missing })));
         Assert.Equal(["LEG_FB"], Ids(cards.Find(new() { Set = "LEGACY" })));
         Assert.Equal(["CA_DUAL"], Ids(cards.Find(new() { Cost = 2 })));
         Assert.Equal(["CA_DK", "EV_N"], Ids(cards.Find(new() { Cost = CollectionCards.CostOrMore })));

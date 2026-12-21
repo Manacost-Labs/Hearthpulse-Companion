@@ -54,17 +54,18 @@ public sealed class CollectionCardBrowserTests
         Assert.Equal(0.75, vm.CollectionCardSumFraction);
         Assert.Equal(Loc.P("CollectionPage.Cards.Count", 4), vm.CollectionCardCount);
 
-        // Owned and Missing pick among the same cards; the sum stays the one of the other filters.
+        // Owned and Missing pick among the same cards; the sum stays the one of the other filters. Missing also keeps the
+        // epic owned once of two.
         vm.CollectionCardsOwned = true;
         Assert.Equal(["CA_C", "CA_R", "CA_E"], Ids(vm));
         Assert.Equal(Loc.F("CollectionPage.OfTotal", 3, 4), vm.CollectionCardSum[0].Value);
         Assert.Equal(Loc.P("CollectionPage.Cards.Count", 3), vm.CollectionCardCount);
         vm.CollectionCardsMissing = true;
-        Assert.Equal(["CA_L"], Ids(vm));
+        Assert.Equal(["CA_E", "CA_L"], Ids(vm));
 
         // The page's format: All adds Wild and Classic, whose missing card no dust buys.
         vm.CollectionFilterAll = true;
-        Assert.Equal(["VA_C", "CA_L"], Ids(vm));
+        Assert.Equal(["VA_C", "CA_E", "CA_L"], Ids(vm));
         Assert.Equal(Loc.T("CollectionPage.Item.Out") + " · " + Loc.T("CollectionPage.Cards.Uncraftable"), vm.CollectionCardItems[0].Caption);
         Assert.Equal(Loc.F("CollectionPage.OfTotal", 4, 6), vm.CollectionCardSum[0].Value);
         Assert.Equal(Loc.P("CollectionPage.Set.Uncraftable", 2), vm.CollectionCardSum[1].Detail);

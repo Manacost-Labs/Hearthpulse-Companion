@@ -12,7 +12,7 @@ public enum CardOwnership
     /// <summary>At least one copy.</summary>
     Owned,
 
-    /// <summary>No copy.</summary>
+    /// <summary>Fewer copies than a deck holds: none, or one of two (owner, 2026-12-21).</summary>
     Missing,
 }
 
@@ -224,7 +224,7 @@ public sealed class CollectionCards
         query.Ownership switch
         {
             CardOwnership.Owned => card.IsOwned,
-            CardOwnership.Missing => !card.IsOwned,
+            CardOwnership.Missing => card.Have < card.Limit,
             _ => true,
         }
         && query.Format switch

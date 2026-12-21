@@ -44,7 +44,8 @@ as a card of its own set. Order: class in the game's order (Death Knight first),
   and under it a pill "×1" / "×2": the copies a deck can use, any finish (a legendary at most ×1). A card not owned has
   no pill and is drawn at 40 % (`NotOwnedOpacity`), times the saved-data dim. The tooltip and the large card on hover
   are the other pages' (`CardPreview`): "2 of 2 owned", or "Not owned · craft for 400 dust" / "· can't be crafted".
-- Filters: All / Owned / Missing; the page's format (Standard, Wild, All - the same choice as the sets tab's filter);
+- Filters: All / Owned / Missing (fewer copies than a deck holds: none, or one of two, so a card owned once of two is
+  in both; owner, 2026-12-21); the page's format (Standard, Wild, All - the same choice as the sets tab's filter);
   class (a multi-class card is found under each of its classes, from the card data's `classes`); expansion (the format's
   sets, newest first, with their symbols); mana 0-6 and 7+; rarity; name words. A search word must be found in one of
   the card's names: the card data's own and, once loaded, the other of English and Russian

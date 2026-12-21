@@ -238,13 +238,13 @@
                                     <Border Width="40" Height="40" Style="{StaticResource StatsPortrait}" VerticalAlignment="Top" i:CardArt.Portrait="{Binding HeroCardId}" />
                                     <Border Width="24" Height="24" Style="{StaticResource StatsPortrait}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                             BorderBrush="{StaticResource Accent2Line}" BorderThickness="1.5" i:CardArt.Portrait="{Binding OpponentHeroCardId}"
-                                            ToolTip="{Binding Opponent}" Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}" />
+                                            ToolTip="{Binding OpponentTip}" Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}" />
                                 </Grid>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
                                     <TextBlock Text="{Binding Caption}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Caption}" />
                                 </StackPanel>
-                                <DockPanel Grid.Column="2" Width="148" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Opponent}">
+                                <DockPanel Grid.Column="2" Width="148" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding OpponentTip}">
                                     <Border DockPanel.Dock="Left" Width="20" Height="20" Style="{StaticResource StatsPortrait}" Margin="0,0,8,0" VerticalAlignment="Center"
                                             i:CardArt.Portrait="{Binding OpponentHeroCardId}" Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}" />
                                     <StackPanel VerticalAlignment="Center">

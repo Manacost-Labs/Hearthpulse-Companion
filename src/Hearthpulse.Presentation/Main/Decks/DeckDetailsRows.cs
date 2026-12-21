@@ -221,6 +221,8 @@ public sealed record MergeCandidateRow(string Key, string Name, string HeroCardI
 /// <summary>A recent game of the deck.</summary>
 public sealed record DeckGameRow(string Key, string When, string Result, string Opponent, string OpponentHeroCardId, string Detail) : IImmutableView
 {
+    public string OpponentTip { get; init; } = string.Empty;
+
     /// <summary>The result as the player reads it; <see cref="Result"/> keeps the stored value for the colour.</summary>
     public string ResultText => DeckDetailsViewModel.ResultText(Result);
 }

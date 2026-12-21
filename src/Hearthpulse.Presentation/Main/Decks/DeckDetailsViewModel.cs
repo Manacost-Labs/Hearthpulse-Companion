@@ -199,6 +199,8 @@ public sealed partial class DeckDetailsViewModel : Observable
 
     public RelayCommand OpenGame { get; }
 
+    public RelayCommand OpenMatch => _owner.OpenMatch;
+
     /// <summary>The family key of the deck shown.</summary>
     public string? Key => _family?.Key;
 

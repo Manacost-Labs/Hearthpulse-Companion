@@ -179,13 +179,13 @@
                                             VerticalAlignment="Top" i:CardArt.Portrait="{Binding HeroCardId}" />
                                     <Border Width="24" Height="24" CornerRadius="12" ClipToBounds="True" Background="{StaticResource Surface4}" HorizontalAlignment="Right"
                                             VerticalAlignment="Bottom" BorderBrush="{StaticResource Accent2Line}" BorderThickness="1" i:CardArt.Portrait="{Binding OpponentHeroCardId}"
-                                            ToolTip.Tip="{Binding Opponent}" IsVisible="{Binding OpponentHeroCardId, Converter={StaticResource Truthy}}" />
+                                            ToolTip.Tip="{Binding OpponentTip}" IsVisible="{Binding OpponentHeroCardId, Converter={StaticResource Truthy}}" />
                                 </Panel>
                                 <StackPanel Grid.Column="1" Classes="ctName" VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
                                     <TextBlock Text="{Binding Caption}" Classes="caption" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Caption}" />
                                 </StackPanel>
-                                <DockPanel Grid.Column="2" Classes="wide" Width="148" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip.Tip="{Binding Opponent}">
+                                <DockPanel Grid.Column="2" Classes="wide" Width="148" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip.Tip="{Binding OpponentTip}">
                                     <Border DockPanel.Dock="Left" Width="20" Height="20" CornerRadius="10" ClipToBounds="True" Margin="0,0,8,0" VerticalAlignment="Center"
                                             Background="{StaticResource Surface4}" i:CardArt.Portrait="{Binding OpponentHeroCardId}"
                                             IsVisible="{Binding OpponentHeroCardId, Converter={StaticResource Truthy}}" />

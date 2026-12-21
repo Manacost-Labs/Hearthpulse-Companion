@@ -50,13 +50,15 @@ public sealed partial class ReplayRecorder
 
     /// <summary>
     /// A tag a face-up card's lines carry: <see cref="CardTags"/> always, <see cref="SleepTags"/> for a minion in play,
-    /// <see cref="QuestTags"/> for a card in a secret zone (a quest, a questline), <see cref="ScriptTags"/> for a card in hand.
+    /// <see cref="SecretTags"/> for a card in a secret zone (a quest, a questline, a secret), <see cref="ScriptTags"/> for
+    /// a card in hand, <see cref="LocationCooldown"/> for a location in play.
     /// </summary>
     private static bool Writes(Entity entity, Shown shown, string tag) =>
         CardTags.Contains(tag)
         || (SleepTags.Contains(tag) && shown.Zone == "PLAY" && entity.CardType == "MINION")
-        || (QuestTags.Contains(tag) && shown.Zone == "SECRET")
-        || (ScriptTags.Contains(tag) && shown.Zone == "HAND");
+        || (SecretTags.Contains(tag) && shown.Zone == "SECRET")
+        || (ScriptTags.Contains(tag) && shown.Zone == "HAND")
+        || (tag == LocationCooldown && shown.Zone == "PLAY" && entity.CardType == "LOCATION");
 
     /// <summary>
     /// Whether a change of a sleep tag can change whether the minion sleeps. NUM_TURNS_IN_PLAY counts every turn start:
@@ -96,7 +98,12 @@ public sealed partial class ReplayRecorder
         Emit(string.Create(CultureInfo.InvariantCulture, $"X {shown.Id}"));
     }
 
-    private void EmitPlay(Pending block, bool used = false)
+    /// <summary>
+    /// Writes a play (<c>P</c>) or a use (<c>U</c>) with its target. The log sets CARD_TARGET inside the block, before a
+    /// played card leaves the hand. A card from hand takes the target set in this block only (one it kept from an earlier
+    /// play is stale); a hero power or location used on the same target again keeps its tag unchanged.
+    /// </summary>
+    private void EmitPlay(Pending block)
     {
         if (block.Source is not { } source || !_shown.TryGetValue(source.Id, out var shown))
         {
@@ -104,7 +111,20 @@ public sealed partial class ReplayRecorder
         }
 
         block.Emitted = true;
-        Emit($"{(used ? 'U' : 'P')} {shown.Id} {FaceUpId(block.Target)}");
+        var target = source.GetInt(CardTarget);
+        Emit($"{(block.Used ? 'U' : 'P')} {shown.Id} {FaceUpId(block.Used || target != block.TargetBefore ? target : 0)}");
+    }
+
+    /// <summary>Writes the open uses not written yet (of <paramref name="sourceId"/> only, when given).</summary>
+    private void EmitUses(int sourceId = 0)
+    {
+        foreach (var block in _blocks)
+        {
+            if (block is { Used: true, Emitted: false } && (sourceId == 0 || block.Source?.Id == sourceId))
+            {
+                EmitPlay(block);
+            }
+        }
     }
 
     private void EmitAttack(Pending block, int defender)
@@ -159,13 +179,17 @@ public sealed partial class ReplayRecorder
         public bool Attacks { get; set; }
     }
 
-    private sealed class Pending(string type, Entity? source, int target)
+    private sealed class Pending(string type, Entity? source, int targetBefore, bool used)
     {
         public string Type { get; } = type;
 
         public Entity? Source { get; } = source;
 
-        public int Target { get; } = target;
+        /// <summary>The source's CARD_TARGET when the block started.</summary>
+        public int TargetBefore { get; } = targetBefore;
+
+        /// <summary>A PLAY block of a card already on the table: a hero power or a location used (<c>U</c>).</summary>
+        public bool Used { get; } = used;
 
         public bool Emitted { get; set; }
     }

@@ -84,6 +84,28 @@ public sealed record ReplaySummary
     /// </summary>
     public bool? LiveText { get; init; }
 
+    /// <summary>
+    /// Constructed: true when the file's events carry the target a play or a use was given, both players' fatigue, secret
+    /// locks and location cooldowns (<c>docs/match-replay.md</c>, "Targets, fatigue, locks and cooldowns"). Null in
+    /// files recorded before them, whose plays mostly show no target.
+    /// </summary>
+    public bool? PlayDetails { get; init; }
+
+    /// <summary>Arena: the run's score before and after this game, from the earlier games of the history; null for other games.</summary>
+    public ReplayArenaScore? Arena { get; init; }
+
+    /// <summary>Battlegrounds: our hero's favorite finisher (BATTLEGROUNDS_FAVORITE_FINISHER); null when the log gave none.</summary>
+    public int? FinisherId { get; init; }
+
+    /// <summary>
+    /// Battlegrounds: the favorite finisher of the hero that struck at the end of a combat, ours or the opponent's,
+    /// keyed by the same turn as the F line; null when no combat ended with a strike.
+    /// </summary>
+    public IReadOnlyList<ReplayFinisher>? Finishers { get; init; }
+
+    /// <summary>Duos: our partner's hero, as the leaderboard shows it beside ours; null in other games.</summary>
+    public string? PartnerHeroCardId { get; init; }
+
     public IReadOnlyList<string> Tribes { get; init; } = [];
 
     /// <summary>Battlegrounds: hero power card ids at the end of the game.</summary>
@@ -99,6 +121,12 @@ public sealed record ReplaySummary
 
 /// <summary>A board skin observed in a Battlegrounds combat, keyed by the same turn as the F line.</summary>
 public sealed record ReplayBoardSkin(int Turn, int Id);
+
+/// <summary>A finisher (BATTLEGROUNDS_FAVORITE_FINISHER) that ended a Battlegrounds combat, keyed by the same turn as the F line.</summary>
+public sealed record ReplayFinisher(int Turn, int Id);
+
+/// <summary>An Arena run's wins and losses before an Arena game and after it.</summary>
+public sealed record ReplayArenaScore(int WinsBefore, int LossesBefore, int WinsAfter, int LossesAfter);
 
 /// <summary>A minion of the final board: stats, golden, keywords (TAUNT, DIVINE_SHIELD, REBORN, VENOMOUS...).</summary>
 public sealed record ReplayBgMinion(string CardId, int Attack, int Health, bool Golden, IReadOnlyList<string> Keywords);

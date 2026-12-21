@@ -70,17 +70,7 @@ THEMES = {
     "Shadow": ["main-overview", "main-settings", "overlay-counters-16x9"],
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
-PENDING: dict[str, str] = {
-    "main-overview": "Graphite navigation, session and recent games",
-    "main-battlegrounds": "Graphite navigation and Battlegrounds overview",
-    "main-standard": "Graphite navigation and Ranked page",
-    "main-history": "Graphite navigation and replay library",
-    "main-settings": "Graphite navigation and settings",
-    "overlay-counters-16x9": "Graphite counter panel on widescreen",
-    "overlay-counters-16x10": "Graphite counter panel on 16:10",
-    "overlay-counters-4x3": "Graphite counter panel on 4:3",
-    "overlay-odds-16x9": "Graphite combat odds panel",
-}
+PENDING: dict[str, str] = {}
 # Areas left out of the comparison (left, top, right, bottom), by scene prefix: the app version under the sidebar
 # changes with every release.
 MASKS = {

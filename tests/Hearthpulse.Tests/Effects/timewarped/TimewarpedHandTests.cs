@@ -76,6 +76,22 @@ public sealed class TimewarpedHandTests
     }
 
     [Fact]
+    public void Scourfin_can_summon_a_known_bream_counter_but_cannot_fill_in_a_hidden_hand()
+    {
+        // 20.12 #2/12, 14 and 15. The Bream Counter is first seen when it enters play.
+        var scourfin = Dr(5, 5, Scourfin, Tribe.Murloc);
+        var ours = Side(scourfin) with { Hand = [Minion(6, 6, cardId: "BG26_137", tribes: Tribe.Murloc)] };
+        var known = Fight(ours, Side(Killer(5, 5)), oursFirst: false);
+        Assert.Equal(["BG26_137 16/16"], Board(known.Ours));
+
+        var theirs = Side(scourfin with { HasUnsimulatedEffect = true });
+        Assert.Equal(UnsimulatedReason.MissingInput, Assert.Single(CombatSimulator.Explain(theirs, isOpponent: true)).Reason);
+        var hidden = Fight(Side(Killer(5, 5)), theirs);
+        Assert.Empty(hidden.Lines("summoned their "));
+        Assert.Equal(0, hidden.Outcome);
+    }
+
+    [Fact]
     public void Golden_scourfin_gives_twenty()
     {
         // Golden: +20/+20 (patch 37.2.2; it was +14/+14).

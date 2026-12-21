@@ -1,4 +1,5 @@
 using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 using static Hearthpulse.Tests.Sim.SimTestKit;
 
@@ -77,6 +78,74 @@ public sealed class BonusKeywordTriggerTests
         var result = Fight(ours, Wall, oursFirst: true, Effects(typeof(VoidtouchedGeopriestess), typeof(RallyGiveTauntAndShield)));
 
         Assert.Equal([(9, 108), (5, 7)], Stats(result.Ours));
+    }
+
+    [Fact]
+    public void A_poisoned_djinni_cannot_revive_from_mecherels_shield()
+    {
+        var (fight, djinni) = CleaveBesideShield(Minion(6, 5, cardId: "BG37_887"), Keyword.Venomous);
+
+        var attacker = Assert.Single(fight.Theirs.Minions);
+        Assert.False(attacker.Venomous);
+        Assert.Same(attacker, djinni.Killer);
+        Assert.DoesNotContain(djinni, fight.Ours.Minions);
+        Assert.Equal((6, 0), (djinni.Attack, djinni.Health));
+    }
+
+    [Theory]
+    [InlineData(Keyword.Poisonous, 3, false)]
+    [InlineData(Keyword.None, 5, false)]
+    [InlineData(Keyword.None, 6, false)]
+    [InlineData(Keyword.None, 4, true)]
+    public void Djinni_must_survive_the_hit_to_gain_stats(Keyword keyword, int attack, bool survives)
+    {
+        var (fight, djinni) = CleaveBesideShield(Minion(6, 5, cardId: "BG37_887"), keyword, attack);
+
+        Assert.Equal(survives, fight.Ours.Minions.Contains(djinni));
+        if (survives) Assert.Equal((9, 5), (djinni.Attack, djinni.Health));
+    }
+
+    [Theory]
+    [InlineData("BG37_888", Keyword.Venomous, 0)]
+    [InlineData("BG37_888", Keyword.None, 6)]
+    [InlineData("BG37_034", Keyword.Venomous, 0)]
+    [InlineData("BG37_034", Keyword.None, 2)]
+    public void Only_a_living_duelist_or_geopriestess_can_buff_the_survivors(string card, Keyword keyword, int bonus)
+    {
+        // The extra Djinni still sees the shield even if the observer on the left dies.
+        var source = Minion(6, card == "BG37_888" ? 6 : 7, cardId: card);
+        var (fight, observer) = CleaveBesideShield(source, keyword, 3, Minion(6, 5, cardId: "BG37_887"));
+
+        Assert.Equal(bonus > 0, observer.IsAlive);
+        var fish = Assert.Single(fight.Ours.Minions, m => m.CardId == "BG37_181");
+        Assert.Equal((12 + bonus, 5 + bonus, false), (fish.Attack, fish.Health, fish.DivineShield));
+        var djinni = fight.Ours.Minions[^1];
+        Assert.Equal((9 + bonus, 9 + bonus), (djinni.Attack, djinni.Health));
+    }
+
+    [Theory]
+    [InlineData(Keyword.Venomous, 1, 0)]
+    [InlineData(Keyword.None, 0, 1)]
+    public void Only_a_living_cookfire_can_finish_its_mission_from_the_recovered_shield(Keyword keyword, int remaining, int cards)
+    {
+        var cookfire = Minion(7, 7, cardId: "BG37_886") with { ScriptData1 = 1 };
+        var (fight, observer) = CleaveBesideShield(cookfire, keyword);
+
+        Assert.Equal(remaining, observer.Counter);
+        Assert.Equal(cards, fight.Log.Count(line => line == "we get BG26_175"));
+    }
+
+    private static (Fight Fight, Unit Observer) CleaveBesideShield(SimMinion observer, Keyword keyword, int attack = 3, params SimMinion[] others)
+    {
+        // The middle shield breaks, the left observer takes damage, then the right Mecherel spends its new shield.
+        var middle = Minion(0, 1, Keyword.Taunt | Keyword.DivineShield);
+        var fish = Minion(12, 5, cardId: "BG37_181", tribes: Tribe.Mech | Tribe.Murloc);
+        var ours = Side([observer, middle, fish, .. others]);
+        var theirs = Side(Minion(attack, 2, keyword, "BG26_817"));
+        Fight fight = new(ours, theirs, EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+        var left = fight.Ours.Minions[0];
+        fight.AttackNow(fight.Theirs.Minions[0]);
+        return (fight, left);
     }
 
     [Fact]

@@ -242,6 +242,7 @@ public sealed partial class Fight
                         case Hook.FriendlyAttacked: effect.OnFriendlyAttacked(this, observer, a!, b!); break;
                         case Hook.AfterFriendlyAttack: effect.AfterFriendlyAttack(this, observer, a!, b!, outcome); break;
                         case Hook.FriendlyDealtDamage: effect.AfterFriendlyDealtDamage(this, observer, a!, b!, amount); break;
+                        case Hook.ShieldRecovery: effect.RestoreShieldOnFriendlyLoss(this, observer, a!); break;
                         case Hook.ShieldLost: effect.OnFriendlyShieldLost(this, observer, a!); break;
                         case Hook.FriendlyDeathrattle: effect.OnFriendlyDeathrattle(this, observer, a!); break;
                         case Hook.DeathObjective: effect.OnDeathObjective(this, observer, a!); break;
@@ -256,7 +257,9 @@ public sealed partial class Fight
                         case Hook.VenomLost: effect.AfterFriendlyVenomLost(this, observer, a!); break;
                         case Hook.FriendlyDamaged: effect.AfterFriendlyDamaged(this, observer, a!, b, amount); break;
                         case Hook.SummonDidNotFit: effect.OnSummonDidNotFit(this, observer); break;
-                        case Hook.FriendlyGainedBonusKeyword: effect.OnFriendlyGainedBonusKeyword(this, observer, a!, (Keyword)amount); break;
+                        case Hook.FriendlyGainedBonusKeyword when observer.IsAlive || observer.IsExtra:
+                            effect.OnFriendlyGainedBonusKeyword(this, observer, a!, (Keyword)amount);
+                            break;
                         case Hook.FriendlyShieldPrevented: effect.AfterFriendlyShieldPrevented(this, observer, a!, b, amount); break;
                     }
                 }

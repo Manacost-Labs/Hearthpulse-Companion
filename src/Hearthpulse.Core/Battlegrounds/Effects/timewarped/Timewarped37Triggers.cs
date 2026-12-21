@@ -73,10 +73,9 @@ internal sealed class TimewarpedContortionist : CombatEffect
 /// per turn.)" Golden: "6 times per turn".
 /// </summary>
 /// <remarks>
-/// Every Blood Gem played on a friendly minion in the fight (<see cref="Fight.PlayBloodGem"/>), the Endurer alive. "Until
-/// next turn" outlasts the fight. The uses left this turn are <see cref="Unit.Counter"/>, as for Ossifier: a captured Endurer
-/// (one with an entity id) brings its TAG_SCRIPT_DATA_NUM_1 as it is, 0 included (assumption: no log shows the card, and its
-/// text has no "left" form); a copy summoned in combat, or a board without capture data, has 3 (golden 6).
+/// Only gems played by the player. In Power.log 20.12 #1/9 the Endurer has one use left (L144735).
+/// Neither Three Lil' Quilboar (L146377) nor Vineweaver's Rally (L151779) spends it. A captured Endurer
+/// brings TAG_SCRIPT_DATA_NUM_1 as it is, 0 included. A fresh copy has 3 uses (golden 6).
 /// </remarks>
 [CardEffect("BG37_Giant_811")]
 internal sealed class TimewarpedEndurer : CombatEffect
@@ -93,7 +92,7 @@ internal sealed class TimewarpedEndurer : CombatEffect
 
     public override void AfterFriendlyBloodGem(Fight fight, Unit self, Unit target, Unit? source)
     {
-        if (self.IsAlive && target.IsAlive && self.Counter > 0)
+        if (source is null && self.IsAlive && target.IsAlive && self.Counter > 0)
         {
             self.Counter--;
             fight.GiveKeywords(target, Keyword.Resilient);
@@ -173,7 +172,7 @@ internal sealed class TimewarpedHardlight : CombatEffect
 [CardEffect("BG37_181")]
 internal sealed class TimewarpedMecherel : CombatEffect
 {
-    public override void OnFriendlyShieldLost(Fight fight, Unit self, Unit unit)
+    public override void RestoreShieldOnFriendlyLoss(Fight fight, Unit self, Unit unit)
     {
         if (unit != self && self.IsAlive)
         {

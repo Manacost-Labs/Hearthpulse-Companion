@@ -62,12 +62,26 @@ public sealed partial class Fight
         RefreshUnit(target);
         if (gained != Keyword.None && target.IsOnBoard && (target.Side.Hooks & Hook.FriendlyGainedBonusKeyword) != 0)
         {
-            foreach (var keyword in BonusKeywords.HookOrder)
+            // A recovered shield blocks the next hit immediately. Notify observers of the whole grant
+            // together after the exchange, even if a later hit has already spent that shield.
+            if (_batchDepth > 0)
             {
-                if ((gained & keyword) != 0)
-                {
-                    Raise(target.Side, Hook.FriendlyGainedBonusKeyword, target, amount: (int)keyword);
-                }
+                QueueDamageEvent(new DamageEvent(null, target, 0, Killed: false, GainedKeywords: gained));
+            }
+            else
+            {
+                RaiseBonusKeywords(target, gained);
+            }
+        }
+    }
+
+    private void RaiseBonusKeywords(Unit target, Keyword gained)
+    {
+        foreach (var keyword in BonusKeywords.HookOrder)
+        {
+            if ((gained & keyword) != 0)
+            {
+                Raise(target.Side, Hook.FriendlyGainedBonusKeyword, target, amount: (int)keyword);
             }
         }
     }

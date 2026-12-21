@@ -49,6 +49,9 @@ public sealed partial class Fight
             // Spend the hit now so another hit in this damage batch sees the remaining shield.
             var remaining = --target.ShieldHits;
             if (Tracing) Trace(remaining == 0 ? $"{Name(target)} loses Divine Shield" : $"{target} (Divine Shield holds, {remaining} left)");
+            // Power.log 20.12 L414610–414671. The Mecherel's new shield absorbs the very next hit of
+            // this cleave. Damage and shield-loss observers still see the complete exchange afterwards.
+            if (remaining == 0) Raise(target.Side, Hook.ShieldRecovery, target);
             Emit(new DamageEvent(source, target, amount, Killed: false, RemainingShieldHits: remaining));
             return 0;
         }
@@ -94,6 +97,8 @@ public sealed partial class Fight
         _batch ??= events;
     }
 
+    private void QueueDamageEvent(DamageEvent e) => (_batch ??= new List<DamageEvent>()).Add(e);
+
     private void Emit(DamageEvent e)
     {
         if (((Ours.Hooks | Theirs.Hooks) & DamageHooks) == 0)
@@ -103,7 +108,7 @@ public sealed partial class Fight
 
         if (_batchDepth > 0)
         {
-            (_batch ??= new List<DamageEvent>()).Add(e);
+            QueueDamageEvent(e);
         }
         else
         {
@@ -113,6 +118,12 @@ public sealed partial class Fight
 
     private void Fire(DamageEvent e)
     {
+        if (e.GainedKeywords != Keyword.None)
+        {
+            RaiseBonusKeywords(e.Target, e.GainedKeywords);
+            return;
+        }
+
         if (e.RemainingShieldHits is { } remaining)
         {
             if (remaining == 0) Raise(e.Target.Side, Hook.ShieldLost, e.Target);
@@ -163,7 +174,7 @@ public sealed partial class Fight
         }
     }
 
-    // RemainingShieldHits is null for actual damage, zero for a broken shield, positive for a shield that held.
+    // For hits, RemainingShieldHits is null for actual damage, zero for a broken shield, positive for a shield that held.
     internal readonly record struct DamageEvent(Unit? Source, Unit Target, int Amount, bool Killed, bool VenomLost = false,
-                                                 int? RemainingShieldHits = null);
+                                                 int? RemainingShieldHits = null, Keyword GainedKeywords = Keyword.None);
 }

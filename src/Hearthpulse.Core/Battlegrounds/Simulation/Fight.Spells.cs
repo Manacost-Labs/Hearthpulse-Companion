@@ -176,7 +176,8 @@ public sealed partial class Fight
     /// then "whenever a Blood Gem is played on X" hooks of the target's side (<see cref="CombatEffect.AfterFriendlyBloodGem"/>).
     /// </summary>
     /// <remarks>
-    /// Not a spell cast: in a real log (2026-11-15) the Blood Gems minions play in combat (Bonker, Prodigious Tusker) are a
+    /// A null source represents the player. Keep a card source even after its death so "you play" can be distinguished
+    /// from "this plays". In a real log (2026-11-15) the Blood Gems minions play in combat (Bonker, Prodigious Tusker) are a
     /// separate card, BG20_GEM_No_Impact, and unlike every spell played from hand or cast by a minion (Blood Gems played
     /// from hand included) they are not followed by the player's "spell cast" trigger. So they do not reach "whenever you
     /// cast a spell" hooks.

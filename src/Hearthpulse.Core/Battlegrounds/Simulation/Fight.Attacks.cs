@@ -58,7 +58,8 @@ public sealed partial class Fight
 
             // Combat damage, simultaneous: both amounts are read before either is dealt. Resilient halves only what the
             // attacked minion takes; the attacker takes the defender's Attack in full.
-            var toTarget = ResilientDamage(target, attacker.Attack);
+            var attack = attacker.Attack;
+            var toTarget = ResilientDamage(target, attack);
             var toAttacker = target.Attack;
             var targetHealth = target.Health;
             BeginDamageBatch();
@@ -70,7 +71,7 @@ public sealed partial class Fight
                 {
                     if ((effect.Hooks & Hook.AttackDamage) != 0)
                     {
-                        effect.OnAttackDamage(this, attacker, target);
+                        effect.OnAttackDamage(this, attacker, target, attack);
                     }
                 }
             }
@@ -106,6 +107,14 @@ public sealed partial class Fight
                 attacker.ImmuneAttackDepth = 0;
             }
         }
+    }
+
+    /// <summary>Both neighbours take the attack locked in after Rally, before the defender's Resilient or retaliation.</summary>
+    internal void Cleave(Unit attacker, Unit target, int attack)
+    {
+        var (left, right) = Neighbours(target);
+        if (left is not null) DealDamage(attacker, left, attack);
+        if (right is not null) DealDamage(attacker, right, attack);
     }
 
     /// <summary>

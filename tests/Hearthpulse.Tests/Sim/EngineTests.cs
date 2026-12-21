@@ -125,6 +125,20 @@ public sealed class EngineTests
     }
 
     [Fact]
+    public void Cleave_uses_the_attack_before_an_immediate_shield_break_hook()
+    {
+        var ours = Side(Minion(3, 2, Keyword.DivineShield, "CLEAVE"), Minion(0, 1, cardId: "BREAK_BUFF"));
+        var theirs = Side(Minion(0, 4), Minion(1, 3, Keyword.Taunt), Minion(0, 4));
+        Fight fight = new(ours, theirs, Effects(typeof(Cleave), typeof(BuffOnBreak)), new RandomChooser(new ScriptedRandom()), trace: true);
+        var attacker = fight.Ours.Minions[0];
+
+        fight.AttackNow(attacker);
+
+        Assert.Equal(9, attacker.Attack);
+        Assert.Equal([1, 1], fight.Theirs.Minions.Select(m => m.Health));
+    }
+
+    [Fact]
     public void Deathrattle_multiplier_repeats_deathrattles()
     {
         var effects = Effects(typeof(SummonTwo), typeof(ExtraTrigger));
@@ -370,12 +384,14 @@ public sealed class EngineTests
     [CardEffect("CLEAVE")]
     internal sealed class Cleave : CombatEffect
     {
-        public override void OnAttackDamage(Fight fight, Unit self, Unit target)
-        {
-            var (left, right) = fight.Neighbours(target);
-            if (left is not null) fight.DealDamage(self, left, self.Attack);
-            if (right is not null) fight.DealDamage(self, right, self.Attack);
-        }
+        public override void OnAttackDamage(Fight fight, Unit self, Unit target, int attack) => fight.Cleave(self, target, attack);
+    }
+
+    // Deliberately change Attack during the exchange, independently of any deferred Bonus Keyword observers.
+    [CardEffect("BREAK_BUFF")]
+    private sealed class BuffOnBreak : CombatEffect
+    {
+        public override void RestoreShieldOnFriendlyLoss(Fight fight, Unit self, Unit unit) => fight.Buff(unit, 6, 6);
     }
 
     [CardEffect("AV")]

@@ -10,10 +10,5 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Attack;
 [CardEffect("BG26_817")]
 internal sealed class BladeCollector : CombatEffect
 {
-    public override void OnAttackDamage(Fight fight, Unit self, Unit target)
-    {
-        var (left, right) = fight.Neighbours(target);
-        if (left is not null) fight.DealDamage(self, left, self.Attack);
-        if (right is not null) fight.DealDamage(self, right, self.Attack);
-    }
+    public override void OnAttackDamage(Fight fight, Unit self, Unit target, int attack) => fight.Cleave(self, target, attack);
 }

@@ -1,6 +1,7 @@
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Battlegrounds.Effects.Deaths;
+using Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using Hearthpulse.Core.Battlegrounds.Effects.Rewards;
 using Hearthpulse.Core.Battlegrounds.Effects.Spells;
@@ -49,6 +50,29 @@ public sealed class LeftoverTimewarpedTests
         Assert.Equal(2, summoned.Count);
         Assert.Equal(2, result.Log.Count(l => l.StartsWith("they get ", StringComparison.Ordinal)));
         Assert.All(summoned, line => Assert.Contains(PiratePool.Minions, p => p.TechLevel <= 2 && line.StartsWith($"summoned their {p.CardId} ", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void Their_golden_ship_with_one_free_slot_summons_once_but_triggers_peggy_twice()
+    {
+        // 20.12 #2/7 L252771–252863. Ruthless Pursuer enters play. The other Pirate is never
+        // revealed. Two different synthetic second picks give the same visible result.
+        var ship = Minion(16, 8, Keyword.Taunt, Ship, Tribe.Beast | Tribe.Pirate, golden: true, mechanics: CardMechanic.Deathrattle) with { EntityId = 77 };
+        var peggy = Minion(2, 2, cardId: "BG25_032", tribes: Tribe.Pirate);
+        var theirs = Side([ship, peggy, .. Enumerable.Repeat(Minion(0, 1), 5)]) with { TavernTier = 3 };
+        Assert.Equal(SimInputs.ShipCrew, Assert.Single(CombatSimulator.ExplainEstimates(theirs, true)).Input);
+
+        var first = PiratePool.IndexOf("BG37_232", theirs.TavernTier);
+        foreach (var other in new[] { "BG32_236", "BG37_238" })
+        {
+            var second = PiratePool.IndexOf(other, theirs.TavernTier);
+            var result = Fight(Side(Minion(8, 16)), theirs, true, Effects(typeof(TimewarpedNelliesShip), typeof(PeggySturdybone)), 0, first, 0, second);
+
+            Assert.Single(result.Lines("summoned their "));
+            Assert.Equal(["they get BG37_232", $"they get {other}"], result.Lines("they get "));
+            var pirate = Assert.Single(result.Theirs, m => m.CardId == "BG37_232");
+            Assert.Equal((8, 7), (pirate.Attack, pirate.Health));
+        }
     }
 
     [Theory]

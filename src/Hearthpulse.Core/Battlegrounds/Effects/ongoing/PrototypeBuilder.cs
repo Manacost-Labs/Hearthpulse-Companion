@@ -3,17 +3,14 @@ using Hearthpulse.Core.Battlegrounds.Effects.Player;
 namespace Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 
 /// <summary>
-/// Prototype Builder (BG37_018, 1/1 Mech): "Once you have space each combat, summon an Ancestral Automaton. Give it this
+/// Prototype Builder (BG37_018, 2/6 Mech): "Once you have space each combat, summon an Ancestral Automaton. Give it this
 /// minion's Bonus Keywords." Golden: "a Golden Ancestral Automaton".
 /// </summary>
 /// <remarks>
-/// As Diremuck Forager: with space before the first attack the Automaton is on the captured board (a minion the Builder
-/// created) and nothing is owed. With a full board and none on it, the end of the first death phase that leaves room
-/// (after its Reborn copies) summons it once, even if the Builder died, right of the Builder while it stands (Power.log
-/// 2026-12-02, build 258741: the Builder at 5, the Automaton at 6 after the second attack, L1226743), else at the right end
-/// (assumption). It gets the Builder's Bonus Keywords as they are then, or as they were when the Builder died; giving them
-/// is a gain of Bonus Keywords. The capture keeps a creator's card id, not its entity: a second Builder whose Automaton is
-/// on the board owes none either (assumption).
+/// With space before the first attack, the Automaton is already on the captured board. Otherwise a surviving
+/// Builder summons it at the end of the first death phase that leaves room after Reborn, with its current Bonus
+/// Keywords. Power.log 02.12 L1226743: Builder at 5, Automaton at 6. The capture keeps a creator's card id only,
+/// so if a Builder has already summoned, we assume none of the starting Builders owe an Automaton.
 /// </remarks>
 [CardEffect(Id)]
 internal sealed class PrototypeBuilder : CombatEffect
@@ -37,17 +34,16 @@ internal sealed class PrototypeBuilder : CombatEffect
 
     // A new Builder is a new source even if the original already fired. On 05.12 14:36 #9 the Builder
     // summoned #8817, died and came back via Reborn as #8846, then summoned #8847 (events 83–86).
-    public override void OnSummoned(Fight fight, Unit self) => AwaitSpace(self, inCombat: true);
+    public override void OnSummoned(Fight fight, Unit self) => AwaitSpace(self);
 
-    private static void AwaitSpace(Unit builder, bool inCombat = false)
+    private static void AwaitSpace(Unit builder)
     {
-        var state = UnitState<PendingAutomaton.State>.Of(PlayerEffects.Attach(builder.Side, Id, PendingAutomaton.Instance));
-        state.Builder = builder;
-        state.InCombat = inCombat;
+        var holder = PlayerEffects.Attach(builder.Side, Id, PendingAutomaton.Instance);
+        UnitState<PendingAutomaton.State>.Of(holder).Builder = builder;
     }
 }
 
-/// <summary>A Prototype Builder's Automaton still owed this combat, kept as a player-level effect (it outlives the Builder).</summary>
+/// <summary>Queue with the other "once you have space" summons in registration order, including Diremuck Forager.</summary>
 internal sealed class PendingAutomaton : CombatEffect
 {
     public static readonly PendingAutomaton Instance = new();
@@ -55,23 +51,19 @@ internal sealed class PendingAutomaton : CombatEffect
     public sealed class State
     {
         public Unit? Builder;
-
-        public bool InCombat;
-
-        public bool Done;
     }
 
     public override void AfterDeathPhase(Fight fight, Unit self)
     {
         var state = UnitState<State>.Of(self);
-        // 08.12 20:10 #7: the Reborn #5642 filled the board. It died at event 69 before a slot
-        // opened and no Automaton came. Only the original Start of Combat wait can outlive its source.
-        if (state.Done || state.Builder is not { } builder || self.Side.IsFull || (state.InCombat && !builder.IsOnBoard))
+        // On 20.12 #2/9 the golden Builder summoned at L363723. The second died at L364167
+        // without ever summoning, just like the Reborn Builder in the 08.12 20:10 capture #7.
+        if (state.Builder is not { IsAlive: true } builder || self.Side.IsFull)
         {
             return;
         }
 
-        state.Done = true;
+        state.Builder = null;
         var keywords = BonusKeywords.Of(builder);
         var automaton = fight.Summon(self.Side, AncestralAutomaton.Make(self.Side, builder.Golden, PrototypeBuilder.Id), SpaceSummon.RightOf(builder, self.Side));
         if (automaton is not null && keywords != Keyword.None)

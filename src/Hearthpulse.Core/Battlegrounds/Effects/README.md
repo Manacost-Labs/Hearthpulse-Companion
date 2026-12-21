@@ -45,13 +45,14 @@ internal sealed class HarmlessBonehead : CombatEffect
 | `OnAttack(f, self, target)` | self attacks, **before damage**: Rally, "whenever this attacks" |
 | `OnFriendlyAttack(f, self, attacker, target)` | a friendly minion attacks, before damage and before its own `OnAttack` (also called for self: check `attacker != self` for "another") |
 | `OnFriendlyAttacked(f, self, defender, attacker)` | a friendly minion is attacked, before damage |
-| `OnAttackDamage(f, self, target)` | during self's combat damage, after the main exchange: extra simultaneous damage (cleave) |
+| `OnAttackDamage(f, self, target, attack)` | extra simultaneous damage (cleave) using raw Attack after Rally and before the main exchange |
 | `AfterAttack(f, self, target, outcome)` | after self attacked, before the death phase (`outcome.Killed`, `outcome.Excess`) |
 | `AfterFriendlyAttack(f, self, attacker, target, outcome)` | after a friendly minion (possibly self) attacked |
 | `OnDamaged(f, self, source, amount)` | self took damage (not when Divine Shield absorbed it) |
 | `AfterFriendlyDealtDamage(f, self, dealer, victim, amount)` | a friendly minion dealt damage |
 | `AfterKill(f, self, victim)` | self's damage or destroy killed `victim` |
-| `OnFriendlyShieldLost(f, self, unit)` | a friendly minion lost Divine Shield |
+| `RestoreShieldOnFriendlyLoss(f, self, unit)` | a shield broke, restore a shield before the next cleave hit. Bonus Keyword observers run after the exchange |
+| `OnFriendlyShieldLost(f, self, unit)` | a friendly minion lost Divine Shield, with the other damage hooks |
 | `AfterFriendlyShieldPrevented(f, self, unit, source, prevented)` | a friendly minion's Divine Shield absorbed a hit of `prevented` > 0 damage; after `OnFriendlyShieldLost` |
 | `Deathrattle(f, self)` | self died (already off the board) or `TriggerDeathrattles` was called; runs once per trigger |
 | `ExtraDeathrattles(f, self)` | extra triggers for friendly deathrattles while self is alive (Titus: 1, golden 2) |

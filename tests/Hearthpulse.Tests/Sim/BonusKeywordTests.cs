@@ -1,5 +1,6 @@
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
+using Hearthpulse.Core.Battlegrounds.Effects.Attack;
 using Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 using static Hearthpulse.Tests.Sim.SimTestKit;
 
@@ -118,6 +119,37 @@ public sealed class BonusKeywordTests
     }
 
     [Fact]
+    public void A_destroyed_watcher_cannot_respond_while_waiting_for_the_death_phase()
+    {
+        var ours = Side(Minion(0, 5, cardId: "T_WATCH"), Minion(1, 1));
+        Fight fight = new(ours, Side(Minion(1, 1)), Rules, new RandomChooser(new ScriptedRandom()), trace: true);
+        var watcher = fight.Ours.Minions[0];
+        fight.Destroy(watcher);
+
+        fight.GiveKeywords(fight.Ours.Minions[1], Keyword.Reborn);
+
+        Assert.True(watcher.IsOnBoard);
+        Assert.Equal((0, 5), (watcher.Attack, watcher.Health));
+    }
+
+    [Theory]
+    [InlineData(Keyword.None, new[] { "Taunt", "DivineShield", "Windfury", "Venomous", "Reborn", "Resilient" })]
+    [InlineData(Keyword.Taunt | Keyword.Windfury | Keyword.Venomous | Keyword.Resilient, new[] { "DivineShield", "Reborn" })]
+    public void A_combined_grant_during_cleave_keeps_the_order_of_new_keywords(Keyword had, string[] gains)
+    {
+        var ours = Side(Minion(0, 1, had, "T_RECOVER"), Minion(0, 1, Keyword.DivineShield), Minion(0, 5, cardId: "T_WATCH"));
+        var rules = Effects(typeof(BladeCollector), typeof(RecoverKeywords), typeof(Watcher));
+        Fight fight = new(ours, Side(Minion(3, 2, cardId: "BG26_817")), rules, new RandomChooser(new ScriptedRandom()), trace: true);
+
+        fight.AttackNow(fight.Theirs.Minions[0], fight.Ours.Minions[1]);
+
+        // The restored shield blocked the left hit. All notifications wait until the right hit is over.
+        Assert.Equal(BonusKeywords.All & ~Keyword.DivineShield, BonusKeywords.Of(fight.Ours.Minions[0]));
+        Assert.Equal(gains.Select(k => $"gained {k} on T_RECOVER"), fight.Log.Where(l => l.StartsWith("gained ", StringComparison.Ordinal)));
+        Assert.Contains(fight.Log, l => l.StartsWith("our T_WATCH 0/2 takes 3", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Of_counts_mega_windfury_as_windfury_and_distinct_counts_living_minions()
     {
         var result = Fight(
@@ -154,6 +186,15 @@ public sealed class BonusKeywordTests
         {
             fight.Trace($"gained {keyword} on {unit.CardId}{(self.Side.IsOpponent ? " (their watcher)" : string.Empty)}");
             fight.Buff(self, 3, 4);
+        }
+    }
+
+    [CardEffect("T_RECOVER")]
+    private sealed class RecoverKeywords : CombatEffect
+    {
+        public override void RestoreShieldOnFriendlyLoss(Fight fight, Unit self, Unit unit)
+        {
+            if (self != unit) fight.GiveKeywords(self, BonusKeywords.All);
         }
     }
 

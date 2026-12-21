@@ -78,7 +78,10 @@ delivery loop.
 `HEARTHPULSE_RENDER_ONLY=mystats` checks the full-length statistics scenes separately.
 `HEARTHPULSE_RENDER_ONLY=decks` renders `main-standard-full` (the Standard page whole, its "Your decks" rows) and the
 deck page scenes (`main-deck`, `-full`, `-versions*`, `-hover`, `-filtered`; Avalonia also `-compact`), WPF at
-`HEARTHPULSE_RENDER_WIDTH` when set. The version scenes merge decks in the data copy and undo it.
+`HEARTHPULSE_RENDER_WIDTH` when set. The version scenes merge decks in the data copy and undo it. The card tab:
+`main-deck-cards` (`-full`) on the copy's own games, `main-deck-cards-sample` (`-full`; Avalonia also `-compact`) on the
+made-up games of `Core/Stats/DeckCardsScene.cs`; `main-deck-collection-saved` is the deck page's collection block by a
+made-up saved collection.
 `HEARTHPULSE_RENDER_ONLY=bghub` renders the Battlegrounds tab strip and lobby panel at overlay scales 0.7, 1 and 1.6
 (`overlay-bghub-folded`, `-library`, `-lobby-mmr`, at 1 also `-strategies`, `-timewarp`, `-lobby-empty`,
 `-lobby-folded`, `-off` and the crops `-strip`, `-library-panel`, `-lobby-panel`); `bglayout` renders where they sit on

@@ -98,8 +98,8 @@ only under "All"). Nothing is read from the files. Ctrl+F on History focuses the
 tab or mode keeps its own text. A card chosen for the player (an import, a game sent from a deck page) clears a search
 that would hide it. The search and the result are not kept between runs. Avalonia compact: the box takes the whole
 width, the result filter goes under it. Battlegrounds card: hero, name and
-mode · turns · tier, hero powers and trinkets (up to 3, "+N"), the final board as small ovals with stats (golden,
-taunt, divine shield; the minions that fit whole, "+N" naming the rest), place and rating change, when · how long, star, Share, delete
+mode · turns · tier, hero powers and trinkets (up to 3, "+N"), the final board as minion tokens (MinionToken: frame,
+stats, golden, keyword marks; the minions that fit whole, "+N" naming the rest), place and rating change, when · how long, star, Share, delete
 (Imported). Constructed card: our hero with the opponent's portrait over its corner (a game recorded with only the
 classes, as Arena and Underground Arena games are, shows each class's default hero), deck (else class) and class ·
 mode · format (Ranked, Casual and Friendly only: the log calls an Arena game Wild) · rank · turns, "vs class" and the

@@ -84,7 +84,7 @@ public sealed partial class MainViewModel
             }
 
             UploadLibraryCard(card, name, session);
-        }, upload: true);
+        }, siteAction: true);
     }
 
     /// <summary>
@@ -333,8 +333,8 @@ public sealed partial class MainViewModel
                 return;
             }
 
-            var saved = await Task.Run(() => uploads.Set(key, null)).ConfigureAwait(true);
-            ShowOnSite(key, string.Empty, card);
+            var saved = await Task.Run(() => uploads.Remove(key, upload)).ConfigureAwait(true);
+            ShowOnSite(key, uploads.Current.Links.GetValueOrDefault(key)?.Url ?? string.Empty, card);
             if (!saved)
             {
                 Library.Failed(UploadError("LOCAL_DELETE"));

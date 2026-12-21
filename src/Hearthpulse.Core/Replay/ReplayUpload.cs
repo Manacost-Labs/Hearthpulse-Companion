@@ -86,9 +86,9 @@ public sealed class ReplayUploads(string path)
     public static string KeyOf(ReplayShelf shelf, string fileName) =>
         (shelf == ReplayShelf.Imported ? "imported/" : "games/") + fileName;
 
-    // A server reply is authoritative even when saving the local index fails. Merge these changes into the
-    // next successful read, and persist them with the next write. A null value records an acknowledged deletion.
-    private readonly Dictionary<string, ReplayUploadResult?> _pending = new(StringComparer.Ordinal);
+    // Keep an acknowledged change across I/O errors. A deletion refers to one publication, not the file forever.
+    private sealed record Change(ReplayUploadResult Publication, bool Removed);
+    private readonly Dictionary<string, Change> _pending = new(StringComparer.Ordinal);
 
     public sealed record Index(IReadOnlyDictionary<string, ReplayUploadResult> Links, bool Readable);
     private Index _current = new(new Dictionary<string, ReplayUploadResult>(StringComparer.Ordinal), true);
@@ -116,64 +116,122 @@ public sealed class ReplayUploads(string path)
         }
     }
 
-    private Index Refresh()
+    private Index Refresh() => Show(Load());
+
+    private Index Show(Dictionary<string, ReplayUploadResult>? disk)
     {
-        var disk = Load();
         var links = disk ?? new Dictionary<string, ReplayUploadResult>(Current.Links, StringComparer.Ordinal);
-        MergePending(links);
+        // Keep a pending upload and its delete token accessible in this instance. Never save it over another
+        // instance's link. Removing it reveals the other link again.
+        foreach (var (key, change) in _pending)
+        {
+            Apply(links, key, change, displaying: true);
+        }
+
         var index = new Index(links, disk is not null);
         Volatile.Write(ref _current, index);
         return index;
     }
 
-    private void MergePending(Dictionary<string, ReplayUploadResult> links)
+    private static bool Apply(Dictionary<string, ReplayUploadResult> links, string key, Change change, bool displaying)
     {
-        foreach (var (key, upload) in _pending)
+        if (links.TryGetValue(key, out var saved) && saved != change.Publication)
         {
-            if (upload is null)
+            if (change.Removed)
             {
-                links.Remove(key);
+                return true; // An acknowledged DELETE cannot invalidate a replacement.
             }
-            else
-            {
-                links[key] = upload;
-            }
-        }
-    }
 
-    public bool Set(string key, ReplayUploadResult? upload)
-    {
-        lock (_gate)
-        {
-            _pending[key] = upload;
-            var index = Refresh();
-            if (!index.Readable)
+            if (!displaying)
             {
                 return false;
             }
+        }
 
+        if (change.Removed)
+        {
+            links.Remove(key);
+        }
+        else
+        {
+            links[key] = change.Publication;
+        }
+
+        return true;
+    }
+
+    public bool Set(string key, ReplayUploadResult? upload) =>
+        upload is not null ? ChangeIndex(key, new Change(upload, false))
+            : Current.Links.TryGetValue(key, out var known) && Remove(key, known);
+
+    /// <summary>Call with the exact publication used for the successful DELETE, even if a refresh landed meanwhile.</summary>
+    public bool Remove(string key, ReplayUploadResult deleted) => ChangeIndex(key, new Change(deleted, true));
+
+    private bool ChangeIndex(string key, Change change)
+    {
+        lock (_gate)
+        {
+            _pending[key] = change;
             var temp = $"{path}.{Guid.NewGuid():N}.tmp";
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-                File.WriteAllText(temp, JsonSerializer.Serialize(index.Links, Json));
+                using var lease = LockFile();
+                if (Load() is not { } disk)
+                {
+                    Show(null);
+                    return false;
+                }
+
+                var applied = new List<string>(_pending.Count);
+                foreach (var (file, pending) in _pending)
+                {
+                    if (Apply(disk, file, pending, displaying: false))
+                    {
+                        applied.Add(file);
+                    }
+                }
+
+                File.WriteAllText(temp, JsonSerializer.Serialize(disk, Json));
                 File.Move(temp, path, overwrite: true);
-                _pending.Clear();
-                return true;
+                foreach (var file in applied)
+                {
+                    _pending.Remove(file);
+                }
+
+                Show(disk);
+                return !_pending.ContainsKey(key);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 Diag.Error("Saving the uploaded replays failed", ex);
+                Show(null);
                 try
                 {
                     File.Delete(temp);
                 }
                 catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException)
                 {
-                    Diag.Info($"Leftover {temp}: {cleanup.Message}");
+                    Diag.Info($"Replay index cleanup failed ({cleanup.GetType().Name})");
                 }
 
                 return false;
+            }
+        }
+    }
+
+    // Only the local read-modify-rename holds the lock. Other instances may still read a complete old snapshot.
+    private FileStream LockFile()
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (IOException) when (attempt < 6)
+            {
+                Thread.Sleep(10 << attempt);
             }
         }
     }

@@ -38,13 +38,18 @@ opens it again later. Both go through `AccountService.OpenSiteLink` (https on th
 ## Uploading several games
 
 The upload button above the list asks once for the filtered list and shows the number of games and who can see them.
-Changing the tab or filter before confirmation cancels the question. Imported files, duplicate names, active uploads,
+Changing the tab, mode or search before confirmation cancels both single and group questions in the list.
+Cached cards cannot start a publication while the new list is loading. A running upload can still be cancelled.
+Imported files, duplicate names, active uploads,
 unavailable files and known links are skipped. The app checks recorded links again before sending. The queue sends one
 game at a time for the sign-in that confirmed it. The list shows progress and Cancel. No browser tabs open and the
 clipboard is untouched. Each success is saved at once, so a new selection after a restart skips acknowledged uploads.
 If a local write fails after the site accepts a replay, the app keeps its
 link and delete token in memory and stops the queue. The next local write
-includes those changes. An unreadable index blocks writes and shows the
+includes those changes unless another instance saved a different publication for the same file.
+An empty local lock file serializes index writes. On a conflict, the unsaved link remains
+available for removal in this session. Removing that link reveals the other instance's
+publication and leaves its token intact. An unreadable index blocks writes and shows the
 last known links for this session. Without the matching token the app
 leaves the link in place. There is no automatic upload on launch. Cancellation stops the request and all subsequent games.
 

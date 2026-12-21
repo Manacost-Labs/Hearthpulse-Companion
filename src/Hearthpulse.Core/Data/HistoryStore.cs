@@ -170,11 +170,8 @@ public sealed partial class HistoryStore
     /// </summary>
     public IReadOnlyList<GameRecord> PageForUpload(long afterId, int limit) =>
         // Games brought over from another tracker stay on this PC (docs/migration.md).
-        Query($"{UploadSelect} WHERE id > $after AND source NOT IN ('{Migration.HdtImport.Source}', '{Migration.FirestoneImport.Source}') ORDER BY id LIMIT $limit;", p =>
-        {
-            p.AddWithValue("$after", afterId);
-            p.AddWithValue("$limit", limit);
-        });
+        Query($"{UploadSelect} WHERE id > $after AND source NOT IN ('{Migration.HdtImport.Source}', '{Migration.FirestoneImport.Source}') ORDER BY id;",
+            p => p.AddWithValue("$after", afterId), limit);
 
     /// <summary>
     /// The same games read again with their card columns (mulligan, cards drawn and played, opponent cards and
@@ -281,7 +278,7 @@ public sealed partial class HistoryStore
         Query($"{ListSelect} WHERE started_at >= $since ORDER BY started_at;",
             p => p.AddWithValue("$since", since.ToString("O", CultureInfo.InvariantCulture)));
 
-    private IReadOnlyList<GameRecord> Query(string sql, Action<SqliteParameterCollection>? bind)
+    private IReadOnlyList<GameRecord> Query(string sql, Action<SqliteParameterCollection>? bind, int maxValid = int.MaxValue)
     {
         lock (_gate)
         {
@@ -291,7 +288,8 @@ public sealed partial class HistoryStore
             bind?.Invoke(command.Parameters);
             using var reader = command.ExecuteReader();
             var list = new List<GameRecord>();
-            while (reader.Read())
+            // SQLite streams in id order for a backfill. Only a short page of readable games means the end.
+            while (list.Count < maxValid && reader.Read())
             {
                 try
                 {

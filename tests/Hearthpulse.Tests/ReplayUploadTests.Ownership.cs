@@ -96,7 +96,10 @@ public sealed partial class ReplayUploadTests
         var stale = new LibraryCard(ReplayShelf.Recent, name, null, false);
         library.SetCards([card]);
         library.SiteAction.Execute(card);
-        library.SiteAction.Execute(stale);
+        vm.MatchPage.SetReplay(name, stale, null);
+        vm.MatchPage.ViewHeaderInBrowser.Execute(null);
+        await vm.LibraryIdleAsync();
+        Assert.True(stale.Confirming);
         Assert.True(card.Confirming);
         library.UploadAll.Execute(null);
         library.ConfirmBatch.Execute(null);
@@ -104,7 +107,7 @@ public sealed partial class ReplayUploadTests
         Assert.Single(site.Posts);
         Assert.False(card.Confirming);
         library.Confirm.Execute(card);
-        library.Confirm.Execute(stale);
+        vm.MatchPage.ConfirmHeader.Execute(null);
         await vm.LibraryIdleAsync();
         Assert.Equal(SiteReplay, stale.SiteUrl);
         Assert.Single(site.Posts);

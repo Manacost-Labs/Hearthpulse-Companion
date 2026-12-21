@@ -236,7 +236,7 @@ public sealed class LibraryCard : Observable
         {
             if (Set(ref _siteUrl, value))
             {
-                if (PendingUpload)
+                if (PendingSiteAction)
                 {
                     DismissConfirmation();
                 }
@@ -313,11 +313,11 @@ public sealed class LibraryCard : Observable
 
     /// <summary>What the confirm button does.</summary>
     internal Action? PendingConfirm { get; set; }
-    internal bool PendingUpload { get; set; }
+    internal bool PendingSiteAction { get; set; }
 
     internal void DismissConfirmation()
     {
-        PendingUpload = false;
+        PendingSiteAction = false;
         PendingConfirm = null;
         ConfirmText = string.Empty;
     }

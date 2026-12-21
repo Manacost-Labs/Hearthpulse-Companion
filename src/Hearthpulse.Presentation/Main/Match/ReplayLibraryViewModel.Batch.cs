@@ -36,6 +36,58 @@ public sealed partial class ReplayLibraryViewModel
         _owner.StopReplayUploads();
     });
 
+    // A cached card can stay visible while the next filter is loading. Keep Cancel available throughout.
+    private bool CurrentCard(LibraryCard card) => !_loading && _cardsTab == _tab && Cards.Contains(card);
+
+    private void ActOnSite(object? value)
+    {
+        if (value is LibraryCard { SiteWork: SiteWork.Uploading, SiteCancel: { } cancel })
+        {
+            cancel.Cancel();
+        }
+        else if (value is LibraryCard { FileName: { } name, CanUpload: true, SiteWork: SiteWork.None } card && CurrentCard(card))
+        {
+            ClearStatus();
+            if (card.OnSite)
+            {
+                Ask(card, Loc.T("Library.Site.ConfirmRemove"), Loc.T("Library.Site.ConfirmRemoveYes"),
+                    () => _owner.RemoveLibraryCardFromSite(card, name), siteAction: true);
+            }
+            else
+            {
+                _owner.AskSiteUpload(card, name);
+            }
+        }
+    }
+
+    private void DisarmQuestions()
+    {
+        DismissBatchQuestion();
+        foreach (var card in Cards)
+        {
+            if (card.PendingSiteAction)
+            {
+                card.DismissConfirmation();
+            }
+        }
+    }
+
+    internal void ConfirmCard(LibraryCard? card, bool inHeader)
+    {
+        if (card?.PendingConfirm is not { } action)
+        {
+            return;
+        }
+
+        // A match opened from the history, deck or search has its own header, independent of the current list.
+        var needsVisibleCard = !inHeader && card.PendingSiteAction;
+        card.DismissConfirmation();
+        if (!needsVisibleCard || CurrentCard(card))
+        {
+            action();
+        }
+    }
+
     private void AskBatch()
     {
         if (!ShowBatchAction)

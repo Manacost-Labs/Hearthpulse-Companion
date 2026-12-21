@@ -37,8 +37,11 @@ public sealed partial class ReplayUploadTests
         return name;
     }
 
-    [Fact]
-    public async Task Changing_mode_while_waiting_for_the_first_history_read_disarms_the_old_list_immediately()
+    [Theory]
+    [InlineData("batch")]
+    [InlineData("single")]
+    [InlineData("during-load")]
+    public async Task Changing_mode_while_waiting_for_the_first_history_read_disarms_the_old_list_immediately(string trigger)
     {
         var site = new FakeReplaySite();
         var account = await SignedInAsync(site);
@@ -54,16 +57,37 @@ public sealed partial class ReplayUploadTests
         var library = vm.Library;
         library.SetTab.Execute("Saved");
         await vm.LibraryIdleAsync();
-        library.UploadAll.Execute(null);
-        Assert.True(library.ConfirmingBatch);
+        var card = Assert.Single(library.Cards);
+        if (trigger == "batch")
+        {
+            library.UploadAll.Execute(null);
+            Assert.True(library.ConfirmingBatch);
+        }
+        else if (trigger == "single")
+        {
+            library.SiteAction.Execute(card);
+            Assert.True(card.Confirming);
+        }
+
         try
         {
             vm.SetHistoryFilter.Execute("Ranked");
             Assert.False(library.ConfirmingBatch);
-            library.UploadAll.Execute(null);
-            library.ConfirmBatch.Execute(null);
+            if (trigger == "during-load")
+            {
+                library.SiteAction.Execute(card);
+            }
+            else if (trigger == "batch")
+            {
+                library.UploadAll.Execute(null);
+                library.ConfirmBatch.Execute(null);
+            }
+
+            var asked = card.Confirming;
+            library.Confirm.Execute(card);
             await vm.LibraryIdleAsync();
             Assert.Empty(site.Posts);
+            Assert.False(asked);
         }
         finally
         {
@@ -147,5 +171,107 @@ public sealed partial class ReplayUploadTests
         Assert.False(vm.Library.IsLoadingEmpty);
         Assert.True(Assert.Single(vm.Library.Cards, c => c.FileName == good).CanUpload);
         Assert.False(Assert.Single(vm.Library.Cards, c => c.FileName == bad).CanUpload);
+    }
+
+    [Fact]
+    public async Task Filtering_out_a_card_then_clearing_the_filter_requires_fresh_consent()
+    {
+        var site = new FakeReplaySite();
+        var (vm, _, name) = await LibraryAsync(site);
+        var library = vm.Library;
+        var card = new LibraryCard(ReplayShelf.Recent, name, null, false) { HasReplay = true };
+        library.SetCards([card]);
+        library.SiteAction.Execute(card);
+        Assert.True(card.Confirming);
+        library.Search = "___other-game___";
+        Assert.Empty(library.Cards);
+        library.SiteAction.Execute(card);
+        library.ClearSearch.Execute(null);
+        library.Confirm.Execute(card);
+        await vm.LibraryIdleAsync();
+        Assert.Empty(site.Posts);
+        Assert.False(card.Confirming);
+        library.SiteAction.Execute(card);
+        Assert.True(card.Confirming);
+        library.Confirm.Execute(card);
+        await vm.LibraryIdleAsync();
+        Assert.Single(site.Posts);
+    }
+
+    [Fact]
+    public void An_unreadable_row_is_not_the_end_of_an_upload_page()
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, "page.db");
+        var history = TestHistory.At(path);
+        var files = new ReplayLibrary(new ReplayStore(Path.Combine(_dir, "replays")), Path.Combine(_dir, "saved"), Path.Combine(_dir, "imported"));
+        var first = StarDuo(files, history, "01");
+        var bad = StarDuo(files, history, "02");
+        var last = StarDuo(files, history, "03");
+        using (var db = new SqliteConnection("Data Source=" + path))
+        {
+            db.Open();
+            using var command = db.CreateCommand();
+            command.CommandText = "UPDATE games SET ended_at = 'bad' WHERE replay = $file";
+            command.Parameters.AddWithValue("$file", bad);
+            Assert.Equal(1, command.ExecuteNonQuery());
+        }
+
+        var games = history.PageForUpload(0, 2);
+        Assert.Equal([first, last], games.Select(g => g.Replay));
+        Assert.Empty(history.PageForUpload(games[^1].Id, 2));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_pending_change_never_overwrites_a_newer_publication_in_another_process(bool deleted)
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, "uploads.json");
+        var uploads = new ReplayUploads(path);
+        var other = new ReplayUploads(path);
+        var one = new ReplayUploadResult("abcDEF1234", SiteReplay, "token");
+        var two = new ReplayUploadResult("ZZZ1234567", "https://site.test/replay/ZZZ1234567", "new-token");
+        const string key = "games/one.hpr";
+        if (deleted)
+        {
+            Assert.True(uploads.Set(key, one));
+            File.Delete(path);
+        }
+
+        Directory.CreateDirectory(path);
+        Assert.False(uploads.Set(key, deleted ? null : one));
+        Directory.Delete(path);
+        Assert.True(other.Set(key, two));
+        Assert.True(uploads.Set("games/other.hpr", one));
+        Assert.Equal(two, new ReplayUploads(path).Get(key));
+        if (!deleted)
+        {
+            Assert.Equal(one, uploads.Get(key));
+            Assert.True(uploads.Set(key, null));
+        }
+
+        Assert.Equal(two, uploads.Get(key));
+        Assert.Equal(two, other.Get(key));
+        Assert.Equal(one, other.Get("games/other.hpr"));
+    }
+
+    [Fact]
+    public void A_delete_acknowledged_after_a_refresh_preserves_the_replacement_link()
+    {
+        var path = Path.Combine(_dir, "uploads.json");
+        var first = new ReplayUploads(path);
+        var second = new ReplayUploads(path);
+        var one = new ReplayUploadResult("abcDEF1234", SiteReplay, "token");
+        var two = new ReplayUploadResult("ZZZ1234567", "https://site.test/replay/ZZZ1234567", "new-token");
+        const string key = "games/one.hpr";
+        Assert.True(first.Set(key, one));
+        Assert.True(second.Remove(key, one));
+        Assert.True(second.Set(key, two));
+        Assert.Equal(two, first.Get(key));
+        Assert.True(first.Remove(key, one));
+        Assert.Equal(two, first.Current.Links[key]);
+        Assert.Equal(two, second.Get(key));
     }
 }

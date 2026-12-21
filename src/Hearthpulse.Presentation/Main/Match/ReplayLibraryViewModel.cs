@@ -86,26 +86,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
                 _owner.ShareLibraryCard(card, name);
             }
         });
-        // Plan 2.2: upload only on this explicit action, after the confirmation in the card says what goes to the site.
-        SiteAction = new RelayCommand(p =>
-        {
-            if (p is LibraryCard { SiteWork: SiteWork.Uploading, SiteCancel: { } cancel })
-            {
-                cancel.Cancel();
-            }
-            else if (p is LibraryCard { FileName: { } name, CanUpload: true, SiteWork: SiteWork.None } card)
-            {
-                ClearStatus();
-                if (card.OnSite)
-                {
-                    Ask(card, Loc.T("Library.Site.ConfirmRemove"), Loc.T("Library.Site.ConfirmRemoveYes"), () => _owner.RemoveLibraryCardFromSite(card, name));
-                }
-                else
-                {
-                    _owner.AskSiteUpload(card, name);
-                }
-            }
-        });
+        SiteAction = new RelayCommand(ActOnSite);
         // The uploaded replay's page in the browser: a separate action, so a click on the cloud never opens and a click
         // here never deletes.
         OpenOnSite = new RelayCommand(p =>
@@ -124,14 +105,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
                 Ask(card, Loc.T("Library.ConfirmDelete"), Loc.T("Library.ConfirmYes"), () => _owner.DeleteImported(card, name));
             }
         });
-        Confirm = new RelayCommand(p =>
-        {
-            if (p is LibraryCard { PendingConfirm: { } action } card)
-            {
-                card.DismissConfirmation();
-                action();
-            }
-        });
+        Confirm = new RelayCommand(p => ConfirmCard(p as LibraryCard, inHeader: false));
         Cancel = new RelayCommand(p =>
         {
             if (p is LibraryCard card)
@@ -187,7 +161,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
         {
             if (Set(ref _tab, value))
             {
-                DismissBatchQuestion();
+                DisarmQuestions();
                 Raise(nameof(ShowBatchAction));
                 Raise(nameof(IsRecent));
                 Raise(nameof(IsSaved));
@@ -460,8 +434,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
     internal void SetCards(IReadOnlyList<LibraryCard> cards, LibraryCard? select = null)
     {
         var another = _cardsTab != _tab || (_all.Count == 0 && cards.Count > 0);
-        _loading = false;
-        Raise(nameof(ShowBatchAction));
+        DisarmQuestions();
         _cardsTab = _tab;
         _all = cards;
         _tabCards[_tab] = cards;
@@ -476,6 +449,8 @@ public sealed partial class ReplayLibraryViewModel : Observable
         }
 
         SelectedCard = select;
+        _loading = false;
+        Raise(nameof(ShowBatchAction));
         Raise(nameof(IsEmpty));
         Raise(nameof(IsSearchEmpty));
         Raise(nameof(IsLoadingEmpty));
@@ -519,7 +494,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
 
     private void ApplySearch()
     {
-        DismissBatchQuestion();
+        DisarmQuestions();
         Cards = Filtered();
         if (SelectedCard is { } selected && !_cards.Contains(selected))
         {
@@ -540,7 +515,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
     internal void BeginLoading()
     {
         _loading = true;
-        DismissBatchQuestion();
+        DisarmQuestions();
         Raise(nameof(ShowBatchAction));
         if (_cardsTab != _tab)
         {
@@ -588,9 +563,9 @@ public sealed partial class ReplayLibraryViewModel : Observable
     }
 
     /// <summary>Asks <paramref name="question"/> in the card; its confirm button reads <paramref name="confirm"/> and does <paramref name="action"/>.</summary>
-    internal static void Ask(LibraryCard card, string question, string confirm, Action action, bool upload = false)
+    internal static void Ask(LibraryCard card, string question, string confirm, Action action, bool siteAction = false)
     {
-        card.PendingUpload = upload;
+        card.PendingSiteAction = siteAction;
         card.PendingConfirm = action;
         card.ConfirmLabel = confirm;
         card.ConfirmText = question;

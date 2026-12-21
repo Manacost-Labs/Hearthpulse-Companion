@@ -258,7 +258,7 @@ public sealed partial class MatchViewModel
     public bool HeaderConfirming => _headerCard is { Confirming: true };
 
     /// <summary>"Delete" of the header's question: the copy goes, and with the file the star and Share.</summary>
-    public RelayCommand ConfirmHeader => _confirmHeader ??= new RelayCommand(() => _owner.Library.Confirm.Execute(_headerCard));
+    public RelayCommand ConfirmHeader => _confirmHeader ??= new RelayCommand(() => _owner.Library.ConfirmCard(_headerCard, inHeader: true));
 
     public RelayCommand CancelHeader => _cancelHeader ??= new RelayCommand(() => _owner.Library.Cancel.Execute(_headerCard));
 
@@ -319,8 +319,7 @@ public sealed partial class MatchViewModel
         if (_headerCard is { Confirming: true } asked && asked != card)
         {
             // The question asked in the header goes with the page.
-            asked.ConfirmText = string.Empty;
-            asked.PendingConfirm = null;
+            asked.DismissConfirmation();
         }
 
         _replayName = string.IsNullOrEmpty(replayName) ? null : replayName;

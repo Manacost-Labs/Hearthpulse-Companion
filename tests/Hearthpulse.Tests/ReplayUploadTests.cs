@@ -262,6 +262,7 @@ public sealed partial class ReplayUploadTests : IDisposable
         var (vm, _, name) = await LibraryAsync(site);
         var card = new LibraryCard(ReplayShelf.Recent, name, null, battlegrounds: false) { HasReplay = true };
 
+        vm.Library.SetCards([card]);
         vm.Library.SiteAction.Execute(card);
         Assert.Equal(Loc.T("Library.Site.ConfirmUpload"), card.ConfirmText);
         Assert.Equal(Loc.T("Library.Site.ConfirmUploadYes"), card.ConfirmLabel);

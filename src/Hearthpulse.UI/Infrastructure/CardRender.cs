@@ -1,8 +1,11 @@
+using System.Buffers;
 using System.Collections.Concurrent;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Cards;
@@ -10,10 +13,8 @@ using Hearthpulse.Core.Cards;
 namespace Hearthpulse.UI.Infrastructure;
 
 /// <summary>
-/// Full Constructed card renders (HearthstoneJSON <c>v1/render/latest/{locale}/256x/{id}.png</c>) for an
-/// <see cref="Image"/>: <c>i:CardRender.Card="{Binding CardId}"</c>. Cached on disk (<c>images/render-{locale}</c>) and
-/// in memory (least recently used dropped first), loaded and decoded off the UI thread. Uses <see cref="CardArt.Http"/> and
-/// <see cref="CardArt.Locale"/>; kept apart from <see cref="CardArt"/> so both can grow independently.
+/// Card-pool browser renders for <c>i:CardRender.Card="{Binding CardId}"</c>. The browser has its own cache
+/// and decode limit so loading a pool does not evict hover previews.
 /// </summary>
 public static class CardRender
 {
@@ -22,7 +23,7 @@ public static class CardRender
     private const long MaxCachedBytes = 48L * 1024 * 1024;
 
     private static readonly SizedCache<IImage> Memory = new(MaxCachedBytes, PixelBytes);
-    private static readonly ConcurrentDictionary<string, Task<Bitmap?>> Pending = new();
+    private static readonly ConcurrentDictionary<string, Task<(Bitmap? Image, PixelRect? Bounds)>> Pending = new();
     private static readonly ConcurrentDictionary<string, bool> Failed = new();
 
     // About 200 MB of 256 px renders on disk.
@@ -73,7 +74,8 @@ public static class CardRender
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
             // Cropping makes an Avalonia object: on the UI thread only.
-            var card = Memory.TryGetValue(key, out var known) ? known : loaded is null ? null : Remember(key, Crop(loaded));
+            var card = Memory.TryGetValue(key, out var known) ? known
+                : loaded.Image is { } bitmap ? Remember(key, loaded.Bounds is { } crop ? new CroppedBitmap(bitmap, crop) : bitmap) : null;
             // A virtualized row may show another card by now.
             if (Equals(image.GetValue(CardProperty), cardId))
             {
@@ -81,10 +83,6 @@ public static class CardRender
             }
         });
     }
-
-    /// <summary>The card itself inside the 256x388 render; the rest is transparent margin.</summary>
-    private static IImage Crop(Bitmap bitmap) =>
-        bitmap.PixelSize == new PixelSize(256, 388) ? new CroppedBitmap(bitmap, new PixelRect(15, 38, 215, 303)) : bitmap;
 
     private static IImage Remember(string key, IImage image)
     {
@@ -102,37 +100,25 @@ public static class CardRender
 
     private static string Key(string cardId) => $"{CardArt.Locale}:{cardId}";
 
-    private static async Task<Bitmap?> LoadAsync(string cardId)
+    private static async Task<(Bitmap? Image, PixelRect? Bounds)> LoadAsync(string cardId)
     {
         // Never finish synchronously: the task must be in Pending before it removes itself (end of this method).
         await Task.Yield();
         var key = Key(cardId);
-        var (url, file) = CardImageFiles.Render(cardId, CardArt.Locale, AppPaths.Images);
-        Files.TrimOnce(Path.GetDirectoryName(file)!, MaxDiskFiles);
         Bitmap? image = null;
+        PixelRect? bounds = null;
         try
         {
             if (!Failed.ContainsKey(key))
             {
-                if (!File.Exists(file) && CardArt.Http is { } http)
-                {
-                    if (!await Files.DownloadRenderAsync(http, url, file).ConfigureAwait(false))
-                    {
-                        // No render for this card (404, not a PNG): do not ask again this session.
-                        Failed[key] = true;
-                    }
-                }
-
-                if (File.Exists(file))
+                var file = await Files.FindAsync(CardArt.Http, ArtKind.Card, cardId, CardArt.Locale, AppPaths.Images,
+                    maxPoolFiles: MaxDiskFiles).ConfigureAwait(false);
+                if (file is not null)
                 {
                     await Decodes.WaitAsync().ConfigureAwait(false);
                     try
                     {
-                        image = await Task.Run(() =>
-                        {
-                            using var stream = File.OpenRead(file);
-                            return Bitmap.DecodeToWidth(stream, 256, BitmapInterpolationMode.HighQuality);
-                        }).ConfigureAwait(false);
+                        (image, bounds) = await Task.Run(() => Decode(file)).ConfigureAwait(false);
                     }
                     // A file the start-up clean-up just removed is not unreadable: it is fetched again next time.
                     catch (Exception ex) when (ex is not (OutOfMemoryException or FileNotFoundException or DirectoryNotFoundException))
@@ -155,6 +141,37 @@ public static class CardRender
         }
 
         Pending.TryRemove(key, out _);
-        return image;
+        return (image, bounds);
+    }
+
+    private static (Bitmap Image, PixelRect? Bounds) Decode(string file)
+    {
+        using var stream = File.OpenRead(file);
+        var bitmap = Bitmap.DecodeToWidth(stream, 256, BitmapInterpolationMode.HighQuality);
+        if (!Path.GetExtension(file).Equals(".webp", StringComparison.OrdinalIgnoreCase))
+        {
+            return (bitmap, bitmap.PixelSize == new PixelSize(256, 388) ? new PixelRect(15, 38, 215, 303) : null);
+        }
+
+        if (bitmap.Format is not { BitsPerPixel: 32 } || bitmap.AlphaFormat is null or AlphaFormat.Opaque)
+        {
+            return (bitmap, null);
+        }
+
+        var size = bitmap.PixelSize;
+        var stride = size.Width * 4;
+        var bytes = ArrayPool<byte>.Shared.Rent(stride * size.Height);
+        var pin = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+        try
+        {
+            bitmap.CopyPixels(new PixelRect(size), pin.AddrOfPinnedObject(), bytes.Length, stride);
+            return (bitmap, CardImageFiles.VisibleBounds(bytes, size.Width, size.Height) is { } bounds
+                ? new PixelRect(bounds.X, bounds.Y, bounds.Width, bounds.Height) : null);
+        }
+        finally
+        {
+            pin.Free();
+            ArrayPool<byte>.Shared.Return(bytes);
+        }
     }
 }

@@ -363,7 +363,6 @@ public partial class App : Application
 
             _mainViewModel.ShowBusy(() => Loc.T("Host.Busy.LoadingCards"));
             _cards = await _prefetch.CardsAsync(locale);
-            CardArt.FallbackUrl = id => _cards.BgCards.ImageUrl(id);
             if (_cards.Count == 0 && locale != "enUS")
             {
                 _cards = await CardDb.LoadAsync("enUS", _http);

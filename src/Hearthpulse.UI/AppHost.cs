@@ -243,7 +243,6 @@ public sealed partial class AppHost : IDisposable
 
             Main.ShowBusy(() => Loc.T("Host.Busy.LoadingCards"));
             Cards = await _services.Prefetch.CardsAsync(locale);
-            CardArt.FallbackUrl = id => Cards.BgCards.ImageUrl(id);
             if (Cards.Count == 0 && locale != "enUS")
             {
                 Cards = await CardDb.LoadAsync("enUS", Http);

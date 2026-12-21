@@ -36,6 +36,8 @@
   <ItemGroup>
     <!-- The 3D replay's window (Main/Match/ReplayPlayerWindow, docs/replay-3d.md): the Edge WebView2 control. -->
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <!-- Match Avalonia's Skia version for the WebP fallback on Windows without a WIC codec. -->
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
   </ItemGroup>
 
   <ItemGroup>

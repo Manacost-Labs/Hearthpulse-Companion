@@ -15,7 +15,7 @@ using Hearthpulse.Core.Cards;
 namespace Hearthpulse.App.Infrastructure;
 
 /// <summary>
-/// Card images from HearthstoneJSON, cached on disk and in memory as frozen bitmaps so list
+/// Card images from Manacost with a HearthstoneJSON fallback, cached on disk and in memory as frozen bitmaps so list
 /// refreshes never flicker. Images set through the attached properties load asynchronously; art the memory cache
 /// holds is drawn at once and art that arrives later fades in (<see cref="ArtMotion"/>).
 /// </summary>
@@ -78,12 +78,6 @@ public static partial class CardArt
     }
 
     public static string Locale { get; set; } = "enUS";
-
-    /// <summary>
-    /// Optional fallback URL provider for art HearthstoneJSON does not have (e.g. hsbg.cards), given the card id.
-    /// Wired by the host after card data loads; null keeps HearthstoneJSON as the only source.
-    /// </summary>
-    public static Func<string, string?>? FallbackUrl { get; set; }
 
     public static readonly DependencyProperty TileProperty = Register("Tile", ArtKind.Tile);
     public static readonly DependencyProperty PortraitProperty = Register("Portrait", ArtKind.Portrait);
@@ -375,7 +369,6 @@ public static partial class CardArt
 
     private static async Task<ImageSource?> LoadAsync(ArtKind kind, string cardId, Func<string, bool> fileExists)
     {
-        var (url, file) = CardImageFiles.Art(kind, cardId, Locale, AppPaths.Images);
         ImageSource? image = null;
         if (Unreadable.ContainsKey(Key(kind, cardId)))
         {
@@ -385,17 +378,8 @@ public static partial class CardArt
         try
         {
             // GetAsync dispatches the cache miss to the pool, including the offline disk lookup.
-            var exists = fileExists(file);
-            if (!exists && Http is { } http)
-            {
-                // A page hero's splash has no fallback: without HearthstoneJSON's art the page keeps its stone (a Battlegrounds
-                // card picture from another source would not fit the backdrop). Nor has the preview's 512 px render: without
-                // it the preview takes the lists' 256 px one (GetZoomAsync), never a smaller picture under the 512 px name.
-                await Files.EnsureArtAsync(http, url, file, kind is ArtKind.Card or ArtKind.Splash or ArtKind.BattlegroundsZoom ? null : () => FallbackUrl?.Invoke(cardId)).ConfigureAwait(false);
-                exists = fileExists(file);
-            }
-
-            if (exists)
+            var file = await Files.FindAsync(Http, kind, cardId, Locale, AppPaths.Images, fileExists: fileExists).ConfigureAwait(false);
+            if (file is not null)
             {
                 // Decoding an image costs tens of milliseconds. It used to happen on the UI thread (the file was
                 // already on disk), so a burst of card art — the comp panel alone asks for dozens — froze the
@@ -454,14 +438,7 @@ public static partial class CardArt
 
     private static BitmapSource Decode(string file, ArtKind kind)
     {
-        var bitmap = new BitmapImage();
-        bitmap.BeginInit();
-        bitmap.CacheOption = BitmapCacheOption.OnLoad;
-        bitmap.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-        bitmap.DecodePixelWidth = DecodeWidth(kind);
-        bitmap.UriSource = new Uri(file);
-        bitmap.EndInit();
-        bitmap.Freeze();
+        var bitmap = CardArtBitmap.Decode(file, DecodeWidth(kind));
         return kind switch
         {
             ArtKind.Portrait or ArtKind.Splash => TrimMargins(bitmap),

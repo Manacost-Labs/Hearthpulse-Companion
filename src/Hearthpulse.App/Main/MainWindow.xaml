@@ -230,81 +230,86 @@
                     </Grid.RowDefinitions>
 
                     <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
-                    <!-- A dock, not a horizontal stack: the stack measures the line at infinite width, so the ellipsis never showed.
-                         A long message (Hearthstone not found, startup problem) is read in full in the tip. -->
-                    <DockPanel x:Name="BusyLine" Margin="40,0,450,0" VerticalAlignment="Center" Visibility="{Binding BusyInTopBar, Converter={StaticResource Vis}}">
-                        <DockPanel.ToolTip>
-                            <StackPanel MaxWidth="420">
-                                <TextBlock Text="{Binding Busy}" TextWrapping="Wrap" />
-                                <TextBlock Text="{i:Loc Main.Busy.Tip}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
-                            </StackPanel>
-                        </DockPanel.ToolTip>
-                        <TextBlock Text="&#xF04E6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent2}" Margin="0,0,8,0" />
-                        <TextBlock Text="{Binding Busy}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    </DockPanel>
-                    <!-- The window controls in Windows' place and order: minimize, maximize, close at the top right edge -->
-                    <StackPanel x:Name="CaptionButtons" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="1">
-                        <Button Style="{StaticResource CaptionButton}" Content="&#xF0374;" Click="OnMinimize" ToolTip="{i:Loc Main.Window.Minimize}" AutomationProperties.Name="{i:Loc Main.Window.Minimize}" />
-                        <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xF05AF;" Click="OnMaximize" ToolTip="{i:Loc Main.Window.Maximize}" AutomationProperties.Name="{i:Loc Main.Window.Maximize}" />
-                        <Button Style="{StaticResource CloseCaptionButton}" Content="&#xF0156;" Click="OnClose" ToolTip="{i:Loc Main.Window.Close}" AutomationProperties.Name="{i:Loc Main.Window.CloseName}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,154,0">
-                        <!-- A downloaded update: "What's new" opens its notes, one click installs now, otherwise it installs on the
-                             next close (Tab reaches it too); the cross hides the banner until a newer version -->
-                        <Button x:Name="UpdateWhatsNewButton" Style="{StaticResource GhostButton}" Content="{i:Loc Main.Update.WhatsNew}" Command="{Binding ShowWhatsNew}"
-                                VerticalAlignment="Center" Margin="0,0,6,0" Padding="10,4" FontSize="{StaticResource FontSizeLabel}"
-                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
-                                ToolTip="{i:Loc Main.Update.WhatsNewTip}" />
-                        <Button x:Name="InstallUpdateButton" Command="{Binding InstallUpdate}" VerticalAlignment="Center" Margin="0,0,2,0" Cursor="Hand"
-                                FocusVisualStyle="{StaticResource FocusRing}"
-                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
-                                ToolTip="{Binding UpdateText}">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,5">
-                                        <TextBlock Text="{i:Loc Main.Update.Ready}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" />
-                                    </Border>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
-                        <Button x:Name="DismissUpdateButton" Style="{StaticResource IconButton}" Content="&#xF0156;" Command="{Binding DismissUpdateBanner}"
-                                Width="26" Height="26" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" Margin="0,0,8,0"
-                                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
-                                ToolTip="{i:Loc Main.Update.Dismiss}" AutomationProperties.Name="{i:Loc Main.Update.Dismiss}" />
-                        <!-- The site connection (account center): hidden while signed out; a click opens Settings, Account -->
-                        <Button x:Name="AccountLinkButton" Click="OnOpenAccountCenter" VerticalAlignment="Center" Margin="0,0,8,0" Cursor="Hand"
-                                FocusVisualStyle="{StaticResource FocusRing}" WindowChrome.IsHitTestVisibleInChrome="True"
-                                Visibility="{Binding AccountLinkVisible, Converter={StaticResource Vis}}"
-                                ToolTip="{Binding AccountLinkTip}" AutomationProperties.Name="{Binding AccountLinkTip}">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="Bd" Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}" BorderThickness="1"
-                                            c:RoundClip.Pill="True">
-                                        <!-- Hover and press tint the pill like the other chrome buttons (State over the groove fill) -->
-                                        <Border x:Name="State" Background="Transparent" c:RoundClip.Pill="True" Padding="12,5">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Grid Width="8" Height="8" VerticalAlignment="Center">
-                                                    <Ellipse Fill="{StaticResource Positive}" Visibility="{Binding AccountLinkOk, Converter={StaticResource Vis}}" />
-                                                    <Ellipse Fill="{StaticResource InfoCaution}" Visibility="{Binding AccountLinkWarn, Converter={StaticResource Vis}}" />
-                                                    <Ellipse Fill="{StaticResource Negative}" Visibility="{Binding AccountLinkBad, Converter={StaticResource Vis}}" />
-                                                </Grid>
-                                                <TextBlock Text="{Binding AccountLinkShort}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" Margin="8,0,0,0" />
-                                            </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <DockPanel x:Name="BusyLine" Margin="40,0,8,0" ClipToBounds="True" VerticalAlignment="Center" Visibility="{Binding BusyInTopBar, Converter={StaticResource Vis}}">
+                            <DockPanel.ToolTip>
+                                <StackPanel MaxWidth="420">
+                                    <TextBlock Text="{Binding Busy}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{i:Loc Main.Busy.Tip}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </DockPanel.ToolTip>
+                            <TextBlock Text="&#xF04E6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent2}" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding Busy}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <!-- The window controls in Windows' place and order: minimize, maximize, close at the top right edge -->
+                        <StackPanel x:Name="CaptionButtons" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="1">
+                            <Button Style="{StaticResource CaptionButton}" Content="&#xF0374;" Click="OnMinimize" ToolTip="{i:Loc Main.Window.Minimize}" AutomationProperties.Name="{i:Loc Main.Window.Minimize}" />
+                            <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xF05AF;" Click="OnMaximize" ToolTip="{i:Loc Main.Window.Maximize}" AutomationProperties.Name="{i:Loc Main.Window.Maximize}" />
+                            <Button Style="{StaticResource CloseCaptionButton}" Content="&#xF0156;" Click="OnClose" ToolTip="{i:Loc Main.Window.Close}" AutomationProperties.Name="{i:Loc Main.Window.CloseName}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <!-- A downloaded update: "What's new" opens its notes, one click installs now, otherwise it installs on the
+                                 next close (Tab reaches it too); the cross hides the banner until a newer version -->
+                            <Button x:Name="UpdateWhatsNewButton" Style="{StaticResource GhostButton}" Content="{i:Loc Main.Update.WhatsNew}" Command="{Binding ShowWhatsNew}"
+                                    VerticalAlignment="Center" Margin="0,0,6,0" Padding="10,4" FontSize="{StaticResource FontSizeLabel}"
+                                    WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
+                                    ToolTip="{i:Loc Main.Update.WhatsNewTip}" />
+                            <Button x:Name="InstallUpdateButton" Command="{Binding InstallUpdate}" VerticalAlignment="Center" Margin="0,0,2,0" Cursor="Hand"
+                                    FocusVisualStyle="{StaticResource FocusRing}"
+                                    WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
+                                    ToolTip="{Binding UpdateText}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,5">
+                                            <TextBlock Text="{i:Loc Main.Update.Ready}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" />
                                         </Border>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="State" Property="Background" Value="{StaticResource Hover}" />
-                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Border}" />
-                                        </Trigger>
-                                        <Trigger Property="IsPressed" Value="True">
-                                            <Setter TargetName="State" Property="Background" Value="{StaticResource Pressed}" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
-                    </StackPanel>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Button x:Name="DismissUpdateButton" Style="{StaticResource IconButton}" Content="&#xF0156;" Command="{Binding DismissUpdateBanner}"
+                                    Width="26" Height="26" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                    WindowChrome.IsHitTestVisibleInChrome="True" Visibility="{Binding UpdateBannerShown, Converter={StaticResource Vis}}"
+                                    ToolTip="{i:Loc Main.Update.Dismiss}" AutomationProperties.Name="{i:Loc Main.Update.Dismiss}" />
+                            <!-- The site connection (account center): hidden while signed out; a click opens Settings, Account -->
+                            <Button x:Name="AccountLinkButton" Click="OnOpenAccountCenter" VerticalAlignment="Center" Margin="0,0,8,0" Cursor="Hand"
+                                    FocusVisualStyle="{StaticResource FocusRing}" WindowChrome.IsHitTestVisibleInChrome="True"
+                                    Visibility="{Binding AccountLinkVisible, Converter={StaticResource Vis}}"
+                                    ToolTip="{Binding AccountLinkTip}" AutomationProperties.Name="{Binding AccountLinkTip}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd" Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}" BorderThickness="1"
+                                                c:RoundClip.Pill="True">
+                                            <!-- Hover and press tint the pill like the other chrome buttons (State over the groove fill) -->
+                                            <Border x:Name="State" Background="Transparent" c:RoundClip.Pill="True" Padding="12,5">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Grid Width="8" Height="8" VerticalAlignment="Center">
+                                                        <Ellipse Fill="{StaticResource Positive}" Visibility="{Binding AccountLinkOk, Converter={StaticResource Vis}}" />
+                                                        <Ellipse Fill="{StaticResource InfoCaution}" Visibility="{Binding AccountLinkWarn, Converter={StaticResource Vis}}" />
+                                                        <Ellipse Fill="{StaticResource Negative}" Visibility="{Binding AccountLinkBad, Converter={StaticResource Vis}}" />
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding AccountLinkShort}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" Margin="8,0,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="State" Property="Background" Value="{StaticResource Hover}" />
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Border}" />
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="State" Property="Background" Value="{StaticResource Pressed}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
 
                     <!-- ===== Home ===== -->
                     <pg:OverviewPage x:Name="PageOverview" Grid.Row="1" />

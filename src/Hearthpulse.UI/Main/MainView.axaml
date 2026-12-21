@@ -93,6 +93,12 @@
             <Setter Property="Margin" Value="12,0,12,4" />
             <Setter Property="Padding" Value="14,6,0,4" />
         </Style>
+        <Style Selector="Ellipse#StatusDot">
+            <Setter Property="Margin" Value="8,0" />
+        </Style>
+        <Style Selector="m|MainView.compact Ellipse#StatusDot">
+            <Setter Property="Margin" Value="2,0" />
+        </Style>
         <Style Selector="CheckBox.sideSwitch">
             <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -104,7 +110,7 @@
             <Setter Property="Margin" Value="32,0,0,0" />
             <Setter Property="MinHeight" Value="24" />
         </Style>
-        <!-- Compact: the dot over the bare switch, centred; the link keeps a short "…" -->
+        <!-- Compact: the dot beside the bare switch, centred; the link keeps a short "…" -->
         <Style Selector="m|MainView.compact Border#OverlayFoot">
             <Setter Property="Margin" Value="8,0,8,4" />
             <Setter Property="Padding" Value="0,4,0,4" />
@@ -128,6 +134,49 @@
         </Style>
         <Style Selector="StackPanel.panelItem.off TextBlock.panelName">
             <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        </Style>
+        <!-- The status line yields space to the actions. At compact widths, the account keeps its
+             icon, live state, tooltip and accessible name while an update is ready. -->
+        <Style Selector="Button#InstallUpdateButton">
+            <Setter Property="Content" Value="{i:Loc Main.Update.Ready}" />
+        </Style>
+        <Style Selector="Grid#TopBar.tight Button#InstallUpdateButton">
+            <Setter Property="AutomationProperties.Name" Value="{i:Loc Main.Update.CompactName}" />
+            <Setter Property="Content" Value="{i:Loc Main.Update.Compact}" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+        <Style Selector="Button#UpdateWhatsNewButton">
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+        <Style Selector="Border.accountChip">
+            <Setter Property="Padding" Value="12,5" />
+        </Style>
+        <Style Selector="TextBlock.updateInfoIcon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid#ContentArea.tight Button#UpdateWhatsNewButton">
+            <Setter Property="Width" Value="32" />
+        </Style>
+        <Style Selector="Grid#ContentArea.tight TextBlock.updateInfoIcon">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Grid#ContentArea.tight TextBlock.updateInfoLabel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid#TopBar.tight Button#UpdateWhatsNewButton">
+            <Setter Property="Padding" Value="6,4" />
+        </Style>
+        <Style Selector="Grid#TopBar.tight.updating TextBlock.accountText">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid#TopBar.tight.updating Border.accountChip">
+            <Setter Property="Padding" Value="6,5" />
+        </Style>
+        <Style Selector="TextBlock.accountIcon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid#TopBar.tight.updating TextBlock.accountIcon">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="m|MainView.compact ScrollViewer.page">
             <Setter Property="Padding" Value="16,0,16,120" />
@@ -288,7 +337,7 @@
                      the dot and the bare switch, the link as "…". Same as the WPF MainWindow. -->
                 <Border Name="OverlayFoot">
                     <StackPanel>
-                        <Grid Name="OverlayRow" ColumnDefinitions="24,*">
+                        <Grid Name="OverlayRow" ColumnDefinitions="Auto,*">
                             <Ellipse Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                      Focusable="True" AutomationProperties.Name="{Binding LiveTitle}" AutomationProperties.HelpText="{Binding LiveDetail}">
                                 <ToolTip.Tip>
@@ -333,46 +382,54 @@
                 Margin="-1,0,0,0" ClipToBounds="True">
             <!-- The page's hero (MainViewModel.PageHero) and its strength reach every page's PageBanner from here: each
                  banner finds this grid when attached and follows it (not inherited: AC13). Same as the WPF MainWindow. -->
-            <Grid RowDefinitions="52,*" c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}" c:PageBanner.Busy="{Binding BannerBusy}">
+            <Grid Name="ContentArea" i:Tight.Below="480" RowDefinitions="52,*" c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}" c:PageBanner.Busy="{Binding BannerBusy}">
                 <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
-                <!-- A dock, not a horizontal stack: the stack measures the line at infinite width, so the ellipsis never showed.
-                     A long message (Hearthstone not found, startup problem) is read in full in the tip. -->
-                <DockPanel Name="BusyLine" Margin="40,0,320,0" VerticalAlignment="Center" IsVisible="{Binding BusyInTopBar}">
-                    <ToolTip.Tip>
-                        <StackPanel MaxWidth="420">
-                            <TextBlock Text="{Binding Busy}" TextWrapping="Wrap" />
-                            <TextBlock Text="{i:Loc Main.Busy.Tip}" Classes="caption" Margin="0,4,0,0" />
-                        </StackPanel>
-                    </ToolTip.Tip>
-                    <TextBlock Text="&#xF04E6;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent2}" Margin="0,0,8,0" />
-                    <TextBlock Text="{Binding Busy}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                </DockPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,22,0">
-                    <!-- A downloaded update: "What's new" opens its notes, the chip installs now, the cross hides it until a newer version -->
-                    <Button Name="UpdateWhatsNewButton" Classes="ghost" Content="{i:Loc Main.Update.WhatsNew}" Command="{Binding ShowWhatsNew}" IsVisible="{Binding UpdateBannerShown}"
-                            VerticalAlignment="Center" Margin="0,0,6,0" Padding="10,4" FontSize="{StaticResource FontSizeLabel}" ToolTip.Tip="{i:Loc Main.Update.WhatsNewTip}" />
-                    <Button Name="InstallUpdateButton" Classes="ghost primary" Content="{i:Loc Main.Update.Ready}" Command="{Binding InstallUpdate}" IsVisible="{Binding UpdateBannerShown}"
-                            VerticalAlignment="Center" Margin="0,0,2,0" ToolTip.Tip="{Binding UpdateText}" />
-                    <Button Name="DismissUpdateButton" Classes="bare" Command="{Binding DismissUpdateBanner}" IsVisible="{Binding UpdateBannerShown}"
-                            VerticalAlignment="Center" Margin="0,0,8,0" Padding="6" ToolTip.Tip="{i:Loc Main.Update.Dismiss}" AutomationProperties.Name="{i:Loc Main.Update.Dismiss}">
-                        <TextBlock Text="&#xF0156;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" AutomationProperties.AccessibilityView="Raw" />
-                    </Button>
-                    <!-- The site connection (account center): hidden while signed out; a click opens Settings, Account -->
-                    <Button Name="AccountLinkButton" Classes="bare" Click="OnOpenAccountCenter" VerticalAlignment="Center" Margin="0,0,8,0"
-                            IsVisible="{Binding AccountLinkVisible}" ToolTip.Tip="{Binding AccountLinkTip}" AutomationProperties.Name="{Binding AccountLinkTip}">
-                        <Border Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}" BorderThickness="1"
-                                CornerRadius="{StaticResource RadiusPill}" Padding="12,5">
-                            <StackPanel Orientation="Horizontal">
-                                <Panel Width="8" Height="8" VerticalAlignment="Center">
-                                    <Ellipse Fill="{StaticResource Positive}" IsVisible="{Binding AccountLinkOk}" />
-                                    <Ellipse Fill="{StaticResource InfoCaution}" IsVisible="{Binding AccountLinkWarn}" />
-                                    <Ellipse Fill="{StaticResource Negative}" IsVisible="{Binding AccountLinkBad}" />
-                                </Panel>
-                                <TextBlock Text="{Binding AccountLinkShort}" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,0,0" />
+                <Grid Name="TopBar" ColumnDefinitions="*,Auto" i:Tight.Below="900" Classes.updating="{Binding UpdateBannerShown}">
+                    <DockPanel Name="BusyLine" Margin="16,0,8,0" ClipToBounds="True" VerticalAlignment="Center" IsVisible="{Binding BusyInTopBar}">
+                        <ToolTip.Tip>
+                            <StackPanel MaxWidth="420">
+                                <TextBlock Text="{Binding Busy}" TextWrapping="Wrap" />
+                                <TextBlock Text="{i:Loc Main.Busy.Tip}" Classes="caption" Margin="0,4,0,0" />
                             </StackPanel>
-                        </Border>
-                    </Button>
-                </StackPanel>
+                        </ToolTip.Tip>
+                        <TextBlock Text="&#xF04E6;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent2}" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding Busy}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <!-- A downloaded update: "What's new" opens its notes, the chip installs now, the cross hides it until a newer version -->
+                        <Button Name="UpdateWhatsNewButton" Classes="ghost" MinWidth="32" MinHeight="32" AutomationProperties.Name="{i:Loc Main.Update.WhatsNew}" Command="{Binding ShowWhatsNew}" IsVisible="{Binding UpdateBannerShown}"
+                                VerticalAlignment="Center" Margin="0,0,6,0" FontSize="{StaticResource FontSizeLabel}" ToolTip.Tip="{i:Loc Main.Update.WhatsNewTip}">
+                            <Panel>
+                                <TextBlock Classes="updateInfoLabel" Text="{i:Loc Main.Update.WhatsNew}" />
+                                <TextBlock Classes="icon updateInfoIcon" Text="&#xF02FD;" AutomationProperties.AccessibilityView="Raw" />
+                            </Panel>
+                        </Button>
+                        <Button Name="InstallUpdateButton" Classes="ghost primary" Command="{Binding InstallUpdate}" IsVisible="{Binding UpdateBannerShown}"
+                                VerticalAlignment="Center" Margin="0,0,2,0" ToolTip.Tip="{Binding UpdateText}" />
+                        <Button Name="DismissUpdateButton" Classes="bare" MinWidth="32" MinHeight="32" Command="{Binding DismissUpdateBanner}" IsVisible="{Binding UpdateBannerShown}"
+                                VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,4,0"
+                                ToolTip.Tip="{i:Loc Main.Update.Dismiss}" AutomationProperties.Name="{i:Loc Main.Update.Dismiss}">
+                            <TextBlock Text="&#xF0156;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" AutomationProperties.AccessibilityView="Raw" />
+                        </Button>
+                        <!-- The site connection (account center): hidden while signed out; a click opens Settings, Account -->
+                        <Button Name="AccountLinkButton" Classes="bare" Click="OnOpenAccountCenter" VerticalAlignment="Center" Margin="0,0,8,0"
+                                IsVisible="{Binding AccountLinkVisible}" ToolTip.Tip="{Binding AccountLinkTip}" AutomationProperties.Name="{Binding AccountLinkTip}">
+                            <Border Classes="accountChip" Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}" BorderThickness="1"
+                                    CornerRadius="{StaticResource RadiusPill}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Panel Width="8" Height="8" VerticalAlignment="Center">
+                                        <Ellipse Fill="{StaticResource Positive}" IsVisible="{Binding AccountLinkOk}" />
+                                        <Ellipse Fill="{StaticResource InfoCaution}" IsVisible="{Binding AccountLinkWarn}" />
+                                        <Ellipse Fill="{StaticResource Negative}" IsVisible="{Binding AccountLinkBad}" />
+                                    </Panel>
+                                    <TextBlock Classes="icon accountIcon" Text="&#xF0004;" FontSize="{StaticResource FontSizeLead}" Margin="4,0,0,0"
+                                               VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock Classes="accountText" Text="{Binding AccountLinkShort}" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </Button>
+                    </StackPanel>
+                </Grid>
 
                 <!-- ===== Home ===== -->
                 <pg:OverviewPage Name="PageOverview" Grid.Row="1" />

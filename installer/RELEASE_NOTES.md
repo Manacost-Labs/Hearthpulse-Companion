@@ -1,10 +1,12 @@
 ## Hearthpulse 0.16.0
 
 ### What's new
-- **New look: Graphite.** A clean, square design across both apps, with game icons, a compact match page (decks tab with drawn and played cards, a toolbar to take a screenshot, copy the deck code, favourite and share) and a theme gallery.
-- **Replays that look like the game.** The Replay tab can show your game on the real Hearthstone board, step by step, and stays on the same step when you switch back to the table. The player takes the app's theme and has one compact control bar and keyboard shortcuts (arrows, Shift+arrows, Space, F; ? lists them).
-- **Sign-in that stays signed in.** Sign in with a code on hs-manacost.ru (mail, Telegram, Google, Discord or Yandex). The session renews while you use the app, a short network drop no longer signs you out, and Settings → Account shows until when you are signed in. Connected apps can be seen and turned off in your account on the site.
-- **Updates you can see.** Settings → About shows the version, "Check for updates", the download progress, "What's new" and "Install on exit". Updates still arrive when GitHub is busy, always checked against our signature, and a failed install rolls back.
+- **Graphite interface.** Both desktop apps have a theme gallery, a compact match page, deck details and shortcuts to copy, save and share.
+- **Go from a round to its replay.** Pick a fight on the Rounds tab to watch the recorded combat. Return to the same point in the table or use the arrow keys to step through the 3D view. The table stays available when 3D is unavailable.
+- **Battlegrounds Duos.** Inspect the partner board and confirmed transfers. A label tells you when only a pre-combat snapshot is available. The viewer can use recorded board and bartender skins when included in the available pack. Economy lighting reduces rendering work.
+- **Share a selection.** In History, filter the library, select the cloud button and check the number of replays before you confirm. You can stop the queue. Anyone with a link can watch for up to 180 days, including the visible partner board in Duos. Remove links from the library or your account.
+- **Sign in with a code** at hearthpulse.net. Settings → Account shows your session and expiry date. Temporary connection failures keep your session, and a delayed response cannot overwrite a different sign-in.
+- **Updates.** Settings → About shows the version, progress, release notes and installation options. A failed verification preserves the last verified installer.
 - **Your games in your profile.** Games go to your profile on hearthpulse.net reliably: they wait in a queue when you are offline and are sent later. Settings → Account shows how many were sent and has a switch to stop sending.
 - **Licence.** From this release Hearthpulse comes with an end-user licence agreement: https://github.com/Zulut30/Hearthpulse-Companion/blob/main/LICENSE (also LICENSE.txt next to the app and Settings → About → Licence agreement). It applies to 0.16.0 and later, also when the app updates itself. If you do not agree, turn off automatic updates and keep 0.15.0, or uninstall Hearthpulse.
 - **Collection, Achievements and Recap.** New pages: sets and dust, hero skins, card backs and coins, your achievements and a recap of your month or year. On Windows and Linux they are read from the running game and stay on your computer.

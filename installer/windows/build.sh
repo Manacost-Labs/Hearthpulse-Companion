@@ -30,6 +30,7 @@ if [ "$PART" != preview ]; then
 echo "== Publishing the Windows app (win-x64, self-contained)"
 dotnet publish "$ROOT/src/Hearthpulse.App/Hearthpulse.App.csproj" -c Release -r win-x64 --self-contained true \
   -p:EnableWindowsTargeting=true -p:Version="$VERSION" -o "$WORK/app" -nologo -v q
+python3 -B -I "$ROOT/installer/check_player.py" "$WORK/app/replay-player"
 # Before the manifest, the portable zip and the setup: all three must carry the signed exe.
 bash "$SIGN" "$WORK/app/Hearthpulse.exe"
 
@@ -108,6 +109,7 @@ if [ "$PART" != app ]; then
 echo "== Publishing the cross-platform app preview (win-x64)"
 dotnet publish "$ROOT/src/Hearthpulse.Desktop/Hearthpulse.Desktop.csproj" -c Release -r win-x64 --self-contained true \
   -p:Version="$VERSION" -o "$WORK/preview/Hearthpulse" -nologo -v q
+python3 -B -I "$ROOT/installer/check_player.py" "$WORK/preview/Hearthpulse/replay-player"
 bash "$SIGN" "$WORK/preview/Hearthpulse/Hearthpulse.exe"
 bash "$SIGN" --show "$WORK/preview/Hearthpulse/Hearthpulse.exe"
 cp "$ROOT/installer/windows/notice.txt" "$WORK/preview/Hearthpulse/README.txt"

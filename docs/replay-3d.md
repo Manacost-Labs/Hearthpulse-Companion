@@ -19,17 +19,19 @@ shows the player's page in the system web view. "Open in browser" shows the same
 ## Build
 
 `src/ReplayPlayer.targets` (imported by Hearthpulse.App and Hearthpulse.Desktop) copies the player's dist into
-`replay-player\` on build and on publish. By default the dist is the sibling checkout
-`<repo>\..\hearthpulse-replay\packages\player\dist`; `-p:HpReplayPlayerDist=<folder>` names another one. Without an
-`app.html` there, the app builds as before, without the player: the host does not start the server, the match page has
-no button, and Settings has no card. The build logs this at low importance.
+`replay-player\` on build and on publish. An explicit `-p:HpReplayPlayerDist=<folder>` or the matching environment variable wins.
+Otherwise MSBuild looks for `packages/player/dist` in sibling checkouts of `Prometeusz`
+and then `hearthpulse-replay`. Local development without the player still supports the table.
 
-The installers pack the whole publish folder, so they carry `replay-player\` with no change of their own.
-`release.yml` checks out the player's repository (`Manacost-Labs/Prometeusz`, its `main`; public now) with the run's
-own token, or with the `PROMETEUSZ_TOKEN` secret when it is set (a fine-grained token, Contents: read on that
-repository; needed only if the repository is made private), builds it with Node 22 and hands its dist to the build as
-the `HpReplayPlayerDist` environment variable. When the repository cannot be read, the release is built without the
-player and the run shows a warning. `ci.yml` does not build the player: its tests cover the app without it.
+A release uses the exact Prometeusz commit in the read-only `player` job of `release.yml`.
+The checkout can use a read-only `PROMETEUSZ_TOKEN` for a private repository.
+The job runs Node 22 and `npm ci --ignore-scripts`, builds once, then shares just the
+player files with the installer matrix. No signing key is needed for this job.
+A missing build fails the workflow. Each installer runs `installer/check_player.py`
+against the published directory. It checks the page, its script, styles, decoder and logo,
+rejects unexpected files and compares the bytes to the supplied build.
+For local installers build Prometeusz first (`npm ci`, `npm run build -w @hearthpulse/player`).
+Set `HpReplayPlayerDist` to the absolute path of its `packages/player/dist` in a separate worktree.
 
 ## Folders
 

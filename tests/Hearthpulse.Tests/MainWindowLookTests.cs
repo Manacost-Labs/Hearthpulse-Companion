@@ -122,7 +122,7 @@ public sealed class MainWindowLookTests
         var data = File.ReadAllText(Path.Combine(RepoFiles.Root, "src/Hearthpulse.Presentation/Infrastructure/GameIconData.cs"));
         var glyphs = Regex.Matches(data, "\"(?<icon>[a-z-]+)\" by (?<author>\\w+) \\(https://game-icons\\.net/1x1/").ToList();
         Assert.Equal(Regex.Matches(data, "public const string ").Count, glyphs.Count);
-        foreach (var notice in new[] { "THIRD-PARTY-NOTICES.txt", "installer/windows/notice.txt", "installer/linux/README.txt", "installer/macos/README.txt" })
+        foreach (var notice in new[] { "THIRD-PARTY-NOTICES.txt", "installer/windows/notice.txt", "installer/windows/notice.ru.txt", "installer/linux/README.txt", "installer/macos/README.txt" })
         {
             var text = File.ReadAllText(Path.Combine(RepoFiles.Root, notice));
             Assert.Contains("game-icons.net", text, StringComparison.Ordinal);

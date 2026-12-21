@@ -6,6 +6,11 @@ text a view model builds updates without a restart. Card names are the exception
 (`cache/cards.<locale>.json`, HearthstoneJSON) is loaded once at start, so they switch after a restart, and Settings
 says so under the language choice while the loaded cards are in another language.
 
+The Windows setup wizard uses the system language independently of the app. It has Russian,
+English and Italian controls. Russian Windows shows `installer/windows/notice.ru.txt`, other
+languages use the English notice. The Windows preview archive includes both notices.
+The third-party license texts stay in their original language.
+
 How "auto" and the card language are decided (`AppSettings.InterfaceLanguage()`, `AppSettings.CardLocale()`; the hosts
 set `AppSettings.ClientLocale` from `HearthstoneInstall.DetectLocale` once they found the game):
 

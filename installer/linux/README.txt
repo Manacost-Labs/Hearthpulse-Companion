@@ -130,6 +130,15 @@ HEARTHPULSE.NET ACCOUNT
   and card transfers, without player names or hidden hands. Delete a
   replay in History or on your account page. It expires after 180 days.
 
+3D REPLAYS
+- For local playback the app downloads board files from
+  hearthpulse.net/replay-assets. The base is downloaded in the background
+  outside matches. You can choose a local pack in Settings > Data.
+- When the player needs a card picture it may request its card ID from
+  cdn.hearthpulse.net or api.hs-manacost.ru. The servers see your IP
+  address and the requested file. Playing a local replay does not upload
+  the recording. Only confirming a share creates a public link.
+
 CRASH REPORTS
 - Off by default. A report of an unexpected error goes to hearthpulse.net only
   when you press "Send report" in the error window, or when you turn on

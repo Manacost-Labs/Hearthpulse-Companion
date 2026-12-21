@@ -45,6 +45,10 @@ Set `HpReplayPlayerDist` to the absolute path of its `packages/player/dist` in a
 
 ### The site's pack
 
+The player can request a missing image by card ID from `cdn.hearthpulse.net` or
+`api.hs-manacost.ru`. The local page sends no referrer. Opening a local replay never
+publishes the match. The library asks separately before sharing a game or a selection.
+
 By default the board's pack comes from `https://hearthpulse.net/replay-assets/` through the app's own cache
 (`ReplaySitePack`, `<data>\replay-cache`). The page still asks only the local server for `replay-assets/…`; the server
 answers from the pack on disk when there is one, else from the cache, fetching a missing file from the site first.

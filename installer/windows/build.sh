@@ -96,6 +96,7 @@ python3 -B -I "$ROOT/installer/check_player.py" --published "$WORK/preview/Heart
 bash "$SIGN" "$WORK/preview/Hearthpulse/Hearthpulse.exe"
 bash "$SIGN" --show "$WORK/preview/Hearthpulse/Hearthpulse.exe"
 cp "$ROOT/installer/windows/notice.txt" "$WORK/preview/Hearthpulse/README.txt"
+cp "$ROOT/installer/windows/notice.ru.txt" "$WORK/preview/Hearthpulse/README.ru.txt"
 PREVIEW="$DIST/Hearthpulse-Preview-$VERSION-win-x64.zip"
 rm -f "$PREVIEW"
 (cd "$WORK/preview" && zip -qr -9 "$PREVIEW" Hearthpulse)

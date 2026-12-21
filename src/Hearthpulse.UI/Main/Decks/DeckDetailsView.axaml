@@ -693,7 +693,7 @@
                                         IsVisible="{Binding CardsEmpty, Converter={StaticResource Truthy}}" />
                         <StackPanel IsVisible="{Binding CardsEmpty, Converter={StaticResource Truthy}, ConverterParameter=!}">
                             <Border Classes="tableHead">
-                                <Grid ColumnDefinitions="*,52,96,Auto,76">
+                                <Grid ColumnDefinitions="*,52,96,Auto,88">
                                     <c:SortHeader Text="{i:Loc Deck.Mulligan.Card}" Column="Card" Sort="{Binding CardsSort}" Classes="wide" HorizontalAlignment="Left"
                                                   ToolTip.Tip="{i:Loc Deck.Cards.CardTip}" />
                                     <c:SortHeader Grid.Column="1" Text="{i:Loc Deck.Cards.Games}" Column="Drawn" Sort="{Binding CardsSort}" Classes="num" ToolTip.Tip="{i:Loc Deck.Cards.GamesTip}" />
@@ -707,7 +707,7 @@
                                     <DataTemplate x:DataType="d:DeckCardStatRow">
                                         <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" c:CardLink.CardId="{Binding CardId}" c:CardLink.CardName="{Binding Name}">
                                             <Border Classes="row" Padding="8,8" c:CardPreview.CardId="{Binding CardId}">
-                                                <Grid ColumnDefinitions="*,52,96,Auto,76" RowDefinitions="Auto,Auto">
+                                                <Grid ColumnDefinitions="*,52,96,Auto,88" RowDefinitions="Auto,Auto">
                                                     <ContentControl Classes="cardCell" Content="{Binding}" ContentTemplate="{StaticResource CardCell}" />
                                                     <TextBlock Grid.Column="1" Text="{Binding Drawn}" Classes="num cell" />
                                                     <TextBlock Grid.Column="2" Text="{Binding DrawnWinRate}" Classes="num cell" />

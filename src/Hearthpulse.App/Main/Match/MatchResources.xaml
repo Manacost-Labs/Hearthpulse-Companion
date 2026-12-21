@@ -77,7 +77,7 @@
             <Grid Height="129" Background="Transparent" c:CardPreview.CardId="{Binding CardId}" mt:MatchArrowLayer.Ref="{Binding Ref}" mt:MatchArrowLayer.Anchor="Minion">
                 <Ellipse x:Name="Halo" Margin="-6,-2,-6,10" Fill="{StaticResource Glow}" Visibility="Collapsed" />
                 <Grid x:Name="Body">
-                    <o:MinionToken Face="{Binding Face}" Height="129" Width="86" HorizontalAlignment="Center" />
+                    <o:MinionToken Face="{Binding Face}" Height="117" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     <ContentControl Template="{StaticResource CardBack}" Margin="6,10" Visibility="{Binding CardBack, Converter={StaticResource Vis}}" />
                 </Grid>
                 <Border x:Name="Frame" Margin="-2,3,-2,-1" CornerRadius="40" BorderThickness="2.5" BorderBrush="{StaticResource Accent2}"

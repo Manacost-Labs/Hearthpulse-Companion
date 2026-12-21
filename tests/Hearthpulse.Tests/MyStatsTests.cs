@@ -433,15 +433,9 @@ public sealed class MyStatsBoardTests
     [Fact]
     public void A_board_minion_face_built_from_cards_keeps_base_stats_and_printed_deathrattle()
     {
-        var cards = Hearthpulse.Core.Cards.CardDb.FromCards([new Hearthpulse.Core.Cards.Card
-        {
-            Id = "BG21_001",
-            Name = "Cord Puller",
-            Type = "MINION",
-            Attack = 1,
-            Health = 1,
-            Mechanics = ["DEATHRATTLE"],
-        }]);
+        var cards = Hearthpulse.Core.Cards.CardDb.Parse("enUS", new MemoryStream(System.Text.Encoding.UTF8.GetBytes("""
+            [{"id":"BG21_001","dbfId":1001,"name":"Cord Puller","type":"MINION","attack":1,"health":1,"mechanics":["DEATHRATTLE"]}]
+            """)));
         var face = Hearthpulse.Core.Battlegrounds.MinionFaces.Build(cards, "BG21_001", 5, 4, true, Hearthpulse.Core.Battlegrounds.FaceMarks.None);
         var minion = new Hearthpulse.UI.Main.BoardMinionRow("BG21_001", "Cord Puller", 5, 4, Golden: true) { Face = face };
 

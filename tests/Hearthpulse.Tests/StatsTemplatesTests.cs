@@ -197,7 +197,7 @@ public sealed class StatsTemplatesTests
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
 
-            var presenter = chart.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Single();
+            var presenter = chart.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Single(p => p.Content is BgGamePoint);
             Assert.True(presenter.Bounds.Width <= 352.1, $"hover card {presenter.Bounds.Width}");
 
             var tokens = presenter.GetVisualDescendants().OfType<MinionToken>().ToList();

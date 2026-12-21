@@ -88,7 +88,7 @@ public sealed class StatsTemplatesWpfTests
         view.Arrange(new Rect(0, 0, 352, 250));
         view.UpdateLayout();
 
-        var presenter = Descendants<ContentPresenter>(chart).Single();
+        var presenter = Descendants<ContentPresenter>(chart).Single(p => p.Content is BgGamePoint);
         Assert.True(presenter.ActualWidth <= 352.1, $"hover card {presenter.ActualWidth}");
 
         var tokens = Descendants<MinionToken>(presenter).ToList();

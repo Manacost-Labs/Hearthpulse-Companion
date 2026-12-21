@@ -112,10 +112,15 @@ public sealed partial class DeckDetailsViewModel
         // Personal mulligan and card numbers, next to the archetype's community mulligan when there is one.
         var metaCards = archetype?.Mulligan.ToDictionary(c => c.CardId, StringComparer.Ordinal) ?? new Dictionary<string, MetaMulliganCard>();
         var cardStats = DeckDetails.Cards(family, games, cards);
+        var cardBaseline = DeckDetails.CardBaseline(games);
         var cardRows = cardStats.Select(c =>
             {
                 var card = cards.Get(c.DbfId);
                 var m = metaCards.GetValueOrDefault(c.CardId);
+                // A rate over a few games is noise: the card table says nothing of a card under the small sample.
+                var enough = c.WhenDrawn.Games >= DeckDetails.SmallSample;
+                var points = enough ? DeckDetails.Points(c.WhenDrawn.WinRate, cardBaseline) : null;
+                var playedRate = c.WhenPlayed.Games >= DeckDetails.SmallSample ? c.WhenPlayed.WinRate : null;
                 var numbers = new DeckCardNumbers(
                     c.Offered,
                     c.Offered > 0 ? c.KeepRate : null,
@@ -125,16 +130,15 @@ public sealed partial class DeckDetailsViewModel
                     m?.InHandWinRate,
                     c.WhenDrawn.Games,
                     c.WhenDrawn.WinRate,
-                    c.WhenPlayed.Games,
-                    c.WhenPlayed.WinRate,
-                    c.AveragePlayTurn);
+                    playedRate,
+                    points);
                 return new DeckCardStatRow(
                     c.CardId,
                     card?.Name ?? c.CardId,
                     card?.Cost ?? 0,
                     c.Copies > 0 ? $"×{c.Copies}" : Loc.T("Deck.Mulligan.OtherVersion"),
                     c.Offered < DeckDetails.SmallSample,
-                    c.WhenDrawn.Games < DeckDetails.SmallSample,
+                    !enough,
                     c.Offered.ToString(CultureInfo.CurrentCulture),
                     Percent(c.KeepRate),
                     Percent(c.WhenKept.WinRate),
@@ -145,14 +149,13 @@ public sealed partial class DeckDetailsViewModel
                     m is null ? "—" : Percent(m.InHandWinRate),
                     c.WhenDrawn.Games.ToString(CultureInfo.CurrentCulture),
                     Percent(c.WhenDrawn.WinRate),
-                    Sign(c.WhenDrawn.WinRate, deckRate),
-                    c.WhenPlayed.Games.ToString(CultureInfo.CurrentCulture),
-                    Percent(c.WhenPlayed.WinRate),
-                    Sign(c.WhenPlayed.WinRate, deckRate),
-                    c.AveragePlayTurn is { } t ? t.ToString("0.0", CultureInfo.CurrentCulture) : "—") { Numbers = numbers };
+                    Percent(playedRate),
+                    PointsText(points),
+                    DeckDetails.Verdict(points)) { Numbers = numbers };
             })
             .ToList();
         cardRows = Marked(cardRows);
+        var tableRows = cardRows.Where(r => !r.FewDrawn).ToList();
         // The main version's list, as the tracker shows it, and its curve (cost 7 and up share the last bar).
         var deckList = cardStats.Where(c => c.Copies > 0)
             .Select(c => (Stat: c, Card: cards.Get(c.DbfId)))
@@ -187,9 +190,13 @@ public sealed partial class DeckDetailsViewModel
             + " " + (archetype is not null && metaCards.Count > 0
                 ? Loc.F("Deck.Mulligan.Meta", archetype.Name, metaFits!.Source)
                 : metaFits is null ? Loc.T("Deck.Mulligan.NeedsMeta") : Loc.T("Deck.Mulligan.NoMetaData"));
-        var cardsNote = dataGames == 0
+        var cardsIntro = CardsIntroText(dataGames, games.Count, cardBaseline);
+        var cardsEmpty = dataGames == 0
             ? Loc.T("Deck.Cards.NoData")
-            : Loc.F("Deck.Cards.Note", Percent(deckRate));
+            : tableRows.Count == 0 ? Loc.P("Deck.Cards.TooFew", DeckDetails.SmallSample) : string.Empty;
+        // The cards the table leaves out: those of the deck (or drawn at all) that were in hand too rarely to judge.
+        var leftOut = cardStats.Count(c => c.WhenDrawn.Games < DeckDetails.SmallSample && (c.Copies > 0 || c.WhenDrawn.Games > 0));
+        var cardsFootnote = leftOut == 0 || tableRows.Count == 0 ? string.Empty : Loc.P("Deck.Cards.Hidden", leftOut, DeckDetails.SmallSample);
 
         var main = family.Main;
         var versionRows = family.Versions.Select(v =>
@@ -255,10 +262,13 @@ public sealed partial class DeckDetailsViewModel
             Matchups = matchupRows;
             Raise(nameof(SortedByWinRate));
             CardRows = cardRows;
+            _cardTableRows = tableRows;
             MulliganRows = MulliganSort.Apply(cardRows, (r, c) => r.SortValue(c));
-            PerformanceRows = CardsSort.Apply(cardRows, (r, c) => r.SortValue(c));
+            PerformanceRows = CardsSort.Apply(tableRows, (r, c) => r.SortValue(c));
             MulliganNote = mulliganNote;
-            CardsNote = cardsNote;
+            CardsIntro = cardsIntro;
+            CardsEmpty = cardsEmpty;
+            CardsFootnote = cardsFootnote;
             ShowOpenDiffs(versionRows, suggestionRows);
             _dismissed = dismissed;
             RefreshCandidates();
@@ -267,17 +277,31 @@ public sealed partial class DeckDetailsViewModel
     }
 
     /// <summary>
-    /// The cards with their best and worst win rates flagged, per column, among the cards seen often enough
-    /// (<see cref="DeckDetails.SmallSample"/> mulligans for the mulligan columns, draws for the card columns).
+    /// The cards with their best and worst mulligan win rates flagged, per column, among the cards offered often enough
+    /// (<see cref="DeckDetails.SmallSample"/> times). The card table has no such flags: its last column says it in points.
     /// </summary>
     private static List<DeckCardStatRow> Marked(List<DeckCardStatRow> rows)
     {
         var kept = TableSort.BestAndWorst(rows, r => r.Numbers.KeptWinRate, r => !r.FewMulligan);
         var replaced = TableSort.BestAndWorst(rows, r => r.Numbers.ReplacedWinRate, r => !r.FewMulligan);
-        var drawn = TableSort.BestAndWorst(rows, r => r.Numbers.DrawnWinRate, r => !r.FewDrawn);
-        var played = TableSort.BestAndWorst(rows, r => r.Numbers.PlayedWinRate, r => !r.FewDrawn);
-        return rows.Select((r, i) => r with { KeptMark = kept[i], ReplacedMark = replaced[i], DrawnMark = drawn[i], PlayedMark = played[i] }).ToList();
+        return rows.Select((r, i) => r with { KeptMark = kept[i], ReplacedMark = replaced[i] }).ToList();
     }
+
+    /// <summary>The line over the card table: its purpose, then the win rate it is measured against (of the games that saved their cards, when those are fewer than all).</summary>
+    private static string CardsIntroText(int dataGames, int games, double? baseline) => baseline is not { } rate
+        ? Loc.T("Deck.Cards.Intro")
+        : Loc.T("Deck.Cards.Intro") + " " + (dataGames == games
+            ? Loc.F("Deck.Cards.Baseline", Percent(rate))
+            : Loc.P("Deck.Cards.BaselineData", dataGames, Percent(rate)));
+
+    /// <summary>"+11", "−4" or "0": the points of <see cref="DeckDetails.Points"/> with the minus sign as the rest of the page writes it; "—" with none.</summary>
+    private static string PointsText(int? points) => points switch
+    {
+        null => "—",
+        > 0 => "+" + points.Value.ToString(CultureInfo.CurrentCulture),
+        < 0 => "−" + (-points.Value).ToString(CultureInfo.CurrentCulture),
+        _ => "0",
+    };
 
     /// <summary>Card differences as tiles: added cards first, then the ones taken out.</summary>
     private static List<CardDiffRow> DiffRows(IReadOnlyList<CardDelta> deltas, CardDb cards) => deltas

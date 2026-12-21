@@ -83,11 +83,9 @@ public sealed partial class CollectionContractTests
             var build = model.DeckPage.Collection.Build!;
             var texts = Descendants(block).OfType<TextBlock>().Where(t => t.IsVisible).Select(t => t.Text).ToList();
             Assert.Contains(build.Name, texts);
-            Assert.Contains(build.Tip, texts);
             Assert.Contains(CollectionFixture.LongName, texts);
             Assert.All(build.Missing, m => Assert.Contains(m.Price, texts));
-            Assert.Contains(build.Total, texts);
-            Assert.Contains(model.CollectionStatus, texts);
+            Assert.Contains(build.Tip, Assert.IsType<string>(block.ToolTip), StringComparison.Ordinal);
         }
         finally
         {

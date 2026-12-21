@@ -71,7 +71,6 @@ public sealed class DeckLookContractTests
         Assert.StartsWith(Hearthpulse.App.Overlay.OverlayViewModel.ClassName("MAGE") + " · ", subtitle);
         Assert.Contains(Loc.F("Deck.LastPlayed", string.Empty).Trim(), subtitle);
         Assert.False((bool)model.MulliganAllColumns);
-        Assert.False((bool)model.CardsAllColumns);
 
         // Six cards: 0 at cost 0, 2 at cost 1, 3 at cost 2, the 9-drop in 7+ (the tallest bar is 1.0).
         var curve = ((IEnumerable<object>)model.Curve).Cast<dynamic>().ToList();

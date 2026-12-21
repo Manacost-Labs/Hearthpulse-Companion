@@ -1,0 +1,20 @@
+{
+  "Deck.Cards.Intro": "How often you win with each card in your hand, against the deck as a whole.",
+  "Deck.Cards.Baseline": "Deck win rate: {0}.",
+  "Deck.Cards.BaselineData": "Deck win rate over {0} game with card data: {1}.|Deck win rate over {0} games with card data: {1}.",
+  "Deck.Cards.CardTip": "Click to sort by cost, then name. Click any column head to sort by it, again for the other way round",
+  "Deck.Cards.Games": "Games",
+  "Deck.Cards.GamesTip": "Games the card was in your hand: in the opening hand after the mulligan, or drawn later. The more games, the more the numbers to the right can be trusted",
+  "Deck.Cards.InHand": "Win rate if in hand",
+  "Deck.Cards.InHandTip": "Your win rate in games where the card was in your hand",
+  "Deck.Cards.WhenPlayed": "Win rate if played",
+  "Deck.Cards.WhenPlayedTip": "Your win rate in games where you played the card. A dash: played fewer than 5 times",
+  "Deck.Cards.VsDeck": "Difference",
+  "Deck.Cards.VsDeckTip": "Points your win rate with the card in hand stands above (+) or below (−) the deck's. From 5 points it is clear: an arrow up or down. Over few games it can be chance",
+  "Deck.Cards.VsDeckUp": "Clearly above the deck's win rate",
+  "Deck.Cards.VsDeckDown": "Clearly below the deck's win rate",
+  "Deck.Cards.Hidden": "{0} card is hidden: it was in hand in fewer than {1} games, too few to judge.|{0} cards are hidden: they were in hand in fewer than {1} games, too few to judge.",
+  "Deck.Cards.TooFew": "Not enough games yet: no card has been in your hand in at least {0} game. Play this deck more and the table fills in on its own.|Not enough games yet: no card has been in your hand in at least {0} games. Play this deck more and the table fills in on its own.",
+
+  "Deck.Collection.More": "and {0} more card|and {0} more cards"
+}

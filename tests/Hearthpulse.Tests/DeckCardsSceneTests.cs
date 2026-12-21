@@ -9,7 +9,7 @@ namespace Hearthpulse.Tests;
 public sealed class DeckCardsSceneTests
 {
     /// <summary>Seven costs with four cards each (a third of them neutral, none legendary), and the Mage hero a deck code needs.</summary>
-    private static CardDb SceneCards()
+    internal static CardDb SceneCards()
     {
         var cards = Enumerable.Range(0, 28).Select(i => new
         {

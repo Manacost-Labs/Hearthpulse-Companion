@@ -108,18 +108,7 @@
   "Deck.Mulligan.NoMetaData": "The meta has no mulligan data for this list.",
 
   "Deck.Cards.Title": "Card performance",
-  "Deck.Cards.Drawn": "In hand",
-  "Deck.Cards.DrawnTip": "Games you had it in hand (a kept opening card counts)",
-  "Deck.Cards.WrDrawn": "Win rate if in hand",
-  "Deck.Cards.WrTip": "Your win rate in those games. Green: 5 points or more above the deck's win rate, red: as far below",
-  "Deck.Cards.Played": "Played",
-  "Deck.Cards.PlayedTip": "Games you played it from hand",
-  "Deck.Cards.WrPlayed": "Win rate if played",
-  "Deck.Cards.AvgTurn": "Average turn",
-  "Deck.Cards.AvgTurnTip": "The turn you first played it, on average",
-  "Deck.Cards.FewTip": "Few games: drawn too rarely to tell",
   "Deck.Cards.NoData": "Cards drawn and played are saved from now on.",
-  "Deck.Cards.Note": "Win rates are coloured against the deck's {0}.",
 
   "Deck.Recent.Title": "Recent games",
   "Deck.Recent.ShowInHistory": "Show in History",

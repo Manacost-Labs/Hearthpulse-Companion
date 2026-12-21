@@ -4,6 +4,7 @@ using Hearthpulse.App.Controls;
 using Hearthpulse.UI.Controls;
 #endif
 using Hearthpulse.Core.Constructed;
+using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Stats;
 using Hearthpulse.Core;
 
@@ -79,8 +80,10 @@ public sealed record DeckListRow(string CardId, string Name, int Cost, string Ra
 }
 
 /// <summary>
-/// One card in the mulligan and card tables. Signs colour a win rate against the deck's own (+1 above, -1 below);
-/// marks flag the best (+1) and the worst (-1) card of a column among the cards with enough games.
+/// One card in the mulligan and card tables. In the mulligan table signs colour a win rate against the deck's own (+1
+/// above, -1 below) and marks flag the best (+1) and the worst (-1) card of a column among the cards with enough games. In
+/// the card table <see cref="VsDeck"/> says how far the win rate with the card in hand stands from the deck's, and
+/// <see cref="VsDeckSign"/> calls out five points either way.
 /// </summary>
 public sealed record DeckCardStatRow(
     string CardId,
@@ -99,11 +102,9 @@ public sealed record DeckCardStatRow(
     string MetaWinRate,
     string Drawn,
     string DrawnWinRate,
-    int DrawnSign,
-    string Played,
     string PlayedWinRate,
-    int PlayedSign,
-    string AverageTurn) : IImmutableView
+    string VsDeck,
+    int VsDeckSign) : IImmutableView
 {
     /// <summary>The raw numbers behind the columns, for sorting and the bars (null: no value).</summary>
     public DeckCardNumbers Numbers { get; init; } = DeckCardNumbers.None;
@@ -111,10 +112,6 @@ public sealed record DeckCardStatRow(
     public int KeptMark { get; init; }
 
     public int ReplacedMark { get; init; }
-
-    public int DrawnMark { get; init; }
-
-    public int PlayedMark { get; init; }
 
     public bool KeptBest => KeptMark > 0;
 
@@ -124,16 +121,20 @@ public sealed record DeckCardStatRow(
 
     public bool ReplacedWorst => ReplacedMark < 0;
 
-    public bool DrawnBest => DrawnMark > 0;
-
-    public bool DrawnWorst => DrawnMark < 0;
-
-    public bool PlayedBest => PlayedMark > 0;
-
-    public bool PlayedWorst => PlayedMark < 0;
-
     /// <summary>Share of the opening hands with the card that kept it (0..1), for the keep bar.</summary>
     public double KeepFraction => Numbers.KeepRate ?? 0;
+
+    /// <summary>A card well above the deck's win rate (the green plate).</summary>
+    public bool VsDeckUp => VsDeckSign > 0;
+
+    /// <summary>A card well below the deck's win rate (the red plate).</summary>
+    public bool VsDeckDown => VsDeckSign < 0;
+
+    /// <summary>The call-out's icon beside <see cref="VsDeck"/>: up for a card well above the deck, down for one well below, none between (the colour never stands alone).</summary>
+    public string VsDeckGlyph => VsDeckSign switch { > 0 => "\U000F0535", < 0 => "\U000F0533", _ => string.Empty };
+
+    /// <summary>What the call-out says, for its tip and a screen reader; null for a card near the deck's win rate (no tip at all).</summary>
+    public string? VsDeckTip => VsDeckSign switch { > 0 => Loc.T("Deck.Cards.VsDeckUp"), < 0 => Loc.T("Deck.Cards.VsDeckDown"), _ => null };
 
     /// <summary>The value of a sortable column of <see cref="DeckDetailsViewModel.MulliganSort"/> or <see cref="DeckDetailsViewModel.CardsSort"/>.</summary>
     internal IComparable? SortValue(string column) => column switch
@@ -146,15 +147,18 @@ public sealed record DeckCardStatRow(
         "MetaKept" => Numbers.MetaKeep,
         "MetaWinRate" => Numbers.MetaWinRate,
         "Drawn" => Numbers.Drawn,
-        "DrawnWinRate" => Numbers.DrawnWinRate,
-        "Played" => Numbers.Played,
+        // The gap to the deck's win rate is the same order as the win rate itself, with the ties of whole points told apart.
+        "DrawnWinRate" or "VsDeck" => Numbers.DrawnWinRate,
         "PlayedWinRate" => Numbers.PlayedWinRate,
-        "AverageTurn" => Numbers.AverageTurn,
         _ => null,
     };
 }
 
-/// <summary>A card's mulligan and card numbers as numbers (rates 0..1; null where there is none).</summary>
+/// <summary>
+/// A card's mulligan and card numbers as numbers (rates 0..1; null where there is none, or too few games to tell). The
+/// win rate with the card played is null from fewer than <see cref="DeckDetails.SmallSample"/> plays, and
+/// <paramref name="VsDeck"/> is the points of <see cref="DeckDetails.Points"/>.
+/// </summary>
 public sealed record DeckCardNumbers(
     int Offered,
     double? KeepRate,
@@ -164,11 +168,10 @@ public sealed record DeckCardNumbers(
     double? MetaWinRate,
     int Drawn,
     double? DrawnWinRate,
-    int Played,
     double? PlayedWinRate,
-    double? AverageTurn) : IImmutableView
+    int? VsDeck) : IImmutableView
 {
-    public static DeckCardNumbers None { get; } = new(0, null, null, null, null, null, 0, null, 0, null, null);
+    public static DeckCardNumbers None { get; } = new(0, null, null, null, null, null, 0, null, null, null);
 }
 
 /// <summary>A card whose copies differ between two lists: its tile, name and "+2" / "−1" (the sign colours it).</summary>

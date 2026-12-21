@@ -1253,17 +1253,6 @@
         </Setter>
     </Style>
 
-    <!-- ===== A flat section (Graphite, from the settings pass; review 11 made it the theme's): no box, a 1 px line over it,
-         the muted heading under the line. Same as the Avalonia Border.settingsSection. ===== -->
-    <Style x:Key="SettingsSection" TargetType="Border">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
-        <Setter Property="BorderThickness" Value="0,1,0,0" />
-        <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="Padding" Value="0,16,0,8" />
-        <Setter Property="SnapsToDevicePixels" Value="True" />
-    </Style>
-
     <!-- ===== Art beside words (Graphite, from the setup wizard; review 11 made it the theme's): a flat art panel, art at
          the edge and the words on the calm surface. Same as the Avalonia Border.artPanel. ===== -->
     <Style x:Key="ArtPanel" TargetType="Border">

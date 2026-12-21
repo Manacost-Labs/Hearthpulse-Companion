@@ -1183,16 +1183,6 @@
         <Setter Property="Opacity" Value="0.45" />
     </Style>
 
-    <!-- ===== A flat section (Graphite, from the settings pass; review 11 made it the theme's): no box, a 1 px line over it,
-         the muted heading under the line; no corners for .rounded either. Same as the WPF SettingsSection. ===== -->
-    <Style Selector="Border.settingsSection">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
-        <Setter Property="BorderThickness" Value="0,1,0,0" />
-        <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="Padding" Value="0,16,0,8" />
-    </Style>
-
     <!-- ===== Art beside words (Graphite, from the setup wizard; review 11 made it the theme's): a flat art panel, art at
          the edge and the words on the calm surface. Same as the WPF ArtPanel. ===== -->
     <Style Selector="Border.artPanel">

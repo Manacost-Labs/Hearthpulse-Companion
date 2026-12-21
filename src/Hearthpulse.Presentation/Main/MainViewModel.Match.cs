@@ -189,7 +189,9 @@ public sealed partial class MainViewModel
 
         MatchPage.Show(page, keepPosition, keepTab);
         MatchPage.SetFights(fights, cards, Background);
-        _openMatchHero = page.Header.Local.HeroCardId;
+        // An empty banner id would show the last game's hero, even from a different mode.
+        _openMatchHero = page.Header.Local.HeroCardId is { Length: > 0 } hero ? hero
+            : page.Header.Opponent.HeroCardId is { Length: > 0 } opponent ? opponent : PageHeroes.Innkeeper;
         RaisePageHero();
         var (replay, card, built) = MatchReplayOf(key, page.Game);
         // The shelf can still be reading headers when the page has already loaded the recording.
@@ -204,14 +206,12 @@ public sealed partial class MainViewModel
         RefreshMatchProfile();
         if (built && card is { FileName: { } file })
         {
-            // A card made for the header (the library shows another tab or filter): whether its file is there and starred.
             await FillHeaderCardAsync(card, file).ConfigureAwait(true);
         }
 
         return true;
     }
 
-    /// <summary>The file, the star and the site link of a card made for the match header, read off the UI thread.</summary>
     private async Task FillHeaderCardAsync(LibraryCard card, string file)
     {
         var files = LibraryFiles;
@@ -230,7 +230,7 @@ public sealed partial class MainViewModel
     /// The opened game's replay file name (its bookmarks are kept by it) and its library card (the header's star and
     /// Share): a History game's file, or a Saved or Imported file opened without a History row.
     /// </summary>
-    /// <returns>Built: the card was made here, not found among the library's (its file and star are still to read).</returns>
+    /// <returns>Built: the card was made here, not found among the library's.</returns>
     private (string? Replay, LibraryCard? Card, bool Built) MatchReplayOf(string key, Core.Data.GameRecord game)
     {
         if (key.StartsWith(Core.Replay.MatchPage.FileKeyPrefix, StringComparison.Ordinal))

@@ -199,6 +199,21 @@ public sealed class MatchHeaderToolsTests : IDisposable
     }
 
     [Fact]
+    public async Task An_unknown_local_hero_never_borrows_the_last_games_banner()
+    {
+        var main = Main();
+        main.PageShown("History");
+        var game = MatchTimelineTests.Game(null) with
+        {
+            HeroCardId = "", PlayerClass = "", DeckCode = null, OpponentHeroCardId = "HERO_03cd",
+        };
+        main.History.Add(game);
+        Assert.True(await main.OpenMatchPageAsync(game.Key));
+        Assert.Equal("HERO_03cd", main.PageHero);
+        Assert.Empty(main.MatchPage.Header!.Local.HeroCardId);
+    }
+
+    [Fact]
     public async Task Recent_rows_on_home_and_the_deck_page_open_the_match_even_without_a_recording()
     {
         var main = Main();

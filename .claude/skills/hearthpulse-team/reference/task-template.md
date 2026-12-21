@@ -45,7 +45,7 @@ Ground rules из `CLAUDE.md` — «конституция» проекта: к�
 
 ## Пакеты работ
 
-### P1 · <роль> · ветка `claude/<slug>-<pkg>` · worktree `D:\HeartLens-main\wt-<slug>-<pkg>`
+### P1 · <роль> · ветка `claude/<slug>-<pkg>` · worktree `D:\Hearthpulse\wt-<slug>-<pkg>`
 
 - Цель пакета: …
 - Владеет файлами: … (новый / существующий)

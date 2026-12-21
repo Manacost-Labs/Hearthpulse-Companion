@@ -41,7 +41,7 @@ Discover со статистикой выбора, гайд по муллига�
 
 ### 2.1. Свежесть локальных источников
 
-- Сайт: `D:\HeartLens-main\reference\repos\HeartPulse` — `main` @ `d1448f0` от 2026-10-23, **устарел**. На GitHub
+- Сайт: `D:\Hearthpulse\reference\repos\HeartPulse` — `main` @ `d1448f0` от 2026-10-23, **устарел**. На GitHub
   `Manacost-Labs/HeartPulse` `main` @ `37f0b795` от 2026-11-11. Нужный серверный код читал в worktree
   `HeartPulse-wt-crash-reports` (ветка слита как PR #352 2026-11-06) и сверял со списком PR через `gh`.
 - API данных: `reference/repos/api.kolodahearthstone.com` @ `0e78c71` от 2026-10-21; на GitHub последний коммит

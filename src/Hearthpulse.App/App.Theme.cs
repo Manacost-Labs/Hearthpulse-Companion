@@ -82,15 +82,14 @@ public partial class App
             }
         }
 
-        var oldOverlay = _overlay;
-        _overlay = CreateOverlay();
-        if (oldOverlay is not null)
+        if (_overlay is { } oldOverlay)
         {
+            _overlay = CreateOverlay();
             _overlay.Suppressed = oldOverlay.Suppressed;
             oldOverlay.Close();
+            _overlay.Show();
         }
 
-        _overlay.Show();
         _stream?.Recreate();
     }
 

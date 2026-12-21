@@ -520,9 +520,10 @@
                                             IsVisible="{Binding ResultKey, Converter={StaticResource Truthy}}">
                                         <TextBlock Text="{Binding Action}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
                                     </Border>
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Classes="caption" MaxWidth="260" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    <!-- The action first, the detail in what it leaves: the picked hero is never cut for the ones passed over -->
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Action}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Action}" />
+                                    <TextBlock Text="{Binding Detail}" Classes="caption" Margin="10,0,0,0" VerticalAlignment="Center" TextAlignment="Right"
                                                TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
-                                    <TextBlock Text="{Binding Action}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Action}" />
                                 </DockPanel>
                             </Border>
                             <!-- The step's choice in the game: Discover, trinket, quest (the hero choice is on top) -->

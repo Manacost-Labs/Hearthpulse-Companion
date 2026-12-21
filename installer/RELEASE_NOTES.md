@@ -1,7 +1,7 @@
 ## Hearthpulse 0.16.0
 
 ### Что нового
-- Встроенный 3D-реплей открывается на нужном бою. На вкладке «Раунды» нажмите «Показать в реплее». Можно вернуться к таблице и продолжить с того же шага.
+- На вкладке «Раунды» нажмите «Показать в реплее». Откроется начало боя в выбранном режиме. По умолчанию это «Таблица». Выберите «3D-стол», чтобы посмотреть бой на доске.
 - В Дуо переключайтесь на доску напарника. Если сохранился только снимок до боя, плеер так и покажет. Передачи карт видны, когда их подтверждает запись.
 - В библиотеке выберите фильтр и нажмите «На сайт». Проверьте число реплеев перед публикацией. Очередь можно остановить. Ссылки действуют до 180 дней. Каждый, у кого есть ссылка, увидит и записанную доску напарника.
 - В новом интерфейсе появились темы, вход по коду и подробности обновления. Симулятор точнее учитывает магнетизм, перерождение и многослойные щиты.
@@ -12,9 +12,9 @@
 - Try Graphite themes, sign in with a code and see update progress in Settings. Combat odds now account for more magnetic effects, Reborn and shield charges.
 
 ### Using replays
-- The first 3D view downloads board files and card art as needed. Viewing a local replay never publishes it. Without WebGL 2 or a supported web view, use the table. On Linux the embedded board needs WebKitGTK.
+- After 60 seconds outside a game, the app can download the base board files in the background. Card art loads on demand. Viewing a local replay never publishes it. Without WebGL 2 or a supported web view, use the table. On Linux the embedded board needs WebKitGTK.
 - The player uses available board and bartender skins from the recording. Economy lighting reduces GPU load. A snapshot cannot recover hidden cards or events that were never recorded.
-- Windows setup now waits for the installed copy to close. A failed verification preserves the last verified installer.
+- Close the installed copy when prompted by Windows setup. Silent setup stops if the executable is busy. A failed verification preserves the last verified installer.
 
 ### Account and settings
 - Temporary outages keep your session. A delayed response cannot overwrite a different sign-in.
@@ -33,7 +33,7 @@
 - Cleaner screens: overlay panels fit the screen at a large overlay size, counters sit lower, under the opponent's panel, and empty tiers are gone from the tier lists.
 
 ### Faster
-- The installed Windows app can download just the files that changed since 0.15.0. If the installation differs from the original, it uses the full setup.
+- The installed Windows app can download just the files that changed since 0.15.0. If a listed file has changed or the path of a new file is already in use, the app falls back to full setup.
 - The combat simulator runs fights on several threads and warms up when a Battlegrounds game starts.
 - The Arena, Tavern Brawl and Settings pages are built when you first open them; Settings shows its open tab first and builds the others in the background.
 - Themes apply faster, and card art already in memory is not decoded again.

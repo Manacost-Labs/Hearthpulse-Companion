@@ -252,15 +252,23 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 
-; The delta list is kept across upgrades and can outlive the version that wrote it.
-; $0 is the open list, $1 a complete line. Reject an empty, absolute or ambiguous component,
-; a wildcard, an alternate stream and any reparse point. Directory entries end with a slash.
+; Both the compiled file list and the delta receipt use the same path rules as delta.py.
+; $0 is the open receipt. $1 is relative, with a final backslash only on directories.
+; Never follow a folder link, even when removing a file from the original setup.
 Function un.RemoveRecordedPath
   StrLen $2 $1
-  ${If} $2 == 0
-  ${OrIf} $2 > 201
+  StrCpy $6 $1 1 -1
+  ${If} $6 == "\"
+    IntOp $2 $2 - 1
+  ${EndIf}
+  ${If} $2 <= 0
+  ${OrIf} $2 > 200
     Return
   ${EndIf}
+  System::Call 'kernel32::GetFileAttributesW(w "$INSTDIR") i .r6'
+  IntOp $6 $6 & 0x400
+  StrCmp $6 0 0 skipPath
+  StrCpy $9 ""
   StrCpy $3 0
   StrCpy $5 ""
   StrCpy $7 "\"
@@ -273,19 +281,50 @@ Function un.RemoveRecordedPath
       ${EndIf}
       Goto checkPart
     ${EndIf}
-    StrCmp $4 ":" skipPath
-    StrCmp $4 "/" skipPath
-    StrCmp $4 "*" skipPath
-    StrCmp $4 "?" skipPath
     ${If} $7 == "\"
       StrCmp $4 "\" skipPath
       StrCmp $4 " " skipPath
     ${EndIf}
     StrCmp $4 "\" checkPart
+    StrCpy $R0 0
+  checkLetter:
+    StrCpy $R1 "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._+ -" 1 $R0
+    StrCmp $R1 "" skipPath
+    StrCmpS $R1 $4 validLetter
+    IntOp $R0 $R0 + 1
+    Goto checkLetter
+  validLetter:
+    StrCpy $9 "$9$4"
     Goto appendLetter
   checkPart:
     StrCmp $7 "." skipPath
     StrCmp $7 " " skipPath
+    ; A device name is reserved with any extension. Inspect up to the first dot.
+    StrCpy $R1 ""
+    StrCpy $R0 0
+  deviceStem:
+    StrCpy $R2 $9 1 $R0
+    StrCmp $R2 "." checkDevice
+    StrCmp $R2 "" checkDevice
+    StrCpy $R1 "$R1$R2"
+    IntOp $R0 $R0 + 1
+    IntCmp $R0 5 allowedPart deviceStem allowedPart
+  checkDevice:
+    StrCmp $R1 "CON" skipPath
+    StrCmp $R1 "PRN" skipPath
+    StrCmp $R1 "AUX" skipPath
+    StrCmp $R1 "NUL" skipPath
+    StrCpy $R2 $R1 3
+    ${If} $R2 == "COM"
+    ${OrIf} $R2 == "LPT"
+      StrCpy $R2 $R1 1 3
+      ${If} $R2 >= 1
+      ${AndIf} $R2 <= 9
+        Return
+      ${EndIf}
+    ${EndIf}
+  allowedPart:
+    StrCpy $9 ""
     System::Call 'kernel32::GetFileAttributesW(w "$INSTDIR\$5") i .r6'
     IntOp $6 $6 & 0x400 ; FILE_ATTRIBUTE_REPARSE_POINT, also set for INVALID_FILE_ATTRIBUTES
     StrCmp $6 0 0 skipPath
@@ -363,17 +402,24 @@ Section "un.$(UnSecAppName)" UnSecApp
   ClearErrors
   FileOpen $0 "$INSTDIR\uninstall-extra.txt" r
   ${IfNot} ${Errors}
+    StrCpy $8 0
     ${Do}
       ClearErrors
       FileRead $0 $1
       ${If} ${Errors}
         ${ExitDo}
       ${EndIf}
-      ; Both writers append a newline. A partial write or an oversized line is not a path.
+      ; A buffer-sized chunk is not a new path. Discard its continuation up to the
+      ; next newline and resume with the following complete entry.
       StrCpy $2 $1 1 -1
       ${If} $2 != "$\n"
-        ${ExitDo}
+        StrCpy $8 1
+        ${Continue}
       ${EndIf}
+      StrCmp $8 0 skipContinuation
+      StrCpy $8 0
+      ${Continue}
+    skipContinuation:
       StrCpy $1 $1 -1
       StrCpy $2 $1 1 -1
       ${If} $2 == "$\r"

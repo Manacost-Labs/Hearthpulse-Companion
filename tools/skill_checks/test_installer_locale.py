@@ -63,4 +63,6 @@ class SetupTextTests(unittest.TestCase):
         check = script.split("Function un.RemoveRecordedPath\n", 1)[1].split("FunctionEnd", 1)[0]
         self.assertIn("GetFileAttributesW", check)
         self.assertIn("0x400", check)
+        self.assertIn("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._+ -", check)
+        self.assertIn("skipContinuation", section)
         self.assertNotIn("RMDir /r", check)

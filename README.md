@@ -114,8 +114,9 @@ first start Hearthpulse turns on the Hearthstone logs it needs; restart the game
 </details>
 
 **The installed Windows app checks for updates.** The app checks each download against the release checksum and
-the project's signature. When an installation matches the previous version, it can download just the changed
-files. Otherwise it uses the full setup. Close the installed copy before running setup by hand.
+the project's signature. When the previous version's listed files match and the new paths are free, the app can
+download just the changed files. Otherwise it uses the full setup. Close the installed copy before running
+setup by hand.
 
 **For 3D replays** you need WebGL 2 and a supported web view (WebView2 on Windows, WKWebView on macOS and
 WebKitGTK on Linux). You can still read the turn table without 3D. See [3D replays](docs/replay-3d.md) for
@@ -125,7 +126,8 @@ cache locations, offline use and troubleshooting.
 
 - The app keeps your history and settings on your computer. The collection, dust, card backs, coins and
   achievements stay local.
-- The 3D player downloads board resources and card art on demand. Watching a game locally never publishes it.
+- After 60 seconds outside a game, the app can download the base board files in the background. Card art loads
+  on demand. Watching a game locally never publishes it.
 - To share your own recordings, filter the library, choose **Upload** and confirm the count. You can stop the
   queue. Links already created remain active for up to 180 days unless you remove them from the library or
   your account. Anyone with a link can watch the replay, including the recorded partner board in Duos.

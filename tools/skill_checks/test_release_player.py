@@ -43,12 +43,27 @@ class PlayerPublishTests(unittest.TestCase):
             subprocess.run([sys.executable, "-B", "-I", str(generate), str(app), str(out)], check=True,
                            capture_output=True)
             removes = out.read_text(encoding="utf-8")
-            self.assertIn(r'  Delete "$INSTDIR\Hearthpulse.exe"', removes)
-            self.assertIn(r'  RMDir "$INSTDIR\replay-player\ui"', removes)
+            self.assertIn('  StrCpy $1 "Hearthpulse.exe"\n  Call un.RemoveRecordedPath', removes)
+            self.assertIn('  StrCpy $1 "replay-player\\ui\\"\n  Call un.RemoveRecordedPath', removes)
+            self.assertNotIn('Delete "$INSTDIR', removes)
+            self.assertNotIn("RMDir ", removes)
             receipt = Path(str(out) + ".player").read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(receipt), 3)
             for name in ("app-hash.js", "app-hash.css", "decode.worker-hash.js"):
                 self.assertIn(f'  FileWrite $0 "replay-player\\assets\\{name}$\\r$\\n"', receipt)
+
+    def test_setup_uses_delta_names_for_every_generated_entry(self):
+        generate = script.with_name("windows") / "uninstall_list.py"
+        with tempfile.TemporaryDirectory() as work:
+            app = Path(work) / "app"
+            app.mkdir()
+            (app / "amp&.dll").touch()
+            out = Path(work) / "files.nsh"
+            result = subprocess.run([sys.executable, "-B", "-I", str(generate), str(app), str(out)],
+                                    capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"amp&.dll", result.stderr)
+            self.assertFalse(out.exists())
 
     def test_setup_checks_the_receipt_before_installing_files(self):
         setup = (script.parent / "windows/hearthpulse.nsi").read_text(encoding="utf-8")

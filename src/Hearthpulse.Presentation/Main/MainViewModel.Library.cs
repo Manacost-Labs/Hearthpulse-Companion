@@ -312,7 +312,11 @@ public sealed partial class MainViewModel
                 var tip = string.Join(" · ", new[] { cards.NameOf(m.CardId), stats }
                     .Concat(m.Golden ? [Loc.T("Match.Round.Golden")] : [])
                     .Concat(m.Keywords.Select(Keyword)));
-                return new LibraryMinion(m.CardId, stats, m.Golden, m.Keywords.Contains("TAUNT"), m.Keywords.Contains("DIVINE_SHIELD"), tip, m.Attack, m.Health);
+                var marks = Core.Battlegrounds.MinionFaces.MarksOf(m.Keywords);
+                return new LibraryMinion(m.CardId, stats, m.Golden, marks.HasFlag(Core.Battlegrounds.FaceMarks.Taunt), marks.HasFlag(Core.Battlegrounds.FaceMarks.DivineShield), tip, m.Attack, m.Health)
+                {
+                    Face = Core.Battlegrounds.MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, marks),
+                };
             }).ToList());
     }
 

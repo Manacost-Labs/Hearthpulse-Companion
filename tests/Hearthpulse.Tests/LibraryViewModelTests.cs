@@ -1,4 +1,6 @@
 using Hearthpulse.Core;
+using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
@@ -34,7 +36,7 @@ public sealed class LibraryViewModelTests : IDisposable
                     Placement = 2,
                     HeroPowers = ["TB_BaconShop_HP_061"],
                     Trinkets = ["BG30_MagicItem_544", "BG30_MagicItem_545", "BG30_MagicItem_546"],
-                    FinalBoard = [new ReplayBgMinion("BG21_001", 5, 7, true, ["TAUNT", "DIVINE_SHIELD"])],
+                    FinalBoard = [new ReplayBgMinion("BG21_001", 5, 7, true, ["TAUNT", "DIVINE_SHIELD", "REBORN", "WINDFURY", "POISONOUS", "STEALTH"])],
                     FinalHand = ["BGS_004", "BGS_039", "BGS_061", "BG_CS2_065"],
                 },
             },
@@ -124,6 +126,9 @@ public sealed class LibraryViewModelTests : IDisposable
         var minion = Assert.Single(bg.Board);
         Assert.Equal("5/7", minion.Stats);
         Assert.True(minion.Golden && minion.Taunt && minion.DivineShield);
+        Assert.Equal(
+            FaceMarks.Taunt | FaceMarks.DivineShield | FaceMarks.Reborn | FaceMarks.Windfury | FaceMarks.Poisonous | FaceMarks.Stealth,
+            minion.Face.Marks);
         Assert.Equal("+32", bg.Rating);
         Assert.Contains(Loc.F("Library.Minutes", 18), bg.When, StringComparison.Ordinal);
 

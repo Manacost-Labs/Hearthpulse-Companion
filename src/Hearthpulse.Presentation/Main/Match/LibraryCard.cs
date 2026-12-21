@@ -8,6 +8,7 @@ using Hearthpulse.UI.Overlay;
 using System.IO;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Accounts;
+using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
 
@@ -20,9 +21,15 @@ namespace Hearthpulse.UI.Main.Match;
 /// <summary>A hero power or trinket of a library card: the card (full card on hover) and its name.</summary>
 public sealed record LibraryChip(string CardId, string Tooltip) : IImmutableView;
 
-/// <summary>A minion of a Battlegrounds card's final board: attack and health badges under its portrait, golden, taunt, divine shield.</summary>
+/// <summary>A minion of a Battlegrounds card's final board: drawn by <c>MinionToken</c> via <see cref="Face"/>, with stats and tooltip.</summary>
 public sealed record LibraryMinion(string CardId, string Stats, bool Golden, bool Taunt, bool DivineShield, string Tooltip, int AttackValue = 0, int HealthValue = 0) : IImmutableView
 {
+    /// <summary>The minion as the game's token draws it (frame, portrait, stats, keyword marks and printed Deathrattle).</summary>
+    public MinionFace Face { get; init; } = new(CardId, AttackValue, HealthValue, Golden)
+    {
+        Marks = (Taunt ? FaceMarks.Taunt : FaceMarks.None) | (DivineShield ? FaceMarks.DivineShield : FaceMarks.None),
+    };
+
     /// <summary>The attack badge: the number, shortened from 1000 ("1,4k") so the board never cuts it.</summary>
     public string Attack => Short(AttackValue);
 

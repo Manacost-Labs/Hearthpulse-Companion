@@ -3,8 +3,10 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Replay;
 using Hearthpulse.UI.Main.Match;
+using Hearthpulse.UI.Overlay;
 
 namespace Hearthpulse.Tests;
 
@@ -24,7 +26,10 @@ public sealed partial class LocBindingTests
         var view = new ReplayLibraryView();
         var card = new LibraryCard(ReplayShelf.Recent, "a.hpr", "key", battlegrounds: true) { Title = "Hero", Caption = "Уровень 5 · 14 ходов", When = "Today 12:49 · 27 min" };
         card.SetSummary(new[] { "A", "B", "C", "D", "E" }.Select(n => new LibraryChip("TB_BaconShop_HP_061", n)).ToList(),
-            Enumerable.Range(1, 7).Select(i => new LibraryMinion("BG21_00" + i, "136/63", false, false, false, "Minion " + i)).ToList());
+            Enumerable.Range(1, 7).Select(i => new LibraryMinion("BG21_00" + i, "136/63", i % 2 == 0, i == 1, i == 2, "Minion " + i, 136, 63)
+            {
+                Face = new MinionFace("BG21_00" + i, 136, 63, i % 2 == 0) { Marks = i == 1 ? FaceMarks.Taunt : i == 2 ? FaceMarks.DivineShield : FaceMarks.Reborn },
+            }).ToList());
         var row = Assert.IsAssignableFrom<IDataTemplate>(view.Resources["LibraryCard"]).Build(card)!;
         row.DataContext = card;
         var window = new Window { Height = 200, Content = row };
@@ -50,6 +55,14 @@ public sealed partial class LocBindingTests
                 // A minion is its token, the template's only panel (the rest of it is borders and text).
                 var minions = row.GetVisualDescendants().OfType<Panel>().Where(p => p.DataContext is LibraryMinion && p.IsEffectivelyVisible).ToList();
                 Assert.Equal(shown, minions.Count);
+                foreach (var cell in minions)
+                {
+                    var minion = (LibraryMinion)cell.DataContext!;
+                    Assert.Equal(minion.Tooltip, ToolTip.GetTip(cell));
+                    Assert.Equal(minion.Tooltip, Avalonia.Automation.AutomationProperties.GetName(cell));
+                    var token = Assert.Single(cell.GetVisualDescendants().OfType<MinionToken>());
+                    Assert.Equal(minion.Face, token.Face);
+                }
                 var pill = row.GetVisualDescendants().OfType<Border>().SingleOrDefault(b => b.DataContext is LibraryBoardView && b.Classes.Contains("pill"));
                 Assert.NotNull(pill);
                 Assert.Equal(more.Length > 0, pill.IsEffectivelyVisible);

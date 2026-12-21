@@ -11,14 +11,10 @@ using Hearthpulse.UI.Infrastructure;
 namespace Hearthpulse.UI.Controls;
 
 /// <summary>
-/// Items panel for a grid of equal cells inside a scrolling page, for lists of thousands (the Collection page's card
-/// browser; the twin of the WPF panel of the same name): as many columns as <see cref="ItemWidth"/> fits, sharing the
-/// width evenly, each row <see cref="ItemHeight"/> tall. It builds the cells of the rows near what the page shows in the
-/// layout pass, a screen of rows above and below at background priority in short time slices, and lets go of the cells
-/// more than two screens away, so the cells alive (and their card images) stay those of a few screens however long the
-/// list. The room of every row is kept, so the page scrolls and measures as with the whole grid built. What the page
-/// shows comes from the layout's effective viewport. The cells are data shown, not controls to focus: a list changed in
-/// any way is built again.
+/// Items panel for a grid of thousands of equal cells inside a scrolling page (the card browser,
+/// docs/collection-page.md): as many columns as <see cref="ItemWidth"/> fits, sharing the width; every row keeps its
+/// height, and only the cells near the layout's effective viewport are built. The cells take no focus, and a list
+/// changed in any way is built again. Twin of the WPF panel.
 /// </summary>
 public sealed class CardGridPanel : VirtualizingPanel
 {

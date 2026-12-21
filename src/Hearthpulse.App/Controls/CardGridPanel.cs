@@ -10,12 +10,9 @@ using Hearthpulse.App.Infrastructure;
 namespace Hearthpulse.App.Controls;
 
 /// <summary>
-/// Items panel for a grid of equal cells inside a scrolling page, for lists of thousands (the Collection page's card
-/// browser): as many columns as <see cref="ItemWidth"/> fits, sharing the width evenly, each row <see cref="ItemHeight"/>
-/// tall. It builds the cells of the rows near what the page's ScrollViewer shows in the layout pass, a screen of rows
-/// above and below at background priority in short time slices, and lets go of the cells more than two screens away, so
-/// the cells alive (and their card images) stay those of a few screens however long the list. The room of every row is
-/// kept, so the page scrolls and measures as with the whole grid built. Twin of the Avalonia panel of the same name.
+/// Items panel for a grid of thousands of equal cells inside a scrolling page (the card browser,
+/// docs/collection-page.md): as many columns as <see cref="ItemWidth"/> fits, sharing the width; every row keeps its
+/// height, and only the cells near what the page's ScrollViewer shows are built. Twin of the Avalonia panel.
 /// </summary>
 public sealed class CardGridPanel : VirtualizingPanel
 {

@@ -351,9 +351,15 @@ internal sealed class OwedCopies
             MaxHealth = health,
             CreatorCardId = creator,
         };
-        return exact
-            ? copy with { DivineShield = unit.Spec.DivineShield, Reborn = unit.Spec.Reborn, Venomous = unit.Spec.Venomous, Taunt = unit.Spec.Taunt }
-            : copy;
+        if (!exact) return copy;
+        return copy with
+        {
+            DivineShield = unit.Spec.DivineShield,
+            ShieldHits = unit.Spec.ShieldHits,
+            Reborn = unit.Spec.Reborn,
+            Venomous = unit.Spec.Venomous,
+            Taunt = unit.Spec.Taunt,
+        };
     }
 
     /// <summary>Summons what <paramref name="self"/> still owes at the right end while there is room.</summary>

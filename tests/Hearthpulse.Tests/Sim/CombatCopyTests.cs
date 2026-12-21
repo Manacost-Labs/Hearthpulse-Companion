@@ -1,5 +1,8 @@
 using System.Text;
 using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Battlegrounds.Effects;
+using Hearthpulse.Core.Battlegrounds.Effects.Secrets;
+using Hearthpulse.Core.Battlegrounds.Effects.Timewarped;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Power;
 using Hearthpulse.Core.Tracking;
@@ -10,6 +13,45 @@ namespace Hearthpulse.Tests.Sim;
 
 public sealed class CombatCopyTests
 {
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 0)]
+    [InlineData(false, 3)]
+    [InlineData(true, 3)]
+    public void Restoring_the_original_shield_restores_its_count_too(bool secret, int captured)
+    {
+        var mech = Minion(1, 3, captured > 0 ? Keyword.DivineShield : Keyword.None, "MECH", Tribe.Mech) with { ShieldHits = captured };
+        var ours = secret ? Side(mech) with { Secrets = [Redemption.BetterId] } : Side(mech) with { Extras = ["BG30_MagicItem_440"] };
+        Fight fight = new(ours, Side(), EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+        var unit = Assert.Single(fight.Ours.Minions);
+        if (captured > 0) fight.DealDamage(null, unit, 1);
+        else fight.GiveKeywords(unit, Keyword.DivineShield);
+        Assert.Equal(captured == 0 ? 1 : 2, unit.ShieldHits);
+
+        fight.Destroy(unit);
+        fight.ResolveDeaths();
+        var copy = Assert.Single(fight.Ours.Minions);
+        Assert.Equal(captured, copy.ShieldHits);
+        for (var hit = 0; hit < captured; hit++) Assert.Equal(0, fight.DealDamage(null, copy, 1));
+        Assert.Equal(1, fight.DealDamage(null, copy, 1));
+    }
+
+    [Fact]
+    public void A_hag_restores_the_original_shield_count_with_the_enchantments()
+    {
+        var minion = Minion(1, 3, Keyword.Reborn | Keyword.DivineShield, "U", Tribe.Undead) with { ShieldHits = 3 };
+        Fight fight = new(Side(Minion(3, 3, cardId: "BG34_Giant_342"), minion), Side(),
+            EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+        new TimewarpedHag().OnFightStart(fight, fight.Ours.Minions[0]);
+        var unit = fight.Ours.Minions[1];
+        fight.DealDamage(null, unit, 1);
+        fight.Destroy(unit);
+        fight.ResolveDeaths();
+        var copy = fight.Ours.Minions[1];
+        Assert.False(copy.Reborn);
+        Assert.Equal(3, copy.ShieldHits);
+    }
+
     [Theory]
     [InlineData("BG25_001", true)]
     [InlineData("OTHER", false)]

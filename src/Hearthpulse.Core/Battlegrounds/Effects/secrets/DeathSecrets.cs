@@ -55,6 +55,7 @@ internal sealed class Redemption : SecretEffect
         {
             Health = copy.MaxHealth,
             DivineShield = dead.Spec.DivineShield,
+            ShieldHits = dead.Spec.ShieldHits,
             Reborn = dead.Spec.Reborn,
             Venomous = dead.Spec.Venomous,
             Taunt = dead.Spec.Taunt,

@@ -364,17 +364,12 @@ public partial class OverlayWindow : Window
             }
         }
 
-        if (interactive == !_clickThrough)
-        {
-            return;
-        }
-
-        if (interactive)
+        if (interactive && _clickThrough)
         {
             _clickThrough = false;
             Native.SetExStyle(_hwnd, 0, Native.WS_EX_TRANSPARENT);
         }
-        else
+        else if (!interactive && !_clickThrough)
         {
             PassClicksThrough();
         }
@@ -382,12 +377,8 @@ public partial class OverlayWindow : Window
 
     private void PassClicksThrough()
     {
-        if (!_clickThrough)
-        {
-            _clickThrough = true;
-            Native.SetExStyle(_hwnd, Native.WS_EX_TRANSPARENT, 0);
-        }
-
+        _clickThrough = true;
+        Native.SetExStyle(_hwnd, Native.WS_EX_TRANSPARENT, 0);
         // A click-through window gets no mouse-leave, so the hover preview would stay up.
         PreviewHost.Hide();
     }

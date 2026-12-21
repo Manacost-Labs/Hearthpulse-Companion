@@ -104,12 +104,11 @@ internal sealed class PackTactics : SecretEffect
 
 /// <summary>
 /// Autodefense Matrix (TB_Bacon_Secrets_07): "Secret: When one of your minions is attacked, give it Divine Shield." Better
-/// Autodefense Matrix (TB_Bacon_Secrets_07b): "... It takes 2 hits to break this combat." The better shield comes back once
-/// after the first hit breaks it (the holder remembers the minion).
+/// Autodefense Matrix (TB_Bacon_Secrets_07b): "... It takes 2 hits to break this combat."
 /// </summary>
 /// <remarks>
 /// Assumption: the Secret triggers even when the minion already has Divine Shield (the condition is only "is attacked"); the
-/// "2 hits" apply to that minion's shield for the rest of the fight.
+/// "2 hits" do not shorten an existing stronger shield.
 /// </remarks>
 [CardEffect("TB_Bacon_Secrets_07")]
 [CardEffect("TB_Bacon_Secrets_07b")]
@@ -129,28 +128,7 @@ internal sealed class AutodefenseMatrix : SecretEffect
         fight.GiveKeywords(defender, Keyword.DivineShield);
         if (self.CardId == BetterId)
         {
-            UnitState<Shielded>.Of(self).Minion = defender;
+            defender.ShieldHits = Math.Max(2, defender.ShieldHits);
         }
-    }
-
-    public override void OnFriendlyShieldLost(Fight fight, Unit self, Unit unit)
-    {
-        if (self.CardId != BetterId || self.EffectStates is null || UnitState<Shielded>.Of(self) is not { } state || !ReferenceEquals(state.Minion, unit))
-        {
-            return;
-        }
-
-        // The first hit broke it: the second one is still to come.
-        state.Minion = null;
-        if (unit.IsAlive)
-        {
-            fight.KeepDivineShield(unit);
-        }
-    }
-
-    /// <summary>The minion whose Better Autodefense shield has one more hit to take.</summary>
-    private sealed class Shielded
-    {
-        public Unit? Minion { get; set; }
     }
 }

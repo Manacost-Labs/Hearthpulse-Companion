@@ -92,6 +92,37 @@ public sealed class LeftoverCaptureTests
         Assert.Equal(1, estimate.Value1);
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void A_new_turn_never_reuses_the_previous_crew_when_a_discover_event_is_missing(bool offer, bool picked)
+    {
+        var ship = Ref(30, "Timewarped Nellie's Ship", "BG34_Giant_074t", Me, "PLAY");
+        var a = Ref(50, "Pirate A", "BG_PIRATE_A", Me, "SETASIDE");
+        var b = Ref(51, "Pirate B", "BG_PIRATE_B", Me, "SETASIDE");
+        var log = new PowerLog().BattlegroundsGame()
+            .Power("TAG_CHANGE Entity=GameEntity tag=TURN value=1 ")
+            .Minion(30, "BG34_Giant_074t", Me, 1, 2, 6, ("DEATHRATTLE", "1"))
+            .Minion(40, "BG31_809", Them, 1, 10, 10)
+            .Entity(50, "BG_PIRATE_A", Me, "SETASIDE", "MINION")
+            .Entity(51, "BG_PIRATE_B", Me, "SETASIDE", "MINION")
+            .Choices(ship, a, b).Chosen(a)
+            .Power("TAG_CHANGE Entity=GameEntity tag=TURN value=3 ");
+        if (offer) log.Choices(ship, a, b);
+        if (picked) log.Chosen(b);
+        var capture = log.CombatStarts().Block("ATTACK", ship).Replay(Cards).Tracker.LastCapture!;
+        var crew = Assert.Single(capture.Ours.Minions).Crew;
+        if (picked) Assert.Equal("BG_PIRATE_B", Assert.Single(crew).CardId);
+        else Assert.Empty(crew);
+        var missing = CombatSimulator.Explain(capture.Ours, false);
+        if (picked) Assert.Empty(missing);
+        else Assert.Equal(UnsimulatedReason.MissingInput, Assert.Single(missing).Reason);
+        var fight = SimTestKit.Fight(capture.Ours, capture.Theirs);
+        Assert.DoesNotContain(fight.Log, line => line.Contains("BG_PIRATE_A", StringComparison.Ordinal));
+        Assert.Equal(picked ? 1 : 0, fight.Lines("summoned our ").Count);
+    }
+
     [Fact]
     public void A_reconnected_local_ship_with_a_deathrattle_and_no_discover_has_incomplete_inputs()
     {

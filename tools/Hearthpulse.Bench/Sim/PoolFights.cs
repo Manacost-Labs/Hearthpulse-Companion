@@ -10,9 +10,8 @@ namespace Hearthpulse.Bench;
 /// <summary>
 /// Fights of other players from the stats pool's owner export (<c>server/pool/node/export-combats.mjs</c>, one JSON line
 /// per fight: <c>{"v":1,"game","day","build","mode","fight"}</c>, docs/source-capture.md): each fight is checked with the
-/// app's own <c>bg_combat</c> rules and read back as a saved fight with its inputs and transcript, to be scored like a
-/// fight of the local capture file (<c>simcover --pool</c>, "not simulated" decided again by today's card data and
-/// effects) or replayed step by step (<c>simreplay --pool</c>). The records carry no hand, so an effect that reads the
+/// app's own <c>bg_combat</c> rules and read back as a saved fight with its inputs and transcript. It can be measured
+/// retrospectively (<c>simcover --pool</c>) or replayed step by step (<c>simreplay --pool</c>). The records carry no hand, so an effect that reads the
 /// player's hand plays without one. A fight older than the pool keeps it (<see cref="MaxAgeDays"/> from its day) is not
 /// read: an export is a working copy, deleted after the measurement (docs/source-capture.md, "Export").
 /// </summary>
@@ -21,9 +20,12 @@ internal static class PoolFights
     /// <summary>The pool's retention: a fight past it is gone from the pool, so a copy of it is not used either.</summary>
     public const int MaxAgeDays = 180;
 
-    /// <summary>The export's games, to score (<c>simcover</c>).</summary>
+    // Export v1 can contain post-game values in Tags. The reserved key prefix survives even in old score files.
+    internal static bool IsPoolKey(string key) => key.StartsWith("pool/", StringComparison.Ordinal);
+
+    /// <summary>The export's games, for the retrospective report only (<c>simcover</c>).</summary>
     public static IReadOnlyList<SimGame> Read(string path, CardDb cards, DateOnly? today = null) =>
-        Games(path, today).Select(g => SimSample.From(g.Saved, g.Key, cards)).ToList();
+        Games(path, today).Select(g => SimSample.From(g.Saved, g.Key, cards, retrospective: true)).ToList();
 
     /// <summary>The export's games, to replay step by step (<c>simreplay</c>; a fight without a transcript is not replayed).</summary>
     public static IReadOnlyList<ReplayableGame> Replayable(string path, DateOnly? today = null) =>
@@ -66,7 +68,7 @@ internal static class PoolFights
         var fights = games.Values.Sum(g => g.Fights.Count);
         var transcripts = games.Values.Sum(g => g.Fights.Count(f => f.Transcript is not null));
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
-            $"[sim] pool {Path.GetFileName(path)}: {fights} fights ({transcripts} with a transcript) of {games.Count} games read, {skipped} lines not read, {expired} older than {MaxAgeDays} days left out (delete the export)"));
+            $"[retro] pool {Path.GetFileName(path)}: {fights} fights ({transcripts} with a transcript) of {games.Count} games read, {skipped} lines not read, {expired} older than {MaxAgeDays} days left out (delete the export)"));
         return games.Select(g => ($"pool/{g.Key}", new SavedCaptures
             {
                 StartedAt = DateTime.UnixEpoch.AddDays(g.Value.Day),

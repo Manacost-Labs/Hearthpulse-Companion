@@ -126,6 +126,7 @@ public sealed class CreationBattlecryTests
         foreach (var side in new[]
         {
             Side(unknown, Minion(1, 1, cardId: "BG37_Giant_300")),
+            Side(unknown, Minion(1, 1, cardId: "BG31_999") with { Remembered = [Minion(1, 1, cardId: "BG37_Giant_300")] }),
             Side(Minion(1, 1, cardId: "BG34_Giant_041"), unknown),
             Side(unknown) with { Extras = ["BG32_MagicItem_415"] },
         })

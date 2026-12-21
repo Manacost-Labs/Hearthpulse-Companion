@@ -73,8 +73,7 @@ public sealed partial class Fight
     }
 
     /// <summary>
-    /// A Divine Shield that takes several hits stays up after a hit (the engine broke it; this hands it back): it holds
-    /// rather than being gained again, so no "gains a Bonus Keyword" hook sees it.
+    /// Keep a shield without raising another "gains a Bonus Keyword" hook.
     /// </summary>
     public void KeepDivineShield(Unit target)
     {

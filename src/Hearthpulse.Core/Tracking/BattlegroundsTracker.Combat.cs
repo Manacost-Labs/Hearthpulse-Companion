@@ -12,6 +12,14 @@ namespace Hearthpulse.Core.Tracking;
 /// <summary>Combats: when they start and end, the boards captured for the simulator, its odds and the damage taken.</summary>
 public sealed partial class BattlegroundsTracker
 {
+    // The total stays positive through intermediate hits. A spent shield can be granted afresh before DAMAGE resets.
+    private static int RemainingShieldHits(Entity entity)
+    {
+        var total = Math.Max(0, entity.GetInt(GameTag.DivineShield));
+        var spent = entity.GetInt("DIVINE_SHIELD_DAMAGE");
+        return spent > 0 && spent < total ? total - spent : total;
+    }
+
     // 15.12 12:24 #5/13, #20921: six Magnetizations (3670), three Accord-o-Trons, one Annoy-o-Module
     // and one +4/+4 Auto Assembler enchantment that triggers twice. Titus multiplies each module separately.
     private static void ExpandAutoAssemblers(Entity host, List<Entity> attached, List<string> ids)

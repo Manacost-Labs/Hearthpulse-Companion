@@ -121,7 +121,7 @@ public sealed class EffectRegistry
     internal bool MissingCreationBattlecry(SimSide side, SimMinion m) =>
         m.CreationPart > 0 && (m.Mechanics & CardMechanic.Battlecry) != 0
         && (!_creationBattlecries || Deaths.CreationBattlecry.For(m.CreationPart) is null)
-        && (side.Minions.Any(unit => unit.CardId is "BG37_Giant_300" or "BG34_Giant_041")
+        && (SimInputs.CombatMinions(side).Any(unit => unit.CardId is "BG37_Giant_300" or "BG34_Giant_041")
             || side.Extras.Contains("BG32_MagicItem_415"));
 
     /// <summary>The card's effects, including an Undead Creation's second part, followed by its enchantments.</summary>

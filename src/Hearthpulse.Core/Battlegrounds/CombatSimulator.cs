@@ -80,7 +80,7 @@ public sealed partial record SimMinion(
     public bool Resilient { get; init; }
 
     /// <summary>
-    /// The DIVINE_SHIELD tag's value at capture: 1 for a plain shield, more when it takes extra hits to break (Timewarped
+    /// Hits left at capture (DIVINE_SHIELD less DIVINE_SHIELD_DAMAGE): 1 for a plain shield, more for layered ones (Timewarped
     /// Bubblebot sets 3 on a neighbour that already had one: Power.log 2026-12-15 12:24 L601814). 0 without a shield, and
     /// in capture files written before this was recorded (then "unknown").
     /// </summary>
@@ -320,7 +320,7 @@ public static partial class CombatSimulator
             (ours, theirs) = (PostGameTeam(ours), PostGameTeam(theirs));
         }
 
-        var estimated = EstimateCount(ours) + EstimateCount(theirs);
+        var estimated = EstimateCount(ours, false) + EstimateCount(theirs, true);
         // Hero damage and lethal are the teams': each one's shared health and Ice Block (DamageRules.TeamHealth,
         // TeamHasIceBlock), read before a first board without minions gives way to its teammate's.
         var rules = new DamageRule(ours, theirs, options.DamageCap, options.CountDamage);
@@ -330,7 +330,7 @@ public static partial class CombatSimulator
 
     /// <summary>The inputs of a side the fight was simulated with an estimate for, and what each estimate rests on.</summary>
     public static IReadOnlyList<EstimatedItem> ExplainEstimates(SimSide side, bool isOpponent) =>
-        side.CombatEstimates.Concat(side.Teammate?.CombatEstimates ?? [])
+        side.CombatEstimates(isOpponent).Concat(side.Teammate?.CombatEstimates(isOpponent) ?? [])
             .Select(e => new EstimatedItem(e.Input, e.Value1, e.Value2, e.Basis, isOpponent)).ToList();
 
     private static CombatOdds RunFights(SimSide ours, SimSide theirs, bool? firstAttackerIsOurs, SimOptions options, DamageRule rules)
@@ -404,7 +404,7 @@ public static partial class CombatSimulator
     /// the card data has a row, so an unknown one is newer than the data) or whose effect lacks a captured value.
     /// </summary>
     private static int Unsimulated(SimSide side, bool isOpponent, EffectRegistry effects) =>
-        side.Minions.Count(m => MinionReason(side, m, isOpponent, effects) is not null)
+        SimInputs.CombatMinions(side).Count(m => MinionReason(side, m, isOpponent, effects) is not null)
         + side.Extras.Count(id => ExtraReason(side, id, isOpponent, effects) is not null)
         + side.Secrets.Count(id => ExtraReason(side, id, isOpponent, effects) is not null)
         + (side.Teammate is { } teammate ? Unsimulated(teammate, isOpponent, effects) : 0);
@@ -417,7 +417,7 @@ public static partial class CombatSimulator
     {
         effects ??= EffectRegistry.Default;
         var items = new List<UnsimulatedItem>();
-        foreach (var m in side.Minions)
+        foreach (var m in SimInputs.CombatMinions(side))
         {
             if (MinionReason(side, m, isOpponent, effects) is { } reason)
             {

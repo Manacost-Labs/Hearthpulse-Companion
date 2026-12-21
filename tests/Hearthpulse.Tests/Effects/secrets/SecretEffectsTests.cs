@@ -101,13 +101,40 @@ public sealed class SecretEffectsTests
         Assert.Single(result.Lines("our SHIELDED"), l => l.EndsWith(" dies", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(3, 3)]
+    public void Better_autodefense_triggers_hammer_only_on_the_last_block(int captured, int hits)
+    {
+        var defender = Minion(1, 5, Keyword.Taunt, "M") with { ShieldHits = captured };
+        var team = With(Side(defender, Minion(4, 4, cardId: "BG37_019")), AutodefenseMatrix.BetterId);
+        Fight fight = new(team, Side(Minion(2, 3)), EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+        var target = fight.Ours.Minions[0];
+        var hammer = fight.Ours.Minions[1];
+        var attacker = Assert.Single(fight.Theirs.Minions);
+        new AutodefenseMatrix().OnFriendlyAttacked(fight, Assert.Single(fight.Ours.Extras), target, attacker);
+        Assert.Equal(hits, target.ShieldHits);
+        while (--hits > 0)
+        {
+            Assert.Equal(0, fight.DealDamage(attacker, target, 2));
+            Assert.Equal(hits, target.ShieldHits);
+            Assert.True(target.DivineShield);
+            Assert.Equal(4, hammer.Attack);
+        }
+        Assert.Equal(0, fight.DealDamage(attacker, target, 2));
+        Assert.False(target.DivineShield);
+        Assert.Equal(5, hammer.Attack);
+    }
+
     [Fact]
     public void Better_autodefense_matrix_takes_two_hits_to_break()
     {
-        // The shield comes back after the first hit: two hits break, the third kills.
+        // The shield holds once, breaks on the second hit, and the third kills.
         var result = Fight(With(Side(Minion(0, 3, cardId: "SHIELDED")), AutodefenseMatrix.BetterId), Side(Minion(5, 100, cardId: "FOE")), oursFirst: false);
 
-        Assert.Equal(2, result.Lines("our SHIELDED 0/3 loses Divine Shield").Count);
+        Assert.Single(result.Lines("SHIELDED 0/3 DivineShield (Divine Shield holds, 1 left)"));
+        Assert.Single(result.Lines("our SHIELDED 0/3 loses Divine Shield"));
+        Assert.Single(result.Lines("our SHIELDED 0/-2 dies"));
         Assert.Equal(1, Triggers(result, "Autodefense Matrix"));
     }
 

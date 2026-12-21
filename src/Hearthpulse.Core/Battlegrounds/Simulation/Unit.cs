@@ -39,7 +39,7 @@ public sealed class Unit
         Health = spec.Health;
         MaxHealth = Math.Max(spec.MaxHealth, spec.Health);
         Taunt = spec.Taunt;
-        // A positive DIVINE_SHIELD tag is the whole remaining count, even on a card without a printed shield.
+        // A captured remaining count overrides innate shield strength, even on a card without a printed shield.
         ShieldHits = spec.ShieldHits > 0 ? spec.ShieldHits : spec.DivineShield ? MultiHitShield.Strength(this) : 0;
         Poisonous = spec.Poisonous;
         Venomous = spec.Venomous;

@@ -14,6 +14,41 @@ namespace Hearthpulse.Tests.Sim;
 public sealed class CombatCopyTests
 {
     [Theory]
+    [InlineData(0, 3)]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void A_shield_partly_spent_before_capture_has_only_its_remaining_hits(int spent, int remaining)
+    {
+        var capture = Capture("[]", Tag(101, "DIVINE_SHIELD", 3), Tag(101, "DIVINE_SHIELD_DAMAGE", spent));
+        var minion = Assert.Single(capture.Ours.Minions);
+        Assert.Equal(remaining, minion.ShieldHits);
+        Fight fight = new(capture.Ours, Side(), EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+        var unit = Assert.Single(fight.Ours.Minions);
+        for (var hit = 0; hit < remaining; hit++) Assert.Equal(0, fight.DealDamage(null, unit, 1));
+        Assert.Equal(1, fight.DealDamage(null, unit, 1));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_unknown_creation_part_uses_its_visible_battlecry_tag_with_rylak(bool shown)
+    {
+        var capture = Capture("""
+            [{"id":"BG26_RLK_824","type":"MINION","attack":1,"health":2,"races":["UNDEAD"]},
+             {"id":"BG37_Giant_300","type":"MINION","attack":1,"health":2,"mechanics":["DEATHRATTLE"]}]
+            """,
+            [.. Entity(120, "BG26_RLK_824", Me, "PLAY", "MINION", "ATK=3", "HEALTH=4", "ZONE_POSITION=2",
+                "MODULAR_ENTITY_PART_1=999999", "MODULAR_ENTITY_PART_2=99118", "BACON_PUTRICIDES_CREATION_TOOLTIP=1", $"BATTLECRY={(shown ? 1 : 0)}"),
+            .. Entity(121, "BG37_Giant_300", Me, "PLAY", "MINION", "ATK=1", "HEALTH=2", "ZONE_POSITION=3", "DEATHRATTLE=1")]);
+        var creation = Assert.Single(capture.Ours.Minions, m => m.EntityId == 120);
+        Assert.Equal(999999, creation.CreationPart);
+        var items = CombatSimulator.Explain(capture.Ours, false).Where(m => m.CardId == creation.CardId);
+        if (shown) Assert.Equal(UnsimulatedReason.MissingEffect, Assert.Single(items).Reason);
+        else Assert.Empty(items);
+        Assert.Empty(CombatSimulator.Explain(Side(creation), false));
+    }
+
+    [Theory]
     [InlineData(false, 0)]
     [InlineData(true, 0)]
     [InlineData(false, 3)]

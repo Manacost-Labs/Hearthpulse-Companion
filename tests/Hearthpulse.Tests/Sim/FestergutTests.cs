@@ -7,6 +7,62 @@ namespace Hearthpulse.Tests.Sim;
 public sealed class FestergutTests
 {
     [Theory]
+    [InlineData("BG34_Giant_590", 0, true)]
+    [InlineData("BG25_HERO_100_Buddy", 0, true)]
+    [InlineData("BG34_Giant_590", 3, false)]
+    public void A_festergut_returned_by_salvager_uses_its_owners_tavern_tier(string id, int tier, bool estimated)
+    {
+        var saved = Minion(1, 1, cardId: id);
+        var salvager = Minion(1, 1, cardId: "BG31_999") with { Remembered = [saved] };
+        var side = Side(salvager) with { TavernTier = tier };
+        var fight = Fight(side, Side(Minion(2, 2)), oursFirst: false);
+        Assert.Contains(fight.Log, line => line.StartsWith($"summoned our {id} ", StringComparison.Ordinal));
+        foreach (var opponent in new[] { false, true })
+        {
+            var estimates = CombatSimulator.ExplainEstimates(side, opponent);
+            Assert.Equal(estimated, estimates.Any(e => e.Input == SimInputs.CreationTier));
+            var odds = CombatSimulator.Run(opponent ? Side() : side, opponent ? side : Side(), true, new SimOptions { Runs = 1 });
+            Assert.Equal(estimated ? 1 : 0, odds.Estimated);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void Only_the_minions_a_salvager_can_actually_return_require_inputs(bool golden, bool relevant)
+    {
+        var ship = Minion(2, 6, cardId: "BG34_Giant_074t", mechanics: CardMechanic.Deathrattle);
+        var salvager = Minion(1, 1, cardId: "BG31_999", golden: golden) with
+        {
+            Remembered = [Minion(1, 1, cardId: "BG31_999"), Minion(1, 1), ship, Minion(1, 1, cardId: "BG34_Giant_590")],
+        };
+        var side = Side(salvager);
+        var missing = CombatSimulator.Explain(side, false);
+        Assert.Equal(relevant, missing.Any(m => m.CardId == ship.CardId && m.Reason == UnsimulatedReason.MissingInput));
+        Assert.Equal(relevant ? 1 : 0, CombatSimulator.Run(side, Side(), true, new SimOptions { Runs = 1 }).Unsimulated);
+        Assert.Empty(CombatSimulator.ExplainEstimates(side, false));
+        Assert.Equal(relevant, CombatSimulator.ExplainEstimates(side, true).Any(e => e.Input == SimInputs.ShipCrew));
+        Assert.Equal(relevant ? 1 : 0, CombatSimulator.Run(Side(), side, true, new SimOptions { Runs = 1 }).Estimated);
+    }
+
+    [Theory]
+    [InlineData("BG25_HERO_103p", 7, true)]
+    [InlineData("BG25_HERO_103p", 6, false)]
+    [InlineData("BG35_MagicItem_732", 2, true)]
+    [InlineData("BG_OTHER", 2, false)]
+    public void Only_owed_minions_of_return_effects_can_draw_from_the_creation_pool(string extra, int count, bool expected)
+    {
+        var side = Side([.. Enumerable.Repeat(Minion(1, 1), count)]) with
+        {
+            Extras = [extra],
+            RemovedByExtras = new Dictionary<string, IReadOnlyList<SimMinion>> { [extra] = [Minion(1, 1, cardId: "BG34_Giant_590")] },
+        };
+        Assert.Equal(expected, CombatSimulator.ExplainEstimates(side, false).Any(e => e.Input == SimInputs.CreationTier));
+        var returned = side with { Minions = [Minion(1, 1) with { CreatorCardId = extra }, .. side.Minions.Skip(1)] };
+        Assert.Empty(CombatSimulator.ExplainEstimates(returned, false));
+    }
+
+    [Theory]
     [InlineData("BG34_Giant_590", 0, 1)]
     [InlineData("BG25_HERO_100_Buddy", 0, 1)]
     [InlineData("BG34_Giant_590", 6, 0)]

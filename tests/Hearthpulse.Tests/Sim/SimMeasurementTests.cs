@@ -197,6 +197,18 @@ public sealed class SimMeasurementTests
     }
 
     [Fact]
+    public void Legacy_csv_comparisons_report_pool_rows_separately_from_forecasts()
+    {
+        var local = new SimScore("captures/game/1", SimBudget.Full, "Win", 150, 0.6, 0.1, 0.3, 0, true, true, false, 0.24);
+        var pool = local with { Key = "pool/0123456789abcdef/1", Hit = false };
+        var compared = SimSample.Compare([local, pool], [pool with { Hit = true }, local]);
+        Assert.Equal([false, true], compared.Select(c => c.Retrospective));
+        Assert.Equal([1, 1], compared.Select(c => c.Hit.Pairs));
+        Assert.Equal([0, 1], compared.Select(c => c.Hit.Gained));
+        Assert.Throws<InvalidOperationException>(() => SimSample.Compare([local, pool], [local]));
+    }
+
+    [Fact]
     public void Scores_survive_the_per_fight_file()
     {
         SimScore[] scores =

@@ -134,6 +134,60 @@ public sealed class CombatCaptureStoreTests : IDisposable
     }
 
     [Fact]
+    public void Only_the_confirmed_local_duos_board_keeps_private_inputs_even_after_resaving()
+    {
+        static SimSide Board(string marker, int player) => new([SimMinion.Create("BG31_999", 1, 1) with
+        {
+            Remembered = [SimMinion.Create(SimInputs.NelliesShip, 2, 6, mechanics: CardMechanic.Deathrattle) with
+                { Crew = [SimMinion.Create(marker + "_CREW", 6, 6)] }],
+        }])
+        {
+            PlayerId = player,
+            Hand = [SimMinion.Create(marker + "_HAND", 1, 1)],
+            Secrets = [marker + "_SECRET"],
+            PlayerEnchantments = [new SimEnchantment(marker + "_ENCHANT")],
+            ExtraTags = new Dictionary<string, IReadOnlyDictionary<string, int>>
+            {
+                [marker + "_EXTRA"] = new Dictionary<string, int> { ["TAG_SCRIPT_DATA_NUM_1"] = 2 },
+            },
+            Tags = new Dictionary<string, int> { ["RATING"] = 8000, ["BACON_BLOODGEMBUFFATKVALUE"] = 4 },
+        };
+        var local = Board("LOCAL", 1);
+        var partner = Board("PRIVATE_PARTNER", 2);
+        // Even a forged marker on the opposing team must not grant access to either hand.
+        var opponents = Board("PRIVATE_FOE", 3) with { Teammate = Board("PRIVATE_OTHER", 4) with { IsLocalTavernBoard = true } };
+        var store = new CombatCaptureStore(_dir);
+        foreach (var second in new[] { false, true })
+        {
+            var ours = second ? partner with { Teammate = local with { IsLocalTavernBoard = true } } : local with { Teammate = partner };
+            var saved = new SavedCaptures
+            {
+                Duos = true,
+                Fights = [new SavedFight { Ours = ours, Theirs = opponents, OursInputs = SavedInputs.Of(partner), TheirsInputs = SavedInputs.Of(opponents) }],
+            };
+            for (var pass = 0; pass < 2; pass++)
+            {
+                var name = store.Save("20261215122400|duo", saved)!;
+                var json = ReadJson(Path.Combine(_dir, name));
+                Assert.DoesNotContain("PRIVATE_", json, StringComparison.Ordinal);
+                Assert.DoesNotContain("RATING", json, StringComparison.Ordinal);
+                saved = store.Load(name)!;
+                var read = Assert.Single(saved.Fights);
+                var owner = second ? read.Ours.Teammate! : read.Ours;
+                Assert.Equal(1, owner.PlayerId);
+                Assert.Equal("LOCAL_HAND", Assert.Single(owner.Hand).CardId);
+                Assert.Equal("LOCAL_CREW", Assert.Single(Assert.Single(owner.Minions[0].Remembered).Crew).CardId);
+                Assert.Equal("LOCAL_SECRET", Assert.Single(owner.Secrets));
+                Assert.Equal("LOCAL_ENCHANT", Assert.Single(owner.PlayerEnchantments).CardId);
+                Assert.Equal(2, owner.ExtraTag("LOCAL_EXTRA", "TAG_SCRIPT_DATA_NUM_1"));
+                Assert.Equal(4, owner.Tags["BACON_BLOODGEMBUFFATKVALUE"]);
+                Assert.False(read.Theirs.Teammate!.IsLocalTavernBoard);
+                Assert.Equal(second, read.Ours.Teammate!.IsLocalTavernBoard);
+            }
+        }
+    }
+
+    [Fact]
     public void A_saved_fight_is_flagged_again_by_the_effects_of_the_day_it_is_measured()
     {
         var saved = Captured(out var tracker);

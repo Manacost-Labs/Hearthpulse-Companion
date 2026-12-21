@@ -233,7 +233,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
     public void OnChoices(GameState game, string choiceType, Entity? source, IReadOnlyList<Entity> options)
     {
         RememberChoice(game, choiceType, source, options);
-        NoteCrewOffer(source);
+        NoteCrewOffer(game, source);
 
         // Lesser/Greater Trinket offers arrive as a GENERAL choice of trinket cards.
         if (options.Count > 0 && options.All(IsTrinket))
@@ -340,7 +340,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
                 if (game.Entities.GetValueOrDefault(entity.GetInt(tag)) is { InPlay: true, IsMinion: true, CardId.Length: > 0 } target
                     && target.Controller == game.OpponentPlayerId && target.ZonePosition > 0)
                 {
-                    _loadedShot = (entity.Id, ToSim(target, isOpponent: false, Enchantments(game)));
+                    _loadedShot = (entity.Id, ToSim(target, isOpponent: false, Enchantments(game), game.BattlegroundsTurn));
                 }
 
                 break;

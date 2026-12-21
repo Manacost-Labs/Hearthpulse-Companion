@@ -94,13 +94,6 @@ internal static class SimCoverBench
             }
         }
 
-        // Players' fights from the stats pool's owner export. The owner's own games can be in it too: for a held-out
-        // measure, run it without --captures and with --logs pointing at an empty folder.
-        if (options.Pool.Length > 0 && File.Exists(options.Pool))
-        {
-            games.AddRange(PoolFights.Read(options.Pool, cards));
-        }
-
         var all = games.SelectMany(g => g.Fights).ToList();
         var fights = all.Where(f => f.Capture is not null).ToList();
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -146,6 +139,25 @@ internal static class SimCoverBench
             using var writer = new StreamWriter(options.Out, append: false);
             SimSample.Write(writer, Enum.GetValues<SimBudget>().SelectMany(b => scores[b]));
             Console.WriteLine($"[sim] per-fight scores -> {options.Out}");
+        }
+
+        // Keep v1 pool inputs out of the forecast sample, miss analysis and --out CSV.
+        if (options.Pool.Length > 0 && File.Exists(options.Pool))
+        {
+            ReportPool(PoolFights.Read(options.Pool, cards));
+        }
+    }
+
+    private static void ReportPool(IReadOnlyList<SimGame> games)
+    {
+        var fights = games.SelectMany(g => g.Fights).Where(f => f.Capture is not null).ToList();
+        Console.WriteLine($"[retro] {fights.Count} retrospective pool fights. Tags may contain post-game values. Excluded from forecasts and --out.");
+        if (fights.Count == 0) return;
+        foreach (var budget in new[] { SimBudget.Full, SimBudget.App, SimBudget.Quick })
+        {
+            var scores = fights.Select(f => SimSample.RetrospectiveScore(f, budget)!).ToList();
+            Console.WriteLine($"[retro] {budget,-5} {Summary(scores)}");
+            Console.WriteLine($"[retro]   {Calibration(scores)}");
         }
     }
 
@@ -210,7 +222,7 @@ internal static class SimCoverBench
 
         foreach (var c in SimSample.Compare(SimSample.Parse(File.ReadLines(options.Before)), SimSample.Parse(File.ReadLines(options.After))))
         {
-            Console.WriteLine($"[cmp] {c.Budget}");
+            Console.WriteLine(c.Retrospective ? $"[cmp] {c.Budget} retrospective pool only (may include post-game values)" : $"[cmp] {c.Budget}");
             Console.WriteLine($"[cmp]   without \"not simulated\": {Pairs(c.Clean)}");
             Console.WriteLine($"[cmp]   result hit: {Pairs(c.Hit)}");
             Console.WriteLine($"[cmp]   damage in range: {Pairs(c.Damage)}");

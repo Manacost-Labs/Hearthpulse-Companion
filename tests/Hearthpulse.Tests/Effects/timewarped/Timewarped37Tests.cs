@@ -16,6 +16,41 @@ namespace Hearthpulse.Tests.Sim.Timewarped;
 /// </summary>
 public sealed class Timewarped37Tests
 {
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void Hardlight_counts_every_block_but_hammer_and_adapter_wait_for_the_last_shield_charge(bool liveBot, bool hasAttacker)
+    {
+        var mech = Minion(1, 1, Keyword.DivineShield, "MECH", Tribe.Mech) with { ShieldHits = 3 };
+        var bot = Minion(1, 1, cardId: "BG37_Giant_172");
+        var team = Side(mech, bot, Minion(4, 4, cardId: "BG37_019"), Minion(7, 7, Keyword.DivineShield, "BG37_176"))
+            with { Extras = ["BG30_MagicItem_910"] };
+        Fight fight = new(team, Side(Minion(2, 8)), EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+        var target = fight.Ours.Minions[0];
+        var hammer = fight.Ours.Minions[2];
+        var hardlight = fight.Ours.Minions[3];
+        var adapter = Assert.Single(fight.Ours.Extras);
+        new TimewarpedBubblebot().OnFightStart(fight, fight.Ours.Minions[1]);
+        Assert.Single(adapter.Effects).OnFightStart(fight, adapter);
+        if (!liveBot)
+        {
+            fight.Destroy(fight.Ours.Minions[1]);
+            fight.ResolveDeaths();
+        }
+
+        for (var hit = 1; hit <= 3; hit++)
+        {
+            Assert.Equal(0, fight.DealDamage(hasAttacker ? fight.Theirs.Minions[0] : null, target, 2));
+            var broken = hit == 3 ? 1 : 0;
+            Assert.Equal((4 + broken, 4 + broken), (hammer.Attack, hammer.Health));
+            Assert.Equal(7 + hit * 2 + broken, hardlight.Attack);
+            Assert.Equal(3 - broken, adapter.Counter);
+            Assert.Equal(hit == 3 ? 1 : 3 - hit, target.ShieldHits);
+        }
+    }
+
     private static Dictionary<string, int> SpellBonus(int attack, int health) =>
         new() { ["TAVERN_SPELL_ATTACK_INCREASE"] = attack, ["TAVERN_SPELL_HEALTH_INCREASE"] = health };
 
@@ -175,7 +210,7 @@ public sealed class Timewarped37Tests
         var result = Fight(Side(shielded, bot), Side(Minion(1, 100)), oursFirst: false);
 
         Assert.Equal(holds, result.Log.Count(line => line.Contains("Divine Shield holds", StringComparison.Ordinal)));
-        Assert.Equal(holds + 1, result.Log.Count(line => line.Contains("loses Divine Shield", StringComparison.Ordinal)));
+        Assert.Single(result.Log, line => line.Contains("loses Divine Shield", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -25,7 +25,7 @@ public sealed partial class Fight
         if (Tracing) Trace($"{Name(target)} is destroyed");
         if (source is not null)
         {
-            Fire(new DamageEvent(source, target, 0, Killed: true, ShieldLost: false));
+            Fire(new DamageEvent(source, target, 0, Killed: true));
         }
     }
 
@@ -45,11 +45,11 @@ public sealed partial class Fight
 
         if (target.DivineShield)
         {
-            var remaining = target.ShieldHits - 1;
-            target.DivineShield = false;
-            if (Tracing) Trace($"{Name(target)} loses Divine Shield");
-            // The event carries the damage the shield prevented (AfterFriendlyShieldPrevented).
-            Emit(new DamageEvent(source, target, amount, Killed: false, ShieldLost: true, RemainingShieldHits: remaining));
+            // Power.log 15.12 12:24: DIVINE_SHIELD_DAMAGE advances to 1, 2 and 3. Only hit 3 clears DIVINE_SHIELD.
+            // Spend the hit now so another hit in this damage batch sees the remaining shield.
+            var remaining = --target.ShieldHits;
+            if (Tracing) Trace(remaining == 0 ? $"{Name(target)} loses Divine Shield" : $"{target} (Divine Shield holds, {remaining} left)");
+            Emit(new DamageEvent(source, target, amount, Killed: false, RemainingShieldHits: remaining));
             return 0;
         }
 
@@ -70,7 +70,7 @@ public sealed partial class Fight
         }
 
         if (Tracing) Trace($"{Name(target)} takes {amount}{(source is null ? string.Empty : " from " + Name(source))}");
-        Emit(new DamageEvent(source, target, amount, killed, ShieldLost: false, venomLost));
+        Emit(new DamageEvent(source, target, amount, killed, venomLost));
         return amount;
     }
 
@@ -96,7 +96,7 @@ public sealed partial class Fight
 
     private void Emit(DamageEvent e)
     {
-        if (e.RemainingShieldHits == 0 && ((Ours.Hooks | Theirs.Hooks) & DamageHooks) == 0)
+        if (((Ours.Hooks | Theirs.Hooks) & DamageHooks) == 0)
         {
             return;
         }
@@ -113,16 +113,9 @@ public sealed partial class Fight
 
     private void Fire(DamageEvent e)
     {
-        if (e.ShieldLost)
+        if (e.RemainingShieldHits is { } remaining)
         {
-            if (e.RemainingShieldHits > 0 && e.Target.IsOnBoard)
-            {
-                if (Tracing) Trace($"{e.Target} Divine Shield holds ({e.RemainingShieldHits} hits left)");
-                e.Target.ShieldHits = e.RemainingShieldHits;
-                RefreshUnit(e.Target);
-            }
-
-            Raise(e.Target.Side, Hook.ShieldLost, e.Target);
+            if (remaining == 0) Raise(e.Target.Side, Hook.ShieldLost, e.Target);
             Raise(e.Target.Side, Hook.FriendlyShieldPrevented, e.Target, e.Source, e.Amount);
             return;
         }
@@ -170,6 +163,7 @@ public sealed partial class Fight
         }
     }
 
-    internal readonly record struct DamageEvent(Unit? Source, Unit Target, int Amount, bool Killed, bool ShieldLost, bool VenomLost = false,
-                                                 int RemainingShieldHits = 0);
+    // RemainingShieldHits is null for actual damage, zero for a broken shield, positive for a shield that held.
+    internal readonly record struct DamageEvent(Unit? Source, Unit Target, int Amount, bool Killed, bool VenomLost = false,
+                                                 int? RemainingShieldHits = null);
 }

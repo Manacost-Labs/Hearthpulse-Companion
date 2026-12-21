@@ -51,7 +51,8 @@ internal static class Program
                     (--out <file>: per-fight scores; --before <file> --after <file>: two such files of the same fights
                     compared pair by pair; --captures <dir>: the fights of the app's capture files (<data>/combat-captures)
                     join those of the logs; --pool <file>: players' fights from the stats pool's owner export, JSONL of
-                    server/pool/node/export-combats.mjs, scored the same way (no hand in them); --replays <dir>: fights
+                    server/pool/node/export-combats.mjs, retrospective only (may contain post-game values, no hand,
+                    excluded from forecasts and --out); --replays <dir>: fights
                     the .hpr replays hold, Duos fights with both tables)
           simreplay real fights replayed step by step through the combat engine, every decision answered from the fight's
                     transcript: fights replayed to the end without divergence, first divergences by engine rule, per fight

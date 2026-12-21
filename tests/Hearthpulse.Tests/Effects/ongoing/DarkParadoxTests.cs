@@ -26,7 +26,7 @@ public sealed class DarkParadoxTests
         var result = Fight(Side(shield), Side(Minion(1, 50)), oursFirst: false, Effects(typeof(DarkParadoxShield)));
 
         Assert.Equal(2, result.Log.Count(l => l.Contains("Divine Shield holds", StringComparison.Ordinal)));
-        Assert.Equal(3, result.Log.Count(l => l.Contains("loses Divine Shield", StringComparison.Ordinal)));
+        Assert.Single(result.Log, l => l.Contains("loses Divine Shield", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class DarkParadoxTests
         var result = Fight(Side(shield), Side(Minion(1, 50)), oursFirst: false, Effects(typeof(TorethsBlessing)));
 
         Assert.Equal(2, result.Log.Count(l => l.Contains("Divine Shield holds", StringComparison.Ordinal)));
-        Assert.Equal(3, result.Log.Count(l => l.Contains("loses Divine Shield", StringComparison.Ordinal)));
+        Assert.Single(result.Log, l => l.Contains("loses Divine Shield", StringComparison.Ordinal));
     }
 
     [Fact]

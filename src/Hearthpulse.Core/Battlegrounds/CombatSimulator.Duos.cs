@@ -14,6 +14,10 @@ public sealed partial record SimSide
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SimSide? Teammate { get; init; }
+
+    /// <summary>Only set on our own second board captured at this turn's Tavern exit. Never inferred from hand contents.</summary>
+    [JsonIgnore]
+    internal bool IsLocalTavernBoard { get; init; }
 }
 
 public static partial class CombatSimulator
@@ -47,7 +51,8 @@ public static partial class CombatSimulator
     private static readonly SimSide NoBoard = new([]);
 
     /// <summary>Estimated inputs of a side and of its Duos teammate.</summary>
-    private static int EstimateCount(SimSide side) => side.CombatEstimates.Count + (side.Teammate?.CombatEstimates.Count ?? 0);
+    private static int EstimateCount(SimSide side, bool isOpponent) =>
+        side.CombatEstimates(isOpponent).Count + (side.Teammate?.CombatEstimates(isOpponent).Count ?? 0);
 
     /// <summary><see cref="SimInputs.PostGame"/> for a side and its Duos teammate.</summary>
     private static SimSide PostGameTeam(SimSide side)

@@ -15,9 +15,11 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Player;
 /// removal happens inside the trinket's TRIGGER block and the copies' CREATOR is the trinket. Both sides.
 /// </para>
 /// </summary>
-[CardEffect("BG35_MagicItem_732")]
+[CardEffect(Id)]
 internal sealed class SoulFermenter : CombatEffect
 {
+    internal const string Id = "BG35_MagicItem_732";
+
     public override string CapturedInput => "существа, уничтоженные тринкетом в начале боя (SimSide.RemovedByExtras)";
 
     // Counter: 1 = the destroyed minions are still owed.

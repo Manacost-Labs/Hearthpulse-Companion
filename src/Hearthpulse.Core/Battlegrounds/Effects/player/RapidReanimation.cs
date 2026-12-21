@@ -30,12 +30,11 @@ internal sealed class RapidReanimation : CombatEffect
 
     public override string CapturedInput => "существо, уничтоженное силой в начале боя (SimSide.RemovedByExtras)";
 
-    public override void OnFightStart(Fight fight, Unit self)
-    {
-        var info = self.Side.Info;
-        // Counter: 1 = the copy is still owed.
-        self.Counter = info.Minions.Count >= Side.MaxMinions && PlayerCards.Owed(info, self.CardId) is not null ? 1 : 0;
-    }
+    internal static SimMinion? Pending(SimSide side) =>
+        side.Minions.Count >= Side.MaxMinions ? PlayerCards.Owed(side, Id)?[0] : null;
+
+    // Counter: 1 = the copy is still owed.
+    public override void OnFightStart(Fight fight, Unit self) => self.Counter = Pending(self.Side.Info) is not null ? 1 : 0;
 
     public override void AfterAttackSequence(Fight fight, Unit self)
     {

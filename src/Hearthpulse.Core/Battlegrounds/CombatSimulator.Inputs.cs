@@ -86,7 +86,7 @@ public sealed partial record SimSide
     public IReadOnlyList<SimEstimate> Estimates { get; init; } = Array.Empty<SimEstimate>();
 
     // A caller can supply a board directly, bypassing both capture and file restore.
-    internal IReadOnlyList<SimEstimate> CombatEstimates => SimInputs.WithCreationTier(this, Estimates);
+    internal IReadOnlyList<SimEstimate> CombatEstimates(bool isOpponent) => SimInputs.WithCombatEstimates(this, Estimates, isOpponent);
 
     /// <summary>
     /// The side's sleeping Deity at capture as its "Secret Deity" objective (<see cref="SimInputs.DeityObjective"/> in the

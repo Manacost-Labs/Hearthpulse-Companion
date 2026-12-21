@@ -83,7 +83,7 @@ internal static class SimEstimates
         if (!isOpponent)
         {
             // Our own values are on our screen and our player entity carries every one (a tag never set is 0).
-            return SimInputs.WithCreationTier(side, estimates);
+            return SimInputs.WithCombatEstimates(side, estimates, isOpponent);
         }
 
         foreach (var (card, total) in ProgressCards)
@@ -123,13 +123,7 @@ internal static class SimEstimates
         }
 
         BeetleStats(side, local, estimates);
-        if (side.Minions.FirstOrDefault(m => m.CardId == SimInputs.NelliesShip && !m.IsUncrewedShip) is { } ship)
-        {
-            estimates.Add(new SimEstimate(SimInputs.ShipCrew, ship.Golden ? 2 : 1, 0,
-                                          "the ship's Discovered crew is hidden from the player: a random Pirate up to their Tavern tier"));
-        }
-
-        return SimInputs.WithCreationTier(side, estimates);
+        return SimInputs.WithCombatEstimates(side, estimates, isOpponent);
     }
 
     /// <summary>Prestidigitation, The Great Akazamzarak's hero power: "Choose a Secret. Put it into the battlefield."</summary>

@@ -133,6 +133,7 @@ public sealed partial class BattlegroundsReplayRecorder
     private readonly Dictionary<int, (string Card, string Type)> _ourCards = new();
     private readonly HashSet<int> _waitingForFighter = new();
     private readonly HashSet<int> _partnerCards = new();
+    private readonly HashSet<int> _unconfirmedHands = new();
     private bool _beforeDuoAttack;
     private int _lastDuoFight;
     private HeroAttack? _heroAttack;
@@ -196,6 +197,8 @@ public sealed partial class BattlegroundsReplayRecorder
         _ourCards.Clear();
         _waitingForFighter.Clear();
         _partnerCards.Clear();
+        _unconfirmedHands.Clear();
+        ClearOpeningBoard();
         _beforeDuoAttack = false;
         _lastDuoFight = 0;
         _heroSlots.Clear();
@@ -282,12 +285,13 @@ public sealed partial class BattlegroundsReplayRecorder
 
         // Some logs omit both phase tags but still name the first fighter. Only a Duos combat can do this.
         if (!_combat && tag is GameTag.CurrentCombatPlayerId or GameTag.HeroEntity or GameTag.PlayerId
+            or GameTag.BaconDuoTeamId or GameTag.BaconDuoTeammatePlayerId
             && game.DuosCombatSignal(entity, tag))
         {
             BeginCombat(game);
         }
 
-        if (_combat && _waitingForFighter.Count > 0 && game.FighterKnown) ShowWaitingCards(game);
+        if (_combat && _openingLines.Count > 0 && game.FighterKnown) ResolveOpeningBoard(game);
 
         if (!Read.Contains(tag))
         {
@@ -313,6 +317,14 @@ public sealed partial class BattlegroundsReplayRecorder
         if (tag is GameTag.Zone or GameTag.Controller or GameTag.ZonePosition or GameTag.CardType or GameTag.PlayerId or DeitySigil)
         {
             var received = tag == GameTag.Controller && game.IsDuos && ReceivedFromPartner(game, entity, previous);
+            // The previous owner may have last been visible before the start of combat.
+            if (tag == GameTag.Controller && game.IsDuos && (_combat || game.Turn % 2 == 0)
+                && entity.Controller == game.LocalPlayerId && !entity.IsHero
+                && int.TryParse(previous, NumberStyles.None, CultureInfo.InvariantCulture, out var from)
+                && from > 0 && from != game.LocalPlayerId && !(entity.InPlay && entity.IsMinion))
+            {
+                _partnerCards.Add(entity.Id);
+            }
 
             if (tag == GameTag.ZonePosition && game.OpenBlocks.Count <= _base)
             {
@@ -347,7 +359,7 @@ public sealed partial class BattlegroundsReplayRecorder
         {
             // With no fighter signal, use the public board under the active portrait at the first attack.
             _beforeDuoAttack = false;
-            ShowWaitingCards(game);
+            ResolveOpeningBoard(game);
         }
 
         if (_combat && blockType == "ATTACK" && source is { CardType: "HERO" } hero && TeamAttacker(game, hero) is { } ours)
@@ -374,7 +386,7 @@ public sealed partial class BattlegroundsReplayRecorder
         {
             // Only a local play from hand in the tavern confirms a card first seen while the partner fought.
             // Its earlier hand state stays hidden. The ensuing move into PLAY will show it on our board.
-            _partnerCards.Remove(played.Id);
+            ConfirmTavernCard(played.Id);
         }
 
         if (_step is not null)

@@ -70,25 +70,6 @@ public sealed partial class BattlegroundsTracker
             .OrderBy(e => e.ZonePosition);
     }
 
-    /// <summary>Opponents' persistent leaderboard heroes (not combat copies or hero choices).</summary>
-    private static IEnumerable<Entity> LeaderboardHeroes(GameState game) =>
-        LeaderboardHeroes(game.Entities.Values.Where(e => e.IsHero), game);
-
-    /// <summary>The leaderboard heroes among <paramref name="heroes"/> (every hero entity, in the game's order).</summary>
-    private static IEnumerable<Entity> LeaderboardHeroes(IEnumerable<Entity> heroes, GameState game)
-    {
-        var local = game.LocalLobbyHero;
-        return heroes
-            .Where(e => game.LobbySlot(e) > 0 && e.GetInt(GameTag.PlayerLeaderboardPlace) > 0
-                        && (e.Zone == "SETASIDE" || e == local) && e.CardId != PlaceholderHero)
-            .GroupBy(game.LobbySlot)
-            // Combat copies share PLAYER_ID; the persistent leaderboard entity is the oldest one.
-            .Select(g => g.MinBy(e => e.Id)!);
-    }
-
-    private static Entity? LeaderboardHero(GameState game, int playerId) =>
-        LeaderboardHeroes(game).FirstOrDefault(h => game.LobbySlot(h) == playerId);
-
     /// <summary>
     /// A minion left the board during start of combat inside a TRIGGER block of another minion or of a player-level card
     /// (hero power, trinket): remember it for that source (Stitched Salvager's deathrattle summons a copy of the minion it

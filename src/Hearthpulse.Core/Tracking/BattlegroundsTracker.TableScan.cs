@@ -4,6 +4,25 @@ namespace Hearthpulse.Core.Tracking;
 
 public sealed partial class BattlegroundsTracker
 {
+    /// <summary>Opponents' persistent leaderboard heroes (not combat copies or hero choices).</summary>
+    private static IEnumerable<Entity> LeaderboardHeroes(GameState game) =>
+        LeaderboardHeroes(game.Entities.Values.Where(e => e.IsHero), game);
+
+    /// <summary>The leaderboard heroes among <paramref name="heroes"/> (every hero entity, in the game's order).</summary>
+    private static IEnumerable<Entity> LeaderboardHeroes(IEnumerable<Entity> heroes, GameState game)
+    {
+        var local = game.LocalLobbyHero;
+        return heroes
+            .Where(e => game.LobbySlot(e) > 0 && e.GetInt(GameTag.PlayerLeaderboardPlace) > 0
+                        && (e.Zone == "SETASIDE" || e == local) && e.CardId != PlaceholderHero)
+            .GroupBy(game.LobbySlot)
+            // Combat copies share PLAYER_ID; the persistent leaderboard entity is the oldest one.
+            .Select(g => g.MinBy(e => e.Id)!);
+    }
+
+    private static Entity? LeaderboardHero(GameState game, int playerId) =>
+        LeaderboardHeroes(game).FirstOrDefault(h => game.LobbySlot(h) == playerId);
+
     /// <summary>
     /// The entities <see cref="BuildView"/> reads, sorted out in one pass over the game. A Battlegrounds game holds
     /// about 2 000 entities; the view used to walk them eight times with LINQ and asked for the opponent's player id

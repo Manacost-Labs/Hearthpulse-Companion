@@ -358,6 +358,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
             // Some Duos logs name the fighters but omit both phase markers. Further fighter changes are
             // legs of this fight. Its end is explicit or the start of the next tavern.
             case GameTag.CurrentCombatPlayerId or GameTag.HeroEntity or GameTag.PlayerId
+                or GameTag.BaconDuoTeamId or GameTag.BaconDuoTeammatePlayerId
                 when !_inCombat && !LocalFinished && game.DuosCombatSignal(entity, tag):
             case GameTag.BaconInCombatPhase when game.IsDuos && entity.Id == game.GameEntityId && value == "1":
                 BeginCombat(game);

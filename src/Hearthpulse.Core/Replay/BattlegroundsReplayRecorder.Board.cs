@@ -100,13 +100,6 @@ public sealed partial class BattlegroundsReplayRecorder
         shown.Type = entity.CardType;
         shown.Sigil = IsSigil(entity);
         _shown[entity.Id] = shown;
-        if (_combat && game.IsDuos && side == 'L')
-        {
-            // This includes our confirmed hand rewards. They can leave HAND for SETASIDE and
-            // return before the fighter switches back at the end of our partner's leg.
-            _ourCards[entity.Id] = (entity.CardId, entity.CardType);
-        }
-
         _ids[entity.Id] = shown.Id;
         if (side == 'O' && shown.Type == "HERO")
         {
@@ -135,7 +128,22 @@ public sealed partial class BattlegroundsReplayRecorder
             return;
         }
 
-        PendingCard(shown.Id, line.ToString(), full: true);
+        var entry = line.ToString();
+        if (_combat && game.IsDuos && side == 'L')
+        {
+            if (_beforeDuoAttack && !game.FighterKnown && shown is { Zone: "PLAY", Type: "MINION" }
+                && !_ourCards.ContainsKey(entity.Id))
+            {
+                RememberOpeningMinion(entity.Id, shown, entry);
+            }
+            else
+            {
+                // A confirmed hand reward can return from SETASIDE before the partner's leg ends.
+                _ourCards[entity.Id] = (entity.CardId, entity.CardType);
+            }
+        }
+
+        PendingCard(shown.Id, entry, full: true);
     }
 
     private static bool PrivateSlot(Entity entity) => entity.Zone is "HAND" or "SECRET"
@@ -149,22 +157,31 @@ public sealed partial class BattlegroundsReplayRecorder
         if (_ourCards.TryGetValue(entity.Id, out var ours)
             && (!local || ours.Card != entity.CardId || ours.Type != entity.CardType))
         {
-            _ourCards.Remove(entity.Id);
-            if (!local || !game.LocalFighterConfirmed) _partnerCards.Add(entity.Id);
+            // CHANGE_ENTITY on the table (for instance Tomb Diver) is public and continuous.
+            // Never extend that trust to a replacement in hand, a parked card or a new owner.
+            if (local && entity.InPlay && entity.IsMinion && shown is { Side: 'L', Zone: "PLAY", Type: "MINION" })
+            {
+                _ourCards[entity.Id] = (entity.CardId, entity.CardType);
+            }
+            else
+            {
+                _ourCards.Remove(entity.Id);
+                if (!local || !game.LocalFighterConfirmed) _partnerCards.Add(entity.Id);
+            }
         }
 
-        if (local && !_ourCards.ContainsKey(entity.Id))
+        // Changing controller in combat is not a transfer. In particular a hero
+        // handoff can move private slots before either the portrait or fighter changes.
+        if (!local && entity.Controller > 0 && (PrivateSlot(entity) || entity.CardType == "BATTLEGROUND_TRINKET"))
         {
-            if (PrivateSlot(entity) && !game.LocalFighterConfirmed && !_emptyTrinketSlots.Contains(entity.Id))
-            {
-                _partnerCards.Add(entity.Id);
-            }
-            if (shown is null && entity.InPlay && entity.IsMinion && !game.FighterKnown
-                && (_beforeDuoAttack || game.LocalLobbyHero is not { InPlay: true }))
-            {
-                _waitingForFighter.Add(entity.Id);
-                return true;
-            }
+            _partnerCards.Add(entity.Id);
+        }
+
+        if (local && !_ourCards.ContainsKey(entity.Id) && PrivateSlot(entity)
+            && !game.LocalFighterConfirmed && !_emptyTrinketSlots.Contains(entity.Id))
+        {
+            if (entity.Zone == "HAND") _unconfirmedHands.Add(entity.Id);
+            else _partnerCards.Add(entity.Id);
         }
 
         if (waiting && shown is null && entity.Zone is "PLAY" or "HAND" or "SECRET")
@@ -214,6 +231,10 @@ public sealed partial class BattlegroundsReplayRecorder
                 _partnerCards.Add(entity.Id);
                 return '\0';
             }
+
+            // Summoning a minion makes only its time on the combat board public. Its earlier
+            // and later hand states remain private until a play or receipt in the tavern.
+            if (_unconfirmedHands.Contains(entity.Id) && !(_combat && zone == "PLAY" && entity.IsMinion)) return '\0';
 
             if (game.IsDuos && WithholdFromLocalSide(game, entity, seen))
             {

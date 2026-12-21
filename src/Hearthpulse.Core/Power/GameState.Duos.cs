@@ -99,11 +99,17 @@ public sealed partial class GameState
         if (!IsDuos || defender is null) return false;
         if (tag == "PROPOSED_DEFENDER" && entity.Id == GameEntityId)
         {
-            return entity.GetInt(tag) is > 0 and var target && target != defender.Id;
+            return entity.GetInt(tag) is > 0 and var target && target != defender.Id
+                && !LocalCombatCopy(Entities.GetValueOrDefault(target));
         }
 
-        return tag == GameTag.Defending && entity.IsHero && entity.GetInt(tag) == 1 && entity != defender;
+        return tag == GameTag.Defending && entity.IsHero && entity.GetInt(tag) == 1 && entity != defender
+            && !LocalCombatCopy(entity);
     }
+
+    private bool LocalCombatCopy(Entity? target) =>
+        target is { IsHero: true, InPlay: true } && target == LocalHero && target.Controller == LocalPlayerId
+        && target.GetInt(GameTag.PlayerId) == LocalLobbyId && LocalLobbyId > 0 && !PartnerFighting;
 
     private bool OnOurTeam(Entity hero)
     {
@@ -118,12 +124,18 @@ public sealed partial class GameState
     {
         if (!IsDuos || Turn <= 0 || Turn % 2 != 0) return false;
         if (tag == GameTag.CurrentCombatPlayerId) return entity == LocalPlayerEntity && entity.GetInt(tag) > 0;
-        if (tag != GameTag.HeroEntity && tag != GameTag.PlayerId) return false;
-        if (LocalHero is not { IsHero: true, InPlay: true } hero ||
-            (tag == GameTag.HeroEntity ? entity != LocalPlayerEntity : entity != hero)) return false;
+        if (!IsPortraitSignal(entity, tag) || LocalHero is not { IsHero: true, InPlay: true } hero) return false;
         return PartnerFighting && hero.Controller == LocalPlayerId
             && hero.GetInt(GameTag.PlayerId) is > 0 and var owner && IsPartner(hero, owner);
     }
+
+    private bool IsPortraitSignal(Entity entity, string tag) => tag switch
+    {
+        GameTag.HeroEntity or GameTag.BaconDuoTeammatePlayerId => entity == LocalPlayerEntity,
+        GameTag.BaconDuoTeamId => entity == LocalHero || entity == LocalPlayerEntity || entity == _tavernHero,
+        GameTag.PlayerId => entity == LocalHero,
+        _ => false,
+    };
 
     private bool IsPartner(Entity hero, int owner) => TeammateId > 0 ? owner == TeammateId : OnOurTeam(hero);
 
@@ -172,10 +184,12 @@ public sealed partial class GameState
             _announcedFighter = id = local.GetInt(tag);
             if (id > 0 && TeammateId <= 0 && id != LocalLobbyId) _fighter = 0;
         }
-        else if (((tag == GameTag.HeroEntity && entity == local) || (tag == GameTag.PlayerId && entity == LocalHero))
-                 && LocalHero is { } hero)
+        else if (IsPortraitSignal(entity, tag) && LocalHero is { } hero)
         {
-            id = tag == GameTag.HeroEntity && hero == _tavernHero ? LocalLobbyId : hero.GetInt(GameTag.PlayerId);
+            // Restoring our lobby slot or team is not a switch to our board. The tavern
+            // portrait can stay active until well after the partner's minions arrive.
+            if (hero == _tavernHero && tag != GameTag.HeroEntity) return;
+            id = hero == _tavernHero ? LocalLobbyId : hero.GetInt(GameTag.PlayerId);
         }
         else
         {

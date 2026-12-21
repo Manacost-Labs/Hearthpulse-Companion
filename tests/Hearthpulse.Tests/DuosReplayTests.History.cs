@@ -158,10 +158,17 @@ public sealed partial class DuosReplayTests
     [InlineData(true, true, false)]
     [InlineData(false, true, false)]
     [InlineData(false, true, true)]
+    [InlineData(false, true, true, true)]
     public void A_late_fighter_signal_does_not_replace_our_tavern_board_with_the_partners(
-        bool earlyPortrait, bool visual, bool delayedParking)
+        bool earlyPortrait, bool visual, bool delayedParking, bool restorePlayerId = false)
     {
         var signals = PartnerOpens(visual).ToList();
+        if (restorePlayerId)
+        {
+            var turn = signals.IndexOf(Game("TURN", 2));
+            signals.Insert(turn, Tag(10, "PLAYER_ID", 0));
+            signals.Insert(turn + 2, Tag(10, "PLAYER_ID", Me));
+        }
         if (delayedParking)
         {
             Assert.True(signals.Remove(Tag(10, "ZONE", "SETASIDE")));

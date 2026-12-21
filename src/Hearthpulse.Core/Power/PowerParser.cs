@@ -420,7 +420,8 @@ public sealed partial class PowerParser
         }
 
         if (tag is GameTag.Turn or GameTag.HeroEntity or GameTag.CurrentCombatPlayerId
-            or GameTag.PlayerId or GameTag.BoardVisualState or GameTag.BaconInCombatPhase)
+            or GameTag.PlayerId or GameTag.BoardVisualState or GameTag.BaconInCombatPhase
+            or GameTag.BaconDuoTeamId or GameTag.BaconDuoTeammatePlayerId)
         {
             game.NoteDuosTag(entity, tag);
         }

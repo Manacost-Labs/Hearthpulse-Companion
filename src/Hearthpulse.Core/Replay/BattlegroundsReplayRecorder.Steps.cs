@@ -23,6 +23,12 @@ public sealed partial class BattlegroundsReplayRecorder
         }
     }
 
+    private void ConfirmTavernCard(int id)
+    {
+        _partnerCards.Remove(id);
+        _unconfirmedHands.Remove(id);
+    }
+
     // A transfer requires both team members and a change of controller in hand. A missing card, a purchase from
     // Bob, or a minion changing sides in combat cannot prove a pass. Never copy a card from the partner's hand.
     private bool ReceivedFromPartner(GameState game, Entity entity, string previous)
@@ -56,7 +62,7 @@ public sealed partial class BattlegroundsReplayRecorder
         else if (from == partner && entity.Controller == game.LocalPlayerId && !_shown.ContainsKey(entity.Id))
         {
             EndStep(game);
-            _partnerCards.Remove(entity.Id);
+            ConfirmTavernCard(entity.Id);
             if (SideOf(game, entity) == 'L')
             {
                 return true;
@@ -216,7 +222,7 @@ public sealed partial class BattlegroundsReplayRecorder
     private void ShowWaitingCards(GameState game)
     {
         if (_waitingForFighter.Count == 0) return;
-        // A visual start can precede both players. Public cards may still lack a side.
+        // Cards first seen before the visual signal must follow the combat marker.
         var waiting = _waitingForFighter.ToArray();
         _waitingForFighter.Clear();
         foreach (var id in waiting)
@@ -236,6 +242,7 @@ public sealed partial class BattlegroundsReplayRecorder
             return;
         }
 
+        ResolveOpeningBoard(game);
         EndStep(game);
         // Without a hero attack nobody was left standing (a tie), unless our hero lost health some other way.
         var taken = _fightResult is null ? Math.Max(0, _localHeroAtStart - Durability(OwnHero(game))) : _taken;

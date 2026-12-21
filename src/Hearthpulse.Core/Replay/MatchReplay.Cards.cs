@@ -56,6 +56,11 @@ public sealed partial class MatchReplay
                 Armor = Tag(c.Tags, "ARMOR"),
                 Cost = Tag(c.Tags, "COST"),
                 Golden = Tag(c.Tags, "PREMIUM") > 0,
+                Asleep = replay.Header.Summary?.MinionSleep == true && c is { Zone: "PLAY", Type: "MINION" }
+                    && (Tag(c.Tags, "SHOW_SLEEP_ZZZ_OVERRIDE") > 0
+                        || Tag(c.Tags, "NUM_TURNS_IN_PLAY") == 0 && Tag(c.Tags, "NUM_ATTACKS_THIS_TURN") == 0
+                        && Tag(c.Tags, "CHARGE") == 0 && Tag(c.Tags, "NON_KEYWORD_CHARGE") == 0 && Tag(c.Tags, "RUSH") == 0
+                        && Tag(c.Tags, "UNTOUCHABLE") == 0 && Tag(c.Tags, "ACTIVATABLE_MINION") == 0),
                 Keywords = KeywordTags.Where(k => Tag(c.Tags, k) > 0).ToList(),
                 Origin = c.Tags.GetValueOrDefault("ORIGIN"),
                 EnteredTurn = Math.Max(0, c.EnteredTurn),

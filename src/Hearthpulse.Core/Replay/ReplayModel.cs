@@ -24,6 +24,9 @@ public sealed record ReplayCard(int Id, ReplayPlayer Player, string Zone, int Po
 
     public bool Golden { get; init; }
 
+    /// <summary>The replay tags call for Zzz. The card's AUTO_ATTACK reference is checked at display time.</summary>
+    public bool Asleep { get; init; }
+
     /// <summary>Keyword tags it has now (TAUNT, DIVINE_SHIELD, FROZEN...).</summary>
     public IReadOnlyList<string> Keywords { get; init; } = [];
 

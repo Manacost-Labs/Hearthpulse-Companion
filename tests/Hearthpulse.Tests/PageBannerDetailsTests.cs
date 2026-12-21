@@ -127,7 +127,8 @@ public sealed class PageBannerDetailsTests
         var actions = bar.Descendants().Where(e => e.Name.LocalName == "Button")
             .Select(b => (string?)b.Attribute("Click") ?? (string?)b.Attribute("Command")).ToList();
         // The toolbar (owner, 2026-12-17): Screenshot, Deck (its code), Favourite, Share, Open; the deck's picture went to the Decks tab.
-        Assert.Equal(["OnExportStep", "{Binding CopyDeckCode}", "{Binding ToggleHeaderStar}", "{Binding ShareHeader}", "{Binding ViewHeaderInBrowser}"], actions);
+        // Board, the final board's picture, joined it after Share (owner, 2026-12-21).
+        Assert.Equal(["OnExportStep", "{Binding CopyDeckCode}", "{Binding ToggleHeaderStar}", "{Binding ShareHeader}", "OnBoardImage", "{Binding ViewHeaderInBrowser}"], actions);
 
         // The status line and the "only copy" question come right after the banner, before the players' card.
         var after = Significant(banner.Parent!).SkipWhile(e => e != banner).Skip(1).Take(2).ToList();

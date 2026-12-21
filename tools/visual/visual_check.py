@@ -62,15 +62,18 @@ MAX_CHANGED = 0.0002  # share of changed pixels a frame may have and still pass 
 
 PAGES = ["main-overview", "main-battlegrounds", "main-standard", "main-history", "main-settings"]
 OVERLAY = ["overlay-counters-16x9", "overlay-counters-16x10", "overlay-counters-4x3", "overlay-odds-16x9"]
+SHARE = ["share-board"]
 # The current and previous defaults get all frames. Two other themes cover the main pages and one overlay.
 THEMES = {
-    "Graphite": PAGES + OVERLAY,
-    "Tavern": PAGES + OVERLAY,
+    "Graphite": PAGES + OVERLAY + SHARE,
+    "Tavern": PAGES + OVERLAY + SHARE,
     "Frost": ["main-overview", "main-settings", "overlay-counters-16x9"],
     "Shadow": ["main-overview", "main-settings", "overlay-counters-16x9"],
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
-PENDING: dict[str, str] = {}
+PENDING: dict[str, str] = {
+    "share-board": "new: the final board share picture (2026-12-21), its first baselines come from CI",
+}
 # Areas left out of the comparison (left, top, right, bottom), by scene prefix: the app version under the sidebar
 # changes with every release.
 MASKS = {

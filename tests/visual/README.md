@@ -2,13 +2,16 @@
 
 `tools/visual/visual_check.py` renders the frames of render group `baseline` (`VisualBaseline` in Core) in both UIs
 and four themes, and compares them with `baselines/<ui>/<theme>-<scene>.webp` (lossless WebP).
-Both Graphite (the current default) and Tavern use the full nine frames. Frost and Shadow each use three.
-Together the two clients render 48 frames.
+Both Graphite (the current default) and Tavern use the full ten frames. Frost and Shadow each use three.
+Together the two clients render 52 frames.
 
 - main-window pages (`main-*`) with three made-up games (`VisualBaseline.Games`: Battlegrounds, ranked Standard and
   Wild, dated in January 2026 with no time zone);
 - the overlay over two made-up moments (`VisualBaseline.Moments`: `counters`, a Constructed game with the counters
-  panel; `odds`, a Battlegrounds fight), on 16:9, 16:10 and 4:3 screens (`overlay-<moment>-<screen>`).
+  panel; `odds`, a Battlegrounds fight), on 16:9, 16:10 and 4:3 screens (`overlay-<moment>-<screen>`);
+- the final board share picture (`share-board`, `VisualBaseline.Pictures`: a made-up solo game's board of seven) as
+  "Save" writes it, twice its size. Isolated renders have no card art or names, so its tokens and portrait stay empty
+  and the hero's name is its card id: the frame watches the layout.
 
 A pixel counts as changed when one RGBA channel moves by more than 8; a frame fails when more than 0.02 % of its
 pixels changed or its size did. The app version under the sidebar is masked (`MASKS`).

@@ -1,3 +1,5 @@
+using Hearthpulse.Core;
+using Hearthpulse.Core.Battlegrounds;
 #if HEARTHPULSE_WPF
 using Hearthpulse.App.Main.Decks;
 #else
@@ -116,6 +118,25 @@ public sealed record YearSection(string Title, string Count, string PortraitCard
 
     /// <summary>One row of equal tiles, however many there are: no tile is left alone on a second row.</summary>
     public int Columns => Math.Max(1, Stats.Count);
+}
+
+/// <summary>
+/// A Battlegrounds game's final board as a picture (owner, 2026-12-21), a row of minions in the manner of Mino (the
+/// owner's tool for minion rows): the title and the date, the hero with the mode (Duos: the player's own board), the
+/// place and the rating change as tiles, then up to seven tokens in their order on the board, each drawn by MinionToken
+/// from the board the game saved. Only a board with minions makes a picture. No names and no BattleTag.
+/// </summary>
+public sealed record BoardPictureCard(
+    string Title, string When, string HeroCardId, string Hero, string Mode, IReadOnlyList<ShareStat> Stats, IReadOnlyList<MinionFace> Minions)
+    : IImmutableView
+{
+    /// <summary>A token's height on the picture (its width follows MinionToken's 88 × 120 cell: 105.6).</summary>
+    public const double TokenHeight = 144;
+
+    /// <summary>One minion's room on the row: seven fit the 960-wide picture inside its margins, about 10 apart.</summary>
+    public const double SlotWidth = 116;
+
+    public bool HasHero => HeroCardId.Length > 0;
 }
 
 /// <summary>

@@ -12,12 +12,13 @@ namespace Hearthpulse.App.Main.Share;
 namespace Hearthpulse.UI.Main.Share;
 #endif
 
-/// <summary>What a share picture can show: the session recap, a deck in one of two layouts, the year in review.</summary>
+/// <summary>What a share picture can show: the session recap, a deck in one of two layouts, the year in review, a final board.</summary>
 public enum ShareKind
 {
     SessionRecap,
     Deck,
     Year,
+    Board,
 }
 
 /// <summary>
@@ -46,7 +47,7 @@ public sealed class ShareViewModel : Observable
 
     public ShareKind Kind { get; }
 
-    /// <summary>The card's model: <see cref="SessionRecapCard"/>, <see cref="DeckPictureCard"/> or <see cref="YearCard"/>.</summary>
+    /// <summary>The card's model: <see cref="SessionRecapCard"/>, <see cref="DeckPictureCard"/>, <see cref="YearCard"/> or <see cref="BoardPictureCard"/>.</summary>
     public object Card { get; }
 
     /// <summary>The card as its type, for typed (compiled) bindings; null for another kind.</summary>
@@ -55,6 +56,8 @@ public sealed class ShareViewModel : Observable
     public DeckPictureCard? Deck => Card as DeckPictureCard;
 
     public YearCard? Year => Card as YearCard;
+
+    public BoardPictureCard? Board => Card as BoardPictureCard;
 
     /// <summary>The window's title.</summary>
     public string Title { get; }

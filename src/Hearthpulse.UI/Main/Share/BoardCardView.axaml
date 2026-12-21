@@ -1,0 +1,84 @@
+<UserControl x:Class="Hearthpulse.UI.Main.Share.BoardCardView"
+             x:DataType="s:ShareViewModel"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="using:Hearthpulse.Core.Battlegrounds"
+             xmlns:c="using:Hearthpulse.UI.Controls"
+             xmlns:i="using:Hearthpulse.UI.Infrastructure"
+             xmlns:o="using:Hearthpulse.UI.Overlay"
+             xmlns:s="using:Hearthpulse.UI.Main.Share"
+             Width="960">
+    <!-- The final board picture (owner, 2026-12-21), as WPF's Main/Share/BoardCardView.xaml: a Battlegrounds game's saved
+         board as a row of tokens, the way Mino draws one. Opaque on Bg: the clipboard keeps no transparency. No names and
+         no BattleTag: the footer has only the site. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Hearthpulse.UI/Main/Share/ShareLook.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Share/ShareStyles.axaml" />
+    </UserControl.Styles>
+
+    <Border Background="{StaticResource Bg}" Padding="16">
+        <Border Classes="card" Padding="32,24">
+            <StackPanel>
+                <DockPanel>
+                    <Image Source="{StaticResource HearthpulseLogo}" Width="40" Height="40" VerticalAlignment="Center" />
+                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Board.Title}" Classes="h2" FontSize="{StaticResource FontSizeSubhead}" HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding Board.When}" Classes="caption" HorizontalAlignment="Right" />
+                    </StackPanel>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Hearthpulse" Classes="wordmark" FontSize="{StaticResource FontSizeSubhead}" />
+                        <TextBlock Text="{i:Loc Growth.Share.Tagline}" Classes="caption" />
+                    </StackPanel>
+                </DockPanel>
+                <c:Wave Width="168" HorizontalAlignment="Left" IsHitTestVisible="False" Margin="2,12,0,0" />
+
+                <!-- The hero and the mode; the place and the rating change on the right (the tiles' own margin cancelled) -->
+                <DockPanel Margin="0,16,0,0">
+                    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Board.Stats}" ItemTemplate="{StaticResource ShareStatTile}" Margin="16,0,-8,-8"
+                                  VerticalAlignment="Center" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <Border Width="64" Height="64" Margin="0,0,16,0" Classes="sharePortrait" i:CardArt.Portrait="{Binding Board.HeroCardId}"
+                            IsVisible="{Binding Board.HasHero}" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Board.Hero}" Classes="h2" FontSize="{StaticResource FontSizeSubhead}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Board.Mode}" Classes="caption" FontSize="{StaticResource FontSizeLead}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- The board: the tokens in their order, centred as on the game's board -->
+                <Border Classes="shareTile" Padding="16,24" Margin="0,24,0,0">
+                    <ItemsControl ItemsSource="{Binding Board.Minions}" HorizontalAlignment="Center" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="b:MinionFace">
+                                <Panel Width="{x:Static s:BoardPictureCard.SlotWidth}" Height="{x:Static s:BoardPictureCard.TokenHeight}">
+                                    <o:MinionToken Face="{Binding}" Height="{x:Static s:BoardPictureCard.TokenHeight}" HorizontalAlignment="Center" />
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+
+                <DockPanel Margin="0,16,0,0">
+                    <TextBlock DockPanel.Dock="Right" Text="{i:Loc Growth.Share.Site}" Classes="site" FontSize="{StaticResource FontSizeLead}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding BattleTag}" Classes="label" FontSize="{StaticResource FontSizeLead}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" s:ShareTextFit.Mode="Line" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </Border>
+</UserControl>

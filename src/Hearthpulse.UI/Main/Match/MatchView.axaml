@@ -38,7 +38,7 @@
                  the game's facts -->
             <c:PageBanner Name="MatchBanner" Title="{Binding Header.Title}" Subtitle="{Binding Header.Subtitle}" Margin="0,0,0,24">
                 <c:PageBanner.Actions>
-                    <!-- The header's toolbar (owner, 2026-12-17): Screenshot, Deck, Favourite, Share, Open, each an icon and a label on one
+                    <!-- The header's toolbar (owner, 2026-12-17): Screenshot, Deck, Favourite, Share, Board, Open, each an icon and a label on one
                          solid square strip, always in their places; one with nothing to act on is dimmed and its tooltip says why. -->
                     <Border Name="HeaderTools" Classes="headerActions">
                         <StackPanel Orientation="Horizontal">
@@ -72,6 +72,14 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="icon headerToolIcon" Text="&#xF0497;" />
                                     <TextBlock Text="{i:Loc Match.Tool.Share}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <!-- Board: the final board as a picture to copy or save (the share window); a Battlegrounds game with a saved board -->
+                            <Button Classes="headerTool" Click="OnBoardImage" IsEnabled="{Binding CanShareBoard}"
+                                    ToolTip.Tip="{Binding ShareBoardTip}" AutomationProperties.Name="{i:Loc Match.Tool.Board}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="icon headerToolIcon" Text="&#xF0976;" />
+                                    <TextBlock Text="{i:Loc Match.Tool.Board}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             <!-- Open: the game's page on hearthpulse.net, uploaded first after the question below (docs/web-replays.md) -->

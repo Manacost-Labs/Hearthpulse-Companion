@@ -39,7 +39,7 @@ def fake_slot(log):
 
 class VisualBaselineTests(unittest.TestCase):
     def test_default_and_previous_themes_have_full_coverage_in_both_clients(self):
-        complete = set(visual.PAGES + visual.OVERLAY)
+        complete = set(visual.PAGES + visual.OVERLAY + visual.SHARE)
         for theme in ("Graphite", "Tavern"):
             self.assertEqual(complete, set(visual.THEMES[theme]))
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
@@ -63,19 +63,23 @@ class VisualBaselineTests(unittest.TestCase):
         screens = re.findall(r'\("(\w+)", \d+, \d+\)', source)
         moments = re.findall(r'\("(\w+)", (?:cards|_) =>', source)
         rendered |= {f"overlay-{m}-{n}" for m in moments for n in screens}
+        pictures = re.search(r"Pictures \{ get; \} =\s*\[(.*?)\];", source, re.S).group(1)
+        rendered |= {f"share-{p}" for p in re.findall(r'\("(\w+)", ', pictures)}
         wanted = {scene for scenes in visual.THEMES.values() for scene in scenes}
         self.assertLessEqual(wanted, rendered)
         self.assertLessEqual(set(visual.PENDING), wanted)
         # Every screen shape is watched (16:9, 16:10, 4:3).
         self.assertEqual({"16x9", "16x10", "4x3"}, {s.rsplit("-", 1)[1] for s in wanted if s.startswith("overlay-")})
         self.assertEqual({"Graphite", "Tavern", "Frost", "Shadow"}, set(visual.THEMES))
-        self.assertEqual(48, 2 * len(set(visual.frames())))
+        self.assertEqual(52, 2 * len(set(visual.frames())))
 
     def test_every_frame_has_a_lossless_baseline_in_both_uis(self):
         for ui in ("wpf", "ava"):
             for frame in visual.frames():
                 with self.subTest(ui=ui, frame=frame):
                     path = visual.BASELINES / ui / f"{frame}.webp"
+                    if not path.is_file() and visual.scene_of(frame) in visual.PENDING:
+                        continue  # a new scene: its first baselines come from the CI runner (accept-ci)
                     self.assertTrue(path.is_file(), path)
                     with Image.open(path) as image:
                         self.assertEqual("WEBP", image.format)

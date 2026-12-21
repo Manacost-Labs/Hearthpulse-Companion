@@ -3,15 +3,17 @@ using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
+using Hearthpulse.Core.Share;
 using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Main;
 using Hearthpulse.UI.Main.Match;
+using Hearthpulse.UI.Main.Share;
 
 namespace Hearthpulse.Tests;
 
 /// <summary>
 /// The match header's toolbar (owner, 2026-12-17: «эти кнопки должны быть лучше и чтобы они работали»): Screenshot, Deck,
-/// Favourite, Share and Open, each wired to what it does and saying in its tooltip why it cannot when it is disabled.
+/// Favourite, Share, Board and Open, each wired to what it does and saying in its tooltip why it cannot when it is disabled.
 /// The views only draw the picture and touch the clipboard; everything else is here, shared by both apps.
 /// </summary>
 public sealed class MatchHeaderToolsTests : IDisposable
@@ -155,6 +157,42 @@ public sealed class MatchHeaderToolsTests : IDisposable
         battlegrounds.Show(MatchPage.Load(game, _store, CardDb.Empty, null));
         Assert.False(battlegrounds.CanCopyDeck);
         Assert.Equal(Loc.T("Match.Tool.DeckBattlegrounds"), battlegrounds.CopyDeckTip);
+    }
+
+    [Fact]
+    public void Board_opens_the_final_board_picture_of_a_battlegrounds_game_and_says_why_it_cannot_otherwise()
+    {
+        var main = Main();
+        var (constructed, _) = Opened(main);
+        Assert.False(constructed.CanShareBoard);
+        Assert.Equal(Loc.T("Match.Tool.BoardConstructed"), constructed.ShareBoardTip);
+        Assert.Null(constructed.BoardShare());
+
+        // A Battlegrounds game without its board: a game opened from its replay file alone has none.
+        var unrecorded = new MatchViewModel(main);
+        unrecorded.Show(MatchPage.Load(MatchTimelineTests.Game(null) with { Key = "bg-board", Mode = "Battlegrounds", GameType = "GT_BATTLEGROUNDS" }, _store, CardDb.Empty, null));
+        Assert.False(unrecorded.CanShareBoard);
+        Assert.Equal(Loc.T("Match.Tool.BoardNone"), unrecorded.ShareBoardTip);
+        Assert.Null(unrecorded.BoardShare());
+
+        var game = BoardShareScene.Game(duos: true, minions: 2);
+        var saved = new MatchViewModel(main);
+        var raised = new List<string?>();
+        saved.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        saved.Show(MatchPage.Load(game, _store, CardDb.Empty, null));
+        Assert.Contains(nameof(MatchViewModel.CanShareBoard), raised);
+        Assert.True(saved.CanShareBoard);
+        Assert.Equal(Loc.T("Match.Tool.BoardTip"), saved.ShareBoardTip);
+
+        // The picture: the player's board, no BattleTag to show, named after the day.
+        var share = saved.BoardShare();
+        Assert.NotNull(share);
+        Assert.Equal(ShareKind.Board, share.Kind);
+        Assert.Equal(2, share.Board!.Minions.Count);
+        Assert.False(share.CanSign);
+        Assert.Equal(string.Empty, share.BattleTag);
+        Assert.Equal(Loc.T("Growth.Board.Title"), share.Title);
+        Assert.Equal(Loc.F("Growth.Board.FileName", game.StartedAt), share.FileName);
     }
 
     [Fact]

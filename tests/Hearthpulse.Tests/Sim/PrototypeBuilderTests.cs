@@ -38,15 +38,60 @@ public sealed class PrototypeBuilderTests
     }
 
     [Fact]
-    public void A_dead_builder_gives_the_keywords_it_died_with_and_the_automaton_goes_to_the_right_end()
+    public void A_builder_that_dies_before_the_first_opening_leaves_no_summon()
     {
         var ours = Side([Builder(Keyword.Taunt | Keyword.Venomous, health: 1), .. Enumerable.Range(0, 6).Select(i => Filler("F" + i))]);
 
         var result = Fight(ours, Side(Minion(1, 1, cardId: "E")), oursFirst: false, Rules);
 
+        Assert.Empty(result.Lines("summoned our BG_TTN_401"));
+        Assert.Equal(-1, result.Outcome);
+    }
+
+    [Fact]
+    public void A_living_rightmost_builder_summons_on_its_right_and_gives_its_current_keywords()
+    {
+        var ours = Full([.. Enumerable.Range(0, 5).Select(i => Filler("F" + i)), Builder(Keyword.Taunt | Keyword.Venomous)]);
+        var result = Fight(ours, Side(Minion(1, 1, cardId: "E")), oursFirst: false, Rules);
+
         Assert.Equal(["summoned our BG_TTN_401 3/4 at 6"], result.Lines("summoned our BG_TTN_401"));
         var automaton = Assert.Single(result.Ours, m => m.CardId == AncestralAutomaton.Id);
         Assert.True(automaton.Taunt);
+    }
+
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(51, true)]
+    public void The_second_builder_must_survive_until_there_is_room_for_its_automaton(int health, bool survives)
+    {
+        // 20.12 #2/9. A first cleave opens one slot for the golden Builder. The next hits its
+        // Automaton between the Builders. Only a surviving second Builder can now summon.
+        var first = Minion(1, 1, Keyword.Taunt | Keyword.DivineShield, PrototypeBuilder.Id, Tribe.Mech, golden: true);
+        var old = Minion(3, 4, cardId: AncestralAutomaton.Id, tribes: Tribe.Mech);
+        var ours = Side(first, old, Builder(health: health), Filler("A"), Filler("B"), Filler("C"), Filler("D"));
+        var result = Fight(ours, Side(Minion(50, 2, Keyword.Windfury, "BG26_817")), false, EffectRegistry.Default, 1, 1);
+
+        Assert.Equal(2, result.Lines("their BG26_817 ").Count(l => l.Contains(" attacks ", StringComparison.Ordinal)));
+        Assert.Single(result.Lines("summoned our BG_TTN_401(G) "));
+        Assert.Equal(survives ? 1 : 0, result.Lines("summoned our BG_TTN_401 ").Count);
+        Assert.Equal(survives, result.Ours.Any(m => m.CardId == PrototypeBuilder.Id));
+        Assert.Equal(survives, result.Ours.Any(m => m.CardId == AncestralAutomaton.Id));
+    }
+
+    [Theory]
+    [InlineData(true, "M")]
+    [InlineData(false, AncestralAutomaton.Id)]
+    public void A_living_builder_keeps_its_place_in_line_with_other_pending_summons(bool foragerFirst, string expected)
+    {
+        var forager = Minion(0, 50, cardId: "BG27_556");
+        var ours = (foragerFirst ? Full(forager, Builder()) : Full(Builder(), forager)) with
+        {
+            Hand = [Minion(1, 5, cardId: "M", tribes: Tribe.Murloc)],
+        };
+        var result = Fight(ours, Side(Minion(1, 1, cardId: "E")), oursFirst: false);
+
+        Assert.Single(result.Lines("summoned our "));
+        Assert.Equal(expected, result.Ours[1].CardId);
     }
 
     [Fact]

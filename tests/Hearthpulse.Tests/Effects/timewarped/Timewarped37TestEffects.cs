@@ -98,15 +98,16 @@ internal sealed class RallySpellOnRight : CombatEffect
     }
 }
 
-/// <summary>"Rally: This plays a Blood Gem on all your other minions." (TEST_RALLY_GEM)</summary>
+/// <summary>Use the first attack to have the player play one Blood Gem on each other minion.</summary>
 [CardEffect("TEST_RALLY_GEM")]
-internal sealed class RallyGemOthers : CombatEffect
+internal sealed class PlayerGemsOnRally : CombatEffect
 {
     public override void OnAttack(Fight fight, Unit self, Unit target)
     {
+        var (attack, health) = BloodGems.Value(self.Side);
         foreach (var unit in fight.Alive(self.Side, except: self))
         {
-            BloodGems.Play(fight, self, unit, 1);
+            fight.PlayBloodGem(null, unit, attack, health);
         }
     }
 }

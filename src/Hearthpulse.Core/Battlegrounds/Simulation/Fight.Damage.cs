@@ -49,6 +49,9 @@ public sealed partial class Fight
             // Spend the hit now so another hit in this damage batch sees the remaining shield.
             var remaining = --target.ShieldHits;
             if (Tracing) Trace(remaining == 0 ? $"{Name(target)} loses Divine Shield" : $"{target} (Divine Shield holds, {remaining} left)");
+            // Power.log 20.12 L414610–414671. The Mecherel's new shield absorbs the very next hit of
+            // this cleave. Damage and shield-loss observers still see the complete exchange afterwards.
+            if (remaining == 0) Raise(target.Side, Hook.ShieldRecovery, target);
             Emit(new DamageEvent(source, target, amount, Killed: false, RemainingShieldHits: remaining));
             return 0;
         }

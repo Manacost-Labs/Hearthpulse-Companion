@@ -50,7 +50,8 @@ public readonly record struct StatDelta(int Attack, int Health)
 /// <para>
 /// Order of one attack: <see cref="OnFriendlyAttack"/> → <see cref="OnAttack"/> (Rally) → <see cref="OnFriendlyAttacked"/> →
 /// death phase (the attack is cancelled if the attacker or target died) → simultaneous combat damage and
-/// <see cref="OnAttackDamage"/> (cleave) → damage hooks (<see cref="OnDamaged"/>, <see cref="AfterFriendlyDealtDamage"/>,
+/// <see cref="OnAttackDamage"/> (cleave), with <see cref="RestoreShieldOnFriendlyLoss"/> on each shield break
+/// → damage hooks (<see cref="OnDamaged"/>, <see cref="AfterFriendlyDealtDamage"/>,
 /// <see cref="AfterKill"/>, <see cref="OnFriendlyShieldLost"/>) → <see cref="AfterAttack"/> → <see cref="AfterFriendlyAttack"/>
 /// → death phase. A death phase removes every dead minion (in order of play: the lower PLAYER_ID side's starting
 /// minions, the other side's, then minions summoned in combat), then per dead minion runs its deathrattles (each one
@@ -152,7 +153,10 @@ public abstract class CombatEffect
     /// <summary>This minion's damage (attack or effect) or destroy effect killed <paramref name="victim"/>.</summary>
     public virtual void AfterKill(Fight fight, Unit self, Unit victim) { }
 
-    /// <summary>A friendly minion (possibly self) lost Divine Shield.</summary>
+    /// <summary>Restore a shield as soon as the last charge breaks, before the next hit of the same cleave.</summary>
+    public virtual void RestoreShieldOnFriendlyLoss(Fight fight, Unit self, Unit unit) { }
+
+    /// <summary>A friendly minion (possibly self) lost Divine Shield. Runs with the other damage hooks.</summary>
     public virtual void OnFriendlyShieldLost(Fight fight, Unit self, Unit unit) { }
 
     // ---- Deaths ------------------------------------------------------------------------------------------------
@@ -334,6 +338,7 @@ public abstract class CombatEffect
         (nameof(OnDamaged), Hook.Damaged),
         (nameof(AfterFriendlyDealtDamage), Hook.FriendlyDealtDamage),
         (nameof(AfterKill), Hook.Kill),
+        (nameof(RestoreShieldOnFriendlyLoss), Hook.ShieldRecovery),
         (nameof(OnFriendlyShieldLost), Hook.ShieldLost),
         (nameof(Deathrattle), Hook.Deathrattle),
         (nameof(ExtraDeathrattles), Hook.ExtraDeathrattles),
@@ -438,6 +443,7 @@ internal enum Hook : long
     // Patch 37.2 (TASK-2026-12-02 package P1): bits 44-47.
     FriendlyGainedBonusKeyword = 1L << 44,
     FriendlyShieldPrevented = 1L << 45,
+    ShieldRecovery = 1L << 46,
     // Package E7b's bits are 56-60.
     AddedBattlecries = 1L << 56,
 }

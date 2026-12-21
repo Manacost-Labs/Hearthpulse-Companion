@@ -253,15 +253,47 @@ public sealed class Timewarped37Tests
     }
 
     [Theory]
+    [InlineData("BG26_867", 3)]
+    [InlineData("BG33_883", 4)]
+    public void A_minions_blood_gems_do_not_spend_the_endurers_last_use(string source, int gems)
+    {
+        // 20.12 #1/9. One use left. Three Lil' Quilboar plays three +3/+13 gems, then Vineweaver's Rally
+        // plays four of its own. Neither is the player playing a gem. Its next player gem still qualifies.
+        var vine = Minion(4, 4, cardId: "BG33_883", tribes: Tribe.Quilboar);
+        var endurer = Minion(6, 13, cardId: "BG37_Giant_811", tribes: Tribe.Quilboar) with { EntityId = 1, ScriptData1 = 1 };
+        var pig = Minion(3, 3, cardId: "BG26_867", tribes: Tribe.Quilboar, mechanics: CardMechanic.Deathrattle);
+        var side = Side(vine, endurer, pig) with { Tags = new Dictionary<string, int> { [BloodGems.AttackTag] = 2, [BloodGems.HealthTag] = 12 } };
+        Fight fight = new(side, Side(Minion(0, 1)), EffectRegistry.Default, new RandomChooser(new ScriptedRandom()), trace: true);
+        var target = fight.Ours.Minions[0];
+        var watcher = fight.Ours.Minions[1];
+        if (source == pig.CardId)
+        {
+            fight.Destroy(fight.Ours.Minions[2]);
+            fight.ResolveDeaths();
+        }
+        else
+        {
+            fight.AttackNow(target);
+        }
+
+        Assert.Equal((4 + 3 * gems, 4 + 13 * gems), (target.Attack, target.Health));
+        Assert.False(target.Resilient);
+        Assert.Equal(1, watcher.Counter);
+        fight.PlayBloodGem(null, target, 3, 13);
+        Assert.True(target.Resilient);
+        Assert.Equal(0, watcher.Counter);
+    }
+
+    [Theory]
     [InlineData(false, 3)]
     [InlineData(true, 5)]
     public void Endurer_gives_resilient_to_the_first_minions_a_blood_gem_is_played_on(bool golden, int count)
     {
-        // The first attacker plays a Blood Gem on each other minion, A to E then the Endurer: the first 3 (golden 6: all
+        // The player plays a Blood Gem on each other minion, A to D then the Endurer: the first 3 (golden 6: all
         // five) become Resilient.
         var ours = Side(Minion(1, 50, cardId: "TEST_RALLY_GEM"), Minion(0, 10, cardId: "A"), Minion(0, 10, cardId: "B"), Minion(0, 10, cardId: "C"),
                         Minion(0, 10, cardId: "D"), Card("BG37_Giant_811", 5, 9, Tribe.Quilboar, golden));
-        var result = Fight(ours, Side(Minion(0, 1, cardId: "W")), oursFirst: true, Only(typeof(TimewarpedEndurer), typeof(RallyGemOthers)));
+        var result = Fight(ours, Side(Minion(0, 1, cardId: "W")), oursFirst: true, Only(typeof(TimewarpedEndurer), typeof(PlayerGemsOnRally)));
 
         var resilient = result.Ours.Where(m => m.Resilient).Select(m => m.CardId).ToList();
         Assert.Equal(new[] { "A", "B", "C", "D", "BG37_Giant_811" }.Take(count), resilient);
@@ -270,10 +302,10 @@ public sealed class Timewarped37Tests
     [Fact]
     public void A_minion_the_endurer_made_resilient_takes_half_damage_when_attacked()
     {
-        // The first attacker's Blood Gem makes the Taunt A Resilient; their 7/100 then attacks A and deals 4 (7 halved,
+        // The player's Blood Gem makes the Taunt A Resilient; their 7/100 then attacks A and deals 4 (7 halved,
         // rounded up), not 7.
         var ours = Side(Minion(1, 50, cardId: "TEST_RALLY_GEM"), Minion(0, 10, Keyword.Taunt, "A"), Card("BG37_Giant_811", 5, 9, Tribe.Quilboar, false));
-        var result = Fight(ours, Side(Minion(7, 100, cardId: "E")), oursFirst: true, Only(typeof(TimewarpedEndurer), typeof(RallyGemOthers)));
+        var result = Fight(ours, Side(Minion(7, 100, cardId: "E")), oursFirst: true, Only(typeof(TimewarpedEndurer), typeof(PlayerGemsOnRally)));
 
         var hit = result.Lines("our A ").First(l => l.Contains(" takes ", StringComparison.Ordinal));
         Assert.Contains(" takes 4 from ", hit, StringComparison.Ordinal);
@@ -395,6 +427,34 @@ public sealed class Timewarped37Tests
         var result = Fight(ours, Side(Minion(1, 1, cardId: "E")), oursFirst: false, Only(typeof(TimewarpedMecherel)));
 
         Assert.Equal(["S 0/10 Taunt", mecherel], Board(result.Ours));
+    }
+
+    [Theory]
+    [InlineData("BG26_817", 1, true, true, true)]
+    [InlineData("BG26_817", 1, false, true, false)]
+    [InlineData("BG26_817", 2, true, false, false)]
+    [InlineData("BG34_Giant_680", 1, true, true, true)]
+    public void Mecherel_can_block_cleave_only_if_a_shield_broke_before_its_hit(
+        string collector, int charges, bool rightShield, bool survives, bool shielded)
+    {
+        // 20.12 #2/10 L414610–414671. The target's shield breaks, the Mecherel to its left gains one
+        // and loses it to cleave. Only then can the right neighbour give it another one.
+        var left = Minion(1, 1, cardId: "BG37_181");
+        var target = Minion(1, 1, Keyword.Taunt | Keyword.DivineShield, "M") with { ShieldHits = charges };
+        var right = Minion(1, 1, rightShield ? Keyword.DivineShield : Keyword.None, "R");
+        var result = Fight(Side(Minion(3, 1, cardId: collector)), Side(left, target, right));
+
+        Assert.Empty(result.Ours);
+        Assert.Equal(charges > 1, Assert.Single(result.Theirs, m => m.CardId == "M").DivineShield);
+        if (survives)
+        {
+            var fish = Assert.Single(result.Theirs, m => m.CardId == left.CardId);
+            Assert.Equal((1, shielded), (fish.Health, fish.DivineShield));
+        }
+        else
+        {
+            Assert.DoesNotContain(result.Theirs, m => m.CardId == left.CardId);
+        }
     }
 
     [Theory]
@@ -638,7 +698,7 @@ public sealed class Timewarped37Tests
         var endurer = Card("BG37_Giant_811", 5, 9, Tribe.Quilboar, false) with { EntityId = entityId, ScriptData1 = left };
         var ours = Side(Minion(1, 50, cardId: "TEST_RALLY_GEM"), Minion(0, 10, cardId: "A"), Minion(0, 10, cardId: "B"), Minion(0, 10, cardId: "C"),
                         Minion(0, 10, cardId: "D"), endurer);
-        var result = Fight(ours, Side(Minion(0, 1, cardId: "W")), oursFirst: true, Only(typeof(TimewarpedEndurer), typeof(RallyGemOthers)));
+        var result = Fight(ours, Side(Minion(0, 1, cardId: "W")), oursFirst: true, Only(typeof(TimewarpedEndurer), typeof(PlayerGemsOnRally)));
 
         Assert.Equal(resilient, result.Ours.Count(m => m.Resilient));
     }

@@ -132,5 +132,5 @@ location and record it in the handover. A blocker or open major stops the merge.
 - Keep the plan: which session owns what, which contract is pending.
 - Do not edit a branch another session is working in; send it a message instead.
 - When a session finishes, check its evidence (diff, tests, PNGs) before calling it done.
-- Long-running branches (`quality-hardening`, `upstream-heartlens-sync`) touch code everywhere: merge them early or
+- Long-running branches (such as `quality-hardening`) touch code everywhere: merge them early or
   rebase feature branches after them, and describe stable concepts in notes rather than line numbers.

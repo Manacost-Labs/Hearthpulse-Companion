@@ -46,8 +46,7 @@ sending them (TASK-2026-11-26-pro-collection C4), the rows age out in 60 days, a
 Cloudflare's free plan.
 
 It can also serve **base Battlegrounds statistics** (heroes, cards, trinkets and comp guides) from D1 at `/v1/meta`.
-Hearthpulse ships that table empty: upstream filled it once from a third-party stats service, and that data is not
-part of this repository. Fill it only from a source you are allowed to redistribute.
+Hearthpulse ships that table empty: third-party statistics are not part of this repository. Fill it only from a source you are allowed to redistribute.
 
 What a shared game contains: a game id (an HMAC of the game made with a key that never leaves the player's PC), the day it was played, solo or duos, the rating rounded down to 500,
 the heroes offered and picked, the placement, and the game details listed in the app.

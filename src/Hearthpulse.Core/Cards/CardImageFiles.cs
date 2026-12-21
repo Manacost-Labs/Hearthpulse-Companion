@@ -39,6 +39,13 @@ public sealed class CardImageFiles
 {
     private const int MaxImageBytes = 8 * 1024 * 1024;
 
+    /// <summary>
+    /// Manacost renders kept for the pool and card browsers. Its 256 px WebP renders average about 25 KB (30 sampled,
+    /// 2026-12-21), a quarter of a HearthstoneJSON PNG: every collectible card the collection can show (about 6,900)
+    /// stays on disk between sessions in about 200 MB, the budget the callers' PNG count keeps.
+    /// </summary>
+    internal const int MaxManacostPoolFiles = 8000;
+
     /// <summary>HearthstoneJSON's image server.</summary>
     public const string Server = "https://art.hearthstonejson.com/v1/";
 
@@ -106,7 +113,7 @@ public sealed class CardImageFiles
 
                     var version = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(url)), 0, 12);
                     var path = Path.Combine(folder, version + Path.GetExtension(uri.AbsolutePath));
-                    TrimOnce(folder, maxPoolFiles ?? 4000, "*");
+                    TrimOnce(folder, maxPoolFiles.HasValue ? MaxManacostPoolFiles : 4000, "*");
                     if (await FindFileAsync(http, url, path, fileExists).ConfigureAwait(false))
                     {
                         return path;

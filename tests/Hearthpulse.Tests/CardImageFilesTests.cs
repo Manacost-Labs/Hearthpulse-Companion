@@ -83,6 +83,13 @@ public sealed class CardImageFilesTests
         var files = new CardImageFiles(downloads: 2);
         var pool = new CardImageFiles(downloads: 1);
         var expected = Path.Combine(folder, "manacost") + Path.DirectorySeparatorChar;
+        // Renders kept from earlier sessions: the WebP pool keeps its own count, not the callers' PNG one (10 here).
+        var poolFolder = Directory.CreateDirectory(Path.Combine(folder, "manacost", "pool")).FullName;
+        for (var i = 0; i < 11; i++)
+        {
+            await File.WriteAllBytesAsync(Path.Combine(poolFolder, $"old-{i}.webp"), WebP);
+        }
+
         var art = await Task.WhenAll(
             files.FindAsync(http, catalogue, ArtKind.Tile, "BGS_106", "enUS", folder),
             files.FindAsync(http, catalogue, ArtKind.Portrait, "BGS_106", "enUS", folder),
@@ -95,6 +102,7 @@ public sealed class CardImageFilesTests
         Assert.Equal(Png, await File.ReadAllBytesAsync(art[0]!));
         Assert.Equal(Jpeg, await File.ReadAllBytesAsync(art[1]!));
         Assert.Equal(WebP, await File.ReadAllBytesAsync(art[5]!));
+        Assert.Equal(12, Directory.GetFiles(poolFolder).Length);
         Assert.Contains(portrait, site.Asked);
         Assert.Contains(splash, site.Asked);
         Assert.Contains(golden, site.Asked);

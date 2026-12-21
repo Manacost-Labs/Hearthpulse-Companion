@@ -26,7 +26,8 @@ public static class CardRender
     private static readonly ConcurrentDictionary<string, Task<(Bitmap? Image, PixelRect? Bounds)>> Pending = new();
     private static readonly ConcurrentDictionary<string, bool> Failed = new();
 
-    // About 200 MB of 256 px renders on disk.
+    // About 200 MB of HearthstoneJSON's 256 px PNG renders on disk; Manacost's smaller WebP renders keep their own count
+    // (CardImageFiles.MaxManacostPoolFiles).
     private const int MaxDiskFiles = 2000;
     private static readonly CardImageFiles Files = new(downloads: 4);
     private static readonly SemaphoreSlim Decodes = new(3);

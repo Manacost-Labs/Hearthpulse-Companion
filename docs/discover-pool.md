@@ -484,7 +484,8 @@ window (the game sees the key too).
 - Grid of full card renders, three per row, by cost then name; rows are virtualized, wheel scrolling glides to its
   target only when the Windows animation setting is on (both UIs). Hover shows the card larger.
 - Card renders: Manacost in Russian and HearthstoneJSON in other card locales, `Infrastructure/CardRender.cs` in both UIs
-  (disk cache `images/render-{locale}`, newest 2000 files kept, trimmed once per session; a card without a render is
+  (disk cache `images/manacost/pool`, newest 8000 WebP files kept - every collectible card in about 200 MB - and
+  `images/render-{locale}`, newest 2000 PNG files, both trimmed once per session; a card without a render is
   not asked for again in the session; the transparent margin cropped to the 215x303 card; 120 images in memory). Kept
   apart from `CardArt.cs` on purpose; it can be merged into a `CardArt` kind later.
 - The engine caches each built view per (card, game context, trigger, wiki answer), so a pool that stays up is the same

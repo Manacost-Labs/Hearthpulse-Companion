@@ -77,7 +77,7 @@ Approval page shows the client name "Manacost Tracker"; `/connect?user_code=` pr
 ## Manacost card images - `https://api.hs-manacost.ru`
 
 - `GET /v1/cards?page=N&per_page=200` follows the catalogue pagination. Both loaders share one refresh at a time.
-  The compact image URL index in `cache/api/manacost-card-images.json` is refreshed daily. A failed
+  The compact image URL index in `cache/api/manacost-card-images.json` is refreshed weekly. A failed
   refresh keeps the previous complete index and backs off for 10 minutes.
 - Card and pool-browser renders use `renders.normal["256"]`, the Battlegrounds hover uses `["512"]`, and
   golden Battlegrounds cards use the golden variant advertised under their own or the linked base card ID.

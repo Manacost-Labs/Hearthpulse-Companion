@@ -134,7 +134,7 @@ public sealed class CardImageFilesTests
         var files = new CardImageFiles(downloads: 1);
         var original = await files.FindAsync(http, new(cacheFile), ArtKind.Card, "CS2_029", "ruRU", folder);
         Assert.NotNull(original);
-        File.SetLastWriteTimeUtc(cacheFile, DateTime.UtcNow.AddDays(-2));
+        File.SetLastWriteTimeUtc(cacheFile, DateTime.UtcNow.AddDays(-8));
         site[CatalogueUrl(1)] = (HttpStatusCode.OK, PageFor(newImage));
         var after = await files.FindAsync(http, new(cacheFile), ArtKind.Card, "CS2_029", "ruRU", folder);
         Assert.Equal(CardImageFiles.Art(ArtKind.Card, "CS2_029", "ruRU", folder).File, after);

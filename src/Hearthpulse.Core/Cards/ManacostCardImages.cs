@@ -10,7 +10,9 @@ internal sealed class ManacostCardImages(string cacheFile)
     private const int PageSize = 200;
     private const int MaxPages = 250;
     private const int MaxPageBytes = 8 * 1024 * 1024;
-    private static readonly TimeSpan MaxAge = TimeSpan.FromDays(1);
+    // The index is 73 pages (about 11 MB compressed); images change rarely and carry their own ?v= key. A card the
+    // index does not have yet (a new set) shows its HearthstoneJSON image until the next refresh.
+    private static readonly TimeSpan MaxAge = TimeSpan.FromDays(7);
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(10);
     private static readonly JsonSerializerOptions CacheJson = new() { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 

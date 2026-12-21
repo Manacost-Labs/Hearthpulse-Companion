@@ -1,8 +1,10 @@
 using Hearthpulse.Core.Cards;
+using Hearthpulse.Core.GameStats;
 using Hearthpulse.Core.Hearthstone;
 using Logix.Logs;
 using HearthstoneInstall = Hearthpulse.Core.Hearthstone.HearthstoneInstall;
 using Logix.Power;
+using Hearthpulse.Core.Stats;
 using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Core.Data;
@@ -36,7 +38,7 @@ public static class LogBackfill
 
                 sessions++;
                 progress?.Report($"Reading {Path.GetFileName(session)}");
-                foreach (var record in Parse(path, start.Value, cards, cancellationToken, replays))
+                foreach (var record in Parse(path, start.Value, cards, cancellationToken, replays, history: history))
                 {
                     if (history.Add(record))
                     {
@@ -86,7 +88,7 @@ public static class LogBackfill
                     continue;
                 }
 
-                foreach (var record in Parse(path, start, cards, cancellationToken, history.Replays, after: newest.StartedAt))
+                foreach (var record in Parse(path, start, cards, cancellationToken, history.Replays, after: newest.StartedAt, history: history))
                 {
                     if (history.Add(record))
                     {
@@ -168,7 +170,7 @@ public static class LogBackfill
                 var end = File.GetLastWriteTime(path);
                 if (!keys.Any(k => missing[k].StartedAt >= start && missing[k].StartedAt <= end)) continue;
 
-                foreach (var row in Parse(path, start, cards, replays: store, onlyKeys: keys))
+                foreach (var row in Parse(path, start, cards, replays: store, onlyKeys: keys, history: history))
                 {
                     if (row.Replay is not null && keys.Remove(row.Key))
                     {
@@ -194,10 +196,11 @@ public static class LogBackfill
 
     /// <summary>
     /// The finished games of one Power log, with <paramref name="after"/> only those that started after it. With
-    /// <paramref name="replays"/>, each game's match replay is saved there (a replay already saved for the game is kept).
+    /// <paramref name="replays"/>, each game's match replay is saved there (a replay already saved for the game is kept);
+    /// the Arena games of <paramref name="history"/> give an Arena game's replay its run score.
     /// </summary>
     public static IReadOnlyList<GameRecord> Parse(string powerLogPath, DateTime sessionStart, CardDb cards, CancellationToken cancellationToken = default,
-        Replay.ReplayStore? replays = null, DateTime? after = null, IReadOnlySet<string>? onlyKeys = null)
+        Replay.ReplayStore? replays = null, DateTime? after = null, IReadOnlySet<string>? onlyKeys = null, HistoryStore? history = null)
     {
         var records = new List<GameRecord>();
         var parser = new PowerParser(sessionStart);
@@ -205,7 +208,7 @@ public static class LogBackfill
         var battlegrounds = new BattlegroundsTracker { Cards = cards };
         var facts = new GameFactsTracker();
         var recorder = new Replay.ReplayRecorder();
-        var collector = new Collector(records, battlegrounds, cards, facts, recorder, replays, after, onlyKeys);
+        var collector = new Collector(records, battlegrounds, cards, facts, recorder, replays, after, onlyKeys, history);
         parser.AddListener(constructed);
         parser.AddListener(battlegrounds);
         parser.AddListener(facts);
@@ -236,7 +239,7 @@ public static class LogBackfill
         GameFactsTracker facts,
         Replay.ReplayRecorder recorder,
         Replay.ReplayStore? replays,
-        DateTime? after, IReadOnlySet<string>? onlyKeys) : IPowerListener
+        DateTime? after, IReadOnlySet<string>? onlyKeys, HistoryStore? history) : IPowerListener
     {
         public void OnGameEnded(GameState game)
         {
@@ -248,7 +251,9 @@ public static class LogBackfill
 
             if (GameRecords.Build(game, battlegrounds, cards, null, "backfill", facts: facts) is { } record && (after is null || record.StartedAt > after))
             {
-                records.Add(replays is null ? record : Replay.ReplayCapture.Attach(record, game, recorder, battlegrounds, replays));
+                // An Arena run's score: the saved Arena games and those of this log before the game.
+                var arena = StatsFilter.IsArena(record) ? (history?.Recent(ArenaRunRecord.RecentGames, "Arena") ?? []).Concat(records) : null;
+                records.Add(replays is null ? record : Replay.ReplayCapture.Attach(record, game, recorder, battlegrounds, replays, arenaGames: arena));
             }
         }
     }

@@ -385,7 +385,7 @@ public static partial class ReplayImport
         var hand = Safe(s.FinalHand);
         var board = Safe(s.FinalBoard);
         if (!IsCardOrEmpty(s.HeroCardId) || (s.OpponentHeroCardId is { } opponent && !IsCard(opponent)) || (s.AnomalyCardId is { } anomaly && !IsCard(anomaly))
-            || (s.DeityCardId is { } deity && !IsCard(deity))
+            || (s.DeityCardId is { } deity && !IsCard(deity)) || (s.PartnerHeroCardId is { } partner && !IsCard(partner))
             || tribes.Count > 8 || !tribes.All(IsWord) || powers.Count > MaxListItems || !powers.All(IsCard)
             || trinkets.Count > MaxListItems || !trinkets.All(IsCard) || hand.Count > MaxListItems || !hand.All(IsCard)
             || board.Count > 14 || board.Any(m => m is null || !IsCard(m.CardId) || Safe(m.Keywords).Count > MaxListItems || !Safe(m.Keywords).All(IsWord)))
@@ -415,7 +415,7 @@ public static partial class ReplayImport
             TavernTier = Math.Clamp(s.TavernTier, 0, 7),
             AnomalyCardId = s.AnomalyCardId,
             BoardSkinId = s.BoardSkinId is > 0 and < 10_000_000 ? s.BoardSkinId : null,
-            BoardSkins = CleanBoardSkins(s.BoardSkins),
+            BoardSkins = CleanTurns(s.BoardSkins, b => (b.Turn, b.Id)),
             BartenderDbfId = s.BartenderDbfId is > 0 and < 10_000_000 ? s.BartenderDbfId : null,
             BartenderCardId = s.BartenderCardId is { } bartender && BartenderId().IsMatch(bartender) ? bartender : null,
             DeityDbfId = s.DeityDbfId is > 0 and < 10_000_000 ? s.DeityDbfId : null,
@@ -423,6 +423,13 @@ public static partial class ReplayImport
             DeitySigils = s.DeitySigils == true ? true : null,
             MinionSleep = s.MinionSleep == true ? true : null,
             LiveText = s.LiveText == true ? true : null,
+            PlayDetails = s.PlayDetails == true ? true : null,
+            Arena = s.Arena is { WinsBefore: >= 0 and <= 12, LossesBefore: >= 0 and <= 5, WinsAfter: >= 0 and <= 12, LossesAfter: >= 0 and <= 5 } arena
+                && arena.WinsAfter - arena.WinsBefore + arena.LossesAfter - arena.LossesBefore is 0 or 1 && arena.WinsAfter >= arena.WinsBefore
+                && arena.LossesAfter >= arena.LossesBefore ? arena : null,
+            FinisherId = s.FinisherId is > 0 and < 10_000_000 ? s.FinisherId : null,
+            Finishers = CleanTurns(s.Finishers, f => (f.Turn, f.Id)),
+            PartnerHeroCardId = s.PartnerHeroCardId,
             Tribes = [.. tribes],
             HeroPowers = [.. powers],
             Trinkets = [.. trinkets],
@@ -434,19 +441,20 @@ public static partial class ReplayImport
     [GeneratedRegex(@"\ATB_BaconShopBob(?:_SKIN_[a-zA-Z0-9_]{1,32})?\z", RegexOptions.CultureInvariant)]
     private static partial Regex BartenderId();
 
-    private static IReadOnlyList<ReplayBoardSkin>? CleanBoardSkins(IReadOnlyList<ReplayBoardSkin>? skins)
+    /// <summary>Board skins or finishers by turn: at most 200, turns 1-999, ids 1-9 999 999, the last one of a turn.</summary>
+    private static IReadOnlyList<T>? CleanTurns<T>(IReadOnlyList<T>? items, Func<T, (int Turn, int Id)> key)
     {
-        if (skins is not { Count: > 0 and <= 200 })
+        if (items is not { Count: > 0 and <= 200 })
         {
             return null;
         }
 
-        var clean = new SortedDictionary<int, ReplayBoardSkin>();
-        foreach (var board in skins)
+        var clean = new SortedDictionary<int, T>();
+        foreach (var item in items)
         {
-            if (board is { Turn: > 0 and <= 999, Id: > 0 and < 10_000_000 })
+            if (item is not null && key(item) is { Turn: > 0 and <= 999, Id: > 0 and < 10_000_000 } at)
             {
-                clean[board.Turn] = board;
+                clean[at.Turn] = item;
             }
         }
 
@@ -479,7 +487,7 @@ public static partial class ReplayImport
     private const string Token = "[A-Z][A-Z0-9_]{0,31}";
     private const string CardTag = "(?:ATK|HEALTH|DAMAGE|ARMOR|COST|DURABILITY|TAUNT|DIVINE_SHIELD|STEALTH|FROZEN|SILENCED|POISONOUS|WINDFURY|REBORN|LIFESTEAL|DORMANT|IMMUNE|PREMIUM|DEATHRATTLE"
         + "|NUM_TURNS_IN_PLAY|NUM_ATTACKS_THIS_TURN|CHARGE|NON_KEYWORD_CHARGE|RUSH|UNTOUCHABLE|ACTIVATABLE_MINION|SHOW_SLEEP_ZZZ_OVERRIDE"
-        + "|QUEST_PROGRESS|QUEST_PROGRESS_TOTAL|TAG_SCRIPT_DATA_NUM_1|TAG_SCRIPT_DATA_NUM_2)";
+        + "|QUEST_PROGRESS|QUEST_PROGRESS_TOTAL|TAG_SCRIPT_DATA_NUM_1|TAG_SCRIPT_DATA_NUM_2|SECRET_LOCKED|EXHAUSTED|LOCATION_ACTION_COOLDOWN)";
     private const string CardType = "(?:MINION|SPELL|WEAPON|HERO|HERO_POWER|LOCATION)";
 
     [GeneratedRegex("^HPR[0-9]{1,3}$", RegexOptions.CultureInvariant)]
@@ -511,7 +519,7 @@ public static partial class ReplayImport
         + "|X " + Id
         + "|V " + Id + " " + CardTag + " " + Value
         + "|V [LO] (?:RESOURCES|RESOURCES_USED|TEMP_RESOURCES|OVERLOAD_LOCKED|OVERLOAD_OWED"
-        + "|CURRENT_SPELLPOWER|SPELLPOWER_DOUBLE|HEALING_DOUBLE|SPELL_HEALING_DOUBLE) " + Value
+        + "|CURRENT_SPELLPOWER|SPELLPOWER_DOUBLE|HEALING_DOUBLE|SPELL_HEALING_DOUBLE|FATIGUE) " + Value
         + "|V L (?:MULLIGAN_STATE|PLAYSTATE) " + Token
         + "|B"
         + "|[PUA] " + Id + " " + IdOrNone

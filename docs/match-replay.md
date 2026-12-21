@@ -85,7 +85,8 @@ rule:
   `L` even if taken off the board and returned before our portrait. A late position change on the
   partner's power cannot move it to our panel. Returning to the local player after the combat has closed
   cannot start a second fight in that round. A separate player on our team can also own the partner's minions. Only minions in play during a
-  fight are shown. The partner's hand, shop, hero, hero power, trinkets and choices stay private.
+  fight are shown. The partner's hand, shop, hero power, trinkets and choices stay private; their hero only as the
+  leaderboard shows it (their `L` row, `partnerHeroCardId`: "Data for the 3D player").
   A confirmed combat copy of a team hero hitting the opposing hero counts as a win without replacing our hero on the
   board. A loss uses our own change in health and armor once, even if the partner also takes the damage.
 - **No names**: no player name, BattleTag, account id, rating or MMR of anybody (the bg-mmr rule); the leaderboard is
@@ -114,7 +115,7 @@ rule:
 - Format 1 (`HPR1`, with deck card ids in the events) is never read: such a file is deleted when it is opened or saved
   over, and the first trim of a session deletes every one left (plus temp files a crash left behind).
 - Format 5 (`HPR5`) adds the partner's combat minions (side `P`) and hand transfers. Only a game with one of
-  those events needs format 5. The public copy keeps them. A partner's hand, shop, name and hero are never written.
+  those events needs format 5. The public copy keeps them. A partner's hand, shop and name are never written.
   A direct controller change between our player and the partner in a recruit phase yields `M PASS n` before
   the local card leaves or `M RECEIVE n` before it arrives (`-` when no id is visible). There is no guess from a
   disappearing card or a new draw. A log without that evidence can still show the partner in combat.
@@ -253,7 +254,7 @@ foreign file can start from it.
 | `C kind source opt,opt,..` | Our choice, written at the pick with the options as they were then (a hero reroll changes one): `HERO`, `DISCOVER`, `TRINKET`, `QUEST`; `source` a card id or `-`; 1-16 option card ids. Step (the hero choice opens the game). A choice the log never shows picked (the turn ran out) is written without `c` when the next choice comes, the combat starts or the game ends |
 | `c card` | Our pick, one of the options of the `C` before it (several lines for several picks) |
 | `H slot card left price lock` | Our hero choice's slot `slot` (`1`-`16`, the option's place in the `C HERO` line that follows) shows hero `card`; `left` - rerolls the slot still has, `price` - the number on the reroll tokens, `lock` - `1` for a hero offered locked, else `0` (tags in "Hero choice" below). Written for every slot when the choice is offered, then for each slot that changed when an option is rerolled and at the pick, all before the `C HERO`; only in a lobby with hero rerolls or a locked hero. Not a step: the match page and its frames skip it |
-| `R place` | The game is over for us: our hero's leaderboard place when it ended (`0` when the game gave none). Step |
+| `R place` | The game is over for us: our hero's leaderboard place when it ended (`0` when the game gave none). A log without `PLAYSTATE` lines gets it when the game is complete with our place set. Step |
 | `E n side zone pos card type [TAG=v ...]` | Card `n` is shown at `zone` slot `pos` (`0` for a hero, a hero power, a trinket, a card just put in hand). `side` + `zone` + `type`: `L PLAY` `HERO HERO_POWER MINION BATTLEGROUND_TRINKET BATTLEGROUND_QUEST_REWARD`; `L HAND` `MINION BATTLEGROUND_SPELL SPELL`; `L SECRET` `SPELL` (our quest); `B PLAY` (Bob's offer) `MINION BATTLEGROUND_SPELL SPELL`; `O PLAY` (the combat opponent) the types of `L PLAY`; `P PLAY` (our Duos partner's table in combat, format 5) `MINION` only; `L SECRET` / `O SECRET` `SPELL` with `BACON_DEITY_SIGIL=1` first: the Deity's sigil, ours or the combat opponent's. Nothing else. Tags from `ATK HEALTH DAMAGE ARMOR PREMIUM TAUNT DIVINE_SHIELD REBORN POISONOUS VENOMOUS WINDFURY MEGA_WINDFURY STEALTH FROZEN TECH_LEVEL`, a sigil's from `BACON_EVOLUTION_CARD_ID EXHAUSTED QUEST_PROGRESS QUEST_PROGRESS_TOTAL TAG_SCRIPT_DATA_NUM_2 TAG_SCRIPT_DATA_NUM_3`, written when not 0 |
 | `X n` | Card `n` left view (sold, refreshed away, removed after a fight) |
 | `Y n` | Card `n` died (from play to the graveyard): shown dying in this step, gone after it |
@@ -427,6 +428,48 @@ it as a card. The web player's parser (`packages/hpr`, `fold.ts`) takes an `E` l
 `SECRET`, card id, type) without these tags (`BgCard` has no field for them), its changes (`show`, `tag`) carry them.
 The import, Share and upload filter of this version accepts them (`O SECRET` only with `BACON_DEITY_SIGIL=1`); an older
 app's import refuses such a file, as any line outside its grammar.
+
+### Data for the 3D player (Prometeusz)
+
+What the 3D web player (Prometeusz, `D:\Hearthpulse\Prometeusz`, its `planning/roadmap.md` stage 1 "Data") found
+missing in the files. Recorded since 2026-12-21 with the same format line (`HPR4`, `HPR5` for a Duos file with the
+partner's table): new tags on lines the grammar already had, new summary fields, no new line kind. Source in the log
+and what a reader does with it:
+
+| Data | In the file | From the log | Meaning |
+|---|---|---|---|
+| Target of a play or a use (Constructed) | `P n t`, `U n t` (unchanged lines; `t` was mostly `-` before) | `TAG_CHANGE Entity=[... id=84 zone=HAND ...] tag=CARD_TARGET value=4` inside `BLOCK_START BlockType=PLAY` (arena.power.log of `.hp-cache/arena-logs`, line 1136) | the card or hero the player aimed at, `-` for none or a card back. A `U` comes after the use's mana (`V L RESOURCES_USED`) and before its effects |
+| Fatigue (Constructed) | `V L FATIGUE v`, `V O FATIGUE v` | `TAG_CHANGE Entity=<player> tag=FATIGUE value=1` in a `BLOCK_START BlockType=FATIGUE` (toki.power.log of `.hp-cache/ext-logs`, line 8642) | the damage of the player's last draw from an empty deck: each failed draw raises it by 1 |
+| Secret lock (Constructed) | `SECRET_LOCKED` (2676) on `E` and `V` lines of a face-up card in `SECRET` | `TAG_CHANGE Entity=[... zone=SETASIDE ...] tag=SECRET_LOCKED value=0` (Hearthstone_2026_12_15_12_24_01/Power.log, line 5332) | 1: the client dims the glow of the secret's icon; the sheath is `EXHAUSTED` (next row) |
+| Secret sheath (Constructed) | `EXHAUSTED` on `E` and `V` lines of a face-up secret (`SECRET` 1) in `SECRET` | `TAG_CHANGE Entity=[entityName=Judgment of Justice id=117 zone=HAND ...] tag=EXHAUSTED value=1` just after its `tag=ZONE value=SECRET` in the play's block, `value=0` at that turn's `MAIN_END` (176014_friendly_sideboard.power.log of `.hp-cache/ext-logs`, lines 7794 and 7999); a secret already in play gets 1 at its owner's `MAIN_READY` (34104_subspell.power.log, Dart Trap, line 11174) | 1: the client shows the secret sheathed, from its play or its owner's turn start to the end of that turn |
+| Location cooldown (Constructed) | `LOCATION_ACTION_COOLDOWN` (2353) on `E` and `V` lines of a face-up `LOCATION` in `PLAY` | `TAG_CHANGE Entity=[... cardId=SC_000 ...] tag=LOCATION_ACTION_COOLDOWN value=1` (Firestone's `test-tools/top.log`, line 2293) | 1: the location waits for the next turn |
+| Arena run score | summary `arena`: `winsBefore`, `lossesBefore`, `winsAfter`, `lossesAfter` | none: the history, runs split as My Stats splits them (`ArenaStats.Runs`) | the run's score before and after this game |
+| Finishers (Battlegrounds) | summary `finisherId` (ours), `finishers` (`turn`, `id`; `turn` as on the `F` line) | `TAG_CHANGE Entity=94 tag=BATTLEGROUNDS_FAVORITE_FINISHER value=100` on our hero (Hearthstone_2026_12_20_18_16_01/Power.log, line 530); a combat copy of a hero gets its player's on creation (line 10830, value 86) and 0 after its strike | the strike that ends a combat: `finishers` holds the one of the hero that attacked after the fight, ours or the opponent's, per combat |
+| Duos end | `R place` (the existing line) | `TAG_CHANGE Entity=GameEntity tag=STATE value=COMPLETE` with our `PLAYER_LEADERBOARD_PLACE` set, in a log without `PLAYSTATE` lines (the anonymized Duos logs) | the result; it also closes the last combat (`f`) |
+| Duos partner's hero | summary `partnerHeroCardId` | `tag=BACON_DUO_TEAMMATE_PLAYER_ID value=1` on our player (b253216_duos.power.log, line 13): the lobby slot of the partner's `L` row | the hero the leaderboard shows beside ours (the card id of that `L` row) |
+
+The summary flag `"playDetails":true` says a Constructed file carries the first five (a reader of a file without it
+shows plays without targets and no fatigue, lock, sheath or cooldown). Only what the player sees: an opponent's secret
+is a card back and gets no `SECRET_LOCKED` or `EXHAUSTED`; a target that is a card back is `-`. A quest or another card
+of the zone that is no secret gets no `EXHAUSTED`, though the log gives it one (the opponent's quest Bazaar Burglary,
+arena.power.log of `.hp-cache/arena-logs`, line 6921). A target the log keeps from an earlier play of a card from hand
+is not used (a hero power or location used on the same target again keeps its `CARD_TARGET`: the log does not write an
+unchanged value).
+
+Compatibility: the current web player (`packages/hpr/src`) keeps `V` lines of any tag, the `TAG=v` of any `E` line
+and `P`/`U` targets, and passes summary fields it does not know; files written before 2026-12-21 read as before. The
+import, Share and upload filter (`ReplayImport`) of this version accepts the new tags and keeps the new fields; an
+older app's import refuses a file with them, as any line outside its grammar. The upload to the site
+(`ReplayUpload.Prepare`) leaves `SECRET_LOCKED`, a secret's `EXHAUSTED`, `LOCATION_ACTION_COOLDOWN` and `FATIGUE` out
+of a Constructed file until the site's filter takes them (its grammar would refuse the whole file; a Battlegrounds
+sigil's `EXHAUSTED` goes as before), and with them `playDetails`: a reader of the upload would take the missing tags
+for none, every location ready and every secret out of its sheath. Both go once the site takes the tags. The site
+drops the new summary fields.
+
+Not recorded: the bartender's look and the board skin were already there (`bartenderDbfId`, `bartenderCardId`,
+`boardSkinId`, `boardSkins`, "Storage"). No saved log has a secret with `SECRET_LOCKED` 1 or a location; no game of
+the saved logs has an immune minion (`IMMUNE` 1 only on heroes and a weapon). The anonymized Duos logs have no direct
+hand transfer between partners, so they give no `M PASS` or `M RECEIVE`; the rule of "Storage" (format 5) stays.
 
 ## Model (`Core/Replay`)
 
@@ -602,7 +645,8 @@ the reconnect; games played before this feature have no replay. Battlegrounds: t
 lines, the whole fight within a second), not the client's animation; a comparison on four anonymized Duos logs
 covered 43 combats and 2,107 steps (run `replaycheck --partial 1` on logs with the result stripped).
 All 39 closed combats matched the observed result and damage, including 11 wins on the partner's final hit.
-The last combat of each game remains open because the logs have no final play state. The logs identify the
+Their last combat was left open before 2026-12-21 (no final play state); now the game's end closes it ("Data for the
+3D player"). The logs identify the
 fighter and omit direct hand transfers. Controller changes are tested on synthetic lines. The result and damage come
 from the hero attack after the fight (none: a tie, unless our hero lost health otherwise); a recording that starts
 during a combat would hide an opponent's minion frozen at that moment (it is taken for Bob's frozen offer).

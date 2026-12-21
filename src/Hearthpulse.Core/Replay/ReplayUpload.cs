@@ -43,6 +43,14 @@ public static class ReplayUpload
     /// <summary>The site keeps an uploaded replay this long (its privacy policy).</summary>
     public const int KeepDays = 180;
 
+    /// <summary>
+    /// Constructed tags the site's filter does not take yet (docs/web-replays.md): a line with one would reject the whole
+    /// upload. They stay in the local file and its Share copy. A Battlegrounds sigil's EXHAUSTED is not touched. Without
+    /// them the upload does not claim the play details either (<see cref="ReplaySummary.PlayDetails"/>): a reader would
+    /// show every location ready and every secret out of its sheath. Both go once the site takes the tags.
+    /// </summary>
+    private static readonly string[] NotOnSite = ["SECRET_LOCKED", "EXHAUSTED", "LOCATION_ACTION_COOLDOWN", "FATIGUE"];
+
     /// <summary>The upload text of a replay, or null when it does not pass the Share filter.</summary>
     public static string? Prepare(string text, CardDb cards)
     {
@@ -53,8 +61,47 @@ public static class ReplayUpload
 
         var lines = clean.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
         var constructed = lines.Length > 1 && lines[1].Contains("\"kind\":\"constructed\"", StringComparison.Ordinal);
-        var kept = lines.Where((line, index) => index < 2 || !constructed || !(line.StartsWith("N ", StringComparison.Ordinal) || line.StartsWith("K ", StringComparison.Ordinal)));
-        return string.Join('\n', kept);
+        var kept = new List<string>(lines.Length);
+        var dropped = false;
+        foreach (var (line, index) in lines.Select((line, index) => (line, index)))
+        {
+            if (index < 2 || !constructed)
+            {
+                kept.Add(line);
+            }
+            else if (!(line.StartsWith("N ", StringComparison.Ordinal) || line.StartsWith("K ", StringComparison.Ordinal)))
+            {
+                var site = ForSite(line);
+                dropped |= site != line;
+                if (site is not null)
+                {
+                    kept.Add(site);
+                }
+            }
+        }
+
+        if (constructed && JsonSerializer.Deserialize<ReplayHeader>(kept[1], ReplayFile.Json) is { Summary: { PlayDetails: not null } summary } header)
+        {
+            kept[1] = JsonSerializer.Serialize(header with { Summary = summary with { PlayDetails = null } }, ReplayFile.Json);
+        }
+
+        var upload = string.Join('\n', kept);
+        // The header counts the events: the filter counts them again.
+        return dropped ? ReplayImport.Sanitize(upload, cards, out _, dateOnly: true) : upload;
+    }
+
+    /// <summary>An event line without the tags in <see cref="NotOnSite"/>; null for a line that sets one.</summary>
+    private static string? ForSite(string line)
+    {
+        var tokens = line.Split(' ');
+        if (tokens[0] == "V" && tokens.Length > 2)
+        {
+            return NotOnSite.Contains(tokens[2], StringComparer.Ordinal) ? null : line;
+        }
+
+        return tokens[0] == "E" && tokens.Any(Unknown) ? string.Join(' ', tokens.Where(t => !Unknown(t))) : line;
+
+        static bool Unknown(string token) => NotOnSite.Any(tag => token.StartsWith(tag + "=", StringComparison.Ordinal));
     }
 
     /// <summary>Gzip, then base64: the body the site takes.</summary>

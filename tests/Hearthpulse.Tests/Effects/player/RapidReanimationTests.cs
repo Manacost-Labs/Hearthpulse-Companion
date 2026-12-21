@@ -1,4 +1,5 @@
 using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using static Hearthpulse.Tests.Sim.SimTestKit;
 
@@ -33,6 +34,35 @@ public sealed class RapidReanimationTests
         Assert.Equal("summoned our COPY 9/8 Taunt at 6", Assert.Single(result.Lines("summoned our ")));
         Assert.True(result.IndexOf("our M0 1/0 dies") < result.IndexOf("summoned our COPY"), string.Join('\n', result.Log));
         Assert.Contains("our Rapid Reanimation resummons COPY", result.Log);
+    }
+
+    [Fact]
+    public void The_next_swing_keeps_its_target_then_windfury_must_hit_the_new_taunt()
+    {
+        // 14.12 22:05 #2/13 and 07.12 23:29 #11. The only Taunt is the late copy on the side
+        // that just attacked. The next attack hits a previous defender, the one after it sees the Taunt.
+        var ours = Teron(Side(FullBoard()), Minion(2, 8, Keyword.Taunt, "COPY"));
+        var result = Fight(ours, Side(Minion(1, 100, Keyword.Windfury, "WALL")), true, Effects(typeof(RapidReanimation)));
+
+        Assert.Equal("their WALL 1/99 Windfury attacks our M1 1/1", result.Lines("their WALL").First(l => l.Contains(" attacks ")));
+        Assert.Contains("their WALL 1/98 Windfury attacks our COPY 2/8 Taunt", result.Log);
+    }
+
+    [Fact]
+    public void A_late_copy_can_still_be_the_only_remaining_target()
+    {
+        var ours = Teron(Side(FullBoard()), Minion(2, 8, Keyword.Taunt, "COPY"));
+        var result = Fight(ours, Side(Minion(1, 100, cardId: "WALL")), true, Effects(typeof(RapidReanimation), typeof(ClearBoard)));
+        Assert.Contains("their WALL 1/99 attacks our COPY 2/8 Taunt", result.Log);
+    }
+
+    [CardEffect("M0")]
+    private sealed class ClearBoard : CombatEffect
+    {
+        public override void Deathrattle(Fight fight, Unit self)
+        {
+            foreach (var friend in fight.Alive(self.Side)) fight.Destroy(friend, self);
+        }
     }
 
     [Fact]

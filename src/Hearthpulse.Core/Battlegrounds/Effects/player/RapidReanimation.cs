@@ -23,9 +23,11 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Player;
 /// attacked at L1685424, and the Taunt copy only came at L1685523. Both sides see the destroyed minion.
 /// </para>
 /// </summary>
-[CardEffect("BG25_HERO_103p")]
+[CardEffect(Id)]
 internal sealed class RapidReanimation : CombatEffect
 {
+    public const string Id = "BG25_HERO_103p";
+
     public override string CapturedInput => "существо, уничтоженное силой в начале боя (SimSide.RemovedByExtras)";
 
     public override void OnFightStart(Fight fight, Unit self)

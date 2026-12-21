@@ -96,6 +96,80 @@ public sealed class PrototypeBuilderTests
     }
 
     [Fact]
+    public void A_builder_token_has_its_full_bonus_before_the_old_automaton_grows_on_the_next_attack()
+    {
+        // 08.12 21:43 #8. The Builder's 9/8 is on the board when the old 10/14 attacks.
+        // The latter only reaches 13/16 between the declaration and damage.
+        var other = Minion(10, 14, cardId: AncestralAutomaton.Id, tribes: Tribe.Mech) with
+        {
+            EnchantmentValues = [new SimEnchantment(AncestralAutomaton.BonusEnchantment) { ScriptData1 = 3, ScriptData2 = 2 }],
+        };
+        var result = Fight(Full(other, Builder()), Side(Minion(1, 13, cardId: "E")), false, Rules);
+        Assert.Contains("our BG_TTN_401 10/14 attacks their E 1/13", result.Log);
+        Assert.Contains("their E 1/0 takes 13 from our BG_TTN_401 13/16", result.Log);
+        Assert.Contains(result.Ours, m => m.CreatorCardId == PrototypeBuilder.Id && (m.Attack, m.Health) == (9, 8));
+    }
+
+    [Fact]
+    public void Reanimation_updates_only_the_missing_automaton_bonus_then_counts_the_copy_on_the_next_attack()
+    {
+        // 15.12 12:24 #4/12. The removed 301/188 already shows +232/+116. The original board's 246/121
+        // shows +240/+120. The copy appears as 309/192. Both get another +8/+4 after the attack is declared.
+        const string power = "BG25_HERO_103p";
+        static SimMinion Golden(int attack, int health, int shown) =>
+            Minion(attack, health, cardId: AncestralAutomaton.Id, tribes: Tribe.Mech, golden: true) with
+            {
+                EnchantmentValues = [new SimEnchantment(AncestralAutomaton.BonusEnchantment) { ScriptData1 = shown, ScriptData2 = shown / 2 }],
+            };
+        var ours = Full(Golden(246, 121, 240)) with
+        {
+            Extras = [power],
+            RemovedByExtras = new Dictionary<string, IReadOnlyList<SimMinion>> { [power] = [Golden(301, 188, 232)] },
+        };
+        var fight = Fight(ours, Side(Minion(1, 200, cardId: "E")), false, Effects(typeof(RapidReanimation), typeof(AncestralAutomaton)));
+        Assert.Contains("our BG_TTN_401(G) 246/121 attacks their E 1/200", fight.Log);
+        Assert.Contains("their E 1/-54 takes 254 from our BG_TTN_401(G) 254/125", fight.Log);
+        Assert.Contains(fight.Ours, m => m.CardId == AncestralAutomaton.Id && (m.Attack, m.Health) == (317, 196));
+    }
+
+    [Theory]
+    [InlineData(true, 46, 26)]
+    [InlineData(false, 43, 24)]
+    public void A_removed_copy_without_recorded_enchantments_keeps_the_bonus_in_its_stats(bool rebornOnBoard, int attack, int health)
+    {
+        // 07.12 23:00 #8. At capture the late copy already shows all but its Start of Combat Reborn.
+        // Both that Reborn and the copy itself count once. With no visible Reborn, only the latter is known.
+        var old = Minion(24, 15, cardId: AncestralAutomaton.Id, tribes: Tribe.Mech) with
+        {
+            CreatorCardId = rebornOnBoard ? AncestralAutomaton.Id : string.Empty,
+            EnchantmentValues = [new SimEnchantment(AncestralAutomaton.BonusEnchantment) { ScriptData1 = 21, ScriptData2 = 14 }],
+        };
+        var removed = Minion(40, 22, Keyword.Taunt | Keyword.Reborn, AncestralAutomaton.Id, Tribe.Mech);
+        var side = Full(old) with
+        {
+            Extras = [RapidReanimation.Id],
+            RemovedByExtras = new Dictionary<string, IReadOnlyList<SimMinion>> { [RapidReanimation.Id] = [removed] },
+        };
+        var result = Fight(side, Side(Minion(1, 1, cardId: "E")), false, Effects(typeof(RapidReanimation), typeof(AncestralAutomaton)));
+        Assert.Contains(result.Ours, m => m.CreatorCardId == RapidReanimation.Id && (m.Attack, m.Health) == (attack, health));
+    }
+
+    [Theory]
+    [InlineData(9, 6, 15, 12)]
+    [InlineData(12, 6, 19, 12)]
+    public void An_automaton_uses_the_step_shown_by_the_captured_enchantment(int attack, int health, int expectedAttack, int expectedHealth)
+    {
+        // Three others on the enchantment, four before the Builder's token. The same +2 Health per summon
+        // distinguishes pre-37.2.2's +3 Attack from the current +4 without using dates or the result of the fight.
+        var captured = Minion(0, 10, cardId: AncestralAutomaton.Id, tribes: Tribe.Mech) with
+        {
+            EnchantmentValues = [new SimEnchantment(AncestralAutomaton.BonusEnchantment) { ScriptData1 = attack, ScriptData2 = health }],
+        };
+        var fight = Fight(Full(Builder(Keyword.DivineShield), captured), Side(Minion(1, 1, cardId: "E")), false, Rules);
+        Assert.Contains(fight.Ours, m => m.CardId == AncestralAutomaton.Id && (m.Attack, m.Health) == (expectedAttack, expectedHealth));
+    }
+
+    [Fact]
     public void A_reborn_automaton_gets_the_bonus_for_the_ones_summoned_before_it()
     {
         // Power.log 2026-12-15 g5 L1501833 (patch 37.2.2): a Reborn copy comes back 3/4 at 1 Health and gets BG_TTN_401e

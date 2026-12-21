@@ -135,12 +135,12 @@ public sealed partial class Fight
     }
 
     /// <summary>Random target: Taunt minions first; Stealth minions only when nothing else can be attacked.</summary>
-    private Unit? PickTarget(Unit attacker, Side side)
+    private Unit? PickTarget(Unit attacker, Side side, int beforeEntry = int.MaxValue)
     {
         int visible = 0, visibleTaunts = 0, alive = 0, taunts = 0;
         foreach (var unit in side.Minions)
         {
-            if (!unit.IsAlive)
+            if (!unit.IsAlive || unit.Entry >= beforeEntry)
             {
                 continue;
             }
@@ -165,7 +165,7 @@ public sealed partial class Fight
         targets.Clear();
         foreach (var unit in side.Minions)
         {
-            if (!unit.IsAlive)
+            if (!unit.IsAlive || unit.Entry >= beforeEntry)
             {
                 continue;
             }

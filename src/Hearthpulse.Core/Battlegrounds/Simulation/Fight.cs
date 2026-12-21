@@ -323,6 +323,7 @@ public sealed partial class Fight
 
         Attacking = side;
         StartFight();
+        var targetChosenBefore = int.MaxValue;
 
         // BoardsStanding: both sides have minions; in Duos it first brings in the teammate of a side left without any.
         while (BoardsStanding() && _attacks < MaxAttacks && !Overloaded)
@@ -345,12 +346,18 @@ public sealed partial class Fight
             side.LastAttacker = attacker;
             for (var swing = 0; swing < attacker.AttacksPerTurn && attacker.IsAlive && side.Enemy.Count > 0 && _attacks < MaxAttacks && !Overloaded; swing++)
             {
-                Attack(attacker, null);
+                // Rapid Reanimation resolves after the next attack's target pool is set. Its Taunt is already
+                // on the board at declaration, then can be targeted from the second swing on (14.12 22:05 #2/13,
+                // 07.12 23:29 #11). If no earlier defender remains, the normal pick includes the late summon.
+                var previousTarget = targetChosenBefore < _nextEntry ? PickTarget(attacker, side.Enemy, targetChosenBefore) : null;
+                targetChosenBefore = int.MaxValue;
+                Attack(attacker, previousTarget);
                 RunQueuedAttacks();
             }
 
             if (((side.Hooks | side.Enemy.Hooks) & Hook.AttackSequenceEnd) != 0)
             {
+                targetChosenBefore = _nextEntry;
                 var first = EnteredFirst ?? side;
                 Raise(first, Hook.AttackSequenceEnd, null);
                 Raise(first.Enemy, Hook.AttackSequenceEnd, null);

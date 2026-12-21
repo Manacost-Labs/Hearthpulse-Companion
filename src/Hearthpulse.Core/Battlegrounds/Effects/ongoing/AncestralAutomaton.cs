@@ -1,3 +1,5 @@
+using Hearthpulse.Core.Battlegrounds.Effects.Player;
+
 namespace Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 
 /// <summary>
@@ -37,6 +39,32 @@ internal sealed class AncestralAutomaton : CombatEffect
     /// </summary>
     public static bool CountHidden(SimSide side) => KnownCount(side) is null;
 
+    // Both versions give +2 Health. An explicit +3/+2 ratio on the starting board identifies the older
+    // enchantment. A zero, partial or missing value gives no evidence for changing the current +4/+2.
+    private static int AttackStep(SimSide info)
+    {
+        foreach (var minion in info.Minions)
+        {
+            if (minion.CardId != Id)
+            {
+                continue;
+            }
+
+            foreach (var bonus in minion.EnchantmentValues)
+            {
+                if (bonus.CardId == BonusEnchantment && HasEarlierStep(bonus))
+                {
+                    return 3;
+                }
+            }
+        }
+
+        return 4;
+    }
+
+    private static bool HasEarlierStep(SimEnchantment bonus) =>
+        bonus.ScriptData1 > 0 && 2L * bonus.ScriptData1 == 3L * bonus.ScriptData2;
+
     /// <summary>The count at capture: the player enchantment, else what an Automaton on the board shows; null when neither.</summary>
     private static int? KnownCount(SimSide info)
     {
@@ -58,7 +86,8 @@ internal sealed class AncestralAutomaton : CombatEffect
             {
                 if (enchantment.CardId == BonusEnchantment)
                 {
-                    others = Math.Max(others, enchantment.ScriptData1 / (minion.Golden ? 8 : 4));
+                    var step = (HasEarlierStep(enchantment) ? 3 : 4) * (minion.Golden ? 2 : 1);
+                    others = Math.Max(others, enchantment.ScriptData1 / step);
                 }
             }
 
@@ -75,6 +104,9 @@ internal sealed class AncestralAutomaton : CombatEffect
     public static SimMinion Make(Side side, bool golden, string creatorCardId) =>
         Tokens.Make(Id, 3, 4, Tribe.Mech, golden) with { CreatorCardId = creatorCardId };
 
+    // Counter2 holds steps waiting for the next attack declaration.
+    public override void OnFightStart(Fight fight, Unit self) => self.Counter2 = 0;
+
     /// <summary>
     /// Any Automaton summoned in combat - made by a summoner, a Reborn copy, a copy of a dead one - gets the bonus for the
     /// ones summoned before it, on top of what it came with (Power.log 2026-12-15 g5 L1501833: a Reborn copy, 3/4 at 1
@@ -83,25 +115,64 @@ internal sealed class AncestralAutomaton : CombatEffect
     /// </summary>
     public override void OnSummoned(Fight fight, Unit self)
     {
-        var others = Summoned(self.Side);
-        if (others > 0)
+        // The removed Automaton already shows its own BG_TTN_401e. At 15.12 12:24 #4/12 a removed 301/188
+        // (+232/+116) returned as 309/192 (+240/+120). The next attack started at L1195145. Only then did
+        // the late summon count for the whole board, including the copy itself (317/196 at +248/+124).
+        var late = LateCopy(self);
+        self.Counter2 = late ? 1 : 0;
+        var others = Math.Max(0, Summoned(self.Side) - self.Counter2);
+        var shown = self.Spec.ShowsGameBonuses ? self.Spec.EnchantmentValues.FirstOrDefault(e => e.CardId == BonusEnchantment) : null;
+        if (late && shown is null)
         {
-            var attack = self.Pick(4, 8) * others;
-            var health = self.Pick(2, 4) * others;
-            self.Attack = (int)Math.Min((long)self.Attack + attack, int.MaxValue);
-            self.MaxHealth = (int)Math.Min((long)self.MaxHealth + health, int.MaxValue);
-            self.Health = (int)Math.Min((long)self.Health + health, int.MaxValue);
+            // Older captures omitted the removed unit's enchantments. Count only summons since capture and
+            // its visible Start of Combat Reborn copy (07.12 23:00 #8, 40/22 to 43/24 before the next attack).
+            var reborn = self.Spec.Reborn && self.Side.Info.Minions.Any(m => m.CardId == Id && m.CreatorCardId == Id);
+            others = Math.Min(others, self.Side.Counter(SummonedKey) + (reborn ? 1 : 0));
         }
 
+        Grow(fight, self, others, shown);
         self.Side.AddCounter(SummonedKey, 1);
     }
 
     public override void AfterFriendlySummoned(Fight fight, Unit self, Unit summoned)
     {
-        if (summoned.CardId == Id)
+        if (summoned.CardId != Id)
         {
-            fight.Buff(self, self.Pick(4, 8), self.Pick(2, 4));
+            return;
         }
+
+        // 08.12 21:43 #8, events 17–26: the Builder's token enters with its bonus. An older Automaton
+        // still shows 10/14 at attack declaration, then grows to 13/16 before dealing damage.
+        if (LateCopy(summoned) || summoned.Spec.CreatorCardId == PrototypeBuilder.Id)
+        {
+            self.Counter2++;
+            return;
+        }
+
+        Grow(fight, self, 1);
+    }
+
+    public override void OnFriendlyAttack(Fight fight, Unit self, Unit attacker, Unit target) => FinishLateSummon(fight, self);
+
+    public override void OnFriendlyAttacked(Fight fight, Unit self, Unit defender, Unit attacker) => FinishLateSummon(fight, self);
+
+    private static bool LateCopy(Unit minion) => minion.Spec.ShowsGameBonuses && minion.Spec.CreatorCardId == RapidReanimation.Id;
+
+    private static void FinishLateSummon(Fight fight, Unit self)
+    {
+        if (self.Counter2 > 0)
+        {
+            Grow(fight, self, self.Counter2);
+            self.Counter2 = 0;
+        }
+    }
+
+    private static void Grow(Fight fight, Unit self, int steps, SimEnchantment? shown = null)
+    {
+        var scale = self.Pick(1, 2) * steps;
+        var attack = Math.Max(0, AttackStep(self.Side.Info) * scale - (shown?.ScriptData1 ?? 0));
+        var health = Math.Max(0, 2 * scale - (shown?.ScriptData2 ?? 0));
+        fight.GiveGameBonus(self, attack, health);
     }
 }
 

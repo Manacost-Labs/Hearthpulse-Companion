@@ -16,7 +16,4 @@ public sealed record CollectionCardView(string CardId, string Name, string Badge
 }
 
 /// <summary>An item of a card browser list (class, set, rarity): its key ("" for every card), its words and a set's symbol.</summary>
-public sealed record CollectionCardChoice(string Key, string Label, string Set) : IImmutableView
-{
-    public bool HasSet => Set.Length > 0;
-}
+public sealed record CollectionCardChoice(string Key, string Label, string Set) : IImmutableView;

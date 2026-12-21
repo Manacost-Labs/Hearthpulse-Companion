@@ -108,7 +108,7 @@ public sealed class CollectionCardBrowserTests
         vm.CollectionFilterWild = true;
         Assert.Equal(["", "CATACLYSM", "TITANS"], vm.CollectionCardSets.Select(s => s.Key));
         Assert.Equal(CardSets.DisplayName("TITANS"), vm.CollectionCardSets[2].Label);
-        Assert.True(vm.CollectionCardSets[2].HasSet);
+        Assert.Equal("TITANS", vm.CollectionCardSets[2].Set);
         vm.CollectionCardSetIndex = 2;
         Assert.Equal(["TI_C"], Ids(vm));
         vm.CollectionFilterStandard = true;
@@ -136,8 +136,8 @@ public sealed class CollectionCardBrowserTests
         vm.CollectionCardSearch = "  COMMON cataclysm ";
         Assert.Equal(["CA_C"], Ids(vm));
         Assert.True(vm.HasCollectionCardSearch);
-        vm.ClearCollectionCardSearch.Execute(null);
-        Assert.Equal(string.Empty, vm.CollectionCardSearch);
+        vm.CollectionCardSearch = string.Empty;
+        Assert.False(vm.HasCollectionCardSearch);
         Assert.Equal(4, vm.CollectionCardItems.Count);
 
         // Reset: every filter of the browser back, the page's format kept.

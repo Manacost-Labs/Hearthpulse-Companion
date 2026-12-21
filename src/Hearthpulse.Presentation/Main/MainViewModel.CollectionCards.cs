@@ -46,13 +46,11 @@ public sealed partial class MainViewModel
     private readonly Dictionary<string, CollectionCardView> _cardViews = new(StringComparer.Ordinal);
     private (IReadOnlyList<CollectionCard>? Of, string Language, double Dim) _cardViewsOf;
 
-    // The other languages' names by locale, and the locales asked for (once each).
     private readonly Dictionary<string, IReadOnlyDictionary<string, string>> _cardNames = new(StringComparer.Ordinal);
     private readonly HashSet<string> _cardNamesAsked = new(StringComparer.Ordinal);
 
     private RelayCommand? _setCollectionCardCost;
     private RelayCommand? _resetCollectionCards;
-    private RelayCommand? _clearCollectionCardSearch;
 
     /// <summary>
     /// Loads the names of a locale's collectible cards by card id (<c>CardNames.LoadAsync</c>), set by the host. Without
@@ -120,8 +118,6 @@ public sealed partial class MainViewModel
     }
 
     public bool HasCollectionCardSearch => _cardSearch.Length > 0;
-
-    public RelayCommand ClearCollectionCardSearch => _clearCollectionCardSearch ??= new RelayCommand(() => CollectionCardSearch = string.Empty);
 
     /// <summary>A filter of the browser's own is set (the format is the page's): "Reset filters" is offered.</summary>
     public bool CollectionCardsFiltered =>

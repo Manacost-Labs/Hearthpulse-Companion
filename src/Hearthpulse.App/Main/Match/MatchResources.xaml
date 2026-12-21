@@ -81,46 +81,14 @@
         </Border>
     </ControlTemplate>
 
-    <!-- A minion or location on the board: the full card render, the current attack and health over the printed
-         ones, a divine shield halo; the full card shows on hover. Plan R2: the step's actor glows in a frame of
-         its side's colour (a sword badge when it attacks), an attack target is framed in Negative, a play's
-         target dashed; the health it gained or lost on the step sits over the art; one that died on the step
-         fades under a skull. Whose step and what kind come from the page's Table (MatchArrowLayer draws the arrow).
-         The card is a MatchCardItem: the same object from step to step, so a step changes its bindings, not its row. -->
+    <!-- Keep the arrow anchor, targeting rings and step badges on the cell when the token fades on death. -->
     <DataTemplate x:Key="Minion" DataType="{x:Type mt:MatchCardItem}">
-        <StackPanel Width="86" Margin="2,0" ToolTip="{Binding Tooltip}">
+        <StackPanel Width="86" Margin="2,0" AutomationProperties.Name="{Binding Tooltip}" ToolTip="{Binding Tooltip}">
             <Grid Height="129" Background="Transparent" c:CardPreview.CardId="{Binding CardId}" mt:MatchArrowLayer.Ref="{Binding Ref}" mt:MatchArrowLayer.Anchor="Minion">
                 <Ellipse x:Name="Halo" Margin="-6,-2,-6,10" Fill="{StaticResource Glow}" Visibility="Collapsed" />
-                <!-- An original token drawn here (not the game's art): the card's portrait in an oval frame, Taunt as a
-                     shield behind it, Divine Shield as a ring around it, attack and health on round gems under it -->
                 <Grid x:Name="Body">
-                    <Path x:Name="TauntShield" Width="82" Height="114" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,2,0,0" Stretch="Fill"
-                          Data="M41,0 L82,13 L80,68 Q74,100 41,116 Q8,100 2,68 L0,13 Z" Fill="{StaticResource Surface4}" Stroke="{StaticResource KeywordTaunt}" StrokeThickness="2.5"
-                          Visibility="{Binding Taunt, Converter={StaticResource Vis}}" />
-                    <Ellipse Width="80" Height="104" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,5,0,0" Stroke="{StaticResource KeywordShield}" StrokeThickness="3.5"
-                             Fill="{StaticResource Decor}" Opacity="0.9" Visibility="{Binding DivineShield, Converter={StaticResource Vis}}" />
-                    <Grid Width="70" Height="94" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0">
-                        <Ellipse Fill="{StaticResource Surface4}" />
-                        <TextBlock Text="{Binding Name}" Style="{StaticResource Caption}" FontSize="10.5" TextWrapping="Wrap" TextAlignment="Center" Margin="8"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Border Background="{StaticResource Surface4}" i:CardArt.Portrait="{Binding CardId}">
-                            <Border.Clip>
-                                <EllipseGeometry Center="35,47" RadiusX="35" RadiusY="47" />
-                            </Border.Clip>
-                        </Border>
-                        <Ellipse x:Name="Rim" Stroke="{StaticResource TribeRim}" StrokeThickness="3" />
-                        <Ellipse Margin="3" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="1" Opacity="0.6" />
-                    </Grid>
-                    <Grid Width="30" Height="30" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,90,0,0" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
-                        <Ellipse Fill="{StaticResource PoolStatAttackBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="2" />
-                        <TextBlock Text="{Binding Attack}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="15" Style="{StaticResource GemText}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Grid>
-                    <Grid Width="30" Height="30" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,90,4,0" Visibility="{Binding ShowStats, Converter={StaticResource Vis}}">
-                        <Ellipse x:Name="HpGem" Fill="{StaticResource PoolStatHealthBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="2" />
-                        <TextBlock x:Name="Hp" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="15" Style="{StaticResource GemText}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Grid>
+                    <o:MinionToken Face="{Binding Face}" Height="129" Width="86" HorizontalAlignment="Center" />
+                    <ContentControl Template="{StaticResource CardBack}" Margin="6,10" Visibility="{Binding CardBack, Converter={StaticResource Vis}}" />
                 </Grid>
                 <Border x:Name="Frame" Margin="-2,3,-2,-1" CornerRadius="40" BorderThickness="2.5" BorderBrush="{StaticResource Accent2}"
                         Visibility="Collapsed" ToolTip="{i:Loc Match.Mark.Actor}" />
@@ -142,16 +110,6 @@
             <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </StackPanel>
         <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Damaged}" Value="True">
-                <!-- The red number on a dark gem with a red ring (red on the red gem did not read) -->
-                <Setter TargetName="Hp" Property="Foreground" Value="{StaticResource KeywordStatDamaged}" />
-                <Setter TargetName="HpGem" Property="Fill" Value="{StaticResource KeywordStatOutline}" />
-                <Setter TargetName="HpGem" Property="Stroke" Value="{StaticResource KeywordStatDamaged}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Golden}" Value="True">
-                <Setter TargetName="Rim" Property="Stroke" Value="{StaticResource GlyphGoldLit}" />
-                <Setter TargetName="Rim" Property="StrokeThickness" Value="4" />
-            </DataTrigger>
             <!-- The step's actor: the glow and the frame; your step in the accent -->
             <DataTrigger Binding="{Binding Acting}" Value="True">
                 <Setter TargetName="Halo" Property="Visibility" Value="Visible" />

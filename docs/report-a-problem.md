@@ -14,7 +14,7 @@ Security problems go a different way: [SECURITY.md](../SECURITY.md).
 - **The sidebar's foot**, the row "Feedback" (`FeedbackButton`, always there, also in Avalonia's compact sidebar), and
   **the BETA flag** under the logo (its tip says what it is for, `Main.BetaTip`): both open the Feedback dialog
   (`Main/Feedback/FeedbackWindow.xaml|.axaml`, not modal, one per main window: a second click brings it forward).
-- **The Feedback dialog**, "Build a diagnostics archive…", and **Settings → About**, card "Diagnostics archive"
+- **The Feedback dialog**, "Make a diagnostics archive…", and **Settings → About**, card "Diagnostics archive"
   (`FeedbackCard`), the button "Report a problem" (`AboutSettings.xaml|.axaml`): both open the window "Report a problem"
   (`Main/Report/ReportProblemWindow.xaml|.axaml`, not modal) on a fresh `ReportProblemViewModel`
   (`src/Hearthpulse.Presentation/Main/Report/`).

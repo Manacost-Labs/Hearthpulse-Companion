@@ -11,6 +11,35 @@ namespace Hearthpulse.Tests.Sim;
 public sealed class CombatCopyTests
 {
     [Theory]
+    [InlineData("BG25_001", true)]
+    [InlineData("OTHER", false)]
+    public void A_plain_copy_after_rebirth_restores_only_printed_reborn(string id, bool printed)
+    {
+        var original = Minion(2, 1, printed ? Keyword.Reborn | Keyword.Taunt : Keyword.Taunt, id) with { Reborn = true };
+        var reborn = original.RebornCopy();
+        Assert.False(reborn.Reborn);
+        Assert.Equal(printed, reborn.PlainCopy().Reborn);
+        Assert.Equal(original.BaseKeywords, reborn.BaseKeywords);
+    }
+
+    [Fact]
+    public void Kangor_returns_hardlight_with_its_printed_shield_even_without_a_mechanics_entry()
+    {
+        var capture = Capture("""
+            [{"id":"BG37_176","type":"MINION","attack":7,"health":7,"races":["MECHANICAL"],
+              "text":"<b>Divine Shield</b>. After a friendly <b>Divine Shield</b> prevents damage, gain that much Attack."}]
+            """,
+            [
+                .. Entity(120, "BG37_176", Me, "PLAY", "MINION", "ATK=29", "HEALTH=16", "ZONE_POSITION=2"),
+                Tag(120, "ZONE", "GRAVEYARD"),
+            ]);
+        var ours = Side(Minion(1, 1, cardId: "BGS_012")) with { DeathsBeforeCapture = capture.Ours.DeathsBeforeCapture };
+        var result = SimTestKit.Fight(ours, Side(Minion(1, 1)));
+        var copy = Assert.Single(result.Ours);
+        Assert.Equal(("BG37_176", 7, 7, true), (copy.CardId, copy.Attack, copy.Health, copy.DivineShield));
+    }
+
+    [Theory]
     [InlineData(false, CardMechanic.None)]
     [InlineData(true, CardMechanic.Deathrattle)]
     public void Reborn_loses_granted_mechanics_but_keeps_printed_ones(bool printed, CardMechanic expected)

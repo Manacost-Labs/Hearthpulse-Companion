@@ -33,7 +33,6 @@ public sealed partial record SimMinion
             Health = BaseHealth > 0 ? BaseHealth : Math.Max(1, Health),
             MaxHealth = BaseHealth > 0 ? BaseHealth : Math.Max(1, Health),
             Reborn = (BaseKeywords & Keyword.Reborn) != 0,
-            BaseKeywords = BaseKeywords,
         };
 
     /// <summary>
@@ -146,7 +145,7 @@ public sealed partial record SimMinion
             Tribes = Tribes,
             MaxHealth = Math.Max(1, BaseHealth),
             BaseHealth = BaseHealth,
-            BaseKeywords = keywords,
+            BaseKeywords = BaseKeywords,
             Mechanics = PrintedMechanics,
             CreationPart = CreationPart,
             TechLevel = TechLevel,

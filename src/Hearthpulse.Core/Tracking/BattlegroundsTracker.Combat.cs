@@ -59,7 +59,8 @@ public sealed partial class BattlegroundsTracker
         return SimMinion.Create(cardId, (card?.Attack ?? 0) + (extra?.Attack ?? 0),
             Math.Max(1, (card?.Health ?? 0) + (extra?.Health ?? 0)),
             Traits.ParseTribes(card?.Races) | Traits.ParseTribes(extra?.Races),
-            Traits.KeywordsFromMechanics(card?.Mechanics) | Traits.KeywordsFromMechanics(extra?.Mechanics), golden,
+            Traits.KeywordsFromMechanics(card?.Mechanics) | Traits.KeywordsFromMechanics(extra?.Mechanics)
+                | Traits.PrintedKeywordsMissingFromData(cardId), golden,
             Traits.MechanicsFrom(card?.Mechanics) | Traits.MechanicsFrom(extra?.Mechanics)) with
         {
             CreationPart = part,

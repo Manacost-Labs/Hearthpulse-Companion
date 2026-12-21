@@ -63,6 +63,8 @@ internal static partial class OffscreenRenderer
             page.ClearMatchup.Execute(null);
         }
 
+        await RenderDeckCardsAsync(main, view, host, folder);
+
         // Phone width: cards stack, the meta columns and average turn hide.
         main.Width = 420;
         main.Height = 6200;

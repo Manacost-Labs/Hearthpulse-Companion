@@ -1,0 +1,88 @@
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using Hearthpulse.Core.Stats;
+using Hearthpulse.UI;
+using Hearthpulse.UI.Main;
+using Hearthpulse.UI.Main.Decks;
+
+namespace Hearthpulse.Desktop;
+
+/// <summary>
+/// Render-check scenes of the deck page's card performance tab: on the deck of the data copy as it is, and on the made-up
+/// deck of <see cref="DeckCardsScene"/> with its 80 games.
+/// </summary>
+internal static partial class OffscreenRenderer
+{
+    /// <summary>
+    /// The tab on the open deck (<c>main-deck-cards</c>: the tables card, <c>-full</c>: the whole page), then on the made-up
+    /// deck (<c>main-deck-cards-sample</c>, <c>-sample-full</c>, and at phone width <c>-sample-compact</c>), at
+    /// <c>HEARTHPULSE_RENDER_WIDTH</c> when set. The data copy's deck, its mulligan tab and the window's size are put back.
+    /// </summary>
+    private static async Task RenderDeckCardsAsync(Window main, MainView view, AppHost host, string folder)
+    {
+        var (width, height) = (main.Width, main.Height);
+        var key = host.Main.DeckPage.Key;
+        if (RenderWidth is { } wanted)
+        {
+            main.Width = wanted;
+        }
+
+        try
+        {
+            await SaveCardsTabAsync(main, view, folder, "main-deck-cards");
+            if (DeckCardsScene.Build(host.Cards) is not { } sample)
+            {
+                Console.WriteLine("deck cards: the card data lacks the cards for the scene, skipped");
+                return;
+            }
+
+            host.Main.OpenSampleDeck(sample);
+            await SaveCardsTabAsync(main, view, folder, "main-deck-cards-sample");
+
+            // Phone width: the cells of a row stack under the card.
+            main.Width = 420;
+            main.Height = 7000;
+            await Settle();
+            if (TablesCard(view) is { } tables)
+            {
+                SaveCrop(main, tables, Path.Combine(folder, "main-deck-cards-sample-compact.png"));
+            }
+        }
+        finally
+        {
+            main.Width = width;
+            main.Height = height;
+            if (view.GetVisualDescendants().OfType<RadioButton>().FirstOrDefault(r => r.Name == "TabDeckMulligan") is { } mulligan)
+            {
+                mulligan.IsChecked = true;
+            }
+
+            if (key is not null)
+            {
+                host.Main.OpenDeckPage(key);
+                await Settle();
+            }
+        }
+    }
+
+    /// <summary>Shows the card performance tab of the open deck page in a tall window and saves the tables card and the window.</summary>
+    private static async Task SaveCardsTabAsync(Window main, MainView view, string folder, string name)
+    {
+        if (view.GetVisualDescendants().OfType<RadioButton>().FirstOrDefault(r => r.Name == "TabDeckCards") is { } tab)
+        {
+            tab.IsChecked = true;
+        }
+
+        main.Height = 3600;
+        await Settle();
+        if (TablesCard(view) is { } tables)
+        {
+            SaveCrop(main, tables, Path.Combine(folder, name + ".png"));
+        }
+
+        await Save(main, Path.Combine(folder, name + "-full.png"));
+    }
+
+    private static Border? TablesCard(MainView view) =>
+        view.GetVisualDescendants().OfType<DeckDetailsView>().FirstOrDefault()?.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "DeckTables");
+}

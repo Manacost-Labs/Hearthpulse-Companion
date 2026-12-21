@@ -1,0 +1,67 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using Hearthpulse.Core.Stats;
+
+namespace Hearthpulse.App;
+
+/// <summary>
+/// Render-check scenes of the deck page's card performance tab: on the deck of the data copy as it is, and on the made-up
+/// deck of <see cref="DeckCardsScene"/> with its 80 games.
+/// </summary>
+public partial class App
+{
+    /// <summary>
+    /// The tab on the open deck (<c>main-deck-cards</c>: the tables card, <c>-full</c>: the whole page), then on the made-up
+    /// deck (<c>main-deck-cards-sample</c>, <c>-sample-full</c>). The made-up deck stays open (the caller closes the page);
+    /// the mulligan tab and the window's height are put back.
+    /// </summary>
+    private async Task RenderDeckCardsAsync(string folder)
+    {
+        var height = _main.Height;
+        try
+        {
+            await SaveCardsTabAsync(folder, "main-deck-cards");
+            if (DeckCardsScene.Build(_cards) is not { } sample)
+            {
+                Console.WriteLine("deck cards: the card data lacks the cards for the scene, skipped");
+                return;
+            }
+
+            _mainViewModel.OpenSampleDeck(sample);
+            await SaveCardsTabAsync(folder, "main-deck-cards-sample");
+        }
+        finally
+        {
+            if (_main.DeckDetailsPage.FindName("TabDeckMulligan") is RadioButton mulligan)
+            {
+                mulligan.IsChecked = true;
+            }
+
+            _main.Height = height;
+        }
+    }
+
+    /// <summary>Shows the card performance tab of the open deck page in a tall window and saves the tables card and the page.</summary>
+    private async Task SaveCardsTabAsync(string folder, string name)
+    {
+        var page = _main.DeckDetailsPage;
+        if (page.FindName("TabDeckCards") is RadioButton tab)
+        {
+            tab.IsChecked = true;
+        }
+
+        _main.Height = 3600;
+        await Task.Delay(2500);
+        _main.UpdateLayout();
+        if (page.FindName("DeckTables") is FrameworkElement tables)
+        {
+            SaveCard(tables, Path.Combine(folder, name + ".png"));
+        }
+
+        if (_main.FindName("PageDeck") is ScrollViewer { Content: FrameworkElement content })
+        {
+            SaveFull(content, Path.Combine(folder, name + "-full.png"));
+        }
+    }
+}

@@ -90,6 +90,7 @@ public partial class App
         }
 
         RenderComboBox(folder);
+        await RenderDeckCardsAsync(folder);
         _mainViewModel.DeckPage.Back.Execute(null);
     }
 

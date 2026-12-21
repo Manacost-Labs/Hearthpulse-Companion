@@ -642,7 +642,7 @@ public sealed partial class CollectionStoreTests : IDisposable
         + @"|AchievementBook|AchievementState|AchievementsStore|AchievementsWatch|achievements\.json|GetAchievements|AchievementsChanged|\.Achievements\b"
         + @"|AchievementChain|AchievementDef|CompletedAchievement|AchievementSummary|CategorySummary|AchievementGain|AchievementCategory"
         + @"|AchievementSubcategory|AchievementSection|ClientAchievement|TrackedAchievements|CardBackCategory|ClientCardBack|ClientCoin"
-        + @"|ExpansionCompletion|SetCompletion|RarityCompletion|HeroSkins?\b|ClientReadWatch", RegexOptions.CultureInvariant)]
+        + @"|ExpansionCompletion|SetCompletion|RarityCompletion|HeroSkins?\b|ClientReadWatch|CollectionCards?\b|CollectionCardSum", RegexOptions.CultureInvariant)]
     private static partial Regex CollectionWords();
 
     /// <summary>
@@ -675,7 +675,7 @@ public sealed partial class CollectionStoreTests : IDisposable
                 || Path.GetFileName(f) is "GameSession.Collection.cs" or "HearthstoneMemory.Collection.cs" or "GameSession.Cosmetics.cs"
                     or "GameSession.Achievements.cs" or "HearthstoneMemory.Cosmetics.cs" or "HearthstoneMemory.Achievements.cs" or "HearthstoneMemory.Dbf.cs")
             .ToList();
-        Assert.Equal(20, own.Count);
+        Assert.Equal(21, own.Count);
 
         // The achievements' code (Core/Progression) the same.
         var progression = RepoFiles.Sources(".cs")

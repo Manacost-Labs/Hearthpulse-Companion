@@ -14,8 +14,8 @@ namespace Hearthpulse.Tests;
 
 /// <summary>
 /// The Avalonia Collection page laid out headless in the main view (docs/collection-page.md): the bindings of every tab
-/// reach their controls (compiled bindings, the status line's template, the tiles), one class of hero skins is built at a
-/// time, the tiles name themselves for a screen reader, and the set tiles stack in one column in the compact layout.
+/// reach their controls (compiled bindings, the status line's template, the card and set tiles), one class of hero skins
+/// is built at a time, the tiles name themselves for a screen reader, and the set tiles stack in one column in the compact layout.
 /// The WPF twin: <c>Hearthpulse.Presentation.Tests/CollectionPageContractTests</c>.
 /// </summary>
 [Collection(nameof(GlobalLanguage))]
@@ -55,7 +55,17 @@ public sealed class CollectionPageLayoutTests
             var texts = status.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToList();
             Assert.Contains(model.CollectionPageStatus!.Text, texts);
 
+            // The cards, the first tab: a tile per card of the filter, named for a screen reader, and their count.
+            var cards = Named<StackPanel>("CardsView");
+            Assert.True(cards.IsEffectivelyVisible);
+            var cardTiles = cards.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is CollectionCardView && p.Width == 148).ToList();
+            Assert.Equal(model.CollectionCardItems.Select(c => c.A11y), cardTiles.Select(AutomationProperties.GetName));
+            Assert.Equal(model.CollectionCardCount, Named<TextBlock>("CardCount").Text);
+
             // A tile per set, named; two columns, one in compact.
+            Named<RadioButton>("TabSets").IsChecked = true;
+            PageRowsPanelAvaloniaTests.Settle(window);
+            Assert.False(cards.IsEffectivelyVisible);
             var sets = Named<StackPanel>("SetsView");
             Assert.True(sets.IsEffectivelyVisible);
             var tiles = sets.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("setTile")).ToList();

@@ -20,7 +20,7 @@ namespace Hearthpulse.Presentation.Tests;
 /// <summary>
 /// The Collection page in both hosts (docs/collection-page.md): the WPF and the Avalonia view model show the same
 /// status line, empty state and content for the same data in every state (AC20), and the WPF page binds them - the
-/// tabs, the status line with its mark, one tile per set, one class's skins. The Avalonia page:
+/// tabs, the status line with its mark, one tile per card and per set, one class's skins. The Avalonia page:
 /// <c>Hearthpulse.Tests/CollectionPageLayoutTests</c>.
 /// </summary>
 public sealed class CollectionPageContractTests
@@ -51,8 +51,13 @@ public sealed class CollectionPageContractTests
                 Both(m => m.ShowCollectionTab(tab), m => m.ShowCollectionTab(tab));
                 Assert.Equal((Status(wpf.CollectionPageStatus), wpf.CollectionPageEmpty, wpf.CollectionPageEmptyGlyph, wpf.CollectionArtOpacity, what, tab),
                     (Status(ava.CollectionPageStatus), ava.CollectionPageEmpty, ava.CollectionPageEmptyGlyph, ava.CollectionArtOpacity, what, tab));
-                Assert.Equal((wpf.CollectionSetsShown, wpf.CollectionSkinsShown, wpf.CollectionCoinsShown, wpf.CollectionBacksShown, wpf.CollectionFilterShown),
-                    (ava.CollectionSetsShown, ava.CollectionSkinsShown, ava.CollectionCoinsShown, ava.CollectionBacksShown, ava.CollectionFilterShown));
+                Assert.Equal((wpf.CollectionCardsShown, wpf.CollectionSetsShown, wpf.CollectionSkinsShown, wpf.CollectionCoinsShown, wpf.CollectionBacksShown, wpf.CollectionFilterShown),
+                    (ava.CollectionCardsShown, ava.CollectionSetsShown, ava.CollectionSkinsShown, ava.CollectionCoinsShown, ava.CollectionBacksShown, ava.CollectionFilterShown));
+                Assert.Equal(wpf.CollectionCardItems.Select(c => c.ToString()), ava.CollectionCardItems.Select(c => c.ToString()));
+                Assert.Equal(wpf.CollectionCardSum.Select(t => t.ToString()), ava.CollectionCardSum.Select(t => t.ToString()));
+                Assert.Equal((wpf.CollectionCardCount, wpf.CollectionCardsNone, wpf.CollectionCardSumFraction), (ava.CollectionCardCount, ava.CollectionCardsNone, ava.CollectionCardSumFraction));
+                Assert.Equal(wpf.CollectionCardClasses.Concat(wpf.CollectionCardSets).Concat(wpf.CollectionCardRarities).Select(c => c.ToString()),
+                    ava.CollectionCardClasses.Concat(ava.CollectionCardSets).Concat(ava.CollectionCardRarities).Select(c => c.ToString()));
                 Assert.Equal(wpf.CollectionSum.Select(t => t.ToString()), ava.CollectionSum.Select(t => t.ToString()));
                 Assert.Equal(wpf.CollectionSets.Select(s => (s.A11y, s.Percent, s.Group, s.Golden, s.ArtOpacity)), ava.CollectionSets.Select(s => (s.A11y, s.Percent, s.Group, s.Golden, s.ArtOpacity)));
                 Assert.Equal(wpf.CollectionSkinClasses.Select(c => c.ToString()), ava.CollectionSkinClasses.Select(c => c.ToString()));
@@ -128,14 +133,23 @@ public sealed class CollectionPageContractTests
         {
             var page = window.PageCollection;
             Assert.Equal(Visibility.Visible, page.Visibility);
-            Assert.True(((RadioButton)page.FindName("TabSets")).IsChecked);
+            Assert.True(((RadioButton)page.FindName("TabCards")).IsChecked);
 
             // The status line: a saved collection says so, with its date, in the line itself.
             var status = (ContentControl)page.FindName("Status");
             Assert.Equal(Visibility.Visible, status.Visibility);
             Assert.Contains(Texts(status), t => t == model.CollectionPageStatus!.Text);
 
+            // The cards, the first tab: a tile per card of the filter, named for a screen reader.
+            var cards = (FrameworkElement)page.FindName("CardsView");
+            Assert.Equal(Visibility.Visible, cards.Visibility);
+            Assert.Equal(model.CollectionCardItems.Select(c => c.A11y),
+                Descendants<StackPanel>(cards).Where(p => p.DataContext is Hearthpulse.App.Main.CollectionCardView && p.Width == 148).Select(AutomationProperties.GetName));
+
             // One tile per set of the filter, named for a screen reader.
+            ((RadioButton)page.FindName("TabSets")).IsChecked = true;
+            Pump();
+            Assert.Equal(Visibility.Collapsed, cards.Visibility);
             var sets = (FrameworkElement)page.FindName("SetsView");
             Assert.Equal(Visibility.Visible, sets.Visibility);
             var tiles = Descendants<Border>(sets).Where(b => AutomationProperties.GetName(b) is { Length: > 0 } name && model.CollectionSets.Any(s => s.A11y == name)).ToList();

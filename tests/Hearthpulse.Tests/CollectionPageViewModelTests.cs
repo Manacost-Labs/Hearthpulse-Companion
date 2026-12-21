@@ -27,9 +27,9 @@ public sealed class CollectionPageViewModelTests
         var vm = Model();
         vm.SetCollection(CollectionPageFixture.Collection());
         vm.PageShown("Collection");
+        vm.CollectionTabSets = true;
 
         // Standard: only the Standard set; no group caption on the tiles.
-        Assert.True(vm.CollectionTabSets);
         Assert.True(vm.CollectionSetsShown);
         Assert.True(vm.CollectionFilterShown);
         var standard = Assert.Single(vm.CollectionSets);
@@ -85,6 +85,7 @@ public sealed class CollectionPageViewModelTests
         var vm = Model(CollectionPageFixture.WildOnlyCards);
         vm.SetCollection(CollectionPageFixture.Collection());
         vm.PageShown("Collection");
+        vm.CollectionTabSets = true;
 
         Assert.Empty(vm.CollectionSets);
         Assert.Equal(Loc.T("CollectionPage.Empty.Filter"), vm.CollectionPageEmpty);
@@ -223,6 +224,7 @@ public sealed class CollectionPageViewModelTests
     {
         var vm = Model();
         vm.PageShown("Collection");
+        vm.CollectionTabSets = true;
 
         // No collection: no line, the empty state that names the next step (by the client and the system).
         Assert.Null(vm.CollectionPageStatus);
@@ -280,6 +282,7 @@ public sealed class CollectionPageViewModelTests
         var vm = new MainViewModel(History(), new AppSettings(), TestDataFolder.App) { Background = BackgroundWork.Inline };
         vm.SetCollection(CollectionPageFixture.Collection());
         vm.PageShown("Collection");
+        vm.CollectionTabSets = true;
 
         Assert.Equal(Loc.T("CollectionPage.Empty.NoCards"), vm.CollectionPageEmpty);
         Assert.NotNull(vm.CollectionPageStatus);
@@ -296,6 +299,7 @@ public sealed class CollectionPageViewModelTests
         var vm = Model(CollectionPageFixture.HandedOutCards);
         vm.SetCollection(CollectionPageFixture.Collection());
         vm.PageShown("Collection");
+        vm.CollectionTabSets = true;
 
         // The missing legendary is also handed out by the game: the tile's pill and the sum's dust line say "estimate".
         var standard = Assert.Single(vm.CollectionSets);
@@ -313,6 +317,7 @@ public sealed class CollectionPageViewModelTests
         var plain = Model();
         plain.SetCollection(CollectionPageFixture.Collection());
         plain.PageShown("Collection");
+        plain.CollectionTabSets = true;
         Assert.False(plain.CollectionSets[0].Estimate);
         Assert.Equal(string.Empty, plain.CollectionSum[2].Detail);
     });
@@ -325,6 +330,7 @@ public sealed class CollectionPageViewModelTests
         vm.SetCards(CollectionPageFixture.Cards);
         vm.SetCollection(CollectionPageFixture.Collection());
         vm.PageShown("Collection");
+        vm.CollectionTabSets = true;
 
         // The first count: "Counting…" in place of the tab.
         Assert.Equal(Loc.T("CollectionPage.Loading"), vm.CollectionPageEmpty);
@@ -352,6 +358,7 @@ public sealed class CollectionPageViewModelTests
         vm.SetCards(CollectionPageFixture.Cards);
         vm.SetCollection(CollectionPageFixture.Collection());
         vm.PageShown("Collection");
+        vm.CollectionTabSets = true;
 
         // The count threw (logged): the tab says it could not count, not "loading" for ever and not a zero.
         Assert.Equal(Loc.T("CollectionPage.Failed"), vm.CollectionPageEmpty);
@@ -379,6 +386,7 @@ public sealed class CollectionPageViewModelTests
         vm.SetCollection(CollectionPageFixture.Collection(confirmed: false));
         vm.SetCosmetics(CollectionPageFixture.Cosmetics());
         vm.PageShown("Collection");
+        vm.CollectionTabSets = true;
         vm.CollectionFilterWild = true;
         var english = vm.CollectionSets[0].Name;
 

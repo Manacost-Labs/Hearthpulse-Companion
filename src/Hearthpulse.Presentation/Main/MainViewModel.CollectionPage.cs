@@ -17,15 +17,15 @@ namespace Hearthpulse.UI.Main;
 #endif
 
 /// <summary>
-/// The Collection page (docs/collection-page.md): how full each expansion is, the hero skins by class, the coins and
-/// the card backs by group, each tab with its status line and its empty states. The sets and skins are counted on a pool
-/// thread once per collection and card data (a newer count replaces an older one by its number); the tiles of one
-/// class or group are built at a time. Everything stays on this machine.
+/// The Collection page (docs/collection-page.md): the card browser (MainViewModel.CollectionCards.cs), how full each
+/// expansion is, the hero skins by class, the coins and the card backs by group, each tab with its status line and
+/// empty states. The cards, sets and skins are counted on a pool thread once per collection and card data (a newer
+/// count replaces an older one by its number); one class or group is built at a time. Everything stays on this machine.
 /// </summary>
 public sealed partial class MainViewModel
 {
     /// <summary>The page's tabs in order, as <see cref="ShowCollectionTab"/> takes them.</summary>
-    public static IReadOnlyList<string> CollectionTabs { get; } = ["Sets", "Skins", "Coins", "Backs"];
+    public static IReadOnlyList<string> CollectionTabs { get; } = ["Cards", "Sets", "Skins", "Coins", "Backs"];
 
     /// <summary>The set filters in order: Standard, Wild (Standard and Wild), All (Classic too).</summary>
     public static IReadOnlyList<string> CollectionFilters { get; } = ["Standard", "Wild", "All"];
@@ -39,7 +39,7 @@ public sealed partial class MainViewModel
 
     private static readonly string[] ShownRarities = ["COMMON", "RARE", "EPIC", "LEGENDARY"];
 
-    private string _collectionTab = "Sets";
+    private string _collectionTab = "Cards";
     private string _collectionFilter = "Standard";
     private string _skinClass = string.Empty;
     private bool _collectionPageWanted;
@@ -65,10 +65,11 @@ public sealed partial class MainViewModel
     private double _collectionArtOpacity = 1;
     private RelayCommand? _setCollectionSkinClass;
 
-    /// <summary>The sets and hero skins counted from one collection and card data (on a pool thread).</summary>
-    private sealed record CollectionPageData(IReadOnlyList<SetCompletion> Sets, IReadOnlyList<HeroSkin> Skins);
+    /// <summary>The sets, hero skins and cards counted from one collection and card data (on a pool thread); the cards
+    /// are found by the names of <paramref name="Names"/> other languages too.</summary>
+    private sealed record CollectionPageData(IReadOnlyList<SetCompletion> Sets, IReadOnlyList<HeroSkin> Skins, CollectionCards Cards, int Names);
 
-    /// <summary>The tab shown: Sets, Skins, Coins or Backs (<see cref="CollectionTabs"/>).</summary>
+    /// <summary>The tab shown: Cards, Sets, Skins, Coins or Backs (<see cref="CollectionTabs"/>).</summary>
     public string CollectionTab => _collectionTab;
 
     public bool CollectionTabSets { get => _collectionTab == "Sets"; set => PickCollectionTab("Sets", value); }
@@ -165,7 +166,7 @@ public sealed partial class MainViewModel
     /// <summary>How many times the sets and skins were counted (a test counts the counts one change costs).</summary>
     internal int CollectionPageCounts { get; private set; }
 
-    /// <summary>Opens a tab of the page (<see cref="CollectionTabs"/>); an unknown name opens the sets.</summary>
+    /// <summary>Opens a tab of the page (<see cref="CollectionTabs"/>); an unknown name opens the first, the cards.</summary>
     public void ShowCollectionTab(string tab)
     {
         var name = CollectionTabs.Contains(tab, StringComparer.Ordinal) ? tab : CollectionTabs[0];
@@ -176,6 +177,7 @@ public sealed partial class MainViewModel
 
         _collectionTab = name;
         Raise(nameof(CollectionTab));
+        Raise(nameof(CollectionTabCards));
         Raise(nameof(CollectionTabSets));
         Raise(nameof(CollectionTabSkins));
         Raise(nameof(CollectionTabCoins));
@@ -300,10 +302,11 @@ public sealed partial class MainViewModel
     private async Task CountCollectionPageAsync(int build, CardCollection collection, CardDb cards)
     {
         CollectionPageData? data = null;
+        var names = OtherCardNames();
         try
         {
-            data = await Background.RunAsync(() => new CollectionPageData(ExpansionCompletion.Build(collection, cards), HeroSkins.Build(collection, cards)))
-                .ConfigureAwait(true);
+            data = await Background.RunAsync(() => new CollectionPageData(ExpansionCompletion.Build(collection, cards), HeroSkins.Build(collection, cards),
+                CollectionCards.Build(collection, cards, names), names.Count)).ConfigureAwait(true);
         }
         catch (Exception ex)
         {
@@ -321,6 +324,7 @@ public sealed partial class MainViewModel
         _collectionPageData = data;
 
         ShowCollectionPage();
+        KeyCardNamesAsync().Forget("Card names");
     }
 
     /// <summary>The status line and empty state of the shown tab, and the flags that follow them.</summary>
@@ -336,6 +340,7 @@ public sealed partial class MainViewModel
         Raise(nameof(HasCollectionPageStatus));
         Raise(nameof(HasCollectionPageEmpty));
         Raise(nameof(CollectionFilterShown));
+        Raise(nameof(CollectionCardsShown));
         Raise(nameof(CollectionSetsShown));
         Raise(nameof(CollectionSkinsShown));
         Raise(nameof(CollectionCoinsShown));
@@ -347,6 +352,9 @@ public sealed partial class MainViewModel
     {
         switch (_collectionTab)
         {
+            case "Cards":
+                ShowCollectionCards();
+                break;
             case "Sets":
                 ShowCollectionSets();
                 break;
@@ -366,13 +374,14 @@ public sealed partial class MainViewModel
 
     private (string Text, string Glyph) CollectionEmpty()
     {
+        var cardsTab = _collectionTab == "Cards";
         if (_collection is null)
         {
             return !_collectionReadable ? (Loc.T("CollectionPage.Empty.Unsupported"), CollectionGlyphs.Unsupported)
                 : CollectionReadOff ? (Loc.T("CollectionPage.Empty.Off"), CollectionGlyphs.ReadingOff)
                 : HearthstoneRunning && _collectionReadFailing ? (Loc.T("CollectionPage.Empty.ReadFailing"), CollectionGlyphs.Unsupported)
-                : HearthstoneRunning ? (Loc.T("CollectionPage.Empty.NotRead"), CollectionGlyphs.Waiting)
-                : (Loc.T("CollectionPage.Empty.None"), CollectionGlyphs.Empty);
+                : HearthstoneRunning ? (Loc.T(cardsTab ? "CollectionPage.Cards.Empty.NotRead" : "CollectionPage.Empty.NotRead"), CollectionGlyphs.Waiting)
+                : (Loc.T(cardsTab ? "CollectionPage.Cards.Empty.None" : "CollectionPage.Empty.None"), CollectionGlyphs.Empty);
         }
 
         if (_cards.Count == 0)

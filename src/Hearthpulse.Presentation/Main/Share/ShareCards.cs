@@ -133,7 +133,7 @@ public sealed record BoardPictureCard(
     /// <summary>A token's height on the picture (its width follows MinionToken's 88 × 120 cell: 105.6).</summary>
     public const double TokenHeight = 144;
 
-    /// <summary>One minion's room on the row: seven fill the 960-wide picture less its margins, a gap of 10 between tokens.</summary>
+    /// <summary>One minion's room on the row: seven fit the 960-wide picture inside its margins, about 10 apart.</summary>
     public const double SlotWidth = 116;
 
     public bool HasHero => HeroCardId.Length > 0;

@@ -7,7 +7,7 @@ namespace Hearthpulse.Core.Share;
 /// <summary>
 /// Made-up Battlegrounds games for the final board picture's render scenes (<c>--render-ui</c>, group <c>sharecards</c>)
 /// and its visual baseline frame: solo or Duos, a full board of seven or two minions, saved as a History row saves it
-/// (<c>GameRecord.FinalBoard</c>). The board has buffed and golden minions, four-digit stats and every keyword mark.
+/// (<c>GameRecord.FinalBoard</c>). The board has golden minions, four-digit stats and most keyword marks.
 /// </summary>
 public static class BoardShareScene
 {

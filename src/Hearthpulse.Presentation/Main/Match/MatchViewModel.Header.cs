@@ -16,8 +16,8 @@ namespace Hearthpulse.UI.Main.Match;
 /// <summary>
 /// The match header's toolbar (owner, 2026-12-17: «эти кнопки должны быть лучше и чтобы они работали»): Screenshot, Deck,
 /// Favourite, Share, Board (the final board's picture, MatchViewModel.Share.cs) and Open, always in the same places with
-/// an icon and a short label. A button with nothing to act on
-/// stays, disabled, and its tooltip says why; every result shows in the header's status line.
+/// an icon and a short label. A button with nothing to act on stays, disabled, and its tooltip says why; every result
+/// shows in the header's status line.
 /// </summary>
 public sealed partial class MatchViewModel
 {

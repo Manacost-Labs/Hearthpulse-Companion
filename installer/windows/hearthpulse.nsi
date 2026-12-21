@@ -158,6 +158,9 @@ LangString NeedsWin10 ${LANG_ITALIAN} "Hearthpulse richiede Windows 10 o 11."
 LangString NeedsWin11Arm ${LANG_ENGLISH} "On PCs with an ARM processor, Hearthpulse needs Windows 11."
 LangString NeedsWin11Arm ${LANG_ITALIAN} "Sui PC con processore ARM, Hearthpulse richiede Windows 11."
 
+LangString ReceiptFailed ${LANG_ENGLISH} "Setup could not save the list of files to remove on uninstall. Free up disk space and close any program using the installation folder, then try again."
+LangString ReceiptFailed ${LANG_ITALIAN} "Impossibile salvare l'elenco dei file da rimuovere durante la disinstallazione. Libera spazio su disco e chiudi le applicazioni che usano la cartella di installazione, poi riprova."
+
 ; ---- Helpers -------------------------------------------------------------------------------
 !macro CloseApp
   DetailPrint "$(ClosingApp)"
@@ -168,6 +171,28 @@ LangString NeedsWin11Arm ${LANG_ITALIAN} "Sui PC con processore ARM, Hearthpulse
     Sleep 800
   ${EndIf}
 !macroend
+
+; Each full setup replaces the old uninstaller. Save the exact player names alongside delta
+; additions before replacing any installed file. A silent update must fail if the list is busy.
+Function RecordPlayerFiles
+  retryReceipt:
+    ClearErrors
+    FileOpen $0 "$INSTDIR\uninstall-extra.txt" a
+    IfErrors receiptFailed
+    FileSeek $0 0 END
+    IfErrors closeFailedReceipt
+    !include "${UNINSTALL_LIST}.player"
+    IfErrors closeFailedReceipt
+    FileClose $0
+    IfErrors receiptFailed
+    Return
+  closeFailedReceipt:
+    FileClose $0
+  receiptFailed:
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(ReceiptFailed)" /SD IDCANCEL IDRETRY retryReceipt
+    SetErrorLevel 1
+    Abort
+FunctionEnd
 
 Function .onInit
   !insertmacro MUI_LANGDLL_DISPLAY
@@ -198,6 +223,7 @@ Section "$(SecAppName)" SecApp
   SectionIn RO
   !insertmacro CloseApp
   SetOutPath "$INSTDIR"
+  Call RecordPlayerFiles
   ; Debug symbols that 0.13.0 and earlier installed; the build no longer ships them and the uninstall list skips them.
   Delete "$INSTDIR\Hearthpulse.pdb"
   Delete "$INSTDIR\Hearthpulse.Core.pdb"
@@ -206,15 +232,6 @@ Section "$(SecAppName)" SecApp
   ; is no longer needed.
   RMDir /r "$INSTDIR.update-old"
   RMDir /r "$INSTDIR.update-new"
-  ; Upgrading with a newer setup replaces this version's exact file list. Leave the changing
-  ; player names on the same ledger as delta additions. No folder is deleted as a unit.
-  ClearErrors
-  FileOpen $0 "$INSTDIR\uninstall-extra.txt" a
-  ${IfNot} ${Errors}
-    FileSeek $0 0 END
-    !include "${UNINSTALL_LIST}.player"
-    FileClose $0
-  ${EndIf}
   WriteUninstaller "$INSTDIR\${UNINSTALLER}"
 
   ; Apps & features entry.

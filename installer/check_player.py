@@ -85,9 +85,13 @@ def check(directory: Path, expected: Path | None = None) -> None:
     script = (directory / page.entries["script"]).read_text(encoding="utf-8")
     workers = {s for s in files if s.startswith("assets/decode.worker-") and s.endswith(".js")}
     # Vite resolves the worker relative to the script URL in assets/, not the containing HTML page.
-    if len(workers) != 1 or not re.search(
-            r"""new\s+Worker\(\s*new\s+URL\(\s*(?:new\s+URL\(\s*)?(['"`])(?:\./)?"""
-            + re.escape(Path(next(iter(workers))).name) + r"\1\s*,\s*import\.meta\.url\s*\)", script):
+    if len(workers) != 1:
+        raise ValueError("the player needs one replay decoder")
+    name = re.escape(Path(next(iter(workers))).name)
+    # Accept both the direct relative URL and Vite's nested URL with an absolute href.
+    address = (r"""new\s+URL\(\s*(['"`])(?:\./)?""" + name + r"\1\s*,\s*import\.meta\.url\s*\)")
+    nested = r"new\s+URL\(\s*" + address + r"\.href\s*,\s*(?:``\s*\+\s*)?import\.meta\.url\s*\)"
+    if not any(re.search(r"new\s+Worker\(\s*" + source + r"\s*[,)]", script) for source in (address, nested)):
         raise ValueError("missing or stale replay decoder")
     if files != required | entries | workers:
         raise ValueError(f"unreferenced player files {sorted(files - required - entries - workers)}")

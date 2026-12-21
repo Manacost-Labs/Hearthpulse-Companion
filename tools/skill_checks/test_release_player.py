@@ -50,6 +50,17 @@ class PlayerPublishTests(unittest.TestCase):
             for name in ("app-hash.js", "app-hash.css", "decode.worker-hash.js"):
                 self.assertIn(f'  FileWrite $0 "replay-player\\assets\\{name}$\\r$\\n"', receipt)
 
+    def test_setup_checks_the_receipt_before_installing_files(self):
+        setup = (script.parent / "windows/hearthpulse.nsi").read_text(encoding="utf-8")
+        install = setup.split('Section "$(SecAppName)" SecApp', 1)[1].split('SectionEnd', 1)[0]
+        self.assertLess(install.index('Call RecordPlayerFiles'), install.index('File /r'))
+        receipt = setup.split('Function RecordPlayerFiles\n', 1)[1].split('FunctionEnd', 1)[0]
+        self.assertRegex(receipt, r'FileOpen .*uninstall-extra\.txt" a\s+IfErrors')
+        self.assertRegex(receipt, r'!include "\$\{UNINSTALL_LIST\}\.player"\s+IfErrors')
+        self.assertIn('IDRETRY retryReceipt', receipt)
+        self.assertIn('/SD IDCANCEL', receipt)
+        self.assertIn('Abort', receipt)
+
     def test_exact_copy(self):
         player.check(self.publish, self.source)
 
@@ -70,7 +81,9 @@ class PlayerPublishTests(unittest.TestCase):
 
     def test_invalid_decoder_paths(self):
         js = self.publish / "assets/app-hash.js"
-        for code in ('/* decode.worker-hash.js */',
+        legitimate = js.read_text(encoding="utf-8")
+        for code in (legitimate.replace(".href", ".origin"), legitimate.replace(".href", ".pathname"),
+                     '/* decode.worker-hash.js */',
                      'new Worker("./decode.worker-hash.js")',
                      'new Worker(new URL("../decode.worker-hash.js",import.meta.url))'):
             with self.subTest(code=code):

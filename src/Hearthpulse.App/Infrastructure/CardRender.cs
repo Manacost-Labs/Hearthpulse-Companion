@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Http;
@@ -11,10 +12,8 @@ using Hearthpulse.Core.Cards;
 namespace Hearthpulse.App.Infrastructure;
 
 /// <summary>
-/// Full Constructed card renders (HearthstoneJSON <c>v1/render/latest/{locale}/256x/{id}.png</c>) for an
-/// <see cref="Image"/>: <c>i:CardRender.Card="{Binding CardId}"</c>. Cached on disk (<c>images/render-{locale}</c>) and
-/// in memory (least recently used dropped first), loaded and decoded off the UI thread, cropped to the card (no transparent margin). Uses <see cref="CardArt.Http"/> and
-/// <see cref="CardArt.Locale"/>; kept apart from <see cref="CardArt"/> so both can grow independently.
+/// Card-pool browser renders for <c>i:CardRender.Card="{Binding CardId}"</c>. The browser has its own cache
+/// and decode limit so loading a pool does not evict hover previews.
 /// </summary>
 public static class CardRender
 {
@@ -79,23 +78,14 @@ public static class CardRender
         // Never finish synchronously: the task must be in Pending before it removes itself (end of this method).
         await Task.Yield();
         var key = Key(cardId);
-        var (url, file) = CardImageFiles.Render(cardId, CardArt.Locale, AppPaths.Images);
-        Files.TrimOnce(Path.GetDirectoryName(file)!, MaxDiskFiles);
         ImageSource? image = null;
         try
         {
             if (!Failed.ContainsKey(key))
             {
-                if (!File.Exists(file) && CardArt.Http is { } http)
-                {
-                    if (!await Files.DownloadRenderAsync(http, url, file).ConfigureAwait(false))
-                    {
-                        // No render for this card (404, not a PNG): do not ask again this session.
-                        Failed[key] = true;
-                    }
-                }
-
-                if (File.Exists(file))
+                var file = await Files.FindAsync(CardArt.Http, ArtKind.Card, cardId, CardArt.Locale, AppPaths.Images,
+                    maxPoolFiles: MaxDiskFiles).ConfigureAwait(false);
+                if (file is not null)
                 {
                     await Decodes.WaitAsync().ConfigureAwait(false);
                     try
@@ -135,27 +125,40 @@ public static class CardRender
 
     private static BitmapSource Decode(string file)
     {
-        var bitmap = new BitmapImage();
-        bitmap.BeginInit();
-        bitmap.CacheOption = BitmapCacheOption.OnLoad;
-        bitmap.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-        bitmap.DecodePixelWidth = 256;
-        bitmap.UriSource = new Uri(file);
-        bitmap.EndInit();
-        bitmap.Freeze();
-        if (bitmap.PixelWidth != 256 || bitmap.PixelHeight != 388)
+        var bitmap = CardArtBitmap.Decode(file, 256);
+        var visible = Path.GetExtension(file).Equals(".webp", StringComparison.OrdinalIgnoreCase)
+            ? AlphaBounds(bitmap)
+            : bitmap.PixelWidth == 256 && bitmap.PixelHeight == 388 ? Visible : Int32Rect.Empty;
+        if (visible.IsEmpty)
         {
             return bitmap;
         }
 
         // A copy of the visible part: a CroppedBitmap would keep the whole 256x388 render alive in the cache (and a
         // WriteableBitmap holds two buffers).
-        var crop = new CroppedBitmap(bitmap, Visible);
-        var stride = Visible.Width * ((crop.Format.BitsPerPixel + 7) / 8);
-        var pixels = new byte[stride * Visible.Height];
+        var crop = new CroppedBitmap(bitmap, visible);
+        var stride = visible.Width * ((crop.Format.BitsPerPixel + 7) / 8);
+        var pixels = new byte[stride * visible.Height];
         crop.CopyPixels(pixels, stride, 0);
-        var card = BitmapSource.Create(Visible.Width, Visible.Height, bitmap.DpiX, bitmap.DpiY, crop.Format, crop.Palette, pixels, stride);
+        var card = BitmapSource.Create(visible.Width, visible.Height, bitmap.DpiX, bitmap.DpiY, crop.Format, crop.Palette, pixels, stride);
         card.Freeze();
         return card;
+    }
+
+    private static Int32Rect AlphaBounds(BitmapSource bitmap)
+    {
+        var stride = bitmap.PixelWidth * 4;
+        var bytes = ArrayPool<byte>.Shared.Rent(stride * bitmap.PixelHeight);
+        try
+        {
+            var alpha = new FormatConvertedBitmap(bitmap, PixelFormats.Pbgra32, null, 0);
+            alpha.CopyPixels(bytes, stride, 0);
+            return CardImageFiles.VisibleBounds(bytes, bitmap.PixelWidth, bitmap.PixelHeight) is { } bounds
+                ? new Int32Rect(bounds.X, bounds.Y, bounds.Width, bounds.Height) : Int32Rect.Empty;
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(bytes);
+        }
     }
 }

@@ -1,21 +1,24 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Hearthpulse.Core.Cards;
 
-/// <summary>The kinds of card image the UIs show, each with its own HearthstoneJSON address and cache folder.</summary>
+/// <summary>The kinds of card image the UIs show.</summary>
 public enum ArtKind
 {
-    /// <summary>Deck-list strip (256x59).</summary>
+    /// <summary>Horizontal artwork behind a deck-list row.</summary>
     Tile,
 
-    /// <summary>Square card art crop, used for hero portraits.</summary>
+    /// <summary>Card art used for a portrait.</summary>
     Portrait,
 
     /// <summary>Full Battlegrounds card render.</summary>
     BattlegroundsCard,
 
-    /// <summary>Full-size card art (512x512): the hero behind a main-window page (MainViewModel.PageHero).</summary>
+    /// <summary>Full-size card art used as a page backdrop.</summary>
     Splash,
 
     /// <summary>Full Constructed card render (256 px wide) in the card-data locale, shown by the hover preview.</summary>
@@ -29,19 +32,22 @@ public enum ArtKind
 }
 
 /// <summary>
-/// The files behind card images, for both UIs (<c>CardArt</c>, <c>CardRender</c>): where an image comes from on
-/// HearthstoneJSON and where it is kept on disk, the download that never lets a web page into the cache, and the
-/// clean-up of files that cannot be used. Decoding and drawing stay in each UI. One instance per kind of loader: it holds
-/// that loader's download limit and what it learned this session (addresses without an image, folders trimmed).
+/// Resolves Manacost and HearthstoneJSON images for both UIs. Each loader has its own download limit,
+/// while both loaders share the Manacost catalogue.
 /// </summary>
 public sealed class CardImageFiles
 {
+    private const int MaxImageBytes = 8 * 1024 * 1024;
+
     /// <summary>HearthstoneJSON's image server.</summary>
     public const string Server = "https://art.hearthstonejson.com/v1/";
 
+    private static readonly Lazy<ManacostCardImages> Manacost = new(() =>
+        new ManacostCardImages(Path.Combine(AppPaths.Cache, "api", "manacost-card-images.json")));
+
     private readonly SemaphoreSlim _downloads;
 
-    /// <summary>Addresses that answered 404 this session (tokens without art...): not asked again on every hover.</summary>
+    /// <summary>404s and non-images stay missing for this app session.</summary>
     private readonly ConcurrentDictionary<string, bool> _missing = new(StringComparer.Ordinal);
 
     private readonly ConcurrentDictionary<string, bool> _trimmed = new(StringComparer.OrdinalIgnoreCase);
@@ -53,8 +59,7 @@ public sealed class CardImageFiles
     public static string Key(ArtKind kind, string cardId) => $"{kind}:{cardId}";
 
     /// <summary>
-    /// Where art of <paramref name="kind"/> comes from and where it is kept under <paramref name="imagesFolder"/>.
-    /// Renders carry the card text, so each locale keeps its own copies.
+    /// The HearthstoneJSON fallback address and cache file. Renders carry the card text, so each locale keeps its own copies.
     /// </summary>
     public static (string Url, string File) Art(ArtKind kind, string cardId, string locale, string imagesFolder)
     {
@@ -67,15 +72,93 @@ public sealed class CardImageFiles
             ArtKind.BattlegroundsZoom => ($"{Server}bgs/latest/{locale}/512x/{cardId}.png", "png"),
             _ => ($"{Server}bgs/latest/{locale}/256x/{cardId}.png", "png"),
         };
-        var dir = kind is ArtKind.Card or ArtKind.BattlegroundsZoom
+        var dir = kind is ArtKind.Card or ArtKind.BattlegroundsCard or ArtKind.BattlegroundsZoom
             ? Path.Combine(imagesFolder, kind.ToString().ToLowerInvariant(), locale)
             : Path.Combine(imagesFolder, kind.ToString().ToLowerInvariant());
         return (url, Path.Combine(dir, $"{cardId}.{ext}"));
     }
 
-    /// <summary>Where the full Constructed render the card pool browser shows comes from, and its own cache folder.</summary>
+    /// <summary>The HearthstoneJSON fallback and cache file for the card pool browser.</summary>
     public static (string Url, string File) Render(string cardId, string locale, string imagesFolder) =>
         ($"{Server}render/latest/{locale}/256x/{cardId}.png", Path.Combine(imagesFolder, "render-" + locale, cardId + ".png"));
+
+    /// <summary>Resolves and caches an image for any card surface in either UI.</summary>
+    public Task<string?> FindAsync(HttpClient? http, ArtKind kind, string cardId, string locale, string imagesFolder,
+        int? maxPoolFiles = null, Func<string, bool>? fileExists = null) =>
+        FindAsync(http, Manacost.Value, kind, cardId, locale, imagesFolder, maxPoolFiles, fileExists ?? File.Exists);
+
+    internal async Task<string?> FindAsync(HttpClient? http, ManacostCardImages catalogue, ArtKind kind, string cardId,
+        string locale, string imagesFolder, int? maxPoolFiles = null, Func<string, bool>? fileExists = null)
+    {
+        fileExists ??= File.Exists;
+        if (kind is ArtKind.Tile or ArtKind.Portrait or ArtKind.Splash || locale == "ruRU")
+        {
+            var cards = await catalogue.GetAsync(http).ConfigureAwait(false);
+            if (cards is not null && cards.TryGetValue(cardId, out var media))
+            {
+                var folder = Path.Combine(imagesFolder, "manacost", maxPoolFiles.HasValue ? "pool" : kind.ToString().ToLowerInvariant());
+                foreach (var url in ManacostUrls(media, kind))
+                {
+                    if (!IsManacostUrl(url, out var uri))
+                    {
+                        continue;
+                    }
+
+                    var version = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(url)), 0, 12);
+                    var path = Path.Combine(folder, version + Path.GetExtension(uri.AbsolutePath));
+                    TrimOnce(folder, maxPoolFiles ?? 4000, "*");
+                    if (await FindFileAsync(http, url, path, fileExists).ConfigureAwait(false))
+                    {
+                        return path;
+                    }
+                }
+            }
+        }
+
+        var (fallbackUrl, file) = maxPoolFiles.HasValue ? Render(cardId, locale, imagesFolder) : Art(kind, cardId, locale, imagesFolder);
+        if (maxPoolFiles is int max)
+        {
+            TrimOnce(Path.GetDirectoryName(file)!, max);
+        }
+
+        return await FindFileAsync(http, fallbackUrl, file, fileExists).ConfigureAwait(false) ? file : null;
+    }
+
+    private static string?[] ManacostUrls(ManacostCardImages.Media media, ArtKind kind) => kind switch
+    {
+        ArtKind.Tile => [media.Horizontal],
+        ArtKind.Portrait => [media.Crop, media.Art],
+        ArtKind.Splash => [media.Art, media.Crop],
+        ArtKind.BattlegroundsZoom => [media.Render512],
+        _ => [media.Render256],
+    };
+
+    private static bool IsManacostUrl([NotNullWhen(true)] string? url, [NotNullWhen(true)] out Uri? uri) =>
+        Uri.TryCreate(url, UriKind.Absolute, out uri) && url is not null && uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort
+        && uri.UserInfo.Length == 0 && uri.Host is "api.hs-manacost.ru" or "api.kolodahearthstone.com";
+
+    private async Task<bool> FindFileAsync(HttpClient? http, string url, string file, Func<string, bool> fileExists)
+    {
+        if (fileExists(file))
+        {
+            return true;
+        }
+
+        if (http is null || Isolation.On)
+        {
+            return false;
+        }
+
+        await _downloads.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            return fileExists(file) || await TryDownloadArtAsync(http, url, file).ConfigureAwait(false);
+        }
+        finally
+        {
+            _downloads.Release();
+        }
+    }
 
     /// <summary>
     /// PNG, JPEG or WebP signature. A proxy or a captive portal can answer 200 with a web page, which must never land
@@ -92,31 +175,40 @@ public sealed class CardImageFiles
     public static bool LooksLikePng(ReadOnlySpan<byte> bytes) =>
         bytes.Length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47;
 
-    /// <summary>
-    /// Card art: unless <paramref name="file"/> is already on disk, downloads it from <paramref name="url"/>, and when that
-    /// has nothing, from the address <paramref name="fallbackUrl"/> gives (another source for art HearthstoneJSON lacks; never for renders,
-    /// which carry the card text). Network failures are logged and leave no file.
-    /// </summary>
-    public async Task EnsureArtAsync(HttpClient http, string url, string file, Func<string?>? fallbackUrl)
+    /// <summary>Finds the visible part of a BGRA or RGBA render with variable transparent margins.</summary>
+    public static (int X, int Y, int Width, int Height)? VisibleBounds(ReadOnlySpan<byte> pixels, int width, int height)
     {
-        ArgumentNullException.ThrowIfNull(http);
-        if (File.Exists(file))
+        var left = width;
+        var right = -1;
+        var top = height;
+        var bottom = -1;
+        for (var y = 0; y < height; y++)
         {
-            return;
-        }
-
-        await _downloads.WaitAsync().ConfigureAwait(false);
-        try
-        {
-            if (!await TryDownloadArtAsync(http, url, file).ConfigureAwait(false) && fallbackUrl?.Invoke() is { Length: > 0 } fallback)
+            for (var x = 0; x < width; x++)
             {
-                await TryDownloadArtAsync(http, fallback, file).ConfigureAwait(false);
+                if (pixels[(((y * width) + x) * 4) + 3] < 16)
+                {
+                    continue;
+                }
+
+                left = Math.Min(left, x);
+                right = Math.Max(right, x);
+                top = Math.Min(top, y);
+                bottom = y;
             }
         }
-        finally
+
+        if (right < left || bottom < top)
         {
-            _downloads.Release();
+            return null;
         }
+
+        // Keep one pixel of antialiased edge outside the solid part of the frame.
+        left = Math.Max(0, left - 1);
+        top = Math.Max(0, top - 1);
+        right = Math.Min(width, right + 2);
+        bottom = Math.Min(height, bottom + 2);
+        return left == 0 && top == 0 && right == width && bottom == height ? null : (left, top, right - left, bottom - top);
     }
 
     private async Task<bool> TryDownloadArtAsync(HttpClient http, string url, string file)
@@ -128,7 +220,8 @@ public sealed class CardImageFiles
 
         try
         {
-            using var response = await http.GetAsync(url).ConfigureAwait(false);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
                 if (response.StatusCode == HttpStatusCode.NotFound)
@@ -139,9 +232,11 @@ public sealed class CardImageFiles
                 return false;
             }
 
-            var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+            await response.Content.LoadIntoBufferAsync(MaxImageBytes, timeout.Token).ConfigureAwait(false);
+            var bytes = await response.Content.ReadAsByteArrayAsync(timeout.Token).ConfigureAwait(false);
             if (!LooksLikeImage(bytes))
             {
+                _missing[url] = true;
                 Diag.Info($"Art download was not an image ({url})");
                 return false;
             }
@@ -149,43 +244,11 @@ public sealed class CardImageFiles
             await SaveAsync(file, bytes).ConfigureAwait(false);
             return true;
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException
+            or UnauthorizedAccessException or ObjectDisposedException)
         {
             Diag.Error($"Art download failed ({url})", ex);
             return false;
-        }
-    }
-
-    /// <summary>
-    /// A card render: downloads <paramref name="url"/> into <paramref name="file"/>. Network failures are the caller's.
-    /// </summary>
-    /// <returns>False when the server has no PNG for the card.</returns>
-    public async Task<bool> DownloadRenderAsync(HttpClient http, string url, string file)
-    {
-        ArgumentNullException.ThrowIfNull(http);
-        await _downloads.WaitAsync().ConfigureAwait(false);
-        try
-        {
-            using var response = await http.GetAsync(url).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode)
-            {
-                return false;
-            }
-
-            var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-            // PNG only: a captive portal's web page must never land in the cache.
-            if (!LooksLikePng(bytes))
-            {
-                Diag.Info($"Card render download was not a PNG ({url})");
-                return false;
-            }
-
-            await SaveAsync(file, bytes).ConfigureAwait(false);
-            return true;
-        }
-        finally
-        {
-            _downloads.Release();
         }
     }
 
@@ -193,24 +256,34 @@ public sealed class CardImageFiles
     private static async Task SaveAsync(string file, byte[] bytes)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        await File.WriteAllBytesAsync(file + ".tmp", bytes).ConfigureAwait(false);
-        File.Move(file + ".tmp", file, overwrite: true);
+        var temp = $"{file}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            await File.WriteAllBytesAsync(temp, bytes).ConfigureAwait(false);
+            File.Move(temp, file, overwrite: true);
+        }
+        finally
+        {
+            TryDelete(temp);
+        }
     }
 
     /// <summary>
     /// Once per session and folder: keeps the newest <paramref name="maxFiles"/> PNGs in <paramref name="dir"/> (a Wild
     /// pool alone can be thousands of renders, ~100 KB each).
     /// </summary>
-    public void TrimOnce(string dir, int maxFiles)
+    public void TrimOnce(string dir, int maxFiles) => TrimOnce(dir, maxFiles, "*.png");
+
+    private void TrimOnce(string dir, int maxFiles, string pattern)
     {
-        if (!_trimmed.TryAdd(dir, true) || !Directory.Exists(dir))
+        if (!Directory.Exists(dir) || !_trimmed.TryAdd(dir, true))
         {
             return;
         }
 
         try
         {
-            var files = new DirectoryInfo(dir).GetFiles("*.png");
+            var files = new DirectoryInfo(dir).EnumerateFiles(pattern).Where(static file => file.Extension != ".tmp");
             foreach (var old in files.OrderByDescending(f => f.LastWriteTimeUtc).Skip(maxFiles))
             {
                 old.Delete();

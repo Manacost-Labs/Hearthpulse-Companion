@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Hearthpulse.Core.Cards;
 
 namespace Hearthpulse.Tests;
@@ -19,7 +20,7 @@ public sealed class CardImageFilesTests
     [InlineData(ArtKind.Portrait, "256x/EX1_001.jpg", "portrait/EX1_001.jpg")]
     [InlineData(ArtKind.Splash, "512x/EX1_001.jpg", "splash/EX1_001.jpg")]
     [InlineData(ArtKind.Card, "render/latest/ruRU/256x/EX1_001.png", "card/ruRU/EX1_001.png")]
-    [InlineData(ArtKind.BattlegroundsCard, "bgs/latest/ruRU/256x/EX1_001.png", "battlegroundscard/EX1_001.png")]
+    [InlineData(ArtKind.BattlegroundsCard, "bgs/latest/ruRU/256x/EX1_001.png", "battlegroundscard/ruRU/EX1_001.png")]
     [InlineData(ArtKind.BattlegroundsZoom, "bgs/latest/ruRU/512x/EX1_001.png", "battlegroundszoom/ruRU/EX1_001.png")]
     public void Each_kind_comes_from_its_address_and_lives_in_its_folder(ArtKind kind, string url, string file)
     {
@@ -38,7 +39,126 @@ public sealed class CardImageFilesTests
     }
 
     [Fact]
-    public void Only_png_jpeg_and_webp_count_as_images_and_a_render_must_be_png()
+    public async Task Manacost_catalogue_is_shared_and_keeps_versioned_art_and_golden_renders_separate_from_fallbacks()
+    {
+        const string tile = "https://api.kolodahearthstone.com/uploads/tile.png?v=123";
+        const string portrait = "https://api.hs-manacost.ru/uploads/crop.jpg?v=123";
+        const string splash = "https://api.kolodahearthstone.com/uploads/art.jpg?v=123";
+        const string normal = "https://api.hs-manacost.ru/v1/renders/BGS_106/normal_256.webp?v=123";
+        const string golden = "https://api.hs-manacost.ru/v1/renders/TB_BaconUps_255/golden_512.webp?v=456";
+        const string english = "https://art.hearthstonejson.com/v1/bgs/latest/enUS/256x/BGS_106.png";
+        var folder = TestDataFolder.Scratch("manacost-art");
+        var cacheFile = Path.Combine(folder, "catalogue.json");
+        var firstPage = CataloguePage(new
+        {
+            id = "BGS_106",
+            battlegrounds = new { golden = false, golden_card_id = "TB_BaconUps_255" },
+            renders = new
+            {
+                normal = new Dictionary<string, object> { ["256"] = new { url = normal } },
+                golden = new Dictionary<string, object> { ["512"] = new { url = golden } },
+            },
+            images = new
+            {
+                tile = "https://api.kolodahearthstone.com/uploads/tile-with-text.png",
+                horizontal = tile,
+                crop = new { url = portrait },
+                art = splash,
+            },
+        }, 1, 201);
+        var secondPage = CataloguePage(new { id = "TB_BaconUps_255", battlegrounds = new { golden = true } }, 2, 201);
+        var site = new FakeArt
+        {
+            [CatalogueUrl(1)] = (HttpStatusCode.OK, firstPage),
+            [CatalogueUrl(2)] = (HttpStatusCode.OK, secondPage),
+            [tile] = (HttpStatusCode.OK, Png),
+            [portrait] = (HttpStatusCode.OK, Jpeg),
+            [splash] = (HttpStatusCode.OK, Jpeg),
+            [normal] = (HttpStatusCode.OK, WebP),
+            [golden] = (HttpStatusCode.OK, WebP),
+            [english] = (HttpStatusCode.OK, Png),
+        };
+        using var http = new HttpClient(site);
+        var catalogue = new ManacostCardImages(cacheFile);
+        var files = new CardImageFiles(downloads: 2);
+        var pool = new CardImageFiles(downloads: 1);
+        var expected = Path.Combine(folder, "manacost") + Path.DirectorySeparatorChar;
+        var art = await Task.WhenAll(
+            files.FindAsync(http, catalogue, ArtKind.Tile, "BGS_106", "enUS", folder),
+            files.FindAsync(http, catalogue, ArtKind.Portrait, "BGS_106", "enUS", folder),
+            files.FindAsync(http, catalogue, ArtKind.Splash, "BGS_106", "ruRU", folder),
+            files.FindAsync(http, catalogue, ArtKind.BattlegroundsCard, "BGS_106", "ruRU", folder),
+            files.FindAsync(http, catalogue, ArtKind.BattlegroundsZoom, "TB_BaconUps_255", "ruRU", folder),
+            pool.FindAsync(http, catalogue, ArtKind.Card, "BGS_106", "ruRU", folder, maxPoolFiles: 10));
+
+        Assert.All(art, file => Assert.StartsWith(expected, file!, StringComparison.Ordinal));
+        Assert.Equal(Png, await File.ReadAllBytesAsync(art[0]!));
+        Assert.Equal(Jpeg, await File.ReadAllBytesAsync(art[1]!));
+        Assert.Equal(WebP, await File.ReadAllBytesAsync(art[5]!));
+        Assert.Contains(portrait, site.Asked);
+        Assert.Contains(splash, site.Asked);
+        Assert.Contains(golden, site.Asked);
+        Assert.Single(site.Asked, u => u == CatalogueUrl(1));
+        Assert.Single(site.Asked, u => u == CatalogueUrl(2));
+
+        var nextSession = new ManacostCardImages(cacheFile);
+        Assert.Equal(art[0], await files.FindAsync(http, nextSession, ArtKind.Tile, "BGS_106", "ruRU", folder));
+        Assert.Single(site.Asked, u => u == tile);
+        Assert.Single(site.Asked, u => u == CatalogueUrl(1));
+        var englishFile = await files.FindAsync(http, nextSession, ArtKind.BattlegroundsCard, "BGS_106", "enUS", folder);
+        Assert.Equal(CardImageFiles.Art(ArtKind.BattlegroundsCard, "BGS_106", "enUS", folder).File, englishFile);
+        Assert.Contains(english, site.Asked);
+    }
+
+    [Fact]
+    public async Task Manacost_refresh_uses_a_new_version_and_ignores_html_instead_of_polluting_the_cache()
+    {
+        const string oldImage = "https://api.hs-manacost.ru/v1/renders/CS2_029/normal_256.webp?v=old";
+        const string newImage = "https://api.hs-manacost.ru/v1/renders/CS2_029/normal_256.webp?v=new";
+        const string fallback = "https://art.hearthstonejson.com/v1/render/latest/ruRU/256x/CS2_029.png";
+        static byte[] PageFor(string url) => CataloguePage(new
+        {
+            id = "CS2_029",
+            renders = new { normal = new Dictionary<string, object> { ["256"] = new { url } } },
+        }, 1, 1);
+        var folder = TestDataFolder.Scratch("manacost-version");
+        var cacheFile = Path.Combine(folder, "catalogue.json");
+        var site = new FakeArt
+        {
+            [CatalogueUrl(1)] = (HttpStatusCode.OK, PageFor(oldImage)),
+            [oldImage] = (HttpStatusCode.OK, WebP),
+            [newImage] = (HttpStatusCode.OK, Page),
+            [fallback] = (HttpStatusCode.OK, Png),
+        };
+        using var http = new HttpClient(site);
+        var files = new CardImageFiles(downloads: 1);
+        var original = await files.FindAsync(http, new(cacheFile), ArtKind.Card, "CS2_029", "ruRU", folder);
+        Assert.NotNull(original);
+        File.SetLastWriteTimeUtc(cacheFile, DateTime.UtcNow.AddDays(-2));
+        site[CatalogueUrl(1)] = (HttpStatusCode.OK, PageFor(newImage));
+        var after = await files.FindAsync(http, new(cacheFile), ArtKind.Card, "CS2_029", "ruRU", folder);
+        Assert.Equal(CardImageFiles.Art(ArtKind.Card, "CS2_029", "ruRU", folder).File, after);
+        Assert.Equal(Png, await File.ReadAllBytesAsync(after!));
+        Assert.Equal(original, Assert.Single(Directory.GetFiles(Path.GetDirectoryName(original)!)));
+        Assert.Contains(newImage, site.Asked);
+    }
+
+    private static string CatalogueUrl(int page) => $"https://api.hs-manacost.ru/v1/cards?page={page}&per_page=200";
+
+    private static byte[] CataloguePage(object firstRow, int page, int total)
+    {
+        var cards = new List<object> { firstRow };
+        if (page == 1 && total > 200)
+        {
+            cards.AddRange(Enumerable.Range(1, 199).Select(static n => new { id = $"FILL_{n}" }));
+        }
+
+        var pages = (total + 199) / 200;
+        return JsonSerializer.SerializeToUtf8Bytes(new { data = cards, pagination = new { page, total, total_pages = pages } });
+    }
+
+    [Fact]
+    public void Only_png_jpeg_and_webp_count_as_images()
     {
         Assert.True(CardImageFiles.LooksLikeImage(Png));
         Assert.True(CardImageFiles.LooksLikeImage(Jpeg));
@@ -54,99 +174,44 @@ public sealed class CardImageFilesTests
     }
 
     [Fact]
-    public async Task Art_is_downloaded_once_and_a_file_on_disk_is_not_asked_for()
+    public void The_pool_browser_keeps_the_whole_frame_with_asymmetric_transparent_margins()
     {
-        var folder = TestDataFolder.Scratch("art");
-        var site = new FakeArt { ["https://a.test/tile.png"] = (HttpStatusCode.OK, Png) };
-        using var http = new HttpClient(site);
-        var files = new CardImageFiles(downloads: 2);
-        var file = Path.Combine(folder, "tile", "EX1_001.png");
+        const int width = 8;
+        const int height = 12;
+        var pixels = new byte[width * height * 4];
+        Assert.Null(CardImageFiles.VisibleBounds(pixels, width, height));
+        pixels[(((5 * width) + 2) * 4) + 3] = 255;
+        pixels[(((9 * width) + 6) * 4) + 3] = 255;
+        Assert.Equal((1, 4, 7, 7), CardImageFiles.VisibleBounds(pixels, width, height));
+    }
 
-        await files.EnsureArtAsync(http, "https://a.test/tile.png", file, null);
+    [Fact]
+    public async Task Missing_images_are_remembered_but_transient_failures_are_retried()
+    {
+        const string missing = "https://art.hearthstonejson.com/v1/render/latest/enUS/256x/MISSING.png";
+        const string busy = "https://art.hearthstonejson.com/v1/render/latest/enUS/256x/BUSY.png";
+        var folder = TestDataFolder.Scratch("art-download");
+        var catalogue = new ManacostCardImages(Path.Combine(folder, "unused.json"));
+        var site = new FakeArt
+        {
+            [missing] = (HttpStatusCode.NotFound, []),
+            [busy] = (HttpStatusCode.ServiceUnavailable, []),
+        };
+        using var http = new HttpClient(site);
+        var files = new CardImageFiles(downloads: 1);
+
+        Assert.Null(await files.FindAsync(http, catalogue, ArtKind.Card, "MISSING", "enUS", folder));
+        Assert.Null(await files.FindAsync(http, catalogue, ArtKind.Card, "MISSING", "enUS", folder));
+        Assert.Single(site.Asked, u => u == missing);
+
+        Assert.Null(await files.FindAsync(http, catalogue, ArtKind.Card, "BUSY", "enUS", folder));
+        site[busy] = (HttpStatusCode.OK, Png);
+        var file = await files.FindAsync(http, catalogue, ArtKind.Card, "BUSY", "enUS", folder);
+        Assert.NotNull(file);
         Assert.Equal(Png, await File.ReadAllBytesAsync(file));
-        Assert.False(File.Exists(file + ".tmp"));
-
-        await files.EnsureArtAsync(http, "https://a.test/tile.png", file, () => throw new InvalidOperationException("not asked"));
-        Assert.Equal(["https://a.test/tile.png"], site.Asked);
-    }
-
-    [Fact]
-    public async Task Without_art_at_the_first_address_the_fallback_is_asked_and_a_404_is_not_asked_again()
-    {
-        var folder = TestDataFolder.Scratch("art");
-        var site = new FakeArt
-        {
-            ["https://a.test/missing.png"] = (HttpStatusCode.NotFound, []),
-            ["https://b.test/BG_001.png"] = (HttpStatusCode.OK, WebP),
-        };
-        using var http = new HttpClient(site);
-        var files = new CardImageFiles(downloads: 1);
-        var file = Path.Combine(folder, "battlegroundscard", "BG_001.png");
-
-        await files.EnsureArtAsync(http, "https://a.test/missing.png", file, () => "https://b.test/BG_001.png");
-        Assert.Equal(WebP, await File.ReadAllBytesAsync(file));
-
-        // Another card at the same missing address: the 404 is remembered, and no fallback means no file.
-        var other = Path.Combine(folder, "battlegroundscard", "BG_002.png");
-        await files.EnsureArtAsync(http, "https://a.test/missing.png", other, null);
-        Assert.False(File.Exists(other));
-        Assert.Equal(["https://a.test/missing.png", "https://b.test/BG_001.png"], site.Asked);
-    }
-
-    [Fact]
-    public async Task A_web_page_or_a_failed_request_leaves_no_file_and_is_logged()
-    {
-        var folder = TestDataFolder.Scratch("art");
-        var site = new FakeArt
-        {
-            ["https://a.test/portal.jpg"] = (HttpStatusCode.OK, Page),
-            ["https://a.test/busy.jpg"] = (HttpStatusCode.ServiceUnavailable, []),
-        };
-        using var http = new HttpClient(site);
-        var files = new CardImageFiles(downloads: 1);
-
-        var portal = Path.Combine(folder, "portal.jpg");
-        await files.EnsureArtAsync(http, "https://a.test/portal.jpg", portal, null);
-        Assert.False(File.Exists(portal));
-        Assert.Contains("Art download was not an image (https://a.test/portal.jpg)", TestDataFolder.ReadLog(), StringComparison.Ordinal);
-
-        // A 503 is not remembered as missing: the next try asks again.
-        var busy = Path.Combine(folder, "busy.jpg");
-        await files.EnsureArtAsync(http, "https://a.test/busy.jpg", busy, null);
-        await files.EnsureArtAsync(http, "https://a.test/busy.jpg", busy, null);
-        Assert.False(File.Exists(busy));
-        Assert.Equal(2, site.Asked.Count(u => u == "https://a.test/busy.jpg"));
-
-        // The network itself failing.
-        var down = Path.Combine(folder, "down.jpg");
-        await files.EnsureArtAsync(http, "https://a.test/down.jpg", down, null);
-        Assert.False(File.Exists(down));
-        Assert.Contains("Art download failed (https://a.test/down.jpg)", TestDataFolder.ReadLog(), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task A_render_is_kept_only_as_png_and_a_network_failure_is_the_callers()
-    {
-        var folder = TestDataFolder.Scratch("render");
-        var site = new FakeArt
-        {
-            ["https://a.test/r1.png"] = (HttpStatusCode.OK, Png),
-            ["https://a.test/r2.png"] = (HttpStatusCode.OK, Jpeg),
-            ["https://a.test/r3.png"] = (HttpStatusCode.NotFound, []),
-        };
-        using var http = new HttpClient(site);
-        var files = new CardImageFiles(downloads: 1);
-
-        Assert.True(await files.DownloadRenderAsync(http, "https://a.test/r1.png", Path.Combine(folder, "r1.png")));
-        Assert.Equal(Png, await File.ReadAllBytesAsync(Path.Combine(folder, "r1.png")));
-        Assert.False(await files.DownloadRenderAsync(http, "https://a.test/r2.png", Path.Combine(folder, "r2.png")));
-        Assert.Contains("Card render download was not a PNG (https://a.test/r2.png)", TestDataFolder.ReadLog(), StringComparison.Ordinal);
-        Assert.False(await files.DownloadRenderAsync(http, "https://a.test/r3.png", Path.Combine(folder, "r3.png")));
-        Assert.False(File.Exists(Path.Combine(folder, "r2.png")));
-        await Assert.ThrowsAsync<HttpRequestException>(() => files.DownloadRenderAsync(http, "https://a.test/down.png", Path.Combine(folder, "r4.png")));
-
-        // The download slot is given back after a failure: the next render still downloads.
-        Assert.True(await files.DownloadRenderAsync(http, "https://a.test/r1.png", Path.Combine(folder, "r5.png")));
+        Assert.Equal(file, await files.FindAsync(http, catalogue, ArtKind.Card, "BUSY", "enUS", folder));
+        Assert.Equal(2, site.Asked.Count(u => u == busy));
+        Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(file)!, "*.tmp"));
     }
 
     [Fact]

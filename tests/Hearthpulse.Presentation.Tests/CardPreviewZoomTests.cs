@@ -53,22 +53,20 @@ public sealed class CardPreviewZoomTests
 
     /// <summary>
     /// HearthstoneJSON has no 512 px render of the card (404): the preview takes the 256 px picture, the next hover asks no
-    /// second time, and the 512 px render is never taken from the other source a list picture may come from.
+    /// second time.
     /// </summary>
     [Fact]
     public async Task Wpf_preview_takes_the_list_picture_on_a_404_and_does_not_ask_again()
     {
         var id = Card(ArtKind.BattlegroundsCard);
         var server = new ArtServer(id, _ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)));
-        var otherSource = 0;
-        await Online(server, cardId => cardId == id ? $"https://other.test/{++otherSource}.png" : null, async () =>
+        await Online(server, async () =>
         {
             Assert.Equal(200, Assert.IsAssignableFrom<BitmapSource>(await WpfArt.GetZoomAsync(id)).PixelWidth);
             Assert.Equal(200, Assert.IsAssignableFrom<BitmapSource>(await WpfArt.GetZoomAsync(id)).PixelWidth);
         });
 
-        Assert.Single(server.Asked, url => url.Contains("/512x/", StringComparison.Ordinal));
-        Assert.Equal(0, otherSource);
+        Assert.Contains("/512x/", Assert.Single(server.Asked), StringComparison.Ordinal);
     }
 
     /// <summary>The network fails: the preview takes the 256 px picture, and a hover inside the miss window does not ask again.</summary>
@@ -77,7 +75,7 @@ public sealed class CardPreviewZoomTests
     {
         var id = Card(ArtKind.BattlegroundsCard);
         var server = new ArtServer(id, _ => Task.FromException<HttpResponseMessage>(new HttpRequestException("offline")));
-        await Online(server, null, async () =>
+        await Online(server, async () =>
         {
             Assert.Equal(200, Assert.IsAssignableFrom<BitmapSource>(await WpfArt.GetZoomAsync(id)).PixelWidth);
             Assert.Equal(200, Assert.IsAssignableFrom<BitmapSource>(await WpfArt.GetZoomAsync(id)).PixelWidth);
@@ -98,7 +96,7 @@ public sealed class CardPreviewZoomTests
         Assert.NotNull(list);
         var held = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
         var server = new ArtServer(id, _ => held.Task);
-        await Online(server, null, () =>
+        await Online(server, () =>
         {
             WpfThread.Run(() =>
             {
@@ -132,12 +130,11 @@ public sealed class CardPreviewZoomTests
     }
 
     /// <summary>Runs <paramref name="body"/> with <paramref name="server"/> as the download client, then puts the old one back.</summary>
-    private static async Task Online(ArtServer server, Func<string, string?>? otherSource, Func<Task> body)
+    private static async Task Online(ArtServer server, Func<Task> body)
     {
-        var (http, fallback) = (WpfArt.Http, WpfArt.FallbackUrl);
+        var http = WpfArt.Http;
         using var client = new HttpClient(server);
         WpfArt.Http = client;
-        WpfArt.FallbackUrl = otherSource;
         try
         {
             await body();
@@ -145,7 +142,6 @@ public sealed class CardPreviewZoomTests
         finally
         {
             WpfArt.Http = http;
-            WpfArt.FallbackUrl = fallback;
         }
     }
 

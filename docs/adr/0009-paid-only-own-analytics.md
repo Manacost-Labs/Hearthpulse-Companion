@@ -2,7 +2,7 @@
 
 A subscription or a daily free limit (plan 3.1, [usage limits](../usage-limits.md)) may cover only analytics Hearthpulse
 makes from its own data: today the Battlegrounds stats pool, built from games our players share. Card art and card data
-(HearthstoneJSON: names, text, images; copyright Blizzard Entertainment) are shown free to everyone, in every build and
+(Hearthstone names, text and artwork from HearthstoneJSON and Manacost; copyright Blizzard Entertainment) are shown free to everyone, in every build and
 every mode. Numbers from third parties (HSReplay, HSGuru, ArenaSmith and the like: the mulligan guide, hero stats,
 Discover picks, the Arena draft) are never sold or limited: that would resell someone else's data
 (`reference/reviews/LEGAL-HeartLens-card-choices.md`, L-M3).

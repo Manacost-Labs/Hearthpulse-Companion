@@ -32,8 +32,9 @@ Arena draft helper does not see the cards you are offered.
 Community stats: Hearthpulse data (api.kolodahearthstone.com; the Battlegrounds tier tabs read the site's open
 statistics service, bg.hs-manacost.ru: that server sees your IP address and the time of the request, and gets no
 account data, no cookie and nothing about your games). Russian archetype names: the Hearthpulse archetype
-dictionary (api.blizzcore.ru). Card data and art: HearthstoneJSON. Battlegrounds card details and pictures
-HearthstoneJSON lacks: hsbg.cards. The Brawl page's article: hs-manacost.ru (its "Потасовка" posts and cover
+dictionary (api.blizzcore.ru). Card images: Manacost (api.hs-manacost.ru). Card data and fallback images,
+including English renders: HearthstoneJSON. Additional Battlegrounds card details: hsbg.cards.
+The Brawl page's article: hs-manacost.ru (its "Потасовка" posts and cover
 pictures, opened in the browser).
 The Battlegrounds minion tokens (keyword effects, frames, gems, tier shields, the Deathrattle mark) and the tavern tier shield are cut from
 hearthstone.wiki.gg files, (c) Blizzard Entertainment; the tribe emblems are cut from HearthstoneJSON card portraits,

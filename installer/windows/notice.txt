@@ -179,8 +179,9 @@ DATA AND CREDITS
   about your games.
 - The Brawl page's article: hs-manacost.ru (its "Потасовка" posts and their
   cover pictures; the article opens in the browser).
-- Card data and art: HearthstoneJSON. Battlegrounds card details and
-  pictures HearthstoneJSON lacks: hsbg.cards. The mana gem picture is cut
+- Card images: Manacost (api.hs-manacost.ru). Card data and fallback
+  images, including English renders: HearthstoneJSON. Additional
+  Battlegrounds card details: hsbg.cards. The mana gem picture is cut
   from a HearthstoneJSON card render; it is (c) Blizzard Entertainment, Inc.
   The Battlegrounds minion tokens (keyword effects, frames, gems, tier
   shields, the Deathrattle mark) and the tavern tier shield are cut from

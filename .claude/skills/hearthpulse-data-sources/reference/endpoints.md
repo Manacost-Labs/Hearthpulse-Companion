@@ -74,15 +74,28 @@ dated observations; check the current service contract before relying on changin
 Approval page shows the client name "Manacost Tracker"; `/connect?user_code=` pre-fills the code. Staging identity:
 `test.hearthpulse.net` (set `HEARTHPULSE_SITE_API` to try it).
 
+## Manacost card images - `https://api.hs-manacost.ru`
+
+- `GET /v1/cards?page=N&per_page=200` follows the catalogue pagination. Both loaders share one refresh at a time.
+  The compact image URL index in `cache/api/manacost-card-images.json` is refreshed daily. A failed
+  refresh keeps the previous complete index and backs off for 10 minutes.
+- Card and pool-browser renders use `renders.normal["256"]`, the Battlegrounds hover uses `["512"]`, and
+  golden Battlegrounds cards use the golden variant advertised under their own or the linked base card ID.
+  The API exposes Russian renders. Other card locales use HearthstoneJSON renders.
+- `images.horizontal` supplies deck rows, `images.crop` portraits, `images.art` splash backgrounds.
+  Use the plain horizontal artwork because `images.tile` already contains the Russian name and mana cost. The catalogue
+  serves media from `api.hs-manacost.ru` and `api.kolodahearthstone.com`. HearthstoneJSON fills missing art.
+  `cache/images/manacost/` keys the files by the full image URL, including its `?v=` value. Responses must
+  have a PNG, JPEG or WebP signature. WPF uses WIC with a SkiaSharp fallback for WebP. Avalonia uses Skia.
+
 ## HearthstoneJSON
 
 - `https://api.hearthstonejson.com/v1/latest/{locale}/cards.json` -> `cache/cards.{locale}.json`, 2 days (`CardDb`).
 - `https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json` -> `cache/cards.enUS.collectible.json`,
   2 days (card pool fallback).
-- Art (`CardArt`, `CardRender` in both UIs; addresses, cache files and downloads in `Core/Cards/CardImageFiles.cs`): `https://art.hearthstonejson.com/v1/tiles/{id}.png`, `v1/256x/{id}.jpg`,
-  `v1/512x/{id}.jpg` (WPF), `v1/render/latest/{locale}/256x/{id}.png`, `v1/bgs/latest/{locale}/256x/{id}.png`,
-  `v1/bgs/latest/{locale}/512x/{id}.png` (the Battlegrounds hover preview, `ArtKind.BattlegroundsZoom`, folder
-  `images/battlegroundszoom/<locale>`; no fallback source: without it the preview shows the 256x picture).
+- Fallback art (`CardImageFiles`): `https://art.hearthstonejson.com/v1/` at `tiles/{id}.png`,
+  `256x/{id}.jpg`, `512x/{id}.jpg`, `render/latest/{locale}/256x/{id}.png`, and
+  `bgs/latest/{locale}/{256x|512x}/{id}.png`. Fallback files keep their own folders under `cache/images/`.
 - Generators read the enUS dump you download yourself: `tools/counters/gen_counter_cards.py`,
   `tools/cardpool/gen_pool_tables.py`, `tools/effects/*.py`.
 

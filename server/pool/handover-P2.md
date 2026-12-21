@@ -153,8 +153,8 @@ Built worker DLL SHA256 `f3f2279e81b87de233964dee85c20c6a75ae4dee50fb1e27a8ae1f9
 Earlier original P3 `5f0f351c` was also exercised, then verification was repeated against the parent's correction.
 
 ```powershell
-dotnet restore 'C:\Users\zulut\.t3\worktrees\HeartLens-main\claude-source-capture-integration\tools\Hearthpulse.SourceWorker\Hearthpulse.SourceWorker.csproj' --source https://api.nuget.org/v3/index.json --artifacts-path C:\hp-p2-v11 -m:2
-dotnet build 'C:\Users\zulut\.t3\worktrees\HeartLens-main\claude-source-capture-integration\tools\Hearthpulse.SourceWorker\Hearthpulse.SourceWorker.csproj' --no-restore --artifacts-path C:\hp-p2-v11 -m:2 -p:HEARTHPULSE_STRICT=true
+dotnet restore 'C:\Users\zulut\.t3\worktrees\Hearthpulse Companion\claude-source-capture-integration\tools\Hearthpulse.SourceWorker\Hearthpulse.SourceWorker.csproj' --source https://api.nuget.org/v3/index.json --artifacts-path C:\hp-p2-v11 -m:2
+dotnet build 'C:\Users\zulut\.t3\worktrees\Hearthpulse Companion\claude-source-capture-integration\tools\Hearthpulse.SourceWorker\Hearthpulse.SourceWorker.csproj' --no-restore --artifacts-path C:\hp-p2-v11 -m:2 -p:HEARTHPULSE_STRICT=true
 $env:POOL_TEST_WORKER_EXECUTABLE = 'C:\Program Files\dotnet\dotnet.exe'
 $env:POOL_TEST_WORKER_ARGS = '["C:/hp-p2-v11/bin/Hearthpulse.SourceWorker/debug/Hearthpulse.SourceWorker.dll"]'
 node --test server/pool/test/real-worker.integration.mjs

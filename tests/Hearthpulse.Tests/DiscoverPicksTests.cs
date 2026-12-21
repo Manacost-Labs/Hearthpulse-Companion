@@ -5,7 +5,7 @@ using Hearthpulse.Core;
 using Hearthpulse.Core.Api;
 using Hearthpulse.Core.CardPool;
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Tests;

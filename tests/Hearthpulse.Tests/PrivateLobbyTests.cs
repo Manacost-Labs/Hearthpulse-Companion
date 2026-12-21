@@ -3,7 +3,7 @@ using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.GameStats;
 using Hearthpulse.Core.Pool;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Stats;
 using Hearthpulse.Core.Tracking;
 

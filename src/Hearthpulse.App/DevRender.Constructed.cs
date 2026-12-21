@@ -1,7 +1,7 @@
 using System.IO;
 using Hearthpulse.App.Overlay;
 using Hearthpulse.Core.Data;
-using Hearthpulse.Core.Logs;
+using Logix.Logs;
 using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.App;

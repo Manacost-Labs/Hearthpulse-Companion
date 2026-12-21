@@ -2,7 +2,7 @@ using System.IO.Compression;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Localization;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 using Hearthpulse.UI.Overlay;
 using Xunit.Abstractions;

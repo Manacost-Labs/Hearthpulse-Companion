@@ -1,7 +1,7 @@
 using Hearthpulse.Core.Arena;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Localization;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Core.Tracking;
 

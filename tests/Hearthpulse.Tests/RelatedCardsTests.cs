@@ -2,7 +2,7 @@ using Hearthpulse.Core.CardPool;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Memory;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Tracking;
 using static Hearthpulse.Tests.EctoplasmListTests;

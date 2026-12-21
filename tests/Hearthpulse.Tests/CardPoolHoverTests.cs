@@ -2,7 +2,7 @@ using System.IO.Compression;
 using Hearthpulse.Core.Api;
 using Hearthpulse.Core.CardPool;
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using static Hearthpulse.Tests.EctoplasmListTests;
 
 namespace Hearthpulse.Tests;

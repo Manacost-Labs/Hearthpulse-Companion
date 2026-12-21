@@ -81,7 +81,7 @@ Backlog A2 (data and card scores), A1 (draft helper on the overlay), W2 (communi
   builds the slice from `ArenaGameTypeFilter=BGT_UNDERGROUND_ARENA`, `LAST_4_DAYS`. `structured.by_class` holds only
   card counts per class (DEATHKNIGHT 355, DRUID 336...), no scores.
 - **Legal status**: the ArenaSmith scores are HSReplay numbers scraped by the server; the legal report
-  `LEGAL-HeartLens-card-choices.md` (L-B1, L-M2) puts them under the same HearthSim ToS risk as the other HSReplay
+  `LEGAL-Hearthpulse-card-choices.md` (L-B1, L-M2) puts them under the same HearthSim ToS risk as the other HSReplay
   data. **Owner's decision 2026-10-27**: "for Arena use the ArenaSmith scores from our API and the class win rates";
   the owner accepted the legal risk of the HSReplay data in the API for both endpoints. No further HSReplay source is
   added for Arena; HearthArena stays unused.
@@ -102,7 +102,7 @@ Backlog A2 (data and card scores), A1 (draft helper on the overlay), W2 (communi
 | `hsreplay_arena_cards_advanced` | ArenaSmith score per card, Underground, all classes | yes |
 | `hsreplay_arena_legendaries` | 133 legendary packages (`groups[]`: `key_card`, `cards[]`), Underground | after a pick only, as a stand-in when the offer was not read (Legendary packages below); never on a badge |
 | `hsreplay_arena_winning_decks` | winning decks (12 MB) | no |
-| `heartharena_tierlist` | **per-class card scores**: 11 classes + `any`, about 355 cards each, `score` 1..145, `tier_id` terrible..great; 178 of 316 neutral cards score differently by class | no, waiting for the owner's decision: a scrape of a commercial site whose terms of use were not checked; the same legal question as the HSReplay data (`reference/reviews/LEGAL-HeartLens-card-choices.md`, L-B1/L-M1). Check HearthArena's ToS before wiring it |
+| `heartharena_tierlist` | **per-class card scores**: 11 classes + `any`, about 355 cards each, `score` 1..145, `tier_id` terrible..great; 178 of 316 neutral cards score differently by class | no, waiting for the owner's decision: a scrape of a commercial site whose terms of use were not checked; the same legal question as the HSReplay data (`reference/reviews/LEGAL-Hearthpulse-card-choices.md`, L-B1/L-M1). Check HearthArena's ToS before wiring it |
 | `firestone_arena_cards_normal`, `firestone_arena_cards_underground`, `firestone_arena_legendaries_*` | the only **normal-Arena** card slice, and Underground | never: Firestone data has no permission (hearthpulse-data-sources) |
 
 ### Endpoints the server does not have yet
@@ -164,7 +164,7 @@ HDT, Firestone or HearthArena was read for it, and it is no statistic of the dat
 ## Legendary packages and L-M1 (decision, 2026-11-15)
 
 The roadmap asks to read `hsreplay_arena_legendaries` "to show the package's average when the client did not reveal
-the package". L-M1 (legal report `LEGAL-HeartLens-claude-arena-draft-v1.md`) forbids exactly that: before the pick a
+the package". L-M1 (legal report `LEGAL-Hearthpulse-claude-arena-draft-v1.md`) forbids exactly that: before the pick a
 badge may name only what the client itself put on screen. So:
 
 - **Before the pick nothing changes and the server's list is never used.** The badge's package ("+N cards with
@@ -264,7 +264,7 @@ packages, the redraft's edge cases under test. **Still open, all of it waiting f
 
 1. One real draft of each mode with the helper on: `hearthpulse.log` lines match the screen (hero, hero power,
    each offer, the package of a legendary, the mode), picks reach 30, the deck matches the client's list.
-2. **The package cards are on screen before the pick** (legal report `LEGAL-HeartLens-claude-arena-draft-v1.md`,
+2. **The package cards are on screen before the pick** (legal report `LEGAL-Hearthpulse-claude-arena-draft-v1.md`,
    L-M1): the badge scores the whole package and says "+N cards with it". If the client shows the package only after
    the pick (or only part of it), use `m_packageCardIds` only once the pick is made, never on the badge.
 3. Done for Underground (2026-10-28, above); still to do for a normal Arena run (owner's checklist,

@@ -5,9 +5,10 @@ using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Hearthstone;
 using Hearthpulse.Core.Localization;
-using Hearthpulse.Core.Logs;
+using Logix.Logs;
+using HearthstoneInstall = Hearthpulse.Core.Hearthstone.HearthstoneInstall;
 using Hearthpulse.Core.Memory;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Replay;
 
 namespace Hearthpulse.Core.Tracking;

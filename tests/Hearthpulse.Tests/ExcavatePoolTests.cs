@@ -4,7 +4,7 @@ using System.Text;
 using Hearthpulse.Core.Api;
 using Hearthpulse.Core.CardPool;
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Tests;
 

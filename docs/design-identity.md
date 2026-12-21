@@ -1,7 +1,7 @@
 # Visual identity
 
 Status (2026-11-05): **V3 "Gold frame" chosen**, with the game's own mana gem (`Assets/mana-gem.png`, the `ManaCost`
-control; the owner's decision of 2026-10-27, `LEGAL-HeartLens-claude-mana-assets.md`) in place of the drawn crystal
+control; the owner's decision of 2026-10-27, `LEGAL-Hearthpulse-claude-mana-assets.md`) in place of the drawn crystal
 of the mockups. Direction A "Hearth" was rejected earlier and reverted. The language: a thin bright gold panel edge, a
 header without a plate over a gold hairline, card rows as capsules with the gem in the left end and a rarity-lit edge
 (`Rarity*Edge` brushes through `KeyBrush` "edge"), counts on dark pills, legendary names in their rarity colour.
@@ -33,7 +33,7 @@ Token and style mechanics stay in the `hearthpulse-design` skill.
   dark plates; text stays readable on every surface (`ThemeContrastTests`).
 - **A mana crystal, not a circle:** the game's own mana gem (`Assets/mana-gem.png` through the `ManaCost` control) with
   the cost as a white digit in a dark outline, in both UIs; no theme recolours it. It replaced the drawn vector crystal
-  (owner, 2026-10-27; the licence risk is recorded in `LEGAL-HeartLens-claude-mana-assets.md`).
+  (owner, 2026-10-27; the licence risk is recorded in `LEGAL-Hearthpulse-claude-mana-assets.md`).
 - **Deck rows like the game's list:** card art on the right fading into the text, the gem on the left, "×2" and
   the legendary star on the right, rarity visible on every row.
 - **Less clutter** (the owner's words: remove the junk, make it faster): one main action per surface, no captions that

@@ -6,7 +6,7 @@ description: Use when reviewing a Hearthpulse branch, PR or another session's wo
 # Reviewing a Hearthpulse branch
 
 This is how the reviewer session worked in the October 2026 round (reports in
-`<repo>/../reference/reviews/HeartLens-feat-<branch>.md`, integration summary
+`<repo>/../reference/reviews/Hearthpulse-feat-<branch>.md`, integration summary
 `INTEGRATION.md`). Typical findings with examples: [reference/typical-findings.md](reference/typical-findings.md).
 How reviews fit into parallel work: [hearthpulse-parallel-work](../hearthpulse-parallel-work/SKILL.md).
 Resolve `<repo>` with `git rev-parse --show-toplevel` and check the sibling reference folder before reading it.

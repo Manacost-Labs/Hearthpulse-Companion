@@ -1,4 +1,4 @@
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Secrets;
 using Xunit.Abstractions;
 

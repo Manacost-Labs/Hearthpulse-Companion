@@ -90,7 +90,7 @@ export function CardPreview({ hover, lang, side }: { hover: Hover | null; lang: 
   );
 }
 
-/** Legal line (LEGAL-HeartLens-twitch-extension.md, L-m2): no affiliation, where the card art comes from. */
+/** Legal line (LEGAL-Hearthpulse-twitch-extension.md, L-m2): no affiliation, where the card art comes from. */
 export function Disclaimer({ t }: { t: Strings }) {
   return <footer class="disclaimer">{t.disclaimer}</footer>;
 }

@@ -13,14 +13,6 @@ public sealed class DecksLogTests
 {
     private const string RogueCode = "AAECAeCqBgiGqAeHqAeIqAflrwe2sgel2AeI2QfDiwgL958E2aIGwZcHtMEHxcEH1cUHq8kHpNgHkdkHjdoHvPIHAAA=";
 
-    [Theory]
-    [InlineData("I 12:21:51.2461640 Finding Game With Deck:", "Finding Game With Deck:")]
-    [InlineData("I 12:21:51.2461640 ### Aggro - Rogue", "### Aggro - Rogue")]
-    [InlineData("D 02:01:43.12 DeckManager.FindGame() - # Deck ID: 42", "# Deck ID: 42")]
-    [InlineData("not a log line", null)]
-    public void Line_text_is_read_from_both_formats(string line, string? expected) =>
-        Assert.Equal(expected, GameSession.DecksContent(line));
-
     [Fact]
     public void The_deck_for_the_next_game_is_captured()
     {

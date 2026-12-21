@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Core.CardPool;
 

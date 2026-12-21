@@ -3,7 +3,7 @@ using System.Text.Json;
 using Hearthpulse.Core.Api;
 using Hearthpulse.Core.Arena;
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Tests;

@@ -1,6 +1,6 @@
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Constructed;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 using static Hearthpulse.Tests.EctoplasmListTests;
 

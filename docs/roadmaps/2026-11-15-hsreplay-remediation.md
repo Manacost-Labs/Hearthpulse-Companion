@@ -39,7 +39,7 @@
 | Код | `src/Hearthpulse.Core` (Pool, GameStats, SourceCapture, Hosting, Battlegrounds, Tracking, Arena, Memory, Updates, Twitch, Replay), оба хоста, `Hearthpulse.Presentation`, `server/pool`, `docs/` |
 | GET без авторизации, 2026-11-15 17:20–17:45 UTC | `api.kolodahearthstone.com` (пул `/stats/*`, `openapi.json` на 145 путей, `/v1/system/health`, `/v1/system/sources`, муллиган HSReplay, BG, Арена), `hearthpulse.net` (`/health/ready`, `openapi.json`, `/api/v1/*`) |
 | GitHub через `gh`, только чтение | `Manacost-Labs/HeartPulse`: `main` @ `37f0b795` (2026-11-11), PR #352 и #356 слиты, PR #353 открыт; `Manacost-Labs/api.kolodahearthstone.com`: последний коммит 2026-11-09; `Zulut30/Hearthpulse_App`: последний релиз 0.14.0 (2026-10-30), список секретов пуст |
-| Соседние checkout | `D:\HeartLens-main\reference\repos\HeartPulse-wt-crash-reports` @ `fca91d7` (2026-11-06; текст политики, маршруты профиля), `…\api.kolodahearthstone.com` @ `0e78c71` (2026-10-21, устарел: только структура), `reference\server-151.md` (карта от 2026-10-23, **до** выкладки пула), `reference\tasks\TASK-2026-11-08-stats-server-151`, `TASK-2026-11-09-analytics-round1`, `TASK-2026-11-09-update-delivery` |
+| Соседние checkout | `D:\Hearthpulse\reference\repos\HeartPulse-wt-crash-reports` @ `fca91d7` (2026-11-06; текст политики, маршруты профиля), `…\api.kolodahearthstone.com` @ `0e78c71` (2026-10-21, устарел: только структура), `reference\server-151.md` (карта от 2026-10-23, **до** выкладки пула), `reference\tasks\TASK-2026-11-08-stats-server-151`, `TASK-2026-11-09-analytics-round1`, `TASK-2026-11-09-update-delivery` |
 
 Не проверено и почему:
 

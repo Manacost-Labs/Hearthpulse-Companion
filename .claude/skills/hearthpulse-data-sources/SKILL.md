@@ -1,6 +1,6 @@
 ---
 name: hearthpulse-data-sources
-description: Use when Hearthpulse code talks to anything outside the machine or borrows from another project - the Hearthpulse data API api.kolodahearthstone.com (HSGuru/HSReplay meta, mulligan, card pool, HearthpulseData cache), the hearthpulse.net account (device flow client manacost-tracker, /me, entitlements/paywall, tracker/events/batch game upload), Manacost card images (api.hs-manacost.ru), HearthstoneJSON card data and fallback art, hsbg.cards, Firestone BG stats, hs-manacost.ru Brawl articles (the owner's WordPress), GitHub updates - and the licence rules for HDT, Firestone, HdtArenaHelper, bgtracker, tavern-ledger and upstream HeartLens. Triggers - "API", "endpoint", "кэш", "войти через сайт", "подписка", "paywall", "upload games", "можно ли взять код из ...", "attribution".
+description: Use when Hearthpulse code talks to anything outside the machine or borrows from another project - the Hearthpulse data API api.kolodahearthstone.com (HSGuru/HSReplay meta, mulligan, card pool, HearthpulseData cache), the hearthpulse.net account (device flow client manacost-tracker, /me, entitlements/paywall, tracker/events/batch game upload), Manacost card images (api.hs-manacost.ru), HearthstoneJSON card data and fallback art, hsbg.cards, Firestone BG stats, hs-manacost.ru Brawl articles (the owner's WordPress), GitHub updates - and the licence rules for HDT, Firestone, HdtArenaHelper, bgtracker and tavern-ledger. Triggers - "API", "endpoint", "кэш", "войти через сайт", "подписка", "paywall", "upload games", "можно ли взять код из ...", "attribution".
 ---
 
 # External data and what we may borrow
@@ -34,8 +34,7 @@ app uploads: [hearthpulse-privacy](../hearthpulse-privacy/SKILL.md).
 | **hs-manacost.ru** WordPress REST (the owner's site, Manacost) | the Brawl page's week's article and deck collection, the article's cover (`docs/brawl.md`) | `Core/Api/ManacostArticles.cs` (own requests, 10 s; links and covers only `https://hs-manacost.ru` / `www.`, also after redirects) | `cache/api/manacost-brawl.json` 6 h (20 min while the cover is missing), `manacost-cover-<media>.jpg`; credited in `installer/*` notices |
 | **GitHub releases** `Zulut30/Hearthpulse-Companion` | updates | `Core/Updates/UpdateService.cs` | see [hearthpulse-release](../hearthpulse-release/SKILL.md) |
 
-Firestone (`static.zerotoheroes.com`) is **not used at all**: there is no permission for its data, and upstream HeartLens
-dropped it for the same reason. Its loaders were deleted - do not add any request to it. What each Battlegrounds number
+Firestone (`static.zerotoheroes.com`) is **not used at all**: there is no permission for its data. Its loaders were deleted - do not add any request to it. What each Battlegrounds number
 now comes from, and what stays empty until the pool runs: `docs/bg-meta-sources.md`. All shared HTTP goes through one `HttpClient` built in `App.xaml.cs` / `UI/AppHost.cs`
 (`SocketsHttpHandler`, decompression, 40 s timeout, User-Agent `Hearthpulse/<version>`).
 
@@ -103,7 +102,7 @@ schema (`server/modules/playerGames/schema/gameSchema.ts`), update `ProfileEvent
 | HdtArenaHelper (`reference/repos/ideas/HdtArenaHelper`) | MIT, (c) 2026 Alessandro Colace | Code may be adapted **with attribution**: keep the copyright + MIT notice (file header and the notice file). Done once: the draft-screen anchors in shared `src/Hearthpulse.Presentation/Overlay/OverlayViewModel.Arena.cs` (`docs/arena-draft.md`). It reads the offer through HearthMirror; we read it ourselves (`HearthstoneMemory.GetArenaDraftChoices`). |
 | bgtracker (`reference/repos/ideas/bgtracker`) | MIT, (c) 2026 the bgtracker contributors | Same as above: reuse with the MIT notice and credit. |
 | tavern-ledger (`reference/repos/ideas/tavern-ledger`) | AGPL-3.0-only | **Ideas only.** Copying code would put Hearthpulse under AGPL. |
-| HeartLens upstream (`Dev-NotAqua/HeartLens`, git remote `upstream`) | the original project | Port commits **only with the author's permission** (the `upstream-heartlens-sync` session does this); keep authorship in commit messages. |
+| ManacostLabs.Deckstrings (`Manacost-Labs/hearthstone-deckstrings`, NuGet) | ISC | The owner's deck code library: read and write codes only through it (`Core/Cards/DeckString.cs`); its notice is in `THIRD-PARTY-NOTICES.txt`. |
 | game-icons.net (Lorc, Delapouite, others) | CC BY 3.0 | Icons may be used and changed **with attribution**: the author and icon name of each glyph in `THIRD-PARTY-NOTICES.txt`, `installer/windows/notice.txt` and `installer/*/README.txt`, and in the code (`Presentation/Infrastructure/GameIconData.cs`). Used for the navigation and page-title glyphs (V3 icons I1) and the fallback symbols of the Battlegrounds tribe emblems (`BgIconSet`; the emblems themselves are HearthstoneJSON card portraits). |
 | UI SDK (`vercel-labs/ui`) | Apache-2.0, Copyright 2026 Vercel, Inc. | Behavior logic ported to C# **with attribution**: a NOTICE header ("Ported from UI SDK ... changed by Hearthpulse") in each ported file under `src/Hearthpulse.Presentation/Behaviors`, the entry in `THIRD-PARTY-NOTICES.txt` and `installer/windows/notice.txt`. No docs or assets copied. Map: `docs/ui-behaviors.md`. |
 | python-hearthstone (HearthSim) | MIT | Tag/enum names; cite it (`BattlegroundsCounters.cs`, `docs/counters-battlegrounds.md` do). |

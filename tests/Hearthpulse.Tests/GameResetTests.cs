@@ -1,4 +1,4 @@
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Replay;
 using static Hearthpulse.Tests.ReplayRecorderTests;
 
@@ -69,27 +69,6 @@ public sealed class GameResetTests
         Zone(70, "PLAY", "CS2_182"),
         "DebugPrintPower() - BLOCK_END",
     ];
-
-    [Fact]
-    public void An_id_handed_out_again_after_a_rewind_is_a_new_card_back()
-    {
-        var parser = new PowerParser(new DateOnly(2026, 10, 23));
-        // Up to turn 9, before they play 70.
-        Feed(parser, Lines()[..^7]);
-        parser.Flush();
-        var entity = parser.Game!.Entities[70];
-
-        Assert.Equal("HAND", entity.Zone);
-        Assert.Equal(string.Empty, entity.CardId);
-        Assert.Equal(string.Empty, entity.FirstCardId);
-        Assert.False(entity.WasRevealed);
-        Assert.Equal(0, entity.GetInt("CREATOR"));
-        Assert.Equal(0, entity.GetInt("CREATOR_DBID"));
-        Assert.Equal(66, entity.GetInt("DISPLAYED_CREATOR"));
-        Assert.Equal(7, entity.EnteredHandTurn);
-        // Re-sent inside the reset block: the same hidden card, still in their hand.
-        Assert.Equal("HAND", parser.Game.Entities[64].Zone);
-    }
 
     [Fact]
     public void A_card_played_under_a_reused_id_is_named_after_the_game_as_what_it_was()

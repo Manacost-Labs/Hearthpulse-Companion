@@ -13,7 +13,7 @@ a card back in the opponent's hand and was played or shown later is face up on t
 every card the opponent revealed. A card the game never revealed (nowhere in the log) stays a card back.
 
 **One exception during a game (owner's decision, 2026-10-29, "давай сделаем как в firestone"; legal report
-`reference/reviews/LEGAL-HeartLens-bg-opponent-mmr.md`, L-M1):** Battlegrounds opponents' ratings from Blizzard's
+`reference/reviews/LEGAL-Hearthpulse-bg-opponent-mmr.md`, L-M1):** Battlegrounds opponents' ratings from Blizzard's
 public leaderboard, matched by the names the client shows on its leaderboard. The rating is open data outside the
 client, not game state: the player could look the names up on Blizzard's site. It stays an off-by-default option with
 the conditions in [bg-opponent-mmr.md](bg-opponent-mmr.md) (whole table downloaded, names never sent or saved, "?"

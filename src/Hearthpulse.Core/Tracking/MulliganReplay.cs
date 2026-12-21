@@ -3,7 +3,7 @@ using Hearthpulse.Core.Api;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Constructed;
 using Hearthpulse.Core.Hearthstone;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Core.Tracking;
 
@@ -160,7 +160,7 @@ public static class MulliganReplay
         string name = string.Empty;
         foreach (var line in ReadShared(path))
         {
-            var content = GameSession.DecksContent(line);
+            var content = Logix.Logs.DecksLog.DecksContent(line);
             if (content is null)
             {
                 continue;

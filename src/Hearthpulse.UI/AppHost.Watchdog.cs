@@ -3,7 +3,7 @@ using Hearthpulse.Core;
 using Hearthpulse.Core.Hearthstone;
 using Hearthpulse.Core.Hosting;
 using Hearthpulse.Core.Localization;
-using Hearthpulse.Core.Logs;
+using Logix.Logs;
 
 namespace Hearthpulse.UI;
 

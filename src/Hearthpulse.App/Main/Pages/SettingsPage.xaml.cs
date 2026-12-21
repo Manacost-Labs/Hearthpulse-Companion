@@ -16,7 +16,12 @@ public partial class SettingsPage : UserControl
     private static readonly string[] TabNames =
         ["SettingsGeneral", "SettingsAppearance", "SettingsOverlay", "SettingsTracker", "SettingsStream", "SettingsAccount", "SettingsData", "SettingsAbout"];
 
+    /// <summary>Under this width the sections' list leaves its column and becomes tiles over the open section.</summary>
+    private const double NarrowBelow = 800;
+
     private readonly UserControl?[] _tabs = new UserControl?[TabNames.Length];
+
+    private bool? _narrow;
 
     public SettingsPage() => InitializeComponent();
 
@@ -78,7 +83,7 @@ public partial class SettingsPage : UserControl
         return true;
     }
 
-    /// <summary>A tab built hidden after the tab bar, among the others in the bar's order, revealing itself when shown.</summary>
+    /// <summary>A tab built hidden among the others in the list's order, revealing itself when shown.</summary>
     private T Tab<T>(int index) where T : UserControl, new()
     {
         if (_tabs[index] is T built)
@@ -88,8 +93,7 @@ public partial class SettingsPage : UserControl
 
         var tab = new T { Name = TabNames[index], Visibility = Visibility.Collapsed };
         Motion.SetRevealOnShow(tab, true);
-        // After the tab bar (the area's first child) and the tabs before it in the bar.
-        SettingsTabsArea.Children.Insert(1 + _tabs.Take(index).Count(t => t is not null), tab);
+        SettingsTabsArea.Children.Insert(_tabs.Take(index).Count(t => t is not null), tab);
         _tabs[index] = tab;
         TabBuilt?.Invoke(tab);
         return tab;
@@ -101,5 +105,39 @@ public partial class SettingsPage : UserControl
         // tab is saved with the next change or on exit.
         e.Handled = true;
         TabChanged?.Invoke();
+    }
+
+    /// <summary>A section picked in the list while a query is typed: the query goes, so the section shows.</summary>
+    private void OnNavClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel { SettingsSearching: true } model)
+        {
+            model.SettingsQuery = string.Empty;
+        }
+    }
+
+    private void OnLayoutSize(object sender, SizeChangedEventArgs e) => Arrange(e.NewSize.Width < NarrowBelow);
+
+    /// <summary>
+    /// Narrow: the section moves to the row under the tiles, so their cell is only as tall as they are and StickyHeader
+    /// leaves them in place.
+    /// </summary>
+    private void Arrange(bool narrow)
+    {
+        if (_narrow == narrow)
+        {
+            return;
+        }
+
+        _narrow = narrow;
+        NavColumn.Width = narrow ? new GridLength(1, GridUnitType.Star) : new GridLength(208);
+        NavColumn.MaxWidth = narrow ? 780 : double.PositiveInfinity;
+        GapColumn.Width = new GridLength(narrow ? 0 : 24);
+        ContentColumn.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        Grid.SetRow(SettingsContent, narrow ? 1 : 0);
+        Grid.SetColumn(SettingsContent, narrow ? 0 : 2);
+        SettingsContent.Margin = new Thickness(0, narrow ? 16 : 0, 0, 0);
+        SettingsNavList.Columns = narrow ? 4 : 1;
+        SettingsNav.SetCompact(SettingsNavList, narrow);
     }
 }

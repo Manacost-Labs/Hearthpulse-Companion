@@ -18,7 +18,12 @@ namespace Hearthpulse.UI.Main;
 /// </summary>
 public partial class MainView
 {
+    /// <summary>Under this width the sections' list leaves its column and becomes tiles over the open section.</summary>
+    private const double SettingsNarrowBelow = 800;
+
     private bool _syncingSettings;
+
+    private bool? _settingsNarrow;
 
     private RadioButton[] SettingsTabs => [SettingsTabGeneral, SettingsTabAppearance, SettingsTabOverlay, SettingsTabTracker, SettingsTabStream, SettingsTabAccount, SettingsTabData, SettingsTabAbout];
 
@@ -27,6 +32,41 @@ public partial class MainView
     {
         (SettingsTabs.FirstOrDefault(r => r.Tag as string == tab) ?? SettingsTabGeneral).IsChecked = true;
         UpdateSettingsTab();
+    }
+
+    /// <summary>A section picked in the list while a query is typed: the query goes, so the section shows.</summary>
+    private void OnSettingsNavClick(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel is { SettingsSearching: true })
+        {
+            _viewModel.SettingsQuery = string.Empty;
+        }
+    }
+
+    private void OnSettingsLayoutSize(object? sender, SizeChangedEventArgs e) => ArrangeSettings(e.NewSize.Width < SettingsNarrowBelow);
+
+    /// <summary>
+    /// Narrow: the section moves to the row under the tiles, so their cell is only as tall as they are and StickyHeader
+    /// leaves them in place. WPF twin: SettingsPage.Arrange.
+    /// </summary>
+    private void ArrangeSettings(bool narrow)
+    {
+        if (_settingsNarrow == narrow)
+        {
+            return;
+        }
+
+        _settingsNarrow = narrow;
+        var columns = SettingsLayout.ColumnDefinitions;
+        columns[0].Width = narrow ? new GridLength(1, GridUnitType.Star) : new GridLength(208);
+        columns[0].MaxWidth = narrow ? 780 : double.PositiveInfinity;
+        columns[1].Width = new GridLength(narrow ? 0 : 24);
+        columns[2].Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        Grid.SetRow(SettingsContent, narrow ? 1 : 0);
+        Grid.SetColumn(SettingsContent, narrow ? 0 : 2);
+        SettingsContent.Margin = new Thickness(0, narrow ? 16 : 0, 0, 0);
+        SettingsNavList.Columns = narrow ? 4 : 1;
+        SettingsNavList.Classes.Set("tiles", narrow);
     }
 
     private void UpdateSettingsTab()

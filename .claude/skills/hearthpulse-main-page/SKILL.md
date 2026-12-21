@@ -149,13 +149,23 @@ never writes `Settings.MetaFormat` (it only names the format loaded at start).
 
 ## Recipe: a settings card
 
-The Settings page has tabs (a `SegmentBar` of `Tab` radios in WPF, `segment` radios in Avalonia; the shown tab is kept in
-`AppSettings.SettingsTab`, `ShowSettingsTab(tag)` on `MainWindow`/`MainView`): **General** (App with the language
-first, Shortcuts), **Appearance** (Theme, Interface), **Overlay** (In-game overlay: the deck tracker's switches, then
-Battlegrounds, the rest under "More panels"; Panel layout + Leaderboard hover), **Tracker** (labelled Counters: Counters
-and mulligan, with the overlay mulligan's rank `MulliganRanks`, each counter's mode under a disclosure), **Stream**,
-**Account**, **Data** (Your data, Game client, Data status, Settings file, moving over from other trackers), **About**. Each tab is a control `Main/SettingsTabs/<Tag>Settings`
-whose tag in the window is named `Settings<Tag>`; a new card goes into the tab that fits. Content `MaxWidth="780"`, left aligned. Renders: `main-settings-<tab>.png`.
+The Settings page has a list of its sections on the left (`SettingsNavList`: `SettingsNavItem` radios in WPF,
+`RadioButton.settingsNav` in Avalonia, each with `SettingsNav.Glyph` and `SettingsNav.Note`; it stays in view while a
+section scrolls, and becomes tiles over the section when the page has less than 800 px) and the search and the shown
+section on the right; the shown section is kept in `AppSettings.SettingsTab`, `ShowSettingsTab(tag)` on
+`MainWindow`/`MainView`. A section starts with a head (`SettingsHead` / `DockPanel.settingsHead`: its name, and its
+reset if it has a `SettingsGroups` entry), then one card per group (`SettingsCard` / `Border.card.settingsCard`): an
+`Ornament` title at Size 13, one `CardNote` line on what the card is for, then the rows, label left and control right.
+Sections: **General** (App with the language first, Shortcuts), **Appearance** (Theme, Accent colour, Interface, Page
+header hero), **Overlay** (In-game overlay; the deck tracker's switches with the Constructed and Arena panels under "More
+panels"; Battlegrounds with its rarer panels under a disclosure; Panel layout + Leaderboard hover), **Tracker** (labelled
+Counters: In-game counters with each counter's mode under a disclosure; Mulligan with the overlay mulligan's rank
+`MulliganRanks`), **Stream** (Streamer mode, Twitch extension, Windows for OBS), **Account** (Hearthpulse account; Games
+in your profile, Replays on the site and Subscription and limits while signed in; Crash reports), **Data** (Data
+sharing, Your data, Game client, Data status, 3D replay, Settings file, moving over from other trackers), **About**
+(Version and updates, Sources and licences, Feedback). Each section is a control `Main/SettingsTabs/<Tag>Settings` whose
+tag in the window is named `Settings<Tag>`; a new card goes into the section that fits. Content `MaxWidth="780"`, left
+aligned. Renders: `main-settings-<tab>.png`.
 
 - New setting: property + default + `/// <summary>` in `src/Hearthpulse.Core/AppSettings.cs`; bind in both UIs
   (WPF `Style="{StaticResource Switch}"`, Avalonia `Classes="switch"`). Toggles are picked up automatically (WPF

@@ -25,11 +25,16 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
+        <DockPanel Classes="settingsHead">
+            <TextBlock Text="{i:Loc Settings.Tab.Data}" Classes="h2 settingsHeadTitle" />
+        </DockPanel>
+
         <!-- Each sending switch has a one-line hint; its full notice (what goes, how long it is kept, how it is deleted) is
              one click away under it, in a disclosure that names what it opens -->
-        <Border Classes="settingsSection" Margin="0,0,0,24">
+        <Border Classes="card settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Data.Title}" Size="12" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Data.SharingTitle}" Size="13" />
+                <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Data.SharingNote}" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Data.PoolSharing}" IsChecked="{Binding PoolSharing}"
                           IsVisible="{Binding PoolAvailable}" Margin="0,0,0,4" ToolTip.Tip="{i:Loc Settings.Data.PoolSharingTip}" />
                 <!-- Game records of every mode for Hearthpulse's statistics (docs/game-stats.md) -->
@@ -50,7 +55,14 @@
                               AutomationProperties.Name="{i:Loc Settings.Data.CrashReportsMore}" />
                 <TextBlock Text="{i:Loc Settings.Data.CrashReportsNote}" Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0"
                            Tag="{Binding #CrashReportsMoreToggle}" IsVisible="{Binding #CrashReportsMoreToggle.IsChecked}" i:Motion.RevealOnShow="True" />
-                <WrapPanel Margin="0,16,0,0">
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card settingsCard">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.Data.Title}" Size="13" />
+                <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Data.FolderNote}" />
+                <WrapPanel>
                     <Button Classes="ghost" Content="{i:Loc Settings.Data.Import}" Click="RaiseReimportClicked" Margin="0,0,8,8"
                             ToolTip.Tip="{i:Loc Settings.Data.ImportTip}" />
                     <Button Classes="ghost" Content="{i:Loc Settings.Data.OpenFolder}" Click="RaiseOpenDataClicked" Margin="0,0,0,8" ToolTip.Tip="{i:Loc Settings.Data.OpenFolderTip}" />
@@ -63,9 +75,10 @@
         <!-- Reading the game client (AppSettings.ReadGameMemory, docs/adr/0006-client-read-only.md): on by default; off, the
              pages that need it say so and send the player here. A system that cannot read it (Windows only) gets the card as
              a read-only list of what it does not get. -->
-        <Border Name="GameClientCard" Classes="settingsSection" Margin="0,0,0,24">
+        <Border Name="GameClientCard" Classes="card settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Data.ClientTitle}" Size="12" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Data.ClientTitle}" Size="13" />
+                <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Data.ClientNote}" />
                 <TextBlock Name="GameMemoryUnsupportedNote" Text="{i:Loc Settings.Data.GameMemoryUnsupported}" Classes="caption" TextWrapping="Wrap"
                            IsVisible="{Binding GameMemoryUnsupported}" />
                 <StackPanel Name="GameMemorySwitchBlock" IsVisible="{Binding GameMemorySwitchShown}">
@@ -79,9 +92,9 @@
             </StackPanel>
         </Border>
         <!-- How current the numbers from the data API are, by part of the app (Core/Api/DataHealth.cs) -->
-        <Border Name="DataHealthCard" Classes="settingsSection" Margin="0,0,0,24">
+        <Border Name="DataHealthCard" Classes="card settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Source.Health.Title}" Size="12" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Source.Health.Title}" Size="13" />
                 <TextBlock Text="{i:Loc Source.Health.Caption}" Classes="caption cardNote" TextWrapping="Wrap" />
                 <!-- The date and state columns are as wide as their longest text in any row (shared size), so a long
                      Russian state or month is never cut; the section name takes the rest and wraps -->
@@ -109,9 +122,9 @@
         </Border>
         <!-- The 3D replay's asset pack (docs/replay-3d.md): from hearthpulse.net through the cache by default; a pack of
              the player's own (built from their Hearthstone files) is the advanced path; only in an app built with the player -->
-        <Border Name="Replay3DCard" Classes="card" Margin="0,0,0,24" IsVisible="{Binding ShowReplayAssets}">
+        <Border Name="Replay3DCard" Classes="card settingsCard" IsVisible="{Binding ShowReplayAssets}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Replay3D.Title}" Icon="&#xF01A7;" Size="13" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Replay3D.Title}" Icon="&#xF01A7;" Size="13" />
                 <TextBlock Text="{i:Loc Settings.Replay3D.Caption}" Classes="caption cardNote" TextWrapping="Wrap" />
                 <TextBlock Name="Replay3DStatus" Text="{Binding ReplayAssetsStatus}" Classes="caption" TextWrapping="Wrap" />
                 <!-- The board's base downloaded ahead from the site (docs/replay-3d.md, "Downloaded ahead"): where it stands,
@@ -146,9 +159,9 @@
             </StackPanel>
         </Border>
         <!-- The settings file (export / import) and "reset everything", which asks first in place -->
-        <Border Name="SettingsFileCard" Classes="settingsSection" Margin="0,0,0,24">
+        <Border Name="SettingsFileCard" Classes="card settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.File.Title}" Size="12" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.File.Title}" Size="13" />
                 <TextBlock Text="{i:Loc Settings.File.Caption}" Classes="caption cardNote" />
                 <WrapPanel>
                     <Button Classes="ghost" Content="{i:Loc Settings.File.Export}" Click="RaiseExportSettingsClicked" Margin="0,0,8,8" />

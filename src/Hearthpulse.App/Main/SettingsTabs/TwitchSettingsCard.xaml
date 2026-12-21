@@ -7,9 +7,9 @@
     <UserControl.Resources>
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
-    <Border Style="{StaticResource SettingsSection}">
+    <Border Style="{StaticResource SettingsCard}">
         <StackPanel>
-            <c:Ornament Text="{i:Loc Twitch.Title}" Size="12" Margin="0,0,0,14" />
+            <c:Ornament Text="{i:Loc Twitch.Title}" Size="13" />
             <TextBlock Text="{i:Loc Twitch.Note}" Style="{StaticResource CardNote}" />
             <CheckBox x:Name="TwitchSetting" Style="{StaticResource Switch}" Content="{i:Loc Twitch.Switch}" IsChecked="{Binding TwitchExtension}" Margin="0,0,0,4"
                       ToolTip="{i:Loc Twitch.SwitchTip}" />

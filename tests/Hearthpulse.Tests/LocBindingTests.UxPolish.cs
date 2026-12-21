@@ -58,8 +58,16 @@ public sealed partial class LocBindingTests
         // calibration has its cross-platform wording here.
         string[] cards =
         [
-            "Settings.Gallery.Hint", "Overlay.Move.SettingsWindows", "Settings.Leaderboard.CaptionCrossPlatform",
-            "Twitch.Note", "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+            "Settings.App.Note", "Settings.Shortcuts.Note",
+            "Settings.Gallery.Hint", "Settings.Accent.Note", "Settings.Shape.Note", "Settings.Background.Note",
+            "Settings.Overlay.Note", "Settings.Tracker.Note", "Settings.Overlay.BattlegroundsNote", "Overlay.Move.SettingsWindows",
+            "Settings.Leaderboard.CaptionCrossPlatform",
+            "Settings.Counters.Note", "Settings.Mulligan.Note",
+            "Stream.Mode.Note", "Twitch.Note", "Stream.Windows.Note",
+            "Settings.Account.Note", "Settings.Account.GamesNote", "Settings.Account.ReplaysNote", "Settings.Account.LimitsNote", "Settings.Account.CrashNote",
+            "Settings.Data.SharingNote", "Settings.Data.FolderNote", "Settings.Data.ClientNote",
+            "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+            "Settings.About.UpdatesNote", "Settings.About.LegalNote", "Report.Card.Text",
         ];
         var notes = view.FindControl<ScrollViewer>("PageSettings")!.GetLogicalDescendants().OfType<TextBlock>()
             .Where(t => t.Classes.Contains("cardNote")).ToList();
@@ -130,8 +138,8 @@ public sealed partial class LocBindingTests
     }));
 
     /// <summary>
-    /// G-1: the deck tracker's switches are the first group of the Overlay card and no tab points to the other one; the
-    /// search finds each of them on the Overlay tab. An off overlay says so on the Overlay and Counters tabs at full
+    /// G-1: the deck tracker's switches are the first card of the Overlay tab's panels and no tab points to the other one;
+    /// the search finds each of them on the Overlay tab. An off overlay says so on the Overlay and Counters tabs at full
     /// contrast.
     /// </summary>
     [Fact]
@@ -141,8 +149,7 @@ public sealed partial class LocBindingTests
         Dispatcher.UIThread.RunJobs();
         var tracker = Named<StackPanel>(view, "TrackerPanelSwitches")!;
         var groups = new[] { Named<StackPanel>(view, "OverlayPanelSwitches")! };
-        Assert.Same(groups[0], tracker.Parent);
-        Assert.Same(tracker, groups[0].Children[0]);
+        Assert.Same(groups[0].Children[0], tracker.Parent);
         Assert.Contains(view.SettingsOverlay, tracker.GetLogicalAncestors());
         Assert.DoesNotContain(view.GetLogicalDescendants().OfType<Control>(), c => c.Name is "OpenTrackerTab" or "OpenOverlayTab");
         Assert.Equal(Loc.T("Settings.Tab.Tracker"), view.SettingsTabTracker.Content);
@@ -169,9 +176,14 @@ public sealed partial class LocBindingTests
         Assert.Contains(view.SettingsTracker, banners[1].GetLogicalAncestors());
         var note = Named<TextBlock>(view, "OverlayOffNote")!;
         var switches = groups.SelectMany(g => g.GetLogicalDescendants().OfType<CheckBox>()).ToList();
+        // A card for the deck tracker and one for Battlegrounds; the rare Constructed panels in groups under the first one's
+        // disclosure, the rare Battlegrounds panels under the second one's.
+        string[] cards = ["Settings.Tracker.Title", "Settings.Overlay.Battlegrounds"];
+        Assert.Equal(cards.Select(Loc.T), groups[0].GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.Ornament>().Select(o => o.Text));
         var headings = groups[0].GetLogicalDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("settingGroup")).ToList();
-        string[] sections = ["Settings.Tracker.Title", "Settings.Overlay.Battlegrounds", "Widgets.Settings.Section", "Settings.Overlay.Constructed", "Settings.Overlay.BgPanels"];
+        string[] sections = ["Widgets.Settings.Section", "Settings.Overlay.Constructed"];
         Assert.Equal(sections.Select(Loc.T), headings.Select(h => h.Text));
+        Assert.Equal(Loc.T("Settings.Overlay.BgPanels"), Named<Avalonia.Controls.Primitives.ToggleButton>(view, "BgPanelsToggle")!.Content);
         Assert.All(banners, b => Assert.False(b.IsVisible));
         Assert.All(headings, h => Assert.Equal(1, Opacity(h, groups[0].Parent!)));
 

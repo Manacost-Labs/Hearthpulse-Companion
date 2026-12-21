@@ -41,15 +41,17 @@ public sealed partial class LocBindingTests
         var switches = Named<StackPanel>(view, "OverlayPanelSwitches")!;
         var card = Assert.IsType<StackPanel>(master.Parent);
         var blocks = card.Children.ToList();
+        // They act on the whole overlay, so they sit in the master switch's card, before the panels' cards.
+        var tab = Assert.IsType<StackPanel>(switches.Parent);
+        Assert.True(tab.Children.IndexOf((Control)card.Parent!) < tab.Children.IndexOf(switches));
 
-        // Told apart by the values bound from the settings (distinct on purpose): they act on the whole overlay, so they
-        // come before the panels' switches, not after all of them.
+        // Told apart by the values bound from the settings (distinct on purpose).
         foreach (var value in new[] { 1.25, 0.55 })
         {
             var slider = card.GetLogicalDescendants().OfType<Slider>().Single(s => Math.Abs(s.Value - value) < 0.001);
             Assert.DoesNotContain(slider, switches.GetLogicalDescendants().OfType<Slider>());
             var block = blocks.Single(b => b == slider || b.GetLogicalDescendants().Contains(slider));
-            Assert.True(blocks.IndexOf(master) < blocks.IndexOf(block) && blocks.IndexOf(block) < blocks.IndexOf(switches), value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Assert.True(blocks.IndexOf(master) < blocks.IndexOf(block), value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
     }, new AppSettings { OverlayScale = 1.25, OverlayOpacity = 0.55 }));
 

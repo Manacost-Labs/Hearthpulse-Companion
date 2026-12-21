@@ -17,16 +17,18 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <Border Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
+        <DockPanel Style="{StaticResource SettingsHead}">
+            <Button Style="{StaticResource ResetButton}" Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Stream}"
+                    AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" />
+            <TextBlock Text="{i:Loc Stream.Tab}" Style="{StaticResource SettingsHeadTitle}" />
+        </DockPanel>
+
+        <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <Grid Margin="0,0,0,12">
-                    <c:Ornament Text="{i:Loc Stream.Mode.Title}" Size="12" />
-                    <Button Style="{StaticResource ResetButton}" CommandParameter="{x:Static core:SettingsGroups.Stream}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
-                            Command="{Binding DataContext.ResetSettingsGroup, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                </Grid>
-                <CheckBox x:Name="StreamerModeSetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Mode.Switch}" IsChecked="{Binding StreamerMode}" Margin="0,0,0,8"
+                <c:Ornament Text="{i:Loc Stream.Mode.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Stream.Mode.Note}" Style="{StaticResource CardNote}" />
+                <CheckBox x:Name="StreamerModeSetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Mode.Switch}" IsChecked="{Binding StreamerMode}" Margin="0,0,0,12"
                           ToolTip="{i:Loc Stream.Mode.SwitchTip}" />
-                <TextBlock Text="{i:Loc Stream.Mode.Note}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,12" />
                 <!-- What it hides: a description, not a state, so the same with the mode off -->
                 <Grid Margin="0,0,0,6">
                     <Grid.ColumnDefinitions>
@@ -56,10 +58,10 @@
             </StackPanel>
         </Border>
 
-        <st:TwitchSettingsCard Margin="0,0,0,24" Visibility="{Binding ShowTwitchCard, Converter={StaticResource Vis}}" />
-        <Border Style="{StaticResource SettingsSection}">
+        <st:TwitchSettingsCard Visibility="{Binding ShowTwitchCard, Converter={StaticResource Vis}}" />
+        <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Stream.Windows.Title}" Size="12" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Stream.Windows.Title}" Size="13" />
                 <TextBlock Text="{i:Loc Stream.Windows.Note}" Style="{StaticResource CardNote}" />
                 <TextBlock Text="{i:Loc Stream.Windows.Group}" Style="{StaticResource SettingGroup}" />
                 <CheckBox x:Name="StreamDeckSetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Window.Deck}" IsChecked="{Binding StreamDeckWindow}" Margin="0,0,0,4"

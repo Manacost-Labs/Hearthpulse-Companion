@@ -59,13 +59,20 @@ public sealed partial class UxPolishContractTests
     });
 
     /// <summary>
-    /// Only the cards whose use is not obvious keep a note line, in the same order as the Avalonia view
+    /// Every settings card says in one line under its title what it is for, in the same order as the Avalonia view
     /// (LocBindingTests.UxPolish); the leaderboard calibration says it under its own heading (WPF has its Windows wording).
     /// </summary>
     private static readonly string[] CardNotes =
     [
-        "Settings.Gallery.Hint", "Overlay.Move.Settings", "Settings.Leaderboard.Caption", "Twitch.Note",
-        "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+        "Settings.App.Note", "Settings.Shortcuts.Note",
+        "Settings.Gallery.Hint", "Settings.Accent.Note", "Settings.Shape.Note", "Settings.Background.Note",
+        "Settings.Overlay.Note", "Settings.Tracker.Note", "Settings.Overlay.BattlegroundsNote", "Overlay.Move.Settings", "Settings.Leaderboard.Caption",
+        "Settings.Counters.Note", "Settings.Mulligan.Note",
+        "Stream.Mode.Note", "Twitch.Note", "Stream.Windows.Note",
+        "Settings.Account.Note", "Settings.Account.GamesNote", "Settings.Account.ReplaysNote", "Settings.Account.LimitsNote", "Settings.Account.CrashNote",
+        "Settings.Data.SharingNote", "Settings.Data.FolderNote", "Settings.Data.ClientNote",
+        "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+        "Settings.About.UpdatesNote", "Settings.About.LegalNote", "Report.Card.Text",
     ];
 
     [Fact]
@@ -186,8 +193,8 @@ public sealed partial class UxPolishContractTests
     });
 
     /// <summary>
-    /// G-1: the deck tracker's switches are the first group of the Overlay card and no tab points to the other one; the
-    /// search finds each of them on the Overlay tab. An off overlay says so on the Overlay and Counters tabs at full
+    /// G-1: the deck tracker's switches are the first card of the Overlay tab's panels and no tab points to the other one;
+    /// the search finds each of them on the Overlay tab. An off overlay says so on the Overlay and Counters tabs at full
     /// contrast.
     /// </summary>
     [Fact]
@@ -198,8 +205,7 @@ public sealed partial class UxPolishContractTests
 
         var tracker = Named<StackPanel>(window, "TrackerPanelSwitches");
         var groups = new[] { Named<StackPanel>(window, "OverlayPanelSwitches") };
-        Assert.Same(groups[0], tracker.Parent);
-        Assert.Same(tracker, groups[0].Children[0]);
+        Assert.Same(groups[0].Children[0], tracker.Parent);
         Assert.Contains(window.SettingsOverlay, Ancestors(tracker));
         Assert.Null(window.SettingsOverlay.FindName("OpenTrackerTab"));
         Assert.Null(window.SettingsTracker.FindName("OpenOverlayTab"));
@@ -222,9 +228,14 @@ public sealed partial class UxPolishContractTests
         Assert.Contains(window.SettingsTracker, Ancestors(banners[1]));
         var note = Named<TextBlock>(window, "OverlayOffNote");
         var switches = groups.SelectMany(Logical<CheckBox>).ToList();
-        string[] sections = ["Settings.Tracker.Title", "Settings.Overlay.Battlegrounds", "Widgets.Settings.Section", "Settings.Overlay.Constructed", "Settings.Overlay.BgPanels"];
+        // A card for the deck tracker and one for Battlegrounds; the rare Constructed panels in groups under the first one's
+        // disclosure, the rare Battlegrounds panels under the second one's.
+        string[] cards = ["Settings.Tracker.Title", "Settings.Overlay.Battlegrounds"];
+        Assert.Equal(cards.Select(Loc.T), Logical<Hearthpulse.App.Controls.Ornament>(groups[0]).Select(o => o.Text));
+        string[] sections = ["Widgets.Settings.Section", "Settings.Overlay.Constructed"];
         var headings = Logical<TextBlock>(groups[0]).Where(t => ReferenceEquals(t.Style, t.TryFindResource("SettingGroup"))).ToList();
         Assert.Equal(sections.Select(Loc.T), headings.Select(h => h.Text));
+        Assert.Equal(Loc.T("Settings.Overlay.BgPanels"), Named<System.Windows.Controls.Primitives.ToggleButton>(window, "BgPanelsToggle").Content);
         // The dimmed heading style is gone: headings read at Muted on the card (AA in every preset) whatever the switch.
         Assert.Null(window.TryFindResource("SettingGroupOverlayOff"));
         Assert.All(banners, b => Assert.Equal(Visibility.Collapsed, b.Visibility));

@@ -2,15 +2,94 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:m="clr-namespace:Hearthpulse.App.Main"
                     xmlns:c="clr-namespace:Hearthpulse.App.Controls"
-                    xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
-    <!-- What the Settings tabs share beyond MainPages.xaml: the "Advanced" disclosure, the per-group reset button, the
-         theme gallery's tile and preview, and the accent swatch. The Avalonia twin is SettingsLook.axaml. -->
+                    xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
+                    xmlns:st="clr-namespace:Hearthpulse.App.Main.SettingsTabs">
+    <!-- What the Settings page and its tabs share beyond MainPages.xaml: the section buttons, the card, the "Advanced"
+         disclosure, the per-group reset button, the theme gallery's tile and preview, and the accent swatch. The Avalonia
+         twins are SettingsStyles.axaml and SettingsLook.axaml. -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <!-- Graphite settings: the flat section (SettingsSection), the pill Switch and the 32 px inputs live in the theme
-         (Themes/Theme.xaml; review 11 promoted them from here), so the sidebar and the settings share one look -->
+    <!-- A section in the page's list (SettingsPage.xaml), drawn as the sidebar's page button -->
+    <Style x:Key="SettingsNavItem" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Margin" Value="0,0,8,4" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding (st:SettingsNav.Note), RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid Background="Transparent">
+                        <Border x:Name="Plate" CornerRadius="{StaticResource RadiusMedium}" Background="Transparent" SnapsToDevicePixels="True" />
+                        <Border x:Name="HoverLayer" CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Hover}" Opacity="0" SnapsToDevicePixels="True" />
+                        <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" Background="{StaticResource Accent}" Opacity="0" />
+                        <Grid Margin="12,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="Glyph" Text="{TemplateBinding st:SettingsNav.Glyph}" Style="{StaticResource Icon}" HorizontalAlignment="Left" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="Note" Text="{TemplateBinding st:SettingsNav.Note}" Style="{StaticResource Caption}" FontWeight="Normal" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource MotionFast}" EasingFunction="{StaticResource MotionEase}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource MotionSettle}" EasingFunction="{StaticResource MotionEase}" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                            <Setter Property="Foreground" Value="{StaticResource Text}" />
+                            <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Text}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Plate" Property="Background" Value="{StaticResource Pressed}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Plate" Property="Background" Value="{StaticResource NavSelectedFill}" />
+                            <Setter TargetName="Bar" Property="Opacity" Value="1" />
+                            <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Accent}" />
+                            <Setter Property="Foreground" Value="{StaticResource Text}" />
+                        </Trigger>
+                        <Trigger Property="st:SettingsNav.Compact" Value="True">
+                            <Setter TargetName="Note" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A card of settings: an Ornament title (Size 13), one CardNote line (UxPolishContractTests), then the rows -->
+    <Style x:Key="SettingsCard" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+
+    <Style x:Key="SettingsHead" TargetType="DockPanel">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+    <Style x:Key="SettingsHeadTitle" TargetType="TextBlock" BasedOn="{StaticResource H2}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
 
     <!-- "Дополнительно": a muted chevron line that opens the rare options of a card under it -->
     <Style x:Key="AdvancedToggle" TargetType="ToggleButton">
@@ -51,8 +130,10 @@
         </Setter>
     </Style>
 
-    <!-- "Сбросить" at the right of a card's heading: puts that card's settings back to their defaults -->
+    <!-- "Сбросить" at the right of a section's head (or of the leaderboard's calibration): puts those settings back to their
+         defaults -->
     <Style x:Key="ResetButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="DockPanel.Dock" Value="Right" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />

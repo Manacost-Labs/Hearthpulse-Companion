@@ -17,7 +17,7 @@ public sealed partial class MainViewModel
 {
     private FeedbackViewModel? _feedback;
 
-    /// <summary>Sends a feedback message, swapped in tests and renders; the app's sender writes to the account center's journal.</summary>
+    /// <summary>Sends a feedback message, swapped in tests; the app's sender writes to the account center's journal.</summary>
     internal Func<FeedbackMessage, Task<FeedbackOutcome>>? SendFeedback { get; set; }
 
     /// <summary>

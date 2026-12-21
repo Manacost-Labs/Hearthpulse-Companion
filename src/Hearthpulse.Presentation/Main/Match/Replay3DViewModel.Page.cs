@@ -29,6 +29,7 @@ public sealed partial class Replay3DViewModel
     private int _loaded;
     private int _total;
     private ReplayReadyMessage? _ready;
+    private int? _pendingFrame;
     private IReadOnlyList<Replay3DTurnItem> _turnItems = [];
     private Replay3DTurnItem? _selectedTurn;
     private ReplayCardMessage? _hoverCard;
@@ -59,11 +60,12 @@ public sealed partial class Replay3DViewModel
             case ReplayReadyMessage ready:
                 var first = _ready is null;
                 Ready = ready;
-                if (first && StepOnReady is { } place && _goTo < 0 && _step < 0)
+                if (first && StepOnReady is { } place && (_pendingFrame.HasValue || (_goTo < 0 && _step < 0)))
                 {
-                    // The page was opened at the table's step taken as it is (its steps were not known then): now that it
-                    // tells them, it goes to the same moment, before it has told a step or been asked for another.
-                    GoTo(place(ready));
+                    // A round picked while the player was starting supersedes the frame in its original URL.
+                    var frame = _pendingFrame;
+                    _pendingFrame = null;
+                    Seek(place(ready, frame), force: frame.HasValue);
                 }
 
                 return true;
@@ -84,7 +86,14 @@ public sealed partial class Replay3DViewModel
     /// The board's step for the moment the page was opened at, once the page tells its steps (<c>hp-replay-ready</c>):
     /// the address had the table's step as it is when the board's steps were not known yet, and the two may differ.
     /// </summary>
-    internal Func<ReplayReadyMessage, int>? StepOnReady { get; init; }
+    internal Func<ReplayReadyMessage, int?, int>? StepOnReady { get; init; }
+
+    internal void GoToTableFrame(int frame, int step)
+    {
+        // A legacy player never sends ready and uses the table steps as they are.
+        _pendingFrame = _ready is null ? frame : null;
+        Seek(step, force: false);
+    }
 
     /// <summary>Whether the pack can be fetched again (the site's, cached): a test or a render sets it.</summary>
     internal Func<bool>? Redownloadable { get; set; }

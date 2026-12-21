@@ -73,7 +73,13 @@ public sealed partial class Replay3DViewModel : Observable
     /// </summary>
     public void GoTo(int step)
     {
-        if (step >= 0 && step != CurrentStep)
+        _pendingFrame = null;
+        Seek(step, force: false);
+    }
+
+    private void Seek(int step, bool force)
+    {
+        if (step >= 0 && (force || step != CurrentStep))
         {
             _goTo = step;
             GoToRequested?.Invoke(this, step);

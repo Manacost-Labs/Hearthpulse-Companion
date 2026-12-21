@@ -298,7 +298,7 @@ public sealed class BattlegroundsMatchReplay
         {
             var id = Id(tokens, 2);
             var card = _cards.GetValueOrDefault(id);
-            var paired = BattlegroundsReplayGrammar.TransferMatches(tokens[1], tokens[2],
+            var paired = card is not { Dying: true } && BattlegroundsReplayGrammar.TransferMatches(tokens[1], tokens[2],
                 card is null ? null : (card.Side, card.Zone), next) && BattlegroundsReplayGrammar.IsLine(next);
             // An untrusted raw file may have skipped import. Never use a stale id from an earlier step.
             Step(new StepInfo(_phase, kind, _turn, _seconds)

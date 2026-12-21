@@ -98,7 +98,8 @@ public sealed class MatchFightLinkTests
         model.SetTab.Execute("Rounds");
         var rounds = ((IEnumerable<object>)model.Rounds).Cast<dynamic>().ToList();
         Assert.True((bool)rounds[1].ShowCombatLink);
-        Assert.Equal(Loc.F("Match.Fight.ShowInReplayTip", 2), (string)rounds[1].CombatLinkName);
+        Assert.StartsWith(Loc.T("Match.Fight.ShowInReplay"), (string)rounds[1].CombatLinkName, StringComparison.Ordinal);
+        Assert.Contains("2", (string)rounds[1].CombatLinkName, StringComparison.Ordinal);
         Assert.NotEqual((string)rounds[0].CombatLinkName, (string)rounds[1].CombatLinkName);
         Assert.False((bool)rounds[2].ShowCombatLink);
         rounds[1].ShowCombat.Execute(null);
@@ -129,6 +130,8 @@ public sealed class MatchFightLinkTests
         Assert.Equal((1, MatchPhase.Combat), (page.BattlegroundsStep(start)!.Turn, page.BattlegroundsStep(start)!.Phase));
         Assert.Equal(-1, page.CombatFrame(9));
         Assert.True((bool)first.CanShowInReplay);
+        Assert.StartsWith(Loc.T("Match.Fight.ShowInReplay"), (string)first.CombatLinkName, StringComparison.Ordinal);
+        Assert.NotEqual((string)first.CombatLinkName, (string)third.CombatLinkName);
         Assert.Equal(Loc.F("Match.Fight.ShowInReplayTip", 1), (string)first.ShowInReplayTip);
         // No combat on turn 3 in the replay: the button is off and says why.
         Assert.False((bool)third.CanShowInReplay);

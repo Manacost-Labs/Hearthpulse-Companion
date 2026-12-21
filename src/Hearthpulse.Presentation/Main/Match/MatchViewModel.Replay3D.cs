@@ -97,7 +97,7 @@ public sealed partial class MatchViewModel
             LoadInline3D(fresh: false);
             if (value && Inline3D is { } page)
             {
-                page.GoTo(BoardStep(Frame));
+                page.GoToTableFrame(Frame, BoardStep(Frame));
             }
         }
     }
@@ -304,7 +304,7 @@ public sealed partial class MatchViewModel
             Background = _owner.Background,
             Left = left,
             // Opened before the board's steps were known (the step taken as it is): the same moment once they are.
-            StepOnReady = ready => ReplayBoardMap.ToBoard(frame, ready, turns, frames),
+            StepOnReady = (ready, latest) => ReplayBoardMap.ToBoard(latest ?? frame, ready, turns, frames),
         };
     }
 

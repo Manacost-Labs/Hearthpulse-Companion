@@ -128,6 +128,7 @@
   "Match.Fight.EstimatedTip": "Часть значений соперника неизвестна точно — они оценены",
   "Match.Fight.BackToRound": "К раунду {0}",
   "Match.Fight.ShowInReplay": "Показать в реплее",
+  "Match.Fight.ShowInReplayName": "Показать в реплее (ход {0})",
   "Match.Fight.ShowInReplayTip": "Открыть вкладку «Реплей» на начале этого боя (ход {0})",
   "Match.Fight.NoReplaySteps": "В файле этой игры нет пошагового реплея: его записала старая версия приложения",
   "Match.Fight.NoReplayCombat": "В пошаговом реплее нет боя на ходу {0}",

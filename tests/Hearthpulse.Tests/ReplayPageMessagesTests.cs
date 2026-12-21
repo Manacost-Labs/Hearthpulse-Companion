@@ -110,6 +110,22 @@ public sealed class ReplayPageMessagesTests
     }
 
     [Fact]
+    public void A_condensed_battlegrounds_replay_maps_the_end_in_both_directions()
+    {
+        const string json = """
+            {"type":"hp-replay-ready","mode":"battlegrounds","steps":4,"turns":[
+                {"turn":1,"firstStep":0,"lastStep":2,"kind":"turn","combatStep":1},
+                {"turn":1,"firstStep":3,"lastStep":3,"kind":"end"}]}
+            """;
+        var ready = Assert.IsType<ReplayReadyMessage>(ReplayPageMessages.Read(json));
+        ReplayTableTurn[] table = [new(0, 7, false, 1, 3)];
+        Assert.Equal(3, ReplayBoardMap.ToBoard(8, ready, table, 9));
+        Assert.Equal(8, ReplayBoardMap.ToTable(3, ready, table, 9));
+        Assert.Equal(2, ReplayBoardMap.ToBoard(7, ready, table, 9));
+        Assert.Equal(7, ReplayBoardMap.ToTable(2, ready, table, 9));
+    }
+
+    [Fact]
     public void The_first_combat_step_matches_both_ways_even_when_the_total_steps_match()
     {
         const string json = """

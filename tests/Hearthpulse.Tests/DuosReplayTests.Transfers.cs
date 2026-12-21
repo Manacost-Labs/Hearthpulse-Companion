@@ -97,6 +97,7 @@ public sealed partial class DuosReplayTests
     }
 
     [Theory]
+    [InlineData("E 9 L HAND 1 BGS_004 MINION\nY 9", "M PASS 9", "X 9")]
     [InlineData("E 9 B PLAY 1 BGS_004 MINION", "M PASS 9", "X 9")]
     [InlineData("E 9 L PLAY 1 BGS_004 MINION", "M PASS 9", "X 9")]
     [InlineData("E 9 L HAND 1 BGS_004 MINION", "M PASS 9", "X 8")]
@@ -107,7 +108,7 @@ public sealed partial class DuosReplayTests
     public void Transfers_with_an_id_must_match_the_change_of_our_hand(string before, string move, string after)
     {
         var header = new ReplayHeader { Summary = new ReplaySummary { Mode = "Duos" } };
-        var body = ReplayFile.WriteBattlegrounds(header, new BattlegroundsReplayData(), ["T 1 0", before, move, after]);
+        var body = ReplayFile.WriteBattlegrounds(header, new BattlegroundsReplayData(), ["T 1 0", .. before.Split('\n'), move, after]);
         Assert.Null(ReplayImport.Sanitize(body, CardDb.Empty, out _));
         var direct = BattlegroundsMatchReplay.Parse(body);
         var transfer = Assert.Single(direct!.Frames, frame => frame.Kind is MatchStepKind.Pass or MatchStepKind.Receive);

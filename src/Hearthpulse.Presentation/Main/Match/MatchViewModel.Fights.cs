@@ -104,7 +104,7 @@ public sealed partial class MatchViewModel
         // The board shares the table's step (docs/replay-3d.md): it is sent there, through its own step numbers.
         if (ShowInline3D && Inline3D is { } board)
         {
-            board.GoTo(BoardStep(Frame));
+            board.GoToTableFrame(Frame, BoardStep(Frame));
         }
 
         MoveFightBadge();

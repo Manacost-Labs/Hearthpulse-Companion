@@ -254,7 +254,7 @@ public static class ReplayBoardMap
     {
         if (ready is { Battlegrounds: true })
         {
-            return MapRound(step, ready.Turns, table, toBoard: false);
+            return MapRound(step, ready, table, frames, toBoard: false);
         }
 
         if (ready is null || ready.Steps == frames || ready.Turns.Count == 0 || table.Count == 0 || frames <= 0)
@@ -288,7 +288,7 @@ public static class ReplayBoardMap
     {
         if (ready is { Battlegrounds: true })
         {
-            return MapRound(frame, ready.Turns, table, toBoard: true);
+            return MapRound(frame, ready, table, frames, toBoard: true);
         }
 
         if (ready is null || ready.Steps == frames || ready.Turns.Count == 0 || table.Count == 0)
@@ -315,10 +315,21 @@ public static class ReplayBoardMap
     }
 
     // A transfer or a collapsed action may change the tavern and the combat independently.
-    private static int MapRound(int step, IReadOnlyList<ReplayBoardTurn> turns, IReadOnlyList<ReplayTableTurn> table, bool toBoard)
+    private static int MapRound(int step, ReplayReadyMessage ready, IReadOnlyList<ReplayTableTurn> table, int frames, bool toBoard)
     {
+        var turns = ready.Turns;
+        if (turns.Count == 0 || table.Count == 0 || frames <= 0)
+        {
+            return step;
+        }
+
         if (toBoard)
         {
+            if (step > table[^1].Last && turns[^1].Kind == ReplayTurnKind.End)
+            {
+                return turns[^1].LastStep;
+            }
+
             var row = table.FirstOrDefault(t => step >= t.First && step <= t.Last);
             if (row.Combat is { } start && turns.FirstOrDefault(t => t.Turn == row.Number && t.CombatStep.HasValue) is { CombatStep: { } fight } board)
             {
@@ -328,13 +339,18 @@ public static class ReplayBoardMap
         else
         {
             var board = turns.FirstOrDefault(t => step >= t.FirstStep && step <= t.LastStep);
+            if (board?.Kind == ReplayTurnKind.End)
+            {
+                return frames - 1;
+            }
+
             if (board?.CombatStep is { } fight && table.FirstOrDefault(t => t.Number == board.Turn) is { Combat: { } start } row)
             {
                 return MapPhase(step, board.FirstStep, fight, board.LastStep, row.First, start, row.Last);
             }
         }
 
-        return step;
+        return Math.Clamp(step, 0, (toBoard ? ready.Steps : frames) - 1);
     }
 
     private static int MapPhase(int step, int from, int combat, int to, int first, int fight, int last) =>

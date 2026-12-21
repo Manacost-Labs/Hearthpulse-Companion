@@ -293,8 +293,12 @@ public sealed class Replay3DPageTests : IDisposable
         main.ReplayPlayer = null;
     }
 
-    [Fact]
-    public async Task A_round_selected_while_the_site_pack_is_pending_opens_at_its_actual_duos_combat()
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task The_latest_round_selected_while_the_pack_or_the_player_loads_opens_at_its_duos_combat(bool avalonia, bool changeRound)
     {
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var site = new Site(new(StringComparer.Ordinal)
@@ -307,36 +311,53 @@ public sealed class Replay3DPageTests : IDisposable
         File.WriteAllText(Path.Combine(recent, "duos.hpr"), "hpr");
         using var server = new ReplayPlayerServer(new ReplayPlayerSources(() => _player, () => null, recent, Path.Combine(_root, "saved"), pack));
         var history = TestHistory.At(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N") + ".db"));
-        var main = new WpfMain(history, new AppSettings(), TestApp.Data)
-        {
-            Background = BackgroundWork.Inline, PreloadIdle = TimeSpan.FromHours(1), ReplayPlayer = server,
-        };
-        var model = new Hearthpulse.App.Main.Match.MatchViewModel(main);
+        dynamic main = avalonia
+            ? new Hearthpulse.UI.Main.MainViewModel(history, new AppSettings(), TestApp.Data)
+            {
+                Background = Hearthpulse.UI.Infrastructure.BackgroundWork.Inline, PreloadIdle = TimeSpan.FromHours(1), ReplayPlayer = server,
+            }
+            : new WpfMain(history, new AppSettings(), TestApp.Data)
+            {
+                Background = BackgroundWork.Inline, PreloadIdle = TimeSpan.FromHours(1), ReplayPlayer = server,
+            };
+        dynamic model = avalonia
+            ? new Hearthpulse.UI.Main.Match.MatchViewModel((Hearthpulse.UI.Main.MainViewModel)main)
+            : new Hearthpulse.App.Main.Match.MatchViewModel((WpfMain)main);
         var page = MatchFightLinkTests.Page(duos: true);
         model.Show(page);
         model.SetReplay3D(ReplayShelf.Recent, "duos.hpr");
         model.Replay3DInline = true;
         await Until(() => site.Asked > 0);
-        Assert.True(model.Replay3DPending);
-        Assert.Equal(0, model.Frame);
+        Assert.True((bool)model.Replay3DPending);
+        Assert.Equal(0, (int)model.Frame);
         model.SetTab.Execute("Rounds");
         model.Rounds[1].ShowCombat.Execute(null);
         var combat = page.CombatFrame(2);
         Assert.True(combat > 0);
-        Assert.Equal(combat, model.Frame);
+        Assert.Equal(combat, (int)model.Frame);
         gate.SetResult();
         await Until(() => model.Inline3D is not null || model.Replay3DOffline);
-        var board = Assert.IsType<WpfReplay3D>(model.Inline3D);
-        Assert.Equal(combat, ReplayEmbed.StepOf(board.Url));
+        dynamic board = model.Inline3D;
+        Assert.Equal(combat, ReplayEmbed.StepOf((Uri)board.Url));
+        if (changeRound)
+        {
+            model.SetTab.Execute("Rounds");
+            model.Rounds[0].ShowCombat.Execute(null);
+            combat = page.CombatFrame(1);
+            Assert.Equal(3, combat);
+            Assert.Equal(combat, (int)model.Frame);
+        }
 
-        // The player condensed the turns. Its start of combat, not the midpoint of the turn, is the target.
-        var ready = BattlegroundsReady.Replace("\"result\":\"LOSS\"", "\"combatStep\":3,\"result\":\"LOSS\"", StringComparison.Ordinal);
-        Assert.True(board.ReadPageMessage(ready));
-        Assert.Equal(3, board.CurrentStep);
-        Assert.Equal(combat, model.TableStep(3));
-        Assert.True(board.ReadPageMessage("""{"type":"hp-replay-step","step":3,"turn":2}"""));
+        // The player condensed the turns. Each battle starts at a different index from the table's.
+        var ready = BattlegroundsReady.Replace("\"result\":\"LOSS\"", "\"combatStep\":3,\"result\":\"LOSS\"", StringComparison.Ordinal)
+            .Replace("\"result\":\"WIN\"", "\"combatStep\":1,\"result\":\"WIN\"", StringComparison.Ordinal);
+        Assert.True((bool)board.ReadPageMessage(ready));
+        var target = changeRound ? 1 : 3;
+        Assert.Equal(target, (int)board.CurrentStep);
+        Assert.Equal(combat, (int)model.TableStep(target));
+        Assert.True((bool)board.ReadPageMessage(JsonSerializer.Serialize(new { type = "hp-replay-step", step = target, turn = changeRound ? 1 : 2 })));
         model.Replay2DInline = true;
-        Assert.Equal(combat, model.Frame);
+        Assert.Equal(combat, (int)model.Frame);
         main.ReplayPlayer = null;
     }
 

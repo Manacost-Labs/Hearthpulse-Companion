@@ -34,8 +34,9 @@ replay. It runs on Windows, macOS and Linux, in English and Russian.
   lobby table with your fight results, the Duos partner's board, your own hero stats for Solo and Duos.
 - 💎 **Collection and dust.** See which cards each of your decks is missing and how much dust they cost. The
   collection stays on your PC.
-- 🎬 **History and replays.** Every game is a turn-by-turn replay: star it, import one, share a link, export
-  History to CSV.
+- 🎬 **History and replays.** Jump from Rounds to the start of a recorded fight. Switch between the 3D board
+  and the turn table. In Duos, view your partner's recorded board and confirmed transfers. The player labels
+  pre-combat snapshots. You can also star a game, import a file, export History to CSV or share several games at once.
 - 🔒 **Read-only.** Hearthpulse never changes the game, never clicks for you and never shows hidden information:
   you do not see the opponent's hand or deck.
 
@@ -112,14 +113,23 @@ first start Hearthpulse turns on the Hearthstone logs it needs; restart the game
 
 </details>
 
-**Updates on Windows arrive on their own.** Each update is checked against the release checksum and the project's
-signature. If an install fails, the app puts the previous version back. From 0.16.0 on, an update from the previous
-release downloads only the changed files.
+**The installed Windows app checks for updates.** The app checks each download against the release checksum and
+the project's signature. When an installation matches the previous version, it can download just the changed
+files. Otherwise it uses the full setup. Close the installed copy before running setup by hand.
+
+**For 3D replays** you need WebGL 2 and a supported web view (WebView2 on Windows, WKWebView on macOS and
+WebKitGTK on Linux). You can still read the turn table without 3D. See [3D replays](docs/replay-3d.md) for
+cache locations, offline use and troubleshooting.
 
 ## Privacy
 
-- Game history and settings stay on your computer. The collection, dust, card backs, coins and achievements never
-  leave it.
+- The app keeps your history and settings on your computer. The collection, dust, card backs, coins and
+  achievements stay local.
+- The 3D player downloads board resources and card art on demand. Watching a game locally never publishes it.
+- To share your own recordings, filter the library, choose **Upload** and confirm the count. You can stop the
+  queue. Links already created remain active for up to 180 days unless you remove them from the library or
+  your account. Anyone with a link can watch the replay, including the recorded partner board in Duos.
+  See [sharing and removal](docs/web-replays.md).
 - On Windows, and on Linux where the game runs under Wine, Hearthpulse reads the game's memory to get your rank and
   rating, collection, card backs, coins, achievements and lobby data. It only reads: nothing is written into the game.
   On Linux the system may refuse such reads (`kernel.yama.ptrace_scope`); Hearthpulse then says how to allow them. The "Read data from the game client"

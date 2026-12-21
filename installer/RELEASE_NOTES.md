@@ -1,12 +1,23 @@
 ## Hearthpulse 0.16.0
 
+### Что нового
+- Встроенный 3D-реплей открывается на нужном бою. На вкладке «Раунды» нажмите «Показать в реплее». Можно вернуться к таблице и продолжить с того же шага.
+- В Дуо переключайтесь на доску напарника. Если сохранился только снимок до боя, плеер так и покажет. Передачи карт видны, когда их подтверждает запись.
+- В библиотеке выберите фильтр и нажмите «На сайт». Проверьте число реплеев перед публикацией. Очередь можно остановить. Ссылки действуют до 180 дней. Каждый, у кого есть ссылка, увидит и записанную доску напарника.
+- В новом интерфейсе появились темы, вход по коду и подробности обновления. Симулятор точнее учитывает магнетизм, перерождение и многослойные щиты.
+
 ### What's new
-- **Graphite interface.** Both desktop apps have a theme gallery, a compact match page, deck details and shortcuts to copy, save and share.
-- **Go from a round to its replay.** Pick a fight on the Rounds tab to watch the recorded combat. Return to the same point in the table or use the arrow keys to step through the 3D view. The table stays available when 3D is unavailable.
-- **Battlegrounds Duos.** Inspect the partner board and confirmed transfers. A label tells you when only a pre-combat snapshot is available. The viewer can use recorded board and bartender skins when included in the available pack. Economy lighting reduces rendering work.
-- **Share a selection.** In History, filter the library, select the cloud button and check the number of replays before you confirm. You can stop the queue. Anyone with a link can watch for up to 180 days, including the visible partner board in Duos. Remove links from the library or your account.
-- **Sign in with a code** at hearthpulse.net. Settings → Account shows your session and expiry date. Temporary connection failures keep your session, and a delayed response cannot overwrite a different sign-in.
-- **Updates.** Settings → About shows the version, progress, release notes and installation options. A failed verification preserves the last verified installer.
+- Open a recorded fight from Rounds, switch between the 3D board and the table, or inspect a Duos partner's board and confirmed transfers. The label marks a pre-combat snapshot.
+- Filter the replay library and choose Upload. Check the count before sharing. Anyone with a link can watch for up to 180 days, including the recorded partner board. Stop the queue at any time and remove links from your library or account.
+- Try Graphite themes, sign in with a code and see update progress in Settings. Combat odds now account for more magnetic effects, Reborn and shield charges.
+
+### Using replays
+- The first 3D view downloads board files and card art as needed. Viewing a local replay never publishes it. Without WebGL 2 or a supported web view, use the table. On Linux the embedded board needs WebKitGTK.
+- The player uses available board and bartender skins from the recording. Economy lighting reduces GPU load. A snapshot cannot recover hidden cards or events that were never recorded.
+- Windows setup now waits for the installed copy to close. A failed verification preserves the last verified installer.
+
+### Account and settings
+- Temporary outages keep your session. A delayed response cannot overwrite a different sign-in.
 - **Your games in your profile.** Games go to your profile on hearthpulse.net reliably: they wait in a queue when you are offline and are sent later. Settings → Account shows how many were sent and has a switch to stop sending.
 - **Licence.** From this release Hearthpulse comes with an end-user licence agreement: https://github.com/Zulut30/Hearthpulse-Companion/blob/main/LICENSE (also LICENSE.txt next to the app and Settings → About → Licence agreement). It applies to 0.16.0 and later, also when the app updates itself. If you do not agree, turn off automatic updates and keep 0.15.0, or uninstall Hearthpulse.
 - **Collection, Achievements and Recap.** New pages: sets and dust, hero skins, card backs and coins, your achievements and a recap of your month or year. On Windows and Linux they are read from the running game and stay on your computer.
@@ -22,14 +33,14 @@
 - Cleaner screens: overlay panels fit the screen at a large overlay size, counters sit lower, under the opponent's panel, and empty tiers are gone from the tier lists.
 
 ### Faster
-- Smaller updates: from 0.15.0 the installed Windows app downloads only the changed files.
+- The installed Windows app can download just the files that changed since 0.15.0. If the installation differs from the original, it uses the full setup.
 - The combat simulator runs fights on several threads and warms up when a Battlegrounds game starts.
 - The Arena, Tavern Brawl and Settings pages are built when you first open them; Settings shows its open tab first and builds the others in the background.
 - Themes apply faster, and card art already in memory is not decoded again.
 
 ### Fixes
 - Tracking no longer mixes up you and your opponent when the opponent's Start of Game card is shown from the deck.
-- Battlegrounds: combat rules corrected from real fights.
+- Battlegrounds now preserves the local hand in saved Duos fights when the partner goes first. Unknown crew choices and tavern tiers are flagged when they can affect the outcome.
 - Achievements: when the page cannot be put together, it shows an error with "Try again" instead of loading forever.
 - Replays: replay cards and the match header show the class hero and no format for Arena games; imported replays keep the order of Bob's offers.
 - Overlay: trinket badges show their update delay in full, and counter names wrap.
@@ -38,8 +49,8 @@
 - Many smaller layout fixes in both apps.
 
 ### Known issues
-- The Windows setup and app have no Authenticode signature, so Windows SmartScreen may warn when you download the setup by hand. Choose "More info" → "Run anyway".
-- Only an update from 0.15.0 downloads just the changed files; an update from 0.14.0 or older uses the full setup.
+- Unsigned Windows builds may trigger SmartScreen. Get the installer from the official release page and check the published SHA-256 digest before running it.
+- Windows installations on 0.14.0 or earlier use the full setup.
 - macOS packages are not notarized: open the app with right-click → Open the first time.
 - Linux packages do not update themselves: download the new package and install it as before.
 - Updating the .deb from 0.15.0 still runs 0.15.0's removal script: it closes Hearthpulse and deletes the desktop shortcut, which comes back only when you install with sudo in a terminal (otherwise start Hearthpulse from the app menu). Updates from 0.16.0 on keep the shortcut as you left it.

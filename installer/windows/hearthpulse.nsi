@@ -452,7 +452,6 @@ Section "un.$(UnSecAppName)" UnSecApp
     StrCmp $R5 $R4 0 closeReceipt
     FileSeek $0 0 SET
     IfErrors closeReceipt
-  receiptChecked:
     ; Paths are relative to the app folder. A final "\" marks an empty folder to remove.
     StrCpy $8 0
     ${Do}

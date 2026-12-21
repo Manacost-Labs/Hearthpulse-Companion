@@ -74,13 +74,15 @@ class PlayerPublishTests(unittest.TestCase):
         self.assertIn('CreateFileW(w "$INSTDIR\\uninstall-extra.txt", i 0x80010000, i 0', before_delete)
         self.assertIn('FileSeek $0 0 END', before_delete)
         self.assertIn('FileSeek $0 0 CUR', before_delete)
-        self.assertLess(before_delete.index('receiptChecked:'), before_delete.index('Call un.RemoveRecordedPath'))
+        preflight = before_delete.split('Call un.RemoveRecordedPath', 1)[0]
+        self.assertIn('Call un.RemoveRecordedPath', before_delete)
+        self.assertIn('FileSeek $0 0 CUR $R5\n    IfErrors closeReceipt\n'
+                      '    StrCmp $R5 $R4 0 closeReceipt\n'
+                      '    FileSeek $0 0 SET\n    IfErrors closeReceipt', preflight)
         self.assertIn('IfErrors receiptFailed', uninstall.split('Delete "$INSTDIR\\uninstall-extra.txt"', 1)[1].split('Delete "', 1)[0])
         failure = uninstall.split('receiptFailed:', 1)[1].split('receiptDone:', 1)[0]
         self.assertIn('/SD IDCANCEL IDRETRY openReceipt', failure)
         self.assertIn('Abort', failure)
-        self.assertIn('IfErrors closeReceipt', before_delete)
-        self.assertIn('StrCmp $R5 $R4 0 closeReceipt', before_delete)
 
     def test_setup_uses_delta_names_for_every_generated_entry(self):
         generate = script.with_name("windows") / "uninstall_list.py"

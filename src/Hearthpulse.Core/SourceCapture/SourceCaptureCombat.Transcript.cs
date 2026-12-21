@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Text;
 using System.Text.Json;
 using Hearthpulse.Core.Battlegrounds;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using BoardSnapshot = Hearthpulse.Core.Tracking.BattlegroundsTracker.BoardSnapshot;
 using CombatEvent = Hearthpulse.Core.Tracking.BattlegroundsTracker.CombatEvent;
 using CombatEventKind = Hearthpulse.Core.Tracking.BattlegroundsTracker.CombatEventKind;

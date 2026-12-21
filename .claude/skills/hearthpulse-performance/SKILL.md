@@ -22,7 +22,7 @@ a hypothesis; say so in the report.
 
 | Path | Code | Thread | What bounds it |
 |---|---|---|---|
-| Log lines to game state | `Logs/LogWatcher`, `Logs/LogTail`, `Power/PowerParser.Feed`, the `IPowerListener` trackers | log thread | runs for every line of every game; per-line allocation is the cost |
+| Log lines to game state | `Logix.Logs.LogWatcher`, `LogTail`, `Logix.Power.PowerParser.Feed`, the `IPowerListener` trackers | log thread | runs for every line of every game; per-line allocation is the cost |
 | Snapshot publishing | `Tracking/GameSession` (builds the immutable `LiveSnapshot`, raised through `SnapshotChanged`) | log thread, then posted to the UI thread | throttled, so the cost is bytes and time per snapshot |
 | Combat odds | `Battlegrounds/CombatSimulator` and `Simulation/`, called from `Tracking/BattlegroundsTracker.Combat.cs` | first pass on log thread, refinement in background | `Runs`, `MinRuns`, `TimeBudget` and generation/cancellation; read both passes at the call site |
 | Overlay update | `OverlayViewModel.Update` and `Observable.Set` (shared presentation), then each UI's layout | UI thread | a `PropertyChanged` for equal content rebuilds visuals; equality of bound records decides it |

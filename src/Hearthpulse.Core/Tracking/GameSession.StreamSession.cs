@@ -30,7 +30,7 @@ public sealed partial class GameSession
     /// The window's view, or null while it is off. Runs before <see cref="BuildLadder"/>, so a history change it is about
     /// to reload is seen here too. The games are read again only after the history changed or the start moved earlier.
     /// </summary>
-    private StreamSessionView? BuildStreamSession(Power.GameState? game, bool inGame)
+    private StreamSessionView? BuildStreamSession(Logix.Power.GameState? game, bool inGame)
     {
         if (!_streamSessionOn)
         {

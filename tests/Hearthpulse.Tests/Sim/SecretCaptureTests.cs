@@ -4,7 +4,7 @@ using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Battlegrounds.Effects.Secrets;
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 using static Hearthpulse.Tests.Sim.SimTestKit;
 

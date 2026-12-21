@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Localization;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking.Counters;
 
 namespace Hearthpulse.Core.CardPool;

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
-using Hearthpulse.Core.Logs;
+using Logix.Logs;
 using Hearthpulse.Core.Replay;
 
 namespace Hearthpulse.Tests;

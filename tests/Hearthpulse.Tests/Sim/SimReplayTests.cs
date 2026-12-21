@@ -237,7 +237,7 @@ public sealed class SimReplayTests
     [Fact]
     public void Recording_is_off_when_the_tracker_is_told_so()
     {
-        var parser = new Hearthpulse.Core.Power.PowerParser(Day);
+        var parser = new Logix.Power.PowerParser(Day);
         var tracker = new BattlegroundsTracker { RecordsTranscripts = false };
         parser.AddListener(tracker);
         foreach (var line in (string[])[.. Setup, .. CombatSetup(), .. BattlegroundsReplayTests.Fight(win: true)])

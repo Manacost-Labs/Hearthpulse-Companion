@@ -1,5 +1,5 @@
 using Hearthpulse.Core.Data;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Core.Replay;

@@ -30,7 +30,7 @@ public sealed partial class GameSession
     }
 
     /// <summary>The session's ranked games read again only after the history changed; the rank of the game being played is live.</summary>
-    private LadderSessions BuildLadder(Power.GameState? game, bool inGame)
+    private LadderSessions BuildLadder(Logix.Power.GameState? game, bool inGame)
     {
         var now = Clock().ToLocalTime();
         if (_ladderReload)

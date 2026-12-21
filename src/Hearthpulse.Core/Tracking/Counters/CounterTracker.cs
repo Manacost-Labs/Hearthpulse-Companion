@@ -1,5 +1,5 @@
 using System.Globalization;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Core.Tracking.Counters;
 

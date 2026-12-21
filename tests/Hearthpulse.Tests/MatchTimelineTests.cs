@@ -1,6 +1,6 @@
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Replay;
 using Hearthpulse.Core.Tracking;
 using Hearthpulse.UI.Main.Match;

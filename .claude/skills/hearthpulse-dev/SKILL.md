@@ -38,12 +38,15 @@ By concern, only when the task is about it: Avalonia framework mechanics -
 | `tools/counters/gen_counter_cards.py` | Python | Generates `Tracking/Counters/CounterCards.g.cs` from enUS HearthstoneJSON. |
 | `tools/cardpool/*.py` | Python | `gen_pool_tables.py` -> `CardPool/CardPoolTables.g.cs`; `pool_fixture.py` -> test fixture `card-pool.json.gz`. |
 
-Core folders:
+Logix (`external/Logix/src/Logix`, referenced by Core):
 
 - `Logs/LogWatcher.cs` - polls the newest `Logs/Hearthstone_*` session folder; tails `LoadingScreen.log`,
   `Decks.log`, `Power.log` (`LogTail`), resyncs, detects the 10 MB log cap.
 - `Power/` - `PowerParser` (GameState.DebugPrint* lines -> entities/tags/blocks/choices, `IPowerListener`),
   `GameState`, `Entity`, `GameTag` (tag name constants).
+
+Core folders:
+
 - `Tracking/` - `GameSession` (live pipeline, publishes immutable `LiveSnapshot` via `SnapshotChanged`, at most every
   100 ms), `BattlegroundsTracker`, `ConstructedTracker`, `MemoryPoller` (memory reads on their own thread),
   `GameRecords` (finished game -> history row, `ModeOf(gameType)`), `Views.cs` (records the UI binds:
@@ -196,6 +199,12 @@ Read `src/Hearthpulse.Core/Battlegrounds/Effects/README.md` before touching effe
   `CombatRelevance.g.cs` with `tools/effects/gen_combat_relevance.py`.
 
 ## Build and test
+
+Clone with `git clone --recurse-submodules`. In a new worktree or after changing branches, run
+`git submodule update --init --recursive -- external/Logix` before direct dotnet commands.
+`check.ps1`, both render scripts and installer builds do this for you. The parent repository pins the commit.
+Change the parser in Logix, push and test it there, then stage the new `external/Logix` commit in Companion.
+Run `GoldenReplayTests` without `HEARTHPULSE_GOLDEN_UPDATE` to check the HPR boundary.
 
 Restore with an explicit source so the commands do not depend on one machine's NuGet configuration:
 

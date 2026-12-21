@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Core.SourceCapture.Processing;
 

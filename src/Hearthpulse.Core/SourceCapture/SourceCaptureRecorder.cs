@@ -1,6 +1,6 @@
 using System.Globalization;
 using Hearthpulse.Core.Arena;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Core.SourceCapture;
 

@@ -52,7 +52,7 @@ deal, the Coin can be a skin like `JAIL_COIN3` with `COIN_CARD=1`).
   ```
   State comes from the `GameState.DebugPrint*` lines; the `PowerTaskList.` copies are only used to follow what the
   client is currently showing (BG combat replay) - match the `GameState.` line when you look for a tag.
-- Tag names: `src/Hearthpulse.Core/Power/GameTag.cs` holds `const string`s (no enum); add a constant there when a tag
+- Tag names: `external/Logix/src/Logix/Power/GameTag.cs` holds `const string`s (no enum); add a constant there when a tag
   is used in more than one place, plain literals are tolerated for one-offs. Names follow HearthSim python-hearthstone
   (MIT) - cite it if you copy a list of names.
 - `tools/Hearthpulse.Probe` helps for some questions: `dotnet run --project tools/Hearthpulse.Probe -- heroes <Power.log>`
@@ -63,7 +63,7 @@ deal, the Coin can be a skin like `JAIL_COIN3` with `COIN_CARD=1`).
 
 ## 2. Listen: `IPowerListener`
 
-Defined in `src/Hearthpulse.Core/Power/IPowerListener.cs`; every member has a default body, override what you need:
+Defined in `external/Logix/src/Logix/Power/IPowerListener.cs`; every member has a default body, override what you need:
 `OnGameStarted`, `OnEntityCreated`, `OnEntityRevealed`, `OnTagChanged(game, entity, tag, previous, value)`,
 `OnBlockStart(game, blockType, source)`, `OnBlockEnd`, `OnChoices(game, choiceType, source, options)` (local player
 only), `OnChoiceMade`, `OnGameEnded`.
@@ -76,7 +76,7 @@ Semantics worth knowing:
   read the entity's tags there, not on the `FULL_ENTITY` line.
 - `OnBlockStart` runs before the block is pushed (`game.OpenBlocks` = enclosing blocks).
 - `OnGameEnded`: game entity reached `STATE=COMPLETE`, or `AbandonCurrentGame()`.
-- Entity API (`Power/Entity.cs`): `GetInt(tag)`, `GetString(tag)`, `Has(tag)`, `Zone`, `Controller`, `CardType`,
+- Entity API (`external/Logix/src/Logix/Power/Entity.cs`): `GetInt(tag)`, `GetString(tag)`, `Has(tag)`, `Zone`, `Controller`, `CardType`,
   `InHand`, `InDeck`, `CreatedTurn`, `EnteredHandTurn`, `Mulliganed`, `WasRevealed`, `IsOriginalDeckCard`.
   `GameState`: `LocalPlayerId`, `OpponentPlayerId`, `GameEntity`, `Turn`, `IsBattlegrounds`, `Controlled(player, zone)`.
 
@@ -94,7 +94,7 @@ Register it in `GameSession.OnSessionStartedCore` with one line next to the othe
 the tracker there too if the value must reach history rows of imported games. Counter trackers are **not** in the
 backfill today.
 
-Threads: parsing runs on the "Hearthpulse log watcher" thread under `GameSession`'s pipeline lock. Keep listener work
+Threads: parsing runs on the "Logix log watcher" thread under `GameSession`'s pipeline lock. Keep listener work
 cheap (no I/O, no network, no LINQ over all entities per line); heavy work belongs in `BuildView` throttled by
 publish, or on a background task with its own cancellation.
 

@@ -166,7 +166,7 @@ internal static partial class SourceCaptureCombat
         return Side(capture.Ours) || Side(capture.Theirs)
                || transcript is not null
                && (transcript.Boards.Any(b => b.Ours.Concat(b.Theirs).Any(m => (m.Keywords & Keyword.Resilient) != 0))
-                   || transcript.Events.Any(e => e is { Kind: BattlegroundsTracker.CombatEventKind.Tag, Tag: Power.GameTag.Resilient, Value: not 0 }));
+                   || transcript.Events.Any(e => e is { Kind: BattlegroundsTracker.CombatEventKind.Tag, Tag: Logix.Power.GameTag.Resilient, Value: not 0 }));
     }
 
     private static SourceCombat? Build(int index, BattlegroundsTracker.CombatCapture capture, SimOptions options, IReadOnlyList<BattlegroundsTracker.MinionFacts> facts,

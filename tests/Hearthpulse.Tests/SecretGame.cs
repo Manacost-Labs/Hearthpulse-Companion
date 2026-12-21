@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Secrets;
 
 namespace Hearthpulse.Tests;

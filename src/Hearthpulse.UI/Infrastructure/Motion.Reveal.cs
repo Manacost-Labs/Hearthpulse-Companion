@@ -81,7 +81,7 @@ public static partial class Motion
             {
                 var cancel = run.Start();
                 FadeAsync(element, 0, 1, Enter, cancel).Forget("Reveal");
-                LiftAsync(element, rise, cancel).Forget("Reveal rise");
+                LiftAsync(element, rise, Enter, cancel).Forget("Reveal rise");
             }
         });
     }

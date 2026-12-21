@@ -5,7 +5,7 @@ namespace Hearthpulse.App.Infrastructure;
 /// <summary>
 /// Cross-fades the pages that share one grid cell (the main window's pages). The page that leaves stays drawn under
 /// the new one but takes no clicks, fades out over <see cref="Motion.Fast"/> and is then collapsed; the page that comes
-/// in fades in with its rise over <see cref="Motion.Enter"/> (<see cref="Motion.FadeIn"/>). Both start after the new
+/// in fades in with its rise over <see cref="Motion.Settle"/> (<see cref="Motion.FadeIn"/>). Both start after the new
 /// page's first layout and render (<see cref="Motion.AfterLayout"/>), the new page held unseen and the old one fully
 /// drawn meanwhile, so a page that takes long to lay out the first time eats none of the motion.
 /// Every switch and every page has a turn: a fade that ends after a later switch never collapses a page that switch
@@ -90,7 +90,7 @@ public sealed class PageSwitch
                 return;
             }
 
-            Motion.FadeIn(page);
+            Motion.FadeIn(page, Motion.Settle);
             foreach (var other in leaving)
             {
                 var turn = TurnOf(other);

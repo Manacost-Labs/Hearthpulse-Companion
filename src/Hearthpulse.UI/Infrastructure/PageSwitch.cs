@@ -7,7 +7,7 @@ namespace Hearthpulse.UI.Infrastructure;
 /// <summary>
 /// Cross-fades the pages that share one grid cell (the main view's pages), as the WPF app does. The page that leaves
 /// stays drawn under the new one but takes no clicks, fades out over <see cref="Motion.Fast"/> and is then hidden; the
-/// page that comes in fades in and rises <see cref="Motion.Rise"/> over <see cref="Motion.Enter"/>. Both start after
+/// page that comes in fades in and rises <see cref="Motion.Rise"/> over <see cref="Motion.Settle"/>. Both start after
 /// the new page's first layout and render (<see cref="Motion.AfterLayout"/>), the new page held unseen and the old one
 /// fully drawn meanwhile, so a page that takes long to lay out the first time eats none of the motion.
 /// Every switch and every page has a turn: a fade that ends after a later switch never hides a page that switch shows,
@@ -123,8 +123,8 @@ public sealed class PageSwitch
         page.Opacity = 1;
         motion.Shift.Y = 0;
         var cancel = motion.Start();
-        Motion.FadeAsync(page, opacity, 1, Motion.Enter, cancel).Forget("Page enter");
-        Motion.LiftAsync(page, y, cancel).Forget("Page rise");
+        Motion.FadeAsync(page, opacity, 1, Motion.Settle, cancel).Forget("Page enter");
+        Motion.LiftAsync(page, y, Motion.Settle, cancel).Forget("Page rise");
     }
 
     /// <summary>The page fades out from wherever it stands, then hides unless a later switch claimed it meanwhile.</summary>

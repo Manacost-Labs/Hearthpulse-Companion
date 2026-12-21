@@ -65,12 +65,12 @@ public static partial class Motion
         Run(target, Visual.OpacityProperty, from, to, duration, new CubicEaseOut(), cancel);
 
     /// <summary>
-    /// Lifts <paramref name="target"/> from <paramref name="from"/> DIP low to its place over <see cref="Enter"/> (quintic
+    /// Lifts <paramref name="target"/> from <paramref name="from"/> DIP low to its place (quintic
     /// ease-out). The motion runs on the element's own <see cref="TranslateTransform"/> render transform: Avalonia animates
     /// a transform through the visual that holds it.
     /// </summary>
-    internal static Task LiftAsync(Visual target, double from, CancellationToken cancel) =>
-        Run(target, TranslateTransform.YProperty, from, 0d, Enter, new QuinticEaseOut(), cancel);
+    internal static Task LiftAsync(Visual target, double from, TimeSpan duration, CancellationToken cancel) =>
+        Run(target, TranslateTransform.YProperty, from, 0d, duration, new QuinticEaseOut(), cancel);
 
     private static Task Run(Animatable target, AvaloniaProperty property, double from, double to, TimeSpan duration, Easing easing, CancellationToken cancel) =>
         new Animation

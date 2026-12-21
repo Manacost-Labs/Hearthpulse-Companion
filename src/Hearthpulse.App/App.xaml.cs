@@ -50,9 +50,9 @@ public partial class App : Application
     private MulliganGuideSource _mulliganGuide = null!;
     private LogWatcher? _watcher;
     private MainViewModel _mainViewModel = null!;
-    // Null until the main window's first frame on a normal start (OnStartup): the hotkey, the watchdog, a theme change
-    // and Quit check for it; renders and a minimized start build it at once.
+    // On a normal start the overlay waits for the game window. Renders and a minimized start build it at once.
     private OverlayWindow _overlay = null!;
+    private readonly DispatcherTimer _waitForGame = new() { Interval = TimeSpan.FromSeconds(1.5) };
     private OverlayViewModel _overlayViewModel = null!;
     private string? _installDir;
     private StartupPrefetch _prefetch = null!;
@@ -232,18 +232,11 @@ public partial class App : Application
         }
         else
         {
-            // The window shown first pays for the first frame of the whole app: the main window is on screen about
-            // 180 ms sooner when the overlay (with no game to cover yet) comes up after it, and 170-210 ms sooner again
-            // when the overlay is also built after it (Bench, 2026-12-08). A theme change may have built it meanwhile.
-            void ShowOverlay(object? sender, EventArgs e)
-            {
-                ((Window)sender!).ContentRendered -= ShowOverlay;
-                _overlay ??= CreateOverlay();
-                _overlay.Show();
-            }
-
-            _main.ContentRendered += ShowOverlay;
             _main.Show();
+            // Until the overlay takes over, use its own window lookup cadence even if the log watcher has not started.
+            _waitForGame.Tick += (_, _) => CheckGameWindow();
+            _waitForGame.Start();
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, CheckGameWindow);
         }
 
         _historyDebounce = Debounce.Timer(TimeSpan.FromMilliseconds(600), () => _mainViewModel.RefreshAsync().Forget("History refresh"));
@@ -302,6 +295,7 @@ public partial class App : Application
         _mainViewModel?.StopMigration();
         StopDataHealth();
         _watchdog?.Stop();
+        _waitForGame.Stop();
         _uiProbe?.Dispose();
         _watcher?.Dispose();
         _uploader?.Dispose();
@@ -488,7 +482,26 @@ public partial class App : Application
 
         if (_settings.ShowGameToasts && _settings.OverlayEnabled)
         {
+            ShowOverlay();
             _overlayViewModel.ShowOutcome(outcome);
+        }
+    }
+
+    private void CheckGameWindow()
+    {
+        if (_waitForGame.IsEnabled && Native.FindHearthstoneWindow() != IntPtr.Zero)
+        {
+            ShowOverlay();
+        }
+    }
+
+    private void ShowOverlay()
+    {
+        if (_overlay is null)
+        {
+            _waitForGame.Stop();
+            _overlay = CreateOverlay();
+            _overlay.Show();
         }
     }
 

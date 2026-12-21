@@ -60,13 +60,13 @@ public static partial class Motion
     }
 
     /// <summary>
-    /// Fades the page in and lifts it to its place over <see cref="Enter"/>, from wherever it is (no <c>From</c>: a page
+    /// Fades the page in and lifts it to its place, from wherever it is (no <c>From</c>: a page
     /// that was fading out turns back without a jump).
     /// </summary>
-    internal static void FadeIn(UIElement page)
+    internal static void FadeIn(UIElement page, TimeSpan duration)
     {
-        page.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation { To = 1, Duration = Enter, EasingFunction = Ease });
-        ShiftOf(page).BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation { To = 0, Duration = Enter, EasingFunction = Travel });
+        page.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation { To = 1, Duration = duration, EasingFunction = Ease });
+        ShiftOf(page).BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation { To = 0, Duration = duration, EasingFunction = Travel });
     }
 
     /// <summary>Fades the page out over <see cref="Fast"/> from wherever it is, then runs <paramref name="done"/>.</summary>

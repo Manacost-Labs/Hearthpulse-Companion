@@ -158,8 +158,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        _closed = true;
-        StopBuildingSettingsTabs();
+        _nextSettingsTab.Stop();
         _viewModel.PropertyChanged -= OnViewModelChanged;
         _viewModel.HistoryRequested -= ShowHistoryGame;
         _viewModel.WhatsNewRequested -= ShowUpdateNotes;

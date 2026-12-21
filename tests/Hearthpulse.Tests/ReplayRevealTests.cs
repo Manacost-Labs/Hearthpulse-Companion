@@ -288,13 +288,16 @@ public sealed class ReplayRevealTests : IDisposable
         Assert.Equal(["JAIL_504t"], mulligan.Received);
     }
 
+    private static IEnumerable<string> WarriorSetup() =>
+        Setup[..^1].Select(line => line.Replace("HERO_08", "HERO_01", StringComparison.Ordinal));
+
     [Fact]
     public void The_likely_deck_is_the_closest_archetype_and_says_it_is_a_guess()
     {
         // Three revealed cards fit two archetypes equally: no clear call, so the closest (the more played) is the guess.
         Play(out var recorder,
         [
-            .. Setup[..^1],
+            .. WarriorSetup(),
             .. Card(62, "", "DECK", 2, ""),
             .. Card(64, "", "DECK", 2, ""),
             .. Card(66, "", "DECK", 2, ""),
@@ -383,7 +386,7 @@ public sealed class ReplayRevealTests : IDisposable
         // page and in its meta facts alike.
         Play(out var recorder,
         [
-            .. Setup[..^1],
+            .. WarriorSetup(),
             .. Card(62, "", "DECK", 2, ""),
             .. Card(64, "", "DECK", 2, ""),
             .. Card(66, "", "DECK", 2, ""),

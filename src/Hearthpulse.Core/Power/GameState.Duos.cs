@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Hearthpulse.Core.Power;
 
 public sealed partial class GameState
@@ -73,7 +75,10 @@ public sealed partial class GameState
         }
         else if (!switching)
         {
-            if (!known || card is not null || (changed && entity.InHand)) cards[entity.Id] = current;
+            // Buying back a swapped minion can change CONTROLLER before ZONE. Only Bob's
+            // public shop slot can confirm that path, not another player's board.
+            if (!known || card is not null || (changed && (entity.InHand || (onBoard && FromShop(from)))))
+                cards[entity.Id] = current;
         }
         else if (known)
         {
@@ -88,6 +93,11 @@ public sealed partial class GameState
                 ? new LocalCard(entity.CardId, PendingReward: parked ? _duosLeg : null) : null;
         }
     }
+
+    private bool FromShop(string? from) =>
+        Turn % 2 == 1 && int.TryParse(from, NumberStyles.None, CultureInfo.InvariantCulture, out var previous)
+        && previous > 0 && previous != TeammateId && previous == OpponentPlayerId
+        && OpponentPlayerEntity?.Has(GameTag.BaconDummyPlayer) == true;
 
     // A real play in our tavern confirms the card from this point forward. This also
     // applies when replay recording is disabled and only the tracker observes the parser.

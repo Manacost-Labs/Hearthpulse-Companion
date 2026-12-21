@@ -202,6 +202,39 @@ public sealed partial class DuosReplayTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_minion_swapped_to_the_tavern_can_be_bought_back_in_either_tag_order(bool handFirst)
+    {
+        var (game, recorder, tracker) = Play([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. Entity(171, "BG26_146", Me, "PLAY", "MINION", "ZONE_POSITION=1"),
+            Start("PLAY", 11), Tag(11, "CARD_TARGET", 171), Tag(171, "CONTROLLER", Bob),
+            Tag(171, "ZONE_POSITION", 2), Tag(51, "CONTROLLER", Me), End,
+            Start("PLAY", 40), Tag(40, "CARD_TARGET", 171),
+            .. handFirst ? new[] { Tag(171, "ZONE", "HAND"), Tag(171, "CONTROLLER", Me) }
+                : new[] { Tag(171, "CONTROLLER", Me), Tag(171, "ZONE", "HAND") },
+            Tag(171, "ZONE_POSITION", 1), End, Game("TURN", 2)]);
+        Assert.Contains("BG26_146", tracker.BuildView(game).Hand);
+        var text = recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData());
+        var shared = ReplayUpload.Prepare(text, CardDb.Empty);
+        Assert.NotNull(shared);
+        var buy = Assert.Single(BattlegroundsMatchReplay.Parse(shared)!.Frames, frame => frame.Kind == MatchStepKind.Buy);
+        Assert.Contains(buy.Cards, c => c is { CardId: "BG26_146", Side: 'L', Zone: "HAND", Position: 1 });
+        Assert.DoesNotContain("M RECEIVE ", shared, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_partner_minion_moving_between_boards_is_not_a_purchase()
+    {
+        var (game, recorder, tracker) = Play([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. Entity(171, "BG26_146", Partner, "HAND", "MINION"),
+            Tag(171, "ZONE", "PLAY"), Tag(171, "CONTROLLER", Me), Tag(171, "ZONE", "HAND"), Game("TURN", 2)]);
+        Assert.DoesNotContain("BG26_146", tracker.BuildView(game).Hand);
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" L HAND ", StringComparison.Ordinal)
+            && e.Contains(" BG26_146 ", StringComparison.Ordinal));
+    }
+
+    [Theory]
     [InlineData("PLAY", true)]
     [InlineData("TRIGGER", false)]
     public void Only_a_confirmed_local_tavern_play_allows_the_card_to_return_to_our_hand(string action, bool played)

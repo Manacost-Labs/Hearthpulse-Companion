@@ -6,8 +6,8 @@ namespace Hearthpulse.Tests;
 
 /// <summary>
 /// What the 3D player (Prometeusz) needed from a Constructed replay: the target of a play or a use, both players'
-/// fatigue, a secret's lock and a location's cooldown (<c>docs/match-replay.md</c>, "Targets, fatigue, locks and
-/// cooldowns"). The line shapes are the ones real logs have; each test names its source.
+/// fatigue, a secret's lock and a location's cooldown (<c>docs/match-replay.md</c>, "Data for the 3D player"). The
+/// line shapes are the ones real logs have; each test names its source.
 /// </summary>
 public sealed class ReplayPlayDetailsTests
 {

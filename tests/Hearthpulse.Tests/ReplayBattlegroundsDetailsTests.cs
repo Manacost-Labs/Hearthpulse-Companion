@@ -8,8 +8,8 @@ namespace Hearthpulse.Tests;
 
 /// <summary>
 /// What the 3D player (Prometeusz) needed from a Battlegrounds replay: the finisher of the hero that ends a combat, the
-/// result of a Duos log without play states and the partner's hero (<c>docs/match-replay.md</c>, "Finishers, the Duos
-/// end and the partner's hero").
+/// result of a Duos log without play states and the partner's hero (<c>docs/match-replay.md</c>, "Data for the 3D
+/// player").
 /// </summary>
 public sealed class ReplayBattlegroundsDetailsTests
 {

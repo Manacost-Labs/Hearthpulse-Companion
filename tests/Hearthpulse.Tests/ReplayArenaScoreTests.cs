@@ -7,8 +7,8 @@ using Hearthpulse.Core.Tracking;
 namespace Hearthpulse.Tests;
 
 /// <summary>
-/// An Arena game's replay names the run's score before and after the game (<c>docs/match-replay.md</c>, "Arena run
-/// score"), with runs split as My Stats splits them.
+/// An Arena game's replay names the run's score before and after the game (<c>docs/match-replay.md</c>, "Data for the
+/// 3D player"), with runs split as My Stats splits them.
 /// </summary>
 public sealed class ReplayArenaScoreTests : IDisposable
 {

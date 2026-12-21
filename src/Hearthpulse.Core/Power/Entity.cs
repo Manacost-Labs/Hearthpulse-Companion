@@ -142,10 +142,18 @@ public sealed class Entity
 
     public bool Has(string tag) => GetInt(tag) != 0;
 
+    /// <summary>The first HERO_ENTITY of a player, before hero replacements or swaps.</summary>
+    internal int StartingHeroId { get; private set; }
+
     internal string SetTag(string tag, string value)
     {
         var previous = GetString(tag);
         _tags[tag] = value;
+        if (tag == GameTag.HeroEntity && StartingHeroId == 0)
+        {
+            StartingHeroId = GetInt(tag);
+        }
+
         return previous;
     }
 

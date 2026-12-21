@@ -194,6 +194,8 @@ public sealed class GameFactsTests
             new DeckDefinition("Mage", 42, "code", "FT_STANDARD", [637], new Dictionary<int, int>()), "test")!;
         Assert.Equal("MAGE", record.PlayerClass);
         Assert.Equal("PRIEST", record.OpponentClass);
+        Assert.Equal("HERO_08", record.HeroCardId);
+        Assert.Equal("HERO_09", record.OpponentHeroCardId);
         Assert.Equal(42, record.DeckId);
     }
 
@@ -219,6 +221,30 @@ public sealed class GameFactsTests
         ]);
 
         Assert.Equal("MAGE", GameRecords.Build(parser.Game!, battlegrounds, Cards, null, "test")!.PlayerClass);
+    }
+
+    [Theory]
+    [InlineData("HERO_11am", "HERO_05aj_Rexxar_hnv", "DEATHKNIGHT", "HUNTER")]
+    [InlineData("HERO_05c", "HERO_11", "HUNTER", "DEATHKNIGHT")]
+    [InlineData("HERO_11am", "HERO_11", "DEATHKNIGHT", "DEATHKNIGHT")]
+    public void The_opening_skins_survive_a_hero_swap_even_without_the_card_cache(string mine, string theirs, string ownClass, string otherClass)
+    {
+        var parser = new PowerParser(new DateOnly(2026, 10, 23));
+        Feed(parser,
+        [
+            .. Setup("GT_RANKED", 30, 40, opponentIsDummy: false),
+            .. Entity(30, mine, Me, "PLAY", "HERO"),
+            .. Entity(40, theirs, Them, "PLAY", "HERO"),
+            .. Entity(60, "CORE_CS2_029", Me, "HAND", "SPELL"),
+            "DebugPrintPower() - TAG_CHANGE Entity=You#5678 tag=HERO_ENTITY value=30 ",
+            "DebugPrintPower() - TAG_CHANGE Entity=Me#1234 tag=PLAYSTATE value=WON ",
+        ]);
+        var row = GameRecords.Build(parser.Game!, new BattlegroundsTracker(), CardDb.Empty, null, "test")!;
+        Assert.Equal(mine, row.HeroCardId);
+        Assert.Equal(theirs, row.OpponentHeroCardId);
+        Assert.Equal(ownClass, row.PlayerClass);
+        Assert.Equal(otherClass, row.OpponentClass);
+        Assert.Equal("You#5678", row.OpponentName);
     }
 
     private static GameRecord Ranked(int firstPlayer, DeckDefinition deck)

@@ -17,9 +17,9 @@ internal static partial class OffscreenRenderer
     /// <summary>
     /// The tab on the open deck (<c>main-deck-cards</c>: the tables card, <c>-full</c>: the whole page), then on the made-up
     /// deck (<c>main-deck-cards-sample</c>, <c>-sample-full</c>, and at phone width <c>-sample-compact</c>), at
-    /// <c>HEARTHPULSE_RENDER_WIDTH</c> when set, then the collection block on the made-up deck of <see cref="CollectionScene"/>
-    /// by a saved collection (<c>main-deck-collection-saved</c>). The data copy's deck, its mulligan tab and the window's size
-    /// are put back.
+    /// <c>HEARTHPULSE_RENDER_WIDTH</c> when set, the tab's two empty states (<c>-few</c>, <c>-nodata</c>), then the collection
+    /// block on the made-up deck of <see cref="CollectionScene"/> by a saved collection (<c>main-deck-collection-saved</c>).
+    /// The data copy's deck, its mulligan tab and the window's size are put back.
     /// </summary>
     private static async Task RenderDeckCardsAsync(Window main, MainView view, AppHost host, string folder)
     {
@@ -53,6 +53,7 @@ internal static partial class OffscreenRenderer
 
             main.Width = RenderWidth ?? width;
             main.Height = 3600;
+            await SaveEmptyStatesAsync(main, view, host, folder);
             await SaveCollectionBlockAsync(main, view, host, folder);
         }
         finally
@@ -101,8 +102,25 @@ internal static partial class OffscreenRenderer
         host.Main.SetCollection(host.Session.Collection);
     }
 
-    /// <summary>Shows the card performance tab of the open deck page in a tall window and saves the tables card and the window.</summary>
-    private static async Task SaveCardsTabAsync(Window main, MainView view, string folder, string name)
+    /// <summary>The tab's empty states on made-up games: four that saved their cards, twelve that saved none.</summary>
+    private static async Task SaveEmptyStatesAsync(Window main, MainView view, AppHost host, string folder)
+    {
+        foreach (var (name, family) in new[]
+        {
+            ("main-deck-cards-few", DeckCardsScene.Build(host.Cards, 4)),
+            ("main-deck-cards-nodata", DeckCardsScene.Build(host.Cards, 12, cardData: false)),
+        })
+        {
+            if (family is not null)
+            {
+                host.Main.OpenSampleDeck(family);
+                await SaveCardsTabAsync(main, view, folder, name, full: false);
+            }
+        }
+    }
+
+    /// <summary>Shows the card performance tab of the open deck page in a tall window and saves the tables card and, with <paramref name="full"/>, the window.</summary>
+    private static async Task SaveCardsTabAsync(Window main, MainView view, string folder, string name, bool full = true)
     {
         if (view.GetVisualDescendants().OfType<RadioButton>().FirstOrDefault(r => r.Name == "TabDeckCards") is { } tab)
         {
@@ -116,7 +134,10 @@ internal static partial class OffscreenRenderer
             SaveCrop(main, tables, Path.Combine(folder, name + ".png"));
         }
 
-        await Save(main, Path.Combine(folder, name + "-full.png"));
+        if (full)
+        {
+            await Save(main, Path.Combine(folder, name + "-full.png"));
+        }
     }
 
     private static Border? TablesCard(MainView view) =>

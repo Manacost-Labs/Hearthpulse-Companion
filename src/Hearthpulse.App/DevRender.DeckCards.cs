@@ -14,9 +14,10 @@ public partial class App
 {
     /// <summary>
     /// The tab on the open deck (<c>main-deck-cards</c>: the tables card, <c>-full</c>: the whole page), then on the made-up
-    /// deck (<c>main-deck-cards-sample</c>, <c>-sample-full</c>), then the collection block on the made-up deck of
-    /// <see cref="CollectionScene"/> by a saved collection (<c>main-deck-collection-saved</c>). That deck stays open (the
-    /// caller closes the page); the mulligan tab and the window's height are put back.
+    /// deck (<c>main-deck-cards-sample</c>, <c>-sample-full</c>), its two empty states (<c>-few</c>, <c>-nodata</c>), then the
+    /// collection block on the made-up deck of <see cref="CollectionScene"/> by a saved collection
+    /// (<c>main-deck-collection-saved</c>). That deck stays open (the caller closes the page); the mulligan tab and the
+    /// window's height are put back.
     /// </summary>
     private async Task RenderDeckCardsAsync(string folder)
     {
@@ -32,6 +33,7 @@ public partial class App
 
             _mainViewModel.OpenSampleDeck(sample);
             await SaveCardsTabAsync(folder, "main-deck-cards-sample");
+            await SaveEmptyStatesAsync(folder);
             await SaveCollectionBlockAsync(folder);
         }
         finally
@@ -73,8 +75,25 @@ public partial class App
         _mainViewModel.SetCollection(_session.Collection);
     }
 
-    /// <summary>Shows the card performance tab of the open deck page in a tall window and saves the tables card and the page.</summary>
-    private async Task SaveCardsTabAsync(string folder, string name)
+    /// <summary>The tab's empty states on made-up games: four that saved their cards, twelve that saved none.</summary>
+    private async Task SaveEmptyStatesAsync(string folder)
+    {
+        foreach (var (name, family) in new[]
+        {
+            ("main-deck-cards-few", DeckCardsScene.Build(_cards, 4)),
+            ("main-deck-cards-nodata", DeckCardsScene.Build(_cards, 12, cardData: false)),
+        })
+        {
+            if (family is not null)
+            {
+                _mainViewModel.OpenSampleDeck(family);
+                await SaveCardsTabAsync(folder, name, full: false);
+            }
+        }
+    }
+
+    /// <summary>Shows the card performance tab of the open deck page in a tall window and saves the tables card and, with <paramref name="full"/>, the page.</summary>
+    private async Task SaveCardsTabAsync(string folder, string name, bool full = true)
     {
         var page = _main.DeckDetailsPage;
         if (page.FindName("TabDeckCards") is RadioButton tab)
@@ -90,7 +109,7 @@ public partial class App
             SaveCard(tables, Path.Combine(folder, name + ".png"));
         }
 
-        if (_main.FindName("PageDeck") is ScrollViewer { Content: FrameworkElement content })
+        if (full && _main.FindName("PageDeck") is ScrollViewer { Content: FrameworkElement content })
         {
             SaveFull(content, Path.Combine(folder, name + "-full.png"));
         }

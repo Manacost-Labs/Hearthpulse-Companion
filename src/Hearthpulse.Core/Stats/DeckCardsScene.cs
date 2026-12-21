@@ -26,8 +26,11 @@ public static class DeckCardsScene
     private static readonly int[] Hidden = [13, 14];
     private static readonly string[] Opponents = ["WARRIOR", "PRIEST", "HUNTER", "ROGUE", "SHAMAN", "DRUID"];
 
-    /// <summary>The page of the made-up deck, or null when the card data lacks the cards for it.</summary>
-    public static DeckFamily? Build(CardDb cards)
+    /// <summary>
+    /// The page of the made-up deck, or null when the card data lacks the cards for it. <paramref name="count"/> games from
+    /// the start of the sequence; without <paramref name="cardData"/> they carry no mulligan, draws or plays.
+    /// </summary>
+    public static DeckFamily? Build(CardDb cards, int count = Games, bool cardData = true)
     {
         var pool = cards.All
             .Where(c => c.Collectible && c.CardClass is HeroClass or "NEUTRAL" && c.Type is "MINION" or "SPELL" && c.DbfId > 0)
@@ -54,11 +57,12 @@ public static class DeckCardsScene
         }
 
         var random = new Sequence(68);
-        var games = new List<GameRecord>(Games);
+        var games = new List<GameRecord>(count);
         var start = new DateTime(2026, 11, 2, 18, 0, 0, DateTimeKind.Local);
-        for (var g = 0; g < Games; g++)
+        for (var g = 0; g < count; g++)
         {
-            games.Add(Play(g, start.AddHours(g * 7), deck, code, random));
+            var game = Play(g, start.AddHours(g * 7), deck, code, random);
+            games.Add(cardData ? game : game with { Mulligan = null, CardsDrawn = null, CardsPlayed = null });
         }
 
         return DeckFamilies.Build(DeckFamilies.Versions(games), []).FirstOrDefault();

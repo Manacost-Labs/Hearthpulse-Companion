@@ -67,5 +67,19 @@ public sealed class DeckCardsSceneTests
     }
 
     [Fact]
+    public void A_few_games_or_games_without_card_data_are_the_same_games_cut_short_or_bare()
+    {
+        var cards = SceneCards();
+        var all = DeckCardsScene.Build(cards)!;
+        var few = DeckCardsScene.Build(cards, 4)!;
+        var bare = DeckCardsScene.Build(cards, 12, cardData: false)!;
+
+        Assert.Equal(all.Games.OrderBy(g => g.StartedAt).Take(4).Select(g => g.Key), few.Games.OrderBy(g => g.StartedAt).Select(g => g.Key));
+        Assert.Equal(4, DeckDetails.CardDataGames(few.Games));
+        Assert.Equal(12, bare.Games.Count);
+        Assert.Equal(0, DeckDetails.CardDataGames(bare.Games));
+    }
+
+    [Fact]
     public void Without_the_cards_for_the_deck_there_is_no_scene() => Assert.Null(DeckCardsScene.Build(CardDb.Empty));
 }

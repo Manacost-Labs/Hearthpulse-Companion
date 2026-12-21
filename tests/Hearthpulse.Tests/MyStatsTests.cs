@@ -427,5 +427,26 @@ public sealed class MyStatsBoardTests
         Assert.Equal("12.5k", minion.AttackText);
         Assert.Equal("9800", minion.HealthText);
         Assert.Equal("Cord Puller: 12,500 attack, 9,800 health", minion.Tip);
+        Assert.Equal(new Hearthpulse.Core.Battlegrounds.MinionFace("BG21_001", 12_500, 9800, true), minion.Face);
+    }
+
+    [Fact]
+    public void A_board_minion_face_built_from_cards_keeps_base_stats_and_printed_deathrattle()
+    {
+        var cards = Hearthpulse.Core.Cards.CardDb.FromCards([new Hearthpulse.Core.Cards.Card
+        {
+            Id = "BG21_001",
+            Name = "Cord Puller",
+            Type = "MINION",
+            Attack = 1,
+            Health = 1,
+            Mechanics = ["DEATHRATTLE"],
+        }]);
+        var face = Hearthpulse.Core.Battlegrounds.MinionFaces.Build(cards, "BG21_001", 5, 4, true, Hearthpulse.Core.Battlegrounds.FaceMarks.None);
+        var minion = new Hearthpulse.UI.Main.BoardMinionRow("BG21_001", "Cord Puller", 5, 4, Golden: true) { Face = face };
+
+        Assert.Equal(Hearthpulse.Core.Battlegrounds.StatTone.Buffed, minion.Face.AttackTone);
+        Assert.Equal(Hearthpulse.Core.Battlegrounds.StatTone.Buffed, minion.Face.HealthTone);
+        Assert.True(minion.Face.Has(Hearthpulse.Core.Battlegrounds.FaceMarks.Deathrattle));
     }
 }

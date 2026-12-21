@@ -4,9 +4,12 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.UI.Controls;
 using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Main;
 using Hearthpulse.UI.Main.Stats;
+using Hearthpulse.UI.Overlay;
 
 namespace Hearthpulse.Tests;
 
@@ -137,6 +140,73 @@ public sealed class StatsTemplatesTests
             var fullShown = full.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).ToList();
             Assert.Equal(["1st", "50 %"], fullShown.Select(t => t.Text));
             Assert.NotEqual(muted, (fullShown[0].Foreground as ISolidColorBrush)?.Color);
+        }
+        finally
+        {
+            window.Close();
+            Application.Current!.Styles.Remove(theme);
+            Dispatcher.UIThread.RunJobs();
+        }
+    });
+
+    [Theory]
+    [InlineData(WpfResources)]
+    [InlineData(AvaloniaResources)]
+    public void Final_board_hover_card_uses_minion_tokens_with_tip(string file)
+    {
+        var card = Keyed(Load(file), "BgHoverCard");
+        var tokens = card.Descendants().Where(e => e.Name.LocalName == "MinionToken").ToList();
+        var token = Assert.Single(tokens);
+        Assert.Equal("{Binding Face}", (string?)token.Attribute("Face"));
+        Assert.Contains(card.Descendants(), e => e.Name.LocalName == "UniformGrid" && (string?)e.Attribute("Columns") == "7");
+        Assert.Contains(card.Descendants(), e =>
+            e.Attributes().Any(a => a.Name.LocalName is "ToolTip" or "ToolTip.Tip" && a.Value == "{Binding Tip}")
+            && e.Attributes().Any(a => a.Name.LocalName == "Name" && a.Value == "{Binding Tip}"));
+        Assert.DoesNotContain("OverlayBadgeShade", card.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Avalonia_bg_hover_card_draws_seven_minion_tokens_and_fits_narrow_chart() => LocBindingTests.Headless.Run(() =>
+    {
+        var theme = PageRowsPanelAvaloniaTests.Theme();
+        var view = new BattlegroundsStatsView();
+        Assert.True(view.TryFindResource("BgHoverCard", out var template));
+        var board = Enumerable.Range(1, 7)
+            .Select(i => new BoardMinionRow($"BG21_00{i}", $"Minion {i}", i * 10, i * 12, i % 2 == 0)
+            {
+                Face = new MinionFace($"BG21_00{i}", i * 10, i * 12, i % 2 == 0) { BaseAttack = 2, BaseHealth = 3 },
+            })
+            .ToList();
+        var point = new BgGamePoint(7000, "7,000", "BG_HERO_01", "Hero", "1st", "Win", "+98", 98, "Today", board);
+        var chart = new StatsLineChart
+        {
+            Height = 250,
+            Axis = ChartAxis.Number,
+            HoverTemplate = (Avalonia.Controls.Templates.IDataTemplate)template!,
+            Points = [point],
+            HoverIndex = 0,
+        };
+        ((Panel)view.Content!).Children.Insert(0, chart);
+        var window = new Window { Width = 600, Height = 400, Content = view };
+        window.Resources["UiFont"] = FontFamily.Default;
+        window.Resources["DisplayFont"] = FontFamily.Default;
+        window.Show();
+        try
+        {
+            chart.Width = 352;
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+
+            var presenter = chart.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Single();
+            Assert.True(presenter.Bounds.Width <= 352.1, $"hover card {presenter.Bounds.Width}");
+
+            var tokens = presenter.GetVisualDescendants().OfType<MinionToken>().ToList();
+            Assert.Equal(7, tokens.Count);
+            Assert.Equal(board.Select(b => b.Face), tokens.Select(t => t.Face));
+
+            var cells = presenter.GetVisualDescendants().OfType<Panel>().Where(p => p.DataContext is BoardMinionRow).ToList();
+            Assert.Equal(7, cells.Count);
+            Assert.All(cells, c => Assert.Equal(((BoardMinionRow)c.DataContext!).Tip, ToolTip.GetTip(c)));
         }
         finally
         {

@@ -11,7 +11,6 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Appearance) -->
         <DockPanel Style="{StaticResource SettingsHead}">
             <Button Style="{StaticResource ResetButton}" Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Appearance}"
                     AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" />
@@ -46,7 +45,7 @@
             </StackPanel>
         </Border>
 
-        <!-- Accent swatches over the theme, and the custom theme's three hues -->
+        <!-- Accent swatches over the theme -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Accent.Title}" Size="13" />
@@ -111,7 +110,6 @@
             </StackPanel>
         </Border>
 
-        <!-- The main window: its size, density, corners and motion -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="13" />
@@ -158,7 +156,6 @@
             </StackPanel>
         </Border>
 
-        <!-- The hero art in every page's banner -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Background.Title}" Size="13" />

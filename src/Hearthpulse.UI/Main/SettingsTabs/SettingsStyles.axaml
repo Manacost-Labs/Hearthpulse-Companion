@@ -6,9 +6,7 @@
          per-group reset button. The WPF twin is SettingsLook.xaml (SettingsNavItem, SettingsCard, AdvancedToggle,
          ResetButton). -->
 
-    <!-- A section of the page in its list (MainView.axaml): the glyph, the name and under it what is inside
-         (SettingsNav.Glyph / Note); the open one on the selected plate with the accent bar, as the sidebar's page. As
-         tiles over a narrow page (the list's class tiles) the line under the name is left out. -->
+    <!-- A section in the page's list (MainView.axaml), drawn as the sidebar's page button -->
     <Style Selector="RadioButton.settingsNav">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -73,14 +71,11 @@
         <Setter Property="IsVisible" Value="False" />
     </Style>
 
-    <!-- A group of settings: the Graphite card (Border.card), the next one 16 under it. Its head: the title (Ornament,
-         Size 13) with the card's reset button at the right where it has one, then one cardNote line on what the card is
-         for; its rows under that: the label left, the control right. -->
+    <!-- A card of settings: an Ornament title (Size 13), one cardNote line (LocBindingTests.UxPolish), then the rows -->
     <Style Selector="Border.card.settingsCard">
         <Setter Property="Margin" Value="0,0,0,16" />
     </Style>
 
-    <!-- A section's head over its cards: its name, and at the right the reset of its settings where it has them -->
     <Style Selector="DockPanel.settingsHead">
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="Margin" Value="0,0,0,16" />

@@ -17,7 +17,6 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Stream) -->
         <DockPanel Style="{StaticResource SettingsHead}">
             <Button Style="{StaticResource ResetButton}" Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Stream}"
                     AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" />

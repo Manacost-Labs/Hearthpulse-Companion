@@ -27,12 +27,10 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
-        <!-- The section's head: its name (nothing here has a default to reset) -->
         <DockPanel Classes="settingsHead">
             <TextBlock Text="{i:Loc Settings.Tab.Account}" Classes="h2 settingsHeadTitle" />
         </DockPanel>
 
-        <!-- Who is signed in, the link to the site, signing in and out -->
         <Border Classes="card settingsCard">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Account.Title}" Size="13" />
@@ -159,7 +157,7 @@
             </StackPanel>
         </Border>
 
-        <!-- Signed in: what the site keeps for the account -->
+        <!-- Signed in -->
         <StackPanel IsVisible="{Binding AccountShowProfile}">
             <!-- Games to the profile on the site ("My statistics") -->
             <Border Classes="card settingsCard">

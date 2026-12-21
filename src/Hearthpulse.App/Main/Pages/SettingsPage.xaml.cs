@@ -119,8 +119,8 @@ public partial class SettingsPage : UserControl
     private void OnLayoutSize(object sender, SizeChangedEventArgs e) => Arrange(e.NewSize.Width < NarrowBelow);
 
     /// <summary>
-    /// Wide: the list in its 208 column, sticky beside the section. Narrow: four tiles a row over the section, the line
-    /// under each name left out; its cell is then only as tall as the tiles, so they stay in place.
+    /// Narrow: the section moves to the row under the tiles, so their cell is only as tall as they are and StickyHeader
+    /// leaves them in place.
     /// </summary>
     private void Arrange(bool narrow)
     {

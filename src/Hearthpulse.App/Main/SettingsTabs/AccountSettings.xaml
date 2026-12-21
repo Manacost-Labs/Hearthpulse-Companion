@@ -18,12 +18,10 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <!-- The section's head: its name (nothing here has a default to reset) -->
         <DockPanel Style="{StaticResource SettingsHead}">
             <TextBlock Text="{i:Loc Settings.Tab.Account}" Style="{StaticResource SettingsHeadTitle}" />
         </DockPanel>
 
-        <!-- Who is signed in, the link to the site, signing in and out -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Account.Title}" Size="13" />
@@ -155,7 +153,7 @@
             </StackPanel>
         </Border>
 
-        <!-- Signed in: what the site keeps for the account -->
+        <!-- Signed in -->
         <StackPanel Visibility="{Binding AccountShowProfile, Converter={StaticResource Vis}}">
             <!-- Games to the profile on the site ("My statistics") -->
             <Border Style="{StaticResource SettingsCard}">

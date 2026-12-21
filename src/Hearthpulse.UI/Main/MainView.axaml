@@ -521,8 +521,8 @@
                             <ColumnDefinition Width="*" MaxWidth="780" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- The list's cell is as tall as the open section, so the list stops at its end -->
-                        <Panel Name="SettingsNavCell">
+                        <!-- StickyHeader moves the list within this cell, as tall as the open section: the list stops at its end -->
+                        <Panel>
                             <UniformGrid Name="SettingsNavList" Classes="fixed" Columns="1" VerticalAlignment="Top" c:StickyHeader.IsEnabled="True" AutomationProperties.Name="{i:Loc Settings.Nav.Name}">
                                 <RadioButton Name="SettingsTabGeneral" Classes="settingsNav" Content="{i:Loc Settings.Tab.General}" GroupName="SettingsTab" Tag="General" IsChecked="True"
                                              st:SettingsNav.Glyph="&#xF08BB;" st:SettingsNav.Note="{i:Loc Settings.Nav.General}" AutomationProperties.HelpText="{i:Loc Settings.Nav.General}" Click="OnSettingsNavClick" />

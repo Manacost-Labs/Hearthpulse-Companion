@@ -13,8 +13,8 @@
              xmlns:st="using:Hearthpulse.UI.Main.SettingsTabs"
              x:Class="Hearthpulse.UI.Main.SettingsTabs.TrackerSettings"
              x:DataType="m:MainViewModel">
-    <!-- Settings, Tracker (labelled Counters): a card for the in-game counters and one for the mulligan guide; the deck
-         tracker's switches are on the Overlay tab. Same tree as the WPF TrackerSettings.xaml. -->
+    <!-- Settings, Tracker (labelled Counters): the in-game counters and the mulligan guide; the deck tracker's switches are
+         on the Overlay tab. Same tree as the WPF TrackerSettings.xaml. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -26,7 +26,6 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
-        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Tracker) -->
         <DockPanel Classes="settingsHead">
             <Button Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}"
                     AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" Command="{Binding ResetSettingsGroup}"

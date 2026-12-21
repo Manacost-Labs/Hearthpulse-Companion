@@ -25,7 +25,6 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
-        <!-- The section's head: its name (nothing here has a default to reset) -->
         <DockPanel Classes="settingsHead">
             <TextBlock Text="{i:Loc Settings.Tab.Data}" Classes="h2 settingsHeadTitle" />
         </DockPanel>
@@ -59,7 +58,6 @@
             </StackPanel>
         </Border>
 
-        <!-- The data folder: past games read from the logs, the folder itself and what it keeps -->
         <Border Classes="card settingsCard">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Data.Title}" Size="13" />

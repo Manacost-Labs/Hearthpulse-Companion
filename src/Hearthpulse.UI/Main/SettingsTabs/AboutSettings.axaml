@@ -39,7 +39,6 @@
         </Style>
     </UserControl.Styles>
     <StackPanel>
-        <!-- The section's head: its name (nothing here has a default to reset) -->
         <DockPanel Classes="settingsHead">
             <TextBlock Text="{i:Loc Settings.Tab.About}" Classes="h2 settingsHeadTitle" />
         </DockPanel>
@@ -100,7 +99,6 @@
             </StackPanel>
         </Border>
 
-        <!-- What the app reads, credits, data sources and licences -->
         <Border Classes="card settingsCard">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.About.LegalTitle}" Size="13" />

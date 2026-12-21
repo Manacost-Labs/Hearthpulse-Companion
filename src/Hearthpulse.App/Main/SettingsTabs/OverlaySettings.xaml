@@ -19,14 +19,12 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Overlay: the overlay and every panel) -->
         <DockPanel Style="{StaticResource SettingsHead}">
             <Button Style="{StaticResource ResetButton}" CommandParameter="{x:Static core:SettingsGroups.Overlay}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
                     Command="{Binding ResetSettingsGroup}" />
             <TextBlock Text="{i:Loc Settings.Tab.Overlay}" Style="{StaticResource SettingsHeadTitle}" />
         </DockPanel>
 
-        <!-- The overlay itself: on or off, and how every panel looks -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel DataContext="{Binding Settings}">
                 <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Size="13" />
@@ -132,8 +130,7 @@
             </StackPanel>
         </Border>
 
-        <!-- The panels' switches, a card for each kind of game. The deck tracker's panels are overlay panels too: their card
-             comes first here, not on a tab of its own (G-1) -->
+        <!-- The deck tracker's panels are overlay panels too: their card comes first here, not on a tab of its own (G-1) -->
         <StackPanel x:Name="OverlayPanelSwitches" DataContext="{Binding Settings}">
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel x:Name="TrackerPanelSwitches">
@@ -275,7 +272,6 @@
         </Border>
         </StackPanel>
 
-        <!-- Where the panels sit: moving them in the game, and the leaderboard's calibration under "Advanced" -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel DataContext="{Binding Settings}">
                 <c:Ornament Text="{i:Loc Settings.Layout.Title}" Size="13" />

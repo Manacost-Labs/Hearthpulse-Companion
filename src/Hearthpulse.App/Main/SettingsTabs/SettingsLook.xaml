@@ -11,9 +11,7 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <!-- A section of the page in its list (SettingsPage.xaml): the glyph, the name and under it what is inside
-         (SettingsNav.Glyph / Note); the open one on the selected plate with the accent bar, as the sidebar's page. As
-         tiles over a narrow page (SettingsNav.Compact) the line under the name is left out. -->
+    <!-- A section in the page's list (SettingsPage.xaml), drawn as the sidebar's page button -->
     <Style x:Key="SettingsNavItem" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -79,14 +77,11 @@
         </Setter>
     </Style>
 
-    <!-- A group of settings: the Graphite card, the next one 16 under it. Its head: the title (Ornament, Size 13) with the
-         card's reset button at the right where it has one, then one CardNote line on what the card is for; its rows
-         under that: the label left, the control right. -->
+    <!-- A card of settings: an Ornament title (Size 13), one CardNote line (UxPolishContractTests), then the rows -->
     <Style x:Key="SettingsCard" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Margin" Value="0,0,0,16" />
     </Style>
 
-    <!-- A section's head over its cards: its name, and at the right the reset of its settings where it has them -->
     <Style x:Key="SettingsHead" TargetType="DockPanel">
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="Margin" Value="0,0,0,16" />

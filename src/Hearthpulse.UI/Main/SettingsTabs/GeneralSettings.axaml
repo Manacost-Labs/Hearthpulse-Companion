@@ -25,7 +25,6 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
-        <!-- The section's head: its name and the reset of its settings (SettingsGroups.General) -->
         <DockPanel Classes="settingsHead">
             <Button Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}"
                     AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" Command="{Binding ResetSettingsGroup}"
@@ -33,7 +32,6 @@
             <TextBlock Text="{i:Loc Settings.Tab.General}" Classes="h2 settingsHeadTitle" />
         </DockPanel>
 
-        <!-- The language first, then how the app updates, starts and closes -->
         <Border Classes="card settingsCard">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.App.Title}" Size="13" />

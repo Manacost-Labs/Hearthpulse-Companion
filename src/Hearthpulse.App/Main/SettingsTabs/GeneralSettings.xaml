@@ -17,14 +17,12 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <!-- The section's head: its name and the reset of its settings (SettingsGroups.General) -->
         <DockPanel Style="{StaticResource SettingsHead}">
             <Button Style="{StaticResource ResetButton}" Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.General}"
                     AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" />
             <TextBlock Text="{i:Loc Settings.Tab.General}" Style="{StaticResource SettingsHeadTitle}" />
         </DockPanel>
 
-        <!-- The language first, then how the app updates, starts and closes -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.App.Title}" Size="13" />

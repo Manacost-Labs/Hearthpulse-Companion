@@ -16,7 +16,6 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <!-- The section's head: its name (nothing here has a default to reset) -->
         <DockPanel Style="{StaticResource SettingsHead}">
             <TextBlock Text="{i:Loc Settings.Tab.Data}" Style="{StaticResource SettingsHeadTitle}" />
         </DockPanel>
@@ -53,7 +52,6 @@
             </StackPanel>
         </Border>
 
-        <!-- The data folder: past games read from the logs, the folder itself and what it keeps -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Data.Title}" Size="13" />

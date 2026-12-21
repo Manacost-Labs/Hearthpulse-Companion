@@ -19,7 +19,6 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
-        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Appearance) -->
         <DockPanel Classes="settingsHead">
             <Button Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}"
                     AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" Command="{Binding ResetSettingsGroup}"
@@ -54,7 +53,7 @@
             </StackPanel>
         </Border>
 
-        <!-- Accent swatches over the theme, and the custom theme's three hues -->
+        <!-- Accent swatches over the theme -->
         <Border Classes="card settingsCard">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Accent.Title}" Size="13" />
@@ -107,7 +106,6 @@
             </StackPanel>
         </Border>
 
-        <!-- The main window: its size, density, corners and motion -->
         <Border Classes="card settingsCard">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="13" />
@@ -145,7 +143,6 @@
             </StackPanel>
         </Border>
 
-        <!-- The hero art in every page's banner -->
         <Border Classes="card settingsCard">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Background.Title}" Size="13" />

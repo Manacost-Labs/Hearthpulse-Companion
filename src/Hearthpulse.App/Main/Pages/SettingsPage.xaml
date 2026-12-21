@@ -27,8 +27,8 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- The list's cell is as tall as the open section, so the list stops at its end -->
-            <Grid x:Name="SettingsNavCell">
+            <!-- StickyHeader moves the list within this cell, as tall as the open section: the list stops at its end -->
+            <Grid>
                 <UniformGrid x:Name="SettingsNavList" Columns="1" VerticalAlignment="Top" c:StickyHeader.IsEnabled="True"
                              ButtonBase.Click="OnNavClick" AutomationProperties.Name="{i:Loc Settings.Nav.Name}">
                     <RadioButton x:Name="SettingsTabGeneral" Style="{StaticResource SettingsNavItem}" Content="{i:Loc Settings.Tab.General}" GroupName="SettingsTab" Tag="General"
@@ -55,10 +55,7 @@
                 <st:SettingsSearchBox x:Name="SettingsSearchBar" />
 
                 <!-- The sections, each built when first shown (the others in the background once the page is drawn), in the
-                     list's order: General (language, app, shortcuts), Appearance (theme, accent, interface, page background),
-                     Overlay (what is drawn over the game, its look, panel layout), Tracker (counters and mulligan), Stream
-                     (streamer mode and the OBS windows), Account (the hearthpulse.net sign-in), Data (what is sent, the data
-                     folder, where the numbers come from), About (version, updates, licences). SettingsPage.xaml.cs -->
+                     list's order (SettingsPage.xaml.cs) -->
                 <StackPanel x:Name="SettingsTabsArea" i:Motion.RevealOnShow="True" Visibility="{Binding SettingsSearching, Converter={StaticResource Vis}, ConverterParameter=!}" />
             </StackPanel>
         </Grid>

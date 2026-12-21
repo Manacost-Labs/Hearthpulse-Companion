@@ -46,9 +46,8 @@ public partial class MainView
     private void OnSettingsLayoutSize(object? sender, SizeChangedEventArgs e) => ArrangeSettings(e.NewSize.Width < SettingsNarrowBelow);
 
     /// <summary>
-    /// Wide: the list in its 208 column, sticky beside the section. Narrow: four tiles a row over the section, the line
-    /// under each name left out; its cell is then only as tall as the tiles, so they stay in place. Same as the WPF
-    /// SettingsPage.Arrange.
+    /// Narrow: the section moves to the row under the tiles, so their cell is only as tall as they are and StickyHeader
+    /// leaves them in place. WPF twin: SettingsPage.Arrange.
     /// </summary>
     private void ArrangeSettings(bool narrow)
     {

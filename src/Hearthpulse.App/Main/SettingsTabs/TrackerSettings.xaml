@@ -12,13 +12,12 @@
              xmlns:pg="clr-namespace:Hearthpulse.App.Main.Pages"
              xmlns:st="clr-namespace:Hearthpulse.App.Main.SettingsTabs"
              xmlns:core="clr-namespace:Hearthpulse.Core;assembly=Hearthpulse.Core">
-    <!-- Settings, Tracker (labelled Counters): a card for the in-game counters and one for the mulligan guide; the deck
-         tracker's switches are on the Overlay tab. Same tree as the Avalonia TrackerSettings.axaml. -->
+    <!-- Settings, Tracker (labelled Counters): the in-game counters and the mulligan guide; the deck tracker's switches are
+         on the Overlay tab. Same tree as the Avalonia TrackerSettings.axaml. -->
     <UserControl.Resources>
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Tracker) -->
         <DockPanel Style="{StaticResource SettingsHead}">
             <Button Style="{StaticResource ResetButton}" Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Tracker}"
                     AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" />

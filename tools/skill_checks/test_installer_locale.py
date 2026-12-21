@@ -43,3 +43,24 @@ class SetupTextTests(unittest.TestCase):
                 for host in ("hearthpulse.net/replay-assets", "cdn.hearthpulse.net", "api.hs-manacost.ru"):
                     self.assertIn(host, note)
                 self.assertIn("180", note)
+
+    def test_setup_waits_for_the_installed_copy_only(self):
+        script = (installer / "windows/hearthpulse.nsi").read_text(encoding="utf-8-sig")
+        self.assertNotIn("taskkill", script.lower())
+        self.assertEqual(2, script.count("!insertmacro RequireAppClosed"))
+        guard = script.split("!macro RequireAppClosed\n", 1)[1].split("!macroend", 1)[0]
+        self.assertIn('CreateFileW(w "$INSTDIR\\${APP_EXE}"', guard)
+        self.assertIn("CloseHandle", guard)
+        self.assertIn("/SD IDCANCEL", guard)
+        self.assertIn("SetErrorLevel 1", guard)
+        self.assertIn("Abort", guard)
+
+    def test_uninstaller_checks_each_extra_path_before_use(self):
+        script = (installer / "windows/hearthpulse.nsi").read_text(encoding="utf-8-sig")
+        section = script.split('Section "un.$(UnSecAppName)"', 1)[1].split("SectionEnd", 1)[0]
+        self.assertIn("Call un.RemoveRecordedPath", section)
+        self.assertNotIn('Delete "$INSTDIR\\$1"', section)
+        check = script.split("Function un.RemoveRecordedPath\n", 1)[1].split("FunctionEnd", 1)[0]
+        self.assertIn("GetFileAttributesW", check)
+        self.assertIn("0x400", check)
+        self.assertNotIn("RMDir /r", check)

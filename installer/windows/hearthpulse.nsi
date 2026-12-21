@@ -176,9 +176,9 @@ LangString UnSecDataName ${LANG_RUSSIAN} "История матчей и нас�
 LangString UnSecDataDesc ${LANG_ENGLISH} "Also deletes your recorded games, settings and cached card art. Leave unticked to keep them for a later reinstall."
 LangString UnSecDataDesc ${LANG_ITALIAN} "Elimina anche le partite registrate, le impostazioni e le immagini in cache. Lascia deselezionato per conservarle."
 LangString UnSecDataDesc ${LANG_RUSSIAN} "Удалить также записи игр, настройки и кэш изображений. Оставьте флажок снятым, чтобы сохранить их."
-LangString ClosingApp ${LANG_ENGLISH} "Closing Hearthpulse…"
-LangString ClosingApp ${LANG_ITALIAN} "Chiusura di Hearthpulse…"
-LangString ClosingApp ${LANG_RUSSIAN} "Закрываем Hearthpulse…"
+LangString AppInUse ${LANG_ENGLISH} "Setup cannot replace the installed copy. Close Hearthpulse and choose Retry. If it is already closed, check that you can write to the installation folder."
+LangString AppInUse ${LANG_ITALIAN} "Impossibile modificare la copia installata. Chiudi Hearthpulse e scegli Riprova. Se è già chiuso, controlla di poter scrivere nella cartella di installazione."
+LangString AppInUse ${LANG_RUSSIAN} "Файлы программы заняты или недоступны. Закройте Hearthpulse и нажмите «Повторить». Если приложение уже закрыто, проверьте доступ к папке установки."
 LangString Needs64Bit ${LANG_ENGLISH} "Hearthpulse needs 64-bit Windows 10 or 11.$\r$\n$\r$\nThis PC runs 32-bit Windows, so Hearthpulse cannot run on it."
 LangString Needs64Bit ${LANG_ITALIAN} "Hearthpulse richiede Windows 10 o 11 a 64 bit.$\r$\n$\r$\nQuesto PC usa Windows a 32 bit, quindi Hearthpulse non può funzionare."
 LangString Needs64Bit ${LANG_RUSSIAN} "Для Hearthpulse нужна 64-разрядная версия Windows 10 или 11. На этом компьютере установлена 32-разрядная Windows."
@@ -194,14 +194,20 @@ LangString ReceiptFailed ${LANG_ITALIAN} "Impossibile salvare l'elenco dei file 
 LangString ReceiptFailed ${LANG_RUSSIAN} "Не удалось сохранить список файлов для удаления. Проверьте свободное место и закройте программы, которые используют папку установки. Затем нажмите «Повторить»."
 
 ; ---- Helpers -------------------------------------------------------------------------------
-!macro CloseApp
-  DetailPrint "$(ClosingApp)"
-  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM "${APP_EXE}"'
-  Pop $0
-  ; Only when a copy was running (0); 128 means none was, as when an update installs after the app has closed.
-  ${If} $0 == 0
-    Sleep 800
-  ${EndIf}
+; The updater waits for its own process. For a manual install or uninstall, check only the target
+; executable. Another portable or preview instance can be recording a match in a different folder.
+!macro RequireAppClosed
+  checkTarget:
+    IfFileExists "$INSTDIR\${APP_EXE}" 0 targetAvailable
+    ; GENERIC_WRITE, exclusive, OPEN_EXISTING. Never create or truncate the file.
+    System::Call 'kernel32::CreateFileW(w "$INSTDIR\${APP_EXE}", i 0x40000000, i 0, p 0, i 3, i 0, p 0) p .r0'
+    ${If} $0 == -1
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(AppInUse)" /SD IDCANCEL IDRETRY checkTarget
+      SetErrorLevel 1
+      Abort
+    ${EndIf}
+    System::Call 'kernel32::CloseHandle(p r0)'
+  targetAvailable:
 !macroend
 
 ; Each full setup replaces the old uninstaller. Save the exact player names alongside delta
@@ -246,6 +252,55 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 
+; The delta list is kept across upgrades and can outlive the version that wrote it.
+; $0 is the open list, $1 a complete line. Reject an empty, absolute or ambiguous component,
+; a wildcard, an alternate stream and any reparse point. Directory entries end with a slash.
+Function un.RemoveRecordedPath
+  StrLen $2 $1
+  ${If} $2 == 0
+  ${OrIf} $2 > 201
+    Return
+  ${EndIf}
+  StrCpy $3 0
+  StrCpy $5 ""
+  StrCpy $7 "\"
+  nextLetter:
+    StrCpy $4 $1 1 $3
+    ${If} $4 == ""
+      ${If} $7 == "\"
+        RMDir "$INSTDIR\$5"
+        Return
+      ${EndIf}
+      Goto checkPart
+    ${EndIf}
+    StrCmp $4 ":" skipPath
+    StrCmp $4 "/" skipPath
+    StrCmp $4 "*" skipPath
+    StrCmp $4 "?" skipPath
+    ${If} $7 == "\"
+      StrCmp $4 "\" skipPath
+      StrCmp $4 " " skipPath
+    ${EndIf}
+    StrCmp $4 "\" checkPart
+    Goto appendLetter
+  checkPart:
+    StrCmp $7 "." skipPath
+    StrCmp $7 " " skipPath
+    System::Call 'kernel32::GetFileAttributesW(w "$INSTDIR\$5") i .r6'
+    IntOp $6 $6 & 0x400 ; FILE_ATTRIBUTE_REPARSE_POINT, also set for INVALID_FILE_ATTRIBUTES
+    StrCmp $6 0 0 skipPath
+    ${If} $4 == ""
+      Delete "$INSTDIR\$5"
+      Return
+    ${EndIf}
+  appendLetter:
+    StrCpy $5 "$5$4"
+    StrCpy $7 $4
+    IntOp $3 $3 + 1
+    Goto nextLetter
+  skipPath:
+FunctionEnd
+
 Function un.onInit
   !insertmacro MUI_UNGETLANGUAGE
 FunctionEnd
@@ -253,7 +308,7 @@ FunctionEnd
 ; ---- Install -------------------------------------------------------------------------------
 Section "$(SecAppName)" SecApp
   SectionIn RO
-  !insertmacro CloseApp
+  !insertmacro RequireAppClosed
   SetOutPath "$INSTDIR"
   Call RecordPlayerFiles
   ; Debug symbols that 0.13.0 and earlier installed; the build no longer ships them and the uninstall list skips them.
@@ -298,7 +353,7 @@ SectionEnd
 ; ---- Uninstall -----------------------------------------------------------------------------
 Section "un.$(UnSecAppName)" UnSecApp
   SectionIn RO
-  !insertmacro CloseApp
+  !insertmacro RequireAppClosed
   Delete "$DESKTOP\Hearthpulse.lnk"
   Delete "$SMPROGRAMS\Hearthpulse.lnk"
   DeleteRegValue HKCU "${RUN_KEY}" "Hearthpulse"
@@ -314,22 +369,17 @@ Section "un.$(UnSecAppName)" UnSecApp
       ${If} ${Errors}
         ${ExitDo}
       ${EndIf}
+      ; Both writers append a newline. A partial write or an oversized line is not a path.
       StrCpy $2 $1 1 -1
-      ${If} $2 == "$\n"
-        StrCpy $1 $1 -1
+      ${If} $2 != "$\n"
+        ${ExitDo}
       ${EndIf}
+      StrCpy $1 $1 -1
       StrCpy $2 $1 1 -1
       ${If} $2 == "$\r"
         StrCpy $1 $1 -1
       ${EndIf}
-      ${If} $1 != ""
-        StrCpy $2 $1 1 -1
-        ${If} $2 == "\"
-          RMDir "$INSTDIR\$1"
-        ${Else}
-          Delete "$INSTDIR\$1"
-        ${EndIf}
-      ${EndIf}
+      Call un.RemoveRecordedPath
     ${Loop}
     FileClose $0
   ${EndIf}

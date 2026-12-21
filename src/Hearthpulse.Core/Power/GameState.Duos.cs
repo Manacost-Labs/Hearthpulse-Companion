@@ -11,7 +11,9 @@ public sealed partial class GameState
     private int _announcedFighter;
     private int _pendingPortrait;
     private bool _duosCombat;
-    private Dictionary<int, string?>? _duosLocalCards;
+    private int _duosLeg;
+    private readonly record struct LocalCard(string CardId, bool OnBoard = false, int? PendingReward = null);
+    private Dictionary<int, LocalCard?>? _duosLocalCards;
 
     internal Entity? LocalLobbyHero
     {
@@ -43,31 +45,47 @@ public sealed partial class GameState
             return;
         }
 
+        if (entity == _tavernHero && !entity.InPlay) _duosLeg++;
         var changed = from is not (null or "" or "0");
         var local = entity.Controller == LocalPlayerId;
+        var onBoard = entity.InPlay && entity.IsMinion;
         var switching = _duosCombat || (Turn > 0 && Turn % 2 == 0);
         // A card can first appear in SETASIDE, before either board shows it. A known
         // tavern card keeps its owner when parked. A new one must not inherit the next fighter.
         var parked = switching && local && entity.Zone == "SETASIDE";
-        if (!entity.InHand && !(switching && changed) && !parked && !(entity.InPlay && entity.IsMinion && local)) return;
+        if (!entity.InHand && !(switching && changed) && !parked && !(onBoard && local)
+            && _duosLocalCards?.ContainsKey(entity.Id) != true) return;
         var cards = _duosLocalCards ??= new();
         var known = cards.TryGetValue(entity.Id, out var card);
+        var current = new LocalCard(entity.CardId, onBoard);
         if (!local || (switching && changed))
         {
             cards[entity.Id] = null;
         }
+        else if (card is { PendingReward: { } leg } reward)
+        {
+            // Some effects create the reward in SETASIDE before sending it to the hand.
+            // The same fighter and card must be confirmed at both ends of that move.
+            if (leg != _duosLeg || !_duosCombat || !LocalFighterConfirmed || reward.CardId != entity.CardId)
+                cards[entity.Id] = null;
+            else if (!parked)
+                cards[entity.Id] = entity.InHand ? current : null;
+        }
         else if (!switching)
         {
-            if (!known || card is not null || (changed && entity.InHand)) cards[entity.Id] = entity.CardId;
+            if (!known || card is not null || (changed && entity.InHand)) cards[entity.Id] = current;
         }
         else if (known)
         {
-            // A confirmed card can transform as soon as the tavern appears, before TURN.
-            if (card is not null) cards[entity.Id] = !_duosCombat || card == entity.CardId ? entity.CardId : null;
+            // A visible minion can turn golden on the table. A replacement in a private
+            // zone cannot inherit that trust. The tavern can reappear before TURN.
+            if (card is { } ours)
+                cards[entity.Id] = !_duosCombat || ours.CardId == entity.CardId || (ours.OnBoard && onBoard) ? current : null;
         }
         else
         {
-            cards[entity.Id] = _duosCombat && entity.InHand && LocalFighterConfirmed ? entity.CardId : null;
+            cards[entity.Id] = _duosCombat && LocalFighterConfirmed && (entity.InHand || parked)
+                ? new LocalCard(entity.CardId, PendingReward: parked ? _duosLeg : null) : null;
         }
     }
 
@@ -77,7 +95,7 @@ public sealed partial class GameState
     {
         if (!IsDuos || _duosCombat || Turn % 2 != 1 || LocalPlayerId <= 0
             || source is not { InHand: true } || source.Controller != LocalPlayerId) return;
-        (_duosLocalCards ??= new())[source.Id] = source.CardId;
+        (_duosLocalCards ??= new())[source.Id] = new LocalCard(source.CardId);
     }
 
     internal bool VisibleLocalHand(Entity card)
@@ -87,7 +105,7 @@ public sealed partial class GameState
         if (_duosLocalCards is null || !_duosLocalCards.TryGetValue(card.Id, out var known)) return !_duosCombat;
         // In the tavern CHANGE_ENTITY writes its new type before the reveal completes.
         // Keep the replay id for a transformation of a known local card, never a hidden one.
-        return known is not null && (!_duosCombat || known == card.CardId);
+        return known is { PendingReward: null } ours && (!_duosCombat || ours.CardId == card.CardId);
     }
 
     // PLAYER_ID is a lobby slot, which can differ from CONTROLLER. Only fall back to the latter for
@@ -197,6 +215,7 @@ public sealed partial class GameState
         GameTag.HeroEntity or GameTag.BaconDuoTeammatePlayerId => entity == LocalPlayerEntity,
         GameTag.BaconDuoTeamId => entity == LocalHero || entity == LocalPlayerEntity || entity == _tavernHero,
         GameTag.PlayerId => entity == LocalHero,
+        GameTag.Zone => _duosCombat && entity.IsHero && entity == LocalHero,
         _ => false,
     };
 
@@ -222,6 +241,7 @@ public sealed partial class GameState
         {
             if (tag == GameTag.Turn)
             {
+                _duosLeg++;
                 _pendingPortrait = _announcedFighter = _fighter = 0;
                 _duosCombat = Turn > 0 && Turn % 2 == 0;
                 if (_duosCombat) RememberTavernHero();
@@ -235,6 +255,7 @@ public sealed partial class GameState
             else if ((tag == GameTag.BoardVisualState && entity.GetInt(tag) == 1)
                 || (tag == GameTag.BaconInCombatPhase && entity.GetInt(tag) == 0))
             {
+                _duosLeg++;
                 _duosCombat = false;
             }
 
@@ -242,6 +263,8 @@ public sealed partial class GameState
         }
 
         if (Turn <= 0 || Turn % 2 != 0 || LocalPlayerEntity is not { } local) return;
+        if ((entity == local && tag is GameTag.HeroEntity or GameTag.CurrentCombatPlayerId)
+            || (entity == _tavernHero && tag == GameTag.PlayerId)) _duosLeg++;
         if (tag == GameTag.PlayerId && entity == _tavernHero && _tavernPlayerId == 0
             && entity.GetInt(tag) is > 0 and var restored && restored != TeammateId)
         {

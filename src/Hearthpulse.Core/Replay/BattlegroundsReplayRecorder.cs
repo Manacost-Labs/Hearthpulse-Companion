@@ -284,7 +284,7 @@ public sealed partial class BattlegroundsReplayRecorder
 
         // Some logs omit both phase tags but still name the first fighter. Only a Duos combat can do this.
         if (!_combat && tag is GameTag.CurrentCombatPlayerId or GameTag.HeroEntity or GameTag.PlayerId
-            or GameTag.BaconDuoTeamId or GameTag.BaconDuoTeammatePlayerId
+            or GameTag.BaconDuoTeamId or GameTag.BaconDuoTeammatePlayerId or GameTag.Zone
             && game.DuosCombatSignal(entity, tag))
         {
             BeginCombat(game);
@@ -395,6 +395,7 @@ public sealed partial class BattlegroundsReplayRecorder
     {
         var depth = game.OpenBlocks.Count;
         _base = Math.Min(_base, depth);
+        _combatBlockBase = Math.Min(_combatBlockBase, depth);
         if (_heroAttack is { } attack && depth <= attack.Depth)
         {
             _heroAttack = null;

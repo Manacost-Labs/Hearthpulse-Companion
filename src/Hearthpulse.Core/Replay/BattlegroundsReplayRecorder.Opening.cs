@@ -11,6 +11,7 @@ public sealed partial class BattlegroundsReplayRecorder
     private readonly HashSet<string> _openingLines = new(ReferenceEqualityComparer.Instance);
     private int _openingStart;
     private bool _ownAttackSeen;
+    private int _combatBlockBase;
 
     // An attack by a known tavern minion identifies its own board. Any later summons
     // from that board's effects also belong to that leg, even after the attacker dies.
@@ -24,9 +25,12 @@ public sealed partial class BattlegroundsReplayRecorder
     private bool FromOurAttack(GameState game)
     {
         if (!_ownAttackSeen) return false;
-        foreach (var block in game.OpenBlocks)
+        // A tavern PLAY can be missing its BLOCK_END. Only blocks opened in this
+        // combat, above the latest known top level, can identify a summon.
+        var first = Math.Max(_base, _combatBlockBase);
+        for (var i = game.OpenBlocks.Count - 1; i >= first; i--)
         {
-            if (block.Source is { IsMinion: true } source && _ourCards.ContainsKey(source.Id)) return true;
+            if (game.OpenBlocks[i].Source is { IsMinion: true } source && _ourCards.ContainsKey(source.Id)) return true;
         }
 
         return false;

@@ -197,6 +197,7 @@ public sealed partial class BattlegroundsReplayRecorder
         if (game.IsDuos)
         {
             _ownAttackSeen = false;
+            _combatBlockBase = game.OpenBlocks.Count;
             _lastDuoFight = game.BattlegroundsTurn;
             foreach (var (id, card) in _shown)
             {

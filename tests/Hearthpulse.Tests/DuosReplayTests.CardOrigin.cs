@@ -108,20 +108,97 @@ public sealed partial class DuosReplayTests
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Completing_the_current_portrait_can_open_a_fight_without_phase_tags(bool portraitFirst)
+    [InlineData(true, "PLAY")]
+    [InlineData(false, "PLAY")]
+    [InlineData(true, "SETASIDE")]
+    [InlineData(false, "SETASIDE")]
+    public void Completing_the_current_portrait_can_open_a_fight_without_phase_tags(bool portraitFirst, string initial)
     {
         var (_, recorder, tracker) = Play([.. HdtSetup(), Game("TURN", 2), Tag(10, "ZONE", "SETASIDE"),
             .. portraitFirst ? new[] { Player("HERO_ENTITY", 121) } : Array.Empty<string>(),
-            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5", "BACON_DUO_TEAM_ID=1"),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, initial, "HERO", "HEALTH=30", "PLAYER_ID=5", "BACON_DUO_TEAM_ID=1"),
             .. portraitFirst ? Array.Empty<string>() : new[] { Player("HERO_ENTITY", 121) },
+            Tag(121, "ZONE", "PLAY"),
             Tag(3, "BACON_CURRENT_COMBAT_PLAYER_ID", 4), .. Entity(110, "BG20_HERO_102", Bob, "PLAY", "HERO", "PLAYER_ID=4", "HEALTH=30"),
             .. Entity(120, "BG25_011", Me, "PLAY", "MINION", "ZONE_POSITION=1"),
             Start("ATTACK", 120), End, Start("ATTACK", 121), Tag(110, "DAMAGE", 5), End, Game("TURN", 3)]);
         Assert.Equal(5, Assert.Single(tracker.Combats).DamageDealt);
+        Assert.Single(recorder.Events, e => e.StartsWith("F ", StringComparison.Ordinal));
         Assert.Contains("f WIN 0 5", recorder.Events);
         Assert.Contains(recorder.Events, e => e.Contains(" P PLAY 1 BG25_011 ", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(101, true)]
+    [InlineData(130, true)]
+    [InlineData(130, false)]
+    public void An_unclosed_tavern_block_cannot_claim_the_next_fighters_board(int source, bool steps)
+    {
+        var setup = CombatSetup();
+        // A tavern activation or a play with a choice can lack BLOCK_END.
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. setup.TakeWhile(line => line != Game("TURN", 2)),
+            .. Entity(130, "BG26_146", Me, "HAND", "MINION", "ZONE_POSITION=1"),
+            Start("PLAY", source), Tag(130, "ZONE", "PLAY"), Tag(130, "ZONE_POSITION", 2),
+            .. setup.SkipWhile(line => line != Game("TURN", 2))
+                .Where(line => steps || (line != Game("STEP", "MAIN_READY") && line != Game("STEP", "MAIN_START"))),
+            Start("ATTACK", 101), Game("PROPOSED_DEFENDER", 111), End,
+            Start("TRIGGER", 101), .. Entity(123, "BG32_330", Me, "PLAY", "MINION", "ZONE_POSITION=3"), End,
+            Start("DEATHS", 1), Tag(101, "ZONE", "GRAVEYARD"), Tag(123, "ZONE", "GRAVEYARD"), Tag(130, "ZONE", "GRAVEYARD"), End,
+            Tag(10, "ZONE", "SETASIDE"), .. Entity(120, "BG25_011", Me, "PLAY", "MINION", "ZONE_POSITION=1"),
+            Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner), Start("ATTACK", 120), End, Game("TURN", 3)]);
+        Assert.Contains(recorder.Events, e => e.Contains(" L PLAY 3 BG32_330 ", StringComparison.Ordinal));
+        Assert.Contains(recorder.Events, e => e.Contains(" P PLAY 1 BG25_011 ", StringComparison.Ordinal));
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" L PLAY 1 BG25_011 ", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("ours", true)]
+    [InlineData("partner", false)]
+    [InlineData("handoff", false)]
+    [InlineData("changed", false)]
+    [InlineData("roundtrip", false)]
+    [InlineData("transferred", false)]
+    [InlineData("minion", true)]
+    public void A_reward_created_in_setaside_follows_its_fighter_into_hand(string origin, bool visible)
+    {
+        var minion = origin == "minion";
+        var original = minion ? "BG34_637t" : "BG20_GEM";
+        var (game, recorder, tracker) = Play([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. CombatSetup(), Player("BACON_CURRENT_COMBAT_PLAYER_ID", origin == "partner" ? Partner : Me),
+            Start("TRIGGER", 101), .. Entity(171, original, Me, "SETASIDE", minion ? "MINION" : "SPELL"),
+            .. origin == "changed" ? new[] { "DebugPrintPower() - CHANGE_ENTITY - Updating Entity=171 CardID=BG34_689" } : Array.Empty<string>(),
+            .. origin == "transferred" ? new[] { Tag(171, "CONTROLLER", Partner), Tag(171, "CONTROLLER", Me) } : Array.Empty<string>(),
+            .. origin is "handoff" or "roundtrip" ? new[] { Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner) } : Array.Empty<string>(),
+            .. origin == "roundtrip" ? new[] { Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me) } : Array.Empty<string>(),
+            Tag(171, "ZONE", "HAND"), Tag(171, "ZONE_POSITION", 2), End, Game("TURN", 3), Tag(171, "ZONE_POSITION", 1)]);
+        var card = origin == "changed" ? "BG34_689" : original;
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        Assert.Equal(visible, shared.Split('\n').Any(line => line.Contains(" L HAND ", StringComparison.Ordinal)
+            && line.Contains($" {card} ", StringComparison.Ordinal)));
+        Assert.Equal(visible, game.VisibleLocalHand(game.Entities[171]));
+        // The overlay lists minions only. The replay includes spells too.
+        Assert.Equal(visible && minion, tracker.BuildView(game).Hand.Contains(card));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_temporary_golden_form_on_our_board_does_not_change_the_owner_of_a_returned_card(bool transferred)
+    {
+        var (game, recorder, tracker) = Play([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. Entity(171, "BG26_146", Me, "HAND", "MINION", "ZONE_POSITION=1"),
+            Start("PLAY", 171), Tag(171, "ZONE", "PLAY"), End, .. CombatSetup(),
+            "DebugPrintPower() - CHANGE_ENTITY - Updating Entity=171 CardID=BG26_146_G",
+            .. transferred ? new[] { Tag(171, "CONTROLLER", Partner), Tag(171, "CONTROLLER", Me) } : Array.Empty<string>(),
+            Game("BOARD_VISUAL_STATE", 1), Game("TURN", 3),
+            "DebugPrintPower() - CHANGE_ENTITY - Updating Entity=171 CardID=BG26_146",
+            Start("TRIGGER", 171), Tag(171, "ZONE", "HAND"), Tag(171, "ZONE_POSITION", 2), End, Game("TURN", 4)]);
+        var frames = BattlegroundsMatchReplay.Parse(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()))!.Frames;
+        Assert.Contains(recorder.Events, e => e.Contains(" L PLAY 1 BG26_146_G ", StringComparison.Ordinal));
+        Assert.Equal(!transferred, frames.Any(f => f.Cards.Any(c => c is { CardId: "BG26_146", Side: 'L', Zone: "HAND", Position: 2 })));
+        Assert.Equal(!transferred, tracker.BuildView(game).Hand.Contains("BG26_146"));
     }
 
     [Theory]

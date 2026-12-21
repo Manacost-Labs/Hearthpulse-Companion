@@ -250,7 +250,7 @@ public static class ContentMotion
         {
             var from = shift.Y;
             shift.Y = 0;
-            Motion.LiftAsync(element, from, cancel).Forget("Content rise");
+            Motion.LiftAsync(element, from, Motion.Enter, cancel).Forget("Content rise");
         }
     }
 

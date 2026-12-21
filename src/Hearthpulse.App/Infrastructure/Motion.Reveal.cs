@@ -79,7 +79,7 @@ public static partial class Motion
 
             if (Reveals && element.Visibility == Visibility.Visible)
             {
-                FadeIn(element);
+                FadeIn(element, Enter);
             }
             else
             {

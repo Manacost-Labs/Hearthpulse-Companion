@@ -99,6 +99,6 @@ in `D:\Hearthpulse\Hearthpulse Companion`) carries every feature or fix task end
 verify, merge into `main`, push, rebuild and restart the app, delete the finished sessions, with no "commit? merge?
 push?" questions. A session started in a `wt-*` worktree commits every small step to its own branch and pushes that
 branch at once (`git push -u origin HEAD`; owner, 2026-12-21: every change tracked on GitHub and easy to roll back); it
-never merges, never pushes `main`, never force-pushes. Releases
+pushes only to `origin`, never merges, never pushes `main`, never force-pushes. Releases
 (version bump, tag) still wait for the owner's word.
 

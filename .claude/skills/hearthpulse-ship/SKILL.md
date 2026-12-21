@@ -65,8 +65,8 @@ Owned files: <paths>. Shared files you may touch: <none | list>. Both UIs (WPF +
 Check: powershell -File tools/dev/check.ps1 (scoped against main; exit 0 = 0 warnings, tests green).
 Render: <none | render.py <out> both --only <group>; before frames with --base main into <out>/before>.
 A frame of the visual baselines you change on purpose: add its scene to PENDING in tools/visual/visual_check.py.
-Commit each small step to <branch> and push it at once: git push -u origin HEAD (never main, no force-push, no
-merge); message from a UTF-8 file without BOM, git commit -F; no Claude attribution.
+Commit each small step to <branch> and push it at once: git push -u origin HEAD (only to origin, never main,
+no force-push, no merge); message from a UTF-8 file without BOM, git commit -F; no Claude attribution.
 Report: commits, check result per suite (passed/failed/skipped), PNGs looked at, what was not checked.
 ```
 

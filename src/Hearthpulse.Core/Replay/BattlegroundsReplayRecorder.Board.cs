@@ -134,7 +134,7 @@ public sealed partial class BattlegroundsReplayRecorder
             // A combat hero can be created on our controller before PLAYER_ID, HERO_ENTITY and the
             // current fighter change. Only the hero confirmed in our tavern can hold our portrait.
             if (game.IsDuos && type == "HERO" && ((_combat && _ownHeroId != 0 && entity.Id != _ownHeroId)
-                || (entity.GetInt(GameTag.PlayerId) is > 0 and var owner && owner != game.LocalPlayerId)))
+                || (entity.GetInt(GameTag.PlayerId) is > 0 and var owner && owner != game.LocalLobbyId)))
             {
                 // Cleanup can clear PLAYER_ID before or after the fight ends, while the copy is still in PLAY.
                 _partnerCards.Add(entity.Id);
@@ -144,7 +144,7 @@ public sealed partial class BattlegroundsReplayRecorder
             // A zone update can arrive on either side of the handoff. Our minions can leave PLAY and return
             // ahead of our hero. A partner's hidden cards must stay hidden even during late cleanup in the shop.
             if (game.IsDuos && (_partnerCards.Contains(entity.Id) || (_combat && seen != 'L'
-                && !_ourCards.Contains(entity.Id) && (seen == 'P' || PartnerOnTable(game)))))
+                && !_ourCards.Contains(entity.Id) && (seen == 'P' || game.PartnerFighting))))
             {
                 if (zone is "PLAY" or "HAND" or "SECRET")
                 {
@@ -200,94 +200,14 @@ public sealed partial class BattlegroundsReplayRecorder
     /// <summary>True for our team, false for the opponent, null when the attack gives no team result.</summary>
     private bool? TeamAttacker(GameState game, Entity hero)
     {
-        var partnerLeg = PartnerOnTable(game);
-        if (!partnerLeg && _shown.TryGetValue(hero.Id, out var shown))
+        if (!game.PartnerFighting && _shown.TryGetValue(hero.Id, out var shown))
         {
             return shown.Side == 'L';
         }
 
-        // A combat copy can land the final hit before HERO_ENTITY changes. Confirm its owner and the fighter
-        // separately. Incoming team damage is measured once on our own hero in EndCombat.
-        if (!game.IsDuos || game.LocalPlayerEntity is not { } player || hero.Controller != game.LocalPlayerId
-            || _opponentHero is not { Zone: "PLAY" } enemy || !_shown.ContainsKey(enemy.Id))
-        {
-            return null;
-        }
-
-        var owner = hero.GetInt(GameTag.PlayerId);
-        var expected = partnerLeg ? player.GetInt(GameTag.BaconDuoTeammatePlayerId) : game.LocalPlayerId;
-        return owner > 0 && owner == expected && (hero == game.LocalHero || player.GetInt(GameTag.CurrentCombatPlayerId) == owner)
+        // Incoming damage while our partner fights is measured once on our own hero in EndCombat.
+        return game.IsDuos && _opponentHero is { Zone: "PLAY" } enemy && _shown.ContainsKey(enemy.Id) && game.IsTeamAttacker(hero)
             ? true : null;
-    }
-
-    // Both tags are authoritative at a handoff, but either of them can still describe the previous
-    // leg for several blocks. A zero or an unrelated hero cannot identify the next fighter.
-    private void NoteFighter(GameState game, Entity entity, string tag)
-    {
-        if (game.LocalPlayerEntity is not { } local)
-        {
-            return;
-        }
-
-        var partner = local.GetInt(GameTag.BaconDuoTeammatePlayerId);
-        if (partner <= 0 || partner == game.LocalPlayerId)
-        {
-            return;
-        }
-
-        int fighter;
-        if (tag == GameTag.CurrentCombatPlayerId && entity == local)
-        {
-            fighter = local.GetInt(tag);
-        }
-        else if (((tag == GameTag.HeroEntity && entity == local) || (tag == GameTag.PlayerId && entity == game.LocalHero))
-                 && game.LocalHero is { } hero)
-        {
-            fighter = tag == GameTag.HeroEntity && hero.Id == _ownHeroId ? game.LocalPlayerId : hero.GetInt(GameTag.PlayerId);
-        }
-        else
-        {
-            return;
-        }
-
-        if (fighter == partner || fighter == game.LocalPlayerId)
-        {
-            _partnerLeg = fighter == partner;
-        }
-    }
-
-    /// <summary>Use the most recent confirmed fighter, or the current tags when joining mid-combat.</summary>
-    private bool PartnerOnTable(GameState game)
-    {
-        if (!_combat || !game.IsDuos)
-        {
-            return false;
-        }
-
-        if (_partnerLeg is { } partnerLeg)
-        {
-            return partnerLeg;
-        }
-
-        // A combat copy of a hero can have only PLAYER_ID, without the lobby hero's team tag.
-        // The current fighter also changes ahead of HERO_ENTITY when the partner starts a leg.
-        if (game.LocalPlayerEntity is { } local && local.GetInt(GameTag.BaconDuoTeammatePlayerId) is > 0 and var partner
-            && partner != game.LocalPlayerId)
-        {
-            var fighter = local.GetInt(GameTag.CurrentCombatPlayerId);
-            if (fighter > 0)
-            {
-                return fighter == partner;
-            }
-
-            if (game.LocalHero?.GetInt(GameTag.PlayerId) == partner)
-            {
-                return true;
-            }
-        }
-
-        return _ownHeroId != 0 && _ownTeam > 0 && game.LocalHero is { } hero
-            && hero.Id != _ownHeroId && hero.GetInt(GameTag.BaconDuoTeamId) == _ownTeam;
     }
 
     /// <summary>
@@ -295,20 +215,19 @@ public sealed partial class BattlegroundsReplayRecorder
     /// hero entity is theirs, never makes their hero ours; before any note, the player's hero.
     /// </summary>
     private Entity? OwnHero(GameState game) =>
-        _ownHeroId != 0 && game.Entities.GetValueOrDefault(_ownHeroId) is { } own ? own : game.LocalHero;
+        _ownHeroId != 0 && game.Entities.GetValueOrDefault(_ownHeroId) is { } own ? own : game.LocalLobbyHero;
 
-    /// <summary>Outside combat only: our player's hero and Duos team now (the tavern is always ours).</summary>
+    /// <summary>Outside combat only: our player's hero now (the tavern is always ours).</summary>
     private void NoteOwnHero(GameState game)
     {
         // Only a hero of our own controller: our player's hero entity may still point at the partner's at the tavern's start.
-        if (_combat || game.LocalHero is not { } hero || hero.Controller != game.LocalPlayerId || _partnerCards.Contains(hero.Id)
-            || (game.IsDuos && hero.GetInt(GameTag.PlayerId) is > 0 and var player && player != game.LocalPlayerId))
+        if (_combat || game.LocalLobbyHero is not { } hero || hero.Controller != game.LocalPlayerId || _partnerCards.Contains(hero.Id)
+            || (game.IsDuos && hero.GetInt(GameTag.PlayerId) is > 0 and var player && player != game.LocalLobbyId))
         {
             return;
         }
 
         _ownHeroId = hero.Id;
-        _ownTeam = game.TeamOf(game.LocalPlayerId);
     }
 
     private void Remove(Shown shown, int entityId, bool died)

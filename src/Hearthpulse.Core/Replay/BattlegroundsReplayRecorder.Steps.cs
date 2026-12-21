@@ -148,7 +148,7 @@ public sealed partial class BattlegroundsReplayRecorder
         game.LocalPlayerEntity?.GetString(GameTag.PlayState) is "WON" or "LOST" or "TIED" or "CONCEDED";
 
     private static string ResultLine(GameState game) =>
-        string.Create(CultureInfo.InvariantCulture, $"R {game.LocalHero?.GetInt(GameTag.PlayerLeaderboardPlace) ?? 0}");
+        string.Create(CultureInfo.InvariantCulture, $"R {game.LocalLobbyHero?.GetInt(GameTag.PlayerLeaderboardPlace) ?? 0}");
 
     private static bool InCombat(GameState game) =>
         game.GameEntity is { } entity && (entity.GetInt(GameTag.BaconInCombatPhase) == 1 || entity.GetInt(GameTag.BoardVisualState) == 2);
@@ -233,7 +233,6 @@ public sealed partial class BattlegroundsReplayRecorder
         WriteLeadersNow(game);
         Write(string.Create(CultureInfo.InvariantCulture, $"f {result} {taken} {_dealt}"));
         _combat = false;
-        _partnerLeg = null;
         Flush();
         foreach (var id in _heldPanel)
         {

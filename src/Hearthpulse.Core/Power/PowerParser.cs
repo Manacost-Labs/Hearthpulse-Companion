@@ -436,6 +436,11 @@ public sealed partial class PowerParser
             }
         }
 
+        if (tag is GameTag.Turn or GameTag.HeroEntity or GameTag.CurrentCombatPlayerId or GameTag.PlayerId && game.IsDuos)
+        {
+            game.NoteDuosTag(entity, tag);
+        }
+
         foreach (var listener in _listeners) listener.OnTagChanged(game, entity, tag, previous, value);
 
         if (tag == GameTag.State && value == "COMPLETE" && entity.Id == game.GameEntityId && !game.IsComplete)

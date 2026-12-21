@@ -131,6 +131,19 @@ public sealed partial class BattlegroundsTracker
 
     private void BeginCombat(GameState game)
     {
+        if (game.IsDuos && (_combatTurn > 0 && _combatTurn == game.BattlegroundsTurn || LocalFinished))
+        {
+            return;
+        }
+
+        if (!game.CombatOnScreen)
+        {
+            game.CombatOnScreenSince = Environment.TickCount64;
+        }
+
+        game.CombatOnScreen = true;
+        _deathsBeforeCapture.Clear();
+        _enteredAfterDeaths.Clear();
         FinishTranscript(game, complete: false, "cut");
         _inCombat = true;
         _combatBlockBase = game.OpenBlocks.Count;
@@ -157,7 +170,7 @@ public sealed partial class BattlegroundsTracker
         _heroHit = null;
         _heroBlow = null;
         _combatOpponent = game.OpponentPlayerEntity?.GetInt(GameTag.CurrentCombatPlayerId) ?? 0;
-        _localHealthAtCombat = Durability(game.LocalHero);
+        _localHealthAtCombat = Durability(game.LocalLobbyHero);
         _opponentHealthAtCombat = Durability(LeaderboardHero(game, _combatOpponent));
         NoteDuosCombatStart(game);
     }
@@ -177,7 +190,7 @@ public sealed partial class BattlegroundsTracker
 
         var combat = _combats[_pendingDamage];
         // Keep the largest damage seen, so a later heal (or armor gain) cannot erase it.
-        var taken = combat.Result != "Loss" ? 0 : Math.Max(combat.DamageTaken, Math.Max(0, _localHealthAtCombat - Durability(game.LocalHero)));
+        var taken = combat.Result != "Loss" ? 0 : Math.Max(combat.DamageTaken, Math.Max(0, _localHealthAtCombat - Durability(game.LocalLobbyHero)));
         var dealt = combat.Result != "Win" ? 0
             : Math.Max(combat.DamageDealt, Math.Max(0, _opponentHealthAtCombat - Durability(LeaderboardHero(game, combat.OpponentPlayerId))));
         _combats[_pendingDamage] = combat with { DamageTaken = taken, DamageDealt = dealt };
@@ -383,8 +396,14 @@ public sealed partial class BattlegroundsTracker
         _opponentHealthAtCombat = Durability(LeaderboardHero(game, _combatOpponent));
 
         var theirs = Minions(game, game.OpponentPlayerId).Select(ToMinion).ToList();
-        _lastOwnBoard = Minions(game, game.LocalPlayerId).Select(ToMinion).ToList();
-        _localAlive = _lastOwnBoard.Count;
+        var active = Minions(game, game.LocalPlayerId).Select(ToMinion).ToList();
+        // The attacking side can be our partner. In that case history keeps our own board from the tavern.
+        if (!game.PartnerFighting)
+        {
+            _lastOwnBoard = active;
+        }
+
+        _localAlive = active.Count;
         _opponentAlive = theirs.Count;
         if (_combatOpponent > 0)
         {
@@ -392,6 +411,20 @@ public sealed partial class BattlegroundsTracker
         }
 
         NoteRound(game, theirs);
+    }
+
+    private void CloseCombat(GameState game, bool clearScreen)
+    {
+        // The server resolves combat in a burst. If the client plays it back, keep the odds up until
+        // the client replay ends. Otherwise the server's return to the tavern is the only signal.
+        if (clearScreen && !game.CombatReplaySeen)
+        {
+            game.CombatOnScreen = false;
+        }
+
+        if (!_inCombat) return;
+        if (!_boardCaptured) TieWithoutAttacks(game);
+        EndCombat(game);
     }
 
     private void EndCombat(GameState game)
@@ -403,15 +436,23 @@ public sealed partial class BattlegroundsTracker
             return;
         }
 
-        // The hero attack that closes the fight decides it and says the damage; without one, the boards.
+        // In Duos an entire tavern can come back into PLAY before the last block ends. Only a
+        // finishing attack or a loss of our shared health can distinguish a win/loss from a draw.
         FinishHeroHit();
+        if (game.IsDuos && _heroBlow is not { Ours: true })
+        {
+            var taken = Math.Max(_heroBlow?.Damage ?? 0, _localHealthAtCombat - Durability(game.LocalLobbyHero));
+            _heroBlow = taken > 0 ? (false, taken) : null;
+        }
+
         var result = _heroBlow is { } blow ? (blow.Ours ? "Win" : "Loss")
+            : game.IsDuos ? "Tie"
             : _localAlive == 0 && _opponentAlive > 0 ? "Loss"
             : _opponentAlive == 0 && _localAlive > 0 ? "Win"
             : "Tie";
         var damage = _heroBlow?.Damage ?? 0;
         var hero = LeaderboardHero(game, _combatOpponent)?.CardId ?? string.Empty;
-        _combats.Add(new CombatRecord(game.BattlegroundsTurn, _combatOpponent, hero, result, result == "Loss" ? damage : 0, result == "Win" ? damage : 0,
+        _combats.Add(new CombatRecord(_combatTurn, _combatOpponent, hero, result, result == "Loss" ? damage : 0, result == "Win" ? damage : 0,
             _combatOdds));
         _pendingDamage = result != "Tie" && damage == 0 ? _combats.Count - 1 : -1;
         _combatOpponent = 0;

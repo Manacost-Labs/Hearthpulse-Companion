@@ -146,6 +146,27 @@ public sealed partial class DuosReplayTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public void A_temporary_hero_announced_before_the_fighter_cannot_take_the_local_slot(bool returnLate)
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            Game("TURN", 2),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, "SETASIDE", "HERO", "HEALTH=30"),
+            Player("HERO_ENTITY", 121), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            Tag(121, "PLAYER_ID", Partner), Tag(10, "PLAYER_ID", 0), Tag(121, "PLAYER_ID", 0),
+            .. returnLate ? Array.Empty<string>() : new[] { Player("HERO_ENTITY", 10) },
+            Game("TURN", 3), Tag(10, "PLAYER_ID", Me),
+            .. returnLate ? new[] { Player("HERO_ENTITY", 10) } : Array.Empty<string>(),
+            Game("TURN", 4), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me),
+            Tag(10, "DAMAGE", 5), Game("TURN", 5),
+        ]);
+        Assert.Equal(["f TIE 0 0", "f LOSS 5 0"], recorder.Events.Where(e => e.StartsWith("f ", StringComparison.Ordinal)));
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" TB_BaconShop_HERO_08 ", StringComparison.Ordinal));
+        Assert.DoesNotContain($"X {IdOf(recorder.Events, "TB_BaconShop_HERO_50")}", recorder.Events);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public void Only_our_own_tavern_play_confirms_a_hidden_hand_card_from_a_partner_leg(bool ours)
     {
         var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),

@@ -189,6 +189,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         _duosSides.Clear();
         _duosNoted.Clear();
         _duosOwnId = 0;
+        _duosTavernTurn = 0;
         _combats.Clear();
         _captures.Clear();
         _minionFacts.Clear();
@@ -344,39 +345,33 @@ public sealed partial class BattlegroundsTracker : IPowerListener
 
                 break;
 
+            case GameTag.Turn when game.IsDuos && entity.Id == game.GameEntityId && game.Turn > 0
+                && game.Turn % 2 == 0 && !_inCombat && !LocalFinished:
+                // Our minions may leave PLAY before the game names the first fighter.
+                NoteDuosCombatStart(game);
+                break;
+
+            // Some Duos logs name the fighters but omit both phase markers. Further fighter changes are
+            // legs of this fight. Its end is explicit or the start of the next tavern.
+            case GameTag.CurrentCombatPlayerId when game.IsDuos && !_inCombat && !LocalFinished
+                && entity.Id == game.LocalPlayerEntity?.Id && entity.GetInt(tag) > 0 && game.Turn > 0 && game.Turn % 2 == 0:
+            case GameTag.BaconInCombatPhase when game.IsDuos && entity.Id == game.GameEntityId && value == "1":
+                BeginCombat(game);
+                break;
+
+            case GameTag.Turn when game.IsDuos && entity.Id == game.GameEntityId && game.Turn % 2 == 1 && _inCombat:
+            case GameTag.BaconInCombatPhase when game.IsDuos && entity.Id == game.GameEntityId && value == "0" && _inCombat:
+                CloseCombat(game, clearScreen: true);
+                break;
+
             case GameTag.BoardVisualState when entity.Id == game.GameEntityId:
                 if (value == "2")
                 {
-                    if (!game.CombatOnScreen)
-                    {
-                        game.CombatOnScreenSince = Environment.TickCount64;
-                    }
-
-                    game.CombatOnScreen = true;
-                    _deathsBeforeCapture.Clear();
-                    _enteredAfterDeaths.Clear();
                     BeginCombat(game);
                     break;
                 }
 
-                // The server writes the whole fight, ending with this line, about a second after it starts; the client
-                // then plays it for another 30 seconds or so. The client's replay (PowerParser) says when it is over
-                // on screen, so the odds stay up while the fight plays. Without a replay this line is all there is.
-                if (value == "1" && !game.CombatReplaySeen)
-                {
-                    game.CombatOnScreen = false;
-                }
-
-                if (_inCombat)
-                {
-                    if (!_boardCaptured)
-                    {
-                        TieWithoutAttacks(game);
-                    }
-
-                    EndCombat(game);
-                }
-
+                CloseCombat(game, clearScreen: value == "1");
                 break;
 
             case GameTag.PlayerTechLevel when IsLocal(game, entity):
@@ -415,7 +410,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
                 _plays.Add(new BgPlay(game.BattlegroundsTurn, entity.CardId));
                 break;
 
-            case GameTag.PlayerLeaderboardPlace when LocalFinished && entity == game.LocalHero:
+            case GameTag.PlayerLeaderboardPlace when LocalFinished && entity == game.LocalLobbyHero:
                 FinalPlaceKnown = true;
                 break;
 
@@ -463,8 +458,11 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         if (blockType == "ATTACK" && source is { IsHero: true } attacker)
         {
             var ours = attacker.Controller == game.LocalPlayerId;
-            var defender = ours ? CombatOpponentHero(game) : game.LocalHero;
-            _heroHit = new HeroHit(ours, defender, Durability(defender), game.OpenBlocks.Count);
+            var defender = ours ? CombatOpponentHero(game) : game.LocalLobbyHero;
+            if (!game.IsDuos || !ours || (defender is not null && game.IsTeamAttacker(attacker)))
+            {
+                _heroHit = new HeroHit(ours, defender, Durability(defender), game.OpenBlocks.Count);
+            }
         }
 
         if (_boardCaptured && blockType == "ATTACK" && game.IsDuos)

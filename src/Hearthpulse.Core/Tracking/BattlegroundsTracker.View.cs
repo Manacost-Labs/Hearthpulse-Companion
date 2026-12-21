@@ -20,7 +20,7 @@ public sealed partial class BattlegroundsTracker
         // by the next round's shop or by the timeout so the overlay cannot stay stuck on Combat in the tavern.
         var combat = _inCombat || (game.CombatOnScreen && !CombatLatchStale(game));
         var scan = TableScan.Of(game);
-        var localHero = game.LocalHero;
+        var localHero = game.LocalLobbyHero;
         var heroChosen = localHero is not null && localHero.CardId != PlaceholderHero && !localHero.InHand;
         var options = heroChosen
             ? new List<BgHeroOption>()

@@ -35,7 +35,7 @@ public sealed partial class BattlegroundsTracker
         {
             Turn = turn,
             Tier = game.LocalPlayerEntity?.GetInt(GameTag.PlayerTechLevel) is > 0 and var tier ? tier : _tiers.LastOrDefault()?.Tier ?? 1,
-            Health = Durability(game.LocalHero),
+            Health = Durability(game.LocalLobbyHero),
             Board = _lastOwnBoard.Select(ToReplayMinion).ToList(),
             OpponentHero = _combatOpponent > 0 ? LeaderboardHero(game, _combatOpponent)?.CardId : null,
             OpponentBoard = theirs.Select(ToReplayMinion).ToList(),
@@ -84,7 +84,7 @@ public sealed partial class BattlegroundsTracker
             };
         }).ToList();
 
-        var local = game.LocalHero;
+        var local = game.LocalLobbyHero;
         var lobby = LeaderboardHeroes(game)
             .Select(h => new BattlegroundsLobbyHero(h.CardId, h.GetInt(GameTag.PlayerLeaderboardPlace), h == local))
             .OrderBy(h => Places.SortKey(h.Place))

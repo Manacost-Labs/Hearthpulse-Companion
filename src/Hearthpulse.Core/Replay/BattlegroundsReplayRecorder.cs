@@ -125,15 +125,13 @@ public sealed partial class BattlegroundsReplayRecorder
     private int _localHeroAtStart;
     private Entity? _opponentHero;
 
-    /// <summary>Duos: our hero and our team as noted outside combat (<see cref="NoteOwnHero"/>, <see cref="PartnerOnTable"/>).</summary>
+    /// <summary>Our hero as noted outside combat (<see cref="NoteOwnHero"/>).</summary>
     private int _ownHeroId;
 
-    private int _ownTeam;
     private readonly HashSet<int> _heldPanel = new();
     private readonly HashSet<int> _ourCards = new();
     private readonly HashSet<int> _partnerCards = new();
     private int _lastDuoFight;
-    private bool? _partnerLeg;
     private HeroAttack? _heroAttack;
     private string? _fightResult;
     private int _taken;
@@ -190,8 +188,6 @@ public sealed partial class BattlegroundsReplayRecorder
         _heroes.Clear();
         _leaders.Clear();
         _ownHeroId = 0;
-        _ownTeam = 0;
-        _partnerLeg = null;
         _heldPanel.Clear();
         _ourCards.Clear();
         _partnerCards.Clear();
@@ -281,11 +277,6 @@ public sealed partial class BattlegroundsReplayRecorder
             && entity.Id == game.LocalPlayerEntity?.Id && entity.GetInt(tag) > 0)
         {
             BeginCombat(game);
-        }
-
-        if (_combat && game.IsDuos && tag is GameTag.HeroEntity or GameTag.CurrentCombatPlayerId or GameTag.PlayerId)
-        {
-            NoteFighter(game, entity, tag);
         }
 
         if (!Read.Contains(tag))

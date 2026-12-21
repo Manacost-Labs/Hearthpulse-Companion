@@ -75,6 +75,10 @@ rule:
   (`BACON_CURRENT_COMBAT_PLAYER_ID`) or the player id of the combat hero, even when the combat copy has
   no team tag. The fighter and hero can change in either order. The most recent confirmed fighter determines
   the side of incoming minions. In older logs the partner is the other hero on our team.
+  At the even turn boundary, Companion remembers the tavern hero and board before any swap. The tracker and
+  recorder resolve the fighter from the same state. The hero in the lobby still determines the final place.
+  A change of fighter within a round continues that combat. The return of tavern minions cannot settle
+  the fight. A shared hit counts once even if the log updates both heroes. An unfinished fight stays open.
   The local hero and powers already shown can be set aside while the partner fights. The recorder keeps the
   local panel until it returns or the combat ends. A new combat hero on the same controller cannot replace it.
   A minion first shown while the partner is fighting gets side `P`. Our minions already visible stay
@@ -241,7 +245,7 @@ foreign file can start from it.
 | Line | Meaning |
 |---|---|
 | `T turn secs` | The tavern of Battlegrounds turn `turn` ((TURN + 1) / 2) opens; `secs` since game start. Step |
-| `F turn secs` | The combat of `turn` starts (BOARD_VISUAL_STATE 2 or BACON_IN_COMBAT_PHASE 1, whichever first). Step |
+| `F turn secs` | The combat of `turn` starts on BOARD_VISUAL_STATE 2, BACON_IN_COMBAT_PHASE 1, or the first positive local BACON_CURRENT_COMBAT_PLAYER_ID on an even Duos turn. Step |
 | `f result taken dealt` | The combat ends (BOARD_VISUAL_STATE 1, BACON_IN_COMBAT_PHASE 0, the next odd TURN or our end): `WIN`, `LOSS` or `TIE` and the hero damage of the attack after the fight. Step: the boards as the fight left them; the lines after it (the game's clean-up) show with the next step |
 | `M kind n` | A step about one card or none: `BUY n`, `SELL n`, `MOVE n`, `TRIGGER n` (a card's trigger); `n` may be `-` (no `CARD_TARGET`, a source never shown) |
 | `M kind n t` | A step with a target: `PLAY n t`, `POWER n t` (hero power), `USE n t` (an activated power of our minion on the table), `ATTACK n t`; either may be `-` |

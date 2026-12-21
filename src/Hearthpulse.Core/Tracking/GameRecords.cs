@@ -79,7 +79,7 @@ public static class GameRecords
         }
 
         var mode = ModeOf(game.GameType);
-        var hero = game.LocalHero;
+        var hero = game.LocalLobbyHero;
         var ended = game.EndedAt ?? game.LastActivity;
 
         if (game.IsBattlegrounds)

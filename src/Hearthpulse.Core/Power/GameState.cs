@@ -27,7 +27,7 @@ public sealed class PlayerSlot
 }
 
 /// <summary>Complete state of one game as reconstructed from Power.log.</summary>
-public sealed class GameState
+public sealed partial class GameState
 {
     public const string UnknownPlayerName = "UNKNOWN HUMAN PLAYER";
 

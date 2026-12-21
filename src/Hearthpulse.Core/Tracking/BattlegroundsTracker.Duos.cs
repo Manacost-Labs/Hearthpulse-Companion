@@ -10,11 +10,9 @@ namespace Hearthpulse.Core.Tracking;
 /// <remarks>
 /// <para>Order: the boards on the log at the first regular attack fight first; the other member of each team comes
 /// second.</para>
-/// <para>How the log shows a team (docs/match-replay.md, "Duos"; not checked on a live Duos log, none among the owner's
-/// kept logs on 2026-11-19): while a team member fights, the team's player entity has <c>HERO_ENTITY</c> on that member's
-/// hero and their minions come in under the player's controller; a fallback gives our partner a player of their own. So
-/// a board is known by the lobby <c>PLAYER_ID</c> of the hero its player shows when it attacks, and teams by
-/// <c>BACON_DUO_TEAM_ID</c> on the leaderboard heroes.</para>
+/// <para>The fighter and <c>HERO_ENTITY</c> can change in either order under the same controller. The
+/// confirmed lobby id identifies the board. A second model gives our partner a separate controller.
+/// <c>BACON_DUO_TEAM_ID</c> on the leaderboard heroes identifies teams (docs/match-replay.md).</para>
 /// <para>A second board not on the log at capture is the one the player last saw in a fight (at its first attack), from
 /// an earlier combat: an estimate (<see cref="SimInputs.DuosOpponentTeammate"/>, <see cref="SimInputs.DuosPartnerBoard"/>).
 /// Never seen, the fight has no second board and says so with the same estimate. Our own board, second when our partner
@@ -32,19 +30,29 @@ public sealed partial class BattlegroundsTracker
 
     /// <summary>Our lobby PLAYER_ID: our hero's when the combat begins (before a partner's hero can stand in for it).</summary>
     private int _duosOwnId;
+    private int _duosTavernTurn;
 
     private sealed record SeenSide(int Turn, SimSide Side);
 
     private void NoteDuosCombatStart(GameState game)
     {
-        if (!game.IsDuos)
+        if (!game.IsDuos || (_duosTavernTurn > 0 && _duosTavernTurn == game.BattlegroundsTurn))
         {
             return;
         }
 
         _duosNoted.Clear();
-        if (game.LocalHero?.GetInt(GameTag.PlayerId) is > 0 and var id)
+        if (game.LocalLobbyHero?.GetInt(GameTag.PlayerId) is > 0 and var id)
         {
+            if (game.LocalHero != game.LocalLobbyHero)
+            {
+                // A log that starts during a partner's fight cannot supply our unseen tavern board.
+                _duosOwnId = id;
+                return;
+            }
+
+            _duosTavernTurn = game.BattlegroundsTurn;
+            _lastOwnBoard = Minions(game, game.LocalPlayerId).Select(ToMinion).ToList();
             _duosOwnId = id;
             _duosSides[id] = new SeenSide(game.BattlegroundsTurn, OwnTavernBoard(game));
         }
@@ -77,7 +85,7 @@ public sealed partial class BattlegroundsTracker
         ILookup<int, Entity>? enchantments = null;
         foreach (var (controller, isOpponent) in new[] { (game.LocalPlayerId, false), (game.OpponentPlayerId, true) })
         {
-            var id = LobbyIdOf(game, controller);
+            var id = isOpponent ? LobbyIdOf(game, controller) : game.LocalFighterId;
             if (id <= 0 || _duosNoted.Contains(id) || !Minions(game, controller).Any())
             {
                 continue;
@@ -86,8 +94,17 @@ public sealed partial class BattlegroundsTracker
             _duosNoted.Add(id);
             enchantments ??= Enchantments(game);
             var side = BuildSideKeepingHidden(game, controller, isOpponent, enchantments);
+            if (!isOpponent) side = IdentifyFighter(game, side);
             _duosSides[id] = new SeenSide(turn, isOpponent ? side : AsTeammate(game, side, enchantments));
         }
+    }
+
+    private static SimSide IdentifyFighter(GameState game, SimSide current)
+    {
+        var id = game.LocalFighterId;
+        if (id <= 0 || current.PlayerId == id) return current;
+        // HERO_ENTITY is still pointing to the previous fighter. Its portrait is not this side's.
+        return current with { PlayerId = id, HeroCardId = LeaderboardHero(game, id)?.CardId ?? string.Empty };
     }
 
     private (SimSide Ours, SimSide Theirs) WithTeammates(GameState game, SimSide ours, SimSide theirs, ILookup<int, Entity> enchantments)
@@ -106,7 +123,8 @@ public sealed partial class BattlegroundsTracker
         }
 
         // Our partner fights first: our hand, secrets and player values are not on that board.
-        if (_duosOwnId > 0 && ours.PlayerId > 0 && ours.PlayerId != _duosOwnId)
+        ours = IdentifyFighter(game, ours);
+        if (game.PartnerFighting || (_duosOwnId > 0 && ours.PlayerId > 0 && ours.PlayerId != _duosOwnId))
         {
             ours = AsTeammate(game, ours, enchantments);
         }

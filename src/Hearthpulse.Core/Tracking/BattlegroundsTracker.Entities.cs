@@ -53,7 +53,7 @@ public sealed partial class BattlegroundsTracker
     }
 
     private static bool IsLocal(GameState game, Entity entity) =>
-        entity.Id == game.LocalPlayer?.EntityId || entity.Id == game.LocalHero?.Id;
+        entity.Id == game.LocalPlayer?.EntityId || entity.Id == game.LocalLobbyHero?.Id;
 
     private static IEnumerable<Entity> Minions(GameState game, int controller) =>
         game.Entities.Values
@@ -72,7 +72,7 @@ public sealed partial class BattlegroundsTracker
 
     /// <summary>Opponents' persistent leaderboard heroes (not combat copies or hero choices).</summary>
     private static IEnumerable<Entity> LeaderboardHeroes(GameState game) =>
-        LeaderboardHeroes(game.Entities.Values.Where(e => e.IsHero), game.LocalHero);
+        LeaderboardHeroes(game.Entities.Values.Where(e => e.IsHero), game.LocalLobbyHero);
 
     /// <summary>The leaderboard heroes among <paramref name="heroes"/> (every hero entity, in the game's order).</summary>
     private static IEnumerable<Entity> LeaderboardHeroes(IEnumerable<Entity> heroes, Entity? local)

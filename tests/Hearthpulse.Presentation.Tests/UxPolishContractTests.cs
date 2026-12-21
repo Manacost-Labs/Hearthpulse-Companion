@@ -68,7 +68,7 @@ public sealed partial class UxPolishContractTests
         "Settings.Gallery.Hint", "Settings.Accent.Note", "Settings.Shape.Note", "Settings.Background.Note",
         "Settings.Overlay.Note", "Settings.Tracker.Note", "Settings.Overlay.BattlegroundsNote", "Overlay.Move.Settings", "Settings.Leaderboard.Caption",
         "Settings.Counters.Note", "Settings.Mulligan.Note",
-        "Twitch.Note", "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+        "Stream.Mode.Note", "Twitch.Note", "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
     ];
 
     [Fact]

@@ -63,7 +63,7 @@ public sealed partial class LocBindingTests
             "Settings.Overlay.Note", "Settings.Tracker.Note", "Settings.Overlay.BattlegroundsNote", "Overlay.Move.SettingsWindows",
             "Settings.Leaderboard.CaptionCrossPlatform",
             "Settings.Counters.Note", "Settings.Mulligan.Note",
-            "Twitch.Note", "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+            "Stream.Mode.Note", "Twitch.Note", "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
         ];
         var notes = view.FindControl<ScrollViewer>("PageSettings")!.GetLogicalDescendants().OfType<TextBlock>()
             .Where(t => t.Classes.Contains("cardNote")).ToList();

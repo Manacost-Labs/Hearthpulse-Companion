@@ -25,16 +25,20 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
-        <Border Classes="settingsSection" Margin="0,0,0,24">
+        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Stream) -->
+        <DockPanel Classes="settingsHead">
+            <Button Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}"
+                    AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" Command="{Binding ResetSettingsGroup}"
+                    CommandParameter="{x:Static core:SettingsGroups.Stream}" />
+            <TextBlock Text="{i:Loc Stream.Tab}" Classes="h2 settingsHeadTitle" />
+        </DockPanel>
+
+        <Border Classes="card settingsCard">
             <StackPanel>
-                <Grid Margin="0,0,0,12" ColumnDefinitions="*,Auto">
-                    <c:Ornament Text="{i:Loc Stream.Mode.Title}" Size="12" />
-                    <Button Grid.Column="1" Margin="12,0,0,0" Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
-                            Command="{Binding $parent[UserControl].((m:MainViewModel)DataContext).ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Stream}" />
-                </Grid>
-                <CheckBox Name="StreamerModeSetting" Classes="switch" Content="{i:Loc Stream.Mode.Switch}" IsChecked="{Binding StreamerMode}" Margin="0,0,0,8"
+                <c:Ornament Text="{i:Loc Stream.Mode.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Stream.Mode.Note}" Classes="caption cardNote" />
+                <CheckBox Name="StreamerModeSetting" Classes="switch" Content="{i:Loc Stream.Mode.Switch}" IsChecked="{Binding StreamerMode}" Margin="0,0,0,12"
                           ToolTip.Tip="{i:Loc Stream.Mode.SwitchTip}" />
-                <TextBlock Text="{i:Loc Stream.Mode.Note}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12" />
                 <!-- What it hides: a description, not a state, so the same with the mode off -->
                 <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,6">
                     <TextBlock Text="&#xF0209;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" Margin="0,0,8,0" VerticalAlignment="Top" />
@@ -52,10 +56,10 @@
             </StackPanel>
         </Border>
 
-        <st:TwitchSettingsCard Margin="0,0,0,24" IsVisible="{Binding ShowTwitchCard}" />
-        <Border Classes="settingsSection">
+        <st:TwitchSettingsCard IsVisible="{Binding ShowTwitchCard}" />
+        <Border Classes="card settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Stream.Windows.Title}" Size="12" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Stream.Windows.Title}" Size="13" />
                 <TextBlock Text="{i:Loc Stream.Windows.Note}" Classes="caption cardNote" />
                 <TextBlock Text="{i:Loc Stream.Windows.Group}" Classes="label settingGroup" />
                 <CheckBox Name="StreamDeckSetting" Classes="switch" Content="{i:Loc Stream.Window.Deck}" IsChecked="{Binding StreamDeckWindow}" Margin="0,0,0,4"

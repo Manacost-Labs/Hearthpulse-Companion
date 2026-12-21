@@ -165,10 +165,8 @@ internal sealed class IllTakeThat : CombatEffect
 /// fire it at a random enemy minion." (mechanics START_OF_COMBAT.)
 /// </summary>
 /// <remarks>
-/// Power.log 15.12 15:06 #2/14: CARD_TARGET is the visible Wildfire Elemental 54/51 in our shop (L923123).
-/// With a full board it waits until after the first death. The power clears BACON_HERO_POWER_ACTIVATED, summons
-/// the same 54/51 on the right, and it attacks immediately (L938737). A shot already fired before capture is not
-/// loaded again. With no visible pick (e.g. the opponent's), the full board remains missing_input.
+/// Power.log 15.12 15:06 #2/14: CARD_TARGET shows a 54/51 Wildfire Elemental in our shop (L923123).
+/// Only after a death frees a slot does the power clear its activation and summon that 54/51 (L938737).
 /// </remarks>
 [CardEffect("BG22_HERO_000p_Alt")]
 internal sealed class LockAndLoad : CombatEffect

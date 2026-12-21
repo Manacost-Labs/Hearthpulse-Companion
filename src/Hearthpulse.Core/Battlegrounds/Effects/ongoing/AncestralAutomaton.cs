@@ -141,10 +141,8 @@ internal sealed class AncestralAutomaton : CombatEffect
             return;
         }
 
-        // 08.12 21:43 #8, events 17–26: the Builder's token enters with its bonus. An older Automaton
-        // still shows 10/14 at attack declaration, then grows to 13/16 before dealing damage.
-        // An intervening summon trigger can flush the update sooner. 14.12 22:05 #4/15, events 136–142:
-        // Banana Slamma across the board starts its trigger and the old Automaton goes from 143 to 147.
+        // 08.12 21:43 #8, events 17–26: the old Automaton attacks at 10/14 and deals damage at 13/16.
+        // A summon trigger on the opposite side can update it sooner (14.12 22:05 #4/15, events 136–142).
         if (LateCopy(summoned) || (summoned.Spec.CreatorCardId == PrototypeBuilder.Id && (self.Enemy.Hooks & Hook.AfterSummon) == 0))
         {
             self.Counter2++;

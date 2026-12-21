@@ -94,10 +94,7 @@ public sealed partial record SimMinion
     /// </summary>
     internal bool ShowsGameBonuses { get; init; }
 
-    /// <summary>
-    /// A minion with the given printed stats and keywords: a token an effect summons, or a test minion.
-    /// Base stats and keywords are the given ones.
-    /// </summary>
+    /// <summary>Creates a minion whose base stats and keywords equal its initial ones.</summary>
     public static SimMinion Create(string cardId, int attack, int health, Tribe tribes = Tribe.None, Keyword keywords = Keyword.None,
                                    bool golden = false, CardMechanic mechanics = CardMechanic.None) =>
         new(attack, health,

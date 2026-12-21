@@ -24,18 +24,14 @@ internal sealed class Festergut : CombatEffect
     }
 }
 
-/// <summary>
-/// The first offer supplies the card whose combat effects run. The second adds stats, keywords and possibly Battlecry.
-/// Power.log 14.12 22:05 #5/7: Campfire Shadow + Bone Wraith = a 6/7 Taunt, Reborn with Campfire Shadow's Rally.
-/// The two offers are tier limited. Assume uniform independent picks within them (see docs/bg-sim-calibration.md).
-/// </summary>
+/// <summary>The first part supplies the combat effect. Both contribute stats, tribes and keywords.
+/// The two offers are tier limited. Assumptions and logs are in docs/bg-sim-calibration.md.</summary>
 internal static partial class UndeadCreationPool
 {
     private readonly record struct Part(int DbfId, string CardId, int Attack, int Health, int Tier,
                                          Tribe Tribes, Keyword Keywords, CardMechanic Mechanics);
 
-    // Share immutable specs between simulations. Draw once from the Cartesian product so a replay can look up the
-    // pair using just the public summon, without needing either of the player's sets of offered cards.
+    // A single draw lets the replay match the pair to the public summon without seeing the offered cards.
     private static readonly SimMinion[][] Pools = Build();
 
     public static IReadOnlyList<SimMinion> ForTier(int tier) => Pools[tier is >= 1 and <= 6 ? tier - 1 : 5];

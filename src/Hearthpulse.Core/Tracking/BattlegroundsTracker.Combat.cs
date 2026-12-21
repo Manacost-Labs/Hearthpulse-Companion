@@ -12,10 +12,8 @@ namespace Hearthpulse.Core.Tracking;
 /// <summary>Combats: when they start and end, the boards captured for the simulator, its odds and the damage taken.</summary>
 public sealed partial class BattlegroundsTracker
 {
-    // A single Magnetic enchantment can stand for several identical modules. On 15.12 12:24 #5/13,
-    // #20921 shows six Magnetizations (tag 3670): three Accord-o-Trons, one Annoy-o-Module and a single
-    // +4/+4 Auto Assembler enchantment. It triggers twice. Keep the actual values in EnchantmentValues
-    // and expand only the effect list, where separate Deathrattles interact with Titus and Avenge.
+    // 15.12 12:24 #5/13, #20921: six Magnetizations (3670), three Accord-o-Trons, one Annoy-o-Module
+    // and one +4/+4 Auto Assembler enchantment that triggers twice. Titus multiplies each module separately.
     private static void ExpandAutoAssemblers(Entity host, List<Entity> attached, List<string> ids)
     {
         var count = host.GetInt("3670");

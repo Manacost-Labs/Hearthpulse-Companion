@@ -2,11 +2,8 @@ using Hearthpulse.Core.Battlegrounds.Effects.Spells;
 
 namespace Hearthpulse.Core.Battlegrounds.Effects.Deaths;
 
-/// <summary>
-/// Cunning (BG37_321e). The enchantment alone is still missing_input. On 06.12 00:39 #6–8 and #10
-/// NUM_1 referred to a friendly minion on the board, NUM_2 was its dbf id. Match both before copying
-/// any effect. The referenced minion may die first. Nothing is looked up in either player's hand.
-/// </summary>
+/// <summary>Cunning (BG37_321e), 06.12 00:39 #6–8 and #10. NUM_1 names a friendly board entity,
+/// NUM_2 its dbf id. The source can die before the Chameleon, so bind it at combat start.</summary>
 internal sealed class CunningChameleon : CombatEffect
 {
     public const string Enchantment = "BG37_321e";

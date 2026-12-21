@@ -382,7 +382,9 @@ public sealed class DataHealth(HearthpulseApi api, string? cacheDirectory = null
 
         try
         {
-            using var doc = JsonDocument.Parse(await File.ReadAllBytesAsync(_file, cancellationToken).ConfigureAwait(false));
+            var stream = HearthpulseData.OpenCache(_file);
+            await using var streamScope = stream.ConfigureAwait(false);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
             var root = doc.RootElement;
             if (root.ValueKind != JsonValueKind.Object || Date(root, "checked_at") is not { } at
                 || !root.TryGetProperty("sources", out var list) || list.ValueKind != JsonValueKind.Array)

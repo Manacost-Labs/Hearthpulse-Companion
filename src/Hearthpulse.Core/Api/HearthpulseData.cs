@@ -312,7 +312,9 @@ public sealed partial class HearthpulseData(HearthpulseApi api, string? cacheDir
                 return null;
             }
 
-            var doc = JsonDocument.Parse(await File.ReadAllBytesAsync(file, cancellationToken).ConfigureAwait(false));
+            var stream = OpenCache(file);
+            await using var streamScope = stream.ConfigureAwait(false);
+            var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
             if (doc.RootElement.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Null)
             {
                 doc.Dispose();
@@ -346,6 +348,12 @@ public sealed partial class HearthpulseData(HearthpulseApi api, string? cacheDir
             return false;
         }
     }
+
+    /// <summary>
+    /// Opens a cache file for reading beside another load that is moving its answer into place: the move's handle asks for
+    /// delete access, and a reader that does not share it (<see cref="File.ReadAllBytes(string)"/>) is refused.
+    /// </summary>
+    internal static FileStream OpenCache(string file) => new(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     /// <summary>
     /// Writes a cache file through a temporary file, so a reader (another load, the mulligan guide) never sees half of it
@@ -402,7 +410,8 @@ public sealed partial class HearthpulseData(HearthpulseApi api, string? cacheDir
     {
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllBytes(file));
+            using var stream = OpenCache(file);
+            using var doc = JsonDocument.Parse(stream);
             return doc.RootElement.ValueKind == JsonValueKind.Object
                    && doc.RootElement.TryGetProperty("data", out var data)
                    && data.ValueKind != JsonValueKind.Null;

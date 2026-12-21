@@ -42,6 +42,7 @@ git -C $repo worktree add "$repo\..\wt-<name>" -b claude/<name> main
 # edit in wt-<name>, then there:
 powershell -File tools/dev/check.ps1          # scoped against main; exit 0 = 0 warnings, tests green
 git commit -F <message file>                  # rules in 4
+git push -u origin HEAD                       # every commit goes to GitHub at once (owner, 2026-12-21)
 ```
 
 Then merge as in 3; when `main` has not moved since the worktree was made the merge fast-forwards and that check
@@ -64,7 +65,8 @@ Owned files: <paths>. Shared files you may touch: <none | list>. Both UIs (WPF +
 Check: powershell -File tools/dev/check.ps1 (scoped against main; exit 0 = 0 warnings, tests green).
 Render: <none | render.py <out> both --only <group>; before frames with --base main into <out>/before>.
 A frame of the visual baselines you change on purpose: add its scene to PENDING in tools/visual/visual_check.py.
-Commit to <branch> only, no push, no merge; message from a UTF-8 file without BOM, git commit -F; no Claude attribution.
+Commit each small step to <branch> and push it at once: git push -u origin HEAD (never main or upstream, no force-push,
+no merge); message from a UTF-8 file without BOM, git commit -F; no Claude attribution.
 Report: commits, check result per suite (passed/failed/skipped), PNGs looked at, what was not checked.
 ```
 

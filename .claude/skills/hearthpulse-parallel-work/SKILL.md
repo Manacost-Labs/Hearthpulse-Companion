@@ -91,7 +91,7 @@ Traps that a text merge does not show:
 
 Written into the shared notes folder, short, in this order:
 
-1. Branch, worktree, commits (SHA + one line), "not pushed, not merged".
+1. Branch, worktree, commits (SHA + one line), "branch pushed to origin, not merged".
 2. What was built, where (Core / WPF / Avalonia / tests).
 3. **Shared-file touch points** - every line or block outside owned files, so the integrator knows what to keep.
 4. Contracts or API changes other sessions must follow.

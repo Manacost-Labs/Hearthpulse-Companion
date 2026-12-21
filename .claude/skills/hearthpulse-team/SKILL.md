@@ -71,7 +71,8 @@ Per package, when its inputs exist (design.md, a contract from another package):
   Твоя роль — <role>: прочитай и выполняй .claude/agents/<role>.md.
   Первым делом загрузи скиллы: <список `skills` из файла роли + 1-2 скилла области пакета по таблице CLAUDE.md>.
   Задача: <$task>\task.md, пакет P<n>. Дизайн: <$task>\design.md (если есть).
-  Worktree <path>, ветка claude/<slug>-<pkg>. Коммить только в неё, без push и merge.
+  Worktree <path>, ветка claude/<slug>-<pkg>. Коммить каждый небольшой шаг в неё и сразу пушь ветку: git push -u origin HEAD
+  (не main и не upstream, без force-push и без merge).
   Рендер — через hearthpulse-visual-check только групп изменённых страниц (render.py --only <группа>, кадры «до» —
   --base main), оба UI, никогда при запущенном Hearthstone.exe. <Или «Без рендера».>
   Локальная проверка пакета через tools/dev/check.ps1. Укажи, какие тесты проверили критерии приёмки.

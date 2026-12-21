@@ -183,6 +183,51 @@ public sealed partial class DuosReplayTests
     }
 
     [Fact]
+    public void Our_combat_reward_returns_with_our_hand_even_if_the_fighter_tag_is_late()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me),
+            .. Entity(122, "BG34_637t", Me, "HAND", "MINION", "ZONE_POSITION=1"),
+            Tag(122, "ZONE", "SETASIDE"), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            .. Entity(123, "BG34_634t", Me, "HAND", "MINION", "ZONE_POSITION=1"),
+            Tag(122, "ZONE", "HAND"), Game("TURN", 3), Tag(122, "ZONE_POSITION", 2),
+        ]);
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        Assert.Equal(2, shared.Split('\n').Count(line => line.Contains(" L HAND 1 BG34_637t MINION", StringComparison.Ordinal)));
+        Assert.DoesNotContain(" BG34_634t ", shared, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Confirmed_local_fighter_keeps_a_card_gained_during_combat()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. Entity(130, "BG34_682", Me, "PLAY", "MINION", "ZONE_POSITION=1"),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me),
+            Start("TRIGGER", 130), .. Entity(122, "BG34_689", Me, "HAND", "SPELL", "ZONE_POSITION=1"), End,
+            Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner), Tag(122, "ZONE_POSITION", 2),
+            .. Entity(123, "BG20_GEM", Me, "HAND", "SPELL", "ZONE_POSITION=1"), Game("TURN", 3),
+        ]);
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        Assert.Contains(" L HAND 1 BG34_689 SPELL", shared, StringComparison.Ordinal);
+        Assert.DoesNotContain(" BG20_GEM ", shared, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_parked_local_portrait_or_a_conflicting_fighter_does_not_confirm_a_new_hand_card(bool parked)
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me),
+            parked ? Tag(10, "ZONE", "SETASIDE") : Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            .. Entity(122, "BG25_011", Me, "HAND", "MINION"), Game("TURN", 3),
+        ]);
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" BG25_011 ", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void The_shared_controller_keeps_a_card_already_seen_in_our_hand()
     {
         var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),

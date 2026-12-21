@@ -83,6 +83,12 @@ public sealed partial class GameState
     internal bool OtherDuosBoard => IsDuos && (PartnerFighting ||
         (_tavernPlayerId > 0 && LocalFighterId is > 0 and var id && id != _tavernPlayerId));
 
+    // Both signals must agree before a new card in the shared controller's hand can be ours.
+    // LocalFighterId alone may just be the portrait left over from the tavern.
+    internal bool LocalFighterConfirmed => _fighter > 0 && _fighter == _tavernPlayerId
+        && LocalPlayerEntity?.GetInt(GameTag.CurrentCombatPlayerId) == _fighter
+        && LocalHero is { InPlay: true } hero && hero == _tavernHero && hero.GetInt(GameTag.PlayerId) == _fighter;
+
     private bool OnOurTeam(Entity hero)
     {
         var team = LocalPlayerEntity?.GetInt(GameTag.BaconDuoTeamId) ?? 0;

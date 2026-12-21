@@ -93,6 +93,13 @@ public sealed partial class BattlegroundsReplayRecorder
         shown.Type = entity.CardType;
         shown.Sigil = IsSigil(entity);
         _shown[entity.Id] = shown;
+        if (_combat && game.IsDuos && side == 'L')
+        {
+            // This includes our confirmed hand rewards. They can leave HAND for SETASIDE and
+            // return before the fighter switches back at the end of our partner's leg.
+            _ourCards.Add(entity.Id);
+        }
+
         _ids[entity.Id] = shown.Id;
         if (side == 'O' && shown.Type == "HERO")
         {
@@ -125,14 +132,16 @@ public sealed partial class BattlegroundsReplayRecorder
     }
 
     // A card can arrive before the fighter is named. Combat shows new minions on the table,
-    // but only the panel and hand already seen in the tavern can be attributed to us.
+    // but cards outside the table need either a known owner or both local fighter signals.
     // Keep unknown cards hidden through cleanup. A later local play or receive can prove ownership.
     private bool WithholdFromLocalSide(GameState game, Entity entity, char seen)
     {
         if (_partnerCards.Contains(entity.Id)) return true;
         if (!_combat || seen == 'L' || _ourCards.Contains(entity.Id)) return false;
-        return seen == 'P' || game.OtherDuosBoard || entity.Zone is "HAND" or "SECRET"
+        if (seen == 'P' || game.OtherDuosBoard) return true;
+        var privateSlot = entity.Zone is "HAND" or "SECRET"
             || (entity.InPlay && entity.CardType is not ("MINION" or "HERO"));
+        return privateSlot && !game.LocalFighterConfirmed;
     }
 
     /// <summary>
@@ -174,11 +183,6 @@ public sealed partial class BattlegroundsReplayRecorder
                 }
 
                 return _combat && zone == "PLAY" && type == "MINION" && (seen == 'P' || game.PartnerFighting) ? 'P' : '\0';
-            }
-
-            if (_combat && game.IsDuos && zone == "PLAY" && TableTypes.Contains(type))
-            {
-                _ourCards.Add(entity.Id);
             }
 
             return zone switch

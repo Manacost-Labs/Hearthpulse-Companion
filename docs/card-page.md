@@ -35,7 +35,7 @@ and Wild sidebar items switch the open card to the other format; any other page 
 
 | Section | Numbers | Source |
 |---|---|---|
-| Header | name, cost, class, set, text, art | card data (`CardDb`, HearthstoneJSON), `CardArt` |
+| Header | name, cost, class, set, text, art | card data (`CardDb`, HearthstoneJSON), `CardArt` (Manacost, HearthstoneJSON fallback) |
 | In ranked games | share of decks (copies per deck), deck win rate, win rate when drawn, win rate when played (times played), kept in the mulligan (win rate in the opening hand), turn played | the format's card list from the data API |
 | Archetypes that run it | lists with the card of the archetype's lists, copies, the archetype's own win rate and games | the loaded meta of the format (`ConstructedMeta.Decks`, `Archetypes`) |
 | Mulligan by archetype | kept, win rate in hand, difference (in hand minus the archetype's win rate over the same games), opening hands | the loaded meta (`MetaArchetype.Mulligan`, `MulliganBaseline`) |

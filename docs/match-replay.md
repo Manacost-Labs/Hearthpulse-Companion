@@ -525,7 +525,7 @@ History row (or a recent game on the Overview) -> match page (replaces the Histo
    (`FightReplay`) and lists the log's attacks, the first one the simulator made otherwise highlighted in
    `NegativeSoft` with what differed. Nothing of it is sent. Constructed: "My side / Opponent's side" (which side is at the bottom), both
    heroes, boards, hands, secrets, mana, and the game's event feed. Hands, boards and choices are full card
-   renders from HearthstoneJSON (`render/latest/{locale}/256x/{id}.png`, the card-data locale) through `CardArt.Card`
+   renders from Manacost in Russian and HearthstoneJSON in other card locales through `CardArt.Card`
    (disk cache per locale, decoded at 256 px, memory cache bounded in bytes); the current attack and health sit over
    the printed ones; a card back is drawn in the theme. A step with a choice shows its row: the Discover options with
    the picked one framed, or at the mulligan both players' cards kept and replaced. Hover shows the full card.
@@ -591,7 +591,7 @@ History row (or a recent game on the Overview) -> match page (replaces the Histo
 Ideas checked (only ideas, no code taken): python-hearthstone / python-hslog (MIT) - first card id of an entity kept
 as `initial_card_id`, `TRANSFORMED_FROM_CARD`; HSReplay's Joust viewer (AGPL, ideas only)
  - an entity id to card id map
-built from the whole game and applied to earlier turns; HearthstoneJSON - card renders; RTantrumR/HS_ReplayWatcher
+built from the whole game and applied to earlier turns; Manacost and HearthstoneJSON - card renders; RTantrumR/HS_ReplayWatcher
 (Apache-2.0, ideas only, no code: its code was not read) - a Battlegrounds replay by shop action and combat block,
 playback speeds, a library of replays.
 

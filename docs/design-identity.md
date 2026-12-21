@@ -13,7 +13,7 @@ rising from the bottom (`BannerShade`), where the KPI tiles overlap the card (`B
 banner the page has no art: opaque cards with an edge in the Border tone, one frame round the content plate
 (`ContentEdge`), no stone and no inner gold frame; section headings without a rule after the title, sidebar groups
 without one (`MainViewModel.PageHero`, the "Heroes in page headers" switch, Settings > Appearance > "Hero in page
-headers", on by default; art from the HearthstoneJSON cache). Icons I1: own game-icons.net glyphs (CC BY 3.0,
+headers", on by default; art from the Manacost cache with a HearthstoneJSON fallback). Icons I1: own game-icons.net glyphs (CC BY 3.0,
 credited per glyph) in engraved gold (`GoldGlyph`) in the sidebar.
 
 | Done (both UIs) | Not yet |

@@ -483,7 +483,7 @@ window (the game sees the key too).
   combine with AND (`PoolEntry.Mechanics`).
 - Grid of full card renders, three per row, by cost then name; rows are virtualized, wheel scrolling glides to its
   target only when the Windows animation setting is on (both UIs). Hover shows the card larger.
-- Card renders: HearthstoneJSON `v1/render/latest/{locale}/256x/{id}.png`, `Infrastructure/CardRender.cs` in both UIs
+- Card renders: Manacost in Russian and HearthstoneJSON in other card locales, `Infrastructure/CardRender.cs` in both UIs
   (disk cache `images/render-{locale}`, newest 2000 files kept, trimmed once per session; a card without a render is
   not asked for again in the session; the transparent margin cropped to the 215x303 card; 120 images in memory). Kept
   apart from `CardArt.cs` on purpose; it can be merged into a `CardArt` kind later.

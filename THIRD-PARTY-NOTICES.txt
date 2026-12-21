@@ -156,7 +156,9 @@ Stryker.NET (dotnet-stryker, mutation tests; a dev tool run by hand in CI, not p
   Licence: Apache-2.0 (LICENSE in the dotnet-stryker 5.0.0 package)
   https://github.com/stryker-mutator/stryker-net
 
-Card data and card images are loaded at run time from HearthstoneJSON (https://hearthstonejson.com).
+Card illustrations, tiles and Russian renders are loaded at run time from the Manacost card API
+(https://api.hs-manacost.ru/docs), including its linked api.kolodahearthstone.com media.
+HearthstoneJSON (https://hearthstonejson.com) supplies card data and fallback images, including English renders.
 Card names, texts and art are (c) Blizzard Entertainment, Inc.
 The mana gem picture (Assets/mana-gem.png) is cut from a HearthstoneJSON card render and is (c) Blizzard
 Entertainment, Inc.

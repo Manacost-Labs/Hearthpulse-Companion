@@ -39,7 +39,13 @@ public sealed class MatchNativeBoardTests
             Assert.Contains("{Binding Crystals}", templates, StringComparison.Ordinal);
             Assert.Contains("PoolStatAttackBar", templates, StringComparison.Ordinal);
             Assert.Contains("{Binding ArmorText}", templates, StringComparison.Ordinal);
-            // Drawn here: no picture of the game's own frames (BgKeywords are the BG tokens' only).
+            var minion = System.Xml.Linq.XDocument.Parse(templates).Root!.Elements()
+                .Single(e => e.Attributes().Any(a => a.Name.LocalName == "Key" && a.Value == "Minion"));
+            var token = Assert.Single(minion.Descendants(), e => e.Name.LocalName == "MinionToken");
+            Assert.Equal("{Binding Face}", (string?)token.Attribute("Face"));
+            var cell = minion.Elements().Single();
+            Assert.Contains(cell.Attributes(), a => a.Name.LocalName == "AutomationProperties.Name" && a.Value == "{Binding Tooltip}");
+            // All artwork belongs to the token renderer. The cell owns targeting and accessible descriptions.
             Assert.DoesNotContain("BgKeywords", templates, StringComparison.Ordinal);
         }
     }

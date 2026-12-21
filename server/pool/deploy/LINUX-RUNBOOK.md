@@ -41,6 +41,29 @@ closed on an OS SQLite lock held in `instance.lock.sqlite`. Process exit release
 abrupt termination. Keep the data root on a local filesystem with reliable SQLite locking; never delete or
 replace the lock database while any service instance runs.
 
+## SQLite file limit and restart recovery
+
+`LimitFSIZE=2G` applies to each file written by the service, including `pool.sqlite` and its WAL. The current
+1 GiB pilot archive can hold derived results for many days. The combined database can grow past 128 MiB even
+when intake is below its daily cap. Leave space above the archive and metadata budgets for SQLite pages, a
+worker result and reusable pages. Revisit the file limit and free disk space before raising either budget.
+
+If the service repeatedly reports `startup_failed`, check `systemctl show hearthpulse-pool -p LimitFSIZE
+-p LimitFSIZESoft -p NRestarts` and compare the file sizes in `/var/lib/hearthpulse-pool` with that limit.
+When the main file or WAL has reached it, use the following procedure.
+
+1. Stop only `hearthpulse-pool` and confirm its main PID is zero. Keep the complete data directory together
+   in a private, local, offline snapshot. Verify the copy, including the WAL and revocation ledger.
+2. Run `PRAGMA integrity_check` on a separate validation copy of `pool.sqlite` with its matching WAL beside it.
+   Keep the original database, WAL and lock file intact. Investigate any integrity error before restarting.
+3. Update the service unit or set `LimitFSIZE=2G` under `[Service]` in a drop-in for this service.
+   Run `systemctl daemon-reload`, verify both limits and start `hearthpulse-pool`. Leave the archive, intake,
+   retention and worker budgets unchanged.
+4. Confirm the restart counter is stable, check the loopback `/healthz` for fresh publications and WAL
+   checkpoints, and verify `/stats/v1/stats?mode=solo` over HTTPS. A separate `/v1/meta` response of
+   `503` with `meta not imported` means the optional base statistics have not been loaded.
+   Dispose of the temporary snapshot under the same deletion policy as the live data.
+
 ## Real .NET worker
 
 P3 owns `tools/Hearthpulse.SourceWorker/Hearthpulse.SourceWorker.csproj`. Publish that real CLI from the integrated

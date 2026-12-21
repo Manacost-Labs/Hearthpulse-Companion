@@ -30,7 +30,8 @@ MemoryMax=768M
 TasksMax=48
 CPUQuota=150%
 LimitNOFILE=1024
-LimitFSIZE=128M
+# A checkpoint writes accumulated results to pool.sqlite. The daily intake cap applies separately.
+LimitFSIZE=2G
 StandardOutput=journal
 StandardError=journal
 

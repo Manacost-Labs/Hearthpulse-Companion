@@ -54,6 +54,18 @@ async function launch(f, id) {
   return { task, job, release: () => fs.writeFileSync(`${job.output}.go`, '') };
 }
 
+test('the installed file limit leaves room for the archive and metadata in one SQLite file', bounded, async t => {
+  const unit = fs.readFileSync(new URL('../deploy/hearthpulse-pool.service', import.meta.url), 'utf8');
+  const limits = [...unit.matchAll(/^LimitFSIZE=(\d+)([KMG]?)\r?$/gm)];
+  assert.equal(limits.length, 1, 'keep one explicit file limit for the pool');
+  const [, amount, suffix] = limits[0];
+  const fileLimit = Number(amount) * 1024 ** ['', 'K', 'M', 'G'].indexOf(suffix);
+  const pilot = await setup(t, { archive: { maxArchiveBytes: 1024 * MiB } });
+  const { maxArchiveBytes, maxMetadataBytes, maxWorkerOutputBytes } = pilot.pool.archive;
+  assert.ok(fileLimit >= maxArchiveBytes + maxMetadataBytes + maxWorkerOutputBytes,
+    'a checkpoint can grow pool.sqlite past the daily intake cap before either storage budget fills');
+});
+
 test('a derived result is counted once, in the archive budget, and is not metadata', bounded, async t => {
   const f = await setup(t, { archive: { worker: workerConfig('v1') } });
   const bytes = big();

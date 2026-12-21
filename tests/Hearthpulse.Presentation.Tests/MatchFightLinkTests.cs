@@ -71,6 +71,9 @@ public sealed class MatchFightLinkTests
     public void Wpf_rounds_and_replay_point_at_each_other() => WpfThread.Run(() =>
     {
         var model = new WpfMatch(new WpfMain(History(), new AppSettings(), TestApp.Data));
+        var duos = Page(duos: true);
+        model.Show(duos);
+        WithoutLocalForecast(model, duos);
         var page = Page();
         model.Show(page);
         WithoutLocalForecast(model, page);

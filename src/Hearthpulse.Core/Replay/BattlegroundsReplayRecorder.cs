@@ -362,6 +362,13 @@ public sealed partial class BattlegroundsReplayRecorder
 
         EndStep(game);
         _step = StepOf(game, blockType, source);
+        if (game.IsDuos && _step is { Kind: "PLAY", Source: { } played })
+        {
+            // Only a local play from hand in the tavern confirms a card first seen while the partner fought.
+            // Its earlier hand state stays hidden. The ensuing move into PLAY will show it on our board.
+            _partnerCards.Remove(played.Id);
+        }
+
         if (_step is not null)
         {
             _step.Depth = depth;

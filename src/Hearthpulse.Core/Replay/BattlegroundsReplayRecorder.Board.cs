@@ -136,6 +136,8 @@ public sealed partial class BattlegroundsReplayRecorder
             if (game.IsDuos && type == "HERO" && ((_combat && _ownHeroId != 0 && entity.Id != _ownHeroId)
                 || (entity.GetInt(GameTag.PlayerId) is > 0 and var owner && owner != game.LocalPlayerId)))
             {
+                // Cleanup can clear PLAYER_ID before or after the fight ends, while the copy is still in PLAY.
+                _partnerCards.Add(entity.Id);
                 return '\0';
             }
 
@@ -299,7 +301,7 @@ public sealed partial class BattlegroundsReplayRecorder
     private void NoteOwnHero(GameState game)
     {
         // Only a hero of our own controller: our player's hero entity may still point at the partner's at the tavern's start.
-        if (_combat || game.LocalHero is not { } hero || hero.Controller != game.LocalPlayerId
+        if (_combat || game.LocalHero is not { } hero || hero.Controller != game.LocalPlayerId || _partnerCards.Contains(hero.Id)
             || (game.IsDuos && hero.GetInt(GameTag.PlayerId) is > 0 and var player && player != game.LocalPlayerId))
         {
             return;

@@ -122,18 +122,52 @@ public sealed partial class DuosReplayTests
         Assert.DoesNotContain($" {card} ", shared, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void The_old_combat_portrait_is_never_our_hero_after_the_visual_end()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(null)]
+    public void The_old_combat_portrait_is_never_our_hero_after_the_visual_end(bool? clearBefore)
     {
         var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
             .. CombatSetup(), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
             .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5"),
-            Player("HERO_ENTITY", 121), Player("HERO_ENTITY", 10), Game("BOARD_VISUAL_STATE", 1),
-            Tag(121, "ZONE_POSITION", 2), Game("TURN", 3), Tag(121, "ZONE", "REMOVEDFROMGAME"),
+            Player("HERO_ENTITY", 121), Player("HERO_ENTITY", 10),
+            .. clearBefore == true ? new[] { Tag(121, "PLAYER_ID", 0) } : Array.Empty<string>(),
+            Game("BOARD_VISUAL_STATE", 1), Tag(121, "ZONE_POSITION", 2),
+            .. clearBefore == false ? new[] { Tag(121, "PLAYER_ID", 0) } : Array.Empty<string>(),
+            Game("TURN", 3), Tag(121, "ZONE", "REMOVEDFROMGAME"),
         ]);
         var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
         Assert.NotNull(shared);
         Assert.DoesNotContain(" L PLAY 2 TB_BaconShop_HERO_08 ", shared, StringComparison.Ordinal);
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" TB_BaconShop_HERO_08 HERO", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Only_our_own_tavern_play_confirms_a_hidden_hand_card_from_a_partner_leg(bool ours)
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            .. Entity(122, "BG25_011", Me, "HAND", "MINION"),
+            Game("TURN", 3), Tag(122, "ZONE_POSITION", 1),
+            Start(ours ? "PLAY" : "TRIGGER", 122), Tag(122, "ZONE", "PLAY"), End,
+            Game("TURN", 4), Game("BOARD_VISUAL_STATE", 2),
+        ]);
+        var events = recorder.Events;
+        var play = Array.FindIndex(events.ToArray(), e => e.StartsWith("M PLAY ", StringComparison.Ordinal));
+        if (ours)
+        {
+            Assert.True(play > 0);
+            Assert.Contains(events.Skip(play + 1), e => e.Contains(" L PLAY 1 BG25_011 ", StringComparison.Ordinal));
+        }
+        else
+        {
+            Assert.DoesNotContain(events, e => e.Contains(" BG25_011 ", StringComparison.Ordinal));
+        }
+
+        Assert.DoesNotContain(events, e => e.Contains(" L HAND ", StringComparison.Ordinal) && e.Contains(" BG25_011 ", StringComparison.Ordinal));
     }
 
     [Fact]

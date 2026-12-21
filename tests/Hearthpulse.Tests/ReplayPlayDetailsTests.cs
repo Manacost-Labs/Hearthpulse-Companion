@@ -246,6 +246,37 @@ public sealed class ReplayPlayDetailsTests
         Assert.Contains($"P {IdOf(events, "NEW1_017")} {IdOf(events, "SC_000")}", body);
         Assert.Equal(body.Count, sent.Events);
         Assert.Equal(events.Count - 4, sent.Events);
+        Assert.Null(sent.Summary?.PlayDetails);
+        Assert.Equal("Ranked", sent.Summary?.Mode);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_upload_does_not_claim_play_details_the_site_cannot_take(bool secret)
+    {
+        // A game without a lock, sheath, cooldown or fatigue loses nothing but the flag: the site's reader cannot tell it
+        // from one that lost them. The local file and its Share copy keep it.
+        var events = Record(
+            [
+                .. secret ? Card(69, "EX1_130", "SECRET", 1, "SPELL", "tag=SECRET value=1", "tag=EXHAUSTED value=1") : Array.Empty<string>(),
+                .. Card(84, "NEW1_017", "HAND", 1, "MINION", "tag=ATK value=1", "tag=HEALTH value=2"),
+                .. Card(4, "EX1_509", "PLAY", 2, "MINION", "tag=ATK value=1", "tag=HEALTH value=2"),
+                Start("PLAY", 84, "HAND", "NEW1_017", 1),
+                Tag(84, "CARD_TARGET", "4", player: 1),
+                Zone(84, "PLAY", "NEW1_017", player: 1),
+                End,
+            ]);
+        var text = ReplayFile.Write(new ReplayHeader { Summary = new ReplaySummary { Mode = "Ranked", MinionSleep = true, PlayDetails = true }, Events = events.Count }, events);
+
+        var (sent, body) = ReplayFile.Read(ReplayUpload.Prepare(text, CardDb.Empty)!)!.Value;
+
+        Assert.Null(sent.Summary?.PlayDetails);
+        Assert.True(sent.Summary?.MinionSleep);
+        Assert.Contains($"P {IdOf(events, "NEW1_017")} {IdOf(events, "EX1_509")}", body);
+        Assert.Equal(events.Count, body.Count);
+        Assert.DoesNotContain(body, e => e.Contains("EXHAUSTED", StringComparison.Ordinal));
+        Assert.Contains("\"playDetails\":true", ReplayImport.Sanitize(text, CardDb.Empty, out _, dateOnly: true), StringComparison.Ordinal);
     }
 
     [Fact]

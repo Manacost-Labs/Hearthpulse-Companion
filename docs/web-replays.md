@@ -13,7 +13,7 @@ day), with the visible Duos combat table in HPR5 when present,
 **without the post-game part of a Constructed game** (`N`/`K`: opponent cards the log revealed, which the player may
 never have seen on screen), and without the Constructed tags the site's filter does not take yet (`SECRET_LOCKED`, a
 secret's `EXHAUSTED`, `LOCATION_ACTION_COOLDOWN`, `FATIGUE`: match-replay.md, "Data for the 3D player"; the header's
-event count follows). A
+event count follows, and its summary leaves out `playDetails`, which would claim them). A
 public page shows the game as the player saw it; the full post-game reveal stays on the player's own match page. Gzip, base64, `POST {site}/api/v1/tracker/replays` `{"v":1,"hpr":"..."}` with the account's
 sign-in (`tracker.write`, `AccountService.UploadReplayAsync`). The answer is `{id, url, deleteToken}`; the link goes to
 the clipboard and the status line.

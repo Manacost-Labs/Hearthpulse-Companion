@@ -45,7 +45,9 @@ public static class ReplayUpload
 
     /// <summary>
     /// Constructed tags the site's filter does not take yet (docs/web-replays.md): a line with one would reject the whole
-    /// upload. They stay in the local file and its Share copy. A Battlegrounds sigil's EXHAUSTED is not touched.
+    /// upload. They stay in the local file and its Share copy. A Battlegrounds sigil's EXHAUSTED is not touched. Without
+    /// them the upload does not claim the play details either (<see cref="ReplaySummary.PlayDetails"/>): a reader would
+    /// show every location ready and every secret out of its sheath. Both go once the site takes the tags.
     /// </summary>
     private static readonly string[] NotOnSite = ["SECRET_LOCKED", "EXHAUSTED", "LOCATION_ACTION_COOLDOWN", "FATIGUE"];
 
@@ -76,6 +78,11 @@ public static class ReplayUpload
                     kept.Add(site);
                 }
             }
+        }
+
+        if (constructed && JsonSerializer.Deserialize<ReplayHeader>(kept[1], ReplayFile.Json) is { Summary: { PlayDetails: not null } summary } header)
+        {
+            kept[1] = JsonSerializer.Serialize(header with { Summary = summary with { PlayDetails = null } }, ReplayFile.Json);
         }
 
         var upload = string.Join('\n', kept);

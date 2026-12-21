@@ -462,7 +462,9 @@ import, Share and upload filter (`ReplayImport`) of this version accepts the new
 older app's import refuses a file with them, as any line outside its grammar. The upload to the site
 (`ReplayUpload.Prepare`) leaves `SECRET_LOCKED`, a secret's `EXHAUSTED`, `LOCATION_ACTION_COOLDOWN` and `FATIGUE` out
 of a Constructed file until the site's filter takes them (its grammar would refuse the whole file; a Battlegrounds
-sigil's `EXHAUSTED` goes as before); the site drops the new summary fields.
+sigil's `EXHAUSTED` goes as before), and with them `playDetails`: a reader of the upload would take the missing tags
+for none, every location ready and every secret out of its sheath. Both go once the site takes the tags. The site
+drops the new summary fields.
 
 Not recorded: the bartender's look and the board skin were already there (`bartenderDbfId`, `bartenderCardId`,
 `boardSkinId`, `boardSkins`, "Storage"). No saved log has a secret with `SECRET_LOCKED` 1 or a location; no game of

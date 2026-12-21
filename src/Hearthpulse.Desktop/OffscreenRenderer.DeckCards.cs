@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using Hearthpulse.Core.Constructed;
 using Hearthpulse.Core.Stats;
 using Hearthpulse.UI;
 using Hearthpulse.UI.Main;
@@ -9,14 +10,16 @@ namespace Hearthpulse.Desktop;
 
 /// <summary>
 /// Render-check scenes of the deck page's card performance tab: on the deck of the data copy as it is, and on the made-up
-/// deck of <see cref="DeckCardsScene"/> with its 80 games.
+/// deck of <see cref="DeckCardsScene"/> with its 80 games; and of its collection block by a saved collection.
 /// </summary>
 internal static partial class OffscreenRenderer
 {
     /// <summary>
     /// The tab on the open deck (<c>main-deck-cards</c>: the tables card, <c>-full</c>: the whole page), then on the made-up
     /// deck (<c>main-deck-cards-sample</c>, <c>-sample-full</c>, and at phone width <c>-sample-compact</c>), at
-    /// <c>HEARTHPULSE_RENDER_WIDTH</c> when set. The data copy's deck, its mulligan tab and the window's size are put back.
+    /// <c>HEARTHPULSE_RENDER_WIDTH</c> when set, then the collection block on the made-up deck of <see cref="CollectionScene"/>
+    /// by a saved collection (<c>main-deck-collection-saved</c>). The data copy's deck, its mulligan tab and the window's size
+    /// are put back.
     /// </summary>
     private static async Task RenderDeckCardsAsync(Window main, MainView view, AppHost host, string folder)
     {
@@ -47,6 +50,10 @@ internal static partial class OffscreenRenderer
             {
                 SaveCrop(main, tables, Path.Combine(folder, "main-deck-cards-sample-compact.png"));
             }
+
+            main.Width = RenderWidth ?? width;
+            main.Height = 3600;
+            await SaveCollectionBlockAsync(main, view, host, folder);
         }
         finally
         {
@@ -63,6 +70,35 @@ internal static partial class OffscreenRenderer
                 await Settle();
             }
         }
+    }
+
+    /// <summary>
+    /// The collection block of the deck page by a saved collection, the player's own case (a dimmed label that says so), on
+    /// the made-up deck and collection of <see cref="CollectionScene"/>; the session's own collection comes back after.
+    /// </summary>
+    private static async Task SaveCollectionBlockAsync(Window main, MainView view, AppHost host, string folder)
+    {
+        if (CollectionScene.Build(host.Cards, confirmed: false) is not { } scene)
+        {
+            Console.WriteLine("deck collection: the card data lacks the cards for the scene, skipped");
+            return;
+        }
+
+        host.Main.SetCollection(scene.Collection);
+        host.Main.OpenSampleDeck(scene.Deck);
+        await Settle();
+        var block = view.GetVisualDescendants().OfType<DeckDetailsView>().FirstOrDefault()?.GetVisualDescendants().OfType<StackPanel>()
+            .FirstOrDefault(p => p.Name == "DeckCollection");
+        if (block is { IsEffectivelyVisible: true })
+        {
+            SaveCrop(main, block, Path.Combine(folder, "main-deck-collection-saved.png"));
+        }
+        else
+        {
+            Console.WriteLine("deck collection: the page shows no collection block");
+        }
+
+        host.Main.SetCollection(host.Session.Collection);
     }
 
     /// <summary>Shows the card performance tab of the open deck page in a tall window and saves the tables card and the window.</summary>

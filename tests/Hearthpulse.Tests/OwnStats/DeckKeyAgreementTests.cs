@@ -11,14 +11,17 @@ namespace Hearthpulse.Tests.OwnStats;
 /// <c>server/pool/test/fixtures/deckcodes.json</c> holds codes with the list, key and canonical code the server's
 /// <c>node/records/derive/deck.mjs</c> gives them (<c>derive-deck.test.mjs</c> checks that side); here
 /// <see cref="DeckString"/> must read the same lists, <see cref="DeckRecords.CardListKey"/> give the same keys and
-/// <see cref="DeckString.Encode"/> write the same canonical codes.
+/// <see cref="DeckString.Encode"/> write the same canonical codes, except for the codes the fixture gives
+/// <c>"client": null</c>: ManacostLabs.Deckstrings, the client's reader, refuses them.
 /// </summary>
 public sealed class DeckKeyAgreementTests
 {
     private static readonly JsonElement Fixture = JsonSerializer.Deserialize<JsonElement>(
         File.ReadAllText(Path.Combine(RepoFiles.Root, "server", "pool", "test", "fixtures", "deckcodes.json")));
 
-    public static TheoryData<string> Lists => Names("cases", IsList);
+    public static TheoryData<string> Lists => Names("cases", c => IsList(c) && !ClientRefuses(c));
+
+    public static TheoryData<string> ServerOnlyCodes => Names("cases", c => IsList(c) && ClientRefuses(c));
 
     public static TheoryData<string> BrokenCodes => Names("cases", c => !IsList(c));
 
@@ -54,7 +57,7 @@ public sealed class DeckKeyAgreementTests
     public void Codes_of_one_list_share_the_client_key_and_other_lists_do_not()
     {
         var keys = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var c in Fixture.GetProperty("cases").EnumerateArray().Where(IsList))
+        foreach (var c in Fixture.GetProperty("cases").EnumerateArray().Where(c => IsList(c) && !ClientRefuses(c)))
         {
             var key = DeckRecords.CardListKey(c.GetProperty("code").GetString()!);
             var group = c.GetProperty("group").GetString()!;
@@ -104,21 +107,40 @@ public sealed class DeckKeyAgreementTests
     }
 
     /// <summary>
-    /// What only the server refuses: codes no game writes (a count running past the cards, no cards, no copies, a
-    /// six-byte varint, hero dbf 0, a varint or the copies of one card past a C# int). The client reads them as the
-    /// fixture records, so the two differ only there.
+    /// What the server alone reads: a card written twice, a format byte outside 1-4. The client's key of such a code is
+    /// the code itself, as for any code it cannot read.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(ServerOnlyCodes))]
+    public void A_code_the_package_refuses_does_not_read_on_the_client(string name)
+    {
+        var code = Case("cases", name).GetProperty("code").GetString()!;
+
+        Assert.Null(DeckString.TryDecode(code));
+        Assert.Equal(code, DeckRecords.CardListKey(code));
+    }
+
+    /// <summary>
+    /// Codes no game writes (a count running past the cards, no cards, no copies, a six-byte varint, hero dbf 0, a
+    /// varint or the copies of one card past a C# int), which the server refuses. The client refuses them too, all but
+    /// those the fixture gives a key (no cards), which read as recorded.
     /// </summary>
     [Theory]
     [MemberData(nameof(StricterCodes))]
-    public void A_code_no_game_writes_still_reads_on_the_client_as_recorded(string name)
+    public void A_code_no_game_writes_reads_on_the_client_only_as_recorded(string name)
     {
         var c = Case("stricter", name);
         var code = c.GetProperty("code").GetString()!;
-        // CardListKey writes with the current culture: a number the client wrapped negative has that culture's minus sign.
-        var client = c.GetProperty("client").GetString()!.Replace("-", NumberFormatInfo.CurrentInfo.NegativeSign, StringComparison.Ordinal);
 
-        Assert.NotNull(DeckString.TryDecode(code));
-        Assert.Equal(client, DeckRecords.CardListKey(code));
+        if (c.GetProperty("client").GetString() is { } client)
+        {
+            Assert.NotNull(DeckString.TryDecode(code));
+            Assert.Equal(client, DeckRecords.CardListKey(code));
+        }
+        else
+        {
+            Assert.Null(DeckString.TryDecode(code));
+        }
     }
 
     [Fact]
@@ -135,6 +157,9 @@ public sealed class DeckKeyAgreementTests
 
     /// <summary>A case with a list (its key is a string); the others are broken codes (key null).</summary>
     private static bool IsList(JsonElement c) => c.GetProperty("key").ValueKind == JsonValueKind.String;
+
+    /// <summary>A case the server reads and the client does not (<c>"client": null</c>).</summary>
+    private static bool ClientRefuses(JsonElement c) => c.TryGetProperty("client", out var client) && client.ValueKind == JsonValueKind.Null;
 
     private static TheoryData<string> Names(string section, Func<JsonElement, bool> which)
     {

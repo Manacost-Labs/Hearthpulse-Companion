@@ -3,11 +3,12 @@
   "about": [
     "Deck codes for server/pool/node/records/derive/deck.mjs (test/derive-deck.test.mjs) and the client's Cards/DeckString and DeckRecords.CardListKey (tests/Hearthpulse.Tests/OwnStats/DeckKeyAgreementTests.cs): TASK-2026-11-26-pro-collection B2, AC10.",
     "Real codes are copied from the repository files `made` names; the other codes are written byte by byte from a real list, as `made` says. Built 2026-11-26.",
-    "key: the main deck as both readers read it, \"<dbf>x<copies>\" in dbf order (DeckRecords.CardListKey); null: a broken code both readers refuse.",
+    "key: the main deck as the server reads it, \"<dbf>x<copies>\" in dbf order (DeckRecords.CardListKey), and the client too unless client is null; null: a broken code both readers refuse.",
+    "client (cases): null when the client refuses a code the server reads. The client reads codes with ManacostLabs.Deckstrings since 2026-12-21, which takes no card written twice and no format byte outside 1-4.",
     "group: the cases of one group are one list; different groups are different lists.",
     "sideboard: the sideboard cards in the same form, \"\" without one, null when the code has one that does not read (SideboardUnread).",
     "canonical: the code deck.mjs encodeDeck and DeckString.Encode write for the list with the class and record format given.",
-    "stricter: codes no game writes that the client still reads (client: its CardListKey, a minus sign written as '-') and the server refuses.",
+    "stricter: codes no game writes, which the server refuses. client: the CardListKey of one the client still reads (a minus sign written as '-'); null for one it refuses too.",
     "heroes: class -> default hero (DeckString.ClassHero) and its dbf id in HearthstoneJSON enUS cards.collectible.json, read 2026-11-26.",
     "skins: hero dbf id -> card id and class of the hero skins the cases name, from HearthstoneJSON cards.json (ruRU, the app's cache of 2026-11-15). With heroes they give the class of every case's hero, which is the class of its canonical code."
   ],
@@ -192,6 +193,7 @@
       "fmt": "standard",
       "heroes": [56550],
       "key": "97377x2,102224x2,102227x1,114654x2,115139x1,115198x2,117686x2,120074x1,120082x1,120083x1,121058x2,122770x2,122773x2,128215x2,130729x2,131262x2,132339x1,132347x2",
+      "client": null,
       "sideboard": "",
       "canonical": {"cls":"DEMONHUNTER","fmt":"standard","code":"AAECAea5AwbTngbDgweKqgeSqgeTqgfziQgM4fgF0J4G3v8G/oMHtpcH4rEHkr8Hlb8H1+kHqf0HvoEI+4kIAAA="}
     },
@@ -236,6 +238,7 @@
       "fmt": null,
       "heroes": [893],
       "key": "69636x2,114933x2,120484x2,123126x2,127067x1,128215x2,129093x2,129793x2,129797x2,129805x2,129824x1,129943x2,130281x2,130285x1,131236x2,132339x1,132347x2",
+      "client": null,
       "sideboard": "",
       "canonical": {"cls":"WARLOCK","fmt":"standard","code":"AAECAf0GBNvgB6D2B+35B/OJCA2EoAT1gQekrQf2wQfX6QfF8AeB9geF9geN9geX9wfp+QekgQj7iQgAAA=="}
     },
@@ -370,7 +373,7 @@
       "name": "count-past-the-cards",
       "made": "tests/Hearthpulse.Tests/DeckRecordsTests.cs olderList: rogue-standard-skin with its last x2 card dropped and the x2 count kept",
       "code": "AAECAeCqBgiGqAeHqAeIqAflrwe2sgel2AeI2QfDiwgL958E2aIGwZcHtMEHxcEH1cUHq8kHpNgHkdkHjdoHAAA=",
-      "client": "0x2,69623x2,102745x2,117697x2,119814x1,119815x1,119816x1,120805x1,121142x1,123060x2,123077x2,123605x2,124075x2,125988x2,125989x1,126088x1,126097x2,126221x2,132547x1"
+      "client": null
     },
     {
       "name": "no-cards",
@@ -382,37 +385,37 @@
       "name": "zero-copies",
       "made": "hero 637, dbf 100 x1 and dbf 200 with 0 copies in the xN group",
       "code": "AAECAf0EAWQAAcgBAAA=",
-      "client": "100x1,200x0"
+      "client": null
     },
     {
       "name": "six-byte-varint",
       "made": "hero 637, x1 cards: dbf 1 written in 6 bytes, dbf 300",
       "code": "AAECAf0EAoGAgICAAawCAAAA",
-      "client": "9x1,300x1"
+      "client": null
     },
     {
       "name": "hero-dbf-zero",
       "made": "priest-standard with the hero dbf 0",
       "code": "AAECAQACqJYH3OAHDsWUB+SeB9KvB5u/B7LFB6/JB7DfB9XgB9ngB/TgB+jxB+H6B+T6B9z7BwAA",
-      "client": "117317x2,117544x1,118628x2,120786x2,122779x2,123570x2,124079x2,126896x2,127061x2,127065x2,127068x1,127092x2,129256x2,130401x2,130404x2,130524x2"
+      "client": null
     },
     {
       "name": "copies-past-int-in-xn-twice",
       "made": "hero 637, dbf 5 written twice in the xN group with 2^31 - 1 copies each (QA B2, Q1): the copies add up past a C# int",
       "code": "AAECAf0EAAACBf////8HBf////8HAA==",
-      "client": "5x-2"
+      "client": null
     },
     {
       "name": "copies-past-int-x1-and-xn",
       "made": "hero 637, dbf 5 x1 and again in the xN group with 2^31 - 1 copies (QA B2, Q1): one copy past a C# int",
       "code": "AAECAf0EAQUAAQX/////BwA=",
-      "client": "5x-2147483648"
+      "client": null
     },
     {
       "name": "five-byte-varint-past-int",
       "made": "hero 637, an x1 card with dbf 2^31 in a 5-byte varint (QA B2, Q2): past a C# int, which the client wraps negative",
       "code": "AAECAf0EAYCAgIAIAAAA",
-      "client": "-2147483648x1"
+      "client": null
     }
   ]
 }

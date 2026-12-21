@@ -440,7 +440,10 @@
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
         <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        <!-- Ideal: letters keep the font's own shapes and spacing, smoothed. Display fitted Manrope and Rubik to whole
+             pixels: uneven gaps, letters touching, shapes broken under the overlay's scale; it read as unsmoothed text
+             (owner, 2026-12-21). SmoothTextTests keeps Display out. -->
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 

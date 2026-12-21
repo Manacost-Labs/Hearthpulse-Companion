@@ -2,7 +2,6 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using Hearthpulse.App.Overlay;
 using Hearthpulse.Core.Localization;
 
@@ -54,8 +53,6 @@ public partial class App
         card.SetResourceReference(FrameworkElement.StyleProperty, "OverlayCardSolid");
         var root = new Border { Child = card };
         root.SetResourceReference(Border.BackgroundProperty, "Bg");
-        // As in the overlay window.
-        TextOptions.SetTextFormattingMode(root, TextFormattingMode.Display);
         root.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         root.Arrange(new Rect(root.DesiredSize));
         root.UpdateLayout();

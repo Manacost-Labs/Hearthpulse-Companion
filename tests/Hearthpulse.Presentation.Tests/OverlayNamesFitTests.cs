@@ -128,9 +128,8 @@ public sealed class OverlayNamesFitTests
     /// <summary>A template of the overlay's panels laid out with <paramref name="item"/> at <paramref name="width"/>.</summary>
     private static ContentPresenter Laid(ResourceDictionary panels, string template, object item, double width)
     {
-        // Text set as the overlay window sets it (OverlayWindow.xaml): whole pixels, rounded layout.
+        // Laid out as the overlay window lays it out (OverlayWindow.xaml): Ideal text formatting, rounded layout.
         var host = new ContentControl { Resources = panels, Width = width, UseLayoutRounding = true };
-        TextOptions.SetTextFormattingMode(host, TextFormattingMode.Display);
         var presenter = new ContentPresenter { Content = item, ContentTemplate = (DataTemplate)panels[template], HorizontalAlignment = HorizontalAlignment.Stretch };
         host.Content = presenter;
         host.Measure(new Size(width, 600));

@@ -14,7 +14,7 @@
         Title="Hearthpulse" Width="1260" Height="840" MinWidth="1040" MinHeight="660"
         Background="{StaticResource WindowFill}" Foreground="{StaticResource Text}"
         WindowStartupLocation="CenterScreen" UseLayoutRounding="True" Style="{StaticResource AppWindow}"
-        TextOptions.TextFormattingMode="Display" Icon="/Hearthpulse;component/Assets/hearthpulse.ico">
+        Icon="/Hearthpulse;component/Assets/hearthpulse.ico">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="52" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
@@ -182,7 +182,8 @@
                     <StackPanel Orientation="Horizontal" Margin="24,24,0,18">
                         <!-- The logo with the BETA flag on its lower edge (owner's pick E, 2026-11-07): a small outlined tag over the
                              sidebar fill, accent capitals; the wordmark's line stays clean. The flag opens the feedback
-                             dialog, as the foot's Feedback row does (roadmap K2). -->
+                             dialog, as the foot's Feedback row does (roadmap K2). Its 8 px capitals stay in Display
+                             formatting: on whole pixels they keep their stems, smoothed they blur. -->
                         <Grid Width="42" Height="42">
                             <Image Source="{StaticResource HearthpulseLogo}" />
                             <Button x:Name="BetaLink" Style="{StaticResource BareRow}" Margin="0,0,0,-8" HorizontalAlignment="Center" VerticalAlignment="Bottom"

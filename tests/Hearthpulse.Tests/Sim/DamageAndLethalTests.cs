@@ -52,6 +52,22 @@ public sealed class DamageAndLethalTests
         Assert.Equal(3, DamageRules.Damage(1, [0, 0], cap: 0));
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void The_two_sewer_rats_of_a_sewer_lord_deal_four_damage_in_addition_to_the_tavern(bool golden, bool ours)
+    {
+        // The surviving Rats each added 2 in 05.12 #8, 06.12 #14 and 15.12 12:24 #5/15. Half-Shell is tier 1.
+        var rats = Side(Minion(1, 1, cardId: "BG35_604", golden: golden)) with { TavernTier = 4 };
+        var odds = CombatSimulator.Run(ours ? rats : Loser(), ours ? Loser() : rats, firstAttackerIsOurs: ours,
+            new SimOptions { Runs = 30, MinRuns = 0 });
+        var damage = Assert.IsType<DamageSpread>(ours ? odds.DamageDealt : odds.DamageTaken);
+        Assert.Equal((8, 8, 8), (damage.Low, damage.High, damage.Max));
+        Assert.Equal(damage.Runs, damage.Counts[8]);
+    }
+
     [Fact]
     public void Dead_minions_add_no_damage()
     {

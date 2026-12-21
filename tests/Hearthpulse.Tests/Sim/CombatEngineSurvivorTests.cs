@@ -87,7 +87,7 @@ public sealed class CombatEngineSurvivorTests
 
         var ours = Attacks(result, "our");
         Assert.Contains("attacks their E1 ", ours[0]);
-        Assert.StartsWith("our BG29_864t ", ours[1]);
+        Assert.StartsWith("our BG30_MagicItem_442t ", ours[1]);
         Assert.Contains("attacks their E1 ", ours[1]);
     }
 

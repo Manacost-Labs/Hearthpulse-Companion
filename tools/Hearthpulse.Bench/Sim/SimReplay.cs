@@ -231,8 +231,9 @@ internal static class SimReplay
             yield break;
         }
 
+        static string Part(int dbfId) => dbfId > 0 ? $"+{dbfId.ToString(CultureInfo.InvariantCulture)}" : "";
         static string Side(IEnumerable<SimMinion> minions) =>
-            string.Join(" | ", minions.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.CardId}{(m.Golden ? "(G)" : "")}#{m.EntityId} {m.Attack}/{m.Health} {m.Keywords}{(m.Enchantments.Count > 0 ? $" [{string.Join(",", m.Enchantments)}]" : "")}")));
+            string.Join(" | ", minions.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.CardId}{Part(m.CreationPart)}{(m.Golden ? "(G)" : "")}#{m.EntityId} {m.Attack}/{m.Health} {m.Keywords}{(m.Enchantments.Count > 0 ? $" [{string.Join(",", m.Enchantments)}]" : "")}")));
         static string Pairs(IEnumerable<KeyValuePair<string, int>> tags) =>
             string.Join(", ", tags.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Key}={t.Value}")));
         yield return $"capture ours: {Side(fight.Ours.Minions)}";
@@ -264,7 +265,7 @@ internal static class SimReplay
             var e = transcript.Events[i];
             if (e.Kind == CombatEventKind.End) depth = Math.Max(0, depth - 1);
             yield return string.Create(CultureInfo.InvariantCulture,
-                $"{i,5} {new string(' ', depth * 2)}{e.Kind} #{e.Entity}{(e.Other != 0 ? $" -> #{e.Other}" : "")}{(e.Value != 0 ? $" v={e.Value}" : "")}{(e.Card is null ? "" : " " + e.Card)}{(e.Tag is null ? "" : " " + e.Tag)}{(e.Opponent ? " (theirs)" : "")}{(e.Golden ? " (G)" : "")}");
+                $"{i,5} {new string(' ', depth * 2)}{e.Kind} #{e.Entity}{(e.Other != 0 ? $" -> #{e.Other}" : "")}{(e.Value != 0 ? $" v={e.Value}" : "")}{(e.Card is null ? "" : " " + e.Card)}{Part(e.CreationPart)}{(e.Tag is null ? "" : " " + e.Tag)}{(e.Opponent ? " (theirs)" : "")}{(e.Golden ? " (G)" : "")}");
             if (e.Kind == CombatEventKind.Trigger) depth++;
         }
 

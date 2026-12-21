@@ -11,7 +11,7 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Ongoing;
 /// its registered effect becomes an off-board "sleeping" holder, see <see cref="DeityEffect"/>.</item>
 /// <item>The sleeping Deity's stats are the player's tags BACON_OLD_GOD_ATTACK / BACON_OLD_GOD_HEALTH (read as the Deity's
 /// total stats; the printed 1/1 when a tag is missing, as for the opponent's dummy player). "Give your Deity +X/+Y" adds
-/// to them in <see cref="Side.Counter"/> while it sleeps, and buffs the awakened minion once it is on the board.</item>
+/// to them in <see cref="Side.Counter"/> and also buffs the awakened minion while it is on the board.</item>
 /// </list>
 /// </summary>
 internal static class Deity
@@ -83,7 +83,7 @@ internal static class Deity
     /// <summary>Health of the sleeping Deity (at least 1, its printed value).</summary>
     public static int Health(Side side) => Math.Max(1, Read(side, HealthTag, HealthTagNumber));
 
-    /// <summary>"Give your Deity +attack/+health": while it sleeps this raises its stats, once awake it buffs the minion.</summary>
+    /// <summary>"Give your Deity +attack/+health" improves both the player's Deity and its awakened minion.</summary>
     public static void Give(Fight fight, Side side, int attack, int health)
     {
         if (Holder(side) is not { } holder)
@@ -91,15 +91,15 @@ internal static class Deity
             return;
         }
 
-        // The Deity standing on the board gets it (awakened in this fight or before the capture); else the sleeping one.
+        // N'Zoth keeps these buffs across awakenings. Ordinary minion buffs and damage affect only the board copy.
+        side.SetCounter(AttackTag, Attack(side) + attack);
+        side.SetCounter(HealthTag, Health(side) + health);
         if (Awakened(side, holder) is { } deity)
         {
             fight.Buff(deity, attack, health);
             return;
         }
 
-        side.SetCounter(AttackTag, Attack(side) + attack);
-        side.SetCounter(HealthTag, Health(side) + health);
         if (fight.Tracing) fight.Trace($"{(side.IsOpponent ? "their" : "our")} Deity gets +{attack}/+{health} ({Attack(side)}/{Health(side)})");
     }
 

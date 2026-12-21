@@ -149,8 +149,8 @@ public sealed class RallySummonTests
 
         Assert.Equal(1, result.Outcome);
         var attacks = result.Log.Where(l => l.Contains(" attacks ", StringComparison.Ordinal)).ToList();
-        Assert.Equal(["our BG36_333 6/15 attacks their E 4/10", "our BG29_864t 6/15 attacks their E 4/10"], attacks);
-        Assert.Equal(["BG36_333", Tokens.DesertedGolemId], result.Ours.Select(m => m.CardId));
+        Assert.Equal(["our BG36_333 6/15 attacks their E 4/10", "our BG30_MagicItem_442t 6/15 attacks their E 4/10"], attacks);
+        Assert.Equal(["BG36_333", "BG30_MagicItem_442t"], result.Ours.Select(m => m.CardId));
         Assert.Equal([(6, 11), (6, 11)], Stats(result.Ours));
     }
 
@@ -175,7 +175,9 @@ public sealed class RallySummonTests
                            Effects(typeof(JailbirdJuggernaut)));
 
         Assert.Equal(1, result.Outcome);
-        Assert.Contains("summoned our BG29_864t 24/60 at 1", result.Log);
+        // 14.12 22:05 #5/12, L1518710, L1519851, L1520647. All three are Blood Golems.
+        Assert.Contains("summoned our BG30_MagicItem_442t 24/60 at 1", result.Log);
+        Assert.Equal("BG30_MagicItem_442t", result.Ours[1].CardId);
         Assert.Equal([(12, 26), (24, 56)], Stats(result.Ours));
         Assert.False(result.Ours[1].Golden);
     }

@@ -113,7 +113,7 @@ public sealed class EffectRegistry
     /// <summary>The card's effect followed by its enchantments' effects.</summary>
     internal CombatEffect[] EffectsFor(SimMinion minion)
     {
-        var card = minion.CardId.Length > 0 ? Lookup(minion.CardId, minion.Golden) : NoEffects;
+        var card = minion.CardId.Length > 0 && !minion.IsUncrewedShip ? Lookup(minion.CardId, minion.Golden) : NoEffects;
         if (minion.Enchantments.Count == 0)
         {
             return card;

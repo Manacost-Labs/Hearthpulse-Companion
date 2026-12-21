@@ -185,7 +185,7 @@ internal sealed class TimewarpedAmalgadon : CombatEffect
 [CardEffect("BG37_515")]
 internal sealed class TimewarpedReplicator : CombatEffect
 {
-    private const string Id = "BG37_515";
+    internal const string Id = "BG37_515";
 
     /// <summary>The printed Timewarped Replicator 12/4 (golden 24/8) its Deathrattle summons.</summary>
     internal static SimMinion Make(bool golden) => Tokens.Make(Id, 12, 4, Tribe.Aberration, golden, mechanics: CardMechanic.Deathrattle);

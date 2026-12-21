@@ -344,6 +344,59 @@ public sealed class SimReplayTests
     }
 
     [Fact]
+    public void A_golem_attacking_inside_its_rally_trigger_still_checks_the_next_board_and_defender()
+    {
+        // 14.12 22:05 #5/12: ATTACK closed before the summon. The Golem's own ATTACK is nested in two
+        // triggers, with a separate board snapshot. Its hit kills the target and cancels the Juggernaut's hit.
+        const string juggernaut = "BG36_333";
+        const string golem = "BG30_MagicItem_442t";
+        var ours = new MinionState(11, juggernaut, 6, 10, Keyword.None);
+        var theirs = new MinionState(21, "TARGET", 1, 5, Keyword.None);
+        var token = new MinionState(12, golem, 6, 10, Keyword.None);
+        ReplayedFight Replay(int attack = 6, int target = 21, int source = 11)
+        {
+            var transcript = new CombatTranscript
+            {
+                Events =
+                [
+                    new(CombatEventKind.Attack, 11) { Other = 21 },
+                    new(CombatEventKind.Trigger, source) { Card = juggernaut },
+                    new(CombatEventKind.Summon, 12) { Card = golem },
+                    new(CombatEventKind.Trigger, 12) { Card = golem },
+                    new(CombatEventKind.Attack, 12) { Other = target },
+                    new(CombatEventKind.Damage, 21) { Value = 6 },
+                    new(CombatEventKind.Damage, 12) { Value = 1 },
+                    new(CombatEventKind.Death, 21),
+                    new(CombatEventKind.End, 0), new(CombatEventKind.End, 0),
+                ],
+                Boards =
+                [
+                    new BoardSnapshot(0, [ours], [theirs]),
+                    new BoardSnapshot(4, [ours, token with { Attack = attack }], [theirs]),
+                    new BoardSnapshot(10, [ours, token with { Health = 9 }], []),
+                ],
+                Complete = true,
+                Ending = "hero",
+            };
+            return SimReplay.Replay("rally", new SavedFight
+            {
+                Ours = Side(Minion(6, 10, cardId: juggernaut) with { EntityId = 11 }),
+                Theirs = Side(Minion(1, 5, cardId: "TARGET") with { EntityId = 21 }),
+                OursFirst = true,
+                FirstAttackerEntityId = 11,
+                Transcript = transcript,
+            }, CardDb.Empty)!;
+        }
+
+        var fight = Replay();
+        Assert.Null(fight.First);
+        Assert.Equal((2, 2), (fight.LogAttacks, fight.Attacks));
+        Assert.Equal("attack", Replay(attack: 7).First?.Field);
+        Assert.Equal(ReplayCategory.Target, Replay(target: 22).First?.Category);
+        Assert.Equal(ReplayCategory.AttackerOrder, Replay(source: 99).First?.Category);
+    }
+
+    [Fact]
     public void A_random_pick_of_an_effect_is_answered_from_what_the_log_did()
     {
         var replayed = SimReplay.Replay("pick", Picking(buffed: 13), CardDb.Empty, Effects(typeof(PickBuff)));

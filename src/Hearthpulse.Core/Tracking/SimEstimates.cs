@@ -117,7 +117,7 @@ internal static class SimEstimates
         }
 
         BeetleStats(side, local, estimates);
-        if (side.Minions.FirstOrDefault(m => m.CardId == SimInputs.NelliesShip) is { } ship)
+        if (side.Minions.FirstOrDefault(m => m.CardId == SimInputs.NelliesShip && !m.IsUncrewedShip) is { } ship)
         {
             estimates.Add(new SimEstimate(SimInputs.ShipCrew, ship.Golden ? 2 : 1, 0,
                                           "the ship's Discovered crew is hidden from the player: a random Pirate up to their Tavern tier"));

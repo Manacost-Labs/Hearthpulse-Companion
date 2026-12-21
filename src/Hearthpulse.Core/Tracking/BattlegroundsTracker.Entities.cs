@@ -438,7 +438,11 @@ public sealed partial class BattlegroundsTracker
         var unsimulated = IsUnsimulated(facts, cardId, golden, attached, isOpponent, Cards, Effects);
 
         var keywords = KeywordsOf(e);
-        var printed = Traits.MechanicsFrom(mechanics);
+        var part = CreationPart(e);
+        var extra = part > 0 && card is not null ? Cards.Get(part) : null;
+        var printed = Traits.MechanicsFrom(mechanics) | Traits.MechanicsFrom(extra?.Mechanics);
+        // Nellie's Ship acquires its Deathrattle only after Discover. The visible tag below supplies it.
+        if (cardId == SimInputs.NelliesShip) printed &= ~CardMechanic.Deathrattle;
         var shown = Traits.MechanicsFrom(GrantableTags.Where(e.Has));
         // A reborn copy is a fresh copy of the card. Without card data, keep what the minion has minus one-shot keywords.
         // Resilient, and Timewarped Hardlight's Divine Shield, are printed on cards whose HearthstoneJSON mechanics leave them
@@ -457,19 +461,20 @@ public sealed partial class BattlegroundsTracker
             e.Has(GameTag.Reborn),
             Traits.AttacksPerTurn(keywords),
             e.Has(GameTag.Stealth),
-            card is not null ? card.Attack : e.Attack,
+            card is not null ? card.Attack + (extra?.Attack ?? 0) : e.Attack,
             unsimulated)
         {
             CardId = cardId,
             Golden = golden,
             EntityId = e.Id,
-            Tribes = Traits.ParseTribes(card?.Races) | TribeTag(e.GetString(GameTag.CardRace)),
+            CreationPart = part,
+            Tribes = Traits.ParseTribes(card?.Races) | Traits.ParseTribes(extra?.Races) | TribeTag(e.GetString(GameTag.CardRace)),
             MaxHealth = e.GetInt(GameTag.Health),
-            BaseHealth = card?.Health ?? 0,
-            BaseKeywords = baseKeywords,
+            BaseHealth = (card?.Health ?? 0) + (extra?.Health ?? 0),
+            BaseKeywords = baseKeywords | Traits.KeywordsFromMechanics(extra?.Mechanics),
             Mechanics = printed | shown,
             GrantedMechanics = card is null ? CardMechanic.None : shown & ~printed,
-            TechLevel = e.GetInt(GameTag.TechLevel) is > 0 and var tier ? tier : card?.TechLevel ?? 0,
+            TechLevel = e.GetInt(GameTag.TechLevel) is > 0 and var tier ? tier : Math.Max(card?.TechLevel ?? 0, extra?.TechLevel ?? 0),
             ScriptData1 = e.GetInt(GameTag.ScriptData1),
             ScriptData2 = e.GetInt(GameTag.ScriptData2),
             ScriptData3 = e.GetInt(GameTag.ScriptData3),

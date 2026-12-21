@@ -107,6 +107,26 @@ public sealed class DeityTests
     }
 
     [Fact]
+    public void Nzoth_keeps_deity_buffs_but_not_damage_when_it_reawakens()
+    {
+        // 15.12 15:06 #4/8: Erupting Eyestalk gave the awakened N'Zoth +2/+1 twice. The player's
+        // BACON_OLD_GOD_ATTACK/HEALTH rose with it (L1467521, L1467552), and the next N'Zoth kept both buffs.
+        var ours = DeitySide(Deity.NZothId, 10, 12,
+            Minion(0, 1, Keyword.Taunt, "AB1", Tribe.Aberration),
+            Minion(0, 1, cardId: "AB2", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB3", tribes: Tribe.Aberration),
+            Minion(0, 1, cardId: "AB4", tribes: Tribe.Aberration),
+            Minion(0, 100, cardId: "BG37_050", tribes: Tribe.Aberration))
+            with { DeityAwakening = new DeityAwakening(2, 3) };
+        var result = Fight(ours, Side(Minion(20, 200)), false, Effects(typeof(NZoth), typeof(EruptingEyestalk)));
+
+        var summons = result.Lines("summoned our BGFYM_009");
+        Assert.Equal(2, summons.Count);
+        Assert.StartsWith("summoned our BGFYM_009 10/12 Taunt", summons[0], StringComparison.Ordinal);
+        Assert.StartsWith("summoned our BGFYM_009 12/13 Taunt", summons[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_deity_on_the_captured_board_is_awake_and_gets_the_deity_buffs()
     {
         // Review m3 (a): N'Zoth awakened before the capture stands on the board; "Give your Deity +5/+5" buffs it there.

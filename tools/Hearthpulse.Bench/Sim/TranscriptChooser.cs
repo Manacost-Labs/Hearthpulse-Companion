@@ -30,7 +30,7 @@ internal sealed partial class TranscriptChooser : ICombatChooser
     private readonly int[] _end;
     private readonly Dictionary<Unit, int> _toLog = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<int, Unit> _toSim = new();
-    private readonly Dictionary<(bool Opponent, string Card, bool Golden), Queue<int>> _summons = new();
+    private readonly Dictionary<(bool Opponent, string Card, bool Golden, int Part), Queue<int>> _summons = new();
     private readonly HashSet<int> _summoned = new();
     private readonly HashSet<int> _used = new();
     private readonly Dictionary<string, (string Card, bool Golden)> _normal = new(StringComparer.Ordinal);
@@ -61,7 +61,7 @@ internal sealed partial class TranscriptChooser : ICombatChooser
                     break;
                 case CombatEventKind.Summon when e.Card is { } card:
                     var (normal, golden) = Normal(card, e.Golden);
-                    var key = (e.Opponent, normal, golden);
+                    var key = (e.Opponent, normal, golden, e.CreationPart);
                     if (!_summons.TryGetValue(key, out var queue))
                     {
                         _summons[key] = queue = new Queue<int>();
@@ -104,7 +104,7 @@ internal sealed partial class TranscriptChooser : ICombatChooser
     public void OnAttack(Fight fight, Unit attacker, Unit target, bool nested)
     {
         Init(fight);
-        if (!nested)
+        if (!nested || TriggeredAttackHasBoard(attacker))
         {
             var log = Regular(attacker);
             CheckDefender(log, target, null);
@@ -126,7 +126,7 @@ internal sealed partial class TranscriptChooser : ICombatChooser
     public void OnSummon(Fight fight, Unit unit)
     {
         Init(fight);
-        var key = (unit.Side.IsOpponent, unit.CardId, unit.Golden);
+        var key = (unit.Side.IsOpponent, unit.CardId, unit.Golden, unit.Spec.CreationPart);
         if (unit.EntityId > 0 && _summoned.Contains(unit.EntityId) && !_toSim.ContainsKey(unit.EntityId))
         {
             // A card of the hand keeps its entity on the board.
@@ -191,7 +191,7 @@ internal sealed partial class TranscriptChooser : ICombatChooser
     {
         var attacker = choice.Source!;
         CombatEvent log;
-        if (fight.AttacksInProgress == 0)
+        if (fight.AttacksInProgress == 0 || TriggeredAttackHasBoard(attacker))
         {
             log = Regular(attacker);
         }
@@ -253,6 +253,29 @@ internal sealed partial class TranscriptChooser : ICombatChooser
         }
 
         return -1;
+    }
+
+    // A Rally may close its ATTACK block, then make its summoned minion attack inside the Rally trigger.
+    // The engine is still resolving the outer hit. The log has a separate board to compare (14.12 #5/12, L1518759).
+    private bool TriggeredAttackHasBoard(Unit attacker)
+    {
+        var (from, to) = Window();
+        if (from >= to || to >= _events.Count || !_toLog.TryGetValue(attacker, out var id) || _events[to].Entity != id)
+        {
+            return false;
+        }
+
+        var sourceTrigger = false;
+        var summoned = false;
+        for (var i = from + 1; i < to; i++)
+        {
+            var e = _events[i];
+            if (e.Kind == CombatEventKind.Trigger && _end[i] > to && e.Entity == _events[from].Entity) sourceTrigger = true;
+            if (sourceTrigger && e.Kind == CombatEventKind.Summon && e.Entity == id) summoned = true;
+            if (summoned && e.Kind == CombatEventKind.Trigger && _end[i] > to && e.Entity == id) return true;
+        }
+
+        return false;
     }
 
     /// <summary>The next attack inside another attack in the current one's window, by this attacker, not matched yet.</summary>
@@ -395,7 +418,7 @@ internal sealed partial class TranscriptChooser : ICombatChooser
                     continue;
                 }
 
-                var pick = IndexOfCard(cards, e.Entity, card, e.Golden);
+                var pick = IndexOfCard(cards, e.Entity, card, e.Golden, e.CreationPart);
                 if (pick >= 0)
                 {
                     _used.Add(i);
@@ -418,7 +441,8 @@ internal sealed partial class TranscriptChooser : ICombatChooser
             {
                 for (var i = from; i < to; i = Next(i))
                 {
-                    if (_events[i] is { Kind: CombatEventKind.Hand, Card: { } card } e && !_used.Contains(i) && IndexOfCard(cards, 0, card, e.Golden) is >= 0 and var pick)
+                    if (_events[i] is { Kind: CombatEventKind.Hand, Card: { } card } e && !_used.Contains(i)
+                        && IndexOfCard(cards, 0, card, e.Golden, e.CreationPart) is >= 0 and var pick)
                     {
                         _used.Add(i);
                         return pick;
@@ -457,11 +481,11 @@ internal sealed partial class TranscriptChooser : ICombatChooser
         throw Diverge(choice.Source, $"choice:{choice.Kind}", "a hand card the log changed", "none", ReplayCategory.Trigger);
     }
 
-    private int IndexOfCard(IReadOnlyList<SimMinion> cards, int entity, string loggedCard, bool premium)
+    private int IndexOfCard(IReadOnlyList<SimMinion> cards, int entity, string loggedCard, bool premium, int part)
     {
         for (var c = 0; c < cards.Count; c++)
         {
-            if (entity > 0 && cards[c].EntityId == entity)
+            if (entity > 0 && cards[c].EntityId == entity && cards[c].CreationPart == part)
             {
                 return c;
             }
@@ -470,7 +494,7 @@ internal sealed partial class TranscriptChooser : ICombatChooser
         var (normal, golden) = Normal(loggedCard, premium);
         for (var c = 0; c < cards.Count; c++)
         {
-            if (cards[c].CardId == normal && cards[c].Golden == golden)
+            if (cards[c].CardId == normal && cards[c].Golden == golden && cards[c].CreationPart == part)
             {
                 return c;
             }

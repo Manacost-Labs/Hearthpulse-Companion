@@ -39,6 +39,57 @@ public sealed class GeneratedPoolsTests
         Assert.Equal(PiratePool.Patch, CombatRelevance.Patch);
         Assert.Equal(BattlecryPool.Patch, CombatRelevance.Patch);
         Assert.Equal(MinionPool.Patch, CombatRelevance.Patch);
+        Assert.Equal(UndeadCreationPool.Patch, CombatRelevance.Patch);
+    }
+
+    [Fact]
+    public void Undead_creations_combine_two_printed_parts_up_to_the_tavern_tier()
+    {
+        var all = UndeadCreationPool.ForTier(6);
+        Assert.Equal(25, all.Select(c => c.CardId).Distinct().Count());
+        Assert.Equal(18, all.Select(c => c.CreationPart).Distinct().Count());
+        Assert.Equal(25 * 18, all.Count);
+        Assert.Equal(all.Count, all.DistinctBy(c => (c.CardId, c.CreationPart)).Count());
+        Assert.Equal(all, UndeadCreationPool.ForTier(0));
+        foreach (var creation in all)
+        {
+            var first = Cards.Value.Get(creation.CardId);
+            var second = Cards.Value.Get(creation.CreationPart);
+            Assert.NotNull(first);
+            Assert.NotNull(second);
+            Assert.False(creation.Golden);
+            Assert.Equal((first.Attack + second.Attack, first.Health + second.Health, Math.Max(first.TechLevel, second.TechLevel)),
+                (creation.Attack, creation.Health, creation.TechLevel));
+            Assert.Equal(first.Races.Concat(second.Races).Aggregate(Tribe.None, (result, race) => result | Tribes[race]), creation.Tribes);
+            var tags = first.Mechanics.Concat(second.Mechanics);
+            Assert.Equal(Traits.KeywordsFromMechanics(tags), creation.Keywords);
+            Assert.Equal(Traits.MechanicsFrom(tags), creation.Mechanics);
+        }
+
+        for (var tier = 1; tier <= 6; tier++)
+        {
+            Assert.Equal(all.Where(c => c.TechLevel <= tier), UndeadCreationPool.ForTier(tier));
+        }
+    }
+
+    [Theory]
+    [InlineData("BG19_010")]
+    [InlineData("BG25_008")]
+    [InlineData("BG36_202")]
+    [InlineData("BG_TTN_401")]
+    [InlineData("BG26_537")]
+    [InlineData("BG37_Giant_822")]
+    [InlineData("BG37_515")]
+    [InlineData("BG30_MagicItem_442t")]
+    public void Summons_keep_their_own_tier_even_when_summoned_by_a_different_card(string id)
+    {
+        var card = Cards.Value.Get(id);
+        Assert.NotNull(card);
+        var normal = Tokens.Make(id, card.Attack, card.Health, Tribe.None);
+        var golden = Tokens.Make(id, card.Attack, card.Health, Tribe.None, golden: true);
+        Assert.Equal(card.TechLevel, normal.TechLevel);
+        Assert.Equal(card.TechLevel, golden.TechLevel);
+        Assert.Equal(card.TechLevel, normal.RebornCopy().TechLevel);
     }
 
     [Theory]

@@ -23,4 +23,7 @@ public sealed partial record SimMinion
     /// </summary>
     [JsonIgnore]
     public IReadOnlyList<SimMinion> Crew { get; init; } = Array.Empty<SimMinion>();
+
+    // The opponent's chosen Pirate is hidden, but the ship gains a visible Deathrattle when it gets a crew.
+    internal bool IsUncrewedShip => CardId == SimInputs.NelliesShip && Crew.Count == 0 && (Mechanics & CardMechanic.Deathrattle) == 0;
 }

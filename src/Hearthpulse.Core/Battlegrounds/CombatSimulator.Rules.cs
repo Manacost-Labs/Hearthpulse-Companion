@@ -14,6 +14,20 @@ public sealed partial record SimMinion
 
     internal CardMechanic PrintedMechanics => Mechanics & ~GrantedMechanics;
 
+    /// <summary>Putricide's Creation: the other part's dbf id. CardId identifies the part with the combat effect.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int CreationPart { get; init; }
+
+    /// <summary>The printed minion, including both parts of an Undead Creation, without its enchantments.</summary>
+    internal SimMinion PlainCopy() =>
+        RebornCopy() with
+        {
+            Health = BaseHealth > 0 ? BaseHealth : Math.Max(1, Health),
+            MaxHealth = BaseHealth > 0 ? BaseHealth : Math.Max(1, Health),
+            Reborn = (BaseKeywords & Keyword.Reborn) != 0,
+            BaseKeywords = BaseKeywords,
+        };
+
     /// <summary>
     /// Summoned during this combat before capture (Start of Combat), not brought to the fight: in a death phase it dies
     /// after every starting minion of both sides, in the order summoned (Power.log, rules-evidence 4a: 17 of 17 phases).
@@ -129,6 +143,7 @@ public sealed partial record SimMinion
             BaseHealth = BaseHealth,
             BaseKeywords = keywords,
             Mechanics = PrintedMechanics,
+            CreationPart = CreationPart,
             TechLevel = TechLevel,
             ScriptData1 = fixedScriptData ? ScriptData1 : 0,
             ScriptData2 = fixedScriptData ? ScriptData2 : 0,

@@ -174,11 +174,6 @@ internal static class RelevanceAuditReasons
         ["BG28_843"] = "вне пула; заклинание Titus' Tribute: «Deathrattles trigger twice until next turn» (зачарование игрока BG28_843e) — в бою удваивает Deathrattle; ни за кем",
         ["BG33_112"] = "вне пула; заклинание Haunted Carapace: «Your minions have +3/+1 until next turn» — аура и на призванных в бою; ни за кем",
         ["BG33_112t"] = "вне пула; Haunted Carapace (вариант): та же аура; ни за кем",
-        // Patch 37.2, R11 of the task bgsim-37-2: missing_effect in the pool, no effect can be built from the data.
-        ["BG34_Giant_590"] = "Timewarped Festergut: «Summon and get a random Undead Creation» — частей Undead Creation нет в HearthstoneJSON " +
-                             "258741, hsbg.cards и API; пробел с 26.11, ни за кем",
-        ["BG25_HERO_100_Buddy"] = "Festergut (напарник Professor Putricide, в таверне с аномалией Bring in the Buddies): тот же текст и тот же " +
-                                  "пробел, что у Timewarped Festergut — частей Undead Creation нет в данных; ни за кем (решение координатора, R11)",
     };
 
     /// <summary>A card whose combat part is another card's registered effect: card id → that card.</summary>

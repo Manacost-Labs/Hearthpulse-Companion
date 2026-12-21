@@ -268,7 +268,7 @@ internal sealed class STharaSticker : CombatEffect
         self.Counter = 1;
         var spec = demon.Spec;
         fight.Summon(self.Side, SimMinion.Create(spec.CardId, demon.Attack, Math.Max(demon.MaxHealth, 1), spec.Tribes, spec.BaseKeywords, spec.Golden, spec.PrintedMechanics)
-            with { BaseHealth = spec.BaseHealth, TechLevel = spec.TechLevel }, self.Side.Count);
+            with { BaseHealth = spec.BaseHealth, TechLevel = spec.TechLevel, CreationPart = spec.CreationPart }, self.Side.Count);
     }
 }
 

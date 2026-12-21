@@ -206,6 +206,12 @@ public sealed class BgGiantsCharacterizationTests(ITestOutputHelper output)
         // 2026-12-17 (sim bug hunt): "N Blood Gems on all your minions" goes one gem per minion each round (Power.log
         // 2026-12-16 22:43), and C'Thun's leftover points go to random minions, one decision each (2026-12-15 12:24 g4 f9).
         // Before both it was 885B9DB39EEB38CD; with the Blood Gems alone (checked) 329E6D0D121983DD.
-        Assert.Equal("fights 10431266871CD34F", actual);
+        // 2026-12-21: Festergut and its creation parts add 19 ids to the random boards. On the old id list the
+        // same 400 fights still give 10431266871CD34F (checked with the new effects registered).
+        // The new boards gave 278A0D196AA07EA5 before the Juggernaut summoned Blood Golems. Restoring just
+        // the old token id in the traces and survivors restores that hash (checked).
+        // Empty ships have no Deathrattle. Giving just the synthetic ships that mechanic back restores
+        // 04E85DC96132EB0B on the same 400 fights (checked).
+        Assert.Equal("fights E1F867A6DFB1CA08", actual);
     }
 }

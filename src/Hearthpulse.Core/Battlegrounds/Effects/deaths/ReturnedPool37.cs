@@ -63,7 +63,7 @@ internal sealed class KangorsApprentice : CombatEffect
         {
             if ((dead.Tribes & Tribe.Mech) != 0)
             {
-                copies.Add(PlainCopy(dead));
+                copies.Add(dead.PlainCopy());
                 if (copies.Count == limit)
                 {
                     break;
@@ -80,20 +80,12 @@ internal sealed class KangorsApprentice : CombatEffect
 
             if (dead.Is(Tribe.Mech))
             {
-                copies.Add(PlainCopy(dead.Spec));
+                copies.Add(dead.Spec.PlainCopy());
             }
         }
 
         DeathKit.SummonInOrder(fight, self, copies);
     }
-
-    private static SimMinion PlainCopy(SimMinion spec) =>
-        spec.RebornCopy() with
-        {
-            Health = Math.Max(1, spec.BaseHealth),
-            Reborn = (spec.BaseKeywords & Keyword.Reborn) != 0,
-            BaseKeywords = spec.BaseKeywords,
-        };
 }
 
 /// <summary>

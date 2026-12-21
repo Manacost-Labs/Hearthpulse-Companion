@@ -76,7 +76,7 @@ public sealed class LeftoverCaptureTests
         var ship = Ref(30, "Timewarped Nellie's Ship", "BG34_Giant_074t", Me, "PLAY");
         var log = new PowerLog().BattlegroundsGame()
             .Minion(30, "BG34_Giant_074t", Me, 1, 2, 6)
-            .Minion(40, "BG34_Giant_074t", Them, 1, 2, 6)
+            .Minion(40, "BG34_Giant_074t", Them, 1, 2, 6, ("DEATHRATTLE", "1"))
             .Entity(50, "BG_PIRATE_A", Me, "SETASIDE", "MINION", ("ATK", "3"), ("HEALTH", "4"))
             .Entity(51, "BG_PIRATE_B", Me, "SETASIDE", "MINION", ("ATK", "5"), ("HEALTH", "1"))
             .Choices(ship, Ref(50, "Pirate A", "BG_PIRATE_A", Me, "SETASIDE"), Ref(51, "Pirate B", "BG_PIRATE_B", Me, "SETASIDE"))
@@ -90,6 +90,24 @@ public sealed class LeftoverCaptureTests
         Assert.Empty(capture.Theirs.Minions[0].Crew);
         var estimate = Assert.Single(capture.Theirs.Estimates, e => e.Input == SimInputs.ShipCrew);
         Assert.Equal(1, estimate.Value1);
+    }
+
+    [Fact]
+    public void An_opposing_ship_without_the_deathrattle_tag_has_no_crew_or_pirate_estimate()
+    {
+        // 14.12 22:05 #4/7. The ship is in play but no Pirate was discovered yet.
+        var log = new PowerLog().BattlegroundsGame()
+            .Minion(30, "BG_PIRATE_A", Me, 1, 10, 4)
+            .Minion(40, "BG34_Giant_074t", Them, 1, 8, 4, ("TRIGGER_VISUAL", "1"))
+            .CombatStarts()
+            .Block("ATTACK", Ref(30, "Pirate A", "BG_PIRATE_A", Me, "PLAY"));
+        var capture = log.Replay(Cards).Tracker.LastCapture!;
+        Assert.DoesNotContain(capture.Theirs.Estimates, e => e.Input == SimInputs.ShipCrew);
+        Assert.False(Assert.Single(capture.Theirs.Minions).Mechanics.HasFlag(CardMechanic.Deathrattle));
+        var fight = SimTestKit.Fight(capture.Ours, capture.Theirs);
+        Assert.Equal(0, fight.Outcome);
+        Assert.Empty(fight.Lines("deathrattle of their "));
+        Assert.Empty(fight.Lines("summoned their "));
     }
 
     [Fact]

@@ -27,6 +27,26 @@ public sealed class CombatCopyTests
     }
 
     [Fact]
+    public void A_captured_creation_uses_both_printed_halves_only_once_when_reborn()
+    {
+        // A 4/2 primary with Rally and Bone Wraith (2/5, Taunt and Reborn). The visible stats include both halves.
+        var capture = Capture("""
+            [{"id":"BG26_801","dbfId":122481,"type":"MINION","attack":4,"health":2,"techLevel":4,"mechanics":["BACON_RALLY"]},
+             {"id":"BG_ULD_275","dbfId":99524,"type":"MINION","attack":2,"health":5,"techLevel":3,"races":["UNDEAD"],
+              "mechanics":["TAUNT","REBORN"]}]
+            """, Tag(101, "MODULAR_ENTITY_PART_1", 99524), Tag(101, "MODULAR_ENTITY_PART_2", 122481),
+            Tag(101, "BACON_PUTRICIDES_CREATION_TOOLTIP", 1), Tag(101, "ATK", 35), Tag(101, "HEALTH", 27),
+            Tag(101, "TAUNT", 1), Tag(101, "REBORN", 1));
+        var minion = Assert.Single(capture.Ours.Minions);
+        Assert.Equal((35, 27, 99524), (minion.Attack, minion.Health, minion.CreationPart));
+        var reborn = minion.RebornCopy();
+        Assert.Equal((6, 1, 7, Keyword.Taunt, 99524), (reborn.Attack, reborn.Health, reborn.MaxHealth, reborn.Keywords, reborn.CreationPart));
+        Assert.Equal(CardMechanic.Rally, reborn.Mechanics);
+        var plain = minion.PlainCopy();
+        Assert.Equal((6, 7, Tribe.Undead, Keyword.Taunt | Keyword.Reborn), (plain.Attack, plain.Health, plain.Tribes, plain.Keywords));
+    }
+
+    [Fact]
     public void Kangor_counts_mechs_that_died_before_the_first_attack_and_restores_printed_stats()
     {
         // 14.12 22:05 #4/11. Rapid Reanimation destroyed the first Mech before capture.

@@ -12,6 +12,16 @@ public sealed partial class SimMatrixTests
 {
     private static readonly EffectRegistry Registry = EffectRegistry.Default;
 
+    [Theory]
+    [InlineData("BG25_HERO_100_Buddy")]
+    [InlineData("BG34_Giant_590")]
+    public void Both_festerguts_work_for_either_side_without_access_to_the_opponents_hand(string id)
+    {
+        Assert.Equal(CoverageStatus.Implemented, SimCoverage.Classify(id, CoverageKind.Minion).Status);
+        Assert.True(Registry.Implements(id, golden: false, isOpponent: true));
+        Assert.True(Registry.Implements(id, golden: true, isOpponent: true));
+    }
+
     [Fact]
     public void Six_status_codes()
     {

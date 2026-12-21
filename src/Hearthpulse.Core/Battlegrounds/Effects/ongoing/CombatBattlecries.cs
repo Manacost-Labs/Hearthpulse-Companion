@@ -144,11 +144,9 @@ internal sealed class DisguisedGraverobber : CombatEffect
         }
 
         var spec = victim.Spec;
-        var copy = SimMinion.Create(spec.CardId, spec.RebornAttack, spec.BaseHealth > 0 ? spec.BaseHealth : Math.Max(1, spec.Health),
-            spec.Tribes, spec.BaseKeywords, spec.Golden, spec.PrintedMechanics) with { TechLevel = spec.TechLevel };
         for (var i = 0; i < self.Pick(1, 2); i++)
         {
-            fight.AddToHand(self.Side, copy.CardId, copy);
+            fight.AddToHand(self.Side, spec.CardId, spec.PlainCopy());
         }
     }
 }

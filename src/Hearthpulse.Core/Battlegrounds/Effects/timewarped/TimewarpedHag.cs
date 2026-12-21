@@ -60,5 +60,6 @@ internal sealed class RebornWithFullHealth : CombatEffect
             TechLevel = copy.TechLevel,
             Enchantments = dead.Spec.Enchantments,
             GrantedMechanics = dead.Spec.GrantedMechanics,
+            CreationPart = dead.Spec.CreationPart,
         };
 }

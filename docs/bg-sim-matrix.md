@@ -10,7 +10,7 @@
 
 | Вид | no_effect | resolved | implemented | missing_effect | missing_input | unknown | всего |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Существа | 358 | 28 | 248 | 2 | 0 | 0 | 636 |
+| Существа | 358 | 28 | 250 | 0 | 0 | 0 | 636 |
 | Силы героя | 134 | 12 | 10 | 0 | 0 | 0 | 156 |
 | Тринкеты | 307 | 35 | 78 | 0 | 0 | 0 | 420 |
 | Тёмные дары | 31 | 5 | 11 | 0 | 0 | 0 | 47 |
@@ -20,7 +20,7 @@
 | Аномалии | 109 | 2 | 1 | 0 | 0 | 0 | 112 |
 | Заклинания таверны | 234 | 10 | 22 | 0 | 0 | 0 | 266 |
 | Только Duos | 33 | 1 | 3 | 0 | 0 | 0 | 37 |
-| **Без «вне пула»** | 1039 | 73 | 358 | 2 | 3 | 0 | 1475 |
+| **Без «вне пула»** | 1039 | 73 | 360 | 0 | 3 | 0 | 1475 |
 
 ## Существа
 
@@ -454,6 +454,7 @@
 | BG37_328 | Elder Moonbeast | implemented | да | SPELL_TRIGGER_BUFF |
 | TB_BaconShop_HERO_17_Buddy | Elementium Squirrel Bomb | implemented | да | hsbg.cards: buddy; DR_DAMAGE |
 | BG37_050 | Erupting Eyestalk | implemented | да | ON_SUMMON |
+| BG25_HERO_100_Buddy | Festergut | implemented | да | hsbg.cards: buddy; DR_SUMMON |
 | BG32_820 | Firescale Hoarder | implemented | да | DR_TAVERN |
 | TB_BaconShop_HP_105t | Fish of N'Zoth | implemented | да | hsbg.cards: heroPower; TOKEN |
 | BG37_326 | Flying Monkey | implemented | да | DR_TAVERN |
@@ -576,6 +577,7 @@
 | BG34_Giant_376 | Timewarped Deios | implemented | пул не подтверждён | Timewarped; MULTIPLIER |
 | BG34_PreMadeChamp_020 | Timewarped Duskmaw | implemented | пул не подтверждён | Timewarped; TIMEWARPED_AVENGE |
 | BG37_Giant_811 | Timewarped Endurer | implemented | да | Timewarped; BLOOD_GEM_KEYWORD |
+| BG34_Giant_590 | Timewarped Festergut | implemented | да | Timewarped; TIMEWARPED_DEATHRATTLE |
 | BG34_Giant_034 | Timewarped Geist | implemented | пул не подтверждён | Timewarped; TIMEWARPED_DEATHRATTLE |
 | BG34_Giant_644 | Timewarped Gemsplitter | implemented | да | Timewarped; TIMEWARPED_KEYWORDS_OR_OTHER |
 | BG34_Giant_305 | Timewarped Geomancer | implemented | да | Timewarped; TIMEWARPED_AVENGE |
@@ -660,8 +662,6 @@
 | BG33_826 | Wizened Captain | implemented | да | SPELL_TRIGGER_BUFF |
 | BGFYM_011 | Y'Shaarj | implemented | да | hsbg.cards: tavern; TOKEN |
 | BG32_HERO_002_Buddy | Zippers | implemented | да | на досках этого патча (статистика API), не в пуле таверны; TAVERN |
-| BG25_HERO_100_Buddy | Festergut | missing_effect | да | hsbg.cards: buddy; DR_SUMMON |
-| BG34_Giant_590 | Timewarped Festergut | missing_effect | да | Timewarped; TIMEWARPED_DEATHRATTLE |
 
 ## Силы героя
 

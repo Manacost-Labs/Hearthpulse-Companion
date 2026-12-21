@@ -10,9 +10,9 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Timewarped;
 /// (<see cref="SimMinion.Crew"/>, recorded by the tracker from the player's own pick), each summoned in the ship's slot
 /// as the fresh card, then a copy added to the hand. A ship without a recorded crew (bought this turn: no start of turn
 /// yet; a copy made in combat) summons nothing.</item>
-/// <item>The opponent's ship: their pick is hidden, so the crew is estimated (<see cref="SimInputs.ShipCrew"/>, listed in
-/// the side's estimates): a random Pirate up to their Tavern tier per crew member, for a ship captured on the board.</item>
-/// <item>No real log with the ship was available (2026-11-19): the summon-then-get order follows the card text.</item>
+/// <item>The opponent's ship: estimate the hidden pick only for a ship that has gained a Deathrattle. Power.log
+/// 14.12 22:05 #4/7, L864912: no tag, no trigger. 20.12 L249648: the golden ship gained DEATHRATTLE and triggered
+/// at L252771 and L252856. Estimate one random Pirate up to the Tavern tier per crew member.</item>
 /// </list>
 /// </remarks>
 [CardEffect("BG34_Giant_074t")]

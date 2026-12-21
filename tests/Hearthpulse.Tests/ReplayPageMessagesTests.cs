@@ -110,6 +110,39 @@ public sealed class ReplayPageMessagesTests
     }
 
     [Fact]
+    public void The_first_combat_step_matches_both_ways_even_when_the_total_steps_match()
+    {
+        const string json = """
+            {"type":"hp-replay-ready","mode":"battlegrounds","steps":12,"turns":[
+                {"turn":3,"firstStep":0,"lastStep":7,"kind":"turn","combatStep":6},
+                {"turn":4,"firstStep":8,"lastStep":11,"kind":"turn","combatStep":8}]}
+            """;
+        var ready = Assert.IsType<ReplayReadyMessage>(ReplayPageMessages.Read(json));
+        ReplayTableTurn[] table = [new(0, 7, false, 3, 3), new(8, 11, false, 4, 9)];
+        Assert.Equal(6, ReplayBoardMap.ToBoard(3, ready, table, 12));
+        Assert.Equal(3, ReplayBoardMap.ToTable(6, ready, table, 12));
+        Assert.Equal(5, ReplayBoardMap.ToBoard(2, ready, table, 12));
+        Assert.Equal(2, ReplayBoardMap.ToTable(5, ready, table, 12));
+        Assert.Equal(8, ReplayBoardMap.ToBoard(9, ready, table, 12));
+        Assert.Equal(9, ReplayBoardMap.ToTable(8, ready, table, 12));
+        Assert.Equal(11, ReplayBoardMap.ToTable(11, ready, table, 12));
+    }
+
+    [Theory]
+    [InlineData("-1")]
+    [InlineData("4")]
+    [InlineData("\"2\"")]
+    [InlineData("null")]
+    public void A_bad_optional_combat_step_does_not_change_the_legacy_position(string value)
+    {
+        var ready = Assert.IsType<ReplayReadyMessage>(ReplayPageMessages.Read(
+            """{"type":"hp-replay-ready","mode":"battlegrounds","steps":4,"turns":[{"turn":2,"firstStep":0,"lastStep":3,"kind":"turn","combatStep":VALUE}]}"""
+                .Replace("VALUE", value, StringComparison.Ordinal)));
+        Assert.Null(Assert.Single(ready.Turns).CombatStep);
+        Assert.Equal(2, ReplayBoardMap.ToTable(2, ready, [new(0, 3, false, 2, 1)], 4));
+    }
+
+    [Fact]
     public void Without_the_boards_turns_a_step_maps_as_it_is()
     {
         ReplayTableTurn[] table = [new(0, 2, true), new(3, 6, false)];

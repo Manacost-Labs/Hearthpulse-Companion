@@ -254,7 +254,11 @@ and the table still gets the step read off the page.
 
 The board's steps need not be the table's one for one. When the player tells its turns (`hp-replay-ready`, below) and
 the counts differ, a step goes to the same share of the same turn (the n-th turn to the n-th turn, the start to the
-mulligan, the end to the last step; `ReplayBoardMap`). Without the turns the step is taken as it is.
+mulligan, the end to the last step, via `ReplayBoardMap`). In Battlegrounds, an optional `combatStep` within the
+turn pins the exact start of combat. Tavern and combat steps map separately in both directions. The table keeps
+working while the host checks the pack. The board opens at the latest selected frame, including a round chosen
+during the check. Without the turn data the step is taken as it is. A format error belongs to that file and clears
+when another game opens. An unavailable pack still requires an explicit retry.
 
 ## What the page tells
 

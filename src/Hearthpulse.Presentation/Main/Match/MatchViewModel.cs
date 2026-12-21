@@ -396,6 +396,7 @@ public sealed partial class MatchViewModel : Observable
     {
         Pause();
         _page = null;
+        _tableTurns = null;
         Loading = false;
         Header = null;
         Missing = string.Empty;
@@ -442,6 +443,7 @@ public sealed partial class MatchViewModel : Observable
     public void Show(MatchPage page, bool keepPosition = false, bool keepTab = false)
     {
         _page = page;
+        _tableTurns = null;
         if (keepPosition)
         {
             // The same game built again in another language: the tables are emptied first, so every card is read anew.

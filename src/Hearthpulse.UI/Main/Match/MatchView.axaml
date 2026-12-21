@@ -824,6 +824,7 @@
                                 </DockPanel>
                                 </Panel>
                                 <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding ShowCombat}"
+                                        AutomationProperties.Name="{Binding CombatLinkName}"
                                         Content="{i:Loc Match.Fight.ShowInReplay}" Padding="10,5" Margin="0,0,0,10"
                                         IsVisible="{Binding ShowCombatLink}" />
                                 <!-- The round's fight: the forecast the app showed against what happened (MatchRoundItem.Fight) -->

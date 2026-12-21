@@ -224,8 +224,13 @@ public sealed class Replay3DPageTests : IDisposable
         Assert.True(model.Replay3DOffline);
         Assert.Equal(Loc.T("Replay3D.Unsupported"), model.Replay3DOfflineText);
 
+        // This is a property of the file. The next supported game starts on the board without Retry.
+        File.WriteAllText(Path.Combine(_root, "recent", "b.hpr"), "hpr");
+        model.SetReplay3D(ReplayShelf.Recent, "b.hpr");
+        Assert.False(model.Replay3DOffline);
+        Assert.Equal("b.hpr", model.Inline3D?.Key);
+
         // A broken pack is not the table's: the board's page shows its notice in place.
-        model.RetryReplay3D.Execute(null);
         board = Assert.IsType<WpfReplay3D>(model.Inline3D);
         Assert.True(board.ReadPageMessage("""{"type":"hp-replay-error","code":"pack-broken"}"""));
         Assert.Same(board, model.Inline3D);
@@ -285,6 +290,53 @@ public sealed class Replay3DPageTests : IDisposable
         }
 
         Assert.NotEqual(string.Empty, main.ReplayPackSize);
+        main.ReplayPlayer = null;
+    }
+
+    [Fact]
+    public async Task A_round_selected_while_the_site_pack_is_pending_opens_at_its_actual_duos_combat()
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var site = new Site(new(StringComparer.Ordinal)
+        {
+            ["current.json"] = Encoding.UTF8.GetBytes("{\"build\":\"" + Build + "\"}"),
+        }) { WaitFor = gate.Task };
+        using var http = new HttpClient(site);
+        var pack = new ReplaySitePack(http, Path.Combine(_root, "cache"));
+        var recent = Directory.CreateDirectory(Path.Combine(_root, "recent")).FullName;
+        File.WriteAllText(Path.Combine(recent, "duos.hpr"), "hpr");
+        using var server = new ReplayPlayerServer(new ReplayPlayerSources(() => _player, () => null, recent, Path.Combine(_root, "saved"), pack));
+        var history = TestHistory.At(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N") + ".db"));
+        var main = new WpfMain(history, new AppSettings(), TestApp.Data)
+        {
+            Background = BackgroundWork.Inline, PreloadIdle = TimeSpan.FromHours(1), ReplayPlayer = server,
+        };
+        var model = new Hearthpulse.App.Main.Match.MatchViewModel(main);
+        var page = MatchFightLinkTests.Page(duos: true);
+        model.Show(page);
+        model.SetReplay3D(ReplayShelf.Recent, "duos.hpr");
+        model.Replay3DInline = true;
+        await Until(() => site.Asked > 0);
+        Assert.True(model.Replay3DPending);
+        Assert.Equal(0, model.Frame);
+        model.SetTab.Execute("Rounds");
+        model.Rounds[1].ShowCombat.Execute(null);
+        var combat = page.CombatFrame(2);
+        Assert.True(combat > 0);
+        Assert.Equal(combat, model.Frame);
+        gate.SetResult();
+        await Until(() => model.Inline3D is not null || model.Replay3DOffline);
+        var board = Assert.IsType<WpfReplay3D>(model.Inline3D);
+        Assert.Equal(combat, ReplayEmbed.StepOf(board.Url));
+
+        // The player condensed the turns. Its start of combat, not the midpoint of the turn, is the target.
+        var ready = BattlegroundsReady.Replace("\"result\":\"LOSS\"", "\"combatStep\":3,\"result\":\"LOSS\"", StringComparison.Ordinal);
+        Assert.True(board.ReadPageMessage(ready));
+        Assert.Equal(3, board.CurrentStep);
+        Assert.Equal(combat, model.TableStep(3));
+        Assert.True(board.ReadPageMessage("""{"type":"hp-replay-step","step":3,"turn":2}"""));
+        model.Replay2DInline = true;
+        Assert.Equal(combat, model.Frame);
         main.ReplayPlayer = null;
     }
 
@@ -368,19 +420,21 @@ public sealed class Replay3DPageTests : IDisposable
     private sealed class Site(Dictionary<string, byte[]> files) : HttpMessageHandler
     {
         private int _asked;
+        public Task WaitFor { get; init; } = Task.CompletedTask;
 
         /// <summary>How many requests reached the site.</summary>
         public int Asked => Volatile.Read(ref _asked);
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref _asked);
+            await WaitFor.WaitAsync(cancellationToken);
             var path = Uri.UnescapeDataString(request.RequestUri!.AbsolutePath["/replay-assets/".Length..]);
             var response = files.TryGetValue(path, out var body)
                 ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) }
                 : new HttpResponseMessage(HttpStatusCode.NotFound);
             response.RequestMessage = request;
-            return Task.FromResult(response);
+            return response;
         }
     }
 }

@@ -46,7 +46,10 @@ public enum ReplayFightResult
 
 /// <summary>One entry of the board's turn list: its steps (from 0, both ends in), and in Battlegrounds its combat's result.</summary>
 /// <param name="Side"><c>friendly</c> or <c>opposing</c> for a Constructed turn; null in Battlegrounds and for the start and end.</param>
-public sealed record ReplayBoardTurn(int Turn, int FirstStep, int LastStep, ReplayTurnKind Kind, string? Side, ReplayFightResult Result);
+public sealed record ReplayBoardTurn(int Turn, int FirstStep, int LastStep, ReplayTurnKind Kind, string? Side, ReplayFightResult Result)
+{
+    public int? CombatStep { get; init; }
+}
 
 /// <summary>A message the player's page sends the app (<c>docs/replay-3d.md</c>, "What the page tells").</summary>
 public abstract record ReplayPageMessage;
@@ -190,7 +193,10 @@ public static class ReplayPageMessages
                 return null;
             }
 
-            turns.Add(new ReplayBoardTurn(turn, first, last, kind, WordOf(item, "side"), ResultOf(WordOf(item, "result"))));
+            turns.Add(new ReplayBoardTurn(turn, first, last, kind, WordOf(item, "side"), ResultOf(WordOf(item, "result")))
+            {
+                CombatStep = battlegrounds && kind == ReplayTurnKind.Turn && IntOf(item, "combatStep", first, last, out var combat) ? combat : null,
+            });
             next = last + 1;
         }
 
@@ -233,7 +239,8 @@ public static class ReplayPageMessages
 }
 
 /// <summary>
-/// The board's steps against the table's (<c>docs/replay-3d.md</c>, "Steps"): the same number of steps maps one to
+/// The board's steps against the table's (<c>docs/replay-3d.md</c>, "Steps"): an advertised combat start anchors
+/// both halves of a Battlegrounds round. In Constructed the same number of steps maps one to
 /// one; otherwise a step goes to the same moment of the same turn (the n-th turn of the board's list to the n-th turn of
 /// the table's, the start to the start, the end to the last step). Without the board's turns (an older player) the
 /// step is taken as it is.
@@ -245,6 +252,11 @@ public static class ReplayBoardMap
     /// <param name="frames">The table's number of steps.</param>
     public static int ToTable(int step, ReplayReadyMessage? ready, IReadOnlyList<ReplayTableTurn> table, int frames)
     {
+        if (ready is { Battlegrounds: true })
+        {
+            return MapRound(step, ready.Turns, table, toBoard: false);
+        }
+
         if (ready is null || ready.Steps == frames || ready.Turns.Count == 0 || table.Count == 0 || frames <= 0)
         {
             return step;
@@ -274,6 +286,11 @@ public static class ReplayBoardMap
     /// <summary>The board's step for the table's <paramref name="frame"/>.</summary>
     public static int ToBoard(int frame, ReplayReadyMessage? ready, IReadOnlyList<ReplayTableTurn> table, int frames)
     {
+        if (ready is { Battlegrounds: true })
+        {
+            return MapRound(frame, ready.Turns, table, toBoard: true);
+        }
+
         if (ready is null || ready.Steps == frames || ready.Turns.Count == 0 || table.Count == 0)
         {
             return frame;
@@ -296,6 +313,32 @@ public static class ReplayBoardMap
         var turns = ready.Turns.Where(t => t.Kind == ReplayTurnKind.Turn).ToList();
         return nth < turns.Count ? Math.Clamp(Lerp(frame, at.First, at.Last, turns[nth].FirstStep, turns[nth].LastStep), 0, last) : last;
     }
+
+    // A transfer or a collapsed action may change the tavern and the combat independently.
+    private static int MapRound(int step, IReadOnlyList<ReplayBoardTurn> turns, IReadOnlyList<ReplayTableTurn> table, bool toBoard)
+    {
+        if (toBoard)
+        {
+            var row = table.FirstOrDefault(t => step >= t.First && step <= t.Last);
+            if (row.Combat is { } start && turns.FirstOrDefault(t => t.Turn == row.Number && t.CombatStep.HasValue) is { CombatStep: { } fight } board)
+            {
+                return MapPhase(step, row.First, start, row.Last, board.FirstStep, fight, board.LastStep);
+            }
+        }
+        else
+        {
+            var board = turns.FirstOrDefault(t => step >= t.FirstStep && step <= t.LastStep);
+            if (board?.CombatStep is { } fight && table.FirstOrDefault(t => t.Number == board.Turn) is { Combat: { } start } row)
+            {
+                return MapPhase(step, board.FirstStep, fight, board.LastStep, row.First, start, row.Last);
+            }
+        }
+
+        return step;
+    }
+
+    private static int MapPhase(int step, int from, int combat, int to, int first, int fight, int last) =>
+        step < combat ? Lerp(step, from, combat - 1, first, Math.Max(first, fight - 1)) : Lerp(step, combat, to, fight, last);
 
     /// <summary>The same share of the way through one span in the other.</summary>
     private static int Lerp(int value, int from, int to, int first, int last) =>
@@ -330,4 +373,4 @@ public static class ReplayBoardMap
 }
 
 /// <summary>A turn of the table of steps: its first and last step, and whether it is the mulligan.</summary>
-public readonly record struct ReplayTableTurn(int First, int Last, bool Mulligan);
+public readonly record struct ReplayTableTurn(int First, int Last, bool Mulligan, int Number = 0, int? Combat = null);

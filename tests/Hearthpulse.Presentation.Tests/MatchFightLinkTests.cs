@@ -42,7 +42,7 @@ public sealed class MatchFightLinkTests
 
     private static readonly RoundFight[] Fights = [Fight(1, "Win"), Fight(2, "Loss"), Fight(3, "Tie")];
 
-    private static MatchPage Page()
+    internal static MatchPage Page(bool duos = false)
     {
         var store = new ReplayStore(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N")));
         var game = new GameRecord
@@ -50,9 +50,16 @@ public sealed class MatchFightLinkTests
             Key = "match-fight-link",
             StartedAt = new DateTime(2026, 12, 18, 10, 0, 0),
             EndedAt = new DateTime(2026, 12, 18, 10, 12, 0),
-            Mode = "Battlegrounds", GameType = "GT_BATTLEGROUNDS", Placement = 5, Turns = 3,
+            Mode = duos ? "Duos" : "Battlegrounds", GameType = duos ? "GT_BATTLEGROUNDS_DUO" : "GT_BATTLEGROUNDS", Placement = duos ? 3 : 5, Turns = 3,
         };
-        game = game with { Replay = store.Save(game.Key, GameWithRoundThree.ReplaceLineEndings("\n")) };
+        var text = GameWithRoundThree.ReplaceLineEndings("\n");
+        if (duos)
+        {
+            text = text.Replace("HPR4", "HPR5", StringComparison.Ordinal)
+                .Replace("\"truncated\"", "\"summary\":{\"mode\":\"Duos\"},\"truncated\"", StringComparison.Ordinal)
+                .Replace("F 2 0\n", "F 2 0\nE 79 P PLAY 1 BG25_011 MINION ATK=4 HEALTH=4\n", StringComparison.Ordinal);
+        }
+        game = game with { Replay = store.Save(game.Key, text) };
         var page = MatchPage.Load(game, store, CardDb.Empty, null);
         Assert.True(page.HasBattlegroundsSteps);
         return page;
@@ -76,6 +83,9 @@ public sealed class MatchFightLinkTests
     {
         Loc.Instance.SetLanguage(Loc.English);
         var model = new AvaMatch(new AvaMain(History(), new AppSettings(), TestApp.Data));
+        var duos = Page(duos: true);
+        model.Show(duos);
+        WithoutLocalForecast(model, duos);
         var page = Page();
         model.Show(page);
         WithoutLocalForecast(model, page);
@@ -88,6 +98,8 @@ public sealed class MatchFightLinkTests
         model.SetTab.Execute("Rounds");
         var rounds = ((IEnumerable<object>)model.Rounds).Cast<dynamic>().ToList();
         Assert.True((bool)rounds[1].ShowCombatLink);
+        Assert.Equal(Loc.F("Match.Fight.ShowInReplayTip", 2), (string)rounds[1].CombatLinkName);
+        Assert.NotEqual((string)rounds[0].CombatLinkName, (string)rounds[1].CombatLinkName);
         Assert.False((bool)rounds[2].ShowCombatLink);
         rounds[1].ShowCombat.Execute(null);
         Assert.True((bool)model.ShowReplay);

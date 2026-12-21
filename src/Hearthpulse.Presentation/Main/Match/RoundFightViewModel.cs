@@ -30,6 +30,8 @@ public sealed class MatchRoundItem(MatchRoundView round, RoundFightViewModel? fi
     // Imported files and Duos have combat steps even when no local simulator forecast was saved.
     public bool ShowCombatLink => Fight is null && combat >= 0;
 
+    public string CombatLinkName => Loc.F("Match.Fight.ShowInReplayTip", Round.Turn);
+
     public RelayCommand ShowCombat { get; } = new(() => open(combat));
 }
 

@@ -35,6 +35,12 @@ public sealed partial class MatchViewModel
     /// <summary>The opened game's file for the button (no disk read: where it is now is looked up on the click).</summary>
     internal void SetReplay3D(ReplayShelf shelf, string? fileName)
     {
+        if (_replay3DFallback == ReplayPageError.ReplayUnsupported && _replay3DName != fileName)
+        {
+            _replay3DOffline = false;
+            _replay3DFallback = null;
+        }
+
         _replay3DShelf = shelf;
         _replay3DName = fileName;
         Raise(nameof(ShowReplay3D));
@@ -284,12 +290,21 @@ public sealed partial class MatchViewModel
             state = ReplayPlayerState.Ready;
         }
 
+        // The table stays interactive during the pack check. A round selected meanwhile takes precedence.
+        if (left is not null && _replay3DName == name && Frame != frame)
+        {
+            frame = Frame;
+            url = ReplayEmbed.WithStep(url, BoardStep(frame));
+        }
+
+        var turns = TableTurns();
+        var frames = _page?.FrameCount ?? 0;
         return new Replay3DViewModel(server, name, TitleOf(header), url, state, _owner.Settings.HearthstonePath)
         {
             Background = _owner.Background,
             Left = left,
             // Opened before the board's steps were known (the step taken as it is): the same moment once they are.
-            StepOnReady = ready => ReplayBoardMap.ToBoard(frame, ready, TableTurns(), _page?.FrameCount ?? 0),
+            StepOnReady = ready => ReplayBoardMap.ToBoard(frame, ready, turns, frames),
         };
     }
 

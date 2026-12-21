@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Hearthpulse.Core.Replay;
 using Hearthpulse.Core.Replay3D;
 
 #if HEARTHPULSE_WPF
@@ -54,8 +55,15 @@ public sealed partial class MatchViewModel
     private ReplayReadyMessage? BoardReady() =>
         Inline3D?.Ready ?? (string.Equals(_boardReadyName, _replay3DName, StringComparison.Ordinal) ? _boardReady : null);
 
+    private IReadOnlyList<ReplayTableTurn>? _tableTurns;
+
     private IReadOnlyList<ReplayTableTurn> TableTurns() =>
-        _page?.Turns.Select(t => new ReplayTableTurn(t.FirstFrame, t.LastFrame, t.Mulligan)).ToList() ?? [];
+        _tableTurns ??= _page is { HasBattlegroundsSteps: true } page
+            ? page.Timeline.Where(span => span.Phase is MatchPhase.Shop or MatchPhase.Combat)
+                .GroupBy(span => span.Turn)
+                .Select(g => new ReplayTableTurn(g.First().FirstFrame, g.Last().LastFrame, false, g.Key,
+                    g.FirstOrDefault(span => span.Phase == MatchPhase.Combat)?.FirstFrame)).ToList()
+            : _page?.Turns.Select(t => new ReplayTableTurn(t.FirstFrame, t.LastFrame, t.Mulligan)).ToList() ?? [];
 
     private void OnInline3DChanged(object? sender, PropertyChangedEventArgs e)
     {

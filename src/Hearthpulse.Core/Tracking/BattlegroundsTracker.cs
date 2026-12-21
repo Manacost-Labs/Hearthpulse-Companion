@@ -190,6 +190,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         _duosNoted.Clear();
         _duosOwnId = 0;
         _duosTavernTurn = 0;
+        _unassignedTavern = null;
         _combats.Clear();
         _captures.Clear();
         _minionFacts.Clear();
@@ -326,6 +327,9 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         {
             return;
         }
+
+        if (_unassignedTavern is not null && tag == GameTag.PlayerId) AssignTavernBoard(game);
+        if (_heroHit is { Ours: false } hit && game.TargetsAnotherHero(entity, tag, hit.Defender)) _heroHit = null;
 
         if (_transcript is not null)
         {

@@ -9,6 +9,19 @@ public sealed partial class DuosReplayTests
     private static readonly ReplayHeader TeamHeader = new() { Summary = new ReplaySummary { Mode = "Duos" } };
 
     [Fact]
+    public void Controller_handoff_after_the_turn_changes_is_not_a_tavern_transfer()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. Entity(91, "BGS_100", Me, "HAND", "MINION"),
+            Game("TURN", 2), Tag(91, "CONTROLLER", Partner),
+            .. Entity(92, "BG25_011", Partner, "HAND", "MINION"), Tag(92, "CONTROLLER", Me),
+            Game("TURN", 3), Tag(92, "ZONE_POSITION", 2),
+        ]);
+        Assert.DoesNotContain(recorder.Battlegrounds.Events, e => e.StartsWith("M PASS ", StringComparison.Ordinal)
+            || e.StartsWith("M RECEIVE ", StringComparison.Ordinal) || e.Contains(" BG25_011 ", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void The_local_hand_can_send_and_receive_without_revealing_the_partners_other_cards()
     {
         var recorder = Run([.. DuosSetup(),

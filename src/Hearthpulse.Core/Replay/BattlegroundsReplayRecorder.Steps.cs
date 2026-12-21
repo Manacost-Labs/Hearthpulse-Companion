@@ -27,7 +27,7 @@ public sealed partial class BattlegroundsReplayRecorder
     // Bob, or a minion changing sides in combat cannot prove a pass. Never copy a card from the partner's hand.
     private bool ReceivedFromPartner(GameState game, Entity entity, string previous)
     {
-        if (_combat || _tavernTurn <= 0 || _tavernTurn != game.BattlegroundsTurn || entity.Zone != "HAND"
+        if (_combat || game.Turn % 2 == 0 || _tavernTurn <= 0 || _tavernTurn != game.BattlegroundsTurn || entity.Zone != "HAND"
             || !int.TryParse(previous, NumberStyles.None, CultureInfo.InvariantCulture, out var from))
         {
             return false;
@@ -184,12 +184,13 @@ public sealed partial class BattlegroundsReplayRecorder
         NoteOwnHero(game);
         if (game.IsDuos)
         {
+            _beforeDuoAttack = true;
             _lastDuoFight = game.BattlegroundsTurn;
             foreach (var (id, card) in _shown)
             {
                 if (card.Side == 'L')
                 {
-                    _ourCards.Add(id);
+                    _ourCards[id] = (card.Card, card.Type);
                 }
             }
         }
@@ -209,12 +210,19 @@ public sealed partial class BattlegroundsReplayRecorder
             Remove(shown, entityId, died: false);
         }
 
-        foreach (var id in _waitingForFighter)
+        ShowWaitingCards(game);
+    }
+
+    private void ShowWaitingCards(GameState game)
+    {
+        if (_waitingForFighter.Count == 0) return;
+        // A visual start can precede both players. Public cards may still lack a side.
+        var waiting = _waitingForFighter.ToArray();
+        _waitingForFighter.Clear();
+        foreach (var id in waiting)
         {
             if (game.Entities.TryGetValue(id, out var entry)) Sync(game, entry);
         }
-
-        _waitingForFighter.Clear();
     }
 
     /// <summary>

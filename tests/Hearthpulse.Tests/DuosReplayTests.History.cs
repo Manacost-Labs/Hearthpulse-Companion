@@ -137,12 +137,36 @@ public sealed partial class DuosReplayTests
         Assert.Equal("BG26_801", Assert.Single(tracker.LastOwnBoard).CardId);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void A_late_fighter_signal_does_not_replace_our_tavern_board_with_the_partners(bool earlyPortrait)
+    [Fact]
+    public void The_first_attack_can_reveal_a_public_minion_without_disclosing_a_hand_when_the_fighter_tag_is_missing()
     {
-        var signals = PartnerOpens().ToList();
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            Game("TURN", 2), Game("BOARD_VISUAL_STATE", 2),
+            .. Entity(120, "BG25_011", Me, "PLAY", "MINION", "ZONE_POSITION=1"),
+            .. Entity(171, "BG25_001", Me, "HAND", "MINION"),
+            .. Entity(111, "BGS_119", Bob, "PLAY", "MINION", "ZONE_POSITION=1"),
+            Start("ATTACK", 120), Game("PROPOSED_DEFENDER", 111), Tag(111, "DAMAGE", 4), End, Game("TURN", 3),
+        ]);
+        Assert.Contains(recorder.Events, e => e.Contains(" L PLAY 1 BG25_011 ", StringComparison.Ordinal));
+        Assert.DoesNotContain(recorder.Events, e => e.Contains(" BG25_001 ", StringComparison.Ordinal));
+        Assert.Contains(recorder.Events, e => e.StartsWith("M ATTACK ", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(false, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, true, true)]
+    public void A_late_fighter_signal_does_not_replace_our_tavern_board_with_the_partners(
+        bool earlyPortrait, bool visual, bool delayedParking)
+    {
+        var signals = PartnerOpens(visual).ToList();
+        if (delayedParking)
+        {
+            Assert.True(signals.Remove(Tag(10, "ZONE", "SETASIDE")));
+            signals.Insert(signals.IndexOf(Start("ATTACK", 120)), Tag(10, "ZONE", "SETASIDE"));
+        }
         var fighter = Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner);
         Assert.True(signals.Remove(fighter));
         signals.Insert(signals.IndexOf(Start("ATTACK", 120)), fighter);
@@ -246,13 +270,36 @@ public sealed partial class DuosReplayTests
     }
 
     [Fact]
+    public void Losing_our_lobby_id_for_one_tag_does_not_discard_our_second_board()
+    {
+        var lines = PartnerOpens(true).ToList();
+        var turn = lines.IndexOf(Game("TURN", 2));
+        lines.Insert(turn, Tag(10, "PLAYER_ID", 0));
+        lines.Insert(turn + 2, Tag(10, "PLAYER_ID", Me));
+        var (_, _, tracker) = Play([.. lines]);
+        Assert.Equal("BG26_801", Assert.Single(tracker.LastOwnBoard).CardId);
+        var second = Assert.Single(tracker.Captures).Capture.Ours.Teammate!;
+        Assert.Equal("BG26_801", Assert.Single(second.Minions).CardId);
+    }
+
+    [Fact]
+    public void An_attack_on_the_other_portrait_does_not_claim_a_loss_on_ours()
+    {
+        var (_, recorder, tracker) = Play([.. PartnerOpens(), Player("HERO_ENTITY", 10),
+            Start("ATTACK", 110), Game("PROPOSED_DEFENDER", 121), Tag(121, "DAMAGE", 5), End, Game("TURN", 3)]);
+        Assert.Equal("Tie", Assert.Single(tracker.Combats).Result);
+        Assert.Contains("f TIE 0 0", recorder.Events);
+    }
+
+    [Fact]
     public void A_prevented_attack_on_our_hero_is_still_a_loss()
     {
         var (_, recorder, tracker) = Play([.. HdtSetup(), .. CombatSetup(), Tag(3, "BACON_CURRENT_COMBAT_PLAYER_ID", 4),
             Start("ATTACK", 110), Game("PROPOSED_DEFENDER", 10), End,
-            Game("BOARD_VISUAL_STATE", 1), Game("TURN", 3)]);
+            Game("BOARD_VISUAL_STATE", 1), Game("TURN", 3), Tag(10, "DAMAGE", 3)]);
         Assert.Contains("f LOSS 0 0", recorder.Events);
         Assert.Equal("Loss", Assert.Single(tracker.Combats).Result);
+        Assert.Equal(0, Assert.Single(tracker.Combats).DamageTaken);
     }
 
     [Fact]

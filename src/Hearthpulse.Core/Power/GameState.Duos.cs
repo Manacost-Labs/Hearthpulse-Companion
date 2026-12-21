@@ -8,6 +8,7 @@ public sealed partial class GameState
     private int _tavernPlayerId;
     private int _tavernAt = -1;
     private int _fighter;
+    private int _announcedFighter;
 
     internal Entity? LocalLobbyHero
     {
@@ -85,9 +86,24 @@ public sealed partial class GameState
 
     // Both signals must agree before a new card in the shared controller's hand can be ours.
     // LocalFighterId alone may just be the portrait left over from the tavern.
-    internal bool LocalFighterConfirmed => _fighter > 0 && _fighter == _tavernPlayerId
+    internal bool LocalFighterConfirmed => _fighter > 0 && _fighter == _tavernPlayerId && _announcedFighter == _fighter
         && LocalPlayerEntity?.GetInt(GameTag.CurrentCombatPlayerId) == _fighter
         && LocalHero is { InPlay: true } hero && hero == _tavernHero && hero.GetInt(GameTag.PlayerId) == _fighter;
+
+    internal bool FighterKnown => _fighter > 0 || PartnerFighting;
+
+    // A combat portrait can change while the proposed target still belongs to the previous fighter.
+    // The target tag inside this attack is evidence. A tag left on the game from an older attack is not.
+    internal bool TargetsAnotherHero(Entity entity, string tag, Entity? defender)
+    {
+        if (!IsDuos || defender is null) return false;
+        if (tag == "PROPOSED_DEFENDER" && entity.Id == GameEntityId)
+        {
+            return entity.GetInt(tag) is > 0 and var target && target != defender.Id;
+        }
+
+        return tag == GameTag.Defending && entity.IsHero && entity.GetInt(tag) == 1 && entity != defender;
+    }
 
     private bool OnOurTeam(Entity hero)
     {
@@ -131,7 +147,7 @@ public sealed partial class GameState
         {
             if (tag == GameTag.Turn)
             {
-                _fighter = 0;
+                _announcedFighter = _fighter = 0;
                 if (Turn > 0 && Turn % 2 == 0) RememberTavernHero();
             }
             else if ((tag == GameTag.BoardVisualState && entity.GetInt(tag) == 2)
@@ -143,11 +159,18 @@ public sealed partial class GameState
             return;
         }
 
-        if (Turn <= 0 || Turn % 2 != 0 || LocalPlayerEntity is not { } local || TeammateId <= 0) return;
+        if (Turn <= 0 || Turn % 2 != 0 || LocalPlayerEntity is not { } local) return;
+        if (tag == GameTag.PlayerId && entity == _tavernHero && _tavernPlayerId == 0
+            && entity.GetInt(tag) is > 0 and var restored && restored != TeammateId)
+        {
+            _tavernPlayerId = restored;
+        }
+
         int id;
         if (tag == GameTag.CurrentCombatPlayerId && entity == local)
         {
-            id = local.GetInt(tag);
+            _announcedFighter = id = local.GetInt(tag);
+            if (id > 0 && TeammateId <= 0 && id != LocalLobbyId) _fighter = 0;
         }
         else if (((tag == GameTag.HeroEntity && entity == local) || (tag == GameTag.PlayerId && entity == LocalHero))
                  && LocalHero is { } hero)
@@ -159,6 +182,11 @@ public sealed partial class GameState
             return;
         }
 
-        if (id > 0 && (id == TeammateId || id == LocalLobbyId)) _fighter = id;
+        if (id <= 0) return;
+        if (id == TeammateId || id == LocalLobbyId || (TeammateId <= 0 && LocalHero is { } current
+            && current != _tavernHero && current.GetInt(GameTag.PlayerId) == id && OnOurTeam(current)))
+        {
+            _fighter = id;
+        }
     }
 }

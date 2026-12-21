@@ -36,18 +36,25 @@ public sealed partial class BattlegroundsReplayRecorder
         }
 
         _shown.TryGetValue(entity.Id, out var shown);
-        // New combat cards can appear under our controller or Bob's before either fighter is
-        // identified. Hold only their IDs until the combat starts, then apply the usual visibility rules.
         var waiting = !_combat && game.IsDuos && game.Turn > 0 && game.Turn % 2 == 0 && _lastDuoFight != game.BattlegroundsTurn;
-        if (waiting && shown is { Side: 'L' })
+        // The two empty slots can be parked every combat until we select a trinket. They
+        // never appear in _shown. Remember only slots observed locally in a tavern.
+        if (game.IsDuos && entity.CardType == "BATTLEGROUND_TRINKET")
         {
-            _ourCards.Add(entity.Id);
+            if (entity.Controller != game.LocalPlayerId || !TrinketSlots.Contains(entity.CardId))
+            {
+                _emptyTrinketSlots.Remove(entity.Id);
+            }
+            else if (!_combat && game.Turn % 2 == 1 && entity.InPlay && !_partnerCards.Contains(entity.Id))
+            {
+                _emptyTrinketSlots.Add(entity.Id);
+            }
         }
 
-        if (waiting && shown is null && entity.Zone is "PLAY" or "HAND" or "SECRET")
+        if (game.IsDuos && (_combat || waiting))
         {
-            _waitingForFighter.Add(entity.Id);
-            return;
+            if (waiting && shown is { Side: 'L' }) _ourCards.TryAdd(entity.Id, (shown.Card, shown.Type));
+            if (WaitForFighter(game, entity, shown, waiting)) return;
         }
 
         // The game parks the local panel while our partner fights. Its health and armour can still change.
@@ -97,7 +104,7 @@ public sealed partial class BattlegroundsReplayRecorder
         {
             // This includes our confirmed hand rewards. They can leave HAND for SETASIDE and
             // return before the fighter switches back at the end of our partner's leg.
-            _ourCards.Add(entity.Id);
+            _ourCards[entity.Id] = (entity.CardId, entity.CardType);
         }
 
         _ids[entity.Id] = shown.Id;
@@ -131,17 +138,50 @@ public sealed partial class BattlegroundsReplayRecorder
         PendingCard(shown.Id, line.ToString(), full: true);
     }
 
-    // A card can arrive before the fighter is named. Combat shows new minions on the table,
-    // but cards outside the table need either a known owner or both local fighter signals.
-    // Keep unknown cards hidden through cleanup. A later local play or receive can prove ownership.
+    private static bool PrivateSlot(Entity entity) => entity.Zone is "HAND" or "SECRET"
+        || (entity.InPlay && entity.CardType is not ("MINION" or "HERO"));
+
+    // Remember the first observation, not the visible fighter at the time we flush. Waiting for
+    // combat to start can change both controllers. It cannot retroactively identify a hand card.
+    private bool WaitForFighter(GameState game, Entity entity, Shown? shown, bool waiting)
+    {
+        var local = entity.Controller == game.LocalPlayerId;
+        if (_ourCards.TryGetValue(entity.Id, out var ours)
+            && (!local || ours.Card != entity.CardId || ours.Type != entity.CardType))
+        {
+            _ourCards.Remove(entity.Id);
+            if (!local || !game.LocalFighterConfirmed) _partnerCards.Add(entity.Id);
+        }
+
+        if (local && !_ourCards.ContainsKey(entity.Id))
+        {
+            if (PrivateSlot(entity) && !game.LocalFighterConfirmed && !_emptyTrinketSlots.Contains(entity.Id))
+            {
+                _partnerCards.Add(entity.Id);
+            }
+            if (shown is null && entity.InPlay && entity.IsMinion && !game.FighterKnown
+                && (_beforeDuoAttack || game.LocalLobbyHero is not { InPlay: true }))
+            {
+                _waitingForFighter.Add(entity.Id);
+                return true;
+            }
+        }
+
+        if (waiting && shown is null && entity.Zone is "PLAY" or "HAND" or "SECRET")
+        {
+            _waitingForFighter.Add(entity.Id);
+            return true;
+        }
+
+        return false;
+    }
+
     private bool WithholdFromLocalSide(GameState game, Entity entity, char seen)
     {
         if (_partnerCards.Contains(entity.Id)) return true;
-        if (!_combat || seen == 'L' || _ourCards.Contains(entity.Id)) return false;
+        if (!_combat || _ourCards.ContainsKey(entity.Id)) return false;
         if (seen == 'P' || game.OtherDuosBoard) return true;
-        var privateSlot = entity.Zone is "HAND" or "SECRET"
-            || (entity.InPlay && entity.CardType is not ("MINION" or "HERO"));
-        return privateSlot && !game.LocalFighterConfirmed;
+        return PrivateSlot(entity) && !game.LocalFighterConfirmed;
     }
 
     /// <summary>

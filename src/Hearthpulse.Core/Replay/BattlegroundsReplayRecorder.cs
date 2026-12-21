@@ -129,9 +129,11 @@ public sealed partial class BattlegroundsReplayRecorder
     private int _ownHeroId;
 
     private readonly HashSet<int> _heldPanel = new();
-    private readonly HashSet<int> _ourCards = new();
+    private readonly HashSet<int> _emptyTrinketSlots = new();
+    private readonly Dictionary<int, (string Card, string Type)> _ourCards = new();
     private readonly HashSet<int> _waitingForFighter = new();
     private readonly HashSet<int> _partnerCards = new();
+    private bool _beforeDuoAttack;
     private int _lastDuoFight;
     private HeroAttack? _heroAttack;
     private string? _fightResult;
@@ -190,9 +192,11 @@ public sealed partial class BattlegroundsReplayRecorder
         _leaders.Clear();
         _ownHeroId = 0;
         _heldPanel.Clear();
+        _emptyTrinketSlots.Clear();
         _ourCards.Clear();
         _waitingForFighter.Clear();
         _partnerCards.Clear();
+        _beforeDuoAttack = false;
         _lastDuoFight = 0;
         _heroSlots.Clear();
         _game = null;
@@ -268,6 +272,8 @@ public sealed partial class BattlegroundsReplayRecorder
             return;
         }
 
+        if (_heroAttack is { Ours: false } incoming && game.TargetsAnotherHero(entity, tag, incoming.Defender)) _heroAttack = null;
+
         if (entity.Id == game.GameEntityId)
         {
             OnGameTag(game, tag, value);
@@ -280,6 +286,8 @@ public sealed partial class BattlegroundsReplayRecorder
         {
             BeginCombat(game);
         }
+
+        if (_combat && _waitingForFighter.Count > 0 && game.FighterKnown) ShowWaitingCards(game);
 
         if (!Read.Contains(tag))
         {
@@ -333,6 +341,13 @@ public sealed partial class BattlegroundsReplayRecorder
         {
             // A player's play or move is never nested.
             TopLevel(game);
+        }
+
+        if (_combat && _beforeDuoAttack && blockType == "ATTACK")
+        {
+            // With no fighter signal, use the public board under the active portrait at the first attack.
+            _beforeDuoAttack = false;
+            ShowWaitingCards(game);
         }
 
         if (_combat && blockType == "ATTACK" && source is { CardType: "HERO" } hero && TeamAttacker(game, hero) is { } ours)

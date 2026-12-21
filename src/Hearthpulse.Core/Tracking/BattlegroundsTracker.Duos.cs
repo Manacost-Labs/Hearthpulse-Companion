@@ -32,32 +32,43 @@ public sealed partial class BattlegroundsTracker
     /// <summary>Our lobby PLAYER_ID: our hero's when the combat begins (before a partner's hero can stand in for it).</summary>
     private int _duosOwnId;
     private int _duosTavernTurn;
+    private SimSide? _unassignedTavern;
 
     private sealed record SeenSide(int Turn, SimSide Side);
 
     private void NoteDuosCombatStart(GameState game)
     {
-        if (!game.IsDuos || (_duosTavernTurn > 0 && _duosTavernTurn == game.BattlegroundsTurn))
+        if (!game.IsDuos) return;
+        if (_duosTavernTurn == 0 || _duosTavernTurn != game.BattlegroundsTurn)
         {
-            return;
-        }
+            PrepareCombatInputs();
+            _duosTavernTurn = game.BattlegroundsTurn;
+            _duosNoted.Clear();
+            _unassignedTavern = null;
+            if (game.LocalLobbyHero is not { } hero) return;
 
-        PrepareCombatInputs();
-        _duosTavernTurn = game.BattlegroundsTurn;
-        _duosNoted.Clear();
-        if (game.LocalLobbyHero is { } hero && game.LobbySlot(hero) is > 0 and var id)
-        {
-            if (game.LocalHero != hero)
+            // Capture the board once, even if the server is temporarily clearing PLAYER_ID.
+            // When the slot comes back the minions may already have left PLAY.
+            if (game.LocalHero == hero && hero.InPlay)
             {
-                // A log that starts during a partner's fight cannot supply our unseen tavern board.
-                _duosOwnId = id;
-                return;
+                _lastOwnBoard = Minions(game, game.LocalPlayerId).Select(ToMinion).ToList();
+                _unassignedTavern = OwnTavernBoard(game);
             }
 
-            _lastOwnBoard = Minions(game, game.LocalPlayerId).Select(ToMinion).ToList();
-            _duosOwnId = id;
-            _duosSides[id] = new SeenSide(game.BattlegroundsTurn, OwnTavernBoard(game));
+            _duosOwnId = game.LobbySlot(hero);
         }
+
+        AssignTavernBoard(game);
+    }
+
+    private void AssignTavernBoard(GameState game)
+    {
+        if (_unassignedTavern is not { } side || _duosTavernTurn != game.BattlegroundsTurn
+            || game.LocalLobbyHero is not { } hero || game.LobbySlot(hero) is not (> 0 and var id)) return;
+
+        _duosOwnId = id;
+        _duosSides[id] = new SeenSide(_duosTavernTurn, side with { PlayerId = id });
+        _unassignedTavern = null;
     }
 
     /// <summary>

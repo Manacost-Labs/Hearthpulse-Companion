@@ -198,10 +198,13 @@ public sealed partial class DuosReplayTests
         Assert.DoesNotContain(" BG34_634t ", shared, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void Confirmed_local_fighter_keeps_a_card_gained_during_combat()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Confirmed_local_fighter_keeps_a_card_gained_during_combat(bool teammateKnown)
     {
-        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+        var recorder = Run([.. HdtSetup(),
+            .. teammateKnown ? new[] { Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner) } : Array.Empty<string>(),
             .. Entity(130, "BG34_682", Me, "PLAY", "MINION", "ZONE_POSITION=1"),
             Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me),
             Start("TRIGGER", 130), .. Entity(122, "BG34_689", Me, "HAND", "SPELL", "ZONE_POSITION=1"), End,
@@ -212,6 +215,79 @@ public sealed partial class DuosReplayTests
         Assert.NotNull(shared);
         Assert.Contains(" L HAND 1 BG34_689 SPELL", shared, StringComparison.Ordinal);
         Assert.DoesNotContain(" BG20_GEM ", shared, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_unknown_hand_card_stays_private_when_the_local_fighter_appears_later_or_never(bool switchedBack)
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. Entity(121, "TB_BaconShop_HERO_08", Bob, "PLAY", "HERO", "PLAYER_ID=5", "BACON_DUO_TEAM_ID=1"),
+            Game("TURN", 2),
+            .. switchedBack ? new[] { Player("HERO_ENTITY", 121) } : Array.Empty<string>(),
+            .. Entity(122, "BG25_011", Me, "HAND", "MINION"),
+            .. switchedBack ? new[] { Player("HERO_ENTITY", 10), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me) } : Array.Empty<string>(),
+            Game("TURN", 3), Tag(122, "ZONE_POSITION", 1),
+        ]);
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        Assert.DoesNotContain(" BG25_011 ", shared, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("BG30_Trinket_1st", "BG30_MagicItem_888")]
+    [InlineData("BG30_Trinket_2nd", "BG32_MagicItem_364")]
+    public void An_empty_local_trinket_slot_survives_parking_before_we_choose_a_trinket(string slot, string choice)
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. Entity(122, slot, Me, "PLAY", "BATTLEGROUND_TRINKET"),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            Tag(122, "ZONE", "SETASIDE"), Tag(122, "ZONE", "PLAY"),
+            Game("TURN", 3), $"DebugPrintPower() - CHANGE_ENTITY - Updating Entity=122 CardID={choice}",
+        ]);
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        Assert.Contains($" {choice} BATTLEGROUND_TRINKET", shared, StringComparison.Ordinal);
+        Assert.DoesNotContain(slot, shared, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Empty_slots_seen_only_on_a_partner_or_transferred_to_them_are_not_ours(bool transferred)
+    {
+        var slot = Entity(122, "BG30_Trinket_1st", Me, "PLAY", "BATTLEGROUND_TRINKET");
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. transferred ? slot : Array.Empty<string>(),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            .. transferred ? new[] { Tag(122, "CONTROLLER", Partner), Tag(122, "CONTROLLER", Me) } : slot,
+            Game("TURN", 3), "DebugPrintPower() - CHANGE_ENTITY - Updating Entity=122 CardID=BG30_MagicItem_888",
+        ]);
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        Assert.DoesNotContain(" BG30_MagicItem_888 ", shared, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void A_parked_hand_card_cannot_share_its_replacement_or_be_reassigned_by_id(bool transferred, bool transformed)
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me),
+            .. Entity(122, "BG34_637t", Me, "HAND", "MINION", "ZONE_POSITION=1"),
+            Tag(122, "ZONE", "SETASIDE"), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            .. transferred ? new[] { Tag(122, "CONTROLLER", Partner) } : Array.Empty<string>(),
+            .. transformed ? new[] { "DebugPrintPower() - CHANGE_ENTITY - Updating Entity=122 CardID=BG34_634t" } : Array.Empty<string>(),
+            .. transferred ? new[] { Tag(122, "CONTROLLER", Me) } : Array.Empty<string>(),
+            Tag(122, "ZONE", "HAND"), Game("TURN", 3), Tag(122, "ZONE_POSITION", 2),
+        ]);
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        Assert.DoesNotContain(" BG34_634t ", shared, StringComparison.Ordinal);
+        Assert.Single(shared.Split('\n'), line => line.Contains(" BG34_637t ", StringComparison.Ordinal));
     }
 
     [Theory]

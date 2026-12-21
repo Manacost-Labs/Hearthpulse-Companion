@@ -461,7 +461,9 @@ public sealed partial class BattlegroundsTracker
         var hero = LeaderboardHero(game, _combatOpponent)?.CardId ?? string.Empty;
         _combats.Add(new CombatRecord(_combatTurn, _combatOpponent, hero, result, result == "Loss" ? damage : 0, result == "Win" ? damage : 0,
             _combatOdds));
-        _pendingDamage = result != "Tie" && damage == 0 ? _combats.Count - 1 : -1;
+        // Duos ends on a confirmed hero strike or a shared health change. A blocked strike
+        // does zero damage. Later self-damage in the shop cannot belong to it.
+        _pendingDamage = !game.IsDuos && result != "Tie" && damage == 0 ? _combats.Count - 1 : -1;
         _combatOpponent = 0;
         ResolvePendingDamage(game);
     }

@@ -110,6 +110,7 @@ public partial class ShareWindow : Window
         ShareKind.Deck when _model.Cover => new DeckCoverView { DataContext = _model },
         ShareKind.Deck => new DeckListView { DataContext = _model },
         ShareKind.Year => new YearCardView { DataContext = _model },
+        ShareKind.Board => new BoardCardView { DataContext = _model },
         _ => new SessionRecapView { DataContext = _model },
     };
 

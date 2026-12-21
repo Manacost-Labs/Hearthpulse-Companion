@@ -9,6 +9,8 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- BareRow of the recent-game rows: a view built on first open finds only what it merges itself -->
+                <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
                 <ResourceDictionary Source="/Hearthpulse;component/Main/Stats/StatsResources.xaml" />
                 <ResourceDictionary Source="/Hearthpulse;component/Main/CollectionResources.xaml" />
             </ResourceDictionary.MergedDictionaries>

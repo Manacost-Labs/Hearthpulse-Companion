@@ -167,12 +167,6 @@ public sealed partial class MatchViewModel : Observable
     /// <summary>The Replay tab exists: a Constructed replay or a Battlegrounds step-by-step one.</summary>
     public bool HasPlayer => IsConstructed || HasBattlegroundsSteps;
 
-    public bool ShowBgTabs => _page is { IsBattlegrounds: true };
-
-    public string? TabTip => _page?.Missing;
-
-    public string? BgReplayTip => TabTip ?? (HasBattlegroundsSteps ? null : Loc.T("Match.Player.BgOldFile"));
-
     public bool ShowOpponent => _page is { IsBattlegrounds: false };
 
     public string Tab
@@ -188,22 +182,6 @@ public sealed partial class MatchViewModel : Observable
             }
         }
     }
-
-    // The tab and side radios bind two-way: a radio being unchecked by its group sets false, which is ignored.
-    /// <summary>The Replay tab is open: the player bar and the table of either mode.</summary>
-    public bool ShowReplay { get => HasPlayer && Tab == "Replay"; set => Pick(value, "Replay"); }
-
-    public bool ShowConstructedTable => IsConstructed && Tab == "Replay";
-
-    public bool ShowBattlegroundsTable => HasBattlegroundsSteps && Tab == "Replay";
-
-    public bool ShowDecks { get => IsConstructed && Tab == "Decks"; set => Pick(value, "Decks"); }
-
-    public bool ShowAnalysis { get => IsConstructed && Tab == "Analysis"; set => Pick(value, "Analysis"); }
-
-    public bool ShowRounds { get => IsBattlegrounds && Tab != "Lobby" && !ShowBattlegroundsTable; set => Pick(value, "Rounds"); }
-
-    public bool ShowLobby { get => IsBattlegrounds && Tab == "Lobby"; set => Pick(value, "Lobby"); }
 
     /// <summary>The player's side is at the bottom of the table.</summary>
     public bool BottomLocal

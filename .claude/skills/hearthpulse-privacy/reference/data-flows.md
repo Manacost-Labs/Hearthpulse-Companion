@@ -48,8 +48,9 @@ them, for measuring it with Bench `simcover --captures`: 500 games or 32 MB, old
 and dust balance as read from the game client on Windows, `docs/collection.md`: local, it does not leave the machine;
 no code sends it, which rests on the sources, on a static check of names in `CollectionStoreTests`, and on
 `CollectionPrivacyTests`, a check of what goes over the wire: marker card id and dust in the session's collection, the
-usual senders run on a recording handler, no marker in any address, header or body. That is network proof for six
-flows (downloads, game record, shared games, source capture, profile upload, crash report); the Twitch publisher,
+usual senders run on a recording handler, no marker in any address, header or body. That is network proof for seven
+flows (downloads, game record, shared games, source capture, profile upload, crash report, feedback with the log's
+last lines; the read's count line in the log may go with a feedback message or the diagnostics archive); the Twitch publisher,
 the replay upload and share are not run by it and rest on the static check alone. A new sender
 is added to that test; what it does not cover is listed in `docs/collection.md`. The file carries no account, so it is unconfirmed
 until the running client was read, and by an unconfirmed collection the views mark every label and keep the "can

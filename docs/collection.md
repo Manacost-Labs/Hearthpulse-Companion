@@ -292,21 +292,24 @@ statement:
   | Source capture | the services' `SourceCaptureHost`, a game's Power.log lines through the session, `SendPendingAsync` | `POST <pool>/v1/captures/chunks` |
   | Profile upload | `ProfileUploader` with a **made-up signed-in session** on the same client and history (the services' own uploader is signed out: a real sign-in is a device flow against the site) | `POST <site>/tracker/events/batch` |
   | Crash report | `CrashReporter.SendAsync` with an exception | `POST <site>/crash-reports` |
+  | Feedback | `FeedbackClient.SendAsync` with a message that carries the log's last lines ("Attach technical data") | `POST <site>/feedback` |
 
   The files those senders leave in the data folder (queues, spools, the crash folder) are searched for the markers
   too; only `collection.json` holds them. A second test proves the search itself finds a marker in each of those
   places.
 
-  **What this proves, and what it does not.** For these **six flows** (the downloads, the game record, shared games,
-  the source capture, the profile upload, the crash report) "the collection does not leave" is shown by behaviour.
+  **What this proves, and what it does not.** For these **seven flows** (the downloads, the game record, shared games,
+  the source capture, the profile upload, the crash report, the feedback message) "the collection does not leave" is
+  shown by behaviour.
   For everything else it rests on the first two points alone (reading the sources, the static check of names), and
   is **not** network proof:
 
   - the Twitch publisher, the replay upload and the replay share are not run (they need a signed-in account);
   - the account's own calls (`/me`, the sign-in), the mulligan guide's and the leaderboard's downloads, the card
     art downloads;
-  - the profile upload and the crash report are run as the same classes on the same client, not as the instances
-    a host owns (the services' own uploader is signed out; the reporter is built by the host);
+  - the profile upload, the crash report and the feedback message are run as the same classes on the same client,
+    not as the instances a host owns (the services' own uploader is signed out; the reporter and the feedback
+    sender are built by the host and the main view model);
   - the hosts' own wiring (`App.xaml.cs`, `AppHost.cs`) is not executed: the view model of the test is wired by the
     test as the hosts wire it;
   - every answer is 503, so a request a sender makes only after a successful first one is not seen (the source
@@ -320,7 +323,10 @@ statement:
   (`CrashReport.Build`: the place, the exception's type, message and stack through `CrashReport.Scrub`; it reads no
   log), so that line does not travel with it. The wire test checks this on a made-up count: the line is in the log,
   and neither it nor the count is in the report as sent. Were a later change to attach the log's tail to a report,
-  this line would go with it and that test would fail.
+  this line would go with it and that test would fail. A feedback message does carry the log's last 200 lines when
+  the player leaves "Attach technical data" on (`docs/report-a-problem.md`, "Feedback"), as the diagnostics archive
+  carries the log: if the read's line is among them, the count goes with the message the player sends, and nothing
+  else of the collection.
 
 Card ids: the views show card names and never put a card id of the collection into an address or a file name (the
 missing-card rows carry the id the **deck** names, from the card data; they load no art by it). Ids that come from

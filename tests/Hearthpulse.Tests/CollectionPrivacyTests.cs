@@ -26,9 +26,10 @@ namespace Hearthpulse.Tests;
 /// app's services are built as a host builds them (<see cref="AppServices"/>) on a handler that records every request;
 /// the session holds a collection with a marker card id and a marker dust balance, the main view model shows it; then
 /// the usual senders run - the meta download, a finished game as a game record, shared games through their queue and a
-/// source capture, the profile upload, a crash report, the update check - and no request has a marker in its address, a
-/// header or its body (also inside gzip and base64), nor does any file a queue keeps. A check of names in source text
-/// cannot see this; a sender that is not run here is not covered, and the class says which those are.
+/// source capture, the profile upload, a crash report, a feedback message with the log's last lines, the update check -
+/// and no request has a marker in its address, a header or its body (also inside gzip and base64), nor does any file a
+/// queue keeps. A check of names in source text cannot see this; a sender that is not run here is not covered, and the
+/// class says which those are.
 /// </summary>
 public sealed partial class CollectionPrivacyTests
 {
@@ -185,6 +186,12 @@ public sealed partial class CollectionPrivacyTests
             Assert.False(await crashes.SendAsync("UI error", Thrown(new InvalidOperationException("The collection view failed"))), "the site answers nothing here");
             RunUi();
 
+            // ---- 5. A feedback message with "Attach technical data": the log's last lines go with it.
+            var logTail = FeedbackMessage.LogTail(TestDataFolder.Path);
+            Assert.NotNull(logTail);
+            var feedback = FeedbackMessage.Build(Guid.NewGuid().ToString(), FeedbackKind.Bug, "The collection page is empty", null, "Collection", logTail, "avalonia", "0.0.0-test", "en", DateTime.UtcNow);
+            Assert.Equal(FeedbackOutcome.Failed, await new FeedbackClient(http, new Uri(Site + "feedback")).SendAsync(feedback));
+
             // ---- Every sender did talk: a test that sent nothing would prove nothing.
             var sent = wire.Requests;
             void Talked(string what, Func<Request, bool> its) => Assert.True(sent.Any(its), $"{what}: no request among\n{string.Join('\n', sent.Select(r => r.Method + " " + r.Url))}");
@@ -200,6 +207,7 @@ public sealed partial class CollectionPrivacyTests
             Talked("source capture", r => r.Method == "POST" && r.Url == Pool + "/v1/captures/chunks" && r.Body.Contains("gzip", StringComparison.Ordinal));
             Talked("profile upload", r => r.Method == "POST" && r.Url == Site + "tracker/events/batch" && r.Headers.Contains("access-token", StringComparison.Ordinal));
             Talked("crash report", r => r.Method == "POST" && r.Url == Site + "crash-reports" && r.Body.Contains("The collection view failed", StringComparison.Ordinal));
+            Talked("feedback", r => r.Method == "POST" && r.Url == Site + "feedback" && r.Body.Contains("\"diagnostics\":\"", StringComparison.Ordinal));
 
             // ---- The log names a read by its number of cards (CollectionWatch). A crash report is made from the exception
             // alone (CrashReport.Build reads no log), so that line is not in it: checked here on the report as sent.

@@ -1,6 +1,6 @@
 {
   "Report.Card.Title": "Diagnostics archive",
-  "Report.Card.Text": "For a bug that takes the logs to work out, save a diagnostics archive and attach it to an issue on GitHub. Hearthpulse never sends the archive itself. A short message is quicker through Feedback in the sidebar.",
+  "Report.Card.Text": "An archive of logs to attach to an issue on GitHub. A short message is quicker through Feedback in the sidebar.",
   "Report.Open": "Report a problem",
   "Report.OpenTip": "Shows what goes into the archive, then saves it where you choose",
   "Report.Title": "Report a problem",

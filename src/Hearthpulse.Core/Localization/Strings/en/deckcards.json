@@ -5,7 +5,7 @@
   "Deck.Cards.CardTip": "Click to sort by cost, then name. Click any column head to sort by it, again for the other way round",
   "Deck.Cards.Games": "Games",
   "Deck.Cards.GamesTip": "Games the card was in your hand: in the opening hand after the mulligan, or drawn later. The more games, the more the numbers to the right can be trusted",
-  "Deck.Cards.InHand": "Win rate if in hand",
+  "Deck.Cards.InHand": "Win rate if in\u00a0hand",
   "Deck.Cards.InHandTip": "Your win rate in games where the card was in your hand",
   "Deck.Cards.WhenPlayed": "Win rate if played",
   "Deck.Cards.WhenPlayedTip": "Your win rate in games where you played the card. A dash: played fewer than 5 times",

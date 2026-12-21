@@ -799,7 +799,7 @@
                     </StackPanel>
 
                     <!-- Card performance: how often you win with each card in hand, against the deck's win rate. Only the cards that were in hand
-                         often enough; the footnote says how many are left out. Opens on the last column, the cards furthest from the deck first. -->
+                         often enough; the footnote says how many are left out. Opens on the last column: the best cards first. -->
                     <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding IsChecked, ElementName=TabDeckCards, Converter={StaticResource Vis}}">
                         <TextBlock Text="{Binding CardsIntro}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" Margin="2,0,0,12" />
                         <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF0638;" Content="{Binding CardsEmpty}"

@@ -95,7 +95,7 @@ public sealed partial class DeckDetailsViewModel : Observable
         });
         MatchupSort = new TableSort("Games", Rebuild, "Name");
         MulliganSort = new TableSort("Card", () => MulliganRows = MulliganSort!.Apply(_cardRows, (r, c) => r.SortValue(c)), "Card");
-        // The card table opens on its last column: the cards that stand furthest from the deck's win rate come first.
+        // The card table opens on its last column: the best cards first.
         CardsSort = new TableSort("VsDeck", () => PerformanceRows = CardsSort!.Apply(_cardTableRows, (r, c) => r.SortValue(c)), "Card");
         StartRename = new RelayCommand(() =>
         {

@@ -304,7 +304,7 @@
                 </Grid.ColumnDefinitions>
                 <Border HorizontalAlignment="Left" Style="{StaticResource SegmentBar}">
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton x:Name="TabCards" Style="{StaticResource Tab}" Content="{i:Loc CollectionPage.Tab.Cards}" GroupName="CollectionTab"
+                        <RadioButton x:Name="TabCollectionCards" Style="{StaticResource Tab}" Content="{i:Loc CollectionPage.Tab.Cards}" GroupName="CollectionTab"
                                      IsChecked="{Binding CollectionTabCards}" ToolTip="{i:Loc CollectionPage.Tab.CardsTip}" />
                         <RadioButton x:Name="TabSets" Style="{StaticResource Tab}" Content="{i:Loc CollectionPage.Tab.Sets}" GroupName="CollectionTab"
                                      IsChecked="{Binding CollectionTabSets}" ToolTip="{i:Loc CollectionPage.Tab.SetsTip}" />
@@ -354,11 +354,12 @@
                     </Border>
                     <Border Style="{StaticResource SegmentBar}" Margin="0,0,12,12" ToolTip="{i:Loc CollectionPage.Cards.Format.Tip}">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource Segment}" Content="{i:Loc CollectionPage.Filter.Standard}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterStandard}" />
+                            <RadioButton Style="{StaticResource Segment}" Content="{i:Loc CollectionPage.Filter.Standard}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterStandard}"
+                                         AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.Standard}" />
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc CollectionPage.Filter.Wild}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterWild}"
-                                         ToolTip="{i:Loc CollectionPage.Filter.WildTip}" />
+                                         AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.Wild}" ToolTip="{i:Loc CollectionPage.Filter.WildTip}" />
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc CollectionPage.Filter.All}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterAll}"
-                                         ToolTip="{i:Loc CollectionPage.Filter.AllTip}" />
+                                         AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.All}" ToolTip="{i:Loc CollectionPage.Filter.AllTip}" />
                         </StackPanel>
                     </Border>
                     <!-- The theme's text box applies Padding twice (frame and text view): 16 reads as 32 on each side -->
@@ -368,7 +369,7 @@
                                  PreviewKeyDown="OnCardSearchKey" />
                         <TextBlock Text="&#xF0349;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Margin="12,0,0,0"
                                    HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
-                        <TextBlock Text="{i:Loc CollectionPage.Cards.Search}" Foreground="{StaticResource Faint}" Margin="32,0,32,0" VerticalAlignment="Center"
+                        <TextBlock Text="{i:Loc CollectionPage.Cards.Search}" Foreground="{StaticResource Muted}" Margin="32,0,32,0" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
                                    Visibility="{Binding HasCollectionCardSearch, Converter={StaticResource Vis}, ConverterParameter=!}" />
                         <Button Style="{StaticResource IconButton}" Content="&#xF0156;" Width="26" Height="26" FontSize="{StaticResource FontSizeLead}" Focusable="False" HorizontalAlignment="Right"

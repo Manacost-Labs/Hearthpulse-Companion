@@ -102,7 +102,7 @@
                                    TextWrapping="Wrap" />
                     </StackPanel>
                     <Border Grid.Column="2" Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}"
-                            BorderThickness="1" CornerRadius="{StaticResource RadiusPill}" Padding="12,4" Margin="12,0,0,0" VerticalAlignment="Center"
+                            BorderThickness="1" c:RoundClip.Pill="True" Padding="12,4" Margin="12,0,0,0" VerticalAlignment="Center"
                             Visibility="{Binding BrawlHasEnds, Converter={StaticResource Vis}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xF0150;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}"
@@ -142,7 +142,8 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="144" Height="80" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True"
+                        <Border Width="144" Height="80" CornerRadius="{StaticResource RadiusMedium}"
+                                c:RoundClip.Radius="{Binding TopLeft, Source={StaticResource RadiusMedium}}"
                                 Background="{StaticResource Surface3}" Margin="0,0,16,0" VerticalAlignment="Top"
                                 Visibility="{Binding BrawlArticleHasCover, Converter={StaticResource Vis}}">
                             <Image Source="{Binding BrawlArticleCover, TargetNullValue={x:Null}}" Stretch="UniformToFill"

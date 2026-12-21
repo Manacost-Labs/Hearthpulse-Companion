@@ -279,7 +279,7 @@
             <WrapPanel Margin="0,0,0,8">
                 <Border Classes="segmentBar" Margin="0,0,16,8">
                     <WrapPanel>
-                        <RadioButton Name="TabCards" Classes="segment" Content="{i:Loc CollectionPage.Tab.Cards}" GroupName="CollectionTab"
+                        <RadioButton Name="TabCollectionCards" Classes="segment" Content="{i:Loc CollectionPage.Tab.Cards}" GroupName="CollectionTab"
                                      IsChecked="{Binding CollectionTabCards}" ToolTip.Tip="{i:Loc CollectionPage.Tab.CardsTip}" />
                         <RadioButton Name="TabSets" Classes="segment" Content="{i:Loc CollectionPage.Tab.Sets}" GroupName="CollectionTab"
                                      IsChecked="{Binding CollectionTabSets}" ToolTip.Tip="{i:Loc CollectionPage.Tab.SetsTip}" />
@@ -328,11 +328,12 @@
                     </Border>
                     <Border Classes="segmentBar" Margin="0,0,12,12" ToolTip.Tip="{i:Loc CollectionPage.Cards.Format.Tip}">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Standard}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterStandard}" />
+                            <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Standard}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterStandard}"
+                                         AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.Standard}" />
                             <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Wild}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterWild}"
-                                         ToolTip.Tip="{i:Loc CollectionPage.Filter.WildTip}" />
+                                         AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.Wild}" ToolTip.Tip="{i:Loc CollectionPage.Filter.WildTip}" />
                             <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.All}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterAll}"
-                                         ToolTip.Tip="{i:Loc CollectionPage.Filter.AllTip}" />
+                                         AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.All}" ToolTip.Tip="{i:Loc CollectionPage.Filter.AllTip}" />
                         </StackPanel>
                     </Border>
                     <TextBox Name="CardSearch" Classes="search" Width="260" Height="32" MinHeight="32" Padding="12,4" Margin="0,0,12,12" VerticalContentAlignment="Center"

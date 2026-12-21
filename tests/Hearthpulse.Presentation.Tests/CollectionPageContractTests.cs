@@ -133,7 +133,7 @@ public sealed class CollectionPageContractTests
         {
             var page = window.PageCollection;
             Assert.Equal(Visibility.Visible, page.Visibility);
-            Assert.True(((RadioButton)page.FindName("TabCards")).IsChecked);
+            Assert.True(((RadioButton)page.FindName("TabCollectionCards")).IsChecked);
 
             // The status line: a saved collection says so, with its date, in the line itself.
             var status = (ContentControl)page.FindName("Status");

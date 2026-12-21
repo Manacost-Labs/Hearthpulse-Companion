@@ -59,13 +59,16 @@ public sealed partial class UxPolishContractTests
     });
 
     /// <summary>
-    /// Only the cards whose use is not obvious keep a note line, in the same order as the Avalonia view
+    /// Every settings card says in one line under its title what it is for, in the same order as the Avalonia view
     /// (LocBindingTests.UxPolish); the leaderboard calibration says it under its own heading (WPF has its Windows wording).
     /// </summary>
     private static readonly string[] CardNotes =
     [
-        "Settings.Gallery.Hint", "Overlay.Move.Settings", "Settings.Leaderboard.Caption", "Twitch.Note",
-        "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
+        "Settings.App.Note", "Settings.Shortcuts.Note",
+        "Settings.Gallery.Hint", "Settings.Accent.Note", "Settings.Shape.Note", "Settings.Background.Note",
+        "Settings.Overlay.Note", "Settings.Tracker.Note", "Settings.Overlay.BattlegroundsNote", "Overlay.Move.Settings", "Settings.Leaderboard.Caption",
+        "Settings.Counters.Note", "Settings.Mulligan.Note",
+        "Twitch.Note", "Stream.Windows.Note", "Source.Health.Caption", "Settings.Replay3D.Caption", "Settings.File.Caption", "Migration.Settings.Note",
     ];
 
     [Fact]

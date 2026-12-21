@@ -122,7 +122,6 @@
   "Settings.Tracker.CardPoolDiscover": "During a Discover",
   "Settings.Tracker.Summary": "Game summary",
 
-  "Settings.Counters.Title": "Counters and mulligan",
   "Settings.Counters.Caption": "Auto shows a counter when a card in your deck, or one your opponent revealed, needs it — from its first count to the end of the game; a counter with a goal (\"0/4\") at once. Click a counter in game for details.",
   "Settings.Counters.Show": "Show counters",
   "Settings.Counters.Opponent": "Include your opponent's counters",

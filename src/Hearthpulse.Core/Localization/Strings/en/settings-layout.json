@@ -16,5 +16,9 @@
   "Settings.Background.Choice": "Hero",
   "Settings.Overlay.Note": "Turns the overlay on and sets how every panel looks.",
   "Settings.Tracker.Note": "Your deck, the opponent's cards and the card pool.",
-  "Settings.Overlay.BattlegroundsNote": "Hints and panels in Battlegrounds games."
+  "Settings.Overlay.BattlegroundsNote": "Hints and panels in Battlegrounds games.",
+  "Settings.Counters.Card": "In-game counters",
+  "Settings.Counters.Note": "Counts your cards depend on: corpses, Overload, Jade Golem and more.",
+  "Settings.Mulligan.Title": "Mulligan",
+  "Settings.Mulligan.Note": "Opening-hand card stats for your deck's archetype."
 }

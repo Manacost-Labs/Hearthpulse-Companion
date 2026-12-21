@@ -13,8 +13,8 @@
              xmlns:st="using:Hearthpulse.UI.Main.SettingsTabs"
              x:Class="Hearthpulse.UI.Main.SettingsTabs.TrackerSettings"
              x:DataType="m:MainViewModel">
-    <!-- Settings, Tracker (labelled Counters): the in-game counters and the mulligan guide; the deck tracker's switches are
-         on the Overlay tab. Same tree as the WPF TrackerSettings.xaml. -->
+    <!-- Settings, Tracker (labelled Counters): a card for the in-game counters and one for the mulligan guide; the deck
+         tracker's switches are on the Overlay tab. Same tree as the WPF TrackerSettings.xaml. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -26,48 +26,33 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
     </UserControl.Styles>
     <StackPanel>
-        <Border Classes="settingsSection">
+        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Tracker) -->
+        <DockPanel Classes="settingsHead">
+            <Button Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}"
+                    AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}" Command="{Binding ResetSettingsGroup}"
+                    CommandParameter="{x:Static core:SettingsGroups.Tracker}" />
+            <TextBlock Text="{i:Loc Settings.Tab.Tracker}" Classes="h2 settingsHeadTitle" />
+        </DockPanel>
+        <!-- Counters and the mulligan guide are overlay panels: with the overlay off they do not show -->
+        <Border Name="TrackerOverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,9" Margin="0,0,0,16"
+                IsVisible="{Binding !$parent[st:TrackerSettings].OverlayOn}">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Text="&#xF002A;" Classes="icon" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,10,0" />
+                <TextBlock Grid.Column="1" Text="{i:Loc Settings.Overlay.OffNote}" TextWrapping="Wrap" Foreground="{StaticResource OnAccentContainer}" />
+            </Grid>
+        </Border>
+
+        <Border Classes="card settingsCard">
             <StackPanel>
-                <Grid Margin="0,0,0,12" ColumnDefinitions="*,Auto">
-                    <c:Ornament Text="{i:Loc Settings.Counters.Title}" Size="12" />
-                    <Button Grid.Column="1" Margin="12,0,0,0" Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
-                            Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Tracker}" />
-                </Grid>
-                <!-- Counters and the mulligan guide are overlay panels: with the overlay off they do not show -->
-                <Border Name="TrackerOverlayOffBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,9" Margin="0,-4,0,14"
-                        IsVisible="{Binding !$parent[st:TrackerSettings].OverlayOn}">
-                    <Grid ColumnDefinitions="Auto,*">
-                        <TextBlock Text="&#xF002A;" Classes="icon" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,10,0" />
-                        <TextBlock Grid.Column="1" Text="{i:Loc Settings.Overlay.OffNote}" TextWrapping="Wrap" Foreground="{StaticResource OnAccentContainer}" />
-                    </Grid>
-                </Border>
+                <c:Ornament Text="{i:Loc Settings.Counters.Card}" Size="13" />
+                <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Counters.Note}" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Show}" IsChecked="{Binding Settings.ShowCounters}" Margin="0,0,0,4"
                           ToolTip.Tip="{i:Loc Settings.Counters.Caption}" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Opponent}" IsChecked="{Binding Settings.ShowOpponentCounters}" Margin="0,0,0,4" />
-                <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Mulligan}" IsChecked="{Binding Settings.ShowMulligan}" Margin="0,0,0,8"
-                          ToolTip.Tip="{i:Loc Settings.Counters.MulliganTip}" />
-                <Grid Name="MulliganRankRow" ColumnDefinitions="*,Auto" ToolTip.Tip="{i:Loc Settings.Counters.MulliganRankTip}">
-                    <TextBlock Text="{i:Loc Settings.Counters.MulliganRank}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    <Border Grid.Column="1" Classes="segmentBar">
-                        <ItemsControl ItemsSource="{Binding MulliganRanks}" AutomationProperties.Name="{i:Loc Settings.Counters.MulliganRank}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="m:MetaChoice">
-                                    <RadioButton Classes="segment" Content="{Binding Label}" GroupName="MulliganRank" IsChecked="{Binding Selected, Mode=OneWay}"
-                                                 Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).SetMulliganRank}" CommandParameter="{Binding Key}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Border>
-                </Grid>
                 <!-- Every counter's own mode: a long list few players change, closed until opened (the panel names its toggle in Tag) -->
-                <ToggleButton Name="EachCounterToggle" Classes="advanced" Content="{i:Loc Settings.Counters.Each}" Margin="0,8,0,0"
+                <ToggleButton Name="EachCounterToggle" Classes="advanced" Content="{i:Loc Settings.Counters.Each}"
                               AutomationProperties.Name="{i:Loc Settings.Counters.Each}" />
-                <StackPanel Name="EachCounterPanel" Margin="0,12,0,0" Tag="{Binding #EachCounterToggle}" IsVisible="{Binding #EachCounterToggle.IsChecked}" i:Motion.RevealOnShow="True">
+                <StackPanel Name="EachCounterPanel" Margin="0,8,0,0" Tag="{Binding #EachCounterToggle}" IsVisible="{Binding #EachCounterToggle.IsChecked}" i:Motion.RevealOnShow="True">
                 <ItemsControl ItemsSource="{Binding CounterRows}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="m:CounterSettingRow">
@@ -89,7 +74,7 @@
                 </ItemsControl>
 
                 <!-- Battlegrounds counters: same modes, ids start with "bg-" -->
-                <TextBlock x:Name="BgCountersHeading" Text="{i:Loc Settings.Counters.Battlegrounds}" Classes="h2" Margin="0,14,0,10"
+                <TextBlock x:Name="BgCountersHeading" Text="{i:Loc Settings.Counters.Battlegrounds}" Classes="label settingGroup"
                            Background="Transparent" ToolTip.Tip="{i:Loc Settings.Counters.BgCaption}" />
                 <ItemsControl ItemsSource="{Binding BgCounterRows}">
                     <ItemsControl.ItemTemplate>
@@ -111,6 +96,33 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card settingsCard">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.Mulligan.Title}" Size="13" />
+                <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Mulligan.Note}" />
+                <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Mulligan}" IsChecked="{Binding Settings.ShowMulligan}" Margin="0,0,0,4"
+                          ToolTip.Tip="{i:Loc Settings.Counters.MulliganTip}" />
+                <Grid Name="MulliganRankRow" ColumnDefinitions="*,Auto" ToolTip.Tip="{i:Loc Settings.Counters.MulliganRankTip}">
+                    <TextBlock Text="{i:Loc Settings.Counters.MulliganRank}" Classes="settingLabel" TextTrimming="CharacterEllipsis" />
+                    <Border Grid.Column="1" Classes="segmentBar">
+                        <ItemsControl ItemsSource="{Binding MulliganRanks}" AutomationProperties.Name="{i:Loc Settings.Counters.MulliganRank}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:MetaChoice">
+                                    <RadioButton Classes="segment" Content="{Binding Label}" GroupName="MulliganRank" IsChecked="{Binding Selected, Mode=OneWay}"
+                                                 Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).SetMulliganRank}" CommandParameter="{Binding Key}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </Grid>
             </StackPanel>
         </Border>
     </StackPanel>

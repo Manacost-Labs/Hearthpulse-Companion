@@ -16,5 +16,9 @@
   "Settings.Background.Choice": "Герой",
   "Settings.Overlay.Note": "Включает оверлей и задаёт вид всех панелей.",
   "Settings.Tracker.Note": "Ваша колода, карты соперника и пул карт.",
-  "Settings.Overlay.BattlegroundsNote": "Подсказки и панели в матчах Полей сражений."
+  "Settings.Overlay.BattlegroundsNote": "Подсказки и панели в матчах Полей сражений.",
+  "Settings.Counters.Card": "Счётчики в игре",
+  "Settings.Counters.Note": "Счёт, от которого зависят карты: трупы, перегрузка, нефритовый голем и другое.",
+  "Settings.Mulligan.Title": "Муллиган",
+  "Settings.Mulligan.Note": "Статистика карт стартовой руки для архетипа вашей колоды."
 }

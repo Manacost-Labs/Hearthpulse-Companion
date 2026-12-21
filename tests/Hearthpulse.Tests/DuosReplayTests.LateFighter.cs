@@ -155,19 +155,23 @@ public sealed partial class DuosReplayTests
         Assert.Equal(("Loss", 5), (match.Result, match.DamageTaken));
     }
 
-    [Fact]
-    public void A_tavern_hand_spell_that_turns_into_a_golden_minion_keeps_its_replay_id()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_tavern_hand_spell_that_turns_into_a_golden_minion_keeps_its_replay_id(bool lateTurn)
     {
-        var recorder = Run([.. HdtSetup(), .. Entity(171, "BG36_520t", Me, "HAND", "SPELL", "ZONE_POSITION=1"),
+        var (game, recorder, tracker) = Play([.. HdtSetup(), .. Entity(171, "BG36_520t", Me, "HAND", "SPELL", "ZONE_POSITION=1"),
             Game("TURN", 2), Game("BOARD_VISUAL_STATE", 2), Tag(171, "ZONE", "SETASIDE"), Tag(171, "ZONE", "HAND"),
-            Game("BOARD_VISUAL_STATE", 1), Game("TURN", 3), Start("TRIGGER", 171),
+            Game("BOARD_VISUAL_STATE", 1), .. lateTurn ? Array.Empty<string>() : new[] { Game("TURN", 3) }, Start("TRIGGER", 171),
             "DebugPrintPower() - CHANGE_ENTITY - Updating Entity=171 CardID=BG26_146_G",
             "DebugPrintPower() - tag=CARDTYPE value=MINION", "DebugPrintPower() - tag=ATK value=4",
-            "DebugPrintPower() - tag=HEALTH value=4", "DebugPrintPower() - tag=PREMIUM value=1", End, Game("TURN", 4)]);
+            "DebugPrintPower() - tag=HEALTH value=4", "DebugPrintPower() - tag=PREMIUM value=1", End,
+            .. lateTurn ? new[] { Game("TURN", 3) } : Array.Empty<string>(), Tag(171, "ZONE_POSITION", 2), Game("TURN", 4)]);
         var events = recorder.Events;
         // The hand leaves the replay during a partner's leg. Compare the returned card.
         var id = events.Last(e => e.Contains(" L HAND 1 BG36_520t SPELL", StringComparison.Ordinal)).Split(' ')[1];
         Assert.Equal(id, IdOf(events, "BG26_146_G"));
+        Assert.Contains("BG26_146_G", tracker.BuildView(game).Hand);
         Assert.Contains(events, line => line.StartsWith($"E {id} L HAND 1 BG26_146_G MINION", StringComparison.Ordinal));
     }
 

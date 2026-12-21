@@ -197,6 +197,7 @@ public sealed partial class BattlegroundsReplayRecorder
         _waitingForFighter.Clear();
         _partnerCards.Clear();
         _unconfirmedHands.Clear();
+        _ownAttackSeen = false;
         ClearOpeningBoard();
         _lastDuoFight = 0;
         _heroSlots.Clear();
@@ -352,6 +353,8 @@ public sealed partial class BattlegroundsReplayRecorder
             // A player's play or move is never nested.
             TopLevel(game);
         }
+
+        if (_combat && game.IsDuos && blockType == "ATTACK" && source is { IsMinion: true }) NoteOwnAttack(source);
 
         if (_combat && blockType == "ATTACK" && source is { CardType: "HERO" } hero && TeamAttacker(game, hero) is { } ours)
         {

@@ -212,6 +212,7 @@ public sealed partial class PowerParser
             {
                 var source = Resolve(m.Groups["entity"].Value);
                 var type = m.Groups["type"].Value;
+                if (type == "PLAY") game.NoteDuosPlay(source);
                 foreach (var listener in _listeners) listener.OnBlockStart(game, type, source);
                 // Pushed after notifying, so listeners see the blocks around the one starting.
                 if (game.BlockStack.Count >= MaxBlockDepth)
@@ -387,13 +388,13 @@ public sealed partial class PowerParser
             entity.NoteZoneEntry(game);
 
             game.TryResolveLocalPlayer();
-            if (entity.InHand) game.NoteDuosHand(entity);
+            if (game.IsDuos) game.NoteDuosCard(entity);
             foreach (var listener in _listeners) listener.OnEntityCreated(game, entity);
         }
         else if (revealed)
         {
             game.TryResolveLocalPlayer();
-            if (entity.InHand) game.NoteDuosHand(entity);
+            if (game.IsDuos) game.NoteDuosCard(entity);
             foreach (var listener in _listeners) listener.OnEntityRevealed(game, entity);
         }
     }
@@ -428,9 +429,9 @@ public sealed partial class PowerParser
             game.NoteDuosTag(entity, tag);
         }
 
-        if (tag == GameTag.Controller || (tag == GameTag.Zone && entity.InHand))
+        if (tag is GameTag.Controller or GameTag.Zone && game.IsDuos)
         {
-            game.NoteDuosHand(entity, tag == GameTag.Controller ? previous : null);
+            game.NoteDuosCard(entity, tag == GameTag.Controller ? previous : null);
         }
 
         foreach (var listener in _listeners) listener.OnTagChanged(game, entity, tag, previous, value);

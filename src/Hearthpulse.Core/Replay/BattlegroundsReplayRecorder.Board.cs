@@ -133,7 +133,10 @@ public sealed partial class BattlegroundsReplayRecorder
         {
             if (shown is { Zone: "PLAY", Type: "MINION" })
             {
-                if (!game.FighterKnown && !_ourCards.ContainsKey(entity.Id)) RememberOpeningMinion(entity.Id, shown, entry);
+                if (!game.FighterKnown && !_ourCards.ContainsKey(entity.Id) && !FromOurAttack(game))
+                {
+                    RememberOpeningMinion(entity.Id, shown, entry);
+                }
             }
             else
             {

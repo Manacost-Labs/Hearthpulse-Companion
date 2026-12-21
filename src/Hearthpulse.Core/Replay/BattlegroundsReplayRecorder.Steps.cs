@@ -14,6 +14,12 @@ public sealed partial class BattlegroundsReplayRecorder
             return;
         }
 
+        if (entity.IsHero && game.IsDuos)
+        {
+            if (!_combat && game.DuosCombatSignal(entity, GameTag.PlayerId)) BeginCombat(game);
+            if (_combat && game.FighterKnown) ResolveOpeningBoard(game);
+        }
+
         NoteHero(entity);
         Sync(game, entity);
         if (_choice is { Type: "MULLIGAN" } heroes && heroes.Options.Any(o => o.Id == entity.Id))
@@ -190,6 +196,7 @@ public sealed partial class BattlegroundsReplayRecorder
         NoteOwnHero(game);
         if (game.IsDuos)
         {
+            _ownAttackSeen = false;
             _lastDuoFight = game.BattlegroundsTurn;
             foreach (var (id, card) in _shown)
             {

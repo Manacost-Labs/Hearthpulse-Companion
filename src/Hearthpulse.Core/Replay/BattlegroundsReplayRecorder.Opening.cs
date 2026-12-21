@@ -10,6 +10,27 @@ public sealed partial class BattlegroundsReplayRecorder
     private readonly Dictionary<int, Shown> _openingMinions = new();
     private readonly HashSet<string> _openingLines = new(ReferenceEqualityComparer.Instance);
     private int _openingStart;
+    private bool _ownAttackSeen;
+
+    // An attack by a known tavern minion identifies its own board. Any later summons
+    // from that board's effects also belong to that leg, even after the attacker dies.
+    private void NoteOwnAttack(Entity attacker)
+    {
+        if (!_ourCards.ContainsKey(attacker.Id)) return;
+        _ownAttackSeen = true;
+        ClearOpeningBoard();
+    }
+
+    private bool FromOurAttack(GameState game)
+    {
+        if (!_ownAttackSeen) return false;
+        foreach (var block in game.OpenBlocks)
+        {
+            if (block.Source is { IsMinion: true } source && _ourCards.ContainsKey(source.Id)) return true;
+        }
+
+        return false;
+    }
 
     private void RememberOpeningMinion(int entity, Shown minion, string line)
     {

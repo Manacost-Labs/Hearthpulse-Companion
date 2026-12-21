@@ -310,7 +310,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
 
     public void OnEntityCreated(GameState game, Entity entity)
     {
-        NoteShopCard(game, entity);
+        OnEntityRevealed(game, entity);
         if (_inCombat && !_boardCaptured && entity.IsMinion && entity.InPlay)
         {
             NoteEnteredBeforeCapture(entity);
@@ -319,7 +319,16 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         TranscriptCreated(game, entity);
     }
 
-    public void OnEntityRevealed(GameState game, Entity entity) => NoteShopCard(game, entity);
+    public void OnEntityRevealed(GameState game, Entity entity)
+    {
+        // FULL_ENTITY can complete a portrait switch without any further TAG_CHANGE.
+        if (!_inCombat && entity.IsHero && !LocalFinished && game.DuosCombatSignal(entity, GameTag.PlayerId))
+        {
+            BeginCombat(game);
+        }
+
+        NoteShopCard(game, entity);
+    }
 
     public void OnTagChanged(GameState game, Entity entity, string tag, string previous, string value)
     {

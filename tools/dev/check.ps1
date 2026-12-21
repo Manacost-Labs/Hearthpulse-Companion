@@ -52,6 +52,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 Set-Location $root
+git submodule update --init --recursive -- external/Logix
+if ($LASTEXITCODE) { throw 'Could not check out the pinned Logix submodule.' }
 Import-Module (Join-Path $PSScriptRoot 'LocalCheckGate.psm1') -Force
 
 # Child processes inherit the Idle class (Windows passes Idle and BelowNormal on to the processes a process starts).
@@ -93,6 +95,10 @@ foreach ($f in $files) {
     $cs = $f -match '\.(cs|xaml|axaml)$'
     switch -Regex ($f) {
         '^(Directory\.Build\.(props|targets)|\.editorconfig|Hearthpulse\.slnx|global\.json|NuGet\.config)$' { $All = $true }
+        '^external/Logix$' {
+            $build.Add($coreTests); $build.Add($presentationTests)
+            Add-Suite $coreTests 'GoldenReplayTests'
+        }
         '^src/Hearthpulse\.(Core|UI)/' { $build.Add($coreTests); if ($cs) { Add-Suite $coreTests (Get-Stem $f) } }
         '^src/Hearthpulse\.(Presentation|App)/' {
             $build.Add($presentationTests); $build.Add($coreTests)

@@ -12,6 +12,7 @@ ARCHS=("${@:-arm64 x64}")
 read -r -a ARCHS <<< "${ARCHS[*]}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+git -C "$ROOT" submodule update --init --recursive -- external/Logix
 HERE="$ROOT/installer/macos"
 ASSETS="$ROOT/installer/assets"
 DIST="$ROOT/dist"

@@ -42,6 +42,13 @@ REPO = Path(__file__).resolve().parents[2]
 SCRATCH_NAME = ".hp-cache"
 
 
+def prepare_logix(repo: Path) -> None:
+    # A before-render may check out a commit from before Logix was added.
+    if (repo / ".gitmodules").is_file():
+        subprocess.run(["git", "submodule", "update", "--init", "--recursive", "--", "external/Logix"],
+                       cwd=repo, check=True, timeout=300)
+
+
 def scratch(*parts: str) -> Path:
     """The dev tools' scratch folder (see the module docstring) joined with parts; not created here."""
     root = os.environ.get("HEARTHPULSE_SCRATCH")

@@ -192,6 +192,7 @@ def base_frames(sha: str, cache: Path, out: Path, which: str, data: Path, opts: 
 
 def render(out: Path, which: str, data: Path, artifacts: Path, opts: dict[str, str], timeout: float, holder=None,
            repo: Path = Path(".")) -> int:
+    local_gate.prepare_logix(repo)
     ensure_copy(data)
     env = dict(os.environ, HEARTHPULSE_DATA=str(data))
     env.update({name: opts[flag] for flag, name in OPTIONS.items() if flag in opts})

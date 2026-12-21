@@ -129,6 +129,8 @@ def chosen_themes(themes: list[str] | None) -> dict[str, list[str]]:
 
 
 def render(out: Path, which: str, build: bool, artifacts: str | None, themes: list[str] | None = None) -> int:
+    if build:
+        local_gate.prepare_logix(ROOT)
     with local_gate.held("visual_check.py render " + str(out), 3600) as holder:
         return render_queued(out, which, build, artifacts, themes, holder)
 

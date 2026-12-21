@@ -12,6 +12,8 @@ namespace Hearthpulse.Core.Accounts;
 /// </summary>
 public sealed class TokenStore(string path)
 {
+    internal enum WriteResult { Stored, Failed, Superseded }
+
     // File format: 2 = device flow on the HeartPulse site. Older files (the email/password draft, the OIDC draft) have
     // no Format and are dropped unread, so their tokens never go to a service that did not issue them.
     private const int CurrentFormat = 2;
@@ -30,7 +32,17 @@ public sealed class TokenStore(string path)
     /// another site or an older format is deleted. The paid access comes back marked stale: it is only what the site
     /// said last time.
     /// </summary>
-    public (string RefreshToken, AccountUser User, DateTime? ExpiresAt)? Load(string site)
+    public (string RefreshToken, AccountUser User, DateTime? ExpiresAt)? Load(string site) =>
+        Read(site, dropIncompatible: true);
+
+    // A refresh never removes an incompatible session: it might belong to a newer instance.
+    internal (string RefreshToken, AccountUser User, DateTime? ExpiresAt)? Read(string site, bool dropIncompatible)
+    {
+        using var gate = dropIncompatible && File.Exists(path) ? Enter() : null;
+        return ReadFile(site, dropIncompatible && gate is not null);
+    }
+
+    private (string RefreshToken, AccountUser User, DateTime? ExpiresAt)? ReadFile(string site, bool dropIncompatible)
     {
         try
         {
@@ -48,8 +60,12 @@ public sealed class TokenStore(string path)
             var saved = JsonSerializer.Deserialize<Saved>(bytes);
             if (saved is not { RefreshToken.Length: > 0, Format: CurrentFormat } || !string.Equals(saved.Site, site, StringComparison.OrdinalIgnoreCase))
             {
-                Diag.Info("account: saved session is for another site or format, dropped");
-                Delete();
+                if (dropIncompatible)
+                {
+                    Diag.Info("account: saved session is for another site or format, dropped");
+                    DeleteFile();
+                }
+
                 return null;
             }
 
@@ -72,6 +88,32 @@ public sealed class TokenStore(string path)
     /// written; the previous file is then left as it was.
     /// </summary>
     public bool Save(string refreshToken, AccountUser user, DateTime? expiresAt, string site)
+    {
+        using var gate = Enter();
+        return gate is not null && WriteFile(refreshToken, user, expiresAt, site);
+    }
+
+    /// <summary>A late reply can only rotate the exact session that made the request.</summary>
+    internal WriteResult Replace(string? expected, string refreshToken, AccountUser user, DateTime? expiresAt, string site)
+    {
+        using var gate = Enter();
+        if (gate is null)
+        {
+            return WriteResult.Failed;
+        }
+
+        if (!Owns(expected, site))
+        {
+            return WriteResult.Superseded;
+        }
+
+        return WriteFile(refreshToken, user, expiresAt, site) ? WriteResult.Stored : WriteResult.Failed;
+    }
+
+    private bool Owns(string? expected, string site) =>
+        expected is null ? !File.Exists(path) : ReadFile(site, dropIncompatible: false)?.RefreshToken == expected;
+
+    private bool WriteFile(string refreshToken, AccountUser user, DateTime? expiresAt, string site)
     {
         var temp = TempPath;
         try
@@ -129,7 +171,47 @@ public sealed class TokenStore(string path)
         }
     }
 
+    // All instances use the same empty lock file. Keeping it avoids races with an opener on Unix.
+    // The lock spans only local I/O, never a network request or a callback.
+    private FileStream? Enter()
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (IOException) when (attempt < 6)
+            {
+                Thread.Sleep(10 << attempt);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Diag.Info($"account: cannot lock saved session ({ex.GetType().Name})");
+                return null;
+            }
+        }
+    }
+
     public void Delete()
+    {
+        using var gate = Enter();
+        if (gate is not null)
+        {
+            DeleteFile();
+        }
+    }
+
+    internal void DeleteIfCurrent(string expected, string site)
+    {
+        using var gate = Enter();
+        if (gate is not null && Owns(expected, site))
+        {
+            DeleteFile();
+        }
+    }
+
+    private void DeleteFile()
     {
         TryDelete(path);
         TryDelete(TempPath);

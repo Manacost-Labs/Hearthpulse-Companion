@@ -203,7 +203,7 @@ public sealed partial class AccountService
     /// </summary>
     private bool TryAdoptSavedToken()
     {
-        if (_store.Load(client.Site) is not { } saved || saved.RefreshToken == _refreshToken || saved.RefreshToken == _savedToken)
+        if (_store.Read(client.Site, dropIncompatible: false) is not { } saved || saved.RefreshToken == _refreshToken || saved.RefreshToken == _savedToken)
         {
             return true;
         }
@@ -220,15 +220,37 @@ public sealed partial class AccountService
     }
 
     /// <summary>Writes the session and remembers which refresh token is on disk. Call under the gate.</summary>
-    private bool SaveSession(string refreshToken, AccountUser user, DateTime? expires)
+    private void SaveSession(string refreshToken, AccountUser user, DateTime? expires, bool newSignIn = false)
     {
-        if (!_store.Save(refreshToken, user, expires, client.Site))
+        // Only a new sign-in explicitly replaces a previous session. Both the token response and the later /me
+        // response must still own the file to publish refreshed credentials to callers.
+        var result = newSignIn
+            ? _store.Save(refreshToken, user, expires, client.Site) ? TokenStore.WriteResult.Stored : TokenStore.WriteResult.Failed
+            : _store.Replace(_savedToken, refreshToken, user, expires, client.Site);
+        if (result == TokenStore.WriteResult.Superseded)
         {
-            return false;
+            LastCheckError = Describe("WRONG_ACCOUNT");
+            Forget(keepStore: true);
+            throw new AccountException("WRONG_ACCOUNT", "saved session changed during the request");
         }
 
-        _savedToken = refreshToken;
-        return true;
+        if (result == TokenStore.WriteResult.Stored)
+        {
+            _savedToken = refreshToken;
+        }
+        else
+        {
+            Diag.Error("account: refresh token kept in memory only");
+        }
+    }
+
+    private void DeleteSavedSession()
+    {
+        if (_savedToken is { } saved)
+        {
+            _store.DeleteIfCurrent(saved, client.Site);
+            _savedToken = null;
+        }
     }
 
     /// <summary>Takes new tokens; a rotated refresh token replaces the stored one at once. Call under the gate.</summary>
@@ -238,10 +260,9 @@ public sealed partial class AccountService
         // must be stored before that token becomes visible.
         var refresh = tokens.RefreshToken ?? _refreshToken;
         var expires = sessionExpires ?? SessionExpires;
-        if (refresh is not null && !SaveSession(refresh, user, expires))
+        if (refresh is not null)
         {
-            // The session works until the app closes; the next start will have to sign in again.
-            Diag.Error("account: rotated refresh token kept in memory only");
+            SaveSession(refresh, user, expires);
         }
 
         _refreshToken = refresh;
@@ -279,8 +300,7 @@ public sealed partial class AccountService
         _refreshFailure = null;
         if (!keepStore)
         {
-            _store.Delete();
-            _savedToken = null;
+            DeleteSavedSession();
         }
 
         UpdateRetry();

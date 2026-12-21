@@ -40,7 +40,9 @@ public sealed partial class MainViewModel
     /// the clipboard and its page opens in the browser. While it runs the button cancels it; a second upload of the game
     /// cannot start.
     /// </summary>
-    internal void UploadLibraryCard(LibraryCard card, string name)
+    internal void UploadLibraryCard(LibraryCard card, string name) => UploadLibraryCard(card, name, ReplayUploadSession);
+
+    private void UploadLibraryCard(LibraryCard card, string name, AccountSession? session)
     {
         if (card.SiteWork != SiteWork.None)
         {
@@ -53,7 +55,7 @@ public sealed partial class MainViewModel
             return;
         }
 
-        _libraryAction = UploadAsync(card, name);
+        _libraryAction = UploadAsync(card, name, session);
         _libraryAction.Forget("Replay upload");
     }
 
@@ -70,7 +72,7 @@ public sealed partial class MainViewModel
                 return;
             }
 
-            UploadLibraryCard(card, name);
+            UploadLibraryCard(card, name, session);
         }, upload: true);
     }
 
@@ -148,7 +150,7 @@ public sealed partial class MainViewModel
         }
     }
 
-    private async Task UploadAsync(LibraryCard card, string name)
+    private async Task UploadAsync(LibraryCard card, string name, AccountSession? session)
     {
         if (!card.CanUpload || card.OnSite || card.SiteWork != SiteWork.None || card.FileName != name)
         {
@@ -174,7 +176,6 @@ public sealed partial class MainViewModel
         try
         {
             // The question may outlive another card or a whole batch. Read only after reserving this key.
-            var session = account.Session;
             if (await Task.Run(LibraryUploads.ReadForWrite, cancel.Token).ConfigureAwait(true) is not { } known)
             {
                 Library.Failed(UploadError("LOCAL_READ"));

@@ -394,8 +394,7 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
                 // A sign-in that finished meanwhile wrote its own session: that one stays.
                 if (_refreshToken is null)
                 {
-                    _store.Delete();
-                    _savedToken = null;
+                    DeleteSavedSession();
                 }
             }
             finally
@@ -536,7 +535,7 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
         var (previous, previousUser, previousExpires) = (_refreshToken, User, SessionExpires);
         if (tokens.RefreshToken is { } fresh)
         {
-            SaveSession(fresh, PendingProfile, expires);
+            SaveSession(fresh, PendingProfile, expires, newSignIn: true);
         }
 
         AccountUser user;
@@ -558,8 +557,7 @@ public sealed partial class AccountService(AccountClient client, TokenStore? sto
             }
             else
             {
-                _store.Delete();
-                _savedToken = null;
+                DeleteSavedSession();
             }
 
             throw;

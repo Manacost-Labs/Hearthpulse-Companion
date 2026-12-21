@@ -211,6 +211,56 @@ public sealed class AccountAuthTests : IDisposable
         Assert.Equal("SIGNED_OUT", upload.Error);
     }
 
+    [Theory]
+    [InlineData("u-other", false)]
+    [InlineData("u-other", true)]
+    [InlineData("", false)]
+    [InlineData("", true)]
+    [InlineData("u-42", false)]
+    [InlineData("u-42", true)]
+    public async Task The_reply_to_a_refresh_cannot_overwrite_or_remove_a_session_saved_during_the_request(string userId, bool rejected)
+    {
+        var account = await SignedInAsync();
+        var prior = Assert.IsType<AccountSession>(account.Session);
+        _site.DropRefreshAnswer = true;
+        Assert.Null(await account.GetValidAccessTokenAsync());
+        _site.DropRefreshAnswer = false;
+        Assert.True(_store.Save("ref-2", new AccountUser("u-42", "Anna", Entitlements.None), account.SessionExpires, Site));
+        _now += TimeSpan.FromSeconds(6);
+
+        _site.RejectRefresh = rejected;
+        _site.RefreshHold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var refresh = account.GetAccessTokenForSessionAsync(prior);
+        await _site.RefreshReached.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var other = new TokenStore(Path.Combine(_dir, "account.dat"));
+        try
+        {
+            Assert.True(other.Save("ref-later", new AccountUser(userId, "Bob", Entitlements.None), account.SessionExpires, Site));
+        }
+        finally
+        {
+            _site.RefreshHold.SetResult();
+        }
+
+        Assert.Null(await refresh);
+        Assert.False(account.SignedIn);
+        Assert.Equal("ref-later", other.Load(Site)?.RefreshToken);
+        Assert.Equal(userId, other.Load(Site)?.User.Id);
+        await account.SignOutAsync();
+        Assert.Equal("ref-later", other.Load(Site)?.RefreshToken);
+    }
+
+    [Fact]
+    public async Task Signing_out_in_an_older_instance_leaves_another_instances_new_sign_in_intact()
+    {
+        var account = await SignedInAsync();
+        var other = new TokenStore(Path.Combine(_dir, "account.dat"));
+        Assert.True(other.Save("ref-another", new AccountUser("u-7", "Alice", Entitlements.None), account.SessionExpires, Site));
+        await account.SignOutAsync();
+        Assert.Null(account.Session);
+        Assert.Equal("ref-another", other.Load(Site)?.RefreshToken);
+    }
+
     [Fact]
     public async Task An_offline_refresh_keeps_the_sign_in_and_reports_the_outage_to_replay_uploads()
     {
@@ -624,6 +674,12 @@ public sealed class AccountAuthTests : IDisposable
                 _presented.Add(token);
             }
 
+            if (RefreshHold is { } hold)
+            {
+                RefreshReached.TrySetResult();
+                await hold.Task;
+            }
+
             if (RejectRefresh || !_refresh.Remove(token))
             {
                 return Json(400, new { error = "invalid_grant" });
@@ -636,12 +692,6 @@ public sealed class AccountAuthTests : IDisposable
             }
 
             var answer = Issue();
-            if (RefreshHold is { } hold)
-            {
-                RefreshReached.TrySetResult();
-                await hold.Task;
-            }
-
             return DropRefreshAnswer ? throw new HttpRequestException("connection reset after the site rotated") : answer;
         }
 

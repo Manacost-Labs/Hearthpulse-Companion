@@ -126,7 +126,10 @@ does not read, store, log or show it. `source` lists the providers that grant ac
   variable was switched) is deleted unread, so its token never goes to a service that did not issue it.
 - Sign-out drops the session in memory at once (no token is handed out any more), then `POST oauth/revoke` with the
   refresh token (best effort, at most 10 s), and finally deletes `account.dat` whatever the revoke did, offline
-  included.
+  included. The instances serialize the local check and write via an empty
+  `account.dat.lock` file. No network request holds the lock. A late refresh,
+  profile reply or sign-out cannot replace or remove a newer saved session.
+  A superseded refresh ends only the current instance's session.
 
 ## Paid access (`Entitlements`)
 

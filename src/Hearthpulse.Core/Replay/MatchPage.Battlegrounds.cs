@@ -12,6 +12,7 @@ namespace Hearthpulse.Core.Replay;
 /// </summary>
 public sealed partial class MatchPage
 {
+    private Dictionary<int, int>? _combatStarts;
     private IReadOnlyList<MatchStepMark>? _battlegroundsMarks;
     private IReadOnlyList<MatchTimelineSpan>? _battlegroundsSpans;
 
@@ -25,8 +26,29 @@ public sealed partial class MatchPage
     /// The first step of turn <paramref name="turn"/>'s combat (the Rounds tab's "Show in replay"); -1 when the file has
     /// no steps or no combat on that turn.
     /// </summary>
-    public int CombatFrame(int turn) =>
-        BgReplay?.Frames.FirstOrDefault(f => f.Phase == MatchPhase.Combat && f.Turn == turn)?.Index ?? -1;
+    public int CombatFrame(int turn)
+    {
+        if (BgReplay is null)
+        {
+            return -1;
+        }
+
+        if (_combatStarts is null)
+        {
+            var starts = new Dictionary<int, int>();
+            foreach (var frame in BgReplay.Frames)
+            {
+                if (frame.Phase == MatchPhase.Combat)
+                {
+                    starts.TryAdd(frame.Turn, frame.Index);
+                }
+            }
+
+            _combatStarts = starts;
+        }
+
+        return _combatStarts.GetValueOrDefault(turn, -1);
+    }
 
     /// <summary>The turn of the combat at <paramref name="frame"/> (the Replay tab's fight badge); -1 outside a combat.</summary>
     public int CombatTurnAt(int frame) =>

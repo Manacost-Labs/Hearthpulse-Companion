@@ -256,6 +256,9 @@
                 </Border>
                 <!-- During a combat on the Replay tab: the fight's forecast and result (MatchViewModel.ReplayFight), on the tabs'
                      row and no taller than it, so the table below never moves; a click opens the fight on Rounds -->
+                <Button Name="RoundLink" Grid.Column="1" Classes="ghost" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Margin="8,0,0,0" Padding="10,4" Command="{Binding OpenFightInRounds}" Content="{Binding RoundLinkText}"
+                        IsVisible="{Binding ShowRoundLink}" />
                 <Button Name="FightBadge" Grid.Column="1" Classes="ghost" HorizontalAlignment="Right" VerticalAlignment="Center"
                         Margin="12,0,0,0" Padding="10,4" MaxHeight="{Binding #BgTabs.Bounds.Height}"
                         Command="{Binding OpenFightInRounds}" ToolTip.Tip="{Binding ReplayFight.BadgeTip}"
@@ -820,6 +823,9 @@
                                     <TextBlock Text="{Binding Detail}" Classes="caption" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
                                 </Panel>
+                                <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding ShowCombat}"
+                                        Content="{i:Loc Match.Fight.ShowInReplay}" Padding="10,5" Margin="0,0,0,10"
+                                        IsVisible="{Binding ShowCombatLink}" />
                                 <!-- The round's fight: the forecast the app showed against what happened (MatchRoundItem.Fight) -->
                                 <Panel IsVisible="{Binding Fight, Converter={StaticResource Truthy}}">
                                 <Panel DataContext="{Binding Fight}">

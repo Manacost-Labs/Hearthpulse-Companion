@@ -59,7 +59,7 @@ public sealed partial class MainViewModel
 
     /// <summary>The question before an upload (the link is public), answered in the card or in the match header.</summary>
     internal void AskSiteUpload(LibraryCard card, string name) =>
-        ReplayLibraryViewModel.Ask(card, Loc.T("Library.Site.ConfirmUpload"), Loc.T("Library.Site.ConfirmUploadYes"), () => UploadLibraryCard(card, name));
+        ReplayLibraryViewModel.Ask(card, Loc.T(card.Game?.Mode == "Duos" ? "Library.Site.ConfirmUploadDuos" : "Library.Site.ConfirmUpload"), Loc.T("Library.Site.ConfirmUploadYes"), () => UploadLibraryCard(card, name));
 
     /// <summary>
     /// The match page's "View in browser" (docs/web-replays.md): a game on the site opens at once; one not uploaded yet

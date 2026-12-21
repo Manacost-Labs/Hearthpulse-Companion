@@ -69,6 +69,14 @@ public partial class App
         await Task.Delay(500);
         _main.UpdateLayout();
         Save(_main, Path.Combine(folder, "main-library-1040.png"));
+        library.UploadAll.Execute(null);
+        if (library.ConfirmingBatch)
+        {
+            _main.UpdateLayout();
+            Save(_main, Path.Combine(folder, "main-library-batch.png"));
+            library.CancelBatch.Execute(null);
+        }
+
         _main.Width = width;
 
         if (_history.Recent(400).FirstOrDefault(g => g.Replay is not null && !g.IsBattlegrounds) is { } withReplay

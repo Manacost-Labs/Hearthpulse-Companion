@@ -476,7 +476,7 @@ public sealed partial class MatchViewModel : Observable
         OpponentCardsNote = page.OpponentArchetype is { } archetype ? Loc.F("Match.View.OpponentNoteArchetype", cardsNote, archetype) : cardsNote;
         OpponentCardsEmpty = Loc.T(revealed ? "Match.View.NoReveals" : "Match.View.NoPlays");
 
-        Rounds = page.Rounds.Select(r => new MatchRoundItem(r, null)).ToList();
+        Rounds = page.Rounds.Select(r => new MatchRoundItem(r, null, page.CombatFrame(r.Turn), ShowCombatInReplay)).ToList();
         Lobby = page.Lobby;
         Analysis = page.Analysis;
         // The feed's texts once per game (another language builds the page again): -1 marks no row.

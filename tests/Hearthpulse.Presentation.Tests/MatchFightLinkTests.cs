@@ -66,6 +66,7 @@ public sealed class MatchFightLinkTests
         var model = new WpfMatch(new WpfMain(History(), new AppSettings(), TestApp.Data));
         var page = Page();
         model.Show(page);
+        WithoutLocalForecast(model, page);
         model.SetFights(Fights, CardDb.Empty, Hearthpulse.App.Infrastructure.BackgroundWork.Inline);
         Scenario(model, page);
     }, english: true);
@@ -77,14 +78,34 @@ public sealed class MatchFightLinkTests
         var model = new AvaMatch(new AvaMain(History(), new AppSettings(), TestApp.Data));
         var page = Page();
         model.Show(page);
+        WithoutLocalForecast(model, page);
         model.SetFights(Fights, CardDb.Empty, Hearthpulse.UI.Infrastructure.BackgroundWork.Inline);
         Scenario(model, page);
     });
+
+    private static void WithoutLocalForecast(dynamic model, MatchPage page)
+    {
+        model.SetTab.Execute("Rounds");
+        var rounds = ((IEnumerable<object>)model.Rounds).Cast<dynamic>().ToList();
+        Assert.True((bool)rounds[1].ShowCombatLink);
+        Assert.False((bool)rounds[2].ShowCombatLink);
+        rounds[1].ShowCombat.Execute(null);
+        Assert.True((bool)model.ShowReplay);
+        Assert.Equal(page.CombatFrame(2), (int)model.Frame);
+        Assert.False((bool)model.ShowFightBadge);
+        Assert.True((bool)model.ShowRoundLink);
+        Assert.Equal(Loc.F("Match.Fight.BackToRound", 2), (string)model.RoundLinkText);
+        model.OpenFightInRounds.Execute(null);
+        Assert.Same((object)rounds[1], (object)model.RequestedRound);
+        Assert.True((bool)model.ShowRounds);
+        Assert.False((bool)model.ShowRoundLink);
+    }
 
     private static void Scenario(dynamic model, MatchPage page)
     {
         var rounds = ((IEnumerable<object>)model.Rounds).Cast<dynamic>().ToList();
         Assert.Equal(3, rounds.Count);
+        Assert.False((bool)rounds[0].ShowCombatLink);
         dynamic first = rounds[0].Fight;
         dynamic second = rounds[1].Fight;
         dynamic third = rounds[2].Fight;

@@ -62,6 +62,13 @@ internal static partial class OffscreenRenderer
         {
             main.Width = narrow;
             await Save(main, Path.Combine(folder, narrow == 420 ? "main-library-compact.png" : "main-library-1040.png"));
+            var library = host.Main.Library;
+            library.UploadAll.Execute(null);
+            if (library.ConfirmingBatch)
+            {
+                await Save(main, Path.Combine(folder, narrow == 420 ? "main-library-batch-compact.png" : "main-library-batch.png"));
+                library.CancelBatch.Execute(null);
+            }
         }
 
         main.Width = width;

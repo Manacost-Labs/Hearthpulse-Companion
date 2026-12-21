@@ -3,6 +3,7 @@ using Hearthpulse.App.Infrastructure;
 #else
 using Hearthpulse.UI.Infrastructure;
 #endif
+using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
 
 #if HEARTHPULSE_WPF
@@ -17,7 +18,7 @@ namespace Hearthpulse.UI.Main.Match;
 /// </summary>
 public sealed partial class MatchViewModel
 {
-    private RoundFightViewModel? _replayFight;
+    private MatchRoundItem? _replayRound;
     private RelayCommand? _openFightInRounds;
 
     /// <summary>The Battlegrounds rounds, each with its fight once <see cref="SetFights"/> found the game's saved ones.</summary>
@@ -49,41 +50,38 @@ public sealed partial class MatchViewModel
         }
 
         var byTurn = fights.GroupBy(f => f.Turn).ToDictionary(g => g.Key, g => g.Last());
-        Rounds = page.Rounds
-            .Select(r => new MatchRoundItem(r, byTurn.TryGetValue(r.Turn, out var fight) ? Linked(new RoundFightViewModel(fight, cards, background)) : null))
-            .ToList();
-
-        RoundFightViewModel Linked(RoundFightViewModel vm)
+        Rounds = page.Rounds.Select(round =>
         {
-            vm.LinkReplay(page.CombatFrame(vm.Turn), page.HasBattlegroundsSteps, ShowFightInReplay);
-            return vm;
-        }
+            var frame = page.CombatFrame(round.Turn);
+            RoundFightViewModel? model = null;
+            if (byTurn.TryGetValue(round.Turn, out var fight))
+            {
+                model = new RoundFightViewModel(fight, cards, background);
+                model.LinkReplay(frame, page.HasBattlegroundsSteps, f => ShowCombatInReplay(f.ReplayFrame));
+            }
+
+            return new MatchRoundItem(round, model, frame, ShowCombatInReplay);
+        }).ToList();
     }
 
     /// <summary>
     /// The saved fight of the combat on the Replay tab's step (the table's, or the 3D board's when it is shown): its badge
     /// sits by the tabs. Null outside a combat, on another tab, or when the game kept no fight for that turn.
     /// </summary>
-    public RoundFightViewModel? ReplayFight
-    {
-        get => _replayFight;
-        private set
-        {
-            if (Set(ref _replayFight, value))
-            {
-                Raise(nameof(ShowFightBadge));
-            }
-        }
-    }
+    public RoundFightViewModel? ReplayFight => _replayRound?.Fight;
 
-    public bool ShowFightBadge => _replayFight is not null;
+    public bool ShowFightBadge => ReplayFight is not null;
 
-    /// <summary>The badge's click: the Rounds tab with this fight outlined and brought into view.</summary>
+    public bool ShowRoundLink => _replayRound is { Fight: null };
+
+    public string RoundLinkText => _replayRound is { } item ? Loc.F("Match.Fight.BackToRound", item.Round.Turn) : string.Empty;
+
+    /// <summary>The combat's return link opens the round, with its forecast if recorded.</summary>
     public RelayCommand OpenFightInRounds => _openFightInRounds ??= new RelayCommand(() =>
     {
-        if (_replayFight is { } fight)
+        if (_replayRound is { } round)
         {
-            OpenInRounds(fight);
+            OpenInRounds(round);
         }
     });
 
@@ -94,14 +92,14 @@ public sealed partial class MatchViewModel
     public MatchRoundItem? RequestedRound { get; private set; }
 
     /// <summary>"Show in replay": the Replay tab at the first step of the fight's combat, on the table and on the 3D board.</summary>
-    private void ShowFightInReplay(RoundFightViewModel fight)
+    private void ShowCombatInReplay(int frame)
     {
-        if (fight.ReplayFrame < 0 || !HasBattlegroundsSteps)
+        if (frame < 0 || !HasBattlegroundsSteps)
         {
             return;
         }
 
-        Frame = fight.ReplayFrame;
+        Frame = frame;
         Tab = "Replay";
         // The board shares the table's step (docs/replay-3d.md): it is sent there, through its own step numbers.
         if (ShowInline3D && Inline3D is { } board)
@@ -112,18 +110,18 @@ public sealed partial class MatchViewModel
         MoveFightBadge();
     }
 
-    private void OpenInRounds(RoundFightViewModel fight)
+    private void OpenInRounds(MatchRoundItem target)
     {
         foreach (var round in _rounds)
         {
             if (round.Fight is { } other)
             {
-                other.Focused = ReferenceEquals(other, fight);
+                other.Focused = ReferenceEquals(round, target);
             }
         }
 
         Tab = "Rounds";
-        RequestedRound = _rounds.FirstOrDefault(r => ReferenceEquals(r.Fight, fight));
+        RequestedRound = target;
         Raise(nameof(RequestedRound));
     }
 
@@ -133,6 +131,14 @@ public sealed partial class MatchViewModel
         // The board's step: the one asked for until its page tells one (CurrentStep).
         var frame = ShowInline3D && Inline3D is { } board ? TableStep(board.CurrentStep) : _frame;
         var turn = ShowReplay && _page is { HasBattlegroundsSteps: true } page ? page.CombatTurnAt(frame) : -1;
-        ReplayFight = turn < 0 ? null : _rounds.FirstOrDefault(r => r.Fight?.Turn == turn)?.Fight;
+        var round = turn < 0 ? null : _rounds.FirstOrDefault(r => r.Round.Turn == turn);
+        if (!ReferenceEquals(round, _replayRound))
+        {
+            _replayRound = round;
+            Raise(nameof(ReplayFight));
+            Raise(nameof(ShowFightBadge));
+            Raise(nameof(ShowRoundLink));
+            Raise(nameof(RoundLinkText));
+        }
     }
 }

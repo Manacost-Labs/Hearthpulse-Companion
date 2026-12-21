@@ -501,7 +501,9 @@ History row (or a recent game on the Overview) -> match page (replaces the Histo
    actor `AccentSoft`/`AccentLine`, the defender `Negative` + shield, the attacker `Accent` + sword); one dying fades to
    0.4 under a skull that stays opaque; damaged health is the token's red number. The full Battlegrounds card rises out
    of the token on hover (`CardPreview.Rise`). A step changes the face of the same item, the token draws it again in
-   place. A Rounds round of a History game whose fight this machine kept (`<data>/combat-captures`, read with the page
+   place. Each recorded combat links to its first replay step, even for an imported game or a Duos game with no
+   forecast. The return link opens the round shown on the table or the 3D board. A round without recorded combat
+   has no jump target. A round of a History game whose fight this machine kept (`<data>/combat-captures`, read with the page
    off the UI thread; `MatchFights`, `RoundFightViewModel`) has a fight block over its boards: the forecast the app
    showed (win/tie/loss, lethal both ways) beside the real result and damage, "Forecast right"/"Forecast missed" in
    `Positive`/`Negative`, "Not simulated: N effects" with each card, side and reason in its tooltip; "Recompute" runs

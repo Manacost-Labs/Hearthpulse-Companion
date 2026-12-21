@@ -20,12 +20,17 @@ namespace Hearthpulse.UI.Main.Match;
 #endif
 
 /// <summary>A round of the "Rounds" tab: the round as the replay shows it and, when the game kept it, its fight.</summary>
-public sealed class MatchRoundItem(MatchRoundView round, RoundFightViewModel? fight)
+public sealed class MatchRoundItem(MatchRoundView round, RoundFightViewModel? fight, int combat, Action<int> open)
 {
     public MatchRoundView Round { get; } = round;
 
     /// <summary>The round's fight with its forecast; null when the game kept no fight for this turn.</summary>
     public RoundFightViewModel? Fight { get; } = fight;
+
+    // Imported files and Duos have combat steps even when no local simulator forecast was saved.
+    public bool ShowCombatLink => Fight is null && combat >= 0;
+
+    public RelayCommand ShowCombat { get; } = new(() => open(combat));
 }
 
 /// <summary>

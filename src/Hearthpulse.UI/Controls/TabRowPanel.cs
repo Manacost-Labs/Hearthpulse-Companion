@@ -39,7 +39,8 @@ public sealed class TabRowPanel : Panel
         for (var i = 0; i < Children.Count; i++)
         {
             var child = Children[i];
-            child.Measure(unbounded);
+            // Even on its own row the tab group has to fit. Let a wrapping group ask for another line.
+            child.Measure(i == 0 ? availableSize : unbounded);
             if (i == 0)
             {
                 left = child.DesiredSize;

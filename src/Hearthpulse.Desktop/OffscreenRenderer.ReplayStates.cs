@@ -143,7 +143,7 @@ internal static partial class OffscreenRenderer
         for (var frame = 0; frame <= page.FrameMax && combat < 0; frame++)
         {
             page.Frame = frame;
-            combat = page.ShowFightBadge ? frame : -1;
+            combat = page.ShowFightBadge || page.ShowRoundLink ? frame : -1;
         }
 
         page.Frame = Math.Max(0, combat);
@@ -151,11 +151,11 @@ internal static partial class OffscreenRenderer
         await WaitAsync(() => page.Replay3DOffline, 30);
         await ShowReplayTabAsync(main);
         await Save(main, Path.Combine(folder, "replaytab-bg-1000-notyet.png"));
-        var badge = BoundsOf(main, Named<Control>(main, "FightBadge"));
+        var badge = BoundsOf(main, Named<Control>(main, page.ShowRoundLink ? "RoundLink" : "FightBadge"));
         var line = BoundsOf(main, Named<Control>(main, "Replay3DOfflineLine"));
         var retry = BoundsOf(main, Named<Control>(main, "Replay3DRetry"));
         var overlap = (badge is { } b && ((line is { } l && b.Intersects(l)) || (retry is { } r && b.Intersects(r)))) || (line is { } l2 && retry is { } r2 && l2.Intersects(r2));
-        report.Add($"bg 1000 px not yet: combat step {combat}, badge {page.ShowFightBadge} \"{page.ReplayFight?.BadgeForecast} · {page.ReplayFight?.BadgeResult}\", "
+        report.Add($"bg 1000 px not yet: combat step {combat}, round link {page.ShowRoundLink}, badge {page.ShowFightBadge} \"{page.ReplayFight?.BadgeForecast} · {page.ReplayFight?.BadgeResult}\", "
                    + $"offline line {page.Replay3DOffline}, site not published {server.SiteNotPublished}, "
                    + $"badge {badge}, line {line}, retry {retry}, overlap {overlap}");
         page.Replay3DInline = false;

@@ -126,6 +126,7 @@
   "Match.Fight.Outcome.Loss": "a loss",
   "Match.Fight.Approximate": "≈ {0}",
   "Match.Fight.EstimatedTip": "Some of the opponent's values weren't known exactly and were estimated",
+  "Match.Fight.BackToRound": "Back to round {0}",
   "Match.Fight.ShowInReplay": "Show in replay",
   "Match.Fight.ShowInReplayTip": "Open the Replay tab at the start of this fight (turn {0})",
   "Match.Fight.NoReplaySteps": "This game's file has no step-by-step replay: an older app version recorded it",

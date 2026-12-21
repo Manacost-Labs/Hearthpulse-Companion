@@ -132,7 +132,7 @@ internal sealed class LichlingHoarder : AvengeEffect
         {
             var source = start[PickStarter(fight, self, start)];
             var copy = SimMinion.Create(source.CardId, source.RebornAttack, source.BaseHealth > 0 ? source.BaseHealth : source.Health,
-                source.Tribes, source.BaseKeywords, source.Golden, source.Mechanics) with { TechLevel = source.TechLevel };
+                source.Tribes, source.BaseKeywords, source.Golden, source.PrintedMechanics) with { TechLevel = source.TechLevel };
             fight.AddToHand(self.Side, source.CardId, copy);
         }
     }

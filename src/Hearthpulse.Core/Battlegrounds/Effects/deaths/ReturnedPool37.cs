@@ -47,8 +47,8 @@ internal sealed class ThreeLilQuilboar : CombatEffect
 /// (TB_BaconUps_087): "first 4 Mechs".
 /// </summary>
 /// <remarks>
-/// The friendly Mechs in the order they died in the simulated fight (deaths during Start of Combat, before the capture, are
-/// not counted). A plain copy is the card as printed: printed Attack, Health and keywords, golden if that one was, without
+/// The friendly Mechs in death order, including Start of Combat (14.12 22:05 #4/11: the Mech Rapid Reanimation destroyed
+/// comes back before Defense Mechanism). A plain copy has printed Attack, Health and keywords, golden if that one was, without
 /// buffs or enchantments. Summoned in the Apprentice's slot, left to right; a copy that does not fit is an excess summon
 /// (<see cref="Fight.SummonsOnFullBoard"/>).
 /// </remarks>
@@ -58,9 +58,22 @@ internal sealed class KangorsApprentice : CombatEffect
     public override void Deathrattle(Fight fight, Unit self)
     {
         var copies = new List<SimMinion>(4);
+        var limit = self.Pick(2, 4);
+        foreach (var dead in self.Side.Info.DeathsBeforeCapture)
+        {
+            if ((dead.Tribes & Tribe.Mech) != 0)
+            {
+                copies.Add(PlainCopy(dead));
+                if (copies.Count == limit)
+                {
+                    break;
+                }
+            }
+        }
+
         foreach (var dead in self.Side.DeadThisFight)
         {
-            if (copies.Count == self.Pick(2, 4))
+            if (copies.Count == limit)
             {
                 break;
             }

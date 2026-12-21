@@ -11,6 +11,21 @@ namespace Hearthpulse.Core.Tracking;
 /// <summary>Combats: when they start and end, the boards captured for the simulator, its odds and the damage taken.</summary>
 public sealed partial class BattlegroundsTracker
 {
+    /// <summary>A death before the first attack. Keep the printed card too, for Kangor's plain copies.</summary>
+    private SimMinion DeadMinion(Entity e)
+    {
+        var card = FreshCard(e.CardId);
+        return card with
+        {
+            EntityId = e.Id,
+            Attack = e.Attack,
+            Health = e.Health,
+            MaxHealth = e.GetInt(GameTag.Health),
+            Golden = card.Golden || e.GetInt(GameTag.Premium) > 0,
+            Tribes = card.Tribes | TribeTag(e.GetString(GameTag.CardRace)),
+        };
+    }
+
     /// <summary>
     /// Combat the server has finished but whose end transition never reached the log: if no combat block has been
     /// seen for the timeout, treat the fight as over instead of staying on Combat for the rest of the game.

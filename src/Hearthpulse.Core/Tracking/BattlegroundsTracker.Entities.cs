@@ -176,14 +176,6 @@ public sealed partial class BattlegroundsTracker
         return minion.GetInt(minionTag);
     }
 
-    /// <summary>A minion that died before the capture, as the death count needs it: card, golden, tribes.</summary>
-    private SimMinion DeadMinion(Entity e)
-    {
-        var (cardId, goldenId) = CombatRelevance.Normalize(e.CardId, Cards);
-        var tribes = Traits.ParseTribes(Cards.Get(e.CardId)?.Races) | TribeTag(e.GetString(GameTag.CardRace));
-        return SimMinion.Create(cardId, e.Attack, e.Health, tribes, golden: goldenId || e.GetInt(GameTag.Premium) > 0) with { EntityId = e.Id };
-    }
-
     /// <summary>A minion entered the board after combat started: deaths before it do not count for it.</summary>
     private void NoteEnteredBeforeCapture(Entity entity) => _enteredAfterDeaths.TryAdd(entity.Id, _deathsBeforeCapture.Count);
 
@@ -446,6 +438,8 @@ public sealed partial class BattlegroundsTracker
         var unsimulated = IsUnsimulated(facts, cardId, golden, attached, isOpponent, Cards, Effects);
 
         var keywords = KeywordsOf(e);
+        var printed = Traits.MechanicsFrom(mechanics);
+        var shown = Traits.MechanicsFrom(GrantableTags.Where(e.Has));
         // A reborn copy is a fresh copy of the card. Without card data, keep what the minion has minus one-shot keywords.
         // Resilient, and Timewarped Hardlight's Divine Shield, are printed on cards whose HearthstoneJSON mechanics leave them
         // out (build 258741): from the hand lists of Traits.
@@ -473,7 +467,8 @@ public sealed partial class BattlegroundsTracker
             MaxHealth = e.GetInt(GameTag.Health),
             BaseHealth = card?.Health ?? 0,
             BaseKeywords = baseKeywords,
-            Mechanics = Traits.MechanicsFrom(mechanics) | Traits.MechanicsFrom(GrantableTags.Where(e.Has)),
+            Mechanics = printed | shown,
+            GrantedMechanics = card is null ? CardMechanic.None : shown & ~printed,
             TechLevel = e.GetInt(GameTag.TechLevel) is > 0 and var tier ? tier : card?.TechLevel ?? 0,
             ScriptData1 = e.GetInt(GameTag.ScriptData1),
             ScriptData2 = e.GetInt(GameTag.ScriptData2),

@@ -8,6 +8,12 @@ namespace Hearthpulse.Core.Battlegrounds;
 
 public sealed partial record SimMinion
 {
+    /// <summary>Mechanics shown by tags but absent from the printed card. Fresh copies lose them with the enchantments.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public CardMechanic GrantedMechanics { get; init; }
+
+    internal CardMechanic PrintedMechanics => Mechanics & ~GrantedMechanics;
+
     /// <summary>
     /// Summoned during this combat before capture (Start of Combat), not brought to the fight: in a death phase it dies
     /// after every starting minion of both sides, in the order summoned (Power.log, rules-evidence 4a: 17 of 17 phases).
@@ -122,7 +128,7 @@ public sealed partial record SimMinion
             MaxHealth = Math.Max(1, BaseHealth),
             BaseHealth = BaseHealth,
             BaseKeywords = keywords,
-            Mechanics = Mechanics,
+            Mechanics = PrintedMechanics,
             TechLevel = TechLevel,
             ScriptData1 = fixedScriptData ? ScriptData1 : 0,
             ScriptData2 = fixedScriptData ? ScriptData2 : 0,

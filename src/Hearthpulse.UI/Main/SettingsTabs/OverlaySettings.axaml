@@ -30,13 +30,18 @@
         <StyleInclude Source="avares://Hearthpulse.UI/Overlay/OverlayLook.axaml" />
     </UserControl.Styles>
     <StackPanel>
-        <Border Classes="settingsSection" Margin="0,0,0,24">
+        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Overlay: the overlay and every panel) -->
+        <DockPanel Classes="settingsHead">
+            <Button Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
+                    Command="{Binding ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Overlay}" />
+            <TextBlock Text="{i:Loc Settings.Tab.Overlay}" Classes="h2 settingsHeadTitle" />
+        </DockPanel>
+
+        <!-- The overlay itself: on or off, and how every panel looks -->
+        <Border Classes="card settingsCard">
             <StackPanel DataContext="{Binding Settings}" x:DataType="core:AppSettings">
-                <Grid Margin="0,0,0,12" ColumnDefinitions="*,Auto">
-                    <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Size="12" />
-                    <Button Grid.Column="1" Margin="12,0,0,0" Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
-                            Command="{Binding $parent[UserControl].((m:MainViewModel)DataContext).ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Overlay}" />
-                </Grid>
+                <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Overlay.Note}" Classes="caption cardNote" />
                 <CheckBox Name="OverlaySetting" Classes="switch" Content="{i:Loc Settings.Overlay.Enabled}" IsChecked="{Binding OverlayEnabled}" Margin="0,0,0,4"
                           ToolTip.Tip="{i:Loc Settings.Overlay.EnabledTipWindows}" />
                 <!-- The overlay is off: said by a banner in the accent container colours (as the setup warning on Home); the
@@ -63,7 +68,7 @@
                      is a choice row (its bar on the right, as "Pick suggestions"); the sliders share one label column as wide
                      as their longest label, so "Непрозрачность фона панелей" stays on one line (bug-hunt d5). With no room
                      for the preview beside them, it goes under the controls (lookNarrow, OverlaySettings.axaml.cs). -->
-                <Grid Name="LookGrid" Margin="0,0,0,18" ColumnDefinitions="*,16,272" RowDefinitions="Auto,Auto">
+                <Grid Name="LookGrid" ColumnDefinitions="*,16,272" RowDefinitions="Auto,Auto">
                     <!-- One label column (LookLabel, as wide as the longest label) and one 264 control column on the right for
                          the three rows: the density bar and both sliders' tracks start and end on the same lines, the value
                          inside the column's last 44. Density keeps its choice row, so compact puts the bar under its label. -->
@@ -122,10 +127,16 @@
                         </Border>
                     </StackPanel>
                 </Grid>
-                <StackPanel Name="OverlayPanelSwitches">
-                <!-- The deck tracker's panels are overlay panels too: their switches come first here, not on a tab of their own (G-1) -->
-                <StackPanel Name="TrackerPanelSwitches" Margin="0,0,0,16">
-                <TextBlock Text="{i:Loc Settings.Tracker.Title}" Classes="label settingGroup" />
+            </StackPanel>
+        </Border>
+
+        <!-- The panels' switches, a card for each kind of game. The deck tracker's panels are overlay panels too: their card
+             comes first here, not on a tab of its own (G-1) -->
+        <StackPanel Name="OverlayPanelSwitches" DataContext="{Binding Settings}" x:DataType="core:AppSettings">
+        <Border Classes="card settingsCard">
+            <StackPanel Name="TrackerPanelSwitches">
+                <c:Ornament Text="{i:Loc Settings.Tracker.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Tracker.Note}" Classes="caption cardNote" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Tracker.Deck}" IsChecked="{Binding ShowDeckTracker}" Margin="0,0,0,4" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Tracker.DrawChance}" IsChecked="{Binding ShowDrawChance}" Margin="0,0,0,4" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Tracker.Opponent}" IsChecked="{Binding ShowOpponentTracker}" Margin="0,0,0,4"
@@ -161,34 +172,7 @@
                 </StackPanel>
                 <CheckBox Name="CardPoolDiscoverSetting" Classes="switch" Content="{i:Loc Settings.Tracker.CardPoolDiscover}" IsChecked="{Binding CardPoolOnDiscover}"
                           IsEnabled="{Binding #CardPoolSetting.IsChecked}" />
-                </StackPanel>
-                <!-- Battlegrounds: the panels most players keep on; the rest is under "More panels" -->
-                <TextBlock Text="{i:Loc Settings.Overlay.Battlegrounds}" Classes="label settingGroup" />
-                <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.Odds}" IsChecked="{Binding ShowCombatOdds}" Margin="0,0,0,4"
-                          ToolTip.Tip="{i:Loc Settings.Overlay.OddsTip}" />
-                <!-- Pick suggestions: badges over heroes, trinkets, tavern minions and every Discover. Each option explains itself
-                     in its tooltip (same texts as the Windows app). Each radio's Tag is applied in MainView.Settings.cs. -->
-                <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,14">
-                    <TextBlock Text="{i:Loc Settings.Overlay.PickHints}" Classes="settingLabel" />
-                    <Border Classes="segmentBar choice">
-                        <WrapPanel>
-                            <RadioButton Name="PickHintsHighlightOption" Classes="segment" Content="{i:Loc Settings.Overlay.PickHintsHighlight}" GroupName="PickHints"
-                                         IsChecked="{Binding PickHintsHighlight, Mode=OneWay}" Tag="PickHints.Highlight"
-                                         ToolTip.Tip="{i:Loc Settings.Overlay.PickHintsHighlightCaption}" />
-                            <RadioButton Name="PickHintsStatsOnlyOption" Classes="segment" Content="{i:Loc Settings.Overlay.PickHintsStatsOnly}" GroupName="PickHints"
-                                         IsChecked="{Binding PickHintsStatsOnly, Mode=OneWay}" Tag="PickHints.StatsOnly"
-                                         ToolTip.Tip="{i:Loc Settings.Overlay.PickHintsStatsOnlyCaption}" />
-                            <RadioButton Name="PickHintsOffOption" Classes="segment" Content="{i:Loc Settings.Overlay.PickHintsOff}" GroupName="PickHints"
-                                         IsChecked="{Binding PickHintsOff, Mode=OneWay}" Tag="PickHints.Off"
-                                         ToolTip.Tip="{i:Loc Settings.Overlay.PickHintsOffCaption}" />
-                        </WrapPanel>
-                    </Border>
-                </Grid>
-                <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.Boards}" IsChecked="{Binding ShowOpponentBoards}" Margin="0,0,0,4"
-                          ToolTip.Tip="{i:Loc Settings.Overlay.BoardsTip}" />
-                <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.TripleGlow}" IsChecked="{Binding ShowTripleGlow}"
-                          ToolTip.Tip="{i:Loc Settings.Overlay.TripleGlowTip}" />
-                <!-- Panels players rarely change: closed until opened (the search opens it, the panel names its toggle in Tag) -->
+                <!-- Constructed and Arena panels players rarely change: closed until opened (the search opens it, the panel names its toggle in Tag) -->
                 <ToggleButton Name="MorePanelsToggle" Classes="advanced" Content="{i:Loc Settings.Overlay.MorePanels}" AutomationProperties.Name="{i:Loc Settings.Overlay.MorePanels}" />
                 <StackPanel Name="MorePanels" Margin="0,8,0,0" Tag="{Binding #MorePanelsToggle}" IsVisible="{Binding #MorePanelsToggle.IsChecked}" i:Motion.RevealOnShow="True">
                 <TextBlock Text="{i:Loc Widgets.Settings.Section}" Classes="label settingGroup" />
@@ -217,7 +201,41 @@
                 <TextBlock Name="ArenaPicksUnsupportedNote" Text="{i:Loc Arena.Settings.PicksUnsupported}" Classes="caption" TextWrapping="Wrap" Margin="0,-8,0,14"
                            IsVisible="{Binding $parent[UserControl].((m:MainViewModel)DataContext).GameMemoryUnsupported}" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Tracker.Summary}" IsChecked="{Binding ShowGameToasts}" Margin="0,0,0,4" />
-                <TextBlock Text="{i:Loc Settings.Overlay.BgPanels}" Classes="label settingGroup" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Battlegrounds: the panels most players keep on, the others under their own disclosure -->
+        <Border Classes="card settingsCard">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.Overlay.Battlegrounds}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Overlay.BattlegroundsNote}" Classes="caption cardNote" />
+                <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.Odds}" IsChecked="{Binding ShowCombatOdds}" Margin="0,0,0,4"
+                          ToolTip.Tip="{i:Loc Settings.Overlay.OddsTip}" />
+                <!-- Pick suggestions: badges over heroes, trinkets, tavern minions and every Discover. Each option explains itself
+                     in its tooltip (same texts as the Windows app). Each radio's Tag is applied in MainView.Settings.cs. -->
+                <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,14">
+                    <TextBlock Text="{i:Loc Settings.Overlay.PickHints}" Classes="settingLabel" />
+                    <Border Classes="segmentBar choice">
+                        <WrapPanel>
+                            <RadioButton Name="PickHintsHighlightOption" Classes="segment" Content="{i:Loc Settings.Overlay.PickHintsHighlight}" GroupName="PickHints"
+                                         IsChecked="{Binding PickHintsHighlight, Mode=OneWay}" Tag="PickHints.Highlight"
+                                         ToolTip.Tip="{i:Loc Settings.Overlay.PickHintsHighlightCaption}" />
+                            <RadioButton Name="PickHintsStatsOnlyOption" Classes="segment" Content="{i:Loc Settings.Overlay.PickHintsStatsOnly}" GroupName="PickHints"
+                                         IsChecked="{Binding PickHintsStatsOnly, Mode=OneWay}" Tag="PickHints.StatsOnly"
+                                         ToolTip.Tip="{i:Loc Settings.Overlay.PickHintsStatsOnlyCaption}" />
+                            <RadioButton Name="PickHintsOffOption" Classes="segment" Content="{i:Loc Settings.Overlay.PickHintsOff}" GroupName="PickHints"
+                                         IsChecked="{Binding PickHintsOff, Mode=OneWay}" Tag="PickHints.Off"
+                                         ToolTip.Tip="{i:Loc Settings.Overlay.PickHintsOffCaption}" />
+                        </WrapPanel>
+                    </Border>
+                </Grid>
+                <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.Boards}" IsChecked="{Binding ShowOpponentBoards}" Margin="0,0,0,4"
+                          ToolTip.Tip="{i:Loc Settings.Overlay.BoardsTip}" />
+                <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.TripleGlow}" IsChecked="{Binding ShowTripleGlow}"
+                          ToolTip.Tip="{i:Loc Settings.Overlay.TripleGlowTip}" />
+                <ToggleButton Name="BgPanelsToggle" Classes="advanced" Content="{i:Loc Settings.Overlay.BgPanels}" AutomationProperties.Name="{i:Loc Settings.Overlay.BgPanels}" />
+                <StackPanel Name="BgPanels" Margin="0,8,0,0" Tag="{Binding #BgPanelsToggle}" IsVisible="{Binding #BgPanelsToggle.IsChecked}" i:Motion.RevealOnShow="True">
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.Timewarped}" IsChecked="{Binding ShowTimewarpPool}" Margin="0,0,0,4"
                           ToolTip.Tip="{i:Loc Settings.Overlay.TimewarpedTip}" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.Lobby}" IsChecked="{Binding ShowLobbyPanel}" Margin="0,0,0,4"
@@ -233,13 +251,14 @@
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.Session}" IsChecked="{Binding ShowSessionPanel}"
                           ToolTip.Tip="{i:Loc Settings.Overlay.SessionTip}" />
                 </StackPanel>
-                </StackPanel>
             </StackPanel>
         </Border>
+        </StackPanel>
 
-        <Border Classes="settingsSection">
+        <!-- Where the panels sit: moving them in the game, and the leaderboard's calibration under "Advanced" -->
+        <Border Classes="card settingsCard">
             <StackPanel DataContext="{Binding Settings}" x:DataType="core:AppSettings">
-                <c:Ornament Text="{i:Loc Settings.Layout.Title}" Size="12" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Layout.Title}" Size="13" />
                 <TextBlock Name="MoveHintLine" Text="{i:Loc Overlay.Move.SettingsWindows}" Classes="caption cardNote" />
                 <CheckBox Name="PanelLockSetting" Classes="switch" Content="{i:Loc Settings.Layout.Unlocked}" IsChecked="{Binding OverlayPanelsUnlocked}"
                           Margin="0,0,0,4" ToolTip.Tip="{i:Loc Settings.Layout.UnlockedCaption}" />

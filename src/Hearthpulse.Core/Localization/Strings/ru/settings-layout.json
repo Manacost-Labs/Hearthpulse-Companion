@@ -13,5 +13,8 @@
   "Settings.Accent.Note": "Цвет кнопок, ссылок и выделения.",
   "Settings.Shape.Note": "Размер, плотность и форма главного окна.",
   "Settings.Background.Note": "Арт за названием каждой страницы.",
-  "Settings.Background.Choice": "Герой"
+  "Settings.Background.Choice": "Герой",
+  "Settings.Overlay.Note": "Включает оверлей и задаёт вид всех панелей.",
+  "Settings.Tracker.Note": "Ваша колода, карты соперника и пул карт.",
+  "Settings.Overlay.BattlegroundsNote": "Подсказки и панели в матчах Полей сражений."
 }

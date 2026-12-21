@@ -55,14 +55,16 @@ public sealed partial class UxPolishContractTests
         var switches = Named<StackPanel>(window, "OverlayPanelSwitches");
         var card = Assert.IsType<StackPanel>(master.Parent);
         var blocks = card.Children.Cast<UIElement>().ToList();
+        // They act on the whole overlay, so they sit in the master switch's card, before the panels' cards.
+        var tab = Assert.IsType<StackPanel>(switches.Parent);
+        Assert.True(tab.Children.IndexOf((UIElement)card.Parent) < tab.Children.IndexOf(switches));
 
-        // They act on the whole overlay, so they come before the panels' switches, not after all of them.
         foreach (var path in new[] { "OverlayScale", "OverlayOpacity" })
         {
             var slider = Logical<Slider>(card).Single(s => System.Windows.Data.BindingOperations.GetBinding(s, System.Windows.Controls.Primitives.RangeBase.ValueProperty)?.Path?.Path == path);
             Assert.DoesNotContain(slider, Logical<Slider>(switches));
             var block = blocks.Single(b => b == slider || Logical<Slider>(b).Contains(slider));
-            Assert.True(blocks.IndexOf(master) < blocks.IndexOf(block) && blocks.IndexOf(block) < blocks.IndexOf(switches), path);
+            Assert.True(blocks.IndexOf(master) < blocks.IndexOf(block), path);
         }
 
         window.Close();

@@ -19,13 +19,18 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel>
-        <Border Style="{StaticResource SettingsSection}" Margin="0,0,0,24">
+        <!-- The section's head: its name and the reset of its settings (SettingsGroups.Overlay: the overlay and every panel) -->
+        <DockPanel Style="{StaticResource SettingsHead}">
+            <Button Style="{StaticResource ResetButton}" CommandParameter="{x:Static core:SettingsGroups.Overlay}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
+                    Command="{Binding ResetSettingsGroup}" />
+            <TextBlock Text="{i:Loc Settings.Tab.Overlay}" Style="{StaticResource SettingsHeadTitle}" />
+        </DockPanel>
+
+        <!-- The overlay itself: on or off, and how every panel looks -->
+        <Border Style="{StaticResource SettingsCard}">
             <StackPanel DataContext="{Binding Settings}">
-                <Grid Margin="0,0,0,12">
-                    <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Size="12" />
-                    <Button Style="{StaticResource ResetButton}" CommandParameter="{x:Static core:SettingsGroups.Overlay}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
-                            Command="{Binding DataContext.ResetSettingsGroup, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                </Grid>
+                <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Overlay.Note}" Style="{StaticResource CardNote}" />
                 <CheckBox x:Name="OverlaySetting" Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Enabled}" IsChecked="{Binding OverlayEnabled}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.EnabledTip}" />
                 <!-- The overlay is off: said by a banner in the accent container colours (as the setup warning on Home); the
@@ -47,7 +52,7 @@
                      the sliders share one label column as wide as their longest label, so "Непрозрачность фона панелей"
                      stays on one line (bug-hunt d5). With no room for the preview beside them, it goes under the controls
                      (OverlaySettings.xaml.cs, the minimum window). -->
-                <Grid x:Name="LookGrid" Margin="0,0,0,18" SizeChanged="OnLookSize">
+                <Grid x:Name="LookGrid" SizeChanged="OnLookSize">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="16" />
@@ -124,10 +129,16 @@
                         </Border>
                     </StackPanel>
                 </Grid>
-                <StackPanel x:Name="OverlayPanelSwitches">
-                <!-- The deck tracker's panels are overlay panels too: their switches come first here, not on a tab of their own (G-1) -->
-                <StackPanel x:Name="TrackerPanelSwitches" Margin="0,0,0,16">
-                <TextBlock Text="{i:Loc Settings.Tracker.Title}" Style="{StaticResource SettingGroup}" />
+            </StackPanel>
+        </Border>
+
+        <!-- The panels' switches, a card for each kind of game. The deck tracker's panels are overlay panels too: their card
+             comes first here, not on a tab of its own (G-1) -->
+        <StackPanel x:Name="OverlayPanelSwitches" DataContext="{Binding Settings}">
+        <Border Style="{StaticResource SettingsCard}">
+            <StackPanel x:Name="TrackerPanelSwitches">
+                <c:Ornament Text="{i:Loc Settings.Tracker.Title}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Tracker.Note}" Style="{StaticResource CardNote}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Deck}" IsChecked="{Binding ShowDeckTracker}" Margin="0,0,0,4" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.DrawChance}" IsChecked="{Binding ShowDrawChance}" Margin="0,0,0,4" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Opponent}" IsChecked="{Binding ShowOpponentTracker}" Margin="0,0,0,4"
@@ -172,34 +183,7 @@
                 </StackPanel>
                 <CheckBox x:Name="CardPoolDiscoverSetting" Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.CardPoolDiscover}" IsChecked="{Binding CardPoolOnDiscover}"
                           IsEnabled="{Binding IsChecked, ElementName=CardPoolSetting}" />
-                </StackPanel>
-                <!-- Battlegrounds: the panels most players keep on; the rest is under "More panels" -->
-                <TextBlock Text="{i:Loc Settings.Overlay.Battlegrounds}" Style="{StaticResource SettingGroup}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Odds}" IsChecked="{Binding ShowCombatOdds}" Margin="0,0,0,4"
-                          ToolTip="{i:Loc Settings.Overlay.OddsTip}" />
-                <!-- Pick suggestions: badges over heroes, trinkets, tavern minions and every Discover -->
-                <Grid Margin="0,0,0,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{i:Loc Settings.Overlay.PickHints}" Style="{StaticResource SettingLabel}" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="PickHintsHighlightOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.PickHintsHighlight}" GroupName="PickHints"
-                                         IsChecked="{Binding PickHintsHighlight}" ToolTip="{i:Loc Settings.Overlay.PickHintsHighlightCaption}" />
-                            <RadioButton x:Name="PickHintsStatsOnlyOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.PickHintsStatsOnly}" GroupName="PickHints"
-                                         IsChecked="{Binding PickHintsStatsOnly}" ToolTip="{i:Loc Settings.Overlay.PickHintsStatsOnlyCaption}" />
-                            <RadioButton x:Name="PickHintsOffOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.PickHintsOff}" GroupName="PickHints"
-                                         IsChecked="{Binding PickHintsOff}" ToolTip="{i:Loc Settings.Overlay.PickHintsOffCaption}" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Boards}" IsChecked="{Binding ShowOpponentBoards}" Margin="0,0,0,4"
-                          ToolTip="{i:Loc Settings.Overlay.BoardsTip}" />
-                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.TripleGlow}" IsChecked="{Binding ShowTripleGlow}"
-                          ToolTip="{i:Loc Settings.Overlay.TripleGlowTip}" />
-                <!-- Panels players rarely change: closed until opened (the search opens it, the panel names its toggle in Tag) -->
+                <!-- Constructed and Arena panels players rarely change: closed until opened (the search opens it, the panel names its toggle in Tag) -->
                 <ToggleButton x:Name="MorePanelsToggle" Style="{StaticResource AdvancedToggle}" Content="{i:Loc Settings.Overlay.MorePanels}" Checked="OnDisclosure" Unchecked="OnDisclosure"
                               AutomationProperties.Name="{i:Loc Settings.Overlay.MorePanels}" />
                 <StackPanel x:Name="MorePanels" Margin="0,8,0,0" Tag="{Binding ElementName=MorePanelsToggle}" i:Motion.RevealOnShow="True"
@@ -235,7 +219,43 @@
                 <TextBlock x:Name="ArenaPicksUnsupportedNote" Text="{i:Loc Arena.Settings.PicksUnsupported}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,-8,0,14"
                            Visibility="{Binding DataContext.GameMemoryUnsupported, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Vis}}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Summary}" IsChecked="{Binding ShowGameToasts}" Margin="0,0,0,4" />
-                <TextBlock Text="{i:Loc Settings.Overlay.BgPanels}" Style="{StaticResource SettingGroup}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Battlegrounds: the panels most players keep on, the others under their own disclosure -->
+        <Border Style="{StaticResource SettingsCard}">
+            <StackPanel>
+                <c:Ornament Text="{i:Loc Settings.Overlay.Battlegrounds}" Size="13" />
+                <TextBlock Text="{i:Loc Settings.Overlay.BattlegroundsNote}" Style="{StaticResource CardNote}" />
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Odds}" IsChecked="{Binding ShowCombatOdds}" Margin="0,0,0,4"
+                          ToolTip="{i:Loc Settings.Overlay.OddsTip}" />
+                <!-- Pick suggestions: badges over heroes, trinkets, tavern minions and every Discover -->
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{i:Loc Settings.Overlay.PickHints}" Style="{StaticResource SettingLabel}" />
+                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="PickHintsHighlightOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.PickHintsHighlight}" GroupName="PickHints"
+                                         IsChecked="{Binding PickHintsHighlight}" ToolTip="{i:Loc Settings.Overlay.PickHintsHighlightCaption}" />
+                            <RadioButton x:Name="PickHintsStatsOnlyOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.PickHintsStatsOnly}" GroupName="PickHints"
+                                         IsChecked="{Binding PickHintsStatsOnly}" ToolTip="{i:Loc Settings.Overlay.PickHintsStatsOnlyCaption}" />
+                            <RadioButton x:Name="PickHintsOffOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.PickHintsOff}" GroupName="PickHints"
+                                         IsChecked="{Binding PickHintsOff}" ToolTip="{i:Loc Settings.Overlay.PickHintsOffCaption}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Boards}" IsChecked="{Binding ShowOpponentBoards}" Margin="0,0,0,4"
+                          ToolTip="{i:Loc Settings.Overlay.BoardsTip}" />
+                <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.TripleGlow}" IsChecked="{Binding ShowTripleGlow}"
+                          ToolTip="{i:Loc Settings.Overlay.TripleGlowTip}" />
+                <ToggleButton x:Name="BgPanelsToggle" Style="{StaticResource AdvancedToggle}" Content="{i:Loc Settings.Overlay.BgPanels}" Checked="OnDisclosure" Unchecked="OnDisclosure"
+                              AutomationProperties.Name="{i:Loc Settings.Overlay.BgPanels}" />
+                <StackPanel x:Name="BgPanels" Margin="0,8,0,0" Tag="{Binding ElementName=BgPanelsToggle}" i:Motion.RevealOnShow="True"
+                            Visibility="{Binding IsChecked, ElementName=BgPanelsToggle, Converter={StaticResource Vis}}">
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Timewarped}" IsChecked="{Binding ShowTimewarpPool}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.TimewarpedTip}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Lobby}" IsChecked="{Binding ShowLobbyPanel}" Margin="0,0,0,4"
@@ -251,13 +271,14 @@
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Session}" IsChecked="{Binding ShowSessionPanel}"
                           ToolTip="{i:Loc Settings.Overlay.SessionTip}" />
                 </StackPanel>
-                </StackPanel>
             </StackPanel>
         </Border>
+        </StackPanel>
 
-        <Border Style="{StaticResource SettingsSection}">
+        <!-- Where the panels sit: moving them in the game, and the leaderboard's calibration under "Advanced" -->
+        <Border Style="{StaticResource SettingsCard}">
             <StackPanel DataContext="{Binding Settings}">
-                <c:Ornament Text="{i:Loc Settings.Layout.Title}" Size="12" Margin="0,0,0,14" />
+                <c:Ornament Text="{i:Loc Settings.Layout.Title}" Size="13" />
                 <TextBlock x:Name="MoveHintLine" Text="{i:Loc Overlay.Move.Settings}" Style="{StaticResource CardNote}" />
                 <CheckBox x:Name="PanelLockSetting" Style="{StaticResource Switch}" Content="{i:Loc Settings.Layout.Unlocked}" IsChecked="{Binding OverlayPanelsUnlocked}"
                           Margin="0,0,0,4" ToolTip="{i:Loc Settings.Layout.UnlockedCaption}" />

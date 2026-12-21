@@ -13,5 +13,8 @@
   "Settings.Accent.Note": "The colour of buttons, links and highlights.",
   "Settings.Shape.Note": "Size, density and shape of the main window.",
   "Settings.Background.Note": "Art behind each page's title.",
-  "Settings.Background.Choice": "Hero"
+  "Settings.Background.Choice": "Hero",
+  "Settings.Overlay.Note": "Turns the overlay on and sets how every panel looks.",
+  "Settings.Tracker.Note": "Your deck, the opponent's cards and the card pool.",
+  "Settings.Overlay.BattlegroundsNote": "Hints and panels in Battlegrounds games."
 }

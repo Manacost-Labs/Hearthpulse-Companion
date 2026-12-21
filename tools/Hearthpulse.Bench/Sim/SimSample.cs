@@ -187,9 +187,10 @@ internal static class SimSample
             return new SimFight(string.Create(CultureInfo.InvariantCulture, $"{source}/{i + 1}"), f.Turn, f.Result, f.DamageTaken, f.DamageDealt, capture, options);
         }).ToList());
 
-    /// <summary>The options the app's simulation of <paramref name="captured"/> runs with under <paramref name="budget"/>.</summary>
+    /// <summary>Forecast at capture time, even when <paramref name="captured"/> came from a post-game archive.</summary>
     public static SimOptions Budgeted(SimOptions captured, SimBudget budget)
     {
+        captured = captured with { PostGame = false };
         var app = BattlegroundsTracker.DefaultSimOptions;
         return budget switch
         {

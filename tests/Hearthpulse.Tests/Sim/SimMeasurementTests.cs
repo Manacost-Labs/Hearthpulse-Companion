@@ -1,6 +1,7 @@
 using System.Globalization;
 using Hearthpulse.Bench;
 using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Battlegrounds.Effects.Secrets;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Power;
@@ -102,6 +103,32 @@ public sealed class SimMeasurementTests
     [Fact]
     public void A_log_without_a_battlegrounds_game_has_no_fights() =>
         Assert.Empty(SimSample.Read(["D 12:30:00.0000000 GameState.DebugPrintPower() - CREATE_GAME"], "x", Day, CardDb.Empty));
+
+    [Fact]
+    public void Scoring_a_saved_fight_does_not_peek_at_a_secret_revealed_after_combat()
+    {
+        var saved = new SavedFight
+        {
+            Ours = SimTestKit.Side(SimTestKit.Minion(2, 2)),
+            Theirs = SimTestKit.Side(SimTestKit.Minion(1, 1)) with { HiddenSecrets = [SplittingImage.Id] },
+            OursFirst = true,
+            Result = "Tie",
+        };
+        var fight = Assert.Single(SimSample.From(new SavedCaptures { Fights = [saved] }, "captures/x.hpc", CardDb.Empty).Fights);
+        var (capture, options) = saved.AsSaved();
+        Assert.True(options.PostGame);
+        Assert.Equal(1, CombatSimulator.Run(capture.Ours, capture.Theirs, capture.OursFirst, options).Tie);
+
+        foreach (var budget in Enum.GetValues<SimBudget>())
+        {
+            // With a visible 1/1 alone the 2/2 wins. The second 1/1 exists only in the post-game reconstruction.
+            Assert.Equal(1, SimSample.Score(fight, budget)!.Win);
+            Assert.False(SimSample.Budgeted(fight.Options!, budget).PostGame);
+        }
+
+        Assert.Empty(fight.Capture!.Theirs.Secrets);
+        Assert.Equal([SplittingImage.Id], fight.Capture.Theirs.HiddenSecrets);
+    }
 
     [Fact]
     public void The_budgets_are_the_apps_own_passes_and_the_full_run()

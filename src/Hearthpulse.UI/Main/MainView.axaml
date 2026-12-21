@@ -84,10 +84,9 @@
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <!-- The sidebar's foot (owner, 2026-12-21: "the overlay looks bad in the sidebar"): rows on the nav's own grid under a
-             1 px rule, an icon in the 26 px column (24 in) and a label from x 62. The overlay's row is its line icon, the
-             switch (lit while on) and the ⋯ panels menu; under it the game's status in words beside its lamp. Margins and
-             cells are styles, so compact can override them. Same as WPF. -->
+        <!-- The sidebar's foot (owner, 2026-12-21): rows on the nav's own grid under a 1 px rule, an icon in the 26 px column
+             (24 in) and a label from x 62. Margins and grid cells are styles here: a value set on the element itself
+             would beat the compact styles below. Same as WPF. -->
         <Style Selector="Border#OverlayFoot">
             <Setter Property="BorderBrush" Value="{StaticResource Border}" />
             <Setter Property="BorderThickness" Value="0,1,0,0" />
@@ -108,6 +107,7 @@
             <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="12,0,0,0" />
+            <Setter Property="Grid.Column" Value="1" />
         </Style>
         <Style Selector="CheckBox.sideSwitch:checked, CheckBox.sideSwitch:pointerover">
             <Setter Property="Foreground" Value="{StaticResource Text}" />
@@ -120,6 +120,7 @@
         </Style>
         <Style Selector="Grid#StatusRow">
             <Setter Property="MinHeight" Value="20" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
         </Style>
         <Style Selector="Ellipse#StatusDot">
             <Setter Property="Margin" Value="9,0" />
@@ -421,11 +422,9 @@
                 </ScrollViewer>
 
             <StackPanel Grid.Row="1" Margin="0,0,0,16">
-                <!-- The foot (owner, 2026-12-21): the overlay's line icon and switch as a nav row (lit while on), every panel in
-                     the ⋯ menu beside it, and under them the game's status in words beside its lamp (grey: no game, amber:
-                     Hearthstone runs, green: Hearthpulse reads it); the line's tip has the live line, its detail, the
-                     connection and this session. Then Feedback and Settings. Arrange and streamer mode live in Settings
-                     and the tray. Compact: the bare switch, the lamp beside ⋯, icons only. Same as the WPF MainWindow. -->
+                <!-- The overlay's row: line icon, switch (lit while on) and the ⋯ panels menu; under it the game's status beside
+                     its lamp (grey: no game, amber: Hearthstone runs, green: Hearthpulse reads it), the live line and the
+                     session in its tip. Compact: the bare switch, the lamp beside ⋯, icons only. Same as the WPF MainWindow. -->
                 <Border Name="OverlayFoot">
                     <Grid Name="OverlayRow" ColumnDefinitions="Auto,*,Auto" RowDefinitions="40,Auto">
                         <Viewbox Classes="wide" Width="20" Height="20" Margin="3,0" VerticalAlignment="Center">
@@ -433,7 +432,7 @@
                                 <Path Classes="footGlyph" Classes.on="{Binding #OverlaySwitch.IsChecked}" Data="{x:Static c:NavIcons.Overlay}" />
                             </Canvas>
                         </Viewbox>
-                        <CheckBox Name="OverlaySwitch" Grid.Column="1" Classes="switch sideSwitch" Content="{i:Loc Main.Live.Overlay}"
+                        <CheckBox Name="OverlaySwitch" Classes="switch sideSwitch" Content="{i:Loc Main.Live.Overlay}"
                                   Click="OnOverlaySwitch" ToolTip.Tip="{i:Loc Main.Live.OverlayTipShort}" />
                         <Button Name="PanelsMenuButton" Grid.Column="2" Classes="icon" Content="&#xF01D8;" ToolTip.Tip="{i:Loc Main.Live.PanelsTip}" AutomationProperties.Name="{i:Loc Main.Live.Panels}">
                             <Button.Flyout>
@@ -441,7 +440,7 @@
                                 <MenuFlyout Placement="RightEdgeAlignedBottom" />
                             </Button.Flyout>
                         </Button>
-                        <Grid Name="StatusRow" Grid.Row="1" Grid.ColumnSpan="3" ColumnDefinitions="Auto,*" Background="Transparent" Focusable="True"
+                        <Grid Name="StatusRow" Grid.Row="1" ColumnDefinitions="Auto,*" Background="Transparent" Focusable="True"
                               AutomationProperties.Name="{Binding LiveTitle}" AutomationProperties.HelpText="{Binding LiveDetail}">
                             <ToolTip.Tip>
                                 <StackPanel MaxWidth="360">

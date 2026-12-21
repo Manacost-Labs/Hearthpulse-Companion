@@ -379,11 +379,22 @@ public sealed partial class LocBindingTests
         var feedback = view.FindControl<Button>("FeedbackButton")!;
         Assert.Equal(Loc.T("Feedback.Open"), feedback.Content);
         Assert.Equal(Loc.T("Feedback.OpenTip"), ToolTip.GetTip(feedback));
+        var overlay = view.FindControl<CheckBox>("OverlaySwitch")!;
+        var status = view.FindControl<Grid>("StatusRow")!;
+        var menu = view.FindControl<Button>("PanelsMenuButton")!;
+        Assert.Equal((1, 1), (Grid.GetColumn(overlay), Grid.GetColumnSpan(overlay)));
+        Assert.Equal((0, 2), (Grid.GetRow(menu), Grid.GetColumn(menu)));
+        Assert.Equal((1, 0, 3), (Grid.GetRow(status), Grid.GetColumn(status), Grid.GetColumnSpan(status)));
 
         view.Classes.Add("compact");
         Dispatcher.UIThread.RunJobs();
         Assert.All(["StatusDot", "OverlaySwitch", "PanelsMenuButton", "FeedbackButton"], n => Assert.True(view.FindControl<Control>(n)!.IsVisible, n));
         Assert.False(words.IsVisible);
+        // The compact cells: the switch alone across the first row, the lamp in its own cell beside the menu under it.
+        // A cell written on the element itself would beat these styles and leave the lamp under the menu's dots.
+        Assert.Equal((0, 3), (Grid.GetColumn(overlay), Grid.GetColumnSpan(overlay)));
+        Assert.Equal((1, 2), (Grid.GetRow(menu), Grid.GetColumn(menu)));
+        Assert.Equal((1, 0, 1), (Grid.GetRow(status), Grid.GetColumn(status), Grid.GetColumnSpan(status)));
     }));
 
     /// <summary>The turn timer's detail ("of 1:15", "last turn") reads Muted; a burning rope still turns it red.</summary>

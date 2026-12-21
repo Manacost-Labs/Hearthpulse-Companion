@@ -43,7 +43,7 @@ public sealed class MatchNativeBoardTests
                 .Single(e => e.Attributes().Any(a => a.Name.LocalName == "Key" && a.Value == "Minion"));
             var token = Assert.Single(minion.Descendants(), e => e.Name.LocalName == "MinionToken");
             Assert.Equal("{Binding Face}", (string?)token.Attribute("Face"));
-            var cell = minion.Elements().Single();
+            var cell = Assert.Single(minion.Elements(), e => e.Name.LocalName == "StackPanel");
             Assert.Contains(cell.Attributes(), a => a.Name.LocalName == "AutomationProperties.Name" && a.Value == "{Binding Tooltip}");
             // All artwork belongs to the token renderer. The cell owns targeting and accessible descriptions.
             Assert.DoesNotContain("BgKeywords", templates, StringComparison.Ordinal);

@@ -136,9 +136,10 @@ HEARTHPULSE.NET ACCOUNT
   default while you are signed in, with no question first; turn it off in
   Settings > Account, "Send games to my profile". On the site's account page you can see, download or
   delete what the app sent.
-- A replay goes to the site only when you upload it from History and
-  confirm. It is kept there for 180 days; delete it in History or on the
-  account page.
+- Share one replay or the filtered list by confirming in History.
+  Anyone with a link can watch the visible game, including Duos combat
+  and card transfers, without player names or hidden hands. Delete a
+  replay in History or on your account page. It expires after 180 days.
 
 CRASH REPORTS
 - Off by default. A report of an unexpected error goes to hearthpulse.net only

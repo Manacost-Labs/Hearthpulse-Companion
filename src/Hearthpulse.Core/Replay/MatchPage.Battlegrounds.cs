@@ -159,6 +159,8 @@ public sealed partial class MatchPage
             MatchStepKind.TurnStart => Loc.T("Match.Bg.Action.TavernOpens"),
             MatchStepKind.Buy => Loc.F("Match.Bg.Action.Buy", actor),
             MatchStepKind.Sell => Loc.F("Match.Bg.Action.Sell", actor),
+            MatchStepKind.Pass => actor.Length > 0 ? Loc.F("Match.Bg.Action.Pass", actor) : Loc.T("Match.Bg.Action.PassUnknown"),
+            MatchStepKind.Receive => actor.Length > 0 ? Loc.F("Match.Bg.Action.Receive", actor) : Loc.T("Match.Bg.Action.ReceiveUnknown"),
             MatchStepKind.Play => Loc.F("Match.Action.YouPlayed", aimed),
             MatchStepKind.HeroPower or MatchStepKind.Use => Loc.F("Match.Action.YouUsed", aimed),
             MatchStepKind.Refresh => Loc.T("Match.Bg.Action.Refresh"),
@@ -242,7 +244,7 @@ public sealed partial class MatchPage
         var actor = f.Actor?.Id == c.Id;
         var attacking = f.Kind == MatchStepKind.Attack && actor;
         var defending = f.Kind == MatchStepKind.Attack && f.Target?.Id == c.Id;
-        var acting = actor && f.Kind is MatchStepKind.Buy or MatchStepKind.Sell or MatchStepKind.Play or MatchStepKind.HeroPower
+        var acting = actor && f.Kind is MatchStepKind.Buy or MatchStepKind.Sell or MatchStepKind.Receive or MatchStepKind.Play or MatchStepKind.HeroPower
             or MatchStepKind.Use or MatchStepKind.Move or MatchStepKind.Trigger;
         var minion = c.Type == "MINION";
         var tier = c.Side == 'B' ? c.Tier : 0;

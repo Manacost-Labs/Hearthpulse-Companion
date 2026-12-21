@@ -96,8 +96,8 @@ public static class ReplayFile
     public const int Version = 4;
 
     /// <summary>
-    /// Version 5: version 4 plus our Duos partner's table in combat (<c>E … P PLAY</c>). Written only for a file that has
-    /// such a line, so every other file stays version 4 and older readers keep reading it.
+    /// Version 5 adds the Duos partner's table in combat (<c>E … P PLAY</c>) and observed card transfers
+    /// (<c>M PASS</c>, <c>M RECEIVE</c>). Files without those events stay readable by version 4 readers.
     /// </summary>
     public const string Magic5 = "HPR5";
 
@@ -137,8 +137,9 @@ public static class ReplayFile
         return text.ToString();
     }
 
-    /// <summary>An event line of our Duos partner's table (<c>E id P …</c>), which needs <see cref="Magic5"/>.</summary>
+    /// <summary>A Duos combat table or an observed pass in either direction requires <see cref="Magic5"/>.</summary>
     internal static bool HasPartner(string line) =>
+        line.StartsWith("M PASS ", StringComparison.Ordinal) || line.StartsWith("M RECEIVE ", StringComparison.Ordinal) ||
         line.StartsWith("E ", StringComparison.Ordinal) && line.IndexOf(' ', 2) is var space and > 0 && line.AsSpan(space).StartsWith(" P ", StringComparison.Ordinal);
 
     /// <summary>A Battlegrounds file: <paramref name="events"/> (none for a game recorded without steps), then the rounds and lobby.</summary>

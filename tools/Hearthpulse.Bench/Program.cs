@@ -15,6 +15,9 @@ internal static class Program
                                    [--cost <n>]
 
           cards     load the card database: time, allocations, live heap, LOH
+          replaycheck   record each *power*.log under --logs into new offline HPR files, verify the upload copy
+                        and reload every game. --out must be a new private directory. No account or network.
+                        --partial 1 also exercises anonymized logs with the result stripped, never claiming a win.
           replay    replay kept Power logs through GameSession: parse and publish timings, allocations
           capture   source capture on the kept logs: every Power.log through GameSession with the journal on, each capture
                     decoded by the worker's parser; per capture the gaps by reason, the decoder's gaps, unsupported count
@@ -118,6 +121,8 @@ internal static class Program
             case "cards":
                 CoreBench.Cards();
                 break;
+            case "replaycheck":
+                return ReplayCheckBench.Run(options, data);
             case "replay":
                 CoreBench.Replay(options);
                 break;
@@ -236,6 +241,8 @@ internal sealed record Options(string Logs, int Rounds, int Games)
     /// <summary>simreplay: rounds of measuring what recording transcripts costs; 0 = not measured.</summary>
     public int Cost { get; init; }
 
+    public bool Partial { get; init; }
+
     public static Options Parse(string[] args)
     {
         var logs = @"D:\Hearthstone\Logs";
@@ -243,6 +250,7 @@ internal sealed record Options(string Logs, int Rounds, int Games)
         var games = 0;
         string replays = string.Empty, output = string.Empty, before = string.Empty, after = string.Empty, captures = string.Empty, pool = string.Empty;
         var cost = 0;
+        var partial = false;
         for (var i = 0; i + 1 < args.Length; i += 2)
         {
             switch (args[i])
@@ -274,12 +282,15 @@ internal sealed record Options(string Logs, int Rounds, int Games)
                 case "--pool":
                     pool = args[i + 1];
                     break;
+                case "--partial":
+                    partial = args[i + 1] == "1";
+                    break;
                 case "--cost":
                     cost = int.Parse(args[i + 1], CultureInfo.InvariantCulture);
                     break;
             }
         }
 
-        return new Options(logs, rounds, games) { Replays = replays, Out = output, Before = before, After = after, Captures = captures, Pool = pool, Cost = cost };
+        return new Options(logs, rounds, games) { Replays = replays, Out = output, Before = before, After = after, Captures = captures, Pool = pool, Cost = cost, Partial = partial };
     }
 }

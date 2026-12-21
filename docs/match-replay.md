@@ -71,14 +71,12 @@ rule:
 - **No hand but ours, no other player's tavern**; no secret but our quest and the Deity's sigil (ours, and the combat
   opponent's during the fight with it: "The Deity's sigil" below); nothing set aside except the options of our own
   choices, as card ids on the `C` line.
-- **Duos: our partner's minions only while they fight** (format 5). Model taken from HDT, **not checked on a live Duos
-  log**: while the partner fights for the team, our player's `HERO_ENTITY` points at the partner's hero (a hero of our
-  `BACON_DUO_TEAM_ID` that is not the one we had at the combat's start) and their minions come in under our
-  controller. A minion first shown then is side `P`; ours already shown stay `L`; the partner's hero, hero power and
-  trinkets are never written. A fallback, should the log give the partner a player of their own (our team id, not
-  Bob's dummy): that player's minions in play during a combat are `P`. `P` cards leave view at the combat's end like
-  the opponent's. Their tavern, hand and choices are never written (not on our screen). Cards of any other controller
-  are not written.
+- **Duos** (format 5). A local player's `BACON_DUO_TEAMMATE_PLAYER_ID` matches the active fighter
+  (`BACON_CURRENT_COMBAT_PLAYER_ID`) or the player id of the combat hero, even when the combat copy has
+  no team tag. In older logs the partner is the other hero on our team. Their minions can share our controller.
+  A minion first shown while the partner is fighting gets side `P`. Our minions already visible stay
+  `L`. A separate player on our team can also own the partner's minions. Only minions in play during a
+  fight are shown. The partner's hand, shop, hero, hero power, trinkets and choices stay private.
 - **No names**: no player name, BattleTag, account id, rating or MMR of anybody (the bg-mmr rule); the leaderboard is
   hero card ids with place, health, armor and tavern tier, as the game shows them. The file's summary has our hero,
   place and rating (`ReplaySummary`), never a name.
@@ -104,9 +102,14 @@ rule:
   file's date). A log import trims once at the end. A deleted file just means "no replay".
 - Format 1 (`HPR1`, with deck card ids in the events) is never read: such a file is deleted when it is opened or saved
   over, and the first trim of a session deletes every one left (plus temp files a crash left behind).
-- Format 5 (`HPR5`) is format 4 plus side `P` (our Duos partner's table in combat). It is written only for a file
-  with such a line, so every other file stays `HPR4` and older readers keep reading it; the import accepts `P` only in a
-  version 5 file.
+- Format 5 (`HPR5`) adds the partner's combat minions (side `P`) and hand transfers. Only a game with one of
+  those events needs format 5. The public copy keeps them. A partner's hand, shop, name and hero are never written.
+  A direct controller change between our player and the partner in a recruit phase yields `M PASS n` before
+  the local card leaves or `M RECEIVE n` before it arrives (`-` when no id is visible). There is no guess from a
+  disappearing card or a new draw. A log without that evidence can still show the partner in combat.
+- Battlegrounds summaries keep the first positive `boardSkinId`, observed combat choices as `boardSkins`
+  (objects with `turn` and `id`), `bartenderDbfId` and, when available, `bartenderCardId`. They are optional.
+  The recorder ignores a zero reset between choices. A missing skin can use the pack's original board.
 - Format 2 (`HPR2`, events only) is still read: its games show as seen, without later reveals. Format 3 (`HPR3`) is
   read too: its Battlegrounds games have rounds and lobby but no steps (they cannot be rebuilt without the log). A log
   import of the same game replaces either with format 4 (`ReplayStore.Save` overwrites any file that is not of the
@@ -581,9 +584,10 @@ playback speeds, a library of replays.
 Known limits: Battlegrounds games saved before format 4 keep rounds, not a step-by-step replay; the opponent's rank
 shows only when the client's memory was read during the game (live, not log imports); a reconnect's replay starts at
 the reconnect; games played before this feature have no replay. Battlegrounds: the combat is the server's (GameState
-lines, the whole fight within a second), not the client's animation; Duos (our partner's minions in combat by HDT's
-model, the local player told from a partner player by the tavern's drag targets) is built and tested on synthetic lines
-only: **no real Duos log was checked** — check against one when it turns up; the result and damage of a combat come
+lines, the whole fight within a second), not the client's animation; a comparison on four anonymized Duos logs
+covered 43 combats and 2,097 steps (run `replaycheck --partial 1` on logs with the result stripped). The logs
+identify the fighter and omit direct hand transfers. Controller changes are tested on synthetic lines. The result
+and damage of a combat come
 from the hero attack after the fight (none: a tie, unless our hero lost health otherwise); a recording that starts
 during a combat would hide an opponent's minion frozen at that moment (it is taken for Bob's frozen offer).
 The Rounds tab, History and My Stats take a combat's result and damage from the same hero attack: against the ghost of

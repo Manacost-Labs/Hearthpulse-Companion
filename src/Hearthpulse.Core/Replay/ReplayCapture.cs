@@ -48,6 +48,9 @@ public static class ReplayCapture
     internal static ReplaySummary Summary(GameRecord record, BattlegroundsReplayRecorder? steps, BattlegroundsTracker? battlegrounds, GameState? game = null)
     {
         var deity = game?.GameEntity?.GetInt(GameTag.BaconDeity) ?? 0;
+        var bartender = game?.GameEntity?.GetInt(GameTag.BaconBartender) ?? 0;
+        var boards = steps?.BoardSkins;
+        var board = boards?.FirstOrDefault()?.Id ?? game?.GameEntity?.GetInt(GameTag.BaconBoardSkin) ?? 0;
         return new ReplaySummary
         {
             Mode = record.Mode,
@@ -69,6 +72,10 @@ public static class ReplayCapture
             RatingAfter = record.RatingAfter,
             TavernTier = record.TavernTier,
             AnomalyCardId = record.AnomalyCardId,
+            BoardSkinId = board is > 0 and < 10_000_000 ? board : null,
+            BoardSkins = boards is { Count: > 0 } ? boards.ToArray() : null,
+            BartenderDbfId = bartender is > 0 and < 10_000_000 ? bartender : null,
+            BartenderCardId = bartender > 0 ? battlegrounds?.Cards.Get(bartender)?.Id : null,
             DeityDbfId = deity > 0 ? deity : null,
             DeityCardId = deity > 0 ? battlegrounds?.Cards.Get(deity)?.Id : null,
             Tribes = record.Races is { Length: > 0 } races ? races.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : [],

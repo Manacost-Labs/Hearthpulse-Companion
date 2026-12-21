@@ -445,6 +445,8 @@ public sealed partial class MatchViewModel
     {
         MatchStepKind.Buy => "\U000F0112",
         MatchStepKind.Sell => "\U000F1261",
+        MatchStepKind.Pass => "\U000F0054",
+        MatchStepKind.Receive => "\U000F004D",
         MatchStepKind.Play => "\U000F063A",
         MatchStepKind.HeroPower or MatchStepKind.Use => "\U000F140B",
         MatchStepKind.Refresh => "\U000F0450",

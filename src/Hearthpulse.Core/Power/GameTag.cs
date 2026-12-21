@@ -61,6 +61,8 @@ public static class GameTag
     public const string BaconInCombatPhase = "BACON_IN_COMBAT_PHASE";
     public const string BaconDummyPlayer = "BACON_DUMMY_PLAYER";
     public const string BaconAnomaly = "BACON_GLOBAL_ANOMALY_DBID";
+    public const string BaconBoardSkin = "BACON_CHOSEN_BOARD_SKIN_ID";
+    public const string BaconBartender = "BACON_BARTENDER_CARD_ID";
     public const string BaconDeity = "BACON_GLOBAL_OLD_GOD_DBID";
 
     /// <summary>Player: the stats of the player's sleeping Deity (the opponent's arrive when its Deity is revealed in combat).</summary>
@@ -70,6 +72,7 @@ public static class GameTag
     /// <summary>The Deity objective: the client shows its Deity card with the owner's <see cref="BaconOldGodAttack"/>.</summary>
     public const string BaconEvolutionOverwriteAttack = "BACON_EVOLUTION_CARD_OVERWRITE_ATK";
     public const string BaconMaxTechLevel = "BACON_MAX_PLAYER_TECH_LEVEL";
+    public const string BaconDuoTeammatePlayerId = "BACON_DUO_TEAMMATE_PLAYER_ID";
     public const string BaconDuoTeamId = "BACON_DUO_TEAM_ID";
 
     /// <summary>Game entity: the combat damage cap in force (0 once lifted in builds without the switch below).</summary>

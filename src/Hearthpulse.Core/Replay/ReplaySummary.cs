@@ -55,6 +55,15 @@ public sealed record ReplaySummary
     /// <summary>The card id of <see cref="DeityDbfId"/>, when the card data knows it.</summary>
     public string? DeityCardId { get; init; }
 
+    /// <summary>The first observed board and the choices per combat. A zero between two choices clears the game tag only.</summary>
+    public int? BoardSkinId { get; init; }
+
+    public IReadOnlyList<ReplayBoardSkin>? BoardSkins { get; init; }
+
+    public int? BartenderDbfId { get; init; }
+
+    public string? BartenderCardId { get; init; }
+
     /// <summary>
     /// Battlegrounds: true when the file's events would carry the Deity's sigil (<c>docs/match-replay.md</c>, "The
     /// Deity's sigil"), so a lobby without one showed no medallion; null in files recorded before the sigil was.
@@ -87,6 +96,9 @@ public sealed record ReplaySummary
 
     public IReadOnlyList<string> FinalHand { get; init; } = [];
 }
+
+/// <summary>A board skin observed in a Battlegrounds combat, keyed by the same turn as the F line.</summary>
+public sealed record ReplayBoardSkin(int Turn, int Id);
 
 /// <summary>A minion of the final board: stats, golden, keywords (TAUNT, DIVINE_SHIELD, REBORN, VENOMOUS...).</summary>
 public sealed record ReplayBgMinion(string CardId, int Attack, int Health, bool Golden, IReadOnlyList<string> Keywords);

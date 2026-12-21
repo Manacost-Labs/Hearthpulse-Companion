@@ -22,7 +22,7 @@ public sealed partial class BattlegroundsReplayRecorder
     }
 
     /// <summary>Brings one entity's replay state up to date with the game, under the rule of what the player sees.</summary>
-    private void Sync(GameState game, Entity entity)
+    private void Sync(GameState game, Entity entity, bool received = false)
     {
         if (entity.Id == game.GameEntityId || entity.CardType is "PLAYER" or "GAME" or "ENCHANTMENT")
         {
@@ -88,6 +88,11 @@ public sealed partial class BattlegroundsReplayRecorder
             {
                 line.Append(' ').Append(tag).Append('=').Append(Token(value));
             }
+        }
+
+        if (received)
+        {
+            Marker(string.Create(CultureInfo.InvariantCulture, $"M RECEIVE {shown.Id}"));
         }
 
         PendingCard(shown.Id, line.ToString(), full: true);
@@ -167,9 +172,33 @@ public sealed partial class BattlegroundsReplayRecorder
     /// Our partner's table is the one fighting for the team: in a combat, our player's hero is not the one we had when it
     /// started but a hero of our Duos team (<c>BACON_DUO_TEAM_ID</c>).
     /// </summary>
-    private bool PartnerOnTable(GameState game) =>
-        _combat && _ownHeroId != 0 && _ownTeam > 0
-        && game.LocalHero is { } hero && hero.Id != _ownHeroId && hero.GetInt(GameTag.BaconDuoTeamId) == _ownTeam;
+    private bool PartnerOnTable(GameState game)
+    {
+        if (!_combat || !game.IsDuos)
+        {
+            return false;
+        }
+
+        // A combat copy of a hero can have only PLAYER_ID, without the lobby hero's team tag.
+        // The current fighter also changes ahead of HERO_ENTITY when the partner starts a leg.
+        if (game.LocalPlayerEntity is { } local && local.GetInt(GameTag.BaconDuoTeammatePlayerId) is > 0 and var partner
+            && partner != game.LocalPlayerId)
+        {
+            var fighter = local.GetInt(GameTag.CurrentCombatPlayerId);
+            if (fighter > 0)
+            {
+                return fighter == partner;
+            }
+
+            if (game.LocalHero?.GetInt(GameTag.PlayerId) == partner)
+            {
+                return true;
+            }
+        }
+
+        return _ownHeroId != 0 && _ownTeam > 0 && game.LocalHero is { } hero
+            && hero.Id != _ownHeroId && hero.GetInt(GameTag.BaconDuoTeamId) == _ownTeam;
+    }
 
     /// <summary>
     /// Our own hero: the one noted outside combat (<see cref="NoteOwnHero"/>), so a partner's fight, where our player's

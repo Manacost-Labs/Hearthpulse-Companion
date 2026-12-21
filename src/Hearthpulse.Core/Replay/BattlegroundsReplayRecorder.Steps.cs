@@ -23,10 +23,55 @@ public sealed partial class BattlegroundsReplayRecorder
         }
     }
 
+    // A transfer requires both team members and a change of controller in hand. A missing card, a purchase from
+    // Bob, or a minion changing sides in combat cannot prove a pass. Never copy a card from the partner's hand.
+    private bool ReceivedFromPartner(GameState game, Entity entity, string previous)
+    {
+        if (_combat || _tavernTurn <= 0 || _tavernTurn != game.BattlegroundsTurn || entity.Zone != "HAND"
+            || !int.TryParse(previous, NumberStyles.None, CultureInfo.InvariantCulture, out var from))
+        {
+            return false;
+        }
+
+        // A Duos log can contain players for us and Bob only. The teammate id still identifies a controller.
+        var partner = game.LocalPlayerEntity?.GetInt(GameTag.BaconDuoTeammatePlayerId) ?? 0;
+        if (partner == 0)
+        {
+            partner = game.PartnerPlayerId;
+        }
+
+        if (partner <= 0 || partner == game.LocalPlayerId || partner == game.OpponentPlayerId)
+        {
+            return false;
+        }
+
+        if (from == game.LocalPlayerId && entity.Controller == partner
+            && _shown.TryGetValue(entity.Id, out var shown) && shown is { Side: 'L', Zone: "HAND" })
+        {
+            EndStep(game);
+            Marker(string.Create(CultureInfo.InvariantCulture, $"M PASS {shown.Id}"));
+        }
+        else if (from == partner && entity.Controller == game.LocalPlayerId && !_shown.ContainsKey(entity.Id))
+        {
+            EndStep(game);
+            if (SideOf(game, entity) == 'L')
+            {
+                return true;
+            }
+
+            Marker("M RECEIVE -");
+        }
+
+        return false;
+    }
+
     private void OnGameTag(GameState game, string tag, string value)
     {
         switch (tag)
         {
+            case GameTag.BaconBoardSkin:
+                NoteBoard(game);
+                break;
             case GameTag.Turn when int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var turn) && turn % 2 == 1:
                 // An odd game turn is a tavern: a combat still open never got its end signal.
                 EndCombat(game);

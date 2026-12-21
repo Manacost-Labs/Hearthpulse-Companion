@@ -30,14 +30,14 @@ internal static partial class BattlegroundsReplayGrammar
         "^(?:"
         + "[TF] [1-9][0-9]{0,2} " + Number
         + "|f (?:WIN|LOSS|TIE) " + Number + " " + Number
-        + "|M (?:BUY|SELL|MOVE|TRIGGER) " + IdOrNone
+        + "|M (?:BUY|SELL|MOVE|TRIGGER|PASS|RECEIVE) " + IdOrNone
         + "|M (?:PLAY|POWER|USE|ATTACK) " + IdOrNone + " " + IdOrNone
         + "|M (?:REFRESH|UPGRADE|FREEZE|DEATHS) -"
         + "|C (?:HERO|DISCOVER|TRINKET|QUEST) (?:" + Card + "|-) " + Card + "(?:," + Card + "){0,15}"
         + "|c " + Card
         + "|H (?:[1-9]|1[0-6]) " + Card + " " + Small + " " + Small + " [01]"
         + "|R " + Small
-        + "|E " + Id + " (?:(?:L PLAY" + At + Table + "|L HAND" + At + Offer + "|L SECRET" + At + "SPELL|B PLAY" + At + Offer + "|[OP] PLAY" + At + Table + ")" + Tags
+        + "|E " + Id + " (?:(?:L PLAY" + At + Table + "|L HAND" + At + Offer + "|L SECRET" + At + "SPELL|B PLAY" + At + Offer + "|O PLAY" + At + Table + "|P PLAY" + At + "MINION)" + Tags
         + "|[LO] SECRET" + At + "SPELL BACON_DEITY_SIGIL=1(?: " + SigilTag + "=" + Number + ")*)"
         + "|[XY] " + Id
         + "|Z " + Id + " " + Small

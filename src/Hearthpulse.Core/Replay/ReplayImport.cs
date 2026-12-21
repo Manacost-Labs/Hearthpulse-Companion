@@ -401,6 +401,10 @@ public static partial class ReplayImport
             Placement = Math.Clamp(s.Placement, 0, 8),
             TavernTier = Math.Clamp(s.TavernTier, 0, 7),
             AnomalyCardId = s.AnomalyCardId,
+            BoardSkinId = s.BoardSkinId is > 0 and < 10_000_000 ? s.BoardSkinId : null,
+            BoardSkins = CleanBoardSkins(s.BoardSkins),
+            BartenderDbfId = s.BartenderDbfId is > 0 and < 10_000_000 ? s.BartenderDbfId : null,
+            BartenderCardId = s.BartenderCardId is { } bartender && BartenderId().IsMatch(bartender) ? bartender : null,
             DeityDbfId = s.DeityDbfId is > 0 and < 10_000_000 ? s.DeityDbfId : null,
             DeityCardId = s.DeityCardId,
             DeitySigils = s.DeitySigils == true ? true : null,
@@ -412,6 +416,28 @@ public static partial class ReplayImport
             FinalBoard = board.Select(m => new ReplayBgMinion(m.CardId, Stat(m.Attack), Stat(m.Health), m.Golden, [.. Safe(m.Keywords)])).ToList(),
             FinalHand = [.. hand],
         };
+    }
+
+    [GeneratedRegex(@"\ATB_BaconShopBob(?:_SKIN_[a-zA-Z0-9_]{1,32})?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex BartenderId();
+
+    private static IReadOnlyList<ReplayBoardSkin>? CleanBoardSkins(IReadOnlyList<ReplayBoardSkin>? skins)
+    {
+        if (skins is not { Count: > 0 and <= 200 })
+        {
+            return null;
+        }
+
+        var clean = new List<ReplayBoardSkin>();
+        foreach (var board in skins)
+        {
+            if (board is { Turn: > 0 and <= 999, Id: > 0 and < 10_000_000 } && (clean.Count == 0 || clean[^1].Turn < board.Turn))
+            {
+                clean.Add(board);
+            }
+        }
+
+        return clean.Count > 0 ? clean : null;
     }
 
     private static IReadOnlyList<T> Safe<T>(IReadOnlyList<T>? list) => list ?? [];

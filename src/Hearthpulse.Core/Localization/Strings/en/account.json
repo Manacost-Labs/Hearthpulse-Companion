@@ -29,7 +29,7 @@
   "Account.Center.KeepOn": "Keep it on",
   "Account.Center.Replays": "Replays on the site",
   "Account.Center.ReplaysCount": "{0} replay on the site, the last from {1}|{0} replays on the site, the last from {1}",
-  "Account.Center.ReplaysNone": "You haven't uploaded any replays yet. Upload a game from History with the cloud icon on its card.",
+  "Account.Center.ReplaysNone": "No replays uploaded yet. In History, use the cloud on a game or above the list to upload several.",
   "Account.Center.ReplaysOpen": "My replays on the site",
   "Account.Center.NotAvailable": "Not available on the site yet.",
   "Account.Center.Limits": "Subscription and limits",

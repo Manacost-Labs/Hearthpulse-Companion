@@ -43,6 +43,8 @@ public enum MatchStepKind
     Deaths,
     Trigger,
     CombatEnd,
+    Pass,
+    Receive,
 }
 
 /// <summary>

@@ -323,6 +323,8 @@ public sealed class BattlegroundsMatchReplay
         {
             "BUY" => MatchStepKind.Buy,
             "SELL" => MatchStepKind.Sell,
+            "PASS" => MatchStepKind.Pass,
+            "RECEIVE" => MatchStepKind.Receive,
             "PLAY" => MatchStepKind.Play,
             "POWER" => MatchStepKind.HeroPower,
             "USE" => MatchStepKind.Use,

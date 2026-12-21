@@ -172,6 +172,7 @@ public sealed partial class BattlegroundsReplayRecorder
 
     internal void Reset()
     {
+        _boardSkins.Clear();
         _events.Clear();
         _pending.Clear();
         _tagLines.Clear();
@@ -214,6 +215,7 @@ public sealed partial class BattlegroundsReplayRecorder
             {
                 BeginCombat(game);
                 _joinedCombat = true;
+                NoteBoard(game);
             }
             else
             {
@@ -243,7 +245,7 @@ public sealed partial class BattlegroundsReplayRecorder
 
     internal void OnEntityRevealed(GameState game, Entity entity) => OnEntity(game, entity);
 
-    internal void OnTagChanged(GameState game, Entity entity, string tag, string value)
+    internal void OnTagChanged(GameState game, Entity entity, string tag, string previous, string value)
     {
         if (_ended)
         {
@@ -260,6 +262,13 @@ public sealed partial class BattlegroundsReplayRecorder
         {
             OnGameTag(game, tag, value);
             return;
+        }
+
+        // Some logs omit both phase tags but still name the first fighter. Only a Duos combat can do this.
+        if (!_combat && tag == GameTag.CurrentCombatPlayerId && game.IsDuos && game.Turn > 0 && game.Turn % 2 == 0
+            && entity.Id == game.LocalPlayerEntity?.Id && entity.GetInt(tag) > 0)
+        {
+            BeginCombat(game);
         }
 
         if (!Read.Contains(tag))
@@ -285,12 +294,14 @@ public sealed partial class BattlegroundsReplayRecorder
 
         if (tag is GameTag.Zone or GameTag.Controller or GameTag.ZonePosition or GameTag.CardType or GameTag.PlayerId or DeitySigil)
         {
+            var received = tag == GameTag.Controller && game.IsDuos && ReceivedFromPartner(game, entity, previous);
+
             if (tag == GameTag.ZonePosition && game.OpenBlocks.Count <= _base)
             {
                 LooseMove(game, entity);
             }
 
-            Sync(game, entity);
+            Sync(game, entity, received);
             return;
         }
 

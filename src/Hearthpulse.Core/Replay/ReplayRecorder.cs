@@ -241,7 +241,7 @@ public sealed partial class ReplayRecorder : IPowerListener
 
         if (_bg)
         {
-            _battlegrounds.OnTagChanged(game, entity, tag, value);
+            _battlegrounds.OnTagChanged(game, entity, tag, previous, value);
             return;
         }
 

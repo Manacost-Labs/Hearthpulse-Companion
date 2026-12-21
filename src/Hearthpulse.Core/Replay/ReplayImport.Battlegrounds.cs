@@ -26,7 +26,8 @@ public static partial class ReplayImport
 
         var events = new List<string>(count);
         var shown = new Dictionary<string, char>(StringComparer.Ordinal);
-        bool fight = false, opponentInView = false, offerLeaving = false;
+        var duos = header.Version >= ReplayFile.PartnerVersion && header.Summary?.Mode == "Duos";
+        bool tavern = false, fight = false, opponentInView = false, offerLeaving = false;
         for (var i = 0; i < count; i++)
         {
             var line = body[i];
@@ -49,19 +50,28 @@ public static partial class ReplayImport
                 case "F":
                     events.Add(line);
                     offerLeaving = shown.ContainsValue('B');
+                    tavern = false;
                     fight = opponentInView = true;
                     continue;
                 case "f":
+                    events.Add(line);
+                    LeaveView(events, shown, 'P');
                     fight = false;
+                    continue;
+                case "R":
+                    tavern = false;
                     break;
+                case "M" when t[1] is "PASS" or "RECEIVE" && (!duos || !tavern):
+                    return null;
                 case "T":
                     // The combat opponent and our Duos partner's table leave view by the next tavern.
                     LeaveView(events, shown, 'O');
                     LeaveView(events, shown, 'P');
+                    tavern = true;
                     fight = opponentInView = false;
                     break;
                 case "E" when (t[2] == "B" && fight) || (t[2] == "O" && !opponentInView)
-                              || (t[2] == "P" && (!fight || header.Version < ReplayFile.PartnerVersion)):
+                              || (t[2] == "P" && (!fight || !duos)):
                     // The partner's table only in a fight of a version 5 file: never their tavern.
                     continue;
                 case "E":

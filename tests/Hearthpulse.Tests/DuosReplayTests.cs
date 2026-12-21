@@ -8,10 +8,10 @@ namespace Hearthpulse.Tests;
 /// Duos (plan R3, <c>TASK-2026-11-02-duos-replay</c>): our partner's table is written as side P while it is on the screen
 /// in combat, never their tavern; a file with it is <c>HPR5</c>, every other stays <c>HPR4</c>; the import keeps P only
 /// in fights of a version 5 file; the match page shows it. HDT's model (our HERO_ENTITY switches to the partner's hero,
-/// their minions come under our controller) and the fallback of a partner player. Synthetic lines: no real Duos log was
-/// checked.
+/// their minions come under our controller) and the fallback of a partner player. The lines here are synthetic.
+/// The offline check of four anonymized combat logs is described in docs/match-replay.md.
 /// </summary>
-public sealed class DuosReplayTests
+public sealed partial class DuosReplayTests
 {
     private const int Partner = 5;
 

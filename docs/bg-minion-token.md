@@ -1,7 +1,7 @@
-# Battlegrounds minion token
+# Board minion token
 
 One control, `MinionToken` (WPF `src/Hearthpulse.App/Overlay/MinionToken.cs`, Avalonia
-`src/Hearthpulse.UI/Overlay/MinionToken.cs`), draws a Battlegrounds minion as the game draws it on the board. It is bound
+`src/Hearthpulse.UI/Overlay/MinionToken.cs`), draws minions in Battlegrounds, Standard, Wild and Arena. It is bound
 to a `MinionFace` (`src/Hearthpulse.Core/Battlegrounds/MinionFace.cs`): card id, attack, health, golden, base stats from
 the card data, damaged, marks, tier. The opponent popup (`lobby-popup`) shows it at 88 x 120; the match page uses the
 same control at other heights (TASK-2026-12-05-bg-board-tokens).
@@ -24,10 +24,16 @@ The portrait follows the owner's buildbgframe technique (rules only, none of its
 
 ## Layers
 
-`TokenGeometry.PartsOf`, bottom up: Taunt's shield, portrait, Stealth mist, frame (or the golden frame), Reborn ring,
-Divine Shield bubble, Windfury gusts (or Mega-Windfury's), Deathrattle mark, tier shield, attack gem and number, health
-drop and number, poison vial (Poisonous or Venomous). Deathrattle and the vial share the bottom of the frame: with both,
-the vial is drawn. Deathrattle is the card's printed mechanic (`MinionFaces.Build`), not an entity tag.
+Both renderers follow [Mino](https://github.com/Manacost-Labs/Mino/tree/d41c9cb3257bc541296fea0210f6d4a3365e287e)'s
+layer order in `TokenGeometry.PartsOf`. Above Taunt come the portrait, normal or golden frame, Stealth, Windfury
+or Mega-Windfury, Divine Shield, Reborn, legendary dragon, Frozen, Immune, Silence and Elusive. The lower rim fits
+one icon. Poisonous or Venomous takes priority over Deathrattle, then the trigger lightning bolt. The Tavern tier
+and stats go on top. The tooltip and accessible name retain the other keywords.
+
+`MinionFaces.Build` reads rarity and printed Deathrattle, Trigger, Elusive and Immune from the card data.
+Silence suppresses printed abilities. Live marks depend on the tags available in the board snapshot or replay.
+Standard, Wild and Arena keep their attack and selection rings on the parent cell. Replays with sleep data can
+also show Zzz, with a localized description for screen readers. Dormant has its own keyword.
 
 ## Numbers
 
@@ -57,9 +63,13 @@ All in `src/Hearthpulse.{App,UI}/Assets/BgKeywords`, the same bytes in both UIs,
 `Loot_Hoarder_screenshot.jpg` (`--deathrattle <folder>`); the masks come from the frames. The client's own files (the
 Belwe font, the wind textures) and HearthSim's Joust sprites are not used (owner, 2026-12-05).
 
+The dragon in both finishes, two wind effects, ice, immunity, silence, Elusive and lightning are original
+drawings. Run `python tools/bgtokens/draw_token_effects.py` with `resvg-py==0.5.0` to regenerate the nine PNGs
+at three pixels per unit for both UIs. Reborn uses the existing wiki cut.
+
 ## Checks
 
 `TokenGeometryTests`, `TokenPortraitCacheTests`, `MinionTokenFrameTests`, `LobbyPopupTests` (Presentation.Tests);
 `StatNumberTests`, `LocBindingTests.BgBadges`, `BgBadgesMarkupTests`, `ThemeContrastTests` (Hearthpulse.Tests). Render
-group `bgtokens` draws `bg-tokens.png`, the sixteen cases at 120, 96 and 76 high; `lobbypopup` draws
+group `bgtokens` draws `bg-tokens.png`, the twenty-four cases at 120, 96 and 76 high; `lobbypopup` draws
 `overlay-popup-tokens-*`.

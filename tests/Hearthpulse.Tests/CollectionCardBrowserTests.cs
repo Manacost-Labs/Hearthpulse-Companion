@@ -73,6 +73,7 @@ public sealed class CollectionCardBrowserTests
         vm.SetCollection(CollectionPageFixture.Collection(full: true));
         Assert.Empty(vm.CollectionCardItems);
         Assert.Equal(Loc.T("CollectionPage.Cards.None"), vm.CollectionCardsNone);
+        Assert.Equal(string.Empty, vm.CollectionCardCount);
         vm.CollectionCardsAll = true;
         Assert.Equal(Loc.T("CollectionPage.Sum.Done"), vm.CollectionCardSum[0].Detail);
         Assert.Equal(Loc.T("CollectionPage.Sum.Done"), vm.CollectionCardSum[1].Value);

@@ -403,8 +403,9 @@
                               Margin="0,4,1,1" Focusable="False" />
                 <ProgressBar Style="{StaticResource FlatBar}" Value="{Binding CollectionCardSumFraction, Mode=OneWay}" Margin="0,-1,0,16" Opacity="{Binding CollectionArtOpacity}"
                              AutomationProperties.Name="{i:Loc CollectionPage.Cards.Sum.Owned}" Visibility="{Binding CollectionCardSum.Count, Converter={StaticResource Vis}}" />
-                <TextBlock x:Name="CardCount" Text="{Binding CollectionCardCount}" Style="{StaticResource Caption}" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite" />
-                <ContentControl x:Name="CardsNone" Style="{StaticResource EmptyState}" Tag="&#xF0232;" Content="{Binding CollectionCardsNone}"
+                <TextBlock x:Name="CardCount" Text="{Binding CollectionCardCount}" Style="{StaticResource Caption}" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"
+                           Visibility="{Binding CollectionCardCount, Converter={StaticResource Vis}}" />
+                <ContentControl x:Name="CardsNone" Style="{StaticResource EmptyState}" Tag="&#xF0232;" Content="{Binding CollectionCardsNone}" AutomationProperties.LiveSetting="Polite"
                                 Visibility="{Binding HasCollectionCardsNone, Converter={StaticResource Vis}}" />
                 <ItemsControl x:Name="CardGrid" ItemsSource="{Binding CollectionCardItems}" ItemTemplate="{StaticResource CollectionCardTile}" Margin="-8,0" Focusable="False">
                     <ItemsControl.ItemsPanel>

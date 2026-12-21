@@ -147,7 +147,7 @@ public sealed partial class MainViewModel
     /// <summary>The selection's cards owned, 0..1: the bar under the sum.</summary>
     public double CollectionCardSumFraction { get => _cardSumFraction; private set => Set(ref _cardSumFraction, value); }
 
-    /// <summary>How many cards are shown: "1 234 cards".</summary>
+    /// <summary>How many cards are shown: "1 234 cards"; empty when none is (<see cref="CollectionCardsNone"/> says so).</summary>
     public string CollectionCardCount { get => _cardCount; private set => Set(ref _cardCount, value); }
 
     /// <summary>The filters let no card through: what to do about it. Empty while cards are shown.</summary>
@@ -336,7 +336,7 @@ public sealed partial class MainViewModel
                 CardDustDetail(sum), Loc.T("CollectionPage.Cards.Sum.DustTip")),
         ];
         CollectionCardSumFraction = Fraction(sum.CardsOwned, sum.Cards);
-        CollectionCardCount = Loc.P("CollectionPage.Cards.Count", items.Count);
+        CollectionCardCount = items.Count == 0 ? string.Empty : Loc.P("CollectionPage.Cards.Count", items.Count);
         CollectionCardsNone = items.Count == 0 ? Loc.T("CollectionPage.Cards.None") : string.Empty;
         Raise(nameof(HasCollectionCardsNone));
         Raise(nameof(CollectionCardsFiltered));

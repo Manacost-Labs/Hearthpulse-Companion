@@ -223,7 +223,7 @@ public sealed partial class BattlegroundsTracker
 
         if (source.InHand)
         {
-            return (0, source.Controller == game.LocalPlayerId);
+            return (0, game.VisibleLocalHand(source));
         }
 
         if (source.IsMinion || IsTrinket(source) || source.CardType is "HERO_POWER" or "BATTLEGROUND_QUEST_REWARD")
@@ -288,7 +288,7 @@ public sealed partial class BattlegroundsTracker
             case GameTag.Zone when value == "PLAY":
                 RecordSummon(game, recorder, entity);
                 return;
-            case GameTag.Zone when value == "HAND" && entity.Controller == game.LocalPlayerId:
+            case GameTag.Zone when value == "HAND" && game.VisibleLocalHand(entity):
                 RecordHand(recorder, entity);
                 return;
             case GameTag.Damage when entity.InPlay:
@@ -300,7 +300,7 @@ public sealed partial class BattlegroundsTracker
 
                 return;
             case GameTag.Atk or GameTag.Health
-                when entity.InPlay || (entity.InHand && entity.Controller == game.LocalPlayerId):
+                when entity.InPlay || (entity.InHand && game.VisibleLocalHand(entity)):
             case GameTag.Taunt or GameTag.DivineShield or GameTag.Poisonous or GameTag.Venomous or GameTag.Reborn
                 or GameTag.Windfury or GameTag.MegaWindfury or GameTag.Stealth or GameTag.Resilient
                 when entity.InPlay:
@@ -325,7 +325,7 @@ public sealed partial class BattlegroundsTracker
         {
             RecordSummon(game, recorder, entity);
         }
-        else if (entity.InHand && entity.Controller == game.LocalPlayerId)
+        else if (entity.InHand && game.VisibleLocalHand(entity))
         {
             RecordHand(recorder, entity);
         }

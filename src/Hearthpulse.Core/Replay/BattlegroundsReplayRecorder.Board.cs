@@ -131,10 +131,9 @@ public sealed partial class BattlegroundsReplayRecorder
         var entry = line.ToString();
         if (_combat && game.IsDuos && side == 'L')
         {
-            if (_beforeDuoAttack && !game.FighterKnown && shown is { Zone: "PLAY", Type: "MINION" }
-                && !_ourCards.ContainsKey(entity.Id))
+            if (shown is { Zone: "PLAY", Type: "MINION" })
             {
-                RememberOpeningMinion(entity.Id, shown, entry);
+                if (!game.FighterKnown && !_ourCards.ContainsKey(entity.Id)) RememberOpeningMinion(entity.Id, shown, entry);
             }
             else
             {
@@ -172,7 +171,8 @@ public sealed partial class BattlegroundsReplayRecorder
 
         // Changing controller in combat is not a transfer. In particular a hero
         // handoff can move private slots before either the portrait or fighter changes.
-        if (!local && entity.Controller > 0 && (PrivateSlot(entity) || entity.CardType == "BATTLEGROUND_TRINKET"))
+        if (!local && entity.Controller > 0 && !_offer.Contains(entity.Id) && shown is not { Side: 'B' }
+            && (PrivateSlot(entity) || entity.CardType == "BATTLEGROUND_TRINKET"))
         {
             _partnerCards.Add(entity.Id);
         }
@@ -232,9 +232,22 @@ public sealed partial class BattlegroundsReplayRecorder
                 return '\0';
             }
 
-            // Summoning a minion makes only its time on the combat board public. Its earlier
-            // and later hand states remain private until a play or receipt in the tavern.
-            if (_unconfirmedHands.Contains(entity.Id) && !(_combat && zone == "PLAY" && entity.IsMinion)) return '\0';
+            // A summon is public even if its owner is still unknown or its hand was hidden.
+            // Only PLAY gets this exception. A partner's hand or panel never follows the minion.
+            if (game.IsDuos && _combat && zone == "PLAY" && type == "MINION")
+            {
+                if (seen is 'P' or 'L') return seen;
+                if (_ourCards.ContainsKey(entity.Id)) return 'L';
+                if (_partnerCards.Contains(entity.Id) || game.PartnerFighting)
+                {
+                    _partnerCards.Add(entity.Id);
+                    return 'P';
+                }
+
+                return 'L';
+            }
+
+            if (_unconfirmedHands.Contains(entity.Id) || (zone == "HAND" && !game.VisibleLocalHand(entity))) return '\0';
 
             if (game.IsDuos && WithholdFromLocalSide(game, entity, seen))
             {
@@ -243,7 +256,7 @@ public sealed partial class BattlegroundsReplayRecorder
                     _partnerCards.Add(entity.Id);
                 }
 
-                return _combat && zone == "PLAY" && type == "MINION" && (seen == 'P' || game.PartnerFighting) ? 'P' : '\0';
+                return '\0';
             }
 
             return zone switch

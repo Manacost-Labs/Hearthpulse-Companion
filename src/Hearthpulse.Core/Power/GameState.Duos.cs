@@ -9,6 +9,9 @@ public sealed partial class GameState
     private int _tavernAt = -1;
     private int _fighter;
     private int _announcedFighter;
+    private int _pendingPortrait;
+    private bool _duosCombat;
+    private Dictionary<int, string?>? _duosHand;
 
     internal Entity? LocalLobbyHero
     {
@@ -26,6 +29,46 @@ public sealed partial class GameState
     }
 
     private int TeammateId => LocalPlayerEntity?.GetInt(GameTag.BaconDuoTeammatePlayerId) ?? 0;
+
+    // Both boards temporarily use our controller in combat. A hand card seen in the tavern
+    // can return from SETASIDE unchanged. A new one needs a confirmed local fighter. Keep
+    // unknown ownership (null) through cleanup until a transfer in the tavern confirms it.
+    internal void NoteDuosHand(Entity entity, string? from = null)
+    {
+        if (!IsDuos || LocalPlayerId <= 0) return;
+        var changed = from is not (null or "" or "0");
+        // A controller change may happen in SETASIDE, before the move into HAND.
+        // Do not infer the original owner from the controller of that second event.
+        if (!entity.InHand && !(_duosCombat && changed)) return;
+        var hand = _duosHand ??= new();
+        var known = hand.TryGetValue(entity.Id, out var card);
+        if (entity.Controller != LocalPlayerId || (_duosCombat && changed))
+        {
+            hand[entity.Id] = null;
+        }
+        else if (!_duosCombat)
+        {
+            if (!known || card is not null || changed) hand[entity.Id] = entity.CardId;
+        }
+        else if (known ? card != entity.CardId : !LocalFighterConfirmed)
+        {
+            hand[entity.Id] = null;
+        }
+        else
+        {
+            hand[entity.Id] = entity.CardId;
+        }
+    }
+
+    internal bool VisibleLocalHand(Entity card)
+    {
+        if (card.Controller != LocalPlayerId) return false;
+        if (!IsDuos) return true;
+        if (_duosHand is null || !_duosHand.TryGetValue(card.Id, out var known)) return !_duosCombat;
+        // In the tavern CHANGE_ENTITY writes its new type before the reveal completes.
+        // Keep the replay id for a transformation of a known local card, never a hidden one.
+        return known is not null && (!_duosCombat || known == card.CardId);
+    }
 
     // PLAYER_ID is a lobby slot, which can differ from CONTROLLER. Only fall back to the latter for
     // recordings without an explicit slot.
@@ -90,7 +133,7 @@ public sealed partial class GameState
         && LocalPlayerEntity?.GetInt(GameTag.CurrentCombatPlayerId) == _fighter
         && LocalHero is { InPlay: true } hero && hero == _tavernHero && hero.GetInt(GameTag.PlayerId) == _fighter;
 
-    internal bool FighterKnown => _fighter > 0 || PartnerFighting;
+    internal bool FighterKnown => _pendingPortrait == 0 && (_fighter > 0 || PartnerFighting);
 
     // A combat portrait can change while the proposed target still belongs to the previous fighter.
     // The target tag inside this attack is evidence. A tag left on the game from an older attack is not.
@@ -159,13 +202,20 @@ public sealed partial class GameState
         {
             if (tag == GameTag.Turn)
             {
-                _announcedFighter = _fighter = 0;
-                if (Turn > 0 && Turn % 2 == 0) RememberTavernHero();
+                _pendingPortrait = _announcedFighter = _fighter = 0;
+                _duosCombat = Turn > 0 && Turn % 2 == 0;
+                if (_duosCombat) RememberTavernHero();
             }
             else if ((tag == GameTag.BoardVisualState && entity.GetInt(tag) == 2)
                 || (tag == GameTag.BaconInCombatPhase && entity.GetInt(tag) == 1))
             {
+                _duosCombat = true;
                 RememberTavernHero();
+            }
+            else if ((tag == GameTag.BoardVisualState && entity.GetInt(tag) == 1)
+                || (tag == GameTag.BaconInCombatPhase && entity.GetInt(tag) == 0))
+            {
+                _duosCombat = Turn > 0 && Turn % 2 == 0;
             }
 
             return;
@@ -182,14 +232,17 @@ public sealed partial class GameState
         if (tag == GameTag.CurrentCombatPlayerId && entity == local)
         {
             _announcedFighter = id = local.GetInt(tag);
+            if (id > 0) _pendingPortrait = 0;
             if (id > 0 && TeammateId <= 0 && id != LocalLobbyId) _fighter = 0;
         }
         else if (IsPortraitSignal(entity, tag) && LocalHero is { } hero)
         {
-            // Restoring our lobby slot or team is not a switch to our board. The tavern
-            // portrait can stay active until well after the partner's minions arrive.
-            if (hero == _tavernHero && tag != GameTag.HeroEntity) return;
+            // Team and slot tags can complete a pending portrait switch. They must never
+            // replay an old switch after the next combatant has already been announced.
+            if (tag == GameTag.HeroEntity) _pendingPortrait = hero.Id;
+            else if (_pendingPortrait != hero.Id || !hero.InPlay || entity.GetInt(tag) <= 0) return;
             id = hero == _tavernHero ? LocalLobbyId : hero.GetInt(GameTag.PlayerId);
+            if (id > 0 && id != _fighter) _fighter = 0;
         }
         else
         {
@@ -201,6 +254,7 @@ public sealed partial class GameState
             && current != _tavernHero && current.GetInt(GameTag.PlayerId) == id && OnOurTeam(current)))
         {
             _fighter = id;
+            _pendingPortrait = 0;
         }
     }
 }

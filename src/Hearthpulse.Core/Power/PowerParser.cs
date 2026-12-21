@@ -387,11 +387,13 @@ public sealed partial class PowerParser
             entity.NoteZoneEntry(game);
 
             game.TryResolveLocalPlayer();
+            if (entity.InHand) game.NoteDuosHand(entity);
             foreach (var listener in _listeners) listener.OnEntityCreated(game, entity);
         }
         else if (revealed)
         {
             game.TryResolveLocalPlayer();
+            if (entity.InHand) game.NoteDuosHand(entity);
             foreach (var listener in _listeners) listener.OnEntityRevealed(game, entity);
         }
     }
@@ -424,6 +426,11 @@ public sealed partial class PowerParser
             or GameTag.BaconDuoTeamId or GameTag.BaconDuoTeammatePlayerId)
         {
             game.NoteDuosTag(entity, tag);
+        }
+
+        if (tag == GameTag.Controller || (tag == GameTag.Zone && entity.InHand))
+        {
+            game.NoteDuosHand(entity, tag == GameTag.Controller ? previous : null);
         }
 
         foreach (var listener in _listeners) listener.OnTagChanged(game, entity, tag, previous, value);

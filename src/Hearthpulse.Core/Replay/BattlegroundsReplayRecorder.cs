@@ -134,7 +134,6 @@ public sealed partial class BattlegroundsReplayRecorder
     private readonly HashSet<int> _waitingForFighter = new();
     private readonly HashSet<int> _partnerCards = new();
     private readonly HashSet<int> _unconfirmedHands = new();
-    private bool _beforeDuoAttack;
     private int _lastDuoFight;
     private HeroAttack? _heroAttack;
     private string? _fightResult;
@@ -199,7 +198,6 @@ public sealed partial class BattlegroundsReplayRecorder
         _partnerCards.Clear();
         _unconfirmedHands.Clear();
         ClearOpeningBoard();
-        _beforeDuoAttack = false;
         _lastDuoFight = 0;
         _heroSlots.Clear();
         _game = null;
@@ -353,13 +351,6 @@ public sealed partial class BattlegroundsReplayRecorder
         {
             // A player's play or move is never nested.
             TopLevel(game);
-        }
-
-        if (_combat && _beforeDuoAttack && blockType == "ATTACK")
-        {
-            // With no fighter signal, use the public board under the active portrait at the first attack.
-            _beforeDuoAttack = false;
-            ResolveOpeningBoard(game);
         }
 
         if (_combat && blockType == "ATTACK" && source is { CardType: "HERO" } hero && TeamAttacker(game, hero) is { } ours)

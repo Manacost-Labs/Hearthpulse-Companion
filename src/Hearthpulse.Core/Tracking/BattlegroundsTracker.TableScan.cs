@@ -61,7 +61,7 @@ public sealed partial class BattlegroundsTracker
                 var inPlay = zone == "PLAY";
                 if (controller == local)
                 {
-                    if (zone == "HAND")
+                    if (zone == "HAND" && game.VisibleLocalHand(e))
                     {
                         scan.LocalHand.Add(e);
                     }

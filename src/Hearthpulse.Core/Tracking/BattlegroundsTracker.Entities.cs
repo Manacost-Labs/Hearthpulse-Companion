@@ -282,7 +282,7 @@ public sealed partial class BattlegroundsTracker
         var hand = isOpponent
             ? Array.Empty<SimMinion>()
             : game.Controlled(controller, "HAND")
-                .Where(e => e.IsMinion && e.CardId.Length > 0 && !SummonedFromHandThisCombat(e, enchantments))
+                .Where(e => e.IsMinion && e.CardId.Length > 0 && game.VisibleLocalHand(e) && !SummonedFromHandThisCombat(e, enchantments))
                 .OrderBy(e => e.ZonePosition)
                 .Select(e => ToSim(e, isOpponent: false, enchantments, game.BattlegroundsTurn) with { HasUnsimulatedEffect = false })
                 .ToArray();

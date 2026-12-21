@@ -4,9 +4,9 @@ namespace Hearthpulse.Core.Replay;
 
 public sealed partial class BattlegroundsReplayRecorder
 {
-    // At the start of a Duos fight the client can show minions before it identifies the fighter.
-    // These are public PLAY events. Record them in their original steps, including summons that
-    // die before the first attack. Only the side of those specific entries may still change.
+    // The client can identify a Duos fighter after the first attack or during the handoff.
+    // Preserve public summons and deaths in their original steps. A fighter signal may change
+    // their side. Neither a visible attack nor its side identifies the owner of a private hand.
     private readonly Dictionary<int, Shown> _openingMinions = new();
     private readonly HashSet<string> _openingLines = new(ReferenceEqualityComparer.Instance);
     private int _openingStart;
@@ -41,7 +41,6 @@ public sealed partial class BattlegroundsReplayRecorder
             if (partner) _partnerCards.Add(id);
             if (_shown.GetValueOrDefault(id) != shown || shown is not { Side: 'L', Zone: "PLAY", Type: "MINION" }) continue;
             if (partner) shown.Side = 'P';
-            else _ourCards[id] = (shown.Card, shown.Type);
         }
 
         ClearOpeningBoard();

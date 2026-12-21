@@ -190,7 +190,6 @@ public sealed partial class BattlegroundsReplayRecorder
         NoteOwnHero(game);
         if (game.IsDuos)
         {
-            _beforeDuoAttack = true;
             _lastDuoFight = game.BattlegroundsTurn;
             foreach (var (id, card) in _shown)
             {
@@ -244,8 +243,10 @@ public sealed partial class BattlegroundsReplayRecorder
 
         ResolveOpeningBoard(game);
         EndStep(game);
-        // Without a hero attack nobody was left standing (a tie), unless our hero lost health some other way.
-        var taken = _fightResult is null ? Math.Max(0, _localHeroAtStart - Durability(OwnHero(game))) : _taken;
+        // A Duos attack can finish on a temporary portrait before the shared damage lands.
+        // Count that hit just once and only up to the end of this combat, as in match history.
+        var taken = _fightResult is null || (game.IsDuos && _fightResult == "LOSS")
+            ? Math.Max(_taken, _localHeroAtStart - Durability(OwnHero(game))) : _taken;
         var result = _fightResult ?? (taken > 0 ? "LOSS" : "TIE");
         if (_combatSteps == 0)
         {

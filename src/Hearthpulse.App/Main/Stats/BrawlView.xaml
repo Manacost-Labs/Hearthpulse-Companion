@@ -75,7 +75,7 @@
                                 AutomationProperties.Name="{Binding CopyAutomationName}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding ButtonGlyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}"
-                                           VerticalAlignment="Center" Margin="0,0,8,0" />
+                                           Foreground="{StaticResource OnAccent}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <TextBlock Text="{Binding ButtonText}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
@@ -98,10 +98,10 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <c:Ornament Text="{i:Loc Brawl.Week.Eyebrow}" Icon="&#xF04E6;" Size="13" Margin="0,0,0,2"
                                     Visibility="{Binding BrawlHasNamedTitle, Converter={StaticResource Vis}}" />
-                        <TextBlock x:Name="WeekTitle" Text="{Binding BrawlWeekTitle}" FontSize="{StaticResource FontSizeHeadline}" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding BrawlWeekTitle}" FontSize="{StaticResource FontSizeHeadline}" FontWeight="SemiBold"
                                    TextWrapping="Wrap" />
                     </StackPanel>
-                    <Border x:Name="EndsPill" Grid.Column="2" Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}"
+                    <Border Grid.Column="2" Background="{StaticResource GrooveFill}" BorderBrush="{StaticResource GrooveEdge}"
                             BorderThickness="1" CornerRadius="{StaticResource RadiusPill}" Padding="12,4" Margin="12,0,0,0" VerticalAlignment="Center"
                             Visibility="{Binding BrawlHasEnds, Converter={StaticResource Vis}}">
                         <StackPanel Orientation="Horizontal">
@@ -134,7 +134,7 @@
         <Border x:Name="ArticleDecksCard" Style="{StaticResource Card}" Margin="0,0,0,24"
                 Visibility="{Binding BrawlDecksCardShown, Converter={StaticResource Vis}}">
             <StackPanel>
-                <StackPanel x:Name="ArticleSection" Visibility="{Binding BrawlArticleShown, Converter={StaticResource Vis}}">
+                <StackPanel Visibility="{Binding BrawlArticleShown, Converter={StaticResource Vis}}">
                     <c:Ornament Text="{i:Loc Brawl.Article.Title}" Icon="&#xF0219;" Size="13" Margin="0,0,0,12" />
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -170,7 +170,7 @@
                     <Border Height="1" Background="{StaticResource CardEdge}" Margin="0,16,0,16" />
                 </StackPanel>
 
-                <StackPanel x:Name="DecksSection">
+                <StackPanel>
                     <c:Ornament Text="{i:Loc Brawl.Decks.Title}" Icon="&#xF018F;" Size="13" Margin="0,0,0,8"
                                 Visibility="{Binding BrawlArticleShown, Converter={StaticResource Vis}, ConverterParameter=!}" />
                     <TextBlock Text="{i:Loc Brawl.Decks.Title}" Style="{StaticResource Label}" Margin="0,0,0,8"
@@ -217,7 +217,7 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="ClassesCard" Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+            <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
                 <StackPanel>
                     <c:Ornament Text="{i:Loc Brawl.Classes}" Icon="&#xF0127;" Size="13" Margin="0,0,0,8" />
                     <TextBlock Text="{Binding BrawlClassesNote}" Style="{StaticResource CardNote}"

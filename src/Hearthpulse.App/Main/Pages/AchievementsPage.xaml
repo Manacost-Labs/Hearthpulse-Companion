@@ -176,7 +176,7 @@
     </UserControl.Resources>
     <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="40,0,40,120">
-            <c:PageBanner x:Name="Banner" Title="{i:Loc Achievements.Title}" Subtitle="{i:Loc Banner.Achievements.Subtitle}" Margin="0,0,0,24" />
+            <c:PageBanner Title="{i:Loc Achievements.Title}" Subtitle="{i:Loc Banner.Achievements.Subtitle}" Margin="0,0,0,24" />
 
             <ContentControl x:Name="StatusLine" Content="{Binding AchievementsStatusLine}" ContentTemplate="{StaticResource LibraryStatusLine}" Focusable="False"
                             IsTabStop="False" Visibility="{Binding AchievementsStatusLine, Converter={StaticResource Vis}}" />
@@ -195,7 +195,7 @@
                             <Image DockPanel.Dock="Left" Source="/Hearthpulse;component/Assets/ModeIcons/mode-achievements.png" Style="{StaticResource ModeArt}" Width="40" Height="40"
                                    Margin="0,0,12,0" />
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                                <TextBlock x:Name="PointsEarned" Text="{Binding AchievementSummary.Points}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"
+                                <TextBlock Text="{Binding AchievementSummary.Points}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"
                                            FontSize="{StaticResource FontSizeHeadline}" Foreground="{StaticResource StatText}" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding AchievementSummary.Of}" Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>

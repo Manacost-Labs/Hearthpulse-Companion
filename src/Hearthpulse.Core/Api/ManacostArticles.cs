@@ -358,10 +358,10 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
     /// <summary>WordPress posts (<c>title.rendered</c>, <c>excerpt.rendered</c>, <c>content.rendered</c>, <c>date</c>, <c>link</c>, <c>featured_media</c>); posts off the site are dropped.</summary>
     internal static List<(ManacostArticle Article, int Media)> ParsePosts(JsonElement root)
     {
-        var result = new List<(ManacostArticle, int)>();
+        var posts = new List<(ManacostArticle, int)>();
         if (root.ValueKind != JsonValueKind.Array)
         {
-            return result;
+            return posts;
         }
 
         foreach (var post in root.EnumerateArray())
@@ -388,10 +388,10 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
                 TwoWeeks = twoWeeks,
                 Decks = decks,
             };
-            result.Add((article, media));
+            posts.Add((article, media));
         }
 
-        return result;
+        return posts;
     }
 
     /// <summary>The cover in a mid size (<c>medium_large</c>, else <c>medium</c>), never the original; null when it is off the site.</summary>
@@ -592,10 +592,15 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
 
             foreach (Match li in ListItems.Matches(ul.Groups[1].Value))
             {
-                var item = Plain(li.Groups[1].Value).TrimEnd(';', ' ');
+                var item = NormalizePunctuation(Plain(li.Groups[1].Value).TrimEnd(';', ' '));
                 if (item.Length < 8 || IsPromoLine(item) || IsCardListLine(item))
                 {
                     continue;
+                }
+
+                if (char.IsLower(item[0]))
+                {
+                    item = char.ToUpper(item[0], CultureInfo.InvariantCulture) + item[1..];
                 }
 
                 bullets.Add(CutPlain(item, MaxRuleBullet));
@@ -616,7 +621,7 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
 
     private static List<ManacostDeck> ParseDecks(string cleanedHtml)
     {
-        var result = new List<ManacostDeck>();
+        var decks = new List<ManacostDeck>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var prevEnd = 0;
         foreach (Match m in DataCodes.Matches(cleanedHtml))
@@ -635,15 +640,20 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
             var title = LastMatchText(DataTitles, slice) ?? LastHeadingText(slice) ?? string.Empty;
             var slug = LastMatchText(DataClasses, slice);
             var playerClass = HeroClassFromDbfId(decoded.HeroDbfIds.FirstOrDefault()) ?? ClassFromSlugOrText(slug, title);
-            result.Add(new ManacostDeck(title, playerClass, decoded.Format, decoded.CardCount, decoded.Code));
-            if (result.Count >= MaxPostDecks)
+            decks.Add(new ManacostDeck(title, playerClass, decoded.Format, decoded.CardCount, decoded.Code));
+            if (decks.Count >= MaxPostDecks)
             {
                 break;
             }
         }
 
-        return result;
+        return decks;
     }
+
+    private static string NormalizePunctuation(string text) =>
+        text.Replace(" :", ":", StringComparison.Ordinal)
+            .Replace(" ,", ",", StringComparison.Ordinal)
+            .Replace(" ;", ";", StringComparison.Ordinal);
 
     private static string? LastMatchText(Regex regex, string slice)
     {

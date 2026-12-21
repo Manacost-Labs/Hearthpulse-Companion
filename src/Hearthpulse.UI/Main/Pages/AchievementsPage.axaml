@@ -17,7 +17,7 @@
             </ResourceDictionary.MergedDictionaries>
 
             <DataTemplate x:Key="AchievementStar" x:DataType="m:AchievementRow">
-                <Button Name="Star" Classes="icon star" Classes.tracked="{Binding Tracked}" Content="{Binding StarGlyph}" VerticalAlignment="Center"
+                <Button Classes="icon star" Classes.tracked="{Binding Tracked}" Content="{Binding StarGlyph}" VerticalAlignment="Center"
                         Command="{Binding $parent[pg:AchievementsPage].((m:MainViewModel)DataContext).ToggleAchievementStar}" CommandParameter="{Binding Key}"
                         IsEnabled="{Binding StarEnabled}" IsVisible="{Binding CanStar}" ToolTip.Tip="{Binding StarTip}" ToolTip.ShowOnDisabled="True"
                         AutomationProperties.Name="{Binding StarName}" Click="OnStar" />
@@ -101,15 +101,36 @@
             <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
         </Style>
         <Style Selector="Grid.achToolbar > Panel.achSearch">
-            <Setter Property="Grid.Column" Value="2" />
-            <Setter Property="MinWidth" Value="220" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="280" />
+            <Setter Property="Margin" Value="16,0,0,0" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.achToolbar > Border.achFilterBar">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
         <Style Selector="m|MainView.compact Grid.achToolbar > Panel.achSearch">
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="Grid.Column" Value="0" />
-            <Setter Property="Grid.ColumnSpan" Value="3" />
-            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Width" Value="NaN" />
             <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <Style Selector="Grid.catGrid > WrapPanel.catMain">
+            <Setter Property="Grid.Column" Value="2" />
+        </Style>
+        <Style Selector="Grid.catGrid > TextBlock.catFraction">
+            <Setter Property="Grid.Column" Value="4" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.catGrid > WrapPanel.catMain">
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.catGrid > TextBlock.catFraction">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,2,0,0" />
         </Style>
         <Style Selector="Grid.summaryHead > StackPanel.summaryPoints">
             <Setter Property="Grid.Column" Value="2" />
@@ -141,7 +162,7 @@
             <Setter Property="Height" Value="72" />
         </Style>
         <Style Selector="m|MainView.compact Grid.achSection, m|MainView.compact Border.achRow">
-            <Setter Property="Height" Value="84" />
+            <Setter Property="Height" Value="92" />
         </Style>
         <Style Selector="Border.achRow.closeRow">
             <Setter Property="Background" Value="{StaticResource AccentSoft}" />
@@ -189,7 +210,7 @@
     </UserControl.Styles>
     <ScrollViewer Name="Scroller" Classes="page" VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <c:PageBanner Name="Banner" Title="{i:Loc Achievements.Title}" Subtitle="{i:Loc Banner.Achievements.Subtitle}" Margin="0,0,0,24" />
+            <c:PageBanner Title="{i:Loc Achievements.Title}" Subtitle="{i:Loc Banner.Achievements.Subtitle}" Margin="0,0,0,24" />
 
             <ContentControl Name="StatusLine" Content="{Binding AchievementsStatusLine}" ContentTemplate="{StaticResource LibraryStatusLine}" Focusable="False"
                             IsVisible="{Binding AchievementsStatusLine, Converter={StaticResource Truthy}}" />
@@ -212,7 +233,7 @@
                                 <TextBlock Text="{Binding AchievementSummary.CompletedShareText}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" Margin="4,0,0,0" />
                             </WrapPanel>
                             <StackPanel Classes="summaryPoints" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Name="PointsEarned" Text="{Binding AchievementSummary.Points}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold"
+                                <TextBlock Text="{Binding AchievementSummary.Points}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold"
                                            FontSize="{StaticResource FontSizeHeadline}" Foreground="{StaticResource StatText}" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding AchievementSummary.Of}" Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
@@ -225,15 +246,15 @@
                                             Command="{Binding $parent[pg:AchievementsPage].((m:MainViewModel)DataContext).ShowAchievementCategory}" CommandParameter="{Binding Key}"
                                             Click="OnCategory" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{i:Loc Achievements.Category.Tip}">
                                         <Border Classes="row archetype" Classes.selected="{Binding IsSelected}">
-                                            <Grid ColumnDefinitions="28,8,*,16,Auto" RowDefinitions="Auto,Auto">
-                                                <Image Grid.RowSpan="2" Source="{Binding Art, Converter={StaticResource ModeArtImage}}" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
+                                            <Grid Classes="catGrid" ColumnDefinitions="28,8,*,16,Auto" RowDefinitions="Auto,Auto,Auto">
+                                                <Image Grid.RowSpan="3" Source="{Binding Art, Converter={StaticResource ModeArtImage}}" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
                                                        Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="{Binding GraphicsOpacity}" />
-                                                <WrapPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <WrapPanel Classes="catMain" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0" />
                                                     <TextBlock Text="{Binding Line}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
                                                 </WrapPanel>
-                                                <TextBlock Grid.Column="4" Text="{Binding Fraction}" Classes="label tabular" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                                                <ProgressBar Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="3" Classes="flat fill" Height="4" MinHeight="4" Margin="0,4,0,0"
+                                                <TextBlock Text="{Binding Fraction}" Classes="label tabular catFraction" VerticalAlignment="Center" />
+                                                <ProgressBar Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Classes="flat fill" Height="4" MinHeight="4" Margin="0,4,0,0"
                                                              Value="{Binding Share}" Opacity="{Binding GraphicsOpacity}" />
                                             </Grid>
                                         </Border>
@@ -263,8 +284,8 @@
                             <TextBlock Grid.Column="1" Text="{Binding AchievementBrowseCount}" Classes="caption tabular" VerticalAlignment="Center"
                                        IsVisible="{Binding AchievementBrowseCount, Converter={StaticResource Truthy}}" />
                         </Grid>
-                        <Grid Classes="achToolbar" ColumnDefinitions="Auto,16,*" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
-                            <Border Classes="segmentBar" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        <Grid Classes="achToolbar" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
+                            <Border Classes="segmentBar achFilterBar" HorizontalAlignment="Left" VerticalAlignment="Center"
                                     AutomationProperties.Name="{i:Loc Achievements.Filter.Label}">
                                 <ItemsControl ItemsSource="{Binding AchievementFilters}">
                                     <ItemsControl.ItemsPanel>
@@ -374,11 +395,13 @@
                                                     <ContentControl Grid.RowSpan="2" Content="{Binding}" ContentTemplate="{StaticResource AchievementStar}" Focusable="False" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="2" Classes="browseText" VerticalAlignment="Center">
                                                         <DockPanel>
-                                                            <Border DockPanel.Dock="Right" CornerRadius="{StaticResource RadiusSmall}" Padding="8,1" Margin="8,0,0,0"
-                                                                    Background="{StaticResource AccentContainer}" VerticalAlignment="Center" IsVisible="{Binding IsCloseToDone}">
-                                                                <TextBlock Text="{i:Loc Achievements.CloseBadge}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold"
-                                                                           Foreground="{StaticResource OnAccentContainer}" />
-                                                            </Border>
+                                                            <Panel DockPanel.Dock="Right" Classes="wide">
+                                                                <Border CornerRadius="{StaticResource RadiusSmall}" Padding="8,1" Margin="8,0,0,0"
+                                                                        Background="{StaticResource AccentContainer}" VerticalAlignment="Center" IsVisible="{Binding IsCloseToDone}">
+                                                                    <TextBlock Text="{i:Loc Achievements.CloseBadge}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold"
+                                                                               Foreground="{StaticResource OnAccentContainer}" />
+                                                                </Border>
+                                                            </Panel>
                                                             <TextBlock Text="{Binding Title}" Classes="chainName" Classes.muted="{Binding CalmTitle}" />
                                                         </DockPanel>
                                                         <TextBlock Text="{Binding Description}" Classes="caption browseDesc" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />

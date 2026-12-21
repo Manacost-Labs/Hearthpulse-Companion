@@ -75,7 +75,7 @@ public sealed partial class HearthpulseData
             : default;
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        var result = new List<BrawlDeckStat>();
+        var parsedDecks = new List<BrawlDeckStat>();
         foreach (var item in Items(listElement))
         {
             var rawCode = (Str(item, "deck_code") ?? Str(item, "deckstring") ?? Str(item, "code") ?? string.Empty).Trim();
@@ -93,10 +93,10 @@ public sealed partial class HearthpulseData
             var games = Math.Max(0, (int)(Num(item, "games") ?? 0));
             var rawRate = Num(item, "win_rate") ?? Num(item, "winrate");
             double? winRate = rawRate is { } rate ? (rate > 1 ? rate / 100.0 : rate) : null;
-            result.Add(new BrawlDeckStat(title, playerClass, decoded.Code, winRate, games, decoded.CardCount));
+            parsedDecks.Add(new BrawlDeckStat(title, playerClass, decoded.Code, winRate, games, decoded.CardCount));
         }
 
-        return [.. result.OrderByDescending(d => d.Games).ThenByDescending(d => d.WinRate ?? 0)];
+        return [.. parsedDecks.OrderByDescending(d => d.Games).ThenByDescending(d => d.WinRate ?? 0)];
     }
 
     internal static string CleanBrawlDeckTitle(string title)

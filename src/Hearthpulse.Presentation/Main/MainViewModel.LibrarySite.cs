@@ -361,6 +361,7 @@ public sealed partial class MainViewModel
     {
         var cards = _cards;
         var files = LibraryFiles;
+        Library.Noted(Loc.T("Library.Sharing"));
         var path = await Task.Run(() => files.ShareCopy(shelf, name, cards)).ConfigureAwait(true);
         if (path is null)
         {

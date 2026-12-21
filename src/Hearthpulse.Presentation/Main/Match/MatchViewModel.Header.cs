@@ -152,7 +152,7 @@ public sealed partial class MatchViewModel
 
     public string HeaderStarLabel => Loc.T(HeaderStarred ? "Match.Tool.Starred" : "Match.Tool.Star");
 
-    public string HeaderStarTip => _headerCard is { HasReplay: true } card ? card.StarTip : Loc.T("Match.Tool.NoFile");
+    public string HeaderStarTip => ShowHeaderActions && _headerCard is { } card ? card.StarTip : Loc.T("Match.Tool.NoFile");
 
     public bool CanShareHeader => ShowHeaderActions;
 
@@ -164,7 +164,7 @@ public sealed partial class MatchViewModel
     public string HeaderOpenLabel => Loc.T(HeaderCard is { SiteWork: SiteWork.Uploading } ? "Match.Tool.Cancel" : "Match.Tool.Open");
 
     public string HeaderOpenTip => ShowHeaderBrowser ? HeaderBrowserTip
-        : Loc.T(_headerCard is { HasReplay: true } ? "Match.Tool.OpenImported" : "Match.Tool.NoFile");
+        : Loc.T(ShowHeaderActions ? "Match.Tool.OpenImported" : "Match.Tool.NoFile");
 
     // ----- The game on the hearthpulse.net profile -----
 

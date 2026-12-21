@@ -191,8 +191,14 @@ public sealed partial class MainViewModel
         MatchPage.SetFights(fights, cards, Background);
         _openMatchHero = page.Header.Local.HeroCardId;
         RaisePageHero();
-        var (replay, card, built) = MatchReplayOf(key);
-        MatchPage.SetReplay(replay, card, _history);
+        var (replay, card, built) = MatchReplayOf(key, page.Game);
+        // The shelf can still be reading headers when the page has already loaded the recording.
+        if (card is not null)
+        {
+            card.HasReplay = page.Missing is null;
+        }
+
+        MatchPage.SetReplay(page.Missing is null ? replay : null, card, _history);
         var (shelf3D, file3D) = Replay3DFileOf(key, replay);
         MatchPage.SetReplay3D(shelf3D, file3D);
         RefreshMatchProfile();
@@ -210,13 +216,12 @@ public sealed partial class MainViewModel
     {
         var files = LibraryFiles;
         var uploads = LibraryUploads;
-        var (hasReplay, starred) = await Background.RunAsync(() =>
+        var starred = await Background.RunAsync(() =>
         {
             var saved = files.SavedNames().Contains(file);
             uploads.All();
-            return (saved || files.Header(Core.Replay.ReplayShelf.Recent, file) is not null, saved);
+            return saved;
         }).ConfigureAwait(true);
-        card.HasReplay = hasReplay;
         card.Starred = starred;
         card.SiteUrl = SiteUrlOf(LibraryLinks(), card);
     }
@@ -226,7 +231,7 @@ public sealed partial class MainViewModel
     /// Share): a History game's file, or a Saved or Imported file opened without a History row.
     /// </summary>
     /// <returns>Built: the card was made here, not found among the library's (its file and star are still to read).</returns>
-    private (string? Replay, LibraryCard? Card, bool Built) MatchReplayOf(string key)
+    private (string? Replay, LibraryCard? Card, bool Built) MatchReplayOf(string key, Core.Data.GameRecord game)
     {
         if (key.StartsWith(Core.Replay.MatchPage.FileKeyPrefix, StringComparison.Ordinal))
         {
@@ -238,15 +243,15 @@ public sealed partial class MainViewModel
             }
 
             var name = rest[(slash + 1)..];
-            return (name, Library.AllCards.FirstOrDefault(c => c.FileName == name && c.HistoryKey is null), false);
+            return (name, Library.AllCards.FirstOrDefault(c => c.FileName == name && c.HistoryKey is null && c.Shelf.ToString() == rest[..slash]), false);
         }
 
-        if (_history.Game(key) is not { Replay: { Length: > 0 } replay } game)
+        if (game.Replay is not { Length: > 0 } replay)
         {
             return (null, null, false);
         }
 
-        return Library.AllCards.FirstOrDefault(c => c.HistoryKey == key) is { } card
+        return Library.AllCards.FirstOrDefault(c => c.HistoryKey == key && c.FileName == replay) is { } card
             ? (replay, card, false)
             : (replay, LibraryCardOf(game, Core.Replay.ReplayShelf.Recent, replay, key), true);
     }

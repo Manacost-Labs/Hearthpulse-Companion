@@ -20,7 +20,7 @@ public sealed partial class MatchViewModel
     private RelayCommand? _viewHeaderInBrowser;
 
     /// <summary>Only the player's own game with its replay file goes to the site (not an imported one), as in the library.</summary>
-    public bool ShowHeaderBrowser => HeaderCard is { CanUpload: true };
+    public bool ShowHeaderBrowser => ShowHeaderActions && HeaderCard is { CanUpload: true };
 
     /// <summary>mdi-open-in-new, or mdi-close while the game goes up (the button then cancels it).</summary>
     public string HeaderBrowserGlyph => HeaderCard is { SiteWork: SiteWork.Uploading } ? "\U000F0156" : "\U000F03CC";

@@ -42,7 +42,17 @@ public sealed partial class ReplayLibraryViewModel
         RevealInShell(file);
     }
 
-    internal void RequestShare(string path) => ShareFileRequested?.Invoke(path);
+    internal void RequestShare(string path)
+    {
+        if (ShareFileRequested is { } copy)
+        {
+            copy(path);
+        }
+        else
+        {
+            ShareDone(copied: false);
+        }
+    }
 
     /// <summary>The view should put this link on the clipboard (an uploaded replay).</summary>
     public event Action<string>? CopyLinkRequested;

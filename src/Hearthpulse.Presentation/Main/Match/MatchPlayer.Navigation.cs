@@ -263,11 +263,11 @@ public sealed partial class MatchViewModel
     public RelayCommand CancelHeader => _cancelHeader ??= new RelayCommand(() => _owner.Library.Cancel.Execute(_headerCard));
 
     /// <summary>The header's star and Share show: the game's replay file is there.</summary>
-    public bool ShowHeaderActions => _headerCard is { HasReplay: true };
+    public bool ShowHeaderActions => _page?.Missing is null && _headerCard is { HasReplay: true };
 
     public RelayCommand ToggleHeaderStar => _toggleHeaderStar ??= new RelayCommand(() =>
     {
-        if (_headerCard is { } card)
+        if (ShowHeaderActions && _headerCard is { } card)
         {
             ClearHeaderStatus();
             MirrorLibraryStatus();
@@ -277,7 +277,7 @@ public sealed partial class MatchViewModel
 
     public RelayCommand ShareHeader => _shareHeader ??= new RelayCommand(() =>
     {
-        if (_headerCard is { } card)
+        if (ShowHeaderActions && _headerCard is { } card)
         {
             ClearHeaderStatus();
             MirrorLibraryStatus();

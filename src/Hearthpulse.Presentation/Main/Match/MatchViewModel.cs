@@ -167,6 +167,12 @@ public sealed partial class MatchViewModel : Observable
     /// <summary>The Replay tab exists: a Constructed replay or a Battlegrounds step-by-step one.</summary>
     public bool HasPlayer => IsConstructed || HasBattlegroundsSteps;
 
+    public bool ShowBgTabs => _page is { IsBattlegrounds: true };
+
+    public string? TabTip => _page?.Missing;
+
+    public string? BgReplayTip => TabTip ?? (HasBattlegroundsSteps ? null : Loc.T("Match.Player.BgOldFile"));
+
     public bool ShowOpponent => _page is { IsBattlegrounds: false };
 
     public string Tab
@@ -584,6 +590,9 @@ public sealed partial class MatchViewModel : Observable
     {
         Raise(nameof(HasBattlegroundsSteps));
         Raise(nameof(HasPlayer));
+        Raise(nameof(ShowBgTabs));
+        Raise(nameof(TabTip));
+        Raise(nameof(BgReplayTip));
         Raise(nameof(ShowReplay));
         Raise(nameof(ShowConstructedTable));
         Raise(nameof(ShowBattlegroundsTable));

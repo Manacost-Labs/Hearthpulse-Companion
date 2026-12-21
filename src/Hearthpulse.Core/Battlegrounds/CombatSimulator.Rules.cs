@@ -22,7 +22,7 @@ public sealed partial record SimMinion
         Enchantments.Contains("BG26_149e") && !Enchantments.Contains("BG32_172e") && !Enchantments.Contains("BG32_172_Ge")
             ? "BG32_172e" : null;
 
-    /// <summary>Putricide's Creation: the other part's dbf id. CardId identifies the part with the combat effect.</summary>
+    /// <summary>Putricide's Creation: the second part's dbf id. CardId identifies the first part.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int CreationPart { get; init; }
 

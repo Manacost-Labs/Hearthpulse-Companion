@@ -24,7 +24,7 @@ internal sealed class Festergut : CombatEffect
     }
 }
 
-/// <summary>The first part supplies the combat effect. Both contribute stats, tribes and keywords.
+/// <summary>The first part supplies the card id, the second may add a Battlecry. Both contribute stats, tribes and keywords.
 /// The two offers are tier limited. Assumptions and logs are in docs/bg-sim-calibration.md.</summary>
 internal static partial class UndeadCreationPool
 {

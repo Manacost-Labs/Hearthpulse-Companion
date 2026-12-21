@@ -57,6 +57,7 @@ public sealed class GeneratedPoolsTests
             var second = Cards.Value.Get(creation.CreationPart);
             Assert.NotNull(first);
             Assert.NotNull(second);
+            Assert.DoesNotContain("DEATHRATTLE", second.Mechanics);
             Assert.False(creation.Golden);
             Assert.Equal((first.Attack + second.Attack, first.Health + second.Health, Math.Max(first.TechLevel, second.TechLevel)),
                 (creation.Attack, creation.Health, creation.TechLevel));
@@ -70,6 +71,22 @@ public sealed class GeneratedPoolsTests
         {
             Assert.Equal(all.Where(c => c.TechLevel <= tier), UndeadCreationPool.ForTier(tier));
         }
+    }
+
+    [Theory]
+    [InlineData(98735, "Swap the Attack and Health of a minion.")]
+    [InlineData(99578, "Give a friendly minion +1/+1.")]
+    [InlineData(113913, "Summon a 1/1 Skeleton.")]
+    [InlineData(134593, "Get an Unholy Ritual.")]
+    [InlineData(99201, "Summon two 1/1 Skeletons.")]
+    [InlineData(99161, "Give adjacent minions +2 Health.")]
+    [InlineData(95253, "Give an Undead +2/+7.")]
+    public void The_seven_secondary_battlecries_match_the_printed_cards(int dbfId, string text)
+    {
+        var card = Cards.Value.Get(dbfId);
+        Assert.NotNull(card);
+        Assert.Contains("BATTLECRY", card.Mechanics);
+        Assert.EndsWith(text, card.Text, StringComparison.Ordinal);
     }
 
     [Theory]

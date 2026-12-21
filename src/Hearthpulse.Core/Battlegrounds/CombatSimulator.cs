@@ -404,7 +404,7 @@ public static partial class CombatSimulator
     /// the card data has a row, so an unknown one is newer than the data) or whose effect lacks a captured value.
     /// </summary>
     private static int Unsimulated(SimSide side, bool isOpponent, EffectRegistry effects) =>
-        side.Minions.Count(m => m.HasUnsimulatedEffect || LacksInput(side, m, isOpponent, effects))
+        side.Minions.Count(m => MinionReason(side, m, isOpponent, effects) is not null)
         + side.Extras.Count(id => ExtraReason(side, id, isOpponent, effects) is not null)
         + side.Secrets.Count(id => ExtraReason(side, id, isOpponent, effects) is not null)
         + (side.Teammate is { } teammate ? Unsimulated(teammate, isOpponent, effects) : 0);
@@ -419,13 +419,9 @@ public static partial class CombatSimulator
         var items = new List<UnsimulatedItem>();
         foreach (var m in side.Minions)
         {
-            if (m.HasUnsimulatedEffect)
+            if (MinionReason(side, m, isOpponent, effects) is { } reason)
             {
-                items.Add(new UnsimulatedItem(m.CardId, m.Golden, isOpponent, MinionReason(m, isOpponent, effects), Extra: false));
-            }
-            else if (LacksInput(side, m, isOpponent, effects))
-            {
-                items.Add(new UnsimulatedItem(m.CardId, m.Golden, isOpponent, UnsimulatedReason.MissingInput, Extra: false));
+                items.Add(new UnsimulatedItem(m.CardId, m.Golden, isOpponent, reason, Extra: false));
             }
         }
 
@@ -465,8 +461,14 @@ public static partial class CombatSimulator
             : UnsimulatedReason.MissingEffect;
     }
 
-    private static UnsimulatedReason MinionReason(SimMinion m, bool isOpponent, EffectRegistry effects)
+    private static UnsimulatedReason? MinionReason(SimSide side, SimMinion m, bool isOpponent, EffectRegistry effects)
     {
+        if (!m.HasUnsimulatedEffect)
+        {
+            if (LacksInput(side, m, isOpponent, effects)) return UnsimulatedReason.MissingInput;
+            return effects.MissingCreationBattlecry(side, m) ? UnsimulatedReason.MissingEffect : null;
+        }
+
         if (effects.Get(m.CardId, m.Golden) is { NeedsHand: true } && isOpponent)
         {
             return UnsimulatedReason.MissingInput;

@@ -126,4 +126,26 @@ public sealed class BrawlStatsTests
         Assert.Equal(3003, Assert.Single(store.Recent(10, "Brawl")).ScenarioId);
         Assert.Empty(BrawlStats.LatestBrawl([]));
     }
+
+    [Fact]
+    public void Brawl_decks_validate_codes_strip_format_prefixes_and_sort_by_games()
+    {
+        var rogueCode = ManacostArticlesTests.SampleDeckCode(heroDbf: 930, cardDbf: 55);
+        var priestCode = ManacostArticlesTests.SampleDeckCode(heroDbf: 813, cardDbf: 56);
+        using var doc = JsonDocument.Parse($$"""
+            {"items":[
+              {"title":"STD Ayaya Rogue","class":"ROGUE","deck_code":"{{rogueCode}}","win_rate":62.5,"games":120},
+              {"title":"XL STD Control Priest","class":"","deck_code":"{{priestCode}}","win_rate":68.0,"games":340},
+              {"title":"Duplicate Priest","class":"PRIEST","deck_code":"{{priestCode}}","win_rate":50.0,"games":10},
+              {"title":"Broken Deck","class":"MAGE","deck_code":"invalid","win_rate":75.0,"games":999}
+            ]}
+            """);
+
+        var decks = HearthpulseData.ParseBrawlDecks(doc.RootElement);
+        Assert.Equal(2, decks.Count);
+        Assert.Equal(("Control Priest", "PRIEST", priestCode, 340), (decks[0].Title, decks[0].Class, decks[0].Code, decks[0].Games));
+        Assert.Equal(0.68, decks[0].WinRate!.Value, 4);
+        Assert.Equal(("Ayaya Rogue", "ROGUE", rogueCode, 120), (decks[1].Title, decks[1].Class, decks[1].Code, decks[1].Games));
+        Assert.Equal(0.625, decks[1].WinRate!.Value, 4);
+    }
 }

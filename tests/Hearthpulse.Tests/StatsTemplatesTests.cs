@@ -161,7 +161,7 @@ public sealed class StatsTemplatesTests
         Assert.Contains(card.Descendants(), e => e.Name.LocalName == "UniformGrid" && (string?)e.Attribute("Columns") == "7");
         Assert.Contains(card.Descendants(), e =>
             e.Attributes().Any(a => a.Name.LocalName is "ToolTip" or "ToolTip.Tip" && a.Value == "{Binding Tip}")
-            && e.Attributes().Any(a => a.Name.LocalName == "Name" && a.Value == "{Binding Tip}"));
+            && e.Attributes().Any(a => a.Name.LocalName == "AutomationProperties.Name" && a.Value == "{Binding Tip}"));
         Assert.DoesNotContain("OverlayBadgeShade", card.ToString(), StringComparison.Ordinal);
     }
 

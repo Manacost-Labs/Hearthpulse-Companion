@@ -5,16 +5,22 @@ using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Hearthstone;
 using Hearthpulse.Core.Localization;
-using Hearthpulse.Core.Logs;
+using Logix.Logs;
+using ClientConfig = Hearthpulse.Core.Hearthstone.ClientConfig;
 using Hearthpulse.Core.Memory;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Replay;
 
 namespace Hearthpulse.Core.Tracking;
 
 public sealed partial class GameSession
 {
-    // ---- ILogConsumer -------------------------------------------------------------------------
+    static GameSession()
+    {
+        LogDiagnostics.Info = Diag.Info;
+        LogDiagnostics.Debug = Diag.Debug;
+        LogDiagnostics.Error = Diag.Error;
+    }
 
     public void OnSessionStarted(string sessionDir, DateTime sessionStart, bool attachedMidSession)
     {
@@ -48,7 +54,7 @@ public sealed partial class GameSession
             _endingLeftGame = false;
         }
 
-        _parser = new PowerParser(sessionStart);
+        _parser = new PowerParser(sessionStart) { ThrowOnIdentifierOverflow = true };
         OnLadderLogSession(sessionStart);
         _parser.AddListener(_constructed);
         _parser.AddListener(_constructed.Counters);
@@ -330,7 +336,7 @@ public sealed partial class GameSession
 
     private void HandleDecks(string line)
     {
-        if (DecksContent(line) is not { } content)
+        if (DecksLog.DecksContent(line) is not { } content)
         {
             return;
         }
@@ -368,18 +374,4 @@ public sealed partial class GameSession
 
     [GeneratedRegex(@"LoadingScreen\.OnSceneLoaded\(\) - prevMode=\w+ currMode=(?<mode>\w+)")]
     private static partial Regex SceneRegex();
-
-    /// <summary>
-    /// The text of a Decks.log line. Current clients write "I 12:21:51.2461640 Finding Game With Deck:" (level, time,
-    /// text); older ones put a method name and " - " before the text. Deck names may contain " - " themselves, so only
-    /// a method-like prefix is cut.
-    /// </summary>
-    internal static string? DecksContent(string line)
-    {
-        var match = DecksPrefixRegex().Match(line);
-        return match.Success ? line[match.Length..].Trim() : null;
-    }
-
-    [GeneratedRegex(@"^[A-Z] \d{1,2}:\d{2}:\d{2}(?:\.\d+)? (?:[\w.]+\(\) - )?")]
-    private static partial Regex DecksPrefixRegex();
 }

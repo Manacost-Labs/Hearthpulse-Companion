@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
-using Hearthpulse.Core.Logs;
+using Logix.Logs;
 using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Tests;

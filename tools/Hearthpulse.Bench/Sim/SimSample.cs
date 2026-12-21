@@ -3,7 +3,7 @@ using System.IO;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Stats;
 using Hearthpulse.Core.Tracking;
 

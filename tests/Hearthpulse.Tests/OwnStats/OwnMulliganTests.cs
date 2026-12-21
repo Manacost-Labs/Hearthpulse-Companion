@@ -8,7 +8,7 @@ using Hearthpulse.Core.Api;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Constructed;
 using Hearthpulse.Core.Pool.Own;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 using Microsoft.Extensions.Time.Testing;
 

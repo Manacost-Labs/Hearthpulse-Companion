@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using Hearthpulse.Core.Logs;
-using Hearthpulse.Core.Power;
+using Logix.Logs;
+using Logix.Power;
 
 namespace Hearthpulse.Bench;
 

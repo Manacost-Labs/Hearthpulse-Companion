@@ -125,7 +125,7 @@ internal static class CoreBench
             var watch = Stopwatch.StartNew();
             foreach (var (start, lines) in all)
             {
-                var parser = new Hearthpulse.Core.Power.PowerParser(DateOnly.FromDateTime(start));
+                var parser = new Logix.Power.PowerParser(DateOnly.FromDateTime(start));
                 foreach (var line in lines)
                 {
                     parser.Feed(line);
@@ -140,7 +140,7 @@ internal static class CoreBench
         // What a parsed game keeps alive: the parser of the longest log, held until its last line.
         var longest = all.MaxBy(l => l.Lines.Length);
         var before = GC.GetTotalMemory(forceFullCollection: true);
-        var kept = new Hearthpulse.Core.Power.PowerParser(DateOnly.FromDateTime(longest.Start));
+        var kept = new Logix.Power.PowerParser(DateOnly.FromDateTime(longest.Start));
         foreach (var line in longest.Lines)
         {
             kept.Feed(line);
@@ -215,7 +215,7 @@ internal static class CoreBench
         var session = new GameSession(new HistoryStore(db), new Core.Memory.HearthstoneMemory()) { ReadsMemory = false, Cards = cards };
         var snapshots = 0;
         session.SnapshotChanged += _ => snapshots++;
-        using (var watcher = new Core.Logs.LogWatcher(session, () => install))
+        using (var watcher = new Logix.Logs.LogWatcher(session, () => install))
         {
             watcher.Start();
             Thread.Sleep(5000);
@@ -314,15 +314,15 @@ internal static class CoreBench
             return;
         }
 
-        var tails = new[] { "LoadingScreen.log", "Decks.log", "Power.log", "Arena.log" }.Select(n => new Core.Logs.LogTail(n)).ToArray();
+        var tails = new[] { "LoadingScreen.log", "Decks.log", "Power.log", "Arena.log" }.Select(n => new Logix.Logs.LogTail(n)).ToArray();
         foreach (var tail in tails)
         {
-            tail.Reset(latest, Core.Logs.TailStart.End);
+            tail.Reset(latest, Logix.Logs.TailStart.End);
         }
 
-        var type = typeof(Core.Logs.LogTail);
-        var pending = type.GetProperty("SeenPendingBytes") ?? type.GetProperty(nameof(Core.Logs.LogTail.PendingBytes))!;
-        var size = type.GetProperty("SeenLength") ?? type.GetProperty(nameof(Core.Logs.LogTail.FileLength))!;
+        var type = typeof(Logix.Logs.LogTail);
+        var pending = type.GetProperty("SeenPendingBytes") ?? type.GetProperty(nameof(Logix.Logs.LogTail.PendingBytes))!;
+        var size = type.GetProperty("SeenLength") ?? type.GetProperty(nameof(Logix.Logs.LogTail.FileLength))!;
         long sink = 0;
         void Pass()
         {

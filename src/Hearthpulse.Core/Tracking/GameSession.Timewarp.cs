@@ -1,6 +1,6 @@
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Pool.Own;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Core.Tracking;
 

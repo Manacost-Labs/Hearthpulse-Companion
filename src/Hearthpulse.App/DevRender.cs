@@ -5,7 +5,7 @@ using System.Windows.Media.Imaging;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Api;
 using Hearthpulse.Core.Hearthstone;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 using Hearthpulse.Core.Tracking.Counters;
 

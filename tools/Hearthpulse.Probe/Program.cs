@@ -1,5 +1,5 @@
 ﻿using Hearthpulse.Core.Memory;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 // Developer probe.
 //   heroes <Power.log> [maxLines]   dump Battlegrounds hero entities at a point in the log

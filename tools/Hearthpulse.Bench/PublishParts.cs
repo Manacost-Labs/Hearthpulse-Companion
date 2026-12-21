@@ -69,9 +69,9 @@ internal sealed class PublishParts
         _parts[part] = (entry.Ms, entry.Bytes + bytes);
     }
 
-    private (Hearthpulse.Core.Power.GameState Game, ConstructedTracker Tracker, CardDb Cards)? _last;
+    private (Logix.Power.GameState Game, ConstructedTracker Tracker, CardDb Cards)? _last;
 
-    private (Hearthpulse.Core.Power.GameState Game, BattlegroundsTracker Tracker)? _lastBattlegrounds;
+    private (Logix.Power.GameState Game, BattlegroundsTracker Tracker)? _lastBattlegrounds;
 
     public void Report(string round)
     {

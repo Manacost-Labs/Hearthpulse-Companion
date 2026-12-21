@@ -1,5 +1,5 @@
 using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Replay;
 using Hearthpulse.Core.Tracking;
 using Xunit.Abstractions;

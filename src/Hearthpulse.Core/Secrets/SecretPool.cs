@@ -1,6 +1,6 @@
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.CardPool;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 
 namespace Hearthpulse.Core.Secrets;
 

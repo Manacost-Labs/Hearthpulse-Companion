@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Diagnostics;
-using Hearthpulse.Core.Power;
+using Logix.Power;
 using Hearthpulse.Core.Tracking;
 
 namespace Hearthpulse.Tests;

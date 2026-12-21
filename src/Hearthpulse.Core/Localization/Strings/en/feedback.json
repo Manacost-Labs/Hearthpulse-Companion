@@ -1,4 +1,6 @@
 {
+  "Feedback.Open": "Feedback",
+  "Feedback.OpenTip": "Report a bug or wrong data, or suggest an idea",
   "Feedback.Title": "Feedback",
   "Feedback.Intro": "Tell us what broke, which data is wrong or what is missing. The message goes to the developers at hearthpulse.net when you press “Send”.",
   "Feedback.Kind": "What it is about",

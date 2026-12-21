@@ -423,8 +423,9 @@ public sealed partial class UxPolishContractTests
 
     /// <summary>
     /// No bar floats over the pages (the owner's pick B, 2026-11-05). Graphite (owner's round 10): no status card and no
-    /// overlay card either; the sidebar's foot holds the game's status as a dot, the overlay switch and the panels link,
-    /// under a 1 px rule.
+    /// overlay card either; the sidebar's foot holds the overlay switch with the panels menu beside it, the game's status
+    /// as a lamp with its words, and the Feedback row, under a 1 px rule. The rows stand on the nav's grid (owner,
+    /// 2026-12-21): the lamp under the overlay's icon, the status words and the Feedback label under the switch's label.
     /// </summary>
     [Fact]
     public void Status_dot_and_overlay_foot_live_in_the_sidebar() => Sta(() =>
@@ -435,7 +436,7 @@ public sealed partial class UxPolishContractTests
         {
             Assert.Null(window.FindName("LiveBar"));
             var sidebar = Named<Grid>(window, "Sidebar");
-            foreach (var name in new[] { "StatusDot", "OverlayFoot", "OverlaySwitch", "PanelsMenuButton" })
+            foreach (var name in new[] { "StatusDot", "StatusLine", "OverlayFoot", "OverlaySwitch", "PanelsMenuButton", "FeedbackButton" })
             {
                 Assert.True(Inside(Named<FrameworkElement>(window, name), sidebar), name + " should sit in the sidebar");
                 Assert.True(Named<FrameworkElement>(window, name).ActualWidth > 0, name + " should be laid out");
@@ -446,8 +447,23 @@ public sealed partial class UxPolishContractTests
             Assert.Equal(new Thickness(0, 1, 0, 0), foot.BorderThickness);
             Assert.Null(foot.Background);
             var dot = Named<System.Windows.Shapes.Ellipse>(window, "StatusDot");
-            Assert.Equal(model.LiveTitle, System.Windows.Automation.AutomationProperties.GetName(dot));
+            var row = Named<Grid>(window, "StatusRow");
+            Assert.Equal(model.LiveTitle, System.Windows.Automation.AutomationProperties.GetName(row));
+            Assert.True(row.Focusable);
             Assert.Same(window.FindResource("Faint"), dot.Fill);
+            var words = Named<TextBlock>(window, "StatusLine");
+            Assert.Equal(model.MemoryStatus, words.Text);
+            Assert.Equal(Loc.T("Main.Live.WaitingHs"), words.Text);
+
+            // The nav's grid: an icon's centre 37 in from the sidebar's edge, a label 62 in.
+            double Left(FrameworkElement element) => element.TranslatePoint(default, sidebar).X;
+            Assert.Equal(37, Left(dot) + (dot.ActualWidth / 2), 1);
+            Assert.Equal(62, Left(words), 1);
+            Assert.Equal(62, Left(Named<CheckBox>(window, "OverlaySwitch")), 1);
+            var feedback = Named<Button>(window, "FeedbackButton");
+            Assert.Equal(Loc.T("Feedback.Open"), feedback.Content);
+            Assert.Equal(Loc.T("Feedback.OpenTip"), feedback.ToolTip);
+            Assert.Equal(Named<RadioButton>(window, "NavSettings").ActualHeight, feedback.ActualHeight);
         }
         finally
         {
@@ -469,8 +485,9 @@ public sealed partial class UxPolishContractTests
     });
 
     /// <summary>
-    /// The status dot's tip carries the whole live line, never trimmed (it used to be the status card's one trimmed line;
-    /// Graphite round 10 moved it into the tip): the title, the detail wrapped, "deck not recognised" at its end.
+    /// The status line's tip carries the whole live line, never trimmed (it used to be the status card's one trimmed
+    /// line; Graphite round 10 moved it into the tip): the title, the detail wrapped, "deck not recognised" at its end.
+    /// The lamp is what the tip says of it: amber while Hearthstone only runs, green once Hearthpulse reads the game.
     /// </summary>
     [Fact]
     public void Status_dot_tip_carries_the_whole_live_line() => Sta(() =>
@@ -480,15 +497,16 @@ public sealed partial class UxPolishContractTests
         try
         {
             Loc.Instance.SetLanguage(Loc.Russian);
-            model.Apply(LiveSnapshot.Empty with
+            var running = LiveSnapshot.Empty with
             {
                 Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_RANKED",
                 Constructed = new ConstructedView(5, null, false, "HERO_08", "MAGE", "HERO_01", "WARRIOR", null, [], 30, 4, [], [], 0, 0, 0, null, null),
-            });
+            };
+            model.Apply(running);
             Settle(root);
             var dot = Named<System.Windows.Shapes.Ellipse>(window, "StatusDot");
             var line = Named<TextBlock>(window, "LiveDetailLine");
-            var tip = Assert.IsType<StackPanel>(dot.ToolTip);
+            var tip = Assert.IsType<StackPanel>(Named<Grid>(window, "StatusRow").ToolTip);
             Assert.Same(tip, line.Parent);
             // The tip takes the window's data when it opens; here it is given it.
             tip.DataContext = model;
@@ -497,7 +515,14 @@ public sealed partial class UxPolishContractTests
             Assert.Equal(model.LiveDetail, line.Text);
             Assert.Equal(TextWrapping.Wrap, line.TextWrapping);
             Assert.Equal(model.LiveTitle, Assert.IsType<TextBlock>(tip.Children[0]).Text);
-            Assert.Same(window.FindResource(model.MemoryAttached ? "Positive" : "Faint"), dot.Fill);
+            var words = Named<TextBlock>(window, "StatusLine");
+            Assert.Same(window.FindResource("InfoCaution"), dot.Fill);
+            Assert.Equal(Loc.T("Main.Live.HsRunning"), words.Text);
+
+            model.Apply(running with { MemoryAttached = true });
+            Settle(root);
+            Assert.Same(window.FindResource("Positive"), dot.Fill);
+            Assert.Equal(Loc.T("Main.Status.Attached"), words.Text);
         }
         finally
         {

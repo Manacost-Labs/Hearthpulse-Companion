@@ -84,49 +84,132 @@
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <!-- The sidebar's foot (Graphite, owner's round 10): no card, a 1 px rule over one row (the game's status dot, the
-             overlay switch) and a muted link to the panels menu. The dot and the switch line up with the nav's icons and
-             labels (26 in, then a 24 column and 12; the switch's 32 px row brings its own air). Margins are styles, so compact can override them. Same as WPF. -->
+        <!-- The sidebar's foot (owner, 2026-12-21: "the overlay looks bad in the sidebar"): rows on the nav's own grid under a
+             1 px rule, an icon in the 26 px column (24 in) and a label from x 62. The overlay's row is its line icon, the
+             switch (lit while on) and the ⋯ panels menu; under it the game's status in words beside its lamp. Margins and
+             cells are styles, so compact can override them. Same as WPF. -->
         <Style Selector="Border#OverlayFoot">
             <Setter Property="BorderBrush" Value="{StaticResource Border}" />
             <Setter Property="BorderThickness" Value="0,1,0,0" />
-            <Setter Property="Margin" Value="12,0,12,4" />
-            <Setter Property="Padding" Value="14,6,0,4" />
+            <Setter Property="Margin" Value="12,0,12,0" />
+            <Setter Property="Padding" Value="12,6,0,6" />
         </Style>
-        <Style Selector="Ellipse#StatusDot">
-            <Setter Property="Margin" Value="8,0" />
+        <Style Selector="Path.footGlyph">
+            <Setter Property="Stroke" Value="{StaticResource Muted}" />
+            <Setter Property="StrokeThickness" Value="2.1" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
         </Style>
-        <Style Selector="m|MainView.compact Ellipse#StatusDot">
-            <Setter Property="Margin" Value="2,0" />
+        <Style Selector="Path.footGlyph.on">
+            <Setter Property="Stroke" Value="{StaticResource Text}" />
         </Style>
         <Style Selector="CheckBox.sideSwitch">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
             <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="12,0,0,0" />
         </Style>
-        <!-- The theme's muted link (as the wizard's Skip); its 4 px inset sits under the switch's label -->
-        <Style Selector="Button.footLink">
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="Margin" Value="32,0,0,0" />
-            <Setter Property="MinHeight" Value="24" />
+        <Style Selector="CheckBox.sideSwitch:checked, CheckBox.sideSwitch:pointerover">
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
         </Style>
-        <!-- Compact: the dot beside the bare switch, centred; the link keeps a short "…" -->
+        <Style Selector="Button#PanelsMenuButton">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+        </Style>
+        <Style Selector="Grid#StatusRow">
+            <Setter Property="MinHeight" Value="20" />
+        </Style>
+        <Style Selector="Ellipse#StatusDot">
+            <Setter Property="Margin" Value="9,0" />
+        </Style>
+        <!-- Compact: the bare switch, and under it the lamp beside the ⋯ menu, both centred -->
         <Style Selector="m|MainView.compact Border#OverlayFoot">
-            <Setter Property="Margin" Value="8,0,8,4" />
-            <Setter Property="Padding" Value="0,4,0,4" />
+            <Setter Property="Margin" Value="8,0" />
+            <Setter Property="Padding" Value="0,4" />
         </Style>
         <Style Selector="m|MainView.compact Grid#OverlayRow">
             <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>
         <Style Selector="m|MainView.compact CheckBox.sideSwitch">
-            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0" />
         </Style>
         <Style Selector="m|MainView.compact CheckBox.sideSwitch /template/ ContentPresenter#Presenter">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="m|MainView.compact Button.footLink">
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="0,6,0,0" />
+        <Style Selector="m|MainView.compact Button#PanelsMenuButton">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid#StatusRow">
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+        <Style Selector="m|MainView.compact Ellipse#StatusDot">
+            <Setter Property="Margin" Value="6,0" />
+        </Style>
+        <!-- A row of the foot that acts instead of opening a page (Feedback): a nav item's face, plate and metrics with no
+             selection; Tag = a NavIcons line icon. Same as the WPF SideAction. -->
+        <Style Selector="Button.sideAction">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Muted}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusAdorner">
+                <FocusAdornerTemplate>
+                    <Border Margin="10,2" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1" BorderBrush="{StaticResource Accent}" />
+                </FocusAdornerTemplate>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="Transparent">
+                        <Border Name="Bd" CornerRadius="{StaticResource RadiusMedium}" Margin="12,2" Background="Transparent">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="Background" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
+                                </Transitions>
+                            </Border.Transitions>
+                        </Border>
+                        <Grid Name="Face" ColumnDefinitions="26,*" Margin="24,0,0,0" VerticalAlignment="Center" RenderTransformOrigin="0%,50%" RenderTransform="scale(1)">
+                            <Grid.Transitions>
+                                <Transitions>
+                                    <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
+                                </Transitions>
+                            </Grid.Transitions>
+                            <Viewbox Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                    <Path Name="GlyphPath" Data="{TemplateBinding Tag, Converter={x:Static c:NavIcons.Line}}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.1" StrokeLineCap="Round" StrokeJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
+                            <ContentPresenter Name="Presenter" Grid.Column="1" Content="{TemplateBinding Content}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        </Grid>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.sideAction:pointerover">
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+        </Style>
+        <Style Selector="Button.sideAction:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="{StaticResource Hover}" />
+        </Style>
+        <Style Selector="Button.sideAction:pointerover /template/ Path#GlyphPath">
+            <Setter Property="Stroke" Value="{StaticResource Text}" />
+        </Style>
+        <Style Selector="Button.sideAction:pressed /template/ Border#Bd">
+            <Setter Property="Background" Value="{StaticResource Pressed}" />
+        </Style>
+        <Style Selector="Button.sideAction:pressed /template/ Grid#Face">
+            <Setter Property="RenderTransform" Value="scale(0.97)" />
+        </Style>
+        <Style Selector="m|MainView.compact Button.sideAction /template/ ContentPresenter#Presenter">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
         <!-- The ⋯ menu: every panel, its glyph and name dimmed while it is off -->
         <Style Selector="StackPanel.panelItem.off TextBlock.icon">
@@ -287,8 +370,8 @@
                 <StackPanel Orientation="Horizontal" Margin="24,22,0,18">
                     <Panel Width="42" Height="42">
                         <Image Source="{StaticResource HearthpulseLogo}" />
-                        <!-- The flag is the "Report a problem" button (roadmap K2) -->
-                        <Button Name="BetaLink" Classes="bare betaLink" Click="OnReportProblem" ToolTip.Tip="{i:Loc Main.BetaTip}"
+                        <!-- The flag opens the feedback dialog, as the foot's Feedback row does (roadmap K2) -->
+                        <Button Name="BetaLink" Classes="bare betaLink" Click="OnFeedback" ToolTip.Tip="{i:Loc Main.BetaTip}"
                                 AutomationProperties.Name="{i:Loc Main.BetaReport}">
                             <Border Name="BetaBadge" Classes="beta">
                                 <TextBlock Text="{i:Loc Main.Beta}" />
@@ -338,44 +421,49 @@
                 </ScrollViewer>
 
             <StackPanel Grid.Row="1" Margin="0,0,0,16">
-                <!-- The overlay (Graphite, owner's round 10): the game's status as a dot (green: Hearthpulse reads the game, grey:
-                     not yet; the tip has the live line, its detail, the connection and this session), the overlay switch, and
-                     every panel in a menu under a muted link. Arrange and streamer mode live in Settings and the tray. Compact:
-                     the dot and the bare switch, the link as "…". Same as the WPF MainWindow. -->
+                <!-- The foot (owner, 2026-12-21): the overlay's line icon and switch as a nav row (lit while on), every panel in
+                     the ⋯ menu beside it, and under them the game's status in words beside its lamp (grey: no game, amber:
+                     Hearthstone runs, green: Hearthpulse reads it); the line's tip has the live line, its detail, the
+                     connection and this session. Then Feedback and Settings. Arrange and streamer mode live in Settings
+                     and the tray. Compact: the bare switch, the lamp beside ⋯, icons only. Same as the WPF MainWindow. -->
                 <Border Name="OverlayFoot">
-                    <StackPanel>
-                        <Grid Name="OverlayRow" ColumnDefinitions="Auto,*">
-                            <Ellipse Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                     Focusable="True" AutomationProperties.Name="{Binding LiveTitle}" AutomationProperties.HelpText="{Binding LiveDetail}">
-                                <ToolTip.Tip>
-                                    <StackPanel MaxWidth="360">
-                                        <TextBlock Text="{Binding LiveTitle}" FontWeight="SemiBold" />
-                                        <TextBlock Name="LiveDetailLine" Text="{Binding LiveDetail}" Classes="caption" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding MemoryStatus}" FontWeight="SemiBold" Margin="0,8,0,0" />
-                                        <TextBlock Text="{i:Loc Main.Status.Tip}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
-                                        <TextBlock Text="{i:Loc Main.Live.SessionTip}" Classes="caption" Margin="0,8,0,0" />
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding SessionSummary}" />
-                                            <TextBlock Text="{Binding SessionDelta}" FontWeight="Bold" Margin="8,0,0,0" Foreground="{Binding SessionDeltaValue, Converter={StaticResource SignBrush}}" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                </ToolTip.Tip>
-                            </Ellipse>
-                            <CheckBox Name="OverlaySwitch" Grid.Column="1" Classes="switch sideSwitch" Content="{i:Loc Main.Live.Overlay}"
-                                      Click="OnOverlaySwitch" ToolTip.Tip="{i:Loc Main.Live.OverlayTipShort}" />
-                        </Grid>
-                        <Button Name="PanelsMenuButton" Classes="mutedLink footLink" ToolTip.Tip="{i:Loc Main.Live.PanelsTip}" AutomationProperties.Name="{i:Loc Main.Live.Panels}">
-                            <Panel>
-                                <TextBlock Classes="wide" Text="{i:Loc Main.Live.AllPanels}" />
-                                <TextBlock Classes="narrow" Text="…" />
-                            </Panel>
+                    <Grid Name="OverlayRow" ColumnDefinitions="Auto,*,Auto" RowDefinitions="40,Auto">
+                        <Viewbox Classes="wide" Width="20" Height="20" Margin="3,0" VerticalAlignment="Center">
+                            <Canvas Width="24" Height="24">
+                                <Path Classes="footGlyph" Classes.on="{Binding #OverlaySwitch.IsChecked}" Data="{x:Static c:NavIcons.Overlay}" />
+                            </Canvas>
+                        </Viewbox>
+                        <CheckBox Name="OverlaySwitch" Grid.Column="1" Classes="switch sideSwitch" Content="{i:Loc Main.Live.Overlay}"
+                                  Click="OnOverlaySwitch" ToolTip.Tip="{i:Loc Main.Live.OverlayTipShort}" />
+                        <Button Name="PanelsMenuButton" Grid.Column="2" Classes="icon" Content="&#xF01D8;" ToolTip.Tip="{i:Loc Main.Live.PanelsTip}" AutomationProperties.Name="{i:Loc Main.Live.Panels}">
                             <Button.Flyout>
                                 <!-- Filled from PanelToggles in code: one MenuItem per panel, its glyph and name dimmed while it is off -->
                                 <MenuFlyout Placement="RightEdgeAlignedBottom" />
                             </Button.Flyout>
                         </Button>
-                    </StackPanel>
+                        <Grid Name="StatusRow" Grid.Row="1" Grid.ColumnSpan="3" ColumnDefinitions="Auto,*" Background="Transparent" Focusable="True"
+                              AutomationProperties.Name="{Binding LiveTitle}" AutomationProperties.HelpText="{Binding LiveDetail}">
+                            <ToolTip.Tip>
+                                <StackPanel MaxWidth="360">
+                                    <TextBlock Text="{Binding LiveTitle}" FontWeight="SemiBold" />
+                                    <TextBlock Name="LiveDetailLine" Text="{Binding LiveDetail}" Classes="caption" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding MemoryStatus}" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                    <TextBlock Text="{i:Loc Main.Status.Tip}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    <TextBlock Text="{i:Loc Main.Live.SessionTip}" Classes="caption" Margin="0,8,0,0" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding SessionSummary}" />
+                                        <TextBlock Text="{Binding SessionDelta}" FontWeight="Bold" Margin="8,0,0,0" Foreground="{Binding SessionDeltaValue, Converter={StaticResource SignBrush}}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </ToolTip.Tip>
+                            <Ellipse Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Faint}" VerticalAlignment="Center" />
+                            <TextBlock Name="StatusLine" Grid.Column="1" Classes="caption wide" Text="{Binding MemoryStatus}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Grid>
                 </Border>
+                <Button Name="FeedbackButton" Classes="sideAction" Content="{i:Loc Feedback.Open}" Tag="{x:Static c:NavIcons.Feedback}" Click="OnFeedback"
+                        ToolTip.Tip="{i:Loc Feedback.OpenTip}" />
                 <RadioButton Name="NavSettings" Classes="nav" Content="{i:Loc Main.Nav.Settings}" Tag="{x:Static c:NavIcons.Settings}" GroupName="Nav" AutomationProperties.AcceleratorKey="Ctrl+8"
                              ToolTip.Tip="{i:Loc Main.Nav.SettingsTip}" />
                 <TextBlock Text="{Binding Version}" Classes="caption wide" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Margin="28,8,0,0" />

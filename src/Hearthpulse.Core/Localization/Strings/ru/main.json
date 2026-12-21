@@ -92,7 +92,6 @@
   "Main.Live.PanelHidden": "{0}: скрыто, нажмите, чтобы показать",
   "Main.Live.PanelOnOverlayOff": "{0}: включено, появится вместе с оверлеем. Нажмите, чтобы выключить",
   "Main.Live.PanelOffOverlayOff": "{0}: выключено. Нажмите, чтобы включить",
-  "Main.Live.AllPanels": "Панели…",
   "Main.Live.Panel.Deck": "Ваша колода",
   "Main.Live.Panel.OpponentDeck": "Трекер соперника",
   "Main.Live.Panel.Archetype": "Архетип соперника",

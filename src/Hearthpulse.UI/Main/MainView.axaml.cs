@@ -307,8 +307,9 @@ public partial class MainView : UserControl
         {
             case nameof(MainViewModel.HearthstoneRunning):
             case nameof(MainViewModel.MemoryAttached):
-                // The foot's dot, as in WPF (owner's round 10): green once Hearthpulse reads the game, grey until then.
-                StatusDot.Fill = ThemeBrushes.Get(_viewModel.MemoryAttached ? "Positive" : "Faint");
+                // The foot's lamp, as in WPF and as its tip says: green once Hearthpulse reads the game, amber while
+                // Hearthstone only runs, grey without it.
+                StatusDot.Fill = ThemeBrushes.Get(_viewModel.MemoryAttached ? "Positive" : _viewModel.HearthstoneRunning ? "InfoCaution" : "Faint");
                 break;
             case nameof(MainViewModel.DeckOpen):
                 // A deck opened from the Overview's deck banners goes to its format's page, where the deck page lives.

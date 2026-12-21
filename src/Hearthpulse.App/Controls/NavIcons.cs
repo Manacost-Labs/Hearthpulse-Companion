@@ -36,6 +36,8 @@ public static class NavIcons
     public static ImageSource Achievements => AchievementsImage.Value;
     public static ImageSource Wrapped => WrappedImage.Value;
     public static Geometry Settings { get; } = Parse(NavIconData.Settings);
+    public static Geometry Overlay { get; } = Parse(NavIconData.Overlay);
+    public static Geometry Feedback { get; } = Parse(NavIconData.Feedback);
 
     /// <summary>A nav item's Tag to its picture (null for a line icon).</summary>
     public static IValueConverter Picture { get; } = new TagConverter(typeof(ImageSource));

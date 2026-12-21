@@ -73,10 +73,15 @@ rule:
   choices, as card ids on the `C` line.
 - **Duos** (format 5). A local player's `BACON_DUO_TEAMMATE_PLAYER_ID` matches the active fighter
   (`BACON_CURRENT_COMBAT_PLAYER_ID`) or the player id of the combat hero, even when the combat copy has
-  no team tag. In older logs the partner is the other hero on our team. Their minions can share our controller.
+  no team tag. The fighter and hero can change in either order. The most recent confirmed fighter determines
+  the side of incoming minions. In older logs the partner is the other hero on our team.
+  The local hero and powers already shown can be set aside while the partner fights. The recorder keeps the
+  local panel until it returns or the combat ends. A new combat hero on the same controller cannot replace it.
   A minion first shown while the partner is fighting gets side `P`. Our minions already visible stay
   `L`. A separate player on our team can also own the partner's minions. Only minions in play during a
   fight are shown. The partner's hand, shop, hero, hero power, trinkets and choices stay private.
+  A confirmed partner hero hitting the opposing hero counts as a team win without exposing that hero on the
+  board. A loss uses our own change in health and armor once, even if the partner also takes the damage.
 - **No names**: no player name, BattleTag, account id, rating or MMR of anybody (the bg-mmr rule); the leaderboard is
   hero card ids with place, health, armor and tavern tier, as the game shows them. The file's summary has our hero,
   place and rating (`ReplaySummary`), never a name.
@@ -589,9 +594,10 @@ Known limits: Battlegrounds games saved before format 4 keep rounds, not a step-
 shows only when the client's memory was read during the game (live, not log imports); a reconnect's replay starts at
 the reconnect; games played before this feature have no replay. Battlegrounds: the combat is the server's (GameState
 lines, the whole fight within a second), not the client's animation; a comparison on four anonymized Duos logs
-covered 43 combats and 2,097 steps (run `replaycheck --partial 1` on logs with the result stripped). The logs
-identify the fighter and omit direct hand transfers. Controller changes are tested on synthetic lines. The result
-and damage of a combat come
+covered 43 combats and 2,107 steps (run `replaycheck --partial 1` on logs with the result stripped).
+All 39 closed combats matched the observed result and damage, including 11 wins on the partner's final hit.
+The last combat of each game remains open because the logs have no final play state. The logs identify the
+fighter and omit direct hand transfers. Controller changes are tested on synthetic lines. The result and damage come
 from the hero attack after the fight (none: a tie, unless our hero lost health otherwise); a recording that starts
 during a combat would hide an opponent's minion frozen at that moment (it is taken for Bob's frozen offer).
 The Rounds tab, History and My Stats take a combat's result and damage from the same hero attack: against the ghost of

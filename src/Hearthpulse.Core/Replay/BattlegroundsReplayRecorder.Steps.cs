@@ -219,7 +219,17 @@ public sealed partial class BattlegroundsReplayRecorder
         WriteLeadersNow(game);
         Write(string.Create(CultureInfo.InvariantCulture, $"f {result} {taken} {_dealt}"));
         _combat = false;
+        _partnerLeg = null;
         Flush();
+        foreach (var id in _heldPanel)
+        {
+            if (game.Entities.TryGetValue(id, out var slot) && slot.Zone == "SETASIDE")
+            {
+                Sync(game, slot);
+            }
+        }
+
+        _heldPanel.Clear();
         // The opponent's table and our Duos partner's leave the screen with the fight.
         foreach (var (entityId, shown) in _shown.Where(s => s.Value.Side is 'O' or 'P').ToList())
         {

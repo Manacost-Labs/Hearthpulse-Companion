@@ -1,0 +1,136 @@
+using Hearthpulse.Core.Cards;
+using Hearthpulse.Core.Replay;
+using static Hearthpulse.Tests.BattlegroundsReplayTests;
+
+namespace Hearthpulse.Tests;
+
+public sealed partial class DuosReplayTests
+{
+    // In anonymised Duos logs either combatant can be announced first. With the partner first the player
+    // id changes well before HERO_ENTITY. In the next leg the hero changes before the player id.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_local_panel_survives_a_partner_leg_in_both_signal_orders(bool partnerFirst)
+    {
+        const string hero = "TB_BaconShop_HERO_50";
+        const string spell = "TB_BaconShop_HP_050";
+        const string partnerHero = "TB_BaconShop_HERO_08";
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. Entity(125, "BG30_MagicItem_888", Me, "PLAY", "BATTLEGROUND_TRINKET"),
+            .. Entity(130, "BG26_801", Me, "PLAY", "MINION", "ZONE_POSITION=1"),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", partnerFirst ? Partner : Me),
+            Tag(11, "ZONE", "SETASIDE"), Tag(125, "ZONE", "SETASIDE"),
+            Tag(130, "ZONE", "SETASIDE"), Tag(10, "ZONE", "SETASIDE"),
+            .. Entity(121, partnerHero, Me, "PLAY", "HERO", "HEALTH=30"),
+            Tag(121, "PLAYER_ID", Partner), Player("HERO_ENTITY", 121),
+            .. Entity(122, "TB_BaconShop_HP_008", Me, "PLAY", "HERO_POWER"),
+            .. Entity(124, "BG32_MagicItem_817", Me, "PLAY", "BATTLEGROUND_TRINKET"),
+            .. Entity(120, "BG25_011", Me, "PLAY", "MINION", "ZONE_POSITION=1"),
+            Start("ATTACK", 120), Tag(120, "DAMAGE", 1), End,
+            Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            Tag(121, "ZONE", "REMOVEDFROMGAME"), Tag(122, "ZONE", "REMOVEDFROMGAME"),
+            Tag(124, "ZONE", "REMOVEDFROMGAME"), Tag(120, "ZONE", "REMOVEDFROMGAME"),
+            Tag(10, "ZONE", "PLAY"), Player("HERO_ENTITY", 10),
+            Tag(11, "ZONE", "PLAY"), Tag(125, "ZONE", "PLAY"), Tag(130, "ZONE", "PLAY"),
+            .. Entity(131, "BGS_100", Me, "PLAY", "MINION", "ZONE_POSITION=2"),
+            Player("BACON_CURRENT_COMBAT_PLAYER_ID", Me),
+            Start("ATTACK", 131), Tag(10, "ARMOR", 17), End,
+            Game("TURN", 3), Player("BACON_CURRENT_COMBAT_PLAYER_ID", 0),
+        ]);
+        var lines = recorder.Events;
+        Assert.Contains(lines, e => e.Contains(" P PLAY 1 BG25_011 MINION", StringComparison.Ordinal));
+        Assert.DoesNotContain(lines, e => e.Contains(" P PLAY 1 BG26_801 ", StringComparison.Ordinal));
+        Assert.Contains(lines, e => e.Contains(" L PLAY 2 BGS_100 MINION", StringComparison.Ordinal));
+        foreach (var card in new[] { hero, spell, "BG30_MagicItem_888" })
+        {
+            var id = IdOf(lines, card);
+            Assert.DoesNotContain($"X {id}", lines);
+            Assert.Single(lines, e => e.Contains($" {card} ", StringComparison.Ordinal) && e.StartsWith("E ", StringComparison.Ordinal));
+        }
+
+        Assert.Contains($"V {IdOf(lines, hero)} ARMOR 17", lines);
+        Assert.Equal([spell], recorder.Battlegrounds.HeroPowers);
+        Assert.Equal(["BG30_MagicItem_888"], recorder.Battlegrounds.Trinkets);
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.NotNull(shared);
+        foreach (var card in new[] { partnerHero, "TB_BaconShop_HP_008", "BG32_MagicItem_817" })
+        {
+            Assert.DoesNotContain(lines, e => e.StartsWith("E ", StringComparison.Ordinal) && e.Contains($" {card} ", StringComparison.Ordinal));
+            Assert.DoesNotContain($" {card} ", shared, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void The_partner_finishes_the_enemy_and_the_team_gets_one_win_without_a_second_hero()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. CombatSetup(), Tag(110, "ARMOR", 4),
+            Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner), Tag(10, "ZONE", "SETASIDE"),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5"),
+            Player("HERO_ENTITY", 121), Start("TRIGGER", 46), Start("ATTACK", 121),
+            Tag(110, "ARMOR", 0), Tag(110, "DAMAGE", 5), End, End,
+            Tag(121, "ZONE", "REMOVEDFROMGAME"), Tag(110, "ZONE", "REMOVEDFROMGAME"),
+            Tag(10, "ZONE", "PLAY"), Player("HERO_ENTITY", 10), Game("BOARD_VISUAL_STATE", 1),
+            Game("TURN", 3),
+        ]);
+        var outcome = Assert.Single(recorder.Events, e => e.StartsWith("f ", StringComparison.Ordinal));
+        Assert.Equal("f WIN 0 9", outcome);
+        Assert.DoesNotContain(recorder.Events, e => e.StartsWith("E ", StringComparison.Ordinal) && e.Contains(" TB_BaconShop_HERO_08 ", StringComparison.Ordinal));
+        var shared = ReplayUpload.Prepare(recorder.Battlegrounds.Text(TeamHeader, new BattlegroundsReplayData()), CardDb.Empty);
+        Assert.Contains("f WIN 0 9", shared, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_local_and_partner_health_changes_are_one_team_hit()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. CombatSetup(), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner), Tag(10, "ZONE", "SETASIDE"),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=5"),
+            Player("HERO_ENTITY", 121), Start("TRIGGER", 46), Start("ATTACK", 110),
+            Tag(121, "DAMAGE", 6), Tag(10, "DAMAGE", 6), End, End,
+            Tag(121, "ZONE", "REMOVEDFROMGAME"), Tag(10, "ZONE", "PLAY"),
+            Player("HERO_ENTITY", 10), Game("BOARD_VISUAL_STATE", 1), Game("TURN", 3),
+        ]);
+        Assert.Equal("f LOSS 6 0", Assert.Single(recorder.Events, e => e.StartsWith("f ", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void An_unconfirmed_hero_on_our_controller_cannot_win_for_the_team()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            .. CombatSetup(), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            .. Entity(121, "TB_BaconShop_HERO_08", Me, "PLAY", "HERO", "HEALTH=30", "PLAYER_ID=7"),
+            Player("HERO_ENTITY", 121), Start("ATTACK", 121), Tag(110, "DAMAGE", 5), End,
+            Player("HERO_ENTITY", 10), Game("BOARD_VISUAL_STATE", 1), Game("TURN", 3),
+        ]);
+        Assert.Contains("f TIE 0 0", recorder.Events);
+    }
+
+    [Fact]
+    public void A_power_set_aside_in_combat_and_never_returned_leaves_the_panel_before_the_next_shop()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            Tag(11, "ZONE", "SETASIDE"), Game("TURN", 3),
+            .. Entity(125, "BG20_HERO_202p", Me, "PLAY", "HERO_POWER"),
+        ]);
+        var id = IdOf(recorder.Events, "TB_BaconShop_HP_050");
+        Assert.Contains($"X {id}", recorder.Events);
+        Assert.Equal(["BG20_HERO_202p"], recorder.Battlegrounds.HeroPowers);
+    }
+
+    [Fact]
+    public void The_initial_fighter_still_applies_before_an_unconfirmed_hero_swap()
+    {
+        var recorder = Run([.. HdtSetup(), Player("BACON_DUO_TEAMMATE_PLAYER_ID", Partner),
+            Game("TURN", 2), Player("BACON_CURRENT_COMBAT_PLAYER_ID", Partner),
+            .. Entity(120, "BG25_011", Me, "PLAY", "MINION", "ZONE_POSITION=1"),
+            Player("HERO_ENTITY", 0),
+            .. Entity(121, "BG26_801", Me, "PLAY", "MINION", "ZONE_POSITION=2"),
+            Game("TURN", 3),
+        ]);
+        Assert.Contains(recorder.Events, e => e.Contains(" P PLAY 1 BG25_011 ", StringComparison.Ordinal));
+        Assert.Contains(recorder.Events, e => e.Contains(" P PLAY 2 BG26_801 ", StringComparison.Ordinal));
+    }
+}

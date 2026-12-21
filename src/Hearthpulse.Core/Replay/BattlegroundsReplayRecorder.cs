@@ -129,6 +129,8 @@ public sealed partial class BattlegroundsReplayRecorder
     private int _ownHeroId;
 
     private int _ownTeam;
+    private readonly HashSet<int> _heldPanel = new();
+    private bool? _partnerLeg;
     private HeroAttack? _heroAttack;
     private string? _fightResult;
     private int _taken;
@@ -184,6 +186,10 @@ public sealed partial class BattlegroundsReplayRecorder
         _ids.Clear();
         _heroes.Clear();
         _leaders.Clear();
+        _ownHeroId = 0;
+        _ownTeam = 0;
+        _partnerLeg = null;
+        _heldPanel.Clear();
         _heroSlots.Clear();
         _game = null;
         _step = null;
@@ -271,6 +277,11 @@ public sealed partial class BattlegroundsReplayRecorder
             BeginCombat(game);
         }
 
+        if (_combat && game.IsDuos && tag is GameTag.HeroEntity or GameTag.CurrentCombatPlayerId or GameTag.PlayerId)
+        {
+            NoteFighter(game, entity, tag);
+        }
+
         if (!Read.Contains(tag))
         {
             return;
@@ -325,11 +336,8 @@ public sealed partial class BattlegroundsReplayRecorder
             TopLevel(game);
         }
 
-        // A hero attack while our partner's table fights is not ours to count (their hero, their damage).
-        if (_combat && blockType == "ATTACK" && source is { CardType: "HERO" } hero && _shown.TryGetValue(hero.Id, out var attacker)
-            && !PartnerOnTable(game))
+        if (_combat && blockType == "ATTACK" && source is { CardType: "HERO" } hero && TeamAttacker(game, hero) is { } ours)
         {
-            var ours = attacker.Side == 'L';
             var defender = ours ? _opponentHero : OwnHero(game);
             _heroAttack = new HeroAttack(ours, defender, Durability(defender), depth);
             if (_step is null)

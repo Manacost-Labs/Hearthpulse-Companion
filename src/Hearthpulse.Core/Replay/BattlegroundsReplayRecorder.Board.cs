@@ -36,6 +36,16 @@ public sealed partial class BattlegroundsReplayRecorder
         }
 
         _shown.TryGetValue(entity.Id, out var shown);
+        // The game parks the local panel while our partner fights. Its health and armour can still change.
+        // Keep only already visible slots, never an entity from a hidden zone or a card in hand.
+        if (_combat && game.IsDuos && entity.Controller == game.LocalPlayerId && entity.Zone == "SETASIDE"
+            && shown is { Side: 'L', Zone: "PLAY", Type: "HERO" or "HERO_POWER" or "BATTLEGROUND_TRINKET" or "BATTLEGROUND_QUEST_REWARD" }
+            && entity.CardId == shown.Card && entity.CardType == shown.Type)
+        {
+            _heldPanel.Add(entity.Id);
+            return;
+        }
+
         var side = SideOf(game, entity);
         if (side == '\0')
         {
@@ -121,13 +131,20 @@ public sealed partial class BattlegroundsReplayRecorder
             // controller. A minion first shown then is the partner's (P); one of ours already shown stays ours; nothing
             // else of theirs (hero, hero power, trinkets) is written.
             var seen = _shown.TryGetValue(entity.Id, out var shownNow) ? shownNow.Side : '\0';
+            // A combat hero can be created on our controller before PLAYER_ID, HERO_ENTITY and the
+            // current fighter change. Only the hero confirmed in our tavern can hold our portrait.
+            if (_combat && game.IsDuos && type == "HERO" && _ownHeroId != 0 && entity.Id != _ownHeroId)
+            {
+                return '\0';
+            }
+
             // A minion shown as the partner's stays theirs until the fight ends, whatever our hero entity does meanwhile.
             if (_combat && seen == 'P')
             {
                 return zone == "PLAY" && type == "MINION" ? 'P' : '\0';
             }
 
-            if (PartnerOnTable(game) && seen != 'L')
+            if (seen != 'L' && PartnerOnTable(game))
             {
                 return zone == "PLAY" && type == "MINION" ? 'P' : '\0';
             }
@@ -170,15 +187,70 @@ public sealed partial class BattlegroundsReplayRecorder
             : CardTypes.Contains(type) ? 'B' : '\0';
     }
 
-    /// <summary>
-    /// Our partner's table is the one fighting for the team: in a combat, our player's hero is not the one we had when it
-    /// started but a hero of our Duos team (<c>BACON_DUO_TEAM_ID</c>).
-    /// </summary>
+    /// <summary>True for our team, false for the opponent, null when the attack gives no team result.</summary>
+    private bool? TeamAttacker(GameState game, Entity hero)
+    {
+        if (!PartnerOnTable(game))
+        {
+            return _shown.TryGetValue(hero.Id, out var shown) ? shown.Side == 'L' : null;
+        }
+
+        // The teammate's portrait never appears on either side. A confirmed teammate striking the opposing
+        // hero still wins the round. In the other direction the shared damage appears on our own hero;
+        // EndCombat measures it there once, even when both heroes took the hit.
+        var partner = game.LocalPlayerEntity?.GetInt(GameTag.BaconDuoTeammatePlayerId) ?? 0;
+        return partner > 0 && partner != game.LocalPlayerId && hero == game.LocalHero && hero.Controller == game.LocalPlayerId
+            && hero.GetInt(GameTag.PlayerId) == partner && _opponentHero is { Zone: "PLAY" } enemy && _shown.ContainsKey(enemy.Id)
+            ? true : null;
+    }
+
+    // Both tags are authoritative at a handoff, but either of them can still describe the previous
+    // leg for several blocks. A zero or an unrelated hero cannot identify the next fighter.
+    private void NoteFighter(GameState game, Entity entity, string tag)
+    {
+        if (game.LocalPlayerEntity is not { } local)
+        {
+            return;
+        }
+
+        var partner = local.GetInt(GameTag.BaconDuoTeammatePlayerId);
+        if (partner <= 0 || partner == game.LocalPlayerId)
+        {
+            return;
+        }
+
+        int fighter;
+        if (tag == GameTag.CurrentCombatPlayerId && entity == local)
+        {
+            fighter = local.GetInt(tag);
+        }
+        else if (((tag == GameTag.HeroEntity && entity == local) || (tag == GameTag.PlayerId && entity == game.LocalHero))
+                 && game.LocalHero is { } hero)
+        {
+            fighter = hero.Id == _ownHeroId ? game.LocalPlayerId : hero.GetInt(GameTag.PlayerId);
+        }
+        else
+        {
+            return;
+        }
+
+        if (fighter == partner || fighter == game.LocalPlayerId)
+        {
+            _partnerLeg = fighter == partner;
+        }
+    }
+
+    /// <summary>Use the most recent confirmed fighter, or the current tags when joining mid-combat.</summary>
     private bool PartnerOnTable(GameState game)
     {
         if (!_combat || !game.IsDuos)
         {
             return false;
+        }
+
+        if (_partnerLeg is { } partnerLeg)
+        {
+            return partnerLeg;
         }
 
         // A combat copy of a hero can have only PLAYER_ID, without the lobby hero's team tag.
@@ -213,7 +285,8 @@ public sealed partial class BattlegroundsReplayRecorder
     private void NoteOwnHero(GameState game)
     {
         // Only a hero of our own controller: our player's hero entity may still point at the partner's at the tavern's start.
-        if (_combat || game.LocalHero is not { } hero || hero.Controller != game.LocalPlayerId)
+        if (_combat || game.LocalHero is not { } hero || hero.Controller != game.LocalPlayerId
+            || (game.IsDuos && hero.GetInt(GameTag.PlayerId) is > 0 and var player && player != game.LocalPlayerId))
         {
             return;
         }

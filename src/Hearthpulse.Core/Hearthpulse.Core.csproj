@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\external\Logix\src\Logix\Logix.csproj" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.13" />
   </ItemGroup>
 
@@ -29,5 +30,10 @@
     <InternalsVisibleTo Include="Hearthpulse.Bench" />
     <InternalsVisibleTo Include="Hearthpulse.Presentation.Tests" />
   </ItemGroup>
+
+  <Target Name="RequireLogix" BeforeTargets="PrepareForBuild;_GenerateRestoreProjectPathWalk"
+          Condition="!Exists('$(MSBuildThisFileDirectory)../../external/Logix/src/Logix/Logix.csproj')">
+    <Error Text="Missing Logix. From the Hearthpulse repository root run: git submodule update --init --recursive -- external/Logix" />
+  </Target>
 
 </Project>

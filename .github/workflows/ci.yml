@@ -41,6 +41,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -97,6 +99,8 @@ jobs:
       run: ${{ steps.code.outputs.run }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Code changed?
         id: code
         shell: bash
@@ -149,6 +153,8 @@ jobs:
         part: [1, 2]
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Code changed?
         id: code
         shell: bash
@@ -208,6 +214,8 @@ jobs:
         part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Code changed?
         id: code
         shell: bash
@@ -287,6 +295,8 @@ jobs:
             args: --ui ava
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Code changed?
         id: code
         shell: bash
@@ -393,6 +403,8 @@ jobs:
         part: [1, 2]
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Code changed?
         id: code
         shell: bash

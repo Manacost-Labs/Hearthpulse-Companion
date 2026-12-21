@@ -84,6 +84,22 @@ public sealed class RapidReanimationTests
     }
 
     [Fact]
+    public void Reanimation_waits_for_both_windfury_swings_even_when_the_second_kills_nobody()
+    {
+        // 15.12 15:06 #4/13: a Taunt copy with room after the first hit appears only after the second.
+        // Here the second target survives, so waiting until the next death phase would also be too late.
+        var ours = Teron(Side([Minion(1, 1, Keyword.Taunt, "FIRST"), Minion(0, 20, cardId: "SECOND"), .. FullBoard().Skip(2)]),
+            Minion(9, 8, Keyword.Taunt, "COPY"));
+        var result = Fight(ours, Side(Minion(5, 20, Keyword.Windfury, "WIND")), false, Effects(typeof(RapidReanimation)));
+
+        var second = result.IndexOf("WIND 5/19 Windfury attacks our SECOND");
+        var summoned = result.IndexOf("summoned our COPY");
+        Assert.True(second >= 0 && summoned > second, string.Join('\n', result.Log));
+        Assert.True(summoned < result.IndexOf("our M2 1/1 attacks"), string.Join('\n', result.Log));
+        Assert.Single(result.Lines("summoned our COPY"));
+    }
+
+    [Fact]
     public void A_reborn_copy_takes_the_room_first_and_the_copy_comes_after_the_next_death_phase()
     {
         // Decision R7: the owed copy comes at the end of a death phase that leaves room, after its Reborn copies. M0 (Reborn)

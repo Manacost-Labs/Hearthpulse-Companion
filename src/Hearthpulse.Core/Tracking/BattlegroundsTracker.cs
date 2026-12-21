@@ -1,6 +1,7 @@
 using System.Globalization;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
+using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Memory;
@@ -34,6 +35,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
     // Minions removed by another minion's trigger after combat started and before the boards were captured
     // (e.g. Stitched Salvager's start-of-combat destroy), as they were when removed, by the trigger's source.
     private readonly Dictionary<int, List<SimMinion>> _removedBy = new();
+    private (int PowerId, SimMinion Shot)? _loadedShot;
 
     // Timewarped Nellie's Ship: the Pirates the local player Discovered for each ship's crew, by the ship's entity id,
     // with the turn of the pick; and the ship whose Discover is open (0 = none).
@@ -201,6 +203,7 @@ public sealed partial class BattlegroundsTracker : IPowerListener
         _choices.Clear();
         _plays.Clear();
         _heroPowers.Clear();
+        _loadedShot = null;
         _openChoice = -1;
         _openOptions = Array.Empty<Entity>();
         _trinketOffer = Array.Empty<Entity>();
@@ -331,6 +334,17 @@ public sealed partial class BattlegroundsTracker : IPowerListener
 
         switch (tag)
         {
+            case "CARD_TARGET" when !_inCombat && entity.CardId == LockAndLoad.Id && entity.InPlay
+                && entity.Controller == game.LocalPlayerId && game.LocalPlayerId > 0:
+                // Before the shop card leaves PLAY, while the player can still see its stats and enchantments.
+                if (game.Entities.GetValueOrDefault(entity.GetInt(tag)) is { InPlay: true, IsMinion: true, CardId.Length: > 0 } target
+                    && target.Controller == game.OpponentPlayerId && target.ZonePosition > 0)
+                {
+                    _loadedShot = (entity.Id, ToSim(target, isOpponent: false, Enchantments(game)));
+                }
+
+                break;
+
             case GameTag.BoardVisualState when entity.Id == game.GameEntityId:
                 if (value == "2")
                 {

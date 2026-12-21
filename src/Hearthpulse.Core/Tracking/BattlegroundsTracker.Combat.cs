@@ -1,6 +1,7 @@
 using System.Globalization;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
+using Hearthpulse.Core.Battlegrounds.Effects.Player;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Memory;
@@ -74,6 +75,12 @@ public sealed partial class BattlegroundsTracker
         _boardCaptured = false;
         _boardsSnapshotted = false;
         _removedBy.Clear();
+        if (_loadedShot is { } shot)
+        {
+            _removedBy[shot.PowerId] = [shot.Shot];
+            _loadedShot = null;
+        }
+
         _slotBeforeRemoval.Clear();
         // A fight captured for a combat that was never recorded (no opponent named) is not the next combat's.
         _captures.RemoveAll(c => c.CombatIndex >= _combats.Count);
@@ -233,6 +240,11 @@ public sealed partial class BattlegroundsTracker
                 {
                     wanted[tag] = entity.GetInt(tag);
                 }
+            }
+
+            if (entity.CardId == LockAndLoad.Id && entity.Tags.ContainsKey(LockAndLoad.Activated))
+            {
+                wanted[LockAndLoad.Activated] = entity.GetInt(LockAndLoad.Activated);
             }
 
             tags.TryAdd(entity.CardId, wanted);

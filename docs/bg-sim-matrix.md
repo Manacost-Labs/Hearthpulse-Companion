@@ -817,7 +817,7 @@
 | BG22_HERO_002p | Frostwolf Fervor | implemented | да | Drek'Thar; HP_SPACE_SUMMON |
 | BG20_HERO_100p | Glory of Combat | implemented | да | Rokara; HP_KILL_BUFF |
 | TB_BaconShop_HP_053 | I'll Take That! | implemented | да | Arch-Villain Rafaam; HP_KILL_GET; величина: использована ли сила в этом ходу: не в снимке, оценка «использована» (hero_power_used), без неё missing_input |
-| BG22_HERO_000p_Alt | Lock and Load | implemented | да | Tavish Stormpike; HP_SPACE_FIRE; величина: место на доске в начале боя: есть — выстрел разрешён до снимка; полная доска — заряженное существо и выстрел не в снимке, без неё missing_input |
+| BG22_HERO_000p_Alt | Lock and Load | implemented | да | Tavish Stormpike; HP_SPACE_FIRE; величина: выбранное в таверне существо до выстрела (SimSide.RemovedByExtras), только у своего героя, без неё missing_input |
 | BG22_HERO_200p | MechGyver | implemented | да | Ini Stormcoil; HP_PROGRESS_GET; величина: сколько осталось (TAG_SCRIPT_DATA_NUM_1 своей карты; у соперника скрыто — оценка «N осталось»), без неё missing_input |
 | BG25_HERO_103p | Rapid Reanimation | implemented | да | Teron Gorefiend; HP_SPACE_SUMMON; величина: существо, уничтоженное силой в начале боя (SimSide.RemovedByExtras), без неё missing_input |
 | TB_BaconShop_HP_107 | Sprout It Out! | implemented | да | Greybough; HP_SUMMON_BUFF |

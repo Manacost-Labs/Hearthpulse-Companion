@@ -9,7 +9,7 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Player;
 /// board is full at capture (deathrattle summons took the slot), the capture remembered the destroyed minion
 /// (<see cref="SimSide.RemovedByExtras"/>, its state when it left the board) and no captured minion was created by the hero
 /// power. Then the exact copy (stats, keywords and enchantments it had: the capture keeps the removed minion's
-/// enchantments) comes once, at the end of the first death phase that leaves room (after its Reborn copies), one slot
+/// enchantments) comes once, after the first attack sequence that leaves room (after Reborn and Windfury), one slot
 /// right of the one the destroyed minion stood in (<see cref="SimMinion.RemovedFromSlot"/>), or at the right end when the
 /// board is shorter or the slot is unknown (an older capture).
 /// </para>
@@ -19,7 +19,8 @@ namespace Hearthpulse.Core.Battlegrounds.Effects.Player;
 /// three cases, each one slot right of the destroyed minion's: 2026-12-02 slot 1, copy at 2 (left of the Reborn copy
 /// that took slot 2 at L1003917); 2026-12-14 22:05 Timewarped Caretaker #12109 slot 1 (L469685), copy #12590 at 2
 /// (L470633) although the freed slot was the right end; #19851 slot 2 (L626696), copy #20276 at 3 (L632219). Why one to
-/// the right is not known. Both sides: the destroyed minion stood on the board the player saw.
+/// the right is not known. On 15.12 15:06 #4/13, the first Windfury swing freed a slot at L1685124, the second
+/// attacked at L1685424, and the Taunt copy only came at L1685523. Both sides see the destroyed minion.
 /// </para>
 /// </summary>
 [CardEffect("BG25_HERO_103p")]
@@ -34,7 +35,7 @@ internal sealed class RapidReanimation : CombatEffect
         self.Counter = info.Minions.Count >= Side.MaxMinions && PlayerCards.Owed(info, self.CardId) is not null ? 1 : 0;
     }
 
-    public override void AfterDeathPhase(Fight fight, Unit self)
+    public override void AfterAttackSequence(Fight fight, Unit self)
     {
         if (self.Counter == 0 || self.Side.IsFull || PlayerCards.Owed(self.Side.Info, self.CardId) is not { } removed)
         {

@@ -349,6 +349,15 @@ public sealed partial class Fight
                 RunQueuedAttacks();
             }
 
+            if (((side.Hooks | side.Enemy.Hooks) & Hook.AttackSequenceEnd) != 0)
+            {
+                var first = EnteredFirst ?? side;
+                Raise(first, Hook.AttackSequenceEnd, null);
+                Raise(first.Enemy, Hook.AttackSequenceEnd, null);
+                ResolveDeaths();
+                RunQueuedAttacks();
+            }
+
             side = side.Enemy;
         }
 

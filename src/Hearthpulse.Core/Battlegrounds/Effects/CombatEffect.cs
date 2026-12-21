@@ -182,6 +182,9 @@ public abstract class CombatEffect
     /// </summary>
     public virtual void AfterDeathPhase(Fight fight, Unit self) { }
 
+    /// <summary>After the current attacker finishes all swings, including Windfury and intervening immediate attacks.</summary>
+    public virtual void AfterAttackSequence(Fight fight, Unit self) { }
+
     // ---- Summons -----------------------------------------------------------------------------------------------
 
     /// <summary>This minion was just summoned in combat (token, reborn copy, ...), before other minions react.</summary>
@@ -335,6 +338,7 @@ public abstract class CombatEffect
         (nameof(AfterFriendlyDeath), Hook.FriendlyDeath),
         (nameof(AfterEnemyDeath), Hook.EnemyDeath),
         (nameof(AfterDeathPhase), Hook.DeathPhaseEnd),
+        (nameof(AfterAttackSequence), Hook.AttackSequenceEnd),
         (nameof(OnSummoned), Hook.Summoned),
         (nameof(AfterThisSummoned), Hook.AfterThisSummoned),
         (nameof(WheneverFriendlySummoned), Hook.WheneverSummon),
@@ -405,6 +409,7 @@ internal enum Hook : long
     EnemyDeath = 1L << 15,
     // Package R's bits are 50-53.
     DeathPhaseEnd = 1L << 50,
+    AttackSequenceEnd = 1L << 51,
     Summoned = 1L << 16,
     AfterThisSummoned = 1L << 31,
     WheneverSummon = 1L << 17,

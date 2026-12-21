@@ -346,6 +346,53 @@ public sealed class CaptureTests
     }
 
     [Fact]
+    public void Lock_and_load_fires_the_visible_shop_minion_once_when_the_board_has_room()
+    {
+        var capture = LoadedTavish(Me, "PLAY", spent: false);
+        var shot = Assert.Single(capture.Ours.RemovedByExtras["BG22_HERO_000p_Alt"]);
+        Assert.Equal(("BG32_236", 6, 7, true), (shot.CardId, shot.Attack, shot.Health, shot.DivineShield));
+        Assert.Empty(capture.Theirs.RemovedByExtras);
+        Assert.DoesNotContain(CombatSimulator.Explain(capture.Ours, false), e => e.CardId == "BG22_HERO_000p_Alt");
+
+        var fight = SimTestKit.Fight(capture.Ours, capture.Theirs, oursFirst: false);
+        Assert.Single(fight.Lines("summoned our BG32_236 6/7 DivineShield at 6"));
+        Assert.Single(fight.Lines("our BG32_236 6/7 DivineShield attacks their BG32_236"));
+        Assert.Equal(1, fight.Outcome);
+    }
+
+    [Theory]
+    [InlineData(Them, "PLAY", false)]
+    [InlineData(Me, "HAND", false)]
+    [InlineData(Me, "SETASIDE", false)]
+    [InlineData(Me, "PLAY", true)]
+    public void Lock_and_load_never_reads_an_opposing_pick_a_hidden_minion_or_a_spent_shot(int controller, string zone, bool spent)
+    {
+        var capture = LoadedTavish(controller, zone, spent);
+        Assert.Empty(capture.Ours.RemovedByExtras);
+        Assert.Empty(capture.Theirs.RemovedByExtras);
+        var fight = SimTestKit.Fight(capture.Ours, capture.Theirs, oursFirst: false);
+        Assert.Empty(fight.Lines("summoned our "));
+        Assert.Empty(fight.Lines("summoned their "));
+    }
+
+    private static BattlegroundsTracker.CombatCapture LoadedTavish(int controller, string zone, bool spent)
+    {
+        var power = $"[entityName=Lock and Load id=60 zone=PLAY zonePos=0 cardId=BG22_HERO_000p_Alt player={controller}]";
+        var log = new PowerLog().BattlegroundsGame()
+            .Entity(60, "BG22_HERO_000p_Alt", controller, "PLAY", "HERO_POWER")
+            .Entity(70, "BG32_236", Them, zone, "MINION", ("ZONE_POSITION", "1"), ("ATK", "6"), ("HEALTH", "7"), ("DIVINE_SHIELD", "1"))
+            .Block("PLAY", power)
+            .Tag(power, "CARD_TARGET", "70")
+            .Tag(Ref(70, "Aureate Laureate", "BG32_236", Them), "ZONE", "SETASIDE")
+            .Tag(power, "BACON_HERO_POWER_ACTIVATED", "1")
+            .End();
+        for (var i = 0; i < 7; i++) log.Minion(30 + i, "BG32_236", Me, i + 1, 0, 1);
+        log.Minion(40, "BG32_236", Them, 1, 2, 5).CombatStarts();
+        if (spent) log.Block("TRIGGER", power).Tag(power, "BACON_HERO_POWER_ACTIVATED", "0").End();
+        return log.Block("ATTACK", Ref(40, "Aureate Laureate", "BG32_236", Them)).Replay(Cards).Tracker.LastCapture!;
+    }
+
+    [Fact]
     public void Minions_a_player_card_removes_at_start_of_combat_are_remembered_by_its_card_id()
     {
         // A Rapid Reanimation-style destroy: the chosen minion leaves the board inside the hero power's TRIGGER block. It

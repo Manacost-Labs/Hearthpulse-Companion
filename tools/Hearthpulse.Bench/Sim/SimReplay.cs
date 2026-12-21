@@ -242,6 +242,10 @@ internal static class SimReplay
         {
             // The side's player-level inputs: Deity, trinkets, exact and hidden player values, estimates.
             yield return string.Create(CultureInfo.InvariantCulture, $"hero {name}: {side.HeroCardId} tier {side.TavernTier}, power {side.HeroPowerCardId}, player {side.PlayerId}");
+            foreach (var (source, removed) in side.RemovedByExtras)
+            {
+                yield return $"removed {name} by {source}: {Side(removed)}";
+            }
             yield return $"inputs {name}: extras [{string.Join(", ", side.Extras)}]; deity tags [{Pairs(side.Tags.Where(t => t.Key.StartsWith("BACON_OLD_GOD", StringComparison.Ordinal)))}]; awakening {side.DeityAwakening?.Progress}/{side.DeityAwakening?.Total}; hidden [{Pairs(side.HiddenTags)}]; estimates [{string.Join(", ", side.Estimates.Select(e => string.Create(CultureInfo.InvariantCulture, $"{e.Input} {e.Value1}/{e.Value2}")))}]";
         }
 

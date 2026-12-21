@@ -134,7 +134,8 @@ public sealed partial class BattlegroundsTracker
         Dictionary<string, IReadOnlyList<SimMinion>>? removed = null;
         foreach (var (sourceId, minions) in _removedBy)
         {
-            if (game.Entities.GetValueOrDefault(sourceId) is { CardId.Length: > 0 } source && source.Controller == controller && IsPlayerCard(source))
+            if (game.Entities.GetValueOrDefault(sourceId) is { CardId.Length: > 0 } source && source.Controller == controller && IsPlayerCard(source)
+                && (source.CardId != LockAndLoad.Id || source.Has(LockAndLoad.Activated)))
             {
                 (removed ??= new Dictionary<string, IReadOnlyList<SimMinion>>(StringComparer.Ordinal))[source.CardId] = minions.ToArray();
             }

@@ -39,18 +39,27 @@ screen reader the row's names.
 
 ## Cost
 
-`tools/Hearthpulse.Bench`, Release, 3 runs each beside the Home before it (9eb1b089), 2026-12-22, WPF:
+`tools/Hearthpulse.Bench`, Release, 3 runs each beside the Home before it (da8c2ac7), run in turns, 2026-12-22. `home`
+(3000 games; WPF with `HP_BENCH_ONSCREEN=1`), milliseconds:
 
-| | Before | Now |
-|---|---|---|
-| Start to the first frame | 1.82-1.94 s | 1.70-1.80 s |
-| Memory after the start (working set) | 186-190 MB | 182-183 MB |
-| First fill with the history, after the window is shown | 0.40-0.56 s | 1.02-1.05 s |
-| Opening Home again | 4-8 ms | 2-4 ms |
-| First opening of History | 288-300 ms | 189-216 ms |
+| | WPF before | WPF now | Avalonia before | Avalonia now |
+|---|---|---|---|---|
+| Rows with the history shown | 311-366 | 313-382 | 608-628 | 538-571 |
+| Everything drawn, the boards too | 341-387 | 526-571 | 608-628 | 700-797 |
+| Longest wait of input meanwhile | 124-198 | 149-222 | - | - |
+| Battlegrounds opened next, with its stats | 553-662 | 539-624 | 952-1146 | 839-1063 |
 
-The longer first fill is the boards' own: about 56 tokens drawn for the first time, their art and their numbers, which
-History then finds ready. What kept it from being worse: art that arrives together redraws a strip once (`TokenArt`),
-a token layer is decoded when first drawn (`TokenEffects`), and the empty stage asks for Bob's picture only when shown.
-Tried and dropped: `PageRowsPanel` for the ten rows saves 0.2 s, but keeps the tallest row's height when the page
-turns narrow.
+`startup` and `ram`, WPF: first frame 1.41-1.58 s before, 1.45-1.50 s now; working set 187-214 MB and 179-183 MB; first
+opening of History 252-278 ms and 185-198 ms; Home again 3-4 ms in both.
+
+- The page comes first, the boards after it: a strip (`HoverStrip`) takes its room at once and draws at background
+  priority, row by row, so nothing moves and input goes between the rows.
+- Portraits are scaled and masked on a worker thread (`TokenPortraits.PrepareAsync`; WPF in plain pixels,
+  `PixelScaler`, because every `RenderTargetBitmap` waits for the render thread).
+- WPF draws the numbers from one outline per digit (`TokenPainter.GlyphOf`): laying out 92 numbers as text took 70-120 ms.
+- About one WPF run in three draws the last boards 0.2-0.4 s later, with input waiting up to 0.3 s: a fade makes WPF wait for its
+  render thread, which waits for the graphics card (`PresentWithD3D`). The old Home did it too, less often.
+- `ram`'s "open Battlegrounds" depends on whether My stats, built on a background thread, arrive before the page's first
+  layout: 0.1-0.2 s without them, 0.5-0.6 s with. `home` waits for them.
+- Tried and dropped: `PageRowsPanel` for the ten rows saves 0.2 s, but keeps the tallest row's height when the page turns
+  narrow.

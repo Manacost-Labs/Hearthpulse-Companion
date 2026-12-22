@@ -46,6 +46,13 @@ public interface ICardRow : IImmutableView
     string? Tip => null;
 }
 
+/// <summary>The strip of a card list the game's End Turn button shows through, from the top of the rows.</summary>
+/// <param name="Tail">The height of what stands under the rows (the footer): it goes below the button too.</param>
+public readonly record struct RowHole(double Top, double Bottom, double Tail)
+{
+    public bool IsNone => Bottom <= Top;
+}
+
 /// <summary>Where the parts of a card row stand, in units of the row.</summary>
 /// <param name="Bar">The width of the rarity bar at the left end.</param>
 /// <param name="NoteRight">The right edge of the row's own number.</param>
@@ -71,6 +78,9 @@ public static class CardRowLayout
     /// <summary>The least height of a row; a list that needs less scrolls.</summary>
     public const double MinHeight = 20;
 
+    /// <summary>The least height round End Turn: forty different cards still stand without a scroll, which would carry them under the button.</summary>
+    public const double MinHeightAround = 18;
+
     /// <summary>The rarity edge round a capsule.</summary>
     public const double CapsuleEdge = 2;
 
@@ -94,6 +104,52 @@ public static class CardRowLayout
     {
         var nominal = Height(style, compact);
         return count <= 0 || double.IsInfinity(room) ? nominal : Math.Clamp((room / count) - Gap(style), Math.Min(MinHeight, nominal), nominal);
+    }
+
+    /// <summary>End Turn on the game's screen: from the screen's centre, and down, in units of a 1080-high screen.</summary>
+    private const double ButtonLeft = 545, ButtonRight = 665, ButtonTop = 448, ButtonBottom = 545;
+
+    /// <summary>A list's width at the screen's edge: the room right of End Turn, from <see cref="MinWidth"/> to <see cref="Width"/>.</summary>
+    public static double WidthAt(double surfaceWidth, double overlayScale) =>
+        Math.Floor(Math.Clamp((surfaceWidth / 2) - (ButtonRight / overlayScale), MinWidth, Width));
+
+    /// <summary>The strip End Turn takes from a panel at <paramref name="x"/>, <paramref name="width"/> wide; none beside the button.</summary>
+    /// <param name="rowsTop">Where the rows begin on the surface.</param>
+    /// <param name="panelScale">The panel's own scale: the strip is in the rows' units.</param>
+    public static RowHole HoleAt(double surfaceWidth, double overlayScale, double x, double width, double rowsTop, double panelScale, double tail)
+    {
+        var centre = surfaceWidth / 2;
+        if (x >= centre + (ButtonRight / overlayScale) || x + width <= centre + (ButtonLeft / overlayScale))
+        {
+            return default;
+        }
+
+        var (top, bottom) = (((ButtonTop / overlayScale) - rowsTop) / panelScale, ((ButtonBottom / overlayScale) - rowsTop) / panelScale);
+        return top <= 0 ? default : new RowHole(Math.Round(top), Math.Round(bottom), Math.Round(tail));
+    }
+
+    /// <summary>
+    /// The rows above and below End Turn: the height of a row, how many stand above the button, and the height of them all
+    /// with the strip. Without a strip in the way every row stands above.
+    /// </summary>
+    public static (double Row, int Above, double Total) Around(DeckStyle style, bool compact, int count, double room, RowHole hole)
+    {
+        var (row, gap) = (Fit(style, compact, count, room), Gap(style));
+        if (hole.IsNone || double.IsInfinity(room) || (count * (row + gap)) + hole.Tail <= hole.Top)
+        {
+            return (row, count, count * (row + gap));
+        }
+
+        var least = Math.Min(MinHeightAround, row);
+        while (row > least && Above(row) + Math.Floor((room - hole.Bottom) / (row + gap)) < count)
+        {
+            row = Math.Max(least, row - 0.5);
+        }
+
+        var above = Above(row);
+        return (row, above, hole.Bottom + ((count - above) * (row + gap)));
+
+        int Above(double height) => Math.Min(count, (int)(hole.Top / (height + gap)));
     }
 
     /// <summary>The text of the copies box: the list always says how many, the other looks only when there is more than one.</summary>

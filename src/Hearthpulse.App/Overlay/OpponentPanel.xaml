@@ -11,7 +11,7 @@
     <UserControl.Resources>
         <ResourceDictionary Source="/Hearthpulse;component/Overlay/OverlayPanels.xaml" />
     </UserControl.Resources>
-    <Border Style="{StaticResource CardListPlate}" Width="260">
+    <Border Style="{StaticResource CardListPlate}" Width="{Binding (o:CardList.Across), RelativeSource={RelativeSource Self}}">
         <StackPanel>
             <Border Style="{StaticResource OverlayHeader}" Visibility="{Binding DeckOnPlate, Converter={StaticResource Vis}}">
                 <Grid>

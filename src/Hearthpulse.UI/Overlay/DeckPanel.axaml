@@ -19,7 +19,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Classes="overlayCard" Classes.bareList="{Binding DeckAsCapsules}" Width="260">
+    <Border Classes="overlayCard" Classes.bareList="{Binding DeckAsCapsules}" Width="{Binding $self.(o:CardList.Across)}">
         <!-- Header and footer stay in sight; when the overlay holds the panel to the screen (MovablePanel FitsHeight: a large
              overlay scale, a 30-card list) the rows give up height, and past their least height the list scrolls -->
         <DockPanel>
@@ -49,7 +49,7 @@
             <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="14,8" Margin="0,8,0,0" IsVisible="{Binding DeckAsList}">
                 <TextBlock Text="{Binding DeckCounts}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" />
             </Border>
-            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Classes="listRows" Classes.toEdge="{Binding !DeckAsList}" o:OverlayHit.Interactive="True">
+            <o:RowScroll x:Name="Rows" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Classes="listRows" Classes.toEdge="{Binding !DeckAsList}" o:OverlayHit.Interactive="True">
                 <ItemsControl ItemsSource="{Binding Deck}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
             </o:RowScroll>
         </DockPanel>

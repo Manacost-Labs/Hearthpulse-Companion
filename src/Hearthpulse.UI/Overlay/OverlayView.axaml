@@ -31,7 +31,7 @@
                 <o:BgBadgesLayer />
 
                 <!-- ============ Constructed: your deck (right) ============ -->
-                <o:MovablePanel Id="deck" Title="{i:Loc Overlay.Panel.Deck}" CanCompact="True" FitsHeight="True" Shown="{Binding ShowConstructed}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,76,0,0">
+                <o:MovablePanel Id="deck" AvoidsEndTurn="True" Title="{i:Loc Overlay.Panel.Deck}" CanCompact="True" FitsHeight="True" Shown="{Binding ShowConstructed}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,76,0,0">
                     <o:DeckPanel />
                 </o:MovablePanel>
 
@@ -67,10 +67,10 @@
                 </o:MovablePanel>
 
                 <!-- With the capsules the lists have no header: the numbers stand on the stacks and by the opponent's hand (GameSpot) -->
-                <o:MovablePanel Id="deck-count" Title="{i:Loc Overlay.Panel.DeckCount}" GameSpot="True" Shown="{Binding ShowDeckCount}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1332,619,0,0">
+                <o:MovablePanel Id="deck-count" BesideList="True" Title="{i:Loc Overlay.Panel.DeckCount}" GameSpot="True" Shown="{Binding ShowDeckCount}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1332,619,0,0">
                     <o:ValueToken Text="{Binding DeckLeft}" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckTip}" />
                 </o:MovablePanel>
-                <o:MovablePanel Id="opponent-deck-count" Title="{i:Loc Overlay.Panel.OpponentDeckCount}" GameSpot="True" Shown="{Binding ShowOpponentCounts}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1328,321,0,0">
+                <o:MovablePanel Id="opponent-deck-count" BesideList="True" Title="{i:Loc Overlay.Panel.OpponentDeckCount}" GameSpot="True" Shown="{Binding ShowOpponentCounts}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1328,321,0,0">
                     <o:ValueToken Text="{Binding OpponentDeck}" />
                 </o:MovablePanel>
                 <o:MovablePanel Id="opponent-hand-count" Title="{i:Loc Overlay.Panel.OpponentHandCount}" GameSpot="True" Shown="{Binding ShowOpponentCounts}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="418,15,0,0">

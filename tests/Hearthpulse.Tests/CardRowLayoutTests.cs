@@ -117,4 +117,48 @@ public sealed class CardRowLayoutTests
         overlay.FollowDeckStyle(settings);
         Assert.Equal(raised.Count, raised.Distinct(StringComparer.Ordinal).Count());
     }
+
+    [Theory]
+    [InlineData(1920, 1, 260)]
+    [InlineData(1728, 1, 199)]
+    [InlineData(1440, 1, 184)]
+    [InlineData(1200, 1.6, 184)]
+    public void A_list_is_as_wide_as_the_room_beside_end_turn(double surface, double scale, double width) =>
+        Assert.Equal(width, CardRowLayout.WidthAt(surface, scale));
+
+    [Fact]
+    public void Only_a_list_in_the_way_of_end_turn_goes_round_it()
+    {
+        Assert.True(CardRowLayout.HoleAt(1920, 1, 1660, 260, 133, 1, 45).IsNone);
+
+        var hole = CardRowLayout.HoleAt(1440, 1, 1256, 184, 133, 1, 45);
+
+        Assert.Equal(new RowHole(315, 412, 45), hole);
+    }
+
+    [Theory]
+    [InlineData(DeckStyle.List, 30)]
+    [InlineData(DeckStyle.Tiles, 30)]
+    [InlineData(DeckStyle.Capsules, 30)]
+    [InlineData(DeckStyle.List, 40)]
+    public void Every_row_of_a_long_deck_stands_above_or_below_end_turn(DeckStyle style, int count)
+    {
+        var hole = new RowHole(330, 427, 45);
+
+        var (row, above, total) = CardRowLayout.Around(style, compact: false, count, room: 910, hole);
+
+        Assert.InRange(row, CardRowLayout.MinHeightAround, CardRowLayout.Height(style, compact: false));
+        Assert.True(above * (row + CardRowLayout.Gap(style)) <= hole.Top);
+        Assert.InRange(above, 1, count - 1);
+        Assert.True(total <= 910, $"{total}");
+    }
+
+    [Fact]
+    public void A_short_deck_above_end_turn_stands_as_it_is_and_its_footer_never_lies_on_the_button()
+    {
+        var hole = new RowHole(330, 427, 45);
+
+        Assert.Equal((34d, 5, 175d), CardRowLayout.Around(DeckStyle.List, compact: false, 5, 910, hole));
+        Assert.Equal((34d, 9, 427d), CardRowLayout.Around(DeckStyle.List, compact: false, 9, 910, hole));
+    }
 }

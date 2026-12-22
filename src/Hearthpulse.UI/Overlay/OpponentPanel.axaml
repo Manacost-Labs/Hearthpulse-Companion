@@ -16,7 +16,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Border Classes="overlayCard" Classes.bareList="{Binding DeckAsCapsules}" Width="260">
+    <Border Classes="overlayCard" Classes.bareList="{Binding DeckAsCapsules}" Width="{Binding $self.(o:CardList.Across)}">
         <StackPanel>
             <Border Classes="overlayHeader" IsVisible="{Binding DeckOnPlate}">
                 <Grid ColumnDefinitions="Auto,*">

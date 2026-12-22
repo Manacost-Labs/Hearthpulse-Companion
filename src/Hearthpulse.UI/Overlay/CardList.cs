@@ -20,6 +20,17 @@ public static class CardList
     internal static readonly AttachedProperty<double> RoomProperty =
         AvaloniaProperty.RegisterAttached<Control, double>("Room", typeof(CardList), double.PositiveInfinity, inherits: true);
 
+    /// <summary>The width of a list at the screen's edge (<see cref="CardRowLayout.WidthAt"/>).</summary>
+    public static readonly AttachedProperty<double> AcrossProperty =
+        AvaloniaProperty.RegisterAttached<Control, double>("Across", typeof(CardList), CardRowLayout.Width, inherits: true);
+
+    /// <summary>The strip End Turn takes from the rows under a <see cref="RowScroll"/>.</summary>
+    internal static readonly AttachedProperty<RowHole> HoleProperty = AvaloniaProperty.RegisterAttached<Control, RowHole>("Hole", typeof(CardList), inherits: true);
+
+    public static double GetAcross(Control c) => c.GetValue(AcrossProperty);
+
+    public static void SetAcross(Control c, double value) => c.SetValue(AcrossProperty, value);
+
     public static DeckStyle GetLook(Control c) => c.GetValue(LookProperty);
 
     public static void SetLook(Control c, DeckStyle value) => c.SetValue(LookProperty, value);
@@ -51,7 +62,9 @@ public sealed class RowScroll : ScrollViewer
 /// </summary>
 public sealed class RowStack : Panel
 {
-    static RowStack() => AffectsMeasure<RowStack>(CardList.LookProperty, CardList.CompactProperty, CardList.RoomProperty);
+    private int _above;
+
+    static RowStack() => AffectsMeasure<RowStack>(CardList.LookProperty, CardList.CompactProperty, CardList.RoomProperty, CardList.HoleProperty);
 
     /// <summary>The height of the rows as last laid out.</summary>
     internal double RowHeight { get; private set; }
@@ -59,7 +72,8 @@ public sealed class RowStack : Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         var look = CardList.GetLook(this);
-        RowHeight = CardRowLayout.Fit(look, CardList.GetCompact(this), Children.Count, GetValue(CardList.RoomProperty));
+        (RowHeight, _above, var total) = CardRowLayout.Around(look, CardList.GetCompact(this), Children.Count, GetValue(CardList.RoomProperty),
+            GetValue(CardList.HoleProperty));
         var width = 0d;
         foreach (var child in Children)
         {
@@ -67,16 +81,17 @@ public sealed class RowStack : Panel
             width = Math.Max(width, child.DesiredSize.Width);
         }
 
-        return new Size(double.IsInfinity(availableSize.Width) ? width : availableSize.Width, Children.Count * (RowHeight + CardRowLayout.Gap(look)));
+        return new Size(double.IsInfinity(availableSize.Width) ? width : availableSize.Width, total);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
         var step = RowHeight + CardRowLayout.Gap(CardList.GetLook(this));
         var y = 0d;
-        foreach (var child in Children)
+        for (var i = 0; i < Children.Count; i++)
         {
-            child.Arrange(new Rect(0, y, finalSize.Width, RowHeight));
+            y = i == _above ? GetValue(CardList.HoleProperty).Bottom : y;
+            Children[i].Arrange(new Rect(0, y, finalSize.Width, RowHeight));
             y += step;
         }
 

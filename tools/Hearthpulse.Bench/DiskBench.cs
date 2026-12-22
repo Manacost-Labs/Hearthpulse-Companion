@@ -113,10 +113,13 @@ internal static class DiskBench
         };
         using var watcher = new Logix.Logs.LogWatcher(session, () => install);
         watcher.Start();
+        // The window's own report (App.Watchdog), as the app at rest makes it.
+        using var window = new Timer(_ => Diag.State("Window", active: false,
+            "Window: showed 0 snapshots (BG turn ), slowest 0 ms, longest wait 0 ms, slowest UI answer 0 ms, overlay not built, RAM 270 MB, managed 82 MB"), null, 1000, 16_000);
         Thread.Sleep(20_000);
         var meter = Meter.Start();
         Thread.Sleep(TimeSpan.FromMinutes(Math.Max(1, options.Rounds)));
-        meter.Report($"{Math.Max(1, options.Rounds)} min at rest (watcher and tracker lines, without the window's)");
+        meter.Report($"{Math.Max(1, options.Rounds)} min at rest");
     }
 
     /// <summary>

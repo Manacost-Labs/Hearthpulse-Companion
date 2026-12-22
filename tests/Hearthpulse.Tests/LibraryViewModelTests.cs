@@ -111,6 +111,24 @@ public sealed class LibraryViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task History_keeps_the_saved_board_when_the_replay_is_gone()
+    {
+        var game = Hearthpulse.Core.Share.BoardShareScene.Game(duos: true, minions: 7);
+        _history.Add(game);
+        var vm = await Open();
+        var card = Assert.Single(vm.Library.Cards, c => c.HistoryKey == game.Key);
+
+        Assert.True(card.NoReplay);
+        Assert.Equal(7, card.Board.Count);
+        var first = card.Board[0];
+        Assert.Equal((46, 52), (first.Face.Attack, first.Face.Health));
+        Assert.True(first.Face.Has(FaceMarks.Taunt | FaceMarks.DivineShield));
+        Assert.Contains("46/52", first.Tooltip, StringComparison.Ordinal);
+        Assert.True(card.Board[5].Face.Golden);
+        Assert.True(card.Board[5].Face.Has(FaceMarks.Venomous));
+    }
+
+    [Fact]
     public async Task Recent_cards_come_from_history_with_the_board_from_the_replay_header()
     {
         var vm = await Open();

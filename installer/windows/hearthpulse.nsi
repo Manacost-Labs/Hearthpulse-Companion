@@ -41,6 +41,8 @@ InstallDir "$LOCALAPPDATA\Programs\Hearthpulse"
 InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+; NSIS takes 8 MB by default. The app is 130 MB of similar assemblies, and unpacking needs this much memory once.
+SetCompressorDictSize 64
 BrandingText "Hearthpulse ${VERSION}"
 ShowInstDetails show
 ShowUninstDetails show

@@ -52,7 +52,12 @@ The scripts pass `-p:Version=V` to `dotnet publish`, so release builds are consi
 What a publish carries is set once in the root `Directory.Build.props` / `.targets`: satellite assemblies for `en;ru`
 only and no `.pdb` (SkiaSharp/HarfBuzz alone ship ~105 MB of native symbols for win-x64). A file that leaves the
 Windows publish stays behind on upgrade (NSIS `File /r` overwrites, the uninstall list names only current files), so
-`hearthpulse.nsi` deletes such leftovers before copying.
+`hearthpulse.nsi` deletes such leftovers: list the name in `installer/windows/retired_files.txt`.
+Package size ([docs/package-size.md](../../../docs/package-size.md)): `src/UnusedRuntimeFiles.targets` leaves files of .NET,
+WPF and WebView2 out of the publish; `installer/check_app.py` (every `build.sh` and CI) fails when a remaining assembly or
+BAML needs one of them. `installer/size-budget.json` holds each package and unpacked app: over it is a CI warning, 10%
+over fails; growth that is meant raises the number in the same change. A trial run also installs the latest release on a
+Windows runner, upgrades it, starts it, opens the tray menu and uninstalls (`installer/windows/check_install.ps1`).
 `Hearthpulse.Core.csproj` has no `<Version>`: a plain local build can report Core as 1.0.0 independently of the app
 version. `UpdateService.CurrentVersion` reads the **Core** assembly version, so always
 test the updater on a build made with `-p:Version=...`, never on a plain `dotnet run`.

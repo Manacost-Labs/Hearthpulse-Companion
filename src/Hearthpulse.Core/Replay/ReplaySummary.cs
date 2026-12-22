@@ -91,6 +91,13 @@ public sealed record ReplaySummary
     /// </summary>
     public bool? PlayDetails { get; init; }
 
+    /// <summary>
+    /// True when the file's events carry what the client draws beside the cards (<c>docs/match-replay.md</c>, "What the
+    /// client draws"): Constructed the corpse counters, triggers and the rope, Battlegrounds the tavern's prices. Null
+    /// in files recorded before them: a missing counter, trigger, rope or price then says nothing.
+    /// </summary>
+    public bool? ClientFields { get; init; }
+
     /// <summary>Arena: the run's score before and after this game, from the earlier games of the history; null for other games.</summary>
     public ReplayArenaScore? Arena { get; init; }
 

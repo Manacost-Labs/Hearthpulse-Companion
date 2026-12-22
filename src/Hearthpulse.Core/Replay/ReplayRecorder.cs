@@ -207,6 +207,7 @@ public sealed partial class ReplayRecorder : IPowerListener
         _ignored = false;
         _ended = false;
         _bg = false;
+        ResetClient();
         _battlegrounds.Reset();
         Truncated = false;
     }
@@ -274,6 +275,14 @@ public sealed partial class ReplayRecorder : IPowerListener
             {
                 Emit($"V {(local ? 'L' : 'O')} {tag} {Token(value)}");
             }
+            else if (tag is Corpses or CorpsesSpent)
+            {
+                WriteCorpses(game, local ? 0 : 1);
+            }
+            else if (tag == Timeout)
+            {
+                ExtendTurn(player, value);
+            }
 
             return;
         }
@@ -326,9 +335,15 @@ public sealed partial class ReplayRecorder : IPowerListener
         // The effects of a use start: the use goes first, its target set by now.
         EmitUses();
         // Already on the table: a hero power or a location being used, not a card played from hand.
-        _blocks.Add(new Pending(blockType, source, source?.GetInt(CardTarget) ?? 0, used: blockType == "PLAY" && source is { Zone: not "HAND" }));
+        var block = new Pending(blockType, source, source?.GetInt(CardTarget) ?? 0, used: blockType == "PLAY" && source is { Zone: not "HAND" });
+        _blocks.Add(block);
         if (blockType != "PLAY")
         {
+            if (blockType == "TRIGGER")
+            {
+                NoteTrigger(game, block);
+            }
+
             return;
         }
 
@@ -356,18 +371,18 @@ public sealed partial class ReplayRecorder : IPowerListener
 
         var block = _blocks[^1];
         _blocks.RemoveAt(_blocks.Count - 1);
-        if (block.Emitted)
-        {
-            return;
-        }
-
-        if (block.Type == "PLAY")
+        if (!block.Emitted && block.Type == "PLAY")
         {
             EmitPlay(block);
         }
-        else if (block.Type == "ATTACK")
+        else if (!block.Emitted && block.Type == "ATTACK")
         {
             EmitAttack(block, game.GameEntity?.GetInt("PROPOSED_DEFENDER") ?? 0);
+        }
+
+        if (_blocks.Count == 0)
+        {
+            HideCorpses();
         }
     }
 

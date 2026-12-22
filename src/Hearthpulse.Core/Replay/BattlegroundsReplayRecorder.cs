@@ -78,6 +78,7 @@ public sealed partial class BattlegroundsReplayRecorder
         "FROZEN", GameTag.TechLevel, DeitySigil, "BACON_EVOLUTION_CARD_ID", "EXHAUSTED", "QUEST_PROGRESS", "QUEST_PROGRESS_TOTAL",
         GameTag.ScriptData2, GameTag.ScriptData3,
         "TAVERN_SPELL_ATTACK_INCREASE", "TAVERN_SPELL_HEALTH_INCREASE", "BACON_BLOODGEMBUFFATKVALUE", "BACON_BLOODGEMBUFFHEALTHVALUE",
+        GameTag.Cost, HideCost, AlternateCost, CostsHealth,
     };
 
     private readonly List<string> _events = new();
@@ -202,6 +203,7 @@ public sealed partial class BattlegroundsReplayRecorder
         ClearOpeningBoard();
         _lastDuoFight = 0;
         _heroSlots.Clear();
+        ResetPrices();
         _game = null;
         _step = null;
         _choice = null;
@@ -332,6 +334,12 @@ public sealed partial class BattlegroundsReplayRecorder
             }
 
             Sync(game, entity, received);
+            return;
+        }
+
+        if (tag is GameTag.Cost or HideCost or AlternateCost or CostsHealth)
+        {
+            NotePrice(game, entity);
             return;
         }
 
@@ -535,6 +543,10 @@ public sealed partial class BattlegroundsReplayRecorder
         }
 
         _step = null;
+        if (step.Kind == "UPGRADE")
+        {
+            NoteLastTier();
+        }
 
         // A trigger that changed nothing the player sees is no step, nor a deaths block where nothing shown died.
         if (!step.Lazy || (step.Kind == "DEATHS" ? _died : _pending.Count > 0))

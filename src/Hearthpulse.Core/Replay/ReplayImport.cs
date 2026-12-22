@@ -298,7 +298,7 @@ public static partial class ReplayImport
                     }
 
                     break;
-                case "V" when hidden.Contains(t[1]):
+                case "V" or "t" when hidden.Contains(t[1]):
                     continue;
                 case "X":
                     hidden.Remove(t[1]);
@@ -424,6 +424,7 @@ public static partial class ReplayImport
             MinionSleep = s.MinionSleep == true ? true : null,
             LiveText = s.LiveText == true ? true : null,
             PlayDetails = s.PlayDetails == true ? true : null,
+            ClientFields = s.ClientFields == true ? true : null,
             Arena = s.Arena is { WinsBefore: >= 0 and <= 12, LossesBefore: >= 0 and <= 5, WinsAfter: >= 0 and <= 12, LossesAfter: >= 0 and <= 5 } arena
                 && arena.WinsAfter - arena.WinsBefore + arena.LossesAfter - arena.LossesBefore is 0 or 1 && arena.WinsAfter >= arena.WinsBefore
                 && arena.LossesAfter >= arena.LossesBefore ? arena : null,
@@ -479,6 +480,7 @@ public static partial class ReplayImport
     private const string IdOrNone = "(?:[1-9][0-9]{0,6}|-)";
     private const string Number = "(?:0|[1-9][0-9]{0,8})";
     private const string Value = "(?:-?" + Number + "|-)";
+    private const string Seconds = "(?:0|[1-9][0-9]{0,4})";
     private const string Small = "(?:[0-9]|[1-9][0-9])";
     // A card id as the game writes it: letters and digits with an underscore (CS2_029, BG24_Reward_313), or one of the
     // few real ids without one, at most 64 characters. A word like a player's name is not a card id (Etalon T4: found by
@@ -519,10 +521,12 @@ public static partial class ReplayImport
         + "|X " + Id
         + "|V " + Id + " " + CardTag + " " + Value
         + "|V [LO] (?:RESOURCES|RESOURCES_USED|TEMP_RESOURCES|OVERLOAD_LOCKED|OVERLOAD_OWED"
-        + "|CURRENT_SPELLPOWER|SPELLPOWER_DOUBLE|HEALING_DOUBLE|SPELL_HEALING_DOUBLE|FATIGUE) " + Value
+        + "|CURRENT_SPELLPOWER|SPELLPOWER_DOUBLE|HEALING_DOUBLE|SPELL_HEALING_DOUBLE|FATIGUE|CORPSES) " + Value
         + "|V L (?:MULLIGAN_STATE|PLAYSTATE) " + Token
         + "|B"
         + "|[PUA] " + Id + " " + IdOrNone
+        + "|t " + Id + " " + Token
+        + "|r " + Seconds + " " + Seconds
         + "|C " + Token + " (?:" + Card + "|-) " + Card + "(?:," + Card + "){0,63}"
         + "|c " + Card
         + "|Z " + Id + " " + Small

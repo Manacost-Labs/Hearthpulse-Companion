@@ -81,7 +81,10 @@ public sealed class BgGiantsCharacterizationTests(ITestOutputHelper output)
         // 3DB931AD881A2307.
         // 2026-12-08 (overlay bug hunt): a fight on screen keeps the round it is fought in (BattlegroundsView.Turn); with
         // game.BattlegroundsTurn in its place (checked) the views hash is still D89B08F8AD704602.
-        Assert.Equal("views 580D58C13D7372F7 replay 99B3E3BD55F3463D data 2C492810FA8A5101", actual);
+        // 2026-12-22 (client fields): the replay carries the tavern's prices (V L *_COST lines, COST on tavern spells and
+        // hero powers); without them, and the header's event count back by those lines (checked), its hash is still
+        // 99B3E3BD55F3463D.
+        Assert.Equal("views 580D58C13D7372F7 replay D5B176F622CD7CC8 data 2C492810FA8A5101", actual);
     }
 
     /// <summary>The pool's totals with missing numbers, malformed rows and brackets (review m10).</summary>

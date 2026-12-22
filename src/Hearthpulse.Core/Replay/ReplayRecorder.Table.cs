@@ -98,6 +98,15 @@ public sealed partial class ReplayRecorder
         {
             Emit($"S {value}");
             _ended |= value == "FINAL_GAMEOVER";
+            if (value == "MAIN_READY")
+            {
+                StartTurn(game);
+            }
+        }
+        else if (tag == GameTag.Step && value == "MAIN_END")
+        {
+            WriteRope(step: true);
+            StopTurn();
         }
         else if (tag == "PROPOSED_DEFENDER" && _blocks.LastOrDefault(b => b.Type == "ATTACK") is { Emitted: false } attack
                  && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var defender) && defender > 0)
@@ -180,7 +189,7 @@ public sealed partial class ReplayRecorder
                     // Transformed or revealed in place (face up only: a hidden card's id is always "-").
                     shown.Card = card;
                     shown.Position = position;
-                    EmitEntity(entity, shown, origin: null);
+                    EmitEntity(game, entity, shown, origin: null);
                 }
                 else if (shown.Position != position)
                 {
@@ -198,7 +207,7 @@ public sealed partial class ReplayRecorder
                 shown.Side = side;
                 shown.Position = position;
                 shown.Card = card;
-                EmitEntity(entity, shown, origin: null);
+                EmitEntity(game, entity, shown, origin: null);
                 AfterMove(entity);
                 return;
             }
@@ -217,7 +226,7 @@ public sealed partial class ReplayRecorder
         }
 
         var origin = side == 'O' && zone == "HAND" ? OriginOf(game, entity, from, created, _snapshot) : null;
-        EmitEntity(entity, fresh, origin);
+        EmitEntity(game, entity, fresh, origin);
         AfterMove(entity);
     }
 

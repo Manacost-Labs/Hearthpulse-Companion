@@ -29,7 +29,7 @@ public static class ReplayCapture
         {
             var events = recorder.IsBattlegrounds && recorder.HasGame;
             var summary = Summary(record, recorder.IsBattlegrounds ? recorder.Battlegrounds : null, battlegrounds, game);
-            var header = new ReplayHeader { Summary = events ? summary with { DeitySigils = true } : summary };
+            var header = new ReplayHeader { Summary = events ? summary with { DeitySigils = true, ClientFields = true } : summary };
             text = events
                 ? recorder.Battlegrounds.Text(header, battlegrounds.ReplayData(game))
                 : ReplayFile.WriteBattlegrounds(header, battlegrounds.ReplayData(game));
@@ -37,7 +37,7 @@ public static class ReplayCapture
         else if (recorder.HasGame)
         {
             // What the log revealed by the end is only for a game that ended: an abandoned one may still be going on.
-            var summary = Summary(record, null, null) with { MinionSleep = true, LiveText = true, PlayDetails = true, Arena = ArenaScore(record, arenaGames) };
+            var summary = Summary(record, null, null) with { MinionSleep = true, LiveText = true, PlayDetails = true, ClientFields = true, Arena = ArenaScore(record, arenaGames) };
             text = recorder.Text(new ReplayHeader { LocalRank = localRank, OpponentRank = opponentRank, Summary = summary }, postGame: !record.IsAbandoned);
         }
 

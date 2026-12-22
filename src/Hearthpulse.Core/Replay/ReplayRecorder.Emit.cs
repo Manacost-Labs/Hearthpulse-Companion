@@ -20,10 +20,16 @@ public sealed partial class ReplayRecorder
             {
                 EmitPlay(block);
             }
+            else if (block.Trigger is { } keyword && block.Source?.Id == entity.Id && _shown.TryGetValue(entity.Id, out var shown) && !shown.Hidden)
+            {
+                // An opponent's secret, revealed by its own trigger.
+                block.Trigger = null;
+                Emit($"t {shown.Id} {keyword}");
+            }
         }
     }
 
-    private void EmitEntity(Entity entity, Shown shown, string? origin)
+    private void EmitEntity(GameState game, Entity entity, Shown shown, string? origin)
     {
         var line = new StringBuilder(64);
         line.Append(CultureInfo.InvariantCulture, $"E {shown.Id} {shown.Side} {shown.Zone} {shown.Position} {shown.Card} ");
@@ -46,6 +52,7 @@ public sealed partial class ReplayRecorder
         }
 
         Emit(line.ToString());
+        NoteCorpseCard(game, entity, shown);
     }
 
     /// <summary>
@@ -95,6 +102,8 @@ public sealed partial class ReplayRecorder
         }
 
         _shown.Remove(entityId);
+        _corpseCards[0].Remove(entityId);
+        _corpseCards[1].Remove(entityId);
         _left[entityId] = (shown.Zone, shown.Side);
         Emit(string.Create(CultureInfo.InvariantCulture, $"X {shown.Id}"));
     }
@@ -150,6 +159,12 @@ public sealed partial class ReplayRecorder
 
     private void Emit(string line)
     {
+        WriteRope(step: line[0] is 'B' or 'A' or 'C' or 'c');
+        Add(line);
+    }
+
+    private void Add(string line)
+    {
         if (_events.Count >= MaxEvents)
         {
             Truncated = true;
@@ -193,5 +208,8 @@ public sealed partial class ReplayRecorder
         public bool Used { get; } = used;
 
         public bool Emitted { get; set; }
+
+        /// <summary>The keyword of an opponent's secret's trigger, until the block reveals the secret.</summary>
+        public string? Trigger { get; set; }
     }
 }

@@ -29,6 +29,12 @@ public sealed partial class BattlegroundsReplayRecorder
             return;
         }
 
+        if (entity.CardType == "GAME_MODE_BUTTON")
+        {
+            NoteButton(game, entity);
+            return;
+        }
+
         if (_joinedCombat && entity.Controller == game.OpponentPlayerId && entity.Zone == "PLAY" && entity.GetInt("FROZEN") == 1)
         {
             // Joined during a combat: a frozen card in Bob's play is his offer kept for the next tavern, not the opponent's.
@@ -119,6 +125,12 @@ public sealed partial class BattlegroundsReplayRecorder
             {
                 line.Append(' ').Append(tag).Append('=').Append(Token(value));
             }
+        }
+
+        shown.Price = PriceOf(entity, shown);
+        if (shown.Price != NoPrice)
+        {
+            line.Append(CultureInfo.InvariantCulture, $" {GameTag.Cost}={shown.Price}");
         }
 
         if (received)

@@ -213,7 +213,7 @@ public static class LogBackfill
         var constructed = new ConstructedTracker();
         var battlegrounds = new BattlegroundsTracker { Cards = cards };
         var facts = new GameFactsTracker();
-        var recorder = new Replay.ReplayRecorder();
+        var recorder = new Replay.ReplayRecorder(() => parser.LastTimestamp) { Cards = cards };
         var collector = new Collector(records, battlegrounds, cards, facts, recorder, replays, after, onlyKeys, history);
         parser.AddListener(constructed);
         parser.AddListener(battlegrounds);
@@ -231,6 +231,7 @@ public static class LogBackfill
                 cancellationToken.ThrowIfCancellationRequested();
             }
 
+            recorder.Line = line;
             parser.Feed(line);
         }
 

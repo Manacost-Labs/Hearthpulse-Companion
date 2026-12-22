@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Hearthpulse.UI.Behaviors;
+using Hearthpulse.UI.Main.Home;
 
 namespace Hearthpulse.UI.Main;
 
@@ -30,7 +31,8 @@ public partial class MainView
         origin.Take();
         if (FocusedVisual is Button { IsEffectivelyVisible: true } button)
         {
-            origin.Remember(button, button.FindAncestorOfType<ItemsControl>());
+            // Home's games are lists by day in one list of days: a refresh builds the days again, so the outer one is kept.
+            origin.Remember(button, button.GetVisualAncestors().OfType<ItemsControl>().FirstOrDefault(list => list.DataContext is not HomeDay));
         }
     }
 
@@ -60,8 +62,13 @@ public partial class MainView
         public bool IsUsable(Button element) => element.IsEffectivelyEnabled && Controls.CardLink.FocusTree.Instance.IsUsable(element);
 
         public IReadOnlyList<Button> ItemsOf(object collection) => collection is ItemsControl { IsEffectivelyVisible: true } list
-            ? [.. list.GetRealizedContainers().Select(row => row.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible)).OfType<Button>()]
+            ? [.. list.GetRealizedContainers().SelectMany(RowsOf)]
             : [];
+
+        /// <summary>A row's button; the buttons of all its games for a day of Home's.</summary>
+        private IEnumerable<Button> RowsOf(Control row) =>
+            row.DataContext is HomeDay && row.FindDescendantOfType<ItemsControl>() is { } games ? ItemsOf(games)
+            : row.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Take(1);
 
         public string? KeyOf(Button element) => RowKeys.Of(element.DataContext);
     }

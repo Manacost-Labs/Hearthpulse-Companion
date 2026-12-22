@@ -265,6 +265,8 @@
   "Match.Position": "Шаг {0} из {1}",
   "Match.View.Back": "История",
   "Match.View.BackTip": "Назад к истории (Esc)",
+  "Match.View.BackHome": "Главная",
+  "Match.View.BackHomeTip": "Назад на главную (Esc)",
   "Match.View.Older": "Раньше",
   "Match.View.Newer": "Позже",
   "Match.View.OlderTip": "Предыдущая игра: {0}",

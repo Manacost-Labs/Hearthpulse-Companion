@@ -114,14 +114,14 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// Leaves the detail page on <paramref name="page"/>, like its Back button: the match page goes back to History,
-    /// the deck page to the deck list. False when that page shows no detail, so the key or mouse button is left alone.
+    /// Leaves the detail page on <paramref name="page"/>, like its Back button: the match page goes back to History
+    /// or Home, the deck page to the deck list. False when that page shows no detail, so the key or mouse button is left alone.
     /// </summary>
     public bool GoBack(string page)
     {
         if (page == "History" && MatchOpen)
         {
-            CloseMatch();
+            LeaveMatch();
             return true;
         }
 

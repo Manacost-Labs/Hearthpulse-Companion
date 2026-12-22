@@ -260,6 +260,10 @@ public partial class MainWindow : Window
                 {
                     NavHistory.IsChecked = true;
                 }
+                else if (_viewModel.LeavingMatchForHome)
+                {
+                    NavOverview.IsChecked = true;
+                }
                 else if (NavHistory.IsChecked == true)
                 {
                     OnNavigate(this, new RoutedEventArgs());
@@ -271,7 +275,7 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    ReturnFocus(_matchOrigin, matchHadFocus && NavHistory.IsChecked == true);
+                    ReturnFocus(_matchOrigin, matchHadFocus && (_viewModel.LeavingMatchForHome || NavHistory.IsChecked == true));
                 }
 
                 break;

@@ -390,6 +390,10 @@ public partial class MainView : UserControl
                 {
                     NavHistory.IsChecked = true;
                 }
+                else if (_viewModel.LeavingMatchForHome)
+                {
+                    NavOverview.IsChecked = true;
+                }
 
                 UpdatePages(_page);
                 PageMatch.Offset = default;
@@ -399,7 +403,7 @@ public partial class MainView : UserControl
                 }
                 else
                 {
-                    ReturnFocus(_matchOrigin, matchHadFocus && NavHistory.IsChecked == true, matchRing);
+                    ReturnFocus(_matchOrigin, matchHadFocus && (_viewModel.LeavingMatchForHome || NavHistory.IsChecked == true), matchRing);
                 }
 
                 break;

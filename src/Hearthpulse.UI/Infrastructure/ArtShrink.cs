@@ -1,10 +1,6 @@
 using SkiaSharp;
 
-#if HEARTHPULSE_WPF
-namespace Hearthpulse.App.Infrastructure;
-#else
 namespace Hearthpulse.UI.Infrastructure;
-#endif
 
 /// <summary>
 /// Card art as the site keeps it (up to 3000 x 4000 points, several megabytes) made as small as it is drawn before it

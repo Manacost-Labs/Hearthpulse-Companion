@@ -44,8 +44,8 @@ public sealed class CardImageFiles
 
     /// <summary>
     /// Manacost renders kept for the pool and card browsers. Its 256 px WebP renders average about 25 KB (30 sampled,
-    /// 2026-12-21), a quarter of a HearthstoneJSON PNG: every collectible card the collection can show (about 6,900)
-    /// stays on disk between sessions in about 200 MB, the budget the callers' PNG count keeps.
+    /// 2026-12-21), a quarter of a HearthstoneJSON PNG: a session may collect every collectible card (about 6,900, some
+    /// 200 MB); the next start keeps the most recently used within <see cref="CacheCleanup.BrowseBytes"/>.
     /// </summary>
     internal const int MaxManacostPoolFiles = 8000;
 

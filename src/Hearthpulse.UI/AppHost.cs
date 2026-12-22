@@ -213,7 +213,7 @@ public sealed partial class AppHost : IDisposable
         try
         {
             Main.ShowBusy(() => Loc.T("Host.Busy.LookingForGame"));
-            Task.Run(CacheCleanup.Run).Forget("Cache clean-up");
+            CacheCleanup.RunAfterStartAsync().Forget("Cache clean-up");
             (InstallDirectory, var clientLocale) = await _services.Prefetch.Game;
             if (InstallDirectory is not null && Settings.HearthstonePath != InstallDirectory)
             {

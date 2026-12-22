@@ -326,7 +326,7 @@ public partial class App : Application
         try
         {
             _mainViewModel.ShowBusy(() => Loc.T("Host.Busy.LookingForGame"));
-            Task.Run(CacheCleanup.Run).Forget("Cache clean-up");
+            CacheCleanup.RunAfterStartAsync().Forget("Cache clean-up");
             (_installDir, var clientLocale) = await _prefetch.Game;
             if (_installDir is not null && _settings.HearthstonePath != _installDir)
             {

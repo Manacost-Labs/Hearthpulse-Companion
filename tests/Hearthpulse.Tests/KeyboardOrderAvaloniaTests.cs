@@ -35,48 +35,19 @@ public sealed class KeyboardOrderAvaloniaTests(ITestOutputHelper output)
         var problems = new List<string>();
         void Check(string page, bool sidebar = false)
         {
-            PageRowsPanelAvaloniaTests.Settle(window);
+            MainTourAvalonia.Settle(window);
             window.FocusManager!.Focus(null);
             Note(page, [.. Walk(window).Where(s => sidebar || s.Place is not ("MainView#" or "ScrollViewer#NavScroll"))], problems);
         }
 
         Check("Sidebar", sidebar: true);
-        foreach (var page in MainViewModel.NavPages.Except(["Overview", "Settings", "Collection"], StringComparer.Ordinal))
-        {
-            view.ShowPage(page);
-            Check(page);
-        }
-
-        view.ShowPage("Collection");
-        foreach (var tab in new[] { "Cards", "Sets", "Skins", "Coins", "Backs" })
-        {
-            model.ShowCollectionTab(tab);
-            Check("Collection " + tab);
-        }
-
-        view.ShowPage("Settings");
-        foreach (var tab in new[] { "General", "Appearance", "Overlay", "Tracker", "Stream", "Account", "Data", "About" })
-        {
-            view.ShowSettingsTab(tab);
-            Check("Settings " + tab);
-        }
-
-        view.ShowPage("Standard");
-        PageRowsPanelAvaloniaTests.Settle(window);
-        model.OpenDeckPage(model.DeckFamiliesShown[0].Key);
-        Check("Deck");
-        model.GoBack("Standard");
-        foreach (var key in new[] { "baseline-bg", "baseline-standard" })
-        {
-            Wait(window, model.OpenMatchPageAsync(key));
-            Check("Match " + key);
-        }
+        MainTourAvalonia.Visit(window, view, model, page => Check(page));
 
         // The wizard keeps Tab inside, from the control it takes the focus to.
         for (var step = 0; step < MainViewModel.SetupStepKeys.Count; step++)
         {
             model.ShowSetup(step);
-            PageRowsPanelAvaloniaTests.Settle(window);
+            MainTourAvalonia.Settle(window);
             var stops = Walk(window);
             // Read from its first control: a step keeps the focus on Next, and Tab comes round to Skip.
             var first = Math.Max(0, stops.FindIndex(s => s.Kind == "Button#SkipButton"));
@@ -93,18 +64,18 @@ public sealed class KeyboardOrderAvaloniaTests(ITestOutputHelper output)
     {
         Control? Focused()
         {
-            PageRowsPanelAvaloniaTests.Settle(window);
+            MainTourAvalonia.Settle(window);
             return window.FocusManager!.GetFocusedElement() as Control;
         }
 
         List<Button> Rows<T>()
         {
-            PageRowsPanelAvaloniaTests.Settle(window);
+            MainTourAvalonia.Settle(window);
             return [.. view.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.DataContext is T).DistinctBy(b => b.DataContext)];
         }
 
         view.ShowPage("Standard");
-        PageRowsPanelAvaloniaTests.Settle(window);
+        MainTourAvalonia.Settle(window);
         var deck = model.DeckFamiliesShown[0].Key;
         Assert.True(Rows<DeckRow>()[0].Focus(NavigationMethod.Tab));
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
@@ -119,7 +90,7 @@ public sealed class KeyboardOrderAvaloniaTests(ITestOutputHelper output)
         var card = Rows<LibraryCard>()[1];
         var game = ((LibraryCard)card.DataContext!).HistoryKey!;
         Assert.True(card.Focus(NavigationMethod.Tab));
-        Wait(window, model.OpenMatchPageAsync(game));
+        MainTourAvalonia.Wait(window, model.OpenMatchPageAsync(game));
         Assert.True(Focused() is { Name: "BackButton" or "MatchDetails" });
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Assert.Equal(game, (Focused()?.DataContext as LibraryCard)?.HistoryKey);
@@ -145,7 +116,7 @@ public sealed class KeyboardOrderAvaloniaTests(ITestOutputHelper output)
     {
         view.ShowPage("Settings");
         view.ShowSettingsTab("Appearance");
-        PageRowsPanelAvaloniaTests.Settle(window);
+        MainTourAvalonia.Settle(window);
         window.FocusManager!.Focus(null);
         Assert.Single(Walk(window), s => model.Themes.Any(t => t.Name == s.Name));
         var tiles = view.GetVisualDescendants().OfType<Button>().Where(b => b is { DataContext: ThemeChoice, IsEffectivelyVisible: true }).ToList();
@@ -160,47 +131,16 @@ public sealed class KeyboardOrderAvaloniaTests(ITestOutputHelper output)
 
     private static void WithMain(string language, Action<Window, MainView, MainViewModel> check) => LocBindingTests.Headless.Run(() =>
     {
-        Loc.Instance.SetLanguage(language);
-        var history = TestHistory.At(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N") + ".db"));
-        foreach (var game in VisualBaseline.Games)
-        {
-            history.Add(game);
-        }
-
-        ArenaRunsScene.AddTo(history);
         var theme = PageRowsPanelAvaloniaTests.Theme();
-        var model = new MainViewModel(history, new AppSettings(), TestDataFolder.App) { Background = BackgroundWork.Inline, SaveSettings = _ => { }, AchievementsReadable = true, CollectionReadable = true };
-        model.SetCards(CollectionPageFixture.Cards);
-        var view = new MainView { DataContext = model };
-        var window = new Window { Width = 1260, Height = 840 };
-        window.Resources["UiFont"] = FontFamily.Default;
-        window.Content = view;
-        window.Show();
         try
         {
-            Wait(window, model.RefreshAsync());
-            model.SetAchievements(AchievementsScene.Build(DateTime.UtcNow, confirmed: true));
-            model.SetCollection(CollectionPageFixture.Collection());
-            model.SetCosmetics(CollectionPageFixture.Cosmetics());
-            check(window, view, model);
+            MainTourAvalonia.WithMain(language, new Size(1260, 840), 1, check);
         }
         finally
         {
-            window.Close();
             Application.Current!.Styles.Remove(theme);
-            Loc.Instance.SetLanguage(Loc.English);
         }
     });
-
-    private static void Wait(Window window, Task task)
-    {
-        while (!task.IsCompleted)
-        {
-            PageRowsPanelAvaloniaTests.Settle(window);
-        }
-
-        task.GetAwaiter().GetResult();
-    }
 
     private void Note(string page, List<TabStop> stops, List<string> problems)
     {

@@ -16,7 +16,11 @@ public sealed partial class MainViewModel
     private MigrationViewModel? _migration;
 
     /// <summary>Created on first use: the search for the other trackers' data starts then, off the UI thread.</summary>
-    public MigrationViewModel Migration => _migration ??= new MigrationViewModel(() => _cards, _history, Settings, AfterMigrationAsync);
+    public MigrationViewModel Migration
+    {
+        get => _migration ??= new MigrationViewModel(() => _cards, _history, Settings, AfterMigrationAsync);
+        init => _migration = value;
+    }
 
     /// <summary>The app is closing: a transfer under way stops (what it saved stays).</summary>
     public void StopMigration() => _migration?.Stop();

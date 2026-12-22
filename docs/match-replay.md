@@ -459,12 +459,8 @@ unchanged value).
 Compatibility: the current web player (`packages/hpr/src`) keeps `V` lines of any tag, the `TAG=v` of any `E` line
 and `P`/`U` targets, and passes summary fields it does not know; files written before 2026-12-21 read as before. The
 import, Share and upload filter (`ReplayImport`) of this version accepts the new tags and keeps the new fields; an
-older app's import refuses a file with them, as any line outside its grammar. The upload to the site
-(`ReplayUpload.Prepare`) leaves `SECRET_LOCKED`, a secret's `EXHAUSTED`, `LOCATION_ACTION_COOLDOWN` and `FATIGUE` out
-of a Constructed file until the site's filter takes them (its grammar would refuse the whole file; a Battlegrounds
-sigil's `EXHAUSTED` goes as before), and with them `playDetails`: a reader of the upload would take the missing tags
-for none, every location ready and every secret out of its sheath. Both go once the site takes the tags. The site
-drops the new summary fields.
+older app's import refuses a file with them, as any line outside its grammar. The site's filter takes
+the same tags and summary fields since 2026-12-22, so the upload (`ReplayUpload.Prepare`) sends them as recorded.
 
 Not recorded: the bartender's look and the board skin were already there (`bartenderDbfId`, `bartenderCardId`,
 `boardSkinId`, `boardSkins`, "Storage"). No saved log has a secret with `SECRET_LOCKED` 1 or a location; no game of

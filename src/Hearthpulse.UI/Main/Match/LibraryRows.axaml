@@ -1,0 +1,114 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mt="using:Hearthpulse.UI.Main.Match"
+                    xmlns:c="using:Hearthpulse.UI.Controls"
+                    xmlns:o="using:Hearthpulse.UI.Overlay"
+                    xmlns:i="using:Hearthpulse.UI.Infrastructure">
+    <!-- A game of History (docs/replay-library.md): Home's row (Home/HomeRows.axaml, its sizes in GameRowStyles.axaml) with
+         the day's heading over the first game of a day, the marks beside the name, and the game's buttons in place of the time
+         while the row is pointed at or has the focus. Same as the WPF LibraryRows.xaml. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Hearthpulse.UI/Main/MainPages.axaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="CardActions" x:DataType="mt:LibraryCard">
+        <StackPanel Orientation="Horizontal">
+            <Button Classes="icon cardIcon star" Classes.starred="{Binding Starred}" Content="{Binding StarGlyph}" ToolTip.Tip="{Binding StarTip}"
+                    AutomationProperties.Name="{Binding StarTip}" IsVisible="{Binding HasReplay}"
+                    Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).ToggleStar}" CommandParameter="{Binding}" />
+            <Button Classes="icon cardIcon" Content="&#xF0497;" ToolTip.Tip="{i:Loc Library.Share}" AutomationProperties.Name="{i:Loc Library.Share}"
+                    IsVisible="{Binding HasReplay}"
+                    Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Share}" CommandParameter="{Binding}" />
+            <!-- An uploaded replay's page on the site: its own action, apart from the cloud (which deletes) -->
+            <Button Classes="icon cardIcon" Content="&#xF03CC;" ToolTip.Tip="{i:Loc Account.Library.Open}" AutomationProperties.Name="{i:Loc Account.Library.Open}"
+                    IsVisible="{Binding OnSite}"
+                    Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).OpenOnSite}" CommandParameter="{Binding}" />
+            <!-- Plan 2.2: upload to the site / delete from it, after the confirmation in the card -->
+            <Button Classes="icon cardIcon" Content="{Binding SiteGlyph}" ToolTip.Tip="{Binding SiteTip}" AutomationProperties.Name="{Binding SiteTip}"
+                    IsVisible="{Binding CanUpload}"
+                    Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).SiteAction}" CommandParameter="{Binding}" />
+            <!-- The "no replay" mark in a button's 30 px slot: it sits where the last button of a card with a file does -->
+            <TextBlock Text="&#xF1036;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Width="30" Background="Transparent"
+                       TextAlignment="Center" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Library.NoReplay}" IsVisible="{Binding NoReplay}" />
+            <Button Classes="icon cardIcon delete" Content="&#xF09E7;" ToolTip.Tip="{i:Loc Library.Delete}" AutomationProperties.Name="{i:Loc Library.Delete}"
+                    IsVisible="{Binding CanDelete}"
+                    Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Delete}" CommandParameter="{Binding}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="LibraryCard" x:DataType="mt:LibraryCard">
+        <StackPanel>
+            <DockPanel Height="40" Margin="16,0" IsVisible="{Binding HasDay}">
+                <TextBlock Text="{Binding Day.Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Day.Summary}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" Margin="12,0,0,0" VerticalAlignment="Center" />
+            </DockPanel>
+            <Button Classes="bare libraryCard" Classes.busy="{Binding IsSiteBusy}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Library.CardTip}" AutomationProperties.Name="{Binding AccessibleName}"
+                    Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Open}" CommandParameter="{Binding}">
+                <Border Classes="libraryPlate">
+                    <StackPanel>
+                        <Border Classes="homeRow">
+                            <Grid ColumnDefinitions="32,Auto,*,Auto,Auto" RowDefinitions="*,Auto">
+                                <Border Classes="homePlate" Classes.win="{Binding Won}" Classes.loss="{Binding Lost}" ToolTip.Tip="{Binding Result}">
+                                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Place}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" />
+                                        <TextBlock Text="{Binding ResultGlyph}" FontFamily="{StaticResource IconFont}" FontSize="{StaticResource FontSizeTitle}" />
+                                    </Panel>
+                                </Border>
+                                <Border Grid.Column="1" Classes="homePortrait" i:CardArt.Portrait="{Binding HeroCardId}" />
+                                <!-- Constructed: who it was against, over the hero's corner -->
+                                <Border Grid.Column="1" Classes="opponentPortrait" i:CardArt.Portrait="{Binding OpponentHeroCardId}" ToolTip.Tip="{Binding OpponentTip}"
+                                        IsVisible="{Binding OpponentHeroCardId, Converter={StaticResource Truthy}}" />
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <TextBlock Text="&#xF04CE;" Classes="icon cardMark saved" IsVisible="{Binding Starred}" />
+                                            <TextBlock Text="&#xF03CC;" Classes="icon cardMark" IsVisible="{Binding OnSite}" />
+                                            <!-- The game on the hearthpulse.net profile: sent, waiting, not sent and why (the tooltip) -->
+                                            <TextBlock Text="{Binding Profile.Glyph}" Classes="icon cardMark" Classes.ok="{Binding Profile.IsOk}" Classes.caution="{Binding Profile.IsCaution}" Classes.bad="{Binding Profile.IsBad}"
+                                                       Background="Transparent" ToolTip.Tip="{Binding Profile.Tip}" AutomationProperties.Name="{Binding Profile.Tip}" IsVisible="{Binding HasProfile}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Title}" Classes="homeName" ToolTip.Tip="{Binding Title}" />
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Caption}" Classes="caption facts whenWide" ToolTip.Tip="{Binding Caption}" />
+                                    <TextBlock Text="{Binding CaptionNarrow}" Classes="caption facts whenNarrow" ToolTip.Tip="{Binding CaptionNarrow}" />
+                                </StackPanel>
+                                <Panel Classes="homeTable">
+                                    <o:BoardStrip Classes="homeBoard" KeyboardNavigation.TabNavigation="None" Minions="{Binding Table.Minions}" AutomationProperties.Name="{Binding TableTitle}" AutomationProperties.HelpText="{Binding Table.Spoken}"
+                                                  IsVisible="{Binding Table.HasMinions}" />
+                                    <DockPanel IsVisible="{Binding Table.HasCards}" HorizontalAlignment="Left">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Table.More}" Classes="label" Margin="12,8,0,0" VerticalAlignment="Center" />
+                                        <c:CardStrip Classes="homeCards" KeyboardNavigation.TabNavigation="None" Cards="{Binding Table.Cards}" AutomationProperties.Name="{Binding TableTitle}" AutomationProperties.HelpText="{Binding Table.Spoken}" />
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Table.Missing}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Table.Missing, Converter={StaticResource Truthy}}" />
+                                </Panel>
+                                <!-- Room for four buttons, so nothing moves when they come -->
+                                <StackPanel Grid.Column="4" Classes="whenWide cardTime" Width="124" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Time}" Classes="caption" FontFeatures="+tnum" HorizontalAlignment="Right" />
+                                    <TextBlock Text="{Binding Rating}" Classes="caption" FontWeight="SemiBold" FontFeatures="+tnum" HorizontalAlignment="Right" Margin="0,2,0,0" ToolTip.Tip="{i:Loc Main.Game.RatingChange}"
+                                               Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" IsVisible="{Binding Rating, Converter={StaticResource Truthy}}" />
+                                </StackPanel>
+                                <ContentControl Classes="cardActions" Content="{Binding}" ContentTemplate="{StaticResource CardActions}" />
+                            </Grid>
+                        </Border>
+
+                    <!-- The question before a delete, inside the card -->
+                    <Border Margin="16,0,16,12" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}"
+                            BorderThickness="1" IsVisible="{Binding Confirming}">
+                        <DockPanel>
+                            <!-- Yes, then No: Right from the game reaches them in the order they read (the list keeps one Tab stop) -->
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Classes="ghost" Padding="12,4" Foreground="{StaticResource Negative}" Content="{Binding ConfirmLabel}"
+                                        Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Confirm}" CommandParameter="{Binding}" />
+                                <Button Classes="ghost" Padding="12,4" Margin="8,0,0,0" Content="{i:Loc Library.ConfirmNo}" AutomationProperties.Name="{Binding CancelName}"
+                                        Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Cancel}" CommandParameter="{Binding}" />
+                            </StackPanel>
+                            <TextBlock Text="&#xF05D6;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ConfirmText}" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </Border>
+                    </StackPanel>
+                </Border>
+            </Button>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

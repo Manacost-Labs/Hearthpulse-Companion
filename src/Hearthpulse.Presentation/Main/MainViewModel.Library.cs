@@ -1,7 +1,9 @@
 #if HEARTHPULSE_WPF
+using Hearthpulse.App.Main.Home;
 using Hearthpulse.App.Main.Match;
 using Hearthpulse.App.Overlay;
 #else
+using Hearthpulse.UI.Main.Home;
 using Hearthpulse.UI.Main.Match;
 using Hearthpulse.UI.Overlay;
 #endif
@@ -83,21 +85,35 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>The headers of the Recent cards' files, off the UI thread: final board and chips, whether a file is left, the stars.</summary>
+    /// <summary>
+    /// What the Recent cards show beyond their rows, off the UI thread: the cards played, which the list's columns leave
+    /// out, then the files' headers (whether a file is left, a board the row does not hold) and the stars.
+    /// </summary>
     private async Task FillRecentAsync(int load, IReadOnlyList<LibraryCard> cards)
     {
         var files = LibraryFiles;
         var uploads = LibraryUploads;
+        var cardDb = _cards;
+        var played = await Task.Run(() => PlayedTables(cards.Where(c => c.IsConstructed).Select(c => c.Game).OfType<GameRecord>().ToList(), cardDb)).ConfigureAwait(true);
+        if (load != _libraryLoad)
+        {
+            return;
+        }
+
+        foreach (var card in cards)
+        {
+            if (card.HistoryKey is { } key && played.TryGetValue(key, out var table))
+            {
+                card.SetTable(() => table);
+            }
+        }
+
         var read = await Task.Run(() =>
         {
             var saved = files.SavedNames();
-            var headers = cards.Select(c =>
-            {
-                var header = c.FileName is { } name
-                    ? files.Header(ReplayShelf.Recent, name) ?? (saved.Contains(name) ? files.Header(ReplayShelf.Saved, name) : null)
-                    : null;
-                return (HasReplay: header is not null, Summary: WithHistoryBoard(header?.Summary, c.Game));
-            }).ToList();
+            var headers = cards.Select(c => c.FileName is { } name
+                ? files.Header(ReplayShelf.Recent, name) ?? (saved.Contains(name) ? files.Header(ReplayShelf.Saved, name) : null)
+                : null).ToList();
             PruneBookmarks(files);
             uploads.All();
             return (Saved: saved, Headers: headers, Imported: files.Imported.Names().Count);
@@ -112,16 +128,28 @@ public sealed partial class MainViewModel
         {
             var card = cards[i];
             card.Starred = card.FileName is { } name && read.Saved.Contains(name);
-            card.HasReplay = read.Headers[i].HasReplay;
+            card.HasReplay = read.Headers[i] is not null;
             card.SiteUrl = SiteUrlOf(links, card);
-            if (read.Headers[i].Summary is { } summary)
+            if (card is { IsBattlegrounds: true, Game.FinalBoard: null or "" })
             {
-                ApplySummary(card, summary);
+                SetBoard(card, read.Headers[i]?.Summary);
             }
         }
 
         Library.SavedCount = read.Saved.Count;
         Library.ImportedCount = read.Imported;
+    }
+
+    /// <summary>The played cards of Constructed games by their keys: only what a row shows is kept.</summary>
+    private Dictionary<string, HomeTable> PlayedTables(IReadOnlyList<GameRecord> games, Core.Cards.CardDb cards) =>
+        _history.WithCards(games).ToDictionary(g => g.Key, g => HomeTable.Of(g, cards), StringComparer.Ordinal);
+
+    /// <summary>A board only the replay holds; without one the row says it was not saved.</summary>
+    private void SetBoard(LibraryCard card, ReplaySummary? summary)
+    {
+        var cards = _cards;
+        card.SetTable(() => HomeTable.OfBoard((summary?.FinalBoard ?? [])
+            .Select(m => new BgBoardMinion(m.CardId, m.Attack, m.Health, m.Golden) { Marks = Core.Battlegrounds.MinionFaces.MarksOf(m.Keywords) }), cards));
     }
 
     private async Task LoadShelfAsync(int load, ReplayShelf shelf, string? select)
@@ -137,7 +165,8 @@ public sealed partial class MainViewModel
             var headers = names.Select(n => files.CheckedHeader(shelf, n, cardDb)).ToList();
             var owned = shelf == ReplayShelf.Saved ? _history.WithReplayFiles(names) : [];
             uploads.All();
-            return (Owned: owned, Saved: saved, Names: names, Headers: headers, Imported: shelf == ReplayShelf.Imported ? names.Count : files.Imported.Names().Count);
+            var played = PlayedTables(owned.Where(g => !g.IsBattlegrounds).ToList(), cardDb);
+            return (Owned: owned, Played: played, Saved: saved, Names: names, Headers: headers, Imported: shelf == ReplayShelf.Imported ? names.Count : files.Imported.Names().Count);
         }).ConfigureAwait(true);
         if (load != _libraryLoad)
         {
@@ -178,9 +207,15 @@ public sealed partial class MainViewModel
             var card = LibraryCardOf(game, shelf, name, row?.Key);
             card.Starred = read.Saved.Contains(name);
             card.SiteUrl = SiteUrlOf(links, card);
-            if (WithHistoryBoard(header?.Summary, row) is { } summary)
+            if (card.IsConstructed)
             {
-                ApplySummary(card, summary);
+                // A file's header does not list the cards played; its match page does.
+                var table = row is not null && read.Played.TryGetValue(row.Key, out var played) ? played : HomeTable.Empty with { Missing = Loc.T("Library.CardsInMatch") };
+                card.SetTable(() => table);
+            }
+            else if (row is not { FinalBoard.Length: > 0 })
+            {
+                SetBoard(card, header?.Summary);
             }
 
             cards.Add(card);
@@ -196,72 +231,95 @@ public sealed partial class MainViewModel
         Library.SetCards(cards, selected);
     }
 
-    /// <summary>A card from a History row or a file's game: the same texts as the History row, plus when and how long.</summary>
+    /// <summary>A card from a History row or a file's game.</summary>
     private LibraryCard LibraryCardOf(GameRecord g, ReplayShelf shelf, string? fileName, string? historyKey)
     {
-        var bg = g.IsBattlegrounds;
-        var top = g.Mode == "Duos" ? 2 : 4;
-        var resultKey = g.IsAbandoned ? g.Result : bg ? (g.Placement is > 0 && g.Placement <= top ? "Win" : "Loss") : g.Result;
-        var minutes = (int)Math.Round(g.Duration.TotalMinutes);
-        var when = g.StartedAt == DateTime.MinValue ? string.Empty
-            : minutes > 0 ? $"{When(g.StartedAt)} · {Loc.F("Library.Minutes", minutes)}" : When(g.StartedAt);
-        var rating = g.RatingDelta is { } d ? (d >= 0 ? $"+{d}" : $"−{-d}") : string.Empty;
-        if (bg)
+        var cards = _cards;
+        var dated = g.StartedAt != DateTime.MinValue;
+        var at = GameWords.Local(g.StartedAt);
+        var place = GameWords.PlaceOf(g);
+        var title = GameWords.NameOf(g, cards);
+        var opponentClass = OverlayViewModel.ClassName(g.OpponentClass);
+        var archetype = g.OpponentArchetype is { Length: > 0 } saved ? ArchetypeNames.DisplaySaved(saved) : string.Empty;
+        var card = new LibraryCard(shelf, fileName, historyKey, g.IsBattlegrounds)
         {
-            return new LibraryCard(shelf, fileName, historyKey, battlegrounds: true)
-            {
-                HeroCardId = g.HeroCardId,
-                Title = _cards.NameOf(g.HeroCardId),
-                // The hero portrait and the board already say "Battlegrounds": only Duos (and any other mode) names itself,
-                // so the tier and the turns fit the caption.
-                Caption = g.Mode == "Battlegrounds" ? Loc.P("Main.Game.BgDetail", g.Turns, g.TavernTier)
-                    : $"{ModeOf(g)} · {Loc.P("Main.Game.BgDetail", g.Turns, g.TavernTier)}",
-                ModeText = ModeOf(g),
-                Result = g.IsAbandoned ? ResultText(g.Result) : Ordinal(g.Placement),
-                ResultKey = resultKey,
-                Rating = rating,
-                RatingValue = g.RatingDelta ?? 0,
-                When = when,
-                SortKey = SortKeyOf(g, fileName),
-                Game = historyKey is null ? null : g,
-                Profile = ProfileOf(historyKey, g),
-            };
-        }
-
-        var deck = g.DeckName is { Length: > 0 } name ? DeckName.Display(name) : null;
-        var playerClass = OverlayViewModel.ClassName(g.PlayerClass);
-        // Only where the player picked a format: the log calls an Arena game Wild, which says nothing there.
-        var format = StatsFilter.HasFormat(g) && g.Format is { Length: > 0 } f ? Loc.Or("Match.Format." + f, string.Empty) : string.Empty;
-        return new LibraryCard(shelf, fileName, historyKey, battlegrounds: false)
-        {
-            // A record that kept only the classes (Arena, Underground Arena) shows the classes' default heroes, as Home does.
-            HeroCardId = g.HeroCardId is { Length: > 0 } ? g.HeroCardId : DeckString.ClassHero(g.PlayerClass) ?? string.Empty,
-            Title = deck ?? (playerClass.Length > 0 ? playerClass : ModeOf(g)),
-            // The rank goes last: a narrow row trims it first (it is in the tooltip and on the match page), not the turns.
-            Caption = string.Join(" · ", new[]
-            {
-                // The class once: a deck named after it ("Priest 2") says it already.
-                deck is null || RowText.NameHasClass(deck, playerClass) ? null : playerClass,
-                ModeOf(g),
-                format,
-                g.Turns > 0 ? Loc.P("Main.Game.Turns", g.Turns) : null,
-                RankInfo.Localize(g.Rank),
-            }.Where(x => !string.IsNullOrEmpty(x))),
+            HeroCardId = HeroOf(g),
+            Title = title,
+            Caption = GameWords.Join(LibraryFacts(g, title, archetype.Length > 0 ? archetype : opponentClass)),
             ModeText = ModeOf(g),
-            OpponentHeroCardId = g.OpponentHeroCardId is { Length: > 0 } ? g.OpponentHeroCardId : DeckString.ClassHero(g.OpponentClass) ?? string.Empty,
-            Opponent = g.OpponentClass is { Length: > 0 } opponent ? Loc.F("Main.Game.Vs", OverlayViewModel.ClassName(opponent)) : string.Empty,
-            OpponentTip = OpponentTip(g, OverlayViewModel.ClassName(g.OpponentClass)),
-            OpponentName = g.OpponentClass is { Length: > 0 } opponentClass ? OverlayViewModel.ClassName(opponentClass) : string.Empty,
-            OpponentArchetype = g.OpponentArchetype is { Length: > 0 } archetype ? ArchetypeNames.DisplaySaved(archetype) : string.Empty,
-            Result = ResultText(g.Result),
-            ResultKey = resultKey,
-            Rating = rating,
+            OpponentHeroCardId = g.IsBattlegrounds ? string.Empty
+                : g.OpponentHeroCardId is { Length: > 0 } hero ? hero : DeckString.ClassHero(g.OpponentClass) ?? string.Empty,
+            Opponent = !g.IsBattlegrounds && opponentClass.Length > 0 ? Loc.F("Main.Game.Vs", opponentClass) : string.Empty,
+            OpponentTip = g.IsBattlegrounds ? string.Empty : OpponentTip(g, opponentClass),
+            OpponentArchetype = g.IsBattlegrounds ? string.Empty : archetype,
+            Place = place > 0 ? place.ToString(System.Globalization.CultureInfo.CurrentCulture) : string.Empty,
+            Result = place > 0 ? Ordinal(place) : ResultText(g.Result),
+            ResultKey = GameWords.ResultKeyOf(g),
+            Rating = ChangeText(g.RatingDelta),
             RatingValue = g.RatingDelta ?? 0,
-            When = when,
+            When = dated ? When(g.StartedAt) : string.Empty,
+            Time = dated ? at.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture) : string.Empty,
+            Date = dated ? at.Date : null,
             SortKey = SortKeyOf(g, fileName),
+            Record = g,
             Game = historyKey is null ? null : g,
             Profile = ProfileOf(historyKey, g),
         };
+        if (g is { IsBattlegrounds: true, FinalBoard.Length: > 0 })
+        {
+            card.SetTable(() => HomeTable.Of(g, cards));
+        }
+
+        return card;
+    }
+
+    /// <summary>
+    /// The class where the deck's name does not say it, the mode (not for solo Battlegrounds), the format, the opponent,
+    /// the turns, the tavern tier, the length, the rank last: what a narrow row cuts first is on the match page.
+    /// </summary>
+    private static IEnumerable<string> LibraryFacts(GameRecord g, string title, string opponent)
+    {
+        var playerClass = OverlayViewModel.ClassName(g.PlayerClass);
+        if (!g.IsBattlegrounds && playerClass.Length > 0 && !RowText.NameHasClass(title, playerClass))
+        {
+            yield return playerClass;
+        }
+
+        if (g.Mode != "Battlegrounds")
+        {
+            yield return ModeOf(g);
+        }
+
+        // Only where the player picked a format: the log calls an Arena game Wild, which says nothing there.
+        if (StatsFilter.HasFormat(g) && g.Format is { Length: > 0 } format && Loc.Or("Match.Format." + format, string.Empty) is { Length: > 0 } picked)
+        {
+            yield return picked;
+        }
+
+        if (!g.IsBattlegrounds && opponent.Length > 0)
+        {
+            yield return Loc.F("Main.Game.Vs", opponent);
+        }
+
+        if (g.Turns > 0)
+        {
+            yield return Loc.P("Main.Game.Turns", g.Turns);
+        }
+
+        if (g is { IsBattlegrounds: true, TavernTier: > 0 })
+        {
+            yield return Loc.F("Match.Bg.Card.Tier", g.TavernTier);
+        }
+
+        foreach (var length in GameWords.LengthOf(g))
+        {
+            yield return length;
+        }
+
+        if (!g.IsBattlegrounds && RankInfo.Localize(g.Rank) is { Length: > 0 } rank)
+        {
+            yield return rank;
+        }
     }
 
     /// <summary>A History game's profile marker (only a History row was ever sent: a file's game has none).</summary>
@@ -298,46 +356,6 @@ public sealed partial class MainViewModel
 
     private static string SortKeyOf(GameRecord g, string? fileName) =>
         g.StartedAt != DateTime.MinValue ? g.StartedAt.ToString("yyyyMMddHHmmss", System.Globalization.CultureInfo.InvariantCulture) : fileName ?? string.Empty;
-
-    // A replay can expire while its History row still holds the final board. Keep any chips from the header.
-    private static ReplaySummary? WithHistoryBoard(ReplaySummary? summary, GameRecord? game)
-    {
-        if (summary?.FinalBoard.Count > 0 || game is not { IsBattlegrounds: true, FinalBoard.Length: > 0 })
-        {
-            return summary;
-        }
-
-        var board = BattlegroundsStats.FinalBoard(game).Take(BoardSize)
-            .Select(m => new ReplayBgMinion(m.CardId, m.Attack, m.Health, m.Golden, Core.Battlegrounds.MinionFaces.TagsOf(m.Marks)))
-            .ToList();
-        return board.Count == 0 ? summary : (summary ?? new ReplaySummary()) with { FinalBoard = board };
-    }
-
-    /// <summary>A Battlegrounds card's parts from its replay's summary: hero powers and trinkets, the final board.</summary>
-    private void ApplySummary(LibraryCard card, ReplaySummary summary)
-    {
-        if (!card.IsBattlegrounds)
-        {
-            return;
-        }
-
-        var cards = _cards;
-        card.SetSummary(
-            summary.HeroPowers.Concat(summary.Trinkets).Select(id => new LibraryChip(id, cards.NameOf(id))).ToList(),
-            summary.FinalBoard.Select(m =>
-            {
-                var stats = $"{m.Attack}/{m.Health}";
-                var marks = Core.Battlegrounds.MinionFaces.MarksOf(m.Keywords);
-                var face = Core.Battlegrounds.MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, marks);
-                var name = cards.NameOf(m.CardId);
-                var tip = string.Join(" · ", new[] { m.Golden ? Loc.F("Match.Round.Golden", name) : name, stats }
-                    .Concat(m.Keywords.Select(Keyword).Union(face.Decorations(), StringComparer.Ordinal)));
-                return new LibraryMinion(m.CardId, stats, m.Golden, marks.HasFlag(Core.Battlegrounds.FaceMarks.Taunt), marks.HasFlag(Core.Battlegrounds.FaceMarks.DivineShield), tip, m.Attack, m.Health)
-                {
-                    Face = face,
-                };
-            }).ToList());
-    }
 
     /// <summary>A keyword as the match page names it; Venomous has its own Battlegrounds string.</summary>
     internal static string Keyword(string keyword) =>

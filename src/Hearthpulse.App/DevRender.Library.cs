@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Hearthpulse.Core.Arena;
 using Hearthpulse.Core.Hosting;
+using Hearthpulse.App.Main.Match;
 
 namespace Hearthpulse.App;
 
@@ -47,6 +48,23 @@ public partial class App
             _main.UpdateLayout();
             Save(_main, Path.Combine(folder, "main-library-onsite.png"));
             uploaded.SiteUrl = string.Empty;
+        }
+
+        if (library.Cards.Take(3).ToList() is [{ FileName: { } } sending, { FileName: { } asked } question, var saved])
+        {
+            // An upload under way (the row keeps its buttons in view), the question in a row, a saved game on the profile.
+            sending.SiteWork = SiteWork.Uploading;
+            _mainViewModel.AskSiteUpload(question, asked);
+            var (starred, profile) = (saved.Starred, saved.Profile);
+            saved.Starred = true;
+            saved.SiteUrl = RenderSiteUrl;
+            saved.Profile = new ProfileMarker("\U000F0BE2", ProfileTone.Ok, "hearthpulse.net");
+            await Task.Delay(300);
+            _main.UpdateLayout();
+            Save(_main, Path.Combine(folder, "main-library-states.png"));
+            sending.SiteWork = SiteWork.None;
+            library.Cancel.Execute(question);
+            (saved.Starred, saved.SiteUrl, saved.Profile) = (starred, string.Empty, profile);
         }
 
         if (LibraryScroll() is { } scroll)

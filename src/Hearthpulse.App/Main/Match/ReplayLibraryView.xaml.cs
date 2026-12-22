@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Hearthpulse.App.Behaviors;
+using Hearthpulse.App.Controls;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Localization;
 using Microsoft.Win32;
@@ -19,6 +20,9 @@ public partial class ReplayLibraryView : UserControl
 {
     private ReplayLibraryViewModel? _model;
 
+    /// <summary>The empty state's "Clear search": its button is gone, the page's search box takes the focus.</summary>
+    internal event Action? SearchCleared;
+
     public ReplayLibraryView()
     {
         InitializeComponent();
@@ -31,20 +35,20 @@ public partial class ReplayLibraryView : UserControl
 
     /// <summary>
     /// The keyboard in the list (review m3). The list is one Tab stop and its items take no focus: Up and Down move from
-    /// game to game (the next one scrolled into view), Right goes on to the game's own buttons, Left goes back, Esc returns
-    /// to the game; Enter opens it. S, Shift+S, Delete and O act on the game (<see cref="ReplayLibraryViewModel.HandleCardKey"/>);
+    /// game to game (the next one scrolled into view), Right goes on along the game's table and then its own buttons, Left
+    /// goes back, Esc puts an open card away, then returns to the game; Enter opens it. S, Shift+S, Delete and O act on the game (<see cref="ReplayLibraryViewModel.HandleCardKey"/>);
     /// Delete's question takes the focus on "No", Esc cancels it, and an answer (Enter) brings the focus back to the game.
     /// </summary>
     private void OnListKey(object sender, KeyEventArgs e)
     {
-        if (e.OriginalSource is Button current && ListKey(current, e.Key, Keyboard.Modifiers))
+        if (e.OriginalSource is FrameworkElement current && ListKey(current, e.Key, Keyboard.Modifiers))
         {
             e.Handled = true;
         }
     }
 
     /// <summary>What <see cref="OnListKey"/> does with <paramref name="key"/> on <paramref name="current"/>; true when it took the key.</summary>
-    internal bool ListKey(Button current, Key key, ModifierKeys modifiers)
+    internal bool ListKey(FrameworkElement current, Key key, ModifierKeys modifiers)
     {
         if (current is not { DataContext: LibraryCard card } || _model is not { } model
             || (modifiers & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) != 0)
@@ -53,10 +57,17 @@ public partial class ReplayLibraryView : UserControl
         }
 
         var plain = modifiers == ModifierKeys.None;
-        var buttons = List.ItemContainerGenerator.ContainerFromItem(card) is DependencyObject item
-            ? Buttons(item).Where(b => b.IsVisible && b.IsEnabled).ToList()
-            : [];
-        var at = buttons.IndexOf(current);
+        var item = List.ItemContainerGenerator.ContainerFromItem(card);
+        var buttons = item is null ? [] : Buttons(item).Where(b => b.IsVisible && b.IsEnabled).ToList();
+        var table = item is null ? null : Within<HoverStrip>(item).FirstOrDefault(s => s.IsVisible);
+        var inTable = table is not null && System.Windows.Media.VisualTreeHelper.GetParent(current) == table;
+        if (inTable && table!.Keeps(key))
+        {
+            // Another item of the table, the game's page (Enter), the open card (Esc): the table's own keys.
+            return false;
+        }
+
+        var at = current is Button button ? buttons.IndexOf(button) : -1;
         // Up / Down between the games and Right / Left along a game's buttons: the shared list rule (docs/ui-behaviors.md).
         var nav = RovingFocus.ToNavKey(key);
         var toButton = at >= 0 ? ListNavigation.Target(at, nav, buttons.Count, Along) : -1;
@@ -64,6 +75,18 @@ public partial class ReplayLibraryView : UserControl
         {
             case Key.Up or Key.Down when plain:
                 MoveToGame(card, nav);
+                break;
+            case Key.Right when plain && at == 0 && table?.ItemStop(last: false) is { } first:
+                FocusOn(first);
+                break;
+            case Key.Left when plain && at == 1 && table?.ItemStop(last: true) is { } last:
+                FocusOn(last);
+                break;
+            case Key.Right when plain && inTable && buttons.Count > 1:
+                FocusOn(buttons[1]);
+                break;
+            case Key.Left or Key.Escape when plain && inTable:
+                FocusOn(buttons.FirstOrDefault());
                 break;
             case Key.Right when plain && toButton >= 0:
                 FocusOn(buttons[toButton]);
@@ -78,10 +101,10 @@ public partial class ReplayLibraryView : UserControl
             case Key.Escape when plain && at > 0:
                 FocusOn(buttons[0]);
                 break;
-            case Key.Enter or Key.Space when plain && card.Confirming && at >= buttons.Count - 2 && at > 0:
+            case Key.Enter or Key.Space when plain && card.Confirming && at >= buttons.Count - 2 && at > 0 && current is Button answer:
                 // "Yes" or "No" of the question: answered, the focus goes back to the game (or to the one now in its place).
                 var index = List.Items.IndexOf(card);
-                current.Command?.Execute(current.CommandParameter);
+                answer.Command?.Execute(answer.CommandParameter);
                 List.UpdateLayout();
                 FocusGameAt(List.Items.Contains(card) ? List.Items.IndexOf(card) : Math.Min(index, List.Items.Count - 1));
                 break;
@@ -142,7 +165,7 @@ public partial class ReplayLibraryView : UserControl
     /// The focus on <paramref name="target"/>, kept in its focus scope as well: a window in the background takes no
     /// keyboard focus, and gives it to the scope's element when it is activated (a check reads it there too).
     /// </summary>
-    private static void FocusOn(Button? target)
+    private static void FocusOn(FrameworkElement? target)
     {
         if (target is null)
         {
@@ -154,56 +177,31 @@ public partial class ReplayLibraryView : UserControl
     }
 
     /// <summary>A game's buttons in their order: the game itself (the card), then its own buttons and the question's.</summary>
-    private static IEnumerable<Button> Buttons(DependencyObject parent)
+    private static IEnumerable<Button> Buttons(DependencyObject parent) => Within<Button>(parent);
+
+    private static IEnumerable<T> Within<T>(DependencyObject parent)
+        where T : DependencyObject
     {
         for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
         {
             var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
-            if (child is Button button)
+            if (child is T found)
             {
-                yield return button;
+                yield return found;
             }
 
-            foreach (var inner in Buttons(child))
+            foreach (var inner in Within<T>(child))
             {
                 yield return inner;
             }
         }
     }
 
-    /// <summary>Ctrl+F: the search box takes the focus with its text selected.</summary>
-    public void FocusSearch()
-    {
-        SearchBox.Focus();
-        SearchBox.SelectAll();
-    }
-
-    /// <summary>Esc in the search box clears its text (the result filter stays); an empty box lets Esc go on.</summary>
-    private void OnSearchKey(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && _model is { Search.Length: > 0 } model)
-        {
-            model.Search = string.Empty;
-            e.Handled = true;
-        }
-    }
-
-    /// <summary>The box's ✕: the text goes, the focus stays in the box.</summary>
-    private void OnClearSearchText(object sender, RoutedEventArgs e)
-    {
-        if (_model is { } model)
-        {
-            model.Search = string.Empty;
-        }
-
-        SearchBox.Focus();
-    }
-
-    /// <summary>"Clear search" of the empty state: the text and the result filter go, the focus goes to the box.</summary>
+    /// <summary>"Clear search" of the empty state: the text and the result filter go, the focus goes to the page's box.</summary>
     private void OnClearSearch(object sender, RoutedEventArgs e)
     {
         _model?.ClearSearch.Execute(null);
-        SearchBox.Focus();
+        SearchCleared?.Invoke();
     }
 
     /// <summary>Imports the file on the clipboard, or the file whose path is there as text.</summary>

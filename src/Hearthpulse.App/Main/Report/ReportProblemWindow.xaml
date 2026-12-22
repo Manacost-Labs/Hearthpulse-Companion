@@ -4,7 +4,8 @@
         xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
         Title="{i:Loc Report.Title}" Width="640" SizeToContent="Height" MinWidth="520" MinHeight="320"
         Background="{StaticResource Bg}" Icon="/Hearthpulse;component/Assets/hearthpulse.ico"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True" Style="{StaticResource AppWindow}">
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True" Style="{StaticResource AppWindow}"
+        FocusManager.FocusedElement="{Binding ElementName=SaveButton}">
     <!-- "Report a problem" (docs/report-a-problem.md); Avalonia twin: ReportProblemWindow.axaml. On a short screen only the
          list's row gives way (the code-behind caps the window at the work area). DataContext: ReportProblemViewModel. -->
     <Window.Resources>

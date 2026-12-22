@@ -4,7 +4,8 @@
         xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
         Title="{Binding Title}" Width="1040" Height="780" MinWidth="560" MinHeight="420"
         Background="{StaticResource Bg}" Icon="/Hearthpulse;component/Assets/hearthpulse.ico"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True" Style="{StaticResource AppWindow}">
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True" Style="{StaticResource AppWindow}"
+        FocusManager.FocusedElement="{Binding ElementName=CopyButton}">
     <!-- The share window (TASK-2026-11-07-growth-app): the picture as it will be saved, scaled down to fit, and what to do
          with it. The picture is a control of theme tokens (Main/Share/*View); the code draws it to PNG like the turn picture. -->
     <Window.Resources>

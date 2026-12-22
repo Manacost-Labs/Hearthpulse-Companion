@@ -209,7 +209,7 @@ public sealed class KeyboardOrderAvaloniaTests(ITestOutputHelper output)
     }
 
     /// <summary>Tab pressed from where the focus is until it comes back to a control it has been on.</summary>
-    private static List<TabStop> Walk(Window window)
+    internal static List<TabStop> Walk(Window window)
     {
         var found = new List<Control>();
         var stops = new List<TabStop>();

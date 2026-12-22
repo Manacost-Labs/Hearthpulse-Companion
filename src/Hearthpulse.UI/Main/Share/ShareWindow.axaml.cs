@@ -28,6 +28,7 @@ public partial class ShareWindow : Window
         InitializeComponent();
         _model = model;
         DataContext = model;
+        Opened += (_, _) => CopyButton.Focus();
         CardHost.Content = BuildCard();
         model.PropertyChanged += OnModelChanged;
         Closed += (_, _) => model.PropertyChanged -= OnModelChanged;

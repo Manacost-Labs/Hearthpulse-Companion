@@ -5,7 +5,8 @@
         xmlns:s="clr-namespace:Hearthpulse.App.Main.Share"
         Title="{Binding Title}" Width="800" Height="900" MinWidth="560" MinHeight="480"
         Background="{StaticResource WindowFill}" Icon="/Hearthpulse;component/Assets/hearthpulse.ico"
-        WindowStartupLocation="CenterOwner" UseLayoutRounding="True" Style="{StaticResource AppWindow}">
+        WindowStartupLocation="CenterOwner" UseLayoutRounding="True" Style="{StaticResource AppWindow}"
+        FocusManager.FocusedElement="{Binding ElementName=ShareButton}">
     <!-- The year in review page (proposal A3): the year's picture at full size and "Share as a picture". Built from the
          history on this PC only. The title bar names the page and the picture shows the year, so no heading repeats them:
          the bar above the picture holds the privacy line and the actions, on the picture's own edges. DataContext:

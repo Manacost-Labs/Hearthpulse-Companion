@@ -27,6 +27,7 @@ public partial class ReportProblemWindow : Window
         _model = model;
         _owner = owner;
         DataContext = model;
+        Opened += (_, _) => SaveButton.Focus();
         SizeChanged += (_, _) => ScreenFit.Keep(this);
         Closed += (_, _) => model.Detach();
     }

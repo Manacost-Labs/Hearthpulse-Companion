@@ -216,7 +216,7 @@ public sealed class KeyboardOrderTests(ITestOutputHelper output)
     /// The order WPF's own Tab takes, from the window's start or from a control: the window is never activated here, so no
     /// key can be pressed in it, and the framework's search is asked directly.
     /// </summary>
-    private static List<TabStop> Walk(Window window, FrameworkElement? from = null)
+    internal static List<TabStop> Walk(Window window, FrameworkElement? from = null)
     {
         _ = Peers(UIElementAutomationPeer.CreatePeerForElement(window)).Count();
         var navigation = typeof(KeyboardNavigation).GetProperty("Current", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;

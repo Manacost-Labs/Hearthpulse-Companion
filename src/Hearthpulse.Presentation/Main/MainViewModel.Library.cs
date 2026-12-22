@@ -340,7 +340,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>A keyword as the match page names it; Venomous has its own Battlegrounds string.</summary>
-    private static string Keyword(string keyword) =>
+    internal static string Keyword(string keyword) =>
         keyword == "ELUSIVE" ? Loc.T("Pool.Mechanic.ELUSIVE") : keyword == "VENOMOUS" ? Loc.T("Match.Bg.Keyword.Venomous") : Loc.Or("Match.Keyword." + keyword, keyword);
 
     /// <summary>Opens a card's match page: by its History row when it has one, else from its file. True when the page opened.</summary>

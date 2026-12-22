@@ -72,11 +72,13 @@ public sealed class MigrationViewModel : Observable
         {
             Offered();
             Raise(nameof(ShowOnHome));
+            Raise(nameof(OfferOnHome));
         });
         Hide = new RelayCommand(() =>
         {
             _homeHidden = true;
             Raise(nameof(ShowOnHome));
+            Raise(nameof(OfferOnHome));
         });
         PickHdt = new RelayCommand(() =>
         {
@@ -113,6 +115,9 @@ public sealed class MigrationViewModel : Observable
     /// "Transfer" on it, it stays (progress, result) until "Hide".
     /// </summary>
     public bool ShowOnHome => !_homeHidden && !_scanning && (_homeActed || (!_settings.MigrationOffered && HasWork));
+
+    /// <summary>The offer alone, not yet taken: Home shows it to a new player as a row of the first steps.</summary>
+    public bool OfferOnHome => ShowOnHome && !_homeActed;
 
     public string HomeTitle => Loc.F("Migration.Home.Title", Importable.Select(f => f.Source).Distinct().Count() > 1 ? Loc.T("Migration.Home.Both")
         : Importable.FirstOrDefault()?.Source == MigrationSource.Firestone ? "Firestone" : "HDT");
@@ -351,7 +356,7 @@ public sealed class MigrationViewModel : Observable
 
     private void RaiseState()
     {
-        foreach (var name in new[] { nameof(ShowOnHome), nameof(HomeTitle), nameof(HomeFoundLines), nameof(NothingFound), nameof(ShowMigrate), nameof(Waiting),
+        foreach (var name in new[] { nameof(ShowOnHome), nameof(OfferOnHome), nameof(HomeTitle), nameof(HomeFoundLines), nameof(NothingFound), nameof(ShowMigrate), nameof(Waiting),
                      nameof(HomeShowMigrate), nameof(HomeShowNotNow), nameof(HomeShowHide),
                      nameof(CanMigrate), nameof(CanPick), nameof(MigrateLabel), nameof(HasResult), nameof(ResultWhen), nameof(ResultHeadline),
                      nameof(ResultDetails), nameof(HasError), nameof(ErrorTitle), nameof(ErrorText) })

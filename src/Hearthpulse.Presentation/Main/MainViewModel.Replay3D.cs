@@ -39,6 +39,7 @@ public sealed partial class MainViewModel
             if (Set(ref _replayPlayer, value))
             {
                 Raise(nameof(ShowReplayAssets));
+                RaiseHomeWatch();
                 RefreshReplayAssets();
                 PlanPreload();
             }
@@ -110,6 +111,7 @@ public sealed partial class MainViewModel
         Raise(nameof(ReplayAssetsChosen));
         Raise(nameof(ReplayAssetsBuildCommand));
         Raise(nameof(ShowReplayPack));
+        RaiseHomeWatch();
     }
 
     /// <summary>

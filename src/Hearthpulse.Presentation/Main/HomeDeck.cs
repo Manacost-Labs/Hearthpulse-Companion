@@ -3,6 +3,11 @@ using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Stats;
 using Hearthpulse.Core;
+#if HEARTHPULSE_WPF
+using Hearthpulse.App.Main.Home;
+#else
+using Hearthpulse.UI.Main.Home;
+#endif
 
 #if HEARTHPULSE_WPF
 namespace Hearthpulse.App.Main;
@@ -21,6 +26,12 @@ public sealed record HomeDeckBar(double Height, string Tip) : IImmutableView;
 public sealed record HomeDeck(string Key, string Name, string HeroCardId, string ArtCardId, string Line, IReadOnlyList<HomeDeckBar> Curve,
     string WinRate = "", string Games = "", int WinSign = 0, bool Few = false) : IImmutableView
 {
+    /// <summary>The row of cards the deck is known by: its legendaries, then its priciest cards, by cost.</summary>
+    public IReadOnlyList<StripCard> Cards { get; init; } = [];
+
+    /// <summary>"5–5, 4 декабря": the wins, the losses and the day of the last game.</summary>
+    public string Record { get; init; } = string.Empty;
+
     /// <summary>The win rate's colour key (DisplayRules.WinKey): Win, Loss, Even, or Few (dimmed).</summary>
     public string WinKey => Few ? "Few" : WinSign switch { > 0 => "Win", < 0 => "Loss", _ => "Even" };
 
@@ -74,7 +85,15 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
                     winRate,
                     " · " + games,
                     few ? 0 : Hearthpulse.Core.Constructed.MetaTiers.WinRateSign(rate),
-                    few);
+                    few)
+                {
+                    Cards = deck.Select(c => c.Card!)
+                        .OrderByDescending(c => c.IsLegendary).ThenByDescending(c => c.Cost).ThenBy(c => c.Name, StringComparer.Ordinal)
+                        .Take(HomeTable.CardsShown)
+                        .OrderBy(c => c.Cost).ThenBy(c => c.Name, StringComparer.Ordinal)
+                        .Select(HomeTable.CardOf).ToList(),
+                    Record = $"{f.Record.Wins}–{f.Record.Losses}, {f.LastPlayed.ToString("d MMMM", Loc.DateCulture)}",
+                };
             })
             .ToList();
     }

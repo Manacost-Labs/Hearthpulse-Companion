@@ -30,8 +30,8 @@ public sealed class ManaCost : Control
 
     public string Text { get => GetValue(TextProperty); set => SetValue(TextProperty, value); }
 
-    private FontFamily Font(string key) =>
-        this.TryFindResource(key, ActualThemeVariant, out var value) && value is FontFamily family ? family : FontFamily.Default;
+    private static FontFamily Font(Control owner, string key) =>
+        owner.TryFindResource(key, owner.ActualThemeVariant, out var value) && value is FontFamily family ? family : FontFamily.Default;
 
     public override void Render(DrawingContext context)
     {
@@ -41,17 +41,21 @@ public sealed class ManaCost : Control
             return;
         }
 
-        var x = (Bounds.Width - d) / 2;
-        var y = (Bounds.Height - d) / 2;
+        Draw(context, this, Text, (Bounds.Width - d) / 2, (Bounds.Height - d) / 2, d);
+    }
+
+    /// <summary>The badge drawn by another control (<see cref="CardStrip"/>): <paramref name="d"/> wide with its corner at <paramref name="x"/>, <paramref name="y"/>.</summary>
+    internal static void Draw(DrawingContext context, Control owner, string text, double x, double y, double d)
+    {
         context.DrawImage(Gem.Value, new Rect(x, y, d, d));
-        if (string.IsNullOrEmpty(Text))
+        if (string.IsNullOrEmpty(text))
         {
             return;
         }
 
-        var digit = new FormattedText(Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(Font("DisplayFont"), FontStyle.Normal, FontWeight.SemiBold),
-            d * (Text.Length > 1 ? 0.54 : 0.62), Brushes.White);
+        var digit = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+            new Typeface(Font(owner, "DisplayFont"), FontStyle.Normal, FontWeight.SemiBold),
+            d * (text.Length > 1 ? 0.54 : 0.62), Brushes.White);
         if (digit.BuildGeometry(new Point(x + ((d - digit.Width) / 2), y + ((d - digit.Height) / 2))) is not { } glyphs)
         {
             return;

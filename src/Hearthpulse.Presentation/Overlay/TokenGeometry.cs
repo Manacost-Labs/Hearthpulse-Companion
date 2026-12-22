@@ -34,6 +34,9 @@ public enum TokenPart
 /// <summary>A box in the token's cell, in units.</summary>
 public readonly record struct TokenBox(double X, double Y, double Width, double Height);
 
+/// <summary>How much larger than in the cell a token draws its numbers and the gems under them.</summary>
+public readonly record struct TokenZoom(double Number, double Gem);
+
 /// <summary>
 /// A minion as the game draws it on the board, in an 88 x 120 unit cell (any size of that aspect scales it).
 /// The boxes are the ones tools/bgtokens/cut_keyword_effects.py prints for the pictures it cuts (Assets/BgKeywords); the
@@ -83,14 +86,19 @@ public static class TokenGeometry
     /// type. Use the space beside the portrait, leaving a gap between the numbers even at their maximum width.</summary>
     public static double NumberZoom(double height) => height <= 64 ? 1.65 : 1;
 
+    /// <summary>The numbers and gems of a <c>MinionToken</c> of this height.</summary>
+    public static TokenZoom ZoomOf(double height) => new(NumberZoom(height), height <= 64 ? 1.32 : 1);
+
+    /// <summary>The same in a <c>BoardStrip</c>, whose rows of up to 100 px are read across a page: "137" stays near 11 px type.</summary>
+    public static TokenZoom StripZoomOf(double height) => height is > 64 and <= 100 ? new(1.38, 1.2) : ZoomOf(height);
+
     /// <summary>Grow the gem around its number, keeping the adjacent icon and the whole portrait in place.</summary>
-    public static TokenBox GemAt(TokenBox box, (double X, double Y) centre, double height)
-    {
-        const double zoom = 1.32;
-        return height <= 64
-            ? new(centre.X + ((box.X - centre.X) * zoom), centre.Y + ((box.Y - centre.Y) * zoom), box.Width * zoom, box.Height * zoom)
-            : box;
-    }
+    public static TokenBox GemAt(TokenBox box, (double X, double Y) centre, double height) => Grow(box, centre, ZoomOf(height).Gem);
+
+    /// <summary><paramref name="box"/> grown <paramref name="zoom"/> times around <paramref name="centre"/>.</summary>
+    public static TokenBox Grow(TokenBox box, (double X, double Y) centre, double zoom) => zoom == 1
+        ? box
+        : new(centre.X + ((box.X - centre.X) * zoom), centre.Y + ((box.Y - centre.Y) * zoom), box.Width * zoom, box.Height * zoom);
 
     /// <summary>The dark outline round a number, as the game draws it.</summary>
     public const double NumberOutline = 2.6;

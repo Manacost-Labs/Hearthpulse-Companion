@@ -213,5 +213,7 @@ public sealed partial class MainViewModel
         {
             OverviewTiles = [.. _overviewOtherTiles, RatingTile()];
         }
+
+        ShowHomeBand();
     }
 }

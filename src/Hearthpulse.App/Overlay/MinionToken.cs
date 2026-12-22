@@ -60,7 +60,7 @@ public sealed class MinionToken : FrameworkElement
 
         var scale = ActualHeight / TokenGeometry.Height;
         drawingContext.PushTransform(new MatrixTransform(scale, 0, 0, scale, (ActualWidth - (TokenGeometry.Width * scale)) / 2, 0));
-        var outline = new Pen(Brush(TokenGeometry.OutlineKey), TokenGeometry.NumberOutlineAt(scale)) { LineJoin = PenLineJoin.Round };
+        var outline = new Pen(Brush(TokenGeometry.OutlineKey), TokenGeometry.NumberOutlineAt(scale) / TokenGeometry.NumberZoom(ActualHeight)) { LineJoin = PenLineJoin.Round };
         outline.Freeze();
         foreach (var part in TokenGeometry.PartsOf(face))
         {
@@ -118,11 +118,11 @@ public sealed class MinionToken : FrameworkElement
                     Draw(drawingContext, TokenEffects.Tier(face.Tier), TokenGeometry.Tier);
                     break;
                 case TokenPart.AttackGem:
-                    Draw(drawingContext, TokenEffects.Attack, TokenGeometry.Attack);
+                    Draw(drawingContext, TokenEffects.Attack, TokenGeometry.GemAt(TokenGeometry.Attack, TokenGeometry.AttackNumber, ActualHeight));
                     DrawNumber(drawingContext, StatNumber.Short(face.Attack), face.AttackTone, outline, TokenGeometry.AttackNumber);
                     break;
                 case TokenPart.HealthDrop:
-                    Draw(drawingContext, TokenEffects.Health, TokenGeometry.Health);
+                    Draw(drawingContext, TokenEffects.Health, TokenGeometry.GemAt(TokenGeometry.Health, TokenGeometry.HealthNumber, ActualHeight));
                     DrawNumber(drawingContext, StatNumber.Short(face.Health), face.HealthTone, outline, TokenGeometry.HealthNumber);
                     break;
                 case TokenPart.PoisonVial or TokenPart.VenomVial:
@@ -214,7 +214,8 @@ public sealed class MinionToken : FrameworkElement
     private void DrawNumber(DrawingContext dc, string text, StatTone tone, Pen outline, (double X, double Y) centre)
     {
         var glyphs = NumberOf(this, text);
-        dc.PushTransform(new TranslateTransform(centre.X, centre.Y));
+        var zoom = TokenGeometry.NumberZoom(ActualHeight);
+        dc.PushTransform(new MatrixTransform(zoom, 0, 0, zoom, centre.X, centre.Y));
         // Stroke first, then fill on top, so the outline sits outside the glyph instead of eating into it.
         dc.DrawGeometry(null, outline, glyphs);
         dc.DrawGeometry(Brush(TokenGeometry.BrushKey(tone)), null, glyphs);

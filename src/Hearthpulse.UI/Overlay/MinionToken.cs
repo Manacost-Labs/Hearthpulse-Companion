@@ -63,7 +63,7 @@ public sealed class MinionToken : Control
 
         var scale = Bounds.Height / TokenGeometry.Height;
         using var place = context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation((Bounds.Width - (TokenGeometry.Width * scale)) / 2, 0));
-        var outline = new ImmutablePen(Find<IBrush>(TokenGeometry.OutlineKey)?.ToImmutable() ?? Brushes.Transparent, TokenGeometry.NumberOutlineAt(scale), lineJoin: PenLineJoin.Round);
+        var outline = new ImmutablePen(Find<IBrush>(TokenGeometry.OutlineKey)?.ToImmutable() ?? Brushes.Transparent, TokenGeometry.NumberOutlineAt(scale) / TokenGeometry.NumberZoom(Bounds.Height), lineJoin: PenLineJoin.Round);
         foreach (var part in TokenGeometry.PartsOf(face))
         {
             switch (part)
@@ -120,11 +120,11 @@ public sealed class MinionToken : Control
                     Draw(context, TokenEffects.Tier(face.Tier), TokenGeometry.Tier);
                     break;
                 case TokenPart.AttackGem:
-                    Draw(context, TokenEffects.Attack, TokenGeometry.Attack);
+                    Draw(context, TokenEffects.Attack, TokenGeometry.GemAt(TokenGeometry.Attack, TokenGeometry.AttackNumber, Bounds.Height));
                     DrawNumber(context, StatNumber.Short(face.Attack), face.AttackTone, outline, TokenGeometry.AttackNumber);
                     break;
                 case TokenPart.HealthDrop:
-                    Draw(context, TokenEffects.Health, TokenGeometry.Health);
+                    Draw(context, TokenEffects.Health, TokenGeometry.GemAt(TokenGeometry.Health, TokenGeometry.HealthNumber, Bounds.Height));
                     DrawNumber(context, StatNumber.Short(face.Health), face.HealthTone, outline, TokenGeometry.HealthNumber);
                     break;
                 case TokenPart.PoisonVial or TokenPart.VenomVial:
@@ -236,7 +236,8 @@ public sealed class MinionToken : Control
             return;
         }
 
-        using (context.PushTransform(Matrix.CreateTranslation(centre.X, centre.Y)))
+        var zoom = TokenGeometry.NumberZoom(Bounds.Height);
+        using (context.PushTransform(new Matrix(zoom, 0, 0, zoom, centre.X, centre.Y)))
         {
             // Stroke first, then fill on top, so the outline sits outside the glyph instead of eating into it.
             context.DrawGeometry(null, outline, glyphs);

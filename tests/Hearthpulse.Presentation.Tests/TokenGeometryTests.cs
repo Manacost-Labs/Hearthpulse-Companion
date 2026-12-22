@@ -42,6 +42,25 @@ public sealed class TokenGeometryTests
         Assert.Equal(1, WpfGeometry.ApertureMargin);
     }
 
+    [Fact]
+    public void History_stats_are_larger_and_stay_inside_their_half_of_the_cell()
+    {
+        var zoom = WpfGeometry.NumberZoom(64);
+        Assert.Equal(zoom, AvaGeometry.NumberZoom(64));
+        Assert.True(WpfGeometry.NumberSize("999") * zoom * 64 / WpfGeometry.Height >= 10);
+        var half = ((WpfGeometry.NumberMaxWidth * zoom) + WpfGeometry.NumberOutlineAt(64 / WpfGeometry.Height)) / 2;
+        foreach (var (gem, centre) in new[] { (WpfGeometry.Attack, WpfGeometry.AttackNumber), (WpfGeometry.Health, WpfGeometry.HealthNumber) })
+        {
+            var box = WpfGeometry.GemAt(gem, centre, 64);
+            Assert.True(box.Width > gem.Width && box.X >= 0 && box.X + box.Width <= WpfGeometry.Width);
+            Assert.True(centre.X >= half && centre.X + half <= WpfGeometry.Width);
+            Assert.Equal(gem, WpfGeometry.GemAt(gem, centre, 76));
+        }
+
+        Assert.True(WpfGeometry.AttackNumber.X + half < WpfGeometry.HealthNumber.X - half);
+        Assert.Equal(1, WpfGeometry.NumberZoom(76));
+    }
+
     private static readonly MinionFace Plain = new("BG_X", 3, 2, false) { BaseAttack = 3, BaseHealth = 2 };
 
     /// <summary>AC3, AC6: bottom up, as the game stacks a minion on the board.</summary>

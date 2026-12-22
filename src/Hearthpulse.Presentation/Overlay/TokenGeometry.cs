@@ -79,6 +79,19 @@ public static class TokenGeometry
 
     public static readonly (double X, double Y) HealthNumber = (66.4, 89.2);
 
+    /// <summary>History fits seven 64 px tokens in a row. At that size the regular three-digit stats are only 6 px
+    /// type. Use the space beside the portrait, leaving a gap between the numbers even at their maximum width.</summary>
+    public static double NumberZoom(double height) => height <= 64 ? 1.65 : 1;
+
+    /// <summary>Grow the gem around its number, keeping the adjacent icon and the whole portrait in place.</summary>
+    public static TokenBox GemAt(TokenBox box, (double X, double Y) centre, double height)
+    {
+        const double zoom = 1.32;
+        return height <= 64
+            ? new(centre.X + ((box.X - centre.X) * zoom), centre.Y + ((box.Y - centre.Y) * zoom), box.Width * zoom, box.Height * zoom)
+            : box;
+    }
+
     /// <summary>The dark outline round a number, as the game draws it.</summary>
     public const double NumberOutline = 2.6;
 

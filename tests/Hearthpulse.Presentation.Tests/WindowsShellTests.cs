@@ -29,15 +29,17 @@ public sealed class WindowsShellTests
         Assert.Equal(primary, Monitors.Of(0));
     }
 
-    [Fact]
-    public void A_right_click_on_the_tray_icon_opens_its_menu_and_a_double_click_the_app()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // the app's window in front: the menu must not take its own activation for a click elsewhere
+    public void A_right_click_on_the_tray_icon_opens_its_menu_and_a_double_click_the_app(bool appInFront)
     {
         Exception? failure = null;
         var thread = new Thread(() =>
         {
             try
             {
-                ClickTheIcon();
+                ClickTheIcon(appInFront);
             }
             catch (Exception ex)
             {
@@ -57,9 +59,18 @@ public sealed class WindowsShellTests
         }
     }
 
-    private static void ClickTheIcon()
+    private static void ClickTheIcon(bool appInFront)
     {
         const int Callback = 0x0400 + 1024;
+        var window = new System.Windows.Window { Width = 300, Height = 200, Content = new TextBox() };
+        if (appInFront)
+        {
+            window.Show();
+            window.Activate();
+            ((TextBox)window.Content).Focus();
+            Pump(TimeSpan.FromMilliseconds(300));
+        }
+
         var seen = new List<string>();
         ContextMenu? menu = null;
         using var tray = new TrayIcon("Hearthpulse test", () => seen.Add("open"), () =>
@@ -82,6 +93,7 @@ public sealed class WindowsShellTests
         menu.IsOpen = false;
         Pump(TimeSpan.FromMilliseconds(100));
         Assert.Equal("menu closed", seen[^1]);
+        window.Close();
     }
 
     private static void Pump(TimeSpan time)

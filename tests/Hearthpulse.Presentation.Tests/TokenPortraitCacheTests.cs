@@ -146,6 +146,58 @@ public sealed class TokenPortraitCacheTests
         WpfPortraits.Clear();
     });
 
+    // Check the compositor (overlay) and the immediate 2x bitmap (ShareWindow.Encode) without a cached portrait.
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void Avalonia_missing_art_keeps_the_slot_and_both_numbers(bool export, bool golden) => AvaloniaSkia.Run(() =>
+    {
+        AvaPortraits.Clear();
+        var face = new MinionFace("CACHE_EMPTY", 8, 8, golden) { Marks = FaceMarks.Venomous };
+        var token = new AvaToken { Face = face, Height = export ? 144 : 120, Width = export ? 106 : 88 };
+        var parent = new Avalonia.Controls.Canvas { Children = { token } };
+        Avalonia.Controls.Canvas.SetLeft(token, 32);
+        Avalonia.Controls.Canvas.SetTop(token, 24);
+        var window = new Avalonia.Controls.Window { Width = 200, Height = 200, Content = parent };
+        var (inMemory, arrival) = (AvaToken.ArtInMemory, AvaToken.ArtArrival);
+        AvaToken.ArtInMemory = id => id == face.CardId ? null : inMemory(id);
+        AvaToken.ArtArrival = id => id == face.CardId ? Task.FromResult<Avalonia.Media.Imaging.Bitmap?>(null) : arrival(id);
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            using var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new Avalonia.PixelSize(400, 400), new Avalonia.Vector(192, 192));
+            if (export) bitmap.Render(parent);
+            var frame = export ? Decoded(bitmap) : Frame(window);
+            var pixels = new int[frame.PixelWidth * frame.PixelHeight];
+            new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0).CopyPixels(pixels, frame.PixelWidth * 4, 0);
+            var zoom = export ? 2 : 1;
+            var scale = token.Height / 120 * zoom;
+            int Pixel(int x, int y) => pixels[((24 * zoom) + (int)(y * scale)) * frame.PixelWidth + (32 * zoom) + (int)(x * scale)];
+            bool HasWhiteNumber(int x) => Enumerable.Range(x - 5, 11).Any(i =>
+                Enumerable.Range(85, 10).Any(j => (Pixel(i, j) & 0x00FFFFFF) == 0x00FFFFFF));
+
+            Assert.True(HasWhiteNumber(23), "Attack number");
+            Assert.True(HasWhiteNumber(66), "Health number");
+            Assert.True(((Pixel(67, 79) >> 16) & 255) > 90, "Red health drop");
+            Assert.True(((Pixel(44, 113) >> 8) & 255) > 90, "Green venom vial");
+            var surface = (Avalonia.Media.ISolidColorBrush)Hearthpulse.UI.Infrastructure.ThemeBrushes.Get("Surface4");
+            var fill = unchecked((int)surface.Color.ToUInt32());
+            Assert.Equal(fill, Pixel(24, 62));
+            Assert.Equal(fill, Pixel(64, 62));
+            Assert.Equal(fill, Pixel(44, 88));
+            Assert.NotEqual(fill, Pixel(18, 27));
+        }
+        finally
+        {
+            window.Close();
+            (AvaToken.ArtInMemory, AvaToken.ArtArrival) = (inMemory, arrival);
+            AvaPortraits.Clear();
+        }
+    });
+
     [Fact]
     public void Avalonia_token_without_art_fills_the_slot_and_draws_the_portrait_once_composed() => AvaloniaSkia.Run(() =>
     {

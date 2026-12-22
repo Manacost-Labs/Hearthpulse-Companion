@@ -166,9 +166,13 @@ public sealed class MinionToken : Control
             return;
         }
 
-        using (context.PushOpacityMask(TokenPortraits.MaskOf(face.Golden), rect))
+        // Keep the mask relative to (0, 0), as in TokenPortraits.Compose. On a scaled export the
+        // immediate renderer offsets a non-zero mask and loses the token transform on the next number.
+        var slot = new Rect(rect.Size);
+        using (context.PushTransform(Matrix.CreateTranslation(rect.X, rect.Y)))
+        using (context.PushOpacityMask(TokenPortraits.MaskOf(face.Golden), slot))
         {
-            context.FillRectangle(Find<IBrush>("Surface4") ?? Brushes.Transparent, rect);
+            context.FillRectangle(Find<IBrush>("Surface4") ?? Brushes.Transparent, slot);
         }
 
         if (_awaiting != face.CardId)

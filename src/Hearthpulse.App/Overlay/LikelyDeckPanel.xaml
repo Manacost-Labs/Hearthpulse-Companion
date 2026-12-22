@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
-             xmlns:c="clr-namespace:Hearthpulse.App.Controls">
+             xmlns:c="clr-namespace:Hearthpulse.App.Controls"
+             o:CardList.Look="{Binding DeckStyle}">
     <!-- The "Likely deck" panel (MovablePanel "opponent-deck", docs/opponent-deck.md): the opponent's likely meta list,
          the copies it played face up from its starting deck marked, the played cards off the list apart. Only the rows,
          the chance (tooltip) and the scrolling list take the pointer. DataContext is the OverlayViewModel. -->
@@ -13,58 +14,6 @@
                 <ResourceDictionary Source="OverlayLook.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <i:VisibleWhen x:Key="Vis" />
-            <i:KeyBrush x:Key="KeyBrush" />
-
-            <!-- A card of the list: cost gem, name over the art with its rarity strip, "1/2" or "★"; dimmed once all copies are played -->
-            <DataTemplate x:Key="LikelyRow" DataType="{x:Type o:LikelyDeckTile}">
-                <Grid x:Name="RowRoot" Height="26" Margin="0,0,0,1" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
-                    <Border Style="{StaticResource OverlayCapsule}">
-                        <!-- The deck tracker's row (DeckPanel): [gem][outlined name running over the art] 4 [chip column, 24 wide,
-                             kept even with no chip]; the tile at its own shape (113 wide at 26 high) ends before the chip column -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="24" />
-                            </Grid.ColumnDefinitions>
-                            <Image x:Name="Art" i:CardArt.Tile="{Binding CardId}" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                            <Rectangle x:Name="Fade" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                            <Border x:Name="Copies" Grid.Column="1" Style="{StaticResource OverlayCountBadge}" MinWidth="16" Height="16" Padding="3,0" Margin="0" HorizontalAlignment="Center"
-                                    Visibility="{Binding Mark, Converter={StaticResource Vis}}">
-                                <TextBlock Text="{Binding Mark}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold" Foreground="{StaticResource Text}" Typography.NumeralAlignment="Tabular"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <DockPanel Margin="1,0,3,0">
-                                <c:ManaCost x:Name="Gem" Text="{Binding Cost}" Width="22" Height="22" VerticalAlignment="Center" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                                <Grid Margin="0,0,4,0" VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}" TextElement.FontWeight="SemiBold">
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowText}" />
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNW}" />
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNE}" />
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextSW}" />
-                                    <TextBlock x:Name="CardName" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                </Grid>
-                            </DockPanel>
-                        </Grid>
-                    </Border>
-                    <Border x:Name="Strip" Style="{StaticResource OverlayRarityEdge}" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
-                </Grid>
-                <DataTemplate.Triggers>
-                    <Trigger SourceName="RowRoot" Property="o:MovablePanel.Compact" Value="True">
-                        <Setter TargetName="RowRoot" Property="Height" Value="18" />
-                        <Setter TargetName="Art" Property="Visibility" Value="Collapsed" />
-                        <Setter TargetName="Fade" Property="Visibility" Value="Collapsed" />
-                        <Setter TargetName="Gem" Property="Width" Value="18" />
-                        <Setter TargetName="Gem" Property="Height" Value="18" />
-                    </Trigger>
-                    <!-- All copies played: dimmed as the deck tracker's drawn-out cards -->
-                    <DataTrigger Binding="{Binding Done}" Value="True">
-                        <Setter TargetName="Art" Property="Opacity" Value="0.22" />
-                        <Setter TargetName="Gem" Property="Opacity" Value="0.45" />
-                        <Setter TargetName="Strip" Property="Opacity" Value="0.3" />
-                        <Setter TargetName="Copies" Property="Opacity" Value="0.55" />
-                        <Setter TargetName="CardName" Property="Foreground" Value="{StaticResource Faint}" />
-                    </DataTrigger>
-                </DataTemplate.Triggers>
-            </DataTemplate>
 
             <Style x:Key="SideNote" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="10.5" />
@@ -73,7 +22,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Style="{StaticResource OverlayCard}" Width="214" MaxHeight="{Binding LikelyDeckMaxHeight}">
+    <Border Style="{StaticResource OverlayCard}" Width="260" MaxHeight="{Binding LikelyDeckMaxHeight}">
         <DockPanel>
             <Border DockPanel.Dock="Top" Style="{StaticResource OverlayHeader}">
                 <StackPanel>
@@ -91,13 +40,13 @@
             <!-- Cards the opponent played that the list does not hold: always in sight under the list -->
             <StackPanel DockPanel.Dock="Bottom" Margin="12,0,12,10">
                 <ContentControl Style="{StaticResource OverlaySection}" Content="{Binding LikelyDeckOffTitle}" Margin="0,10,0,6" Visibility="{Binding LikelyDeckOffTitle, Converter={StaticResource Vis}}" />
-                <ItemsControl ItemsSource="{Binding LikelyDeckOffList}" ItemTemplate="{StaticResource LikelyRow}" Focusable="False" />
+                <ItemsControl ItemsSource="{Binding LikelyDeckOffList}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" Focusable="False" />
                 <TextBlock Text="{Binding LikelyDeckOffMore}" Style="{StaticResource SideNote}" Margin="0,1,0,0" Visibility="{Binding LikelyDeckOffMore, Converter={StaticResource Vis}}" />
             </StackPanel>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="0,0,6,0" Margin="12,6,6,0"
+            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="0,0,6,0" Margin="12,6,6,0"
                           o:OverlayHit.Interactive="True">
-                <ItemsControl ItemsSource="{Binding LikelyDeckRows}" ItemTemplate="{StaticResource LikelyRow}" Focusable="False" />
-            </ScrollViewer>
+                <ItemsControl ItemsSource="{Binding LikelyDeckRows}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" Focusable="False" />
+            </o:RowScroll>
         </DockPanel>
     </Border>
 </UserControl>

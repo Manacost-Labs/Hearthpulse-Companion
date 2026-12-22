@@ -183,6 +183,7 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
         PanelOpacity = opacity;
         OpacityText = PanelSnap.OpacityText(opacity);
         Classes.Set("compact", look?.Compact == true);
+        CardList.SetCompact(this, look?.Compact == true);
     }
 
     private void ChangeLook(double opacity, bool compact)

@@ -25,6 +25,7 @@ public static class SettingsSearch
         ["Settings.Overlay.Size"] = "масштаб увеличить уменьшить scale zoom bigger smaller",
         ["Settings.Overlay.Opacity"] = "прозрачность прозрачный transparency transparent",
         ["Settings.Overlay.Enabled"] = "оверлей включить выключить overlay enable disable",
+        ["Settings.Overlay.DeckStyle"] = "вид списка карт колода соперник deck list look opponent cards",
         ["Settings.Overlay.Density"] = "строки компактно rows compact",
         ["Settings.Language.Label"] = "язык русский английский language english russian",
         ["Settings.App.AutoUpdate"] = "обновление версия update version",

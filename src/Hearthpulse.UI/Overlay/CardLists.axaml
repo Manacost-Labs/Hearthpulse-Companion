@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:o="using:Hearthpulse.UI.Overlay">
+    <!-- Every card list: one control a row, drawn in the look the player chose (CardList.Look), the rows sharing the
+         height. WPF keeps both keys in OverlayLook.xaml. -->
+    <DataTemplate x:Key="CardRowTemplate" x:DataType="o:ICardRow">
+        <o:CardRow Row="{Binding}" />
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="CardRows">
+        <o:RowStack />
+    </ItemsPanelTemplate>
+</ResourceDictionary>

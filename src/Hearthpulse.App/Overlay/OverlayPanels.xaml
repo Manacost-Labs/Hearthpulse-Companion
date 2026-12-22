@@ -50,33 +50,6 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- Opponent's played card: hover shows the whole card beside the panel, as in the deck tracker (the full name too).
-         Graphite: the panel is narrow, so no art strip - the name gets the row up to the copies and the turn, plain muted text
-         on the flat row -->
-    <DataTemplate x:Key="PlayedTemplate" DataType="{x:Type o:PlayedTile}">
-        <Grid x:Name="RowRoot" Height="26" Margin="0,0,0,1" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
-            <Border Style="{StaticResource OverlayCapsule}">
-                <DockPanel Margin="1,0,6,0">
-                    <c:ManaCost x:Name="Gem" Style="{StaticResource CostChip}" Text="{Binding Cost}" Width="21" Height="21" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,0,6,0"
-                                   VerticalAlignment="Center" Visibility="{Binding Count, Converter={StaticResource Vis}}" />
-                        <TextBlock Text="{Binding Turn}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"
-                                   Typography.NumeralAlignment="Tabular" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding Name}" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                </DockPanel>
-            </Border>
-        </Grid>
-        <DataTemplate.Triggers>
-            <Trigger SourceName="RowRoot" Property="o:MovablePanel.Compact" Value="True">
-                <Setter TargetName="RowRoot" Property="Height" Value="18" />
-                <Setter TargetName="Gem" Property="Width" Value="18" />
-                <Setter TargetName="Gem" Property="Height" Value="18" />
-            </Trigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
-
     <!-- Counter tooltip strip: card art behind the name, count on the right; a part of a goal gets a done mark -->
     <DataTemplate x:Key="CounterCardTemplate" DataType="{x:Type o:CounterTipCard}">
         <Grid x:Name="RowRoot" Height="26" Margin="0,0,0,1">

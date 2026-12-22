@@ -33,7 +33,7 @@ public sealed class SettingsTabsCoverageTests
             "Overlay", ["OverlaySettings"],
             [
                 "Command:ResetSettingsGroup", "IsChecked:CardPoolHoverAlways", "IsChecked:CardPoolHoverCtrl", "IsChecked:CardPoolHoverOff",
-                "IsChecked:CardPoolOnDiscover", "IsChecked:DensityCompact", "IsChecked:DensityLarge", "IsChecked:DensityNormal", "IsChecked:OverlayEnabled",
+                "IsChecked:CardPoolOnDiscover", "IsChecked:DeckStyleCapsules", "IsChecked:DeckStyleList", "IsChecked:DeckStyleTiles", "IsChecked:DensityCompact", "IsChecked:DensityLarge", "IsChecked:DensityNormal", "IsChecked:OverlayEnabled",
                 "IsChecked:OverlayPanelsUnlocked", "IsChecked:PickHintsHighlight", "IsChecked:PickHintsOff", "IsChecked:PickHintsStatsOnly",
                 "IsChecked:ShowArenaDraft", "IsChecked:ShowBgHub", "IsChecked:ShowBgLeaderboardBadges", "IsChecked:ShowBgLobbyPanel",
                 "IsChecked:ShowBgOpponentMmr", "IsChecked:ShowCardPool", "IsChecked:ShowCombatOdds", "IsChecked:ShowDeckTracker", "IsChecked:ShowDrawChance",

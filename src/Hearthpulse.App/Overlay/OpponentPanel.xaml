@@ -3,14 +3,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
-             xmlns:c="clr-namespace:Hearthpulse.App.Controls">
+             xmlns:c="clr-namespace:Hearthpulse.App.Controls"
+             o:CardList.Look="{Binding DeckStyle}" o:CardList.Left="True">
     <!-- Content of the "opponent" overlay panel: the opponent's hero, hand and deck counts, the cards it played. Its hand is
          on the marks over its fanned cards (opponent-hand-fan), its Secrets on the game's own icons and the Secrets panel.
          Same tree as the Avalonia OpponentPanel.axaml. -->
     <UserControl.Resources>
         <ResourceDictionary Source="/Hearthpulse;component/Overlay/OverlayPanels.xaml" />
     </UserControl.Resources>
-    <Border Style="{StaticResource OverlayCard}" Width="214">
+    <Border Style="{StaticResource OverlayCard}" Width="260">
         <StackPanel>
             <Border Style="{StaticResource OverlayHeader}">
                 <Grid>
@@ -52,7 +53,7 @@
             <!-- Played: its own 10 below, so a panel without it ends on the strip's line -->
             <StackPanel Margin="0,0,0,10" Visibility="{Binding Played, Converter={StaticResource Vis}}">
                 <ContentControl Style="{StaticResource OverlaySection}" Content="{i:Loc Overlay.Opponent.Played}" Margin="0,12,0,6" />
-                <ItemsControl ItemsSource="{Binding Played}" ItemTemplate="{StaticResource PlayedTemplate}" />
+                <ItemsControl ItemsSource="{Binding Played}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
                 <!-- A long game: the oldest played cards fold into this line (named in its tip), so the panel ends above the counters -->
                 <TextBlock Text="{Binding PlayedEarlier}" ToolTip="{Binding PlayedEarlierTip}" Style="{StaticResource OverlayHeaderNote}" Margin="4,2,0,0"
                            Background="Transparent" o:OverlayHit.Interactive="True" Visibility="{Binding PlayedEarlier, Converter={StaticResource Vis}}" />

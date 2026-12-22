@@ -26,6 +26,7 @@ public sealed partial class AppSettings
         }
 
         if (!Enum.IsDefined(PickHints)) PickHints = PickHints.StatsOnly;
+        if (!Enum.IsDefined(DeckStyle)) DeckStyle = DeckStyle.List;
         if (!Enum.IsDefined(CardPoolHover)) CardPoolHover = CardPoolHover.Always;
         TwitchDelaySeconds = Math.Clamp(TwitchDelaySeconds, 0, MaxTwitchDelaySeconds);
         OverlayScale = Bounded(OverlayScale, MinScale, MaxScale, 1);

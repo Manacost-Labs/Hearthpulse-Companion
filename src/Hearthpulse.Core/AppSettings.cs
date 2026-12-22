@@ -101,6 +101,9 @@ public sealed partial class AppSettings
 
     public bool ShowOpponentTracker { get; set; } = true;
 
+    /// <summary>How the overlay's card lists look; a settings file from before the choice keeps the list (owner, 2026-12-22).</summary>
+    public DeckStyle DeckStyle { get; set; } = DeckStyle.List;
+
     /// <summary>The opponent's likely archetype and the cards its lists usually run that it has not shown yet.</summary>
     public bool ShowOpponentArchetype { get; set; } = true;
 

@@ -1,9 +1,18 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:c="clr-namespace:Hearthpulse.App.Controls">
+                    xmlns:c="clr-namespace:Hearthpulse.App.Controls"
+                    xmlns:o="clr-namespace:Hearthpulse.App.Overlay">
     <!-- Overlay-only look shared by the overlay window and its panels (Avalonia: Overlay/OverlayLook.axaml, same names as
          classes). Theme tokens only, no hex: the theme engine recolours Theme.xaml alone. Nothing here loops, blurs or casts a
          shadow: the overlay draws over the game. The one motion is the row flash, started once by the row template. -->
+
+    <!-- Every card list: one element a row, drawn in the look the player chose (CardList.Look), the rows sharing the height -->
+    <DataTemplate x:Key="CardRowTemplate">
+        <o:CardRow Row="{Binding}" />
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="CardRows">
+        <o:RowStack />
+    </ItemsPanelTemplate>
 
     <!-- Panel header (Graphite): a flat bar one step lighter than the panel, a 1 px line under it -->
     <Style x:Key="OverlayHeader" TargetType="Border">

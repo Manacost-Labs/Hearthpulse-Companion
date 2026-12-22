@@ -324,6 +324,7 @@ public sealed partial class OverlayViewModel : Observable
         ShowConstructed = constructed is not null && settings.ShowDeckTracker && constructed.DeckKnown;
         ShowOpponent = constructed is not null && settings.ShowOpponentTracker;
         ShowChance = settings.ShowDrawChance;
+        FollowDeckStyle(settings);
         if (constructed is not null)
         {
             UpdateConstructed(constructed, deck);
@@ -427,7 +428,7 @@ public sealed partial class OverlayViewModel : Observable
         DeckRecord = record;
         DeckRecordTip = recordTip;
         DeckCounts = Loc.F("Overlay.Deck.Counts", view.DeckCount);
-        Replace(nameof(Deck), view.Deck, r => $"{r.CardId}{r.Remaining}{r.Total}{r.DrawChance:0.00}", () =>
+        Replace(nameof(Deck), view.Deck, r => $"{r.CardId}{r.Remaining}{r.Total}{r.DrawChance:0.00}{ShowChance}", () =>
         {
             var changed = DeckChanges(view.Deck);
             Sync(ref _deck, nameof(Deck), view.Deck
@@ -441,7 +442,11 @@ public sealed partial class OverlayViewModel : Observable
                 r.Rarity,
                 r.Remaining > 0 && view.DeckCount > 0 ? OverlayFormat.Percent(r.DrawChance) : string.Empty,
                 r.IsAdded,
-                changed.Contains(DeckKey(r))))
+                changed.Contains(DeckKey(r)))
+            {
+                Copies = r.Remaining,
+                Note = ShowChance && r.Remaining > 0 && view.DeckCount > 0 ? OverlayFormat.Percent(r.DrawChance) : string.Empty,
+            })
             .ToList());
         });
 
@@ -453,7 +458,11 @@ public sealed partial class OverlayViewModel : Observable
         PlayedEarlier = folded.Count > 0 ? Loc.F("Overlay.Opponent.PlayedEarlier", folded.Sum(p => p.Count)) : string.Empty;
         PlayedEarlierTip = string.Join('\n', folded.Select(p => p.Count > 1 ? $"{p.Name} ×{p.Count}" : p.Name));
         Replace(nameof(Played), listed, p => $"{p.CardId}{p.Count}", () => Sync(ref _played, nameof(Played), listed
-            .Select(p => new PlayedTile(p.CardId, p.Name, p.Cost, p.Count > 1 ? $"×{p.Count}" : string.Empty, Loc.F("Overlay.Turn.Short", p.FirstTurn), p.IsCreated))
+            .Select(p => new PlayedTile(p.CardId, p.Name, p.Cost, p.Count > 1 ? $"×{p.Count}" : string.Empty, Loc.F("Overlay.Turn.Short", p.FirstTurn), p.IsCreated)
+            {
+                Copies = p.Count,
+                Rarity = _cards.Get(p.CardId)?.Rarity ?? string.Empty,
+            })
             .ToList()));
     }
 

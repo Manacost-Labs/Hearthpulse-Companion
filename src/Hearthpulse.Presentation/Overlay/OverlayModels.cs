@@ -7,8 +7,17 @@ namespace Hearthpulse.UI.Overlay;
 #endif
 
 /// <param name="Changed">The card's count moved in the latest deck change (drawn, returned, shuffled in): the row flashes once.</param>
-public sealed record DeckTile(string CardId, string Name, int Cost, string Count, bool ShowCount, bool Empty, string Rarity, string Chance, bool Created, bool Changed = false) : IImmutableView
+public sealed record DeckTile(string CardId, string Name, int Cost, string Count, bool ShowCount, bool Empty, string Rarity, string Chance, bool Created, bool Changed = false) : ICardRow
 {
+    public int Copies { get; init; }
+
+    bool ICardRow.Gone => Empty;
+
+    string? ICardRow.Tip => ChanceTip;
+
+    /// <summary>The draw chance on the row itself, when the player turned it on.</summary>
+    public string Note { get; init; } = string.Empty;
+
     /// <summary>Legendary rows draw the name and the star in the legendary colour.</summary>
     public bool Legendary => Rarity == "LEGENDARY";
 
@@ -20,7 +29,15 @@ public sealed record DeckTile(string CardId, string Name, int Cost, string Count
     public string? ChanceTip => Chance.Length == 0 ? null : Loc.F("Overlay.Deck.ChanceTip", Chance);
 }
 
-public sealed record PlayedTile(string CardId, string Name, int Cost, string Count, string Turn, bool Created) : IImmutableView;
+/// <param name="Turn">The turn it was first played on, said under the card's picture.</param>
+public sealed record PlayedTile(string CardId, string Name, int Cost, string Count, string Turn, bool Created) : ICardRow
+{
+    public string Rarity { get; init; } = string.Empty;
+
+    public int Copies { get; init; } = 1;
+
+    string? ICardRow.Tip => Turn;
+}
 
 /// <summary>
 /// A tavern tier shield of the minion pool (the hub "bg-hub" on its Library tab), a toggle: <see cref="IsSelected"/> while the

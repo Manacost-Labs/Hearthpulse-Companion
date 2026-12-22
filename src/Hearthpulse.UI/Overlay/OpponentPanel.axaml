@@ -4,7 +4,8 @@
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.OpponentPanel"
-             x:DataType="o:OverlayViewModel">
+             x:DataType="o:OverlayViewModel"
+             o:CardList.Look="{Binding DeckStyle}" o:CardList.Left="True">
     <!-- Content of the "opponent" overlay panel: the opponent's hero, hand and deck counts, the cards it played. Its hand is
          on the marks over its fanned cards (opponent-hand-fan), its Secrets on the game's own icons and the Secrets panel.
          Same tree as the WPF OpponentPanel.xaml. -->
@@ -15,7 +16,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Border Classes="overlayCard" Width="214">
+    <Border Classes="overlayCard" Width="260">
         <StackPanel>
             <Border Classes="overlayHeader">
                 <Grid ColumnDefinitions="Auto,*">
@@ -53,7 +54,7 @@
             <!-- Played: its own 10 below, so a panel without it ends on the strip's line -->
             <StackPanel Margin="0,0,0,10" IsVisible="{Binding Played, Converter={StaticResource Truthy}}">
                 <ContentControl Classes="overlaySection" Content="{i:Loc Overlay.Opponent.Played}" Margin="0,12,0,6" />
-                <ItemsControl ItemsSource="{Binding Played}" ItemTemplate="{StaticResource PlayedTemplate}" />
+                <ItemsControl ItemsSource="{Binding Played}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
                 <!-- A long game: the oldest played cards fold into this line (named in its tip), so the panel ends above the counters -->
                 <TextBlock Text="{Binding PlayedEarlier}" ToolTip.Tip="{Binding PlayedEarlierTip}" Classes="headerNote" Margin="4,2,0,0"
                            Background="Transparent" o:OverlayHit.Interactive="True" IsVisible="{Binding PlayedEarlier, Converter={StaticResource Truthy}}" />

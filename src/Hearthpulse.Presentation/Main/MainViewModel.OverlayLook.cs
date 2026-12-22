@@ -11,7 +11,7 @@ namespace Hearthpulse.UI.Main;
 #endif
 
 /// <summary>
-/// Settings -> Overlay, how the overlay looks (D5): the density presets and the live preview of a deck panel next to
+/// Settings -> Overlay, how the overlay looks (D5): the density presets, the look of the card lists and the live preview of a deck panel next to
 /// them. The views apply a preset through <see cref="ApplyOverlayDensity"/>, refresh their size slider (the settings
 /// object does not notify) and save; a slider moved by hand calls <see cref="RefreshOverlayLook"/>.
 /// </summary>
@@ -24,6 +24,12 @@ public sealed partial class MainViewModel
     public bool DensityNormal => OverlayDensity.Of(Settings) == OverlayDensityPreset.Normal;
 
     public bool DensityLarge => OverlayDensity.Of(Settings) == OverlayDensityPreset.Large;
+
+    public bool DeckStyleList => Settings.DeckStyle == DeckStyle.List;
+
+    public bool DeckStyleTiles => Settings.DeckStyle == DeckStyle.Tiles;
+
+    public bool DeckStyleCapsules => Settings.DeckStyle == DeckStyle.Capsules;
 
     /// <summary>The preview's deck panel has short rows when the deck panel in the game has.</summary>
     public bool PreviewCompact => Settings.PanelLooks.GetValueOrDefault("deck")?.Compact ?? false;
@@ -44,12 +50,26 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>Applies a look of the card lists ("List", "Tiles" or "Capsules") and shows it in the preview.</summary>
+    public void ApplyDeckStyle(string style)
+    {
+        if (Enum.TryParse<DeckStyle>(style, out var value))
+        {
+            Settings.DeckStyle = value;
+            RefreshOverlayLook();
+        }
+    }
+
     /// <summary>The size, opacity or a panel's rows changed: the choice and the preview follow.</summary>
     public void RefreshOverlayLook()
     {
         Raise(nameof(DensityCompact));
         Raise(nameof(DensityNormal));
         Raise(nameof(DensityLarge));
+        Raise(nameof(DeckStyleList));
+        Raise(nameof(DeckStyleTiles));
+        Raise(nameof(DeckStyleCapsules));
+        _overlayPreview?.FollowDeckStyle(Settings);
         Raise(nameof(PreviewCompact));
         Raise(nameof(PreviewScale));
     }

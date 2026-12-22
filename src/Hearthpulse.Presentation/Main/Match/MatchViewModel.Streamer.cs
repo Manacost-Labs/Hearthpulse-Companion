@@ -15,7 +15,12 @@ namespace Hearthpulse.UI.Main.Match;
 public sealed partial class MatchViewModel
 {
     /// <summary>The page's header as streamer mode allows it.</summary>
-    private MatchHeader Masked(MatchPage page) => Mask(page.Header, page.IsBattlegrounds, _owner.Settings.StreamerMode);
+    private MatchHeader Masked(MatchPage page)
+    {
+        var header = Mask(page.Header, page.IsBattlegrounds, _owner.Settings.StreamerMode);
+        // A game recorded without the BattleTag still names its own side, as it names the opponent's
+        return header.Local.Name.Length > 0 ? header : header with { Local = header.Local with { Name = Loc.T("Match.You") } };
+    }
 
     /// <summary>Streamer mode was switched: the open page's header follows at once.</summary>
     internal void RefreshStreamerMode()

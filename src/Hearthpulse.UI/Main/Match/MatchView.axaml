@@ -245,15 +245,12 @@
                 <TextBlock Text="{Binding Missing}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
             </DockPanel>
 
-            <!-- Tabs -->
-            <Border Classes="segmentBar" HorizontalAlignment="Left" Margin="0,0,0,16" IsVisible="{Binding ShowOpponent}">
+            <!-- Tabs: none without a replay, there is nothing to switch between -->
+            <Border Classes="segmentBar" HorizontalAlignment="Left" Margin="0,0,0,16" IsVisible="{Binding IsConstructed}">
                 <StackPanel Orientation="Horizontal">
-                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchTab" IsChecked="{Binding ShowReplay, Mode=TwoWay}"
-                                 IsEnabled="{Binding IsConstructed}" ToolTip.Tip="{Binding TabTip}" ToolTip.ShowOnDisabled="True" />
-                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabDecks}" GroupName="MatchTab" IsChecked="{Binding ShowDecks, Mode=TwoWay}"
-                                 IsEnabled="{Binding IsConstructed}" ToolTip.Tip="{Binding TabTip}" ToolTip.ShowOnDisabled="True" />
-                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabAnalysis}" GroupName="MatchTab" IsChecked="{Binding ShowAnalysis, Mode=TwoWay}"
-                                 IsEnabled="{Binding IsConstructed}" ToolTip.Tip="{Binding TabTip}" ToolTip.ShowOnDisabled="True" />
+                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchTab" IsChecked="{Binding ShowReplay, Mode=TwoWay}" />
+                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabDecks}" GroupName="MatchTab" IsChecked="{Binding ShowDecks, Mode=TwoWay}" />
+                    <RadioButton Classes="segment" Content="{i:Loc Match.View.TabAnalysis}" GroupName="MatchTab" IsChecked="{Binding ShowAnalysis, Mode=TwoWay}" />
                 </StackPanel>
             </Border>
             <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,16" IsVisible="{Binding ShowBgTabs}">
@@ -425,7 +422,7 @@
                         <Border Name="TableCard" Classes="card table" Padding="18,14" VerticalAlignment="Top">
                             <Panel DataContext="{Binding Table}" x:DataType="mt:MatchTable">
                                 <StackPanel Classes="ctTable" Classes.attack="{Binding IsAttack}" Classes.mine="{Binding LocalActs}">
-                                    <ItemsControl ItemsSource="{Binding Top.Hand}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
+                                    <ItemsControl ItemsSource="{Binding Top.Hand}" Classes="tableRow" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
                                     <!-- The board: a lit table under both heroes and both boards (an original design, theme colours) -->
                                     <Border Name="BoardPlate" CornerRadius="{StaticResource RadiusLarge}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2" Padding="10,2" Margin="0,6">
                                         <Border.Background>
@@ -437,7 +434,7 @@
                                         </Border.Background>
                                         <StackPanel>
                                     <ContentControl Content="{Binding Top}" ContentTemplate="{StaticResource HeroLine}" />
-                                    <ItemsControl ItemsSource="{Binding Top.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
+                                    <ItemsControl ItemsSource="{Binding Top.Board}" Classes="tableRow" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
                                     <Border Classes="stepBar" Classes.mine="{Binding LocalActs}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0" mt:MatchArrowLayer.Middle="True">
                                         <DockPanel>
                                             <TextBlock DockPanel.Dock="Left" Text="{Binding Turn}" Classes="stepTurn" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" Margin="0,0,12,0"
@@ -448,11 +445,11 @@
                                     <!-- The step's choice: the Discover options, or both mulligans -->
                                     <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource ChoiceRow}" Margin="0,0,0,6"
                                                   IsVisible="{Binding Choices.Count}" />
-                                    <ItemsControl ItemsSource="{Binding Bottom.Board}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
+                                    <ItemsControl ItemsSource="{Binding Bottom.Board}" Classes="tableRow" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
                                     <ContentControl Content="{Binding Bottom}" ContentTemplate="{StaticResource HeroLine}" />
                                         </StackPanel>
                                     </Border>
-                                    <ItemsControl ItemsSource="{Binding Bottom.Hand}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
+                                    <ItemsControl ItemsSource="{Binding Bottom.Hand}" Classes="tableRow" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
                                 </StackPanel>
                                 <mt:MatchArrowLayer Name="Arrow" From="{Binding ActorRef}" To="{Binding TargetRef}" IsAttack="{Binding IsAttack}" Local="{Binding LocalActs}"
                                                     Version="{Binding Version}" />

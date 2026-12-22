@@ -156,15 +156,15 @@ public sealed class MatchArrowLayer : Control
         }
 
         var (from, to, middle) = (_from, _to, _middle);
-        if (from is null || to is null || Place(from) is not { } fromAt || Place(to) is not { } toAt)
+        if (from is null || to is null || Box(from) is not { } fromBox || Box(to) is not { } toBox)
         {
             return null;
         }
 
         var middleY = middle is not null && Place(middle) is { } at ? at.Y + middle.Bounds.Height / 2 : Bounds.Height / 2;
         return MatchArrowLayout.Build(
-            MatchArrowLayout.Anchor(GetAnchor(from), fromAt.X, fromAt.Y, from.Bounds.Width, from.Bounds.Height), GetAnchor(from),
-            MatchArrowLayout.Anchor(GetAnchor(to), toAt.X, toAt.Y, to.Bounds.Width, to.Bounds.Height), GetAnchor(to),
+            MatchArrowLayout.Anchor(GetAnchor(from), fromBox.X, fromBox.Y, fromBox.Width, fromBox.Height), GetAnchor(from),
+            MatchArrowLayout.Anchor(GetAnchor(to), toBox.X, toBox.Y, toBox.Width, toBox.Height), GetAnchor(to),
             middleY, IsAttack, Local);
     }
 
@@ -202,6 +202,9 @@ public sealed class MatchArrowLayer : Control
     }
 
     private Point? Place(Control element) => element.TranslatePoint(default, this);
+
+    /// <summary>The element's box as the layer sees it: a full row is drawn smaller.</summary>
+    private Rect? Box(Control element) => element.TransformToVisual(this) is { } to ? new Rect(element.Bounds.Size).TransformToAABB(to) : null;
 
     public override void Render(DrawingContext context)
     {

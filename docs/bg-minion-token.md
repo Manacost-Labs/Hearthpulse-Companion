@@ -56,6 +56,21 @@ goes first. Drawing a token never decodes art or builds a mask. Until the art is
 already on disk ends the load inside the draw that asked for it). Avalonia disposes an evicted portrait's surface once
 that pass is over.
 
+## History
+
+Each board fits seven 64 px tokens in 53 px slots. The smaller tokens enlarge the two crystals about their number
+centres and scale the outlined text separately. Their exact values and recorded keywords remain available to screen
+readers and on hover. A saved board fills in for a missing replay (see [Replay library](replay-library.md)).
+
+WPF keeps the viewport only, so a hidden game does not request its seven portraits. The number cache holds a single
+path per stat to avoid rebuilding figures as the list recycles rows. Avalonia keeps a bitmap of each visible strip
+between scroll frames. A new board or arriving art invalidates it. Both lists are covered by `HistoryTokenScrollTests`.
+
+For a repeatable comparison, close the game, set `HEARTHPULSE_DATA` to a data copy without `account.dat`, and run
+`Hearthpulse.Bench.exe historywheel --games 300 --rounds 3` from the Release build. Check the same portrait count
+in each run (ideally 7/7). The benchmark scrolls down and back in 48 px steps after warming up. It reports timings,
+UI-thread allocations and peak container count for off-screen WPF and headless Avalonia with Skia.
+
 ## Assets
 
 All in `src/Hearthpulse.{App,UI}/Assets/BgKeywords`, the same bytes in both UIs, sources and dates in

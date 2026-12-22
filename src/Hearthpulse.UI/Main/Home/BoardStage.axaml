@@ -25,11 +25,11 @@
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,Auto" Margin="0,0,0,28" Classes.stageLoading="{Binding !HomeStage}">
         <Panel HorizontalAlignment="Center" Margin="16,0">
-            <o:BoardStrip Name="StageBoard" Classes="stageBoard" Minions="{Binding HomeStage.Table.Minions}" Margin="0,0,0,8" AutomationProperties.Name="{Binding HomeStage.Table.Spoken}"
+            <o:BoardStrip Name="StageBoard" Classes="stageBoard" Minions="{Binding HomeStage.Table.Minions}" Margin="0,0,0,8" AutomationProperties.Name="{Binding HomeStage.TableTitle}" AutomationProperties.HelpText="{Binding HomeStage.Table.Spoken}"
                           IsVisible="{Binding HomeStage.Table.HasMinions, FallbackValue=False}" />
             <DockPanel Margin="0,8,0,24" IsVisible="{Binding HomeStage.Table.HasCards, FallbackValue=False}">
                 <TextBlock DockPanel.Dock="Right" Text="{Binding HomeStage.Table.More}" Classes="h2" Foreground="{StaticResource Muted}" Margin="16,0,0,0" VerticalAlignment="Center" />
-                <c:CardStrip Classes="stageCards" Cards="{Binding HomeStage.Table.Cards}" AutomationProperties.Name="{Binding HomeStage.Table.Spoken}" />
+                <c:CardStrip Classes="stageCards" Cards="{Binding HomeStage.Table.Cards}" AutomationProperties.Name="{Binding HomeStage.TableTitle}" AutomationProperties.HelpText="{Binding HomeStage.Table.Spoken}" />
             </DockPanel>
             <TextBlock Name="StageNoTable" Text="{Binding HomeStage.Table.Missing}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,16,0,32"
                        IsVisible="{Binding HomeStage.Table.Missing, Converter={StaticResource Truthy}, FallbackValue=False}" />

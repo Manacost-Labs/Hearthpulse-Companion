@@ -12,12 +12,19 @@ public partial class OverviewPage : UserControl
     /// <summary>The page is narrow under this width: smaller tables and tokens, the time in a row's caption.</summary>
     public const double NarrowWidth = 950;
 
+    /// <summary>Under this a row's table and the stage's buttons take lines of their own (the smallest window at 120 %).</summary>
+    public const double SmallWidth = 720;
+
     /// <summary>The top bar's part of the page, which only the stage's light fills; the first row of the page's grid.</summary>
     private const double TopBar = 52;
 
     /// <summary>Inherited by the rows: a binding of theirs to the page would look for it up the tree, seven times a row.</summary>
     public static readonly DependencyProperty IsNarrowProperty = DependencyProperty.RegisterAttached(
         nameof(IsNarrow), typeof(bool), typeof(OverviewPage), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    /// <summary>Under <see cref="SmallWidth"/>; inherited as <see cref="IsNarrowProperty"/> is.</summary>
+    public static readonly DependencyProperty IsSmallProperty = DependencyProperty.RegisterAttached(
+        nameof(IsSmall), typeof(bool), typeof(OverviewPage), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>The overlay is on: bound by the window to its switch.</summary>
     public static readonly DependencyProperty OverlayOnProperty = DependencyProperty.Register(
@@ -35,6 +42,12 @@ public partial class OverviewPage : UserControl
     public static bool GetIsNarrow(DependencyObject element) => (bool)element.GetValue(IsNarrowProperty);
 
     public static void SetIsNarrow(DependencyObject element, bool value) => element.SetValue(IsNarrowProperty, value);
+
+    public bool IsSmall { get => (bool)GetValue(IsSmallProperty); private set => SetValue(IsSmallProperty, value); }
+
+    public static bool GetIsSmall(DependencyObject element) => (bool)element.GetValue(IsSmallProperty);
+
+    public static void SetIsSmall(DependencyObject element, bool value) => element.SetValue(IsSmallProperty, value);
 
     public bool OverlayOn { get => (bool)GetValue(OverlayOnProperty); set => SetValue(OverlayOnProperty, value); }
 
@@ -56,8 +69,9 @@ public partial class OverviewPage : UserControl
     private void Fit(double width)
     {
         IsNarrow = width < NarrowWidth;
-        Stage.IsNarrow = IsNarrow;
-        var side = IsNarrow ? 24 : 40;
+        IsSmall = width < SmallWidth;
+        var side = IsSmall ? 16 : IsNarrow ? 24 : 40;
+        Stage.Fit(IsNarrow, IsSmall, side);
         Body.Margin = new Thickness(side, 0, side, Body.Margin.Bottom);
     }
 

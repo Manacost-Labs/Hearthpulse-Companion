@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
-/// Tab through every page of the WPF main window but Home, as a keyboard player meets it: each stop has a name, shows the
+/// Tab through every page of the WPF main window, as a keyboard player meets it: each stop has a name, shows the
 /// focus and follows the one before it as read (<see cref="KeyboardWalk"/>). The Avalonia twin is
 /// <c>KeyboardOrderAvaloniaTests</c> in Hearthpulse.Tests.
 /// </summary>

@@ -38,21 +38,21 @@
             <!-- Home: what was found, the offer -->
             <Grid Name="HomeStrip" ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding !#Root.Full}">
                 <TextBlock Text="&#xF01BC;" Classes="icon promoIcon" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True" Background="Transparent" ToolTip.Tip="{i:Loc Migration.What}">
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{i:Loc Migration.What}">
                     <TextBlock Text="{Binding HomeTitle}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <ItemsControl ItemsSource="{Binding HomeFoundLines}" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="12" />
+                                <WrapPanel ItemSpacing="12" />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
-                                <TextBlock Text="{Binding}" Classes="caption" />
+                                <TextBlock Text="{Binding}" Classes="caption" TextWrapping="Wrap" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </StackPanel>
+                </WrapPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
                     <Button Classes="ghost primary" Content="{Binding MigrateLabel}" Command="{Binding Migrate}" CommandParameter="home"
                             IsEnabled="{Binding CanMigrate}" IsVisible="{Binding HomeShowMigrate}" />

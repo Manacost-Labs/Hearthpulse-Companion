@@ -31,10 +31,11 @@
                         <TextBlock Text="{Binding CaptionNarrow}" Classes="caption whenNarrow" TextWrapping="Wrap" Margin="0,2,0,0" />
                     </StackPanel>
                     <Panel Classes="homeTable">
-                        <o:BoardStrip Classes="homeBoard" Minions="{Binding Table.Minions}" IsVisible="{Binding Table.HasMinions}" />
+                        <o:BoardStrip Classes="homeBoard" Minions="{Binding Table.Minions}" AutomationProperties.Name="{Binding TableTitle}" AutomationProperties.HelpText="{Binding Table.Spoken}"
+                                      IsVisible="{Binding Table.HasMinions}" />
                         <DockPanel IsVisible="{Binding Table.HasCards}" HorizontalAlignment="Left">
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Table.More}" Classes="label" Margin="12,8,0,0" VerticalAlignment="Center" />
-                            <c:CardStrip Classes="homeCards" Cards="{Binding Table.Cards}" />
+                            <c:CardStrip Classes="homeCards" Cards="{Binding Table.Cards}" AutomationProperties.Name="{Binding TableTitle}" AutomationProperties.HelpText="{Binding Table.Spoken}" />
                         </DockPanel>
                         <TextBlock Text="{Binding Table.Missing}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Table.Missing, Converter={StaticResource Truthy}}" />
                     </Panel>
@@ -70,7 +71,7 @@
                         <TextBlock Text="{Binding Record}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
                     </StackPanel>
                     <Panel Classes="homeTable deckTable">
-                        <c:CardStrip Classes="homeCards" Cards="{Binding Cards}" />
+                        <c:CardStrip Classes="homeCards" Cards="{Binding Cards}" AutomationProperties.Name="{Binding CardsTitle}" />
                     </Panel>
                     <!-- Dimmed over too few games to judge by, with the reason in the tip -->
                     <TextBlock Grid.Column="4" Classes="homeWinRate" Classes.few="{Binding Few}" Text="{Binding WinRate}" ToolTip.Tip="{Binding Line}" />

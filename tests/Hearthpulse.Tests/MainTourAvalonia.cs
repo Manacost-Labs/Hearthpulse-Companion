@@ -15,28 +15,33 @@ using Hearthpulse.UI.Main.Migration;
 namespace Hearthpulse.Tests;
 
 /// <summary>
-/// The Avalonia main window with a season of games, a collection and achievements in it, and a way through all its pages
-/// but Home. Runs on the headless platform of the suite that calls it: this one's (no real text) or the Windows suite's
+/// The Avalonia main window with a season of games, a collection and achievements in it, and a way through all its pages.
+/// Runs on the headless platform of the suite that calls it: this one's (no real text) or the Windows suite's
 /// (Skia, the app's fonts), which links this file.
 /// </summary>
 internal static class MainTourAvalonia
 {
-    public static void WithMain(string language, Size size, double scale, Action<Window, MainView, MainViewModel> check)
+    /// <param name="home">A scene of <see cref="HomeScenes"/> in place of the season.</param>
+    public static void WithMain(string language, Size size, double scale, Action<Window, MainView, MainViewModel> check, string? home = null)
     {
         Loc.Instance.SetLanguage(language);
         var history = TestHistory.At(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N") + ".db"));
-        foreach (var game in VisualBaseline.Games)
+        foreach (var game in home is null ? VisualBaseline.Games : HomeScenes.Games(home))
         {
             history.Add(game);
         }
 
-        ArenaRunsScene.AddTo(history);
-        var settings = new AppSettings { InterfaceScale = scale };
+        if (home is null)
+        {
+            ArenaRunsScene.AddTo(history);
+        }
+
+        var settings = new AppSettings { InterfaceScale = scale, HistoryImported = home is not null, SetupDone = home is not null };
         var model = new MainViewModel(history, settings, TestDataFolder.App)
         {
-            Background = BackgroundWork.Inline, SaveSettings = _ => { }, AchievementsReadable = true, CollectionReadable = true,
+            Background = BackgroundWork.Inline, SaveSettings = _ => { }, AchievementsReadable = true, CollectionReadable = true, ReviewYear = 2026,
             // Never looks for the trackers installed on this PC: their games are the player's own.
-            Migration = new MigrationViewModel(() => CollectionPageFixture.Cards, history, settings, () => Task.CompletedTask, _ => []),
+            Migration = new MigrationViewModel(() => CollectionPageFixture.Cards, history, settings, () => Task.CompletedTask, _ => home is null ? [] : HomeScenes.OtherTrackers),
         };
         model.SetCards(CollectionPageFixture.Cards);
         var view = new MainView { DataContext = model };
@@ -56,6 +61,12 @@ internal static class MainTourAvalonia
             model.SetAchievements(AchievementsScene.Build(DateTime.UtcNow, confirmed: true));
             model.SetCollection(CollectionPageFixture.Collection());
             model.SetCosmetics(CollectionPageFixture.Cosmetics());
+            if (home is not null)
+            {
+                model.Apply(HomeScenes.Live);
+                Wait(window, model.Migration.WorkTask);
+            }
+
             check(window, view, model);
         }
         finally
@@ -66,10 +77,10 @@ internal static class MainTourAvalonia
         }
     }
 
-    /// <summary>Every page but Home, every tab of Collection and Settings, a deck's page and a match page of each kind.</summary>
+    /// <summary>Every page, every tab of Collection and Settings, a deck's page and a match page of each kind.</summary>
     public static void Visit(Window window, MainView view, MainViewModel model, Action<string> at)
     {
-        foreach (var page in MainViewModel.NavPages.Except(["Overview", "Settings", "Collection"], StringComparer.Ordinal))
+        foreach (var page in MainViewModel.NavPages.Except(["Settings", "Collection"], StringComparer.Ordinal))
         {
             view.ShowPage(page);
             at(page);

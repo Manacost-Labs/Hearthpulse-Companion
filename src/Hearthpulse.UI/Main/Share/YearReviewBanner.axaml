@@ -9,7 +9,7 @@
     <Border Classes="card promoStrip" Margin="0,24,0,0" IsVisible="{Binding ShowYearReview}">
         <Grid ColumnDefinitions="Auto,*,Auto">
             <TextBlock Text="&#xF0538;" Classes="icon promoIcon" />
-            <TextBlock Grid.Column="1" Text="{Binding YearReviewBanner}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding YearReviewBanner}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding YearReviewBanner}" TextWrapping="Wrap" VerticalAlignment="Center" />
             <Button Name="OpenYearButton" Grid.Column="2" Classes="ghost primary" Content="{i:Loc Growth.Year.Open}" Margin="12,0,0,0" Click="OnOpen"
                     AutomationProperties.Name="{i:Loc Growth.Year.Open}" />
         </Grid>

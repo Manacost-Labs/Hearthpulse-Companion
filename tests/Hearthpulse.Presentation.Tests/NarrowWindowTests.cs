@@ -11,8 +11,8 @@ using Xunit.Abstractions;
 namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
-/// The smallest window (1040 x 660) with the interface at 100 % and at its largest, 120 %: every word of the app's own on every page but Home is
-/// read whole, in Russian and English. The Avalonia twin is <see cref="NarrowWindowAvaloniaTests"/>.
+/// The smallest window (1040 x 660) with the interface at 100 % and at its largest, 120 %: every word of the app's own on every page is read
+/// whole, in Russian and English. The Avalonia twin is <see cref="NarrowWindowAvaloniaTests"/>.
 /// </summary>
 public sealed class NarrowWindowTests(ITestOutputHelper output)
 {
@@ -50,6 +50,31 @@ public sealed class NarrowWindowTests(ITestOutputHelper output)
 
         Assert.True(ours.Count == 0, string.Join('\n', ours));
     });
+
+    [Theory]
+    [MemberData(nameof(HomeCases))]
+    public void Home_is_read_whole_whatever_it_shows(string scene, string language, double scale) => MainTour.WithMain(language, new Size(1040, 660), scale, (window, _) =>
+    {
+        MainTour.Pump();
+        UseAppFonts(window);
+        MainTour.Pump();
+        Assert.Empty(Cut(window));
+    }, scene);
+
+    public static TheoryData<string, string, double> HomeCases()
+    {
+        var cases = new TheoryData<string, string, double>();
+        foreach (var scene in new[] { HomeScenes.Board, HomeScenes.Cards, HomeScenes.NewPlayer })
+        {
+            foreach (var language in new[] { Loc.English, Loc.Russian })
+            {
+                cases.Add(scene, language, 1);
+                cases.Add(scene, language, AppSettings.MaxInterfaceScale);
+            }
+        }
+
+        return cases;
+    }
 
     /// <summary>The theme names its fonts by the app's own address, which is empty in a test host: the same files, named in full.</summary>
     private static void UseAppFonts(Window window)

@@ -16,7 +16,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="&#xF0538;" Style="{StaticResource PromoIcon}" />
-            <TextBlock Grid.Column="1" Text="{Binding YearReviewBanner}" TextTrimming="CharacterEllipsis" ToolTip="{Binding YearReviewBanner}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding YearReviewBanner}" TextWrapping="Wrap" VerticalAlignment="Center" />
             <Button x:Name="OpenYearButton" Grid.Column="2" Style="{StaticResource PrimaryButton}" Content="{i:Loc Growth.Year.Open}" Margin="12,0,0,0" Click="OnOpen"
                     AutomationProperties.Name="{i:Loc Growth.Year.Open}" />
         </Grid>

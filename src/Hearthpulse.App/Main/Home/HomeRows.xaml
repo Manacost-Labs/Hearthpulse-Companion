@@ -21,6 +21,10 @@
             <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
                 <Setter Property="Height" Value="88" />
             </Trigger>
+            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                <Setter Property="Height" Value="NaN" />
+                <Setter Property="Padding" Value="16,12" />
+            </Trigger>
             <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
                 <Setter Property="Background" Value="{StaticResource Surface}" />
             </DataTrigger>
@@ -42,12 +46,32 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <Style x:Key="HomeRowName" TargetType="TextBlock" BasedOn="{StaticResource Base}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Style.Triggers>
+            <!-- Two lines -->
+            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="MaxHeight" Value="40" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="HomeRowTable" TargetType="Grid">
+        <Setter Property="Grid.Column" Value="3" />
         <Setter Property="Width" Value="460" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Style.Triggers>
             <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
                 <Setter Property="Width" Value="370" />
+            </Trigger>
+            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.ColumnSpan" Value="5" />
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Margin" Value="0,8,0,0" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -56,6 +80,9 @@
         <Style.Triggers>
             <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
                 <Setter Property="Width" Value="306" />
+            </Trigger>
+            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                <Setter Property="Width" Value="NaN" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -94,6 +121,10 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <!-- The place on a plate: dark on Positive for a win, Negative on Surface2 for a loss; a glyph without a place -->
                     <Border Height="24" CornerRadius="{StaticResource RadiusSmall}" VerticalAlignment="Center" ToolTip="{Binding Result}">
                         <Border.Style>
@@ -118,7 +149,7 @@
                     </Border>
                     <Border Grid.Column="1" Style="{StaticResource HomeRowPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource HomeRowName}" ToolTip="{Binding Name}" />
                         <TextBlock TextWrapping="Wrap" Margin="0,2,0,0">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
@@ -132,10 +163,11 @@
                             </TextBlock.Style>
                         </TextBlock>
                     </StackPanel>
-                    <Grid Grid.Column="3" Style="{StaticResource HomeRowTable}">
-                        <o:BoardStrip Style="{StaticResource HomeRowBoard}" Minions="{Binding Table.Minions}" Visibility="{Binding Table.HasMinions, Converter={StaticResource Vis}}" />
+                    <Grid Style="{StaticResource HomeRowTable}">
+                        <o:BoardStrip Style="{StaticResource HomeRowBoard}" Minions="{Binding Table.Minions}" AutomationProperties.Name="{Binding TableTitle}" AutomationProperties.HelpText="{Binding Table.Spoken}"
+                                       Visibility="{Binding Table.HasMinions, Converter={StaticResource Vis}}" />
                         <StackPanel Orientation="Horizontal" Visibility="{Binding Table.HasCards, Converter={StaticResource Vis}}">
-                            <c:CardStrip Style="{StaticResource HomeRowCards}" Cards="{Binding Table.Cards}" />
+                            <c:CardStrip Style="{StaticResource HomeRowCards}" Cards="{Binding Table.Cards}" AutomationProperties.Name="{Binding TableTitle}" AutomationProperties.HelpText="{Binding Table.Spoken}" />
                             <TextBlock Text="{Binding Table.More}" Style="{StaticResource Label}" Margin="12,8,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock Text="{Binding Table.Missing}" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="{Binding Table.Missing, Converter={StaticResource Vis}}" />
@@ -183,13 +215,17 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <Border Grid.Column="1" Style="{StaticResource HomeRowPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource HomeRowName}" ToolTip="{Binding Name}" />
                         <TextBlock Text="{Binding Record}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                     </StackPanel>
-                    <Grid Grid.Column="3" Style="{StaticResource HomeDeckTable}">
-                        <c:CardStrip Style="{StaticResource HomeRowCards}" Cards="{Binding Cards}" />
+                    <Grid Style="{StaticResource HomeDeckTable}">
+                        <c:CardStrip Style="{StaticResource HomeRowCards}" Cards="{Binding Cards}" AutomationProperties.Name="{Binding CardsTitle}" />
                     </Grid>
                     <!-- Dimmed over too few games to judge by, with the reason in the tip -->
                     <TextBlock Grid.Column="4" Text="{Binding WinRate}" TextAlignment="Right" VerticalAlignment="Center" ToolTip="{Binding Line}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"

@@ -51,6 +51,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <DockPanel>
                                 <ContentControl x:Name="BandRating" Focusable="False" DockPanel.Dock="Left" Content="{Binding HomeBand.Main}" ContentTemplate="{StaticResource HomeFigureTemplate}" Margin="0,0,24,0"
@@ -58,10 +59,24 @@
                                 <c:TrendLine x:Name="BandLine" Points="{Binding HomeBand.Points}" Height="44" HorizontalAlignment="Left" ToolTip="{i:Loc Main.Home.Band.Line}" AutomationProperties.Name="{i:Loc Main.Home.Band.Line}"
                                              Visibility="{Binding HomeBand.HasLine, Converter={StaticResource Vis}, FallbackValue=Collapsed}" />
                             </DockPanel>
-                            <ItemsControl Grid.Column="1" ItemsSource="{Binding HomeBand.Figures}" Focusable="False">
+                            <ItemsControl ItemsSource="{Binding HomeBand.Figures}" Focusable="False">
+                                <ItemsControl.Style>
+                                    <Style TargetType="ItemsControl">
+                                        <Setter Property="Grid.Column" Value="1" />
+                                        <Style.Triggers>
+                                            <!-- Under the rating, from the page's edge -->
+                                            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                                                <Setter Property="Grid.Column" Value="0" />
+                                                <Setter Property="Grid.Row" Value="1" />
+                                                <Setter Property="Grid.ColumnSpan" Value="2" />
+                                                <Setter Property="Margin" Value="-32,16,0,0" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ItemsControl.Style>
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" />
+                                        <WrapPanel />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
@@ -71,7 +86,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <!-- No rating to show, or the client is not read: why, and what to do -->
-                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding HomeBand.Note}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding HomeBand.Note}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
                                        Visibility="{Binding HomeBand.Note, Converter={StaticResource Vis}, FallbackValue=Collapsed}" />
                         </Grid>
                     </Border>
@@ -183,7 +198,7 @@
                             <TextBlock Text="{i:Loc Widgets.Ladder.Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding LadderSince}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" Margin="12,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
-                        <ItemsControl ItemsSource="{Binding LadderLines}">
+                        <ItemsControl ItemsSource="{Binding LadderLines}" Focusable="False">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Columns="2" />
@@ -196,10 +211,10 @@
                                         <DockPanel Margin="0,4,0,0">
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Change}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"
                                                        Foreground="{Binding ChangeValue, Converter={StaticResource SignBrush}}" />
-                                            <TextBlock Text="{Binding Ranks}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeIcon}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                            <TextBlock Text="{Binding Ranks}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeIcon}" TextWrapping="Wrap" VerticalAlignment="Center"
                                                        ToolTip="{i:Loc Widgets.Ladder.RankNote}" />
                                         </DockPanel>
-                                        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis">
+                                        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap">
                                             <Run Text="{Binding Games, Mode=OneWay}" /><Run Text=" · " Foreground="{StaticResource Faint}" /><Run Text="{Binding Record, Mode=OneWay}" Foreground="{StaticResource Text}" /><Run Text=" · " Foreground="{StaticResource Faint}" /><Run Text="{Binding WinRate, Mode=OneWay}" Foreground="{StaticResource Text}" />
                                         </TextBlock>
                                         <TextBlock Text="{Binding Streak}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Margin="0,4,0,0"

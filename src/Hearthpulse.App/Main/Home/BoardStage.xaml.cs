@@ -11,21 +11,23 @@ public partial class BoardStage : UserControl
 {
     /// <summary>The page is narrow (<see cref="Pages.OverviewPage.NarrowWidth"/>): smaller tokens, hero and place.</summary>
     public static readonly DependencyProperty IsNarrowProperty = DependencyProperty.Register(
-        nameof(IsNarrow), typeof(bool), typeof(BoardStage), new PropertyMetadata(false, static (d, _) => ((BoardStage)d).FitColumns()));
+        nameof(IsNarrow), typeof(bool), typeof(BoardStage), new PropertyMetadata(false));
 
     public BoardStage() => InitializeComponent();
 
-    public bool IsNarrow { get => (bool)GetValue(IsNarrowProperty); set => SetValue(IsNarrowProperty, value); }
+    public bool IsNarrow { get => (bool)GetValue(IsNarrowProperty); private set => SetValue(IsNarrowProperty, value); }
 
     /// <summary>The 3D board has to be downloaded first: the window opens the setting that shows it.</summary>
     public event Action? Replay3DSetupRequested;
 
-    /// <summary>Narrow: the buttons take the room they need and the text gives way, instead of a cut button.</summary>
-    private void FitColumns()
+    /// <summary>The columns by the page's width: narrow, the buttons take the room they need and the text gives way.</summary>
+    internal void Fit(bool narrow, bool small, double side)
     {
-        var side = IsNarrow ? 24 : 40;
+        IsNarrow = narrow;
+        var star = new GridLength(1, GridUnitType.Star);
         StageGame.Margin = StageWelcome.Margin = new Thickness(side, 0, side, 0);
-        ActionsColumn.Width = IsNarrow ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
+        ActionsColumn.Width = narrow ? GridLength.Auto : star;
+        WelcomeColumn.Width = small ? GridLength.Auto : star;
     }
 
     private void OnShare(object sender, RoutedEventArgs e)

@@ -13,33 +13,44 @@ using Hearthpulse.Core.Progression;
 namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
-/// The WPF main window with a season of games, a collection and achievements in it, and a way through all its pages but
-/// Home. The Avalonia twin is <see cref="MainTourAvalonia"/>.
+/// The WPF main window with a season of games, a collection and achievements in it, and a way through all its pages.
+/// The Avalonia twin is <see cref="MainTourAvalonia"/>.
 /// </summary>
 internal static class MainTour
 {
-    public static void WithMain(string language, Size size, double scale, Action<MainWindow, MainViewModel> check) => WpfThread.RunFresh(() =>
+    /// <param name="home">A scene of <see cref="HomeScenes"/> in place of the season.</param>
+    public static void WithMain(string language, Size size, double scale, Action<MainWindow, MainViewModel> check, string? home = null) => WpfThread.RunFresh(() =>
     {
         Loc.Instance.SetLanguage(language);
         var history = TestHistory.At(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N") + ".db"));
-        foreach (var game in VisualBaseline.Games)
+        foreach (var game in home is null ? VisualBaseline.Games : HomeScenes.Games(home))
         {
             history.Add(game);
         }
 
-        ArenaRunsScene.AddTo(history);
-        var settings = new AppSettings { InterfaceScale = scale };
+        if (home is null)
+        {
+            ArenaRunsScene.AddTo(history);
+        }
+
+        var settings = new AppSettings { InterfaceScale = scale, HistoryImported = home is not null, SetupDone = home is not null };
         var model = new MainViewModel(history, settings, TestApp.Data)
         {
-            Background = BackgroundWork.Inline, SaveSettings = _ => { }, AchievementsReadable = true, CollectionReadable = true,
+            Background = BackgroundWork.Inline, SaveSettings = _ => { }, AchievementsReadable = true, CollectionReadable = true, ReviewYear = 2026,
             // Never looks for the trackers installed on this PC: their games are the player's own.
-            Migration = new MigrationViewModel(() => CollectionPageFixture.Cards, history, settings, () => Task.CompletedTask, _ => []),
+            Migration = new MigrationViewModel(() => CollectionPageFixture.Cards, history, settings, () => Task.CompletedTask, _ => home is null ? [] : HomeScenes.OtherTrackers),
         };
         model.SetCards(CollectionPageFixture.Cards);
         Wait(model.RefreshAsync());
         model.SetAchievements(AchievementsScene.Build(DateTime.UtcNow, confirmed: true));
         model.SetCollection(CollectionPageFixture.Collection());
         model.SetCosmetics(CollectionPageFixture.Cosmetics());
+        if (home is not null)
+        {
+            model.Apply(HomeScenes.Live);
+            Wait(model.Migration.WorkTask);
+        }
+
         // Without motion one page is on screen at a time: nothing of the one before fades out under it.
         Motion.Reduced = true;
         var window = new MainWindow(model)
@@ -61,10 +72,10 @@ internal static class MainTour
         }
     });
 
-    /// <summary>Every page but Home, every tab of Collection and Settings, a deck's page and a match page of each kind.</summary>
+    /// <summary>Every page, every tab of Collection and Settings, a deck's page and a match page of each kind.</summary>
     public static void Visit(MainWindow window, MainViewModel model, Action<string> at)
     {
-        foreach (var page in MainViewModel.NavPages.Except(["Overview", "Settings", "Collection"], StringComparer.Ordinal))
+        foreach (var page in MainViewModel.NavPages.Except(["Settings", "Collection"], StringComparer.Ordinal))
         {
             window.ShowPage(page);
             at(page);

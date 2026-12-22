@@ -18,6 +18,7 @@ public sealed class CardStrip : HoverStrip
     {
         AffectsMeasure<CardStrip>(CardsProperty);
         AffectsRender<CardStrip>(CardsProperty);
+        CardsProperty.Changed.AddClassHandler<CardStrip>((strip, _) => strip.OnItemsChanged());
     }
 
     private readonly TokenArt _art;
@@ -33,6 +34,10 @@ public sealed class CardStrip : HoverStrip
     protected override string CardIdOf(int index) => Shown[index].CardId;
 
     protected override string Caption(int index) => string.Empty;
+
+    protected override int ItemCount => Shown.Count;
+
+    protected override string Spoken(int index) => Shown[index].Spoken;
 
     protected override void Draw(DrawingContext context, int index, double x, double y, double scale)
     {

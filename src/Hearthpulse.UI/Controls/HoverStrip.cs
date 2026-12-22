@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -12,9 +13,9 @@ namespace Hearthpulse.UI.Controls;
 /// A row of equal items one control draws in one pass (<see cref="Hearthpulse.UI.Overlay.BoardStrip"/>,
 /// <see cref="CardStrip"/>), instead of a control with a tooltip and a preview for each: a list of games shows dozens.
 /// The item under the pointer opens its card beside it with <see cref="Caption"/> on the preview's plate. A row that does
-/// not fit is drawn smaller. Same as the WPF HoverStrip.
+/// not fit is drawn smaller. The keyboard: HoverStrip.Keyboard.cs. Same as the WPF HoverStrip.
 /// </summary>
-public abstract class HoverStrip : Control
+public abstract partial class HoverStrip : Control
 {
     /// <summary>The height of an item, whole.</summary>
     public static readonly StyledProperty<double> ItemHeightProperty = AvaloniaProperty.Register<HoverStrip, double>(nameof(ItemHeight), 92);
@@ -59,6 +60,7 @@ public abstract class HoverStrip : Control
     protected override Size ArrangeOverride(Size finalSize)
     {
         PlaceSpot(finalSize.Width);
+        PlaceStop(finalSize.Width);
         return finalSize;
     }
 
@@ -128,8 +130,8 @@ public abstract class HoverStrip : Control
         {
             _spot = new Control { IsHitTestVisible = false };
             CardPreview.SetPlacement(_spot, CardPreviewPlacement.Adjacent);
-            LogicalChildren.Add(_spot);
-            VisualChildren.Add(_spot);
+            AutomationProperties.SetAccessibilityView(_spot, AccessibilityView.Raw);
+            AddPart(_spot);
         }
 
         PlaceSpot(Bounds.Width);
@@ -152,7 +154,4 @@ public abstract class HoverStrip : Control
         _spot.Measure(place.Size);
         _spot.Arrange(place);
     }
-
-    /// <summary>A picture named by <c>AutomationProperties.Name</c>.</summary>
-    protected override AutomationPeer OnCreateAutomationPeer() => new ControlAutomationPeer(this);
 }

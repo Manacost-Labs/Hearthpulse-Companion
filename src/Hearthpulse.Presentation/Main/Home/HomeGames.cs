@@ -34,6 +34,8 @@ public sealed record HomeStage(string Key, string Place, bool IsPlace, string Re
 
     /// <summary>The words of a stage read from left to right, for a screen reader.</summary>
     public string Spoken => string.Join(", ", new[] { Place, Name, Caption, Rating, RatingChange }.Where(s => s.Length > 0));
+
+    public string TableTitle => Table.TitleOf($"{Name}, {Place}");
 }
 
 /// <summary>A game of Home's list: its place, its hero and its table in one row.</summary>
@@ -49,7 +51,11 @@ public sealed record HomeGameRow(string Key, string Place, string Result, string
 
     public bool Lost => ResultKey == "Loss";
 
-    public string Spoken => string.Join(", ", new[] { Name, Result, Caption, Time, RatingChange, Table.Spoken }.Where(s => s.Length > 0));
+    /// <summary>The row in words. Its table has its own (<see cref="TableTitle"/>); a table that was not saved is said here.</summary>
+    public string Spoken => string.Join(", ", new[] { Name, Result, Caption, Time, RatingChange, Table.Missing }.Where(s => s.Length > 0));
+
+    /// <summary>The time tells two games of one hero apart.</summary>
+    public string TableTitle => Table.TitleOf($"{Name}, {Result}, {Time}");
 }
 
 /// <summary>The games of one day: its name and how it went, over every game of the day and not only the rows shown.</summary>

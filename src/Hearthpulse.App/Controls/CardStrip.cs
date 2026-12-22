@@ -13,7 +13,7 @@ public sealed class CardStrip : HoverStrip
 {
     public static readonly DependencyProperty CardsProperty = DependencyProperty.Register(
         nameof(Cards), typeof(IReadOnlyList<StripCard>), typeof(CardStrip),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnItemsChanged));
 
     private readonly TokenArt _art;
 
@@ -28,6 +28,10 @@ public sealed class CardStrip : HoverStrip
     protected override string CardIdOf(int index) => Shown[index].CardId;
 
     protected override string Caption(int index) => string.Empty;
+
+    protected override int ItemCount => Shown.Count;
+
+    protected override string Spoken(int index) => Shown[index].Spoken;
 
     protected override void Draw(DrawingContext dc, int index, double x, double y, double scale)
     {

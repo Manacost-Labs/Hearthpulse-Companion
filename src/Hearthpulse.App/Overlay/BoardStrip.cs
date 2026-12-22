@@ -14,7 +14,7 @@ public sealed class BoardStrip : HoverStrip
 {
     public static readonly DependencyProperty MinionsProperty = DependencyProperty.Register(
         nameof(Minions), typeof(IReadOnlyList<StripMinion>), typeof(BoardStrip),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnItemsChanged));
 
     public static readonly DependencyProperty EmptySlotsProperty = DependencyProperty.Register(
         nameof(EmptySlots), typeof(int), typeof(BoardStrip),
@@ -37,6 +37,10 @@ public sealed class BoardStrip : HoverStrip
     protected override string CardIdOf(int index) => index < Shown.Count ? Shown[index].Face.CardId : string.Empty;
 
     protected override string Caption(int index) => Shown[index].Tip;
+
+    protected override int ItemCount => Shown.Count;
+
+    protected override string Spoken(int index) => Shown[index].Spoken;
 
     protected override void Draw(DrawingContext dc, int index, double x, double y, double scale)
     {

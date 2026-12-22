@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Automation.Peers;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -10,9 +9,9 @@ namespace Hearthpulse.App.Controls;
 /// A row of equal items one element draws in one pass (<see cref="Hearthpulse.App.Overlay.BoardStrip"/>,
 /// <see cref="CardStrip"/>), instead of an element with a tooltip and a preview for each: a list of games shows dozens.
 /// The item under the pointer opens its card beside it with <see cref="Caption"/> on the preview's plate. A row that does
-/// not fit is drawn smaller. Same as the Avalonia HoverStrip.
+/// not fit is drawn smaller. The keyboard: HoverStrip.Keyboard.cs. Same as the Avalonia HoverStrip.
 /// </summary>
-public abstract class HoverStrip : FrameworkElement
+public abstract partial class HoverStrip : FrameworkElement
 {
     /// <summary>The height of an item, whole.</summary>
     public static readonly DependencyProperty ItemHeightProperty = DependencyProperty.Register(
@@ -55,6 +54,7 @@ public abstract class HoverStrip : FrameworkElement
     protected override Size ArrangeOverride(Size finalSize)
     {
         PlaceSpot(finalSize.Width);
+        PlaceStop(finalSize.Width);
         return finalSize;
     }
 
@@ -124,7 +124,7 @@ public abstract class HoverStrip : FrameworkElement
         {
             _spot = new FrameworkElement { IsHitTestVisible = false };
             CardPreview.SetPlacement(_spot, CardPreviewPlacement.Adjacent);
-            AddVisualChild(_spot);
+            AddPart(_spot);
         }
 
         PlaceSpot(ActualWidth);
@@ -147,11 +147,4 @@ public abstract class HoverStrip : FrameworkElement
         _spot.Measure(place.Size);
         _spot.Arrange(place);
     }
-
-    protected override int VisualChildrenCount => _spot is null ? 0 : 1;
-
-    protected override Visual GetVisualChild(int index) => _spot is not null && index == 0 ? _spot : throw new ArgumentOutOfRangeException(nameof(index));
-
-    /// <summary>A picture named by <c>AutomationProperties.Name</c>.</summary>
-    protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
 }

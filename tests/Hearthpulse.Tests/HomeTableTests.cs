@@ -40,7 +40,8 @@ public sealed class HomeTableTests
     {
         var table = HomeTable.Of(Game("Battlegrounds", Today, place: 2) with { FinalBoard = Board(7, golden: true) }, Cards);
         Assert.Equal((7, false, string.Empty), (table.Minions.Count, table.HasCards, table.Missing));
-        Assert.StartsWith("Murloc · 4/3 · " + Loc.T("Match.Round.Golden"), table.Minions[0].Tip, StringComparison.Ordinal);
+        var golden = Loc.F("Match.Round.Golden", "Murloc");
+        Assert.Equal((golden + " · 4/3", Loc.F("Main.Home.Minion.Spoken", golden, 4, 3)), (table.Minions[0].Tip, table.Minions[0].Spoken));
 
         // A game that ended on an empty board, or before boards were saved: one line, no empty frames.
         var none = HomeTable.Of(Game("Battlegrounds", Today, place: 8), Cards);

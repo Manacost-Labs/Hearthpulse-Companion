@@ -12,11 +12,17 @@ namespace Hearthpulse.App.Main.Home;
 namespace Hearthpulse.UI.Main.Home;
 #endif
 
-/// <summary>A minion of a <c>BoardStrip</c>: how its token is drawn, and its name, stats and keywords in words.</summary>
-public sealed record StripMinion(MinionFace Face, string Tip) : IImmutableView;
+/// <summary>
+/// A minion of a <c>BoardStrip</c>: how its token is drawn, its name, stats and keywords in words, and the same as a
+/// screen reader says them ("Murloc, attack 4, health 3").
+/// </summary>
+public sealed record StripMinion(MinionFace Face, string Tip, string Spoken = "") : IImmutableView;
 
 /// <summary>A card of a <c>CardStrip</c>: its art, its mana cost and its name.</summary>
-public sealed record StripCard(string CardId, string Cost, string Name) : IImmutableView;
+public sealed record StripCard(string CardId, string Cost, string Name) : IImmutableView
+{
+    public string Spoken => Loc.F("Main.Home.Card.Spoken", Name, Cost);
+}
 
 /// <summary>
 /// The table a game left on Home: the final board of a Battlegrounds game, the cards the player played in another one, or
@@ -38,6 +44,9 @@ public sealed record HomeTable(IReadOnlyList<StripMinion> Minions, IReadOnlyList
     public string Spoken => HasMinions ? string.Join(", ", Minions.Select(m => m.Tip))
         : HasCards ? string.Join(", ", Cards.Select(c => c.Name))
         : Missing;
+
+    /// <summary>What the strip is to a screen reader: the board or the cards of <paramref name="game"/>, the game in words.</summary>
+    public string TitleOf(string game) => Loc.F(HasMinions ? "Main.Home.Board.Spoken" : "Main.Home.Played.Spoken", game);
 
     public static HomeTable Of(GameRecord game, CardDb cards)
     {
@@ -66,13 +75,14 @@ public sealed record HomeTable(IReadOnlyList<StripMinion> Minions, IReadOnlyList
     private static StripMinion MinionOf(BgBoardMinion minion, CardDb cards)
     {
         var face = MinionFaces.Build(cards, minion.CardId, minion.Attack, minion.Health, minion.Golden, minion.Marks);
-        var words = new List<string> { cards.NameOf(minion.CardId), $"{minion.Attack}/{minion.Health}" };
+        var name = cards.NameOf(minion.CardId);
         if (minion.Golden)
         {
-            words.Add(Loc.T("Match.Round.Golden"));
+            name = Loc.F("Match.Round.Golden", name);
         }
 
-        words.AddRange(MinionFaces.TagsOf(minion.Marks).Select(MainViewModel.Keyword).Union(face.Decorations(), StringComparer.Ordinal));
-        return new StripMinion(face, string.Join(" · ", words));
+        var marks = MinionFaces.TagsOf(minion.Marks).Select(MainViewModel.Keyword).Union(face.Decorations(), StringComparer.Ordinal).ToList();
+        return new StripMinion(face, string.Join(" · ", [name, $"{minion.Attack}/{minion.Health}", .. marks]),
+            string.Join(", ", [Loc.F("Main.Home.Minion.Spoken", name, minion.Attack, minion.Health), .. marks]));
     }
 }

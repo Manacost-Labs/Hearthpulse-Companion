@@ -35,6 +35,8 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
     /// <summary>The whole row in words, for a screen reader.</summary>
     public string Spoken => $"{Name}, {Record}, {WinRate}";
 
+    public string CardsTitle => Loc.F("Main.Home.Deck.Spoken", Name);
+
     /// <summary>The win rate's colour key (DisplayRules.WinKey): Win, Loss, Even, or Few (dimmed).</summary>
     public string WinKey => Few ? "Few" : WinSign switch { > 0 => "Win", < 0 => "Loss", _ => "Even" };
 

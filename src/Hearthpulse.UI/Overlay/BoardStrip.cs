@@ -20,6 +20,7 @@ public sealed class BoardStrip : HoverStrip
     {
         AffectsMeasure<BoardStrip>(MinionsProperty, EmptySlotsProperty);
         AffectsRender<BoardStrip>(MinionsProperty, EmptySlotsProperty);
+        MinionsProperty.Changed.AddClassHandler<BoardStrip>((strip, _) => strip.OnItemsChanged());
     }
 
     private readonly TokenPainter _painter;
@@ -39,6 +40,10 @@ public sealed class BoardStrip : HoverStrip
     protected override string CardIdOf(int index) => index < Shown.Count ? Shown[index].Face.CardId : string.Empty;
 
     protected override string Caption(int index) => Shown[index].Tip;
+
+    protected override int ItemCount => Shown.Count;
+
+    protected override string Spoken(int index) => Shown[index].Spoken;
 
     protected override void Draw(DrawingContext context, int index, double x, double y, double scale)
     {

@@ -22,6 +22,7 @@
     </UserControl.Resources>
     <UserControl.Styles>
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/HomeStyles.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/GameRowStyles.axaml" />
     </UserControl.Styles>
     <!-- The page lies under the view's top bar (MainView): the stage's light reaches the top edge and scrolls away with the
          stage, while the rows stop under the bar and never slide behind its buttons. -->

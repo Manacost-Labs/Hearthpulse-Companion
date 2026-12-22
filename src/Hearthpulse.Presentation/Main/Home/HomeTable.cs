@@ -25,7 +25,7 @@ public sealed record StripCard(string CardId, string Cost, string Name) : IImmut
 }
 
 /// <summary>
-/// The table a game left on Home: the final board of a Battlegrounds game, the cards the player played in another one, or
+/// The table a game left, on Home and in History: the final board of a Battlegrounds game, the cards the player played in another one, or
 /// one line saying that neither was saved. Never an empty row of frames.
 /// </summary>
 public sealed record HomeTable(IReadOnlyList<StripMinion> Minions, IReadOnlyList<StripCard> Cards, string More, string Missing) : IImmutableView
@@ -35,6 +35,9 @@ public sealed record HomeTable(IReadOnlyList<StripMinion> Minions, IReadOnlyList
 
     /// <summary>As many cards as a row has minions, less the room for "+N".</summary>
     public const int CardsShown = 6;
+
+    /// <summary>Nothing to show and nothing to say.</summary>
+    public static HomeTable Empty { get; } = new([], [], string.Empty, string.Empty);
 
     public bool HasMinions => Minions.Count > 0;
 
@@ -54,8 +57,7 @@ public sealed record HomeTable(IReadOnlyList<StripMinion> Minions, IReadOnlyList
         ArgumentNullException.ThrowIfNull(cards);
         if (game.IsBattlegrounds)
         {
-            var minions = BattlegroundsStats.FinalBoard(game).Take(BoardSize).Select(m => MinionOf(m, cards)).ToList();
-            return new HomeTable(minions, [], string.Empty, minions.Count > 0 ? string.Empty : Loc.T("Stats.Bg.NoBoard"));
+            return OfBoard(BattlegroundsStats.FinalBoard(game), cards);
         }
 
         // Each card once, in the order the player first played it.
@@ -64,6 +66,12 @@ public sealed record HomeTable(IReadOnlyList<StripMinion> Minions, IReadOnlyList
         return new HomeTable([], played.Take(CardsShown).Select(CardOf).ToList(),
             played.Count > CardsShown ? $"+{played.Count - CardsShown}" : string.Empty,
             played.Count > 0 ? string.Empty : Loc.T("Main.Home.NoCards"));
+    }
+
+    public static HomeTable OfBoard(IEnumerable<BgBoardMinion> board, CardDb cards)
+    {
+        var minions = board.Take(BoardSize).Select(m => MinionOf(m, cards)).ToList();
+        return new HomeTable(minions, [], string.Empty, minions.Count > 0 ? string.Empty : Loc.T("Stats.Bg.NoBoard"));
     }
 
     public static StripCard CardOf(Card card)

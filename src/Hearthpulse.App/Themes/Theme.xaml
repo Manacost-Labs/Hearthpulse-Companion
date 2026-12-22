@@ -1122,6 +1122,7 @@
         </Setter>
     </Style>
     <Style x:Key="Segment" TargetType="RadioButton">
+        <Setter Property="Background" Value="{StaticResource PrimaryFill}" />
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -1135,7 +1136,7 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Grid>
                         <Grid x:Name="Plate" Opacity="0">
-                            <Border CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource PrimaryFill}" SnapsToDevicePixels="True" />
+                            <Border CornerRadius="{StaticResource RadiusSmall}" Background="{TemplateBinding Background}" SnapsToDevicePixels="True" />
                         </Grid>
                         <Border x:Name="HoverLayer" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Hover}" Opacity="0" SnapsToDevicePixels="True" />
                         <!-- 12,4 (Graphite, review 6): a segment bar is 32 high, the height of the search box and buttons beside it -->
@@ -1189,6 +1190,18 @@
     </Style>
     <!-- Page tabs (Settings, the match page, the deck page): the same look -->
     <Style x:Key="Tab" TargetType="RadioButton" BasedOn="{StaticResource Segment}" />
+    <!-- The filters over a page of tables (docs/home-table.md): plain words with no groove, the chosen one on a raised plate.
+         The accent stays with what the page is about. Same as the Avalonia segmentBar.quiet. -->
+    <Style x:Key="QuietSegment" TargetType="RadioButton" BasedOn="{StaticResource Segment}">
+        <Setter Property="Background" Value="{StaticResource Surface3}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="MinHeight" Value="32" />
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Text}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="SegmentBar" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource GrooveFill}" />
         <Setter Property="BorderBrush" Value="{StaticResource GrooveEdge}" />

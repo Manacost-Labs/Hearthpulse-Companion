@@ -1,4 +1,6 @@
+using System.Text;
 using System.Text.Json;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Memory;
 using Hearthpulse.Core.Progression;
@@ -206,11 +208,31 @@ public sealed class AchievementsStoreTests : IDisposable
     }
 
     [Fact]
+    public void The_file_is_packed_and_one_cut_short_is_no_book()
+    {
+        var store = new AchievementsStore(File_);
+        store.Save(AchievementsScene.Build(Noon, confirmed: true));
+        var packed = File.ReadAllBytes(File_);
+        Assert.True(packed.Length * 2 < PackedCache.ReadAllBytes(File_).Length);
+        Assert.NotNull(store.Load());
+
+        File.WriteAllBytes(File_, packed[..(packed.Length / 2)]);
+        Assert.Null(store.Load());
+    }
+
+    [Fact]
+    public void A_packed_file_is_not_read_past_its_limit()
+    {
+        new AchievementsStore(File_).Save(AchievementsScene.Build(Noon, confirmed: true));
+        Assert.Throws<JsonException>(() => PackedCache.ReadAllBytes(File_, maxBytes: 100));
+    }
+
+    [Fact]
     public void The_file_holds_the_catalog_states_gains_and_the_time_and_nothing_about_the_account()
     {
         new AchievementsStore(File_).Save(AchievementsScene.Build(Noon, confirmed: true));
 
-        var text = File.ReadAllText(File_);
+        var text = Encoding.UTF8.GetString(PackedCache.ReadAllBytes(File_));
         using var document = JsonDocument.Parse(text);
         var root = document.RootElement;
         Assert.Equal(

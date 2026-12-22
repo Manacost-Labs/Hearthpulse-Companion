@@ -34,11 +34,23 @@ internal static class PackedCache
     }
 
     /// <summary>The whole content of a cache file, unpacked.</summary>
-    public static byte[] ReadAllBytes(string path)
+    /// <exception cref="JsonException">The packed file is damaged, or holds more than <paramref name="maxBytes"/>.</exception>
+    public static byte[] ReadAllBytes(string path, long maxBytes = long.MaxValue)
     {
         using var stream = Open(path);
         using var bytes = new MemoryStream();
-        stream.CopyTo(bytes);
+        var buffer = new byte[81920];
+        int read;
+        while ((read = stream.Read(buffer)) > 0)
+        {
+            if (bytes.Length + read > maxBytes)
+            {
+                throw new JsonException("The packed file holds more than it may.");
+            }
+
+            bytes.Write(buffer, 0, read);
+        }
+
         return bytes.ToArray();
     }
 

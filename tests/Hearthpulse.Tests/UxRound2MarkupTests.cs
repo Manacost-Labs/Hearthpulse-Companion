@@ -261,7 +261,7 @@ public sealed class UxRound2MarkupTests
                 }
 
                 var card = content.DescendantsAndSelf().First(e => e.Name.LocalName == "Border"
-                    && ((string?)e.Attribute("Style") is "{StaticResource OverlayCard}" or "{StaticResource OverlayCardSolid}" || Classes(e).Contains("overlayCard")));
+                    && ((string?)e.Attribute("Style") is "{StaticResource OverlayCard}" or "{StaticResource OverlayCardSolid}" or "{StaticResource CardListPlate}" || Classes(e).Contains("overlayCard")));
                 var header = card.Descendants().First(e => e.Name.LocalName == "Border");
                 Assert.True(IsHeader(header), $"{overlay} {id}: the first border in the card is not the header band");
 
@@ -271,7 +271,8 @@ public sealed class UxRound2MarkupTests
                 {
                     var part = Part(text);
                     Assert.True(part is not null, $"{overlay} {id}: \"{(string?)text.Attribute("Text")}\" is not a header glyph, title, note or figure");
-                    Assert.True(part == "figure" || text.Attribute("FontSize") is null, $"{overlay} {id}: \"{(string?)text.Attribute("Text")}\" sizes itself");
+                    // The deck's name is the larger line of the approved list (owner, 2026-12-22)
+                    Assert.True(part == "figure" || id == "deck" || text.Attribute("FontSize") is null, $"{overlay} {id}: \"{(string?)text.Attribute("Text")}\" sizes itself");
                     parts.Add(part!);
                 }
 

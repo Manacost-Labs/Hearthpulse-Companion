@@ -84,4 +84,37 @@ public sealed class CardRowLayoutTests
             Assert.True(plan.ArtX + plan.ArtWidth <= width + 0.01);
         }
     }
+
+    [Fact]
+    public void The_list_is_the_look_until_the_player_picks_another()
+    {
+        Assert.Equal(DeckStyle.List, new AppSettings().DeckStyle);
+        // A settings file from before the choice, with panels the player has moved and faded
+        var old = AppSettings.FromJson("""{"OverlayScale":1.2,"OverlayOpacity":0.8,"Panels":{"deck":{"X":0.5,"Y":0.25,"Scale":1.1}}}""");
+        Assert.Equal((DeckStyle.List, 1.2, 0.8), (old.DeckStyle, old.OverlayScale, old.OverlayOpacity));
+
+        old.DeckStyle = DeckStyle.Capsules;
+        var saved = AppSettings.FromJson(old.ToJson());
+        Assert.Equal((DeckStyle.Capsules, 1.2, 0.8, 0.5), (saved.DeckStyle, saved.OverlayScale, saved.OverlayOpacity, saved.Panels["deck"].X));
+
+        Assert.Equal(DeckStyle.List, AppSettings.FromJson("""{"DeckStyle":9}""").DeckStyle);
+    }
+
+    [Fact]
+    public void The_overlay_follows_the_look_at_once()
+    {
+        var settings = new AppSettings();
+        var overlay = new OverlayViewModel();
+        overlay.FollowDeckStyle(settings);
+        Assert.Equal((true, false, false, true), (overlay.DeckAsList, overlay.DeckAsTiles, overlay.DeckAsCapsules, overlay.DeckOnPlate));
+
+        var raised = new List<string?>();
+        overlay.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        settings.DeckStyle = DeckStyle.Capsules;
+        overlay.FollowDeckStyle(settings);
+        Assert.Equal((false, false, true, false), (overlay.DeckAsList, overlay.DeckAsTiles, overlay.DeckAsCapsules, overlay.DeckOnPlate));
+        Assert.Contains(nameof(OverlayViewModel.DeckAsCapsules), raised);
+        overlay.FollowDeckStyle(settings);
+        Assert.Equal(raised.Count, raised.Distinct(StringComparer.Ordinal).Count());
+    }
 }

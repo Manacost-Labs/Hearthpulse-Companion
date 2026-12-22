@@ -453,6 +453,40 @@ public sealed class DeltaUpdateTests : IDisposable
         File.Delete(Path.Combine(delta, "51.0.0.failed"));
     }
 
+    [Fact]
+    public void The_setup_of_an_installed_version_and_broken_downloads_are_removed_and_a_newer_setup_waits_on()
+    {
+        var now = DateTime.UtcNow;
+        var folder = Path.Combine(_root, "downloads");
+        string Download(string name, TimeSpan age)
+        {
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, name);
+            File.WriteAllText(path, "x");
+            File.SetLastWriteTimeUtc(path, now - age);
+            return path;
+        }
+
+        string[] gone =
+        [
+            Download("Hearthpulse-Setup-0.49.0-win-x64.exe", TimeSpan.FromDays(9)),
+            Download("Hearthpulse-Setup-0.50.0-win-x64.exe", TimeSpan.FromMinutes(1)),
+            Download("Hearthpulse-Setup-0.52.0-win-x64.exe.part", TimeSpan.FromHours(2)),
+        ];
+        string[] kept =
+        [
+            Download("Hearthpulse-Setup-0.51.0-win-x64.exe", TimeSpan.FromDays(9)),
+            Download("Hearthpulse-Setup-0.53.0-win-x64.exe.part", TimeSpan.FromMinutes(5)),
+            Download("notes.txt", TimeSpan.FromDays(90)),
+        ];
+
+        UpdateService.CleanUpDownloads(folder, "0.50.0", now);
+
+        Assert.All(gone, f => Assert.False(File.Exists(f), f));
+        Assert.All(kept, f => Assert.True(File.Exists(f), f));
+        UpdateService.CleanUpDownloads(Path.Combine(_root, "none"), "0.50.0", now);
+    }
+
     private static void Icacls(string path, string action, string what)
     {
         using var process = Process.Start(new ProcessStartInfo("icacls", $"\"{path}\" {action} {what}") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!;

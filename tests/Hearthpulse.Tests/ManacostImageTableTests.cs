@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text.Json;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Cards;
 using Media = Hearthpulse.Core.Cards.ManacostCardImages.Media;
 
@@ -31,5 +34,39 @@ public sealed class ManacostImageTableTests
 
         Assert.Null(table.Get("bg21_025"));
         Assert.Null(table.Get("BG21_02"));
+    }
+
+    /// <summary>The catalogue is packed on disk too; the plain file an earlier version left is read as it is.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_saved_catalogue_is_read_packed_or_plain(bool packed)
+    {
+        var folder = Directory.CreateTempSubdirectory("hp-catalogue-").FullName;
+        try
+        {
+            var file = Path.Combine(folder, "manacost-images.json");
+            var cards = Enumerable.Range(0, 200).Select(i => i.ToString("'CARD_'000", CultureInfo.InvariantCulture)).ToDictionary(
+                id => id, id => new Media(null, $"https://api.hs-manacost.ru/crop/{id}.webp?v=1", null, $"https://api.hs-manacost.ru/v1/renders/{id}/normal_256.webp", null), StringComparer.Ordinal);
+            var json = JsonSerializer.SerializeToUtf8Bytes(cards);
+            if (packed)
+            {
+                await PackedCache.WriteAsync(file, json, CancellationToken.None);
+                Assert.True(new FileInfo(file).Length < json.Length / 4);
+            }
+            else
+            {
+                await File.WriteAllBytesAsync(file, json);
+            }
+
+            var table = await new ManacostCardImages(file).GetAsync(http: null);
+
+            Assert.NotNull(table);
+            Assert.All(cards, card => Assert.Equal(card.Value, table.Get(card.Key)));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 }

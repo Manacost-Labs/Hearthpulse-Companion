@@ -347,8 +347,8 @@ public partial class ReplayPlayerView : UserControl
         bool Gone() => generation != _generation;
         try
         {
-            var folder = Path.Combine(AppPaths.Cache, "webview2");
-            var environment = await CoreWebView2Environment.CreateAsync(null, folder).ConfigureAwait(true);
+            var environment = await CoreWebView2Environment.CreateAsync(null, PlayerWebProfile.Folder,
+                new CoreWebView2EnvironmentOptions(PlayerWebProfile.BrowserArguments)).ConfigureAwait(true);
             if (Gone())
             {
                 (element as IDisposable)?.Dispose();

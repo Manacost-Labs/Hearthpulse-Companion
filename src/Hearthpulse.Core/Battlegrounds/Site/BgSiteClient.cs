@@ -338,7 +338,9 @@ public sealed class BgSiteClient(HttpClient http, string? baseUrl = null, string
                 return null;
             }
 
-            var cached = JsonDocument.Parse(await File.ReadAllBytesAsync(file).ConfigureAwait(false));
+            var stream = PackedCache.Open(file);
+            await using var streamScope = stream.ConfigureAwait(false);
+            var cached = await JsonDocument.ParseAsync(stream).ConfigureAwait(false);
             if (BgSiteParser.HasData(part, cached.RootElement))
             {
                 return cached;

@@ -480,7 +480,8 @@ public sealed partial class ManacostArticles(HttpClient http, string? cacheDirec
     {
         try
         {
-            var list = JsonSerializer.Deserialize<List<ManacostArticle>>(File.ReadAllText(file), Json);
+            using var stream = HearthpulseData.OpenCache(file);
+            var list = JsonSerializer.Deserialize<List<ManacostArticle>>(stream, Json);
             return list?.Where(a => a.Title is { Length: > 0 } && OnSite(a.Link?.AbsoluteUri) is not null)
                 .Select(a => a with
                 {

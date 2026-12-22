@@ -18,8 +18,22 @@ public sealed partial class GameSession
     static GameSession()
     {
         LogDiagnostics.Info = Diag.Info;
-        LogDiagnostics.Debug = Diag.Debug;
+        LogDiagnostics.Debug = WatcherLine;
         LogDiagnostics.Error = Diag.Error;
+    }
+
+    /// <summary>The watcher's own report every 15 seconds; its other lines are written as they come.</summary>
+    internal static void WatcherLine(string line)
+    {
+        const string Report = "Log watcher: ";
+        if (line.StartsWith(Report, StringComparison.Ordinal))
+        {
+            Diag.State("Log watcher", !line.Contains(", pending 0, 0 lines in 0 batches", StringComparison.Ordinal), line);
+        }
+        else
+        {
+            Diag.Debug(line);
+        }
     }
 
     public void OnSessionStarted(string sessionDir, DateTime sessionStart, bool attachedMidSession)
@@ -307,7 +321,7 @@ public sealed partial class GameSession
                 ? "none"
                 : $"{(g.GameType.Length > 0 ? g.GameType : "?")} turn {g.Turn}{(g.IsBattlegrounds ? $" (BG turn {g.BattlegroundsTurn})" : string.Empty)}, "
                   + $"{(g.IsComplete ? "over" : _recordedAbandoned ? "abandoned" : "live")}, {g.Entities.Count} entities";
-            Diag.Debug($"Tracker: scene {_scene}, Hearthstone {(_hearthstoneRunning ? "running" : "not running")}, game {game}, "
+            Diag.State("Tracker", _hearthstoneRunning || _publishCount > 0, $"Tracker: scene {_scene}, Hearthstone {(_hearthstoneRunning ? "running" : "not running")}, game {game}, "
                        + $"{_publishCount} updates (slowest {_slowestPublishMs:N0} ms), memory: {_memory.Status}");
             _publishCount = 0;
             _slowestPublishMs = 0;

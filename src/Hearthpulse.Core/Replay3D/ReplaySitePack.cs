@@ -22,7 +22,7 @@ public sealed partial class ReplaySitePack
     public const string CacheFolder = "replay-cache";
 
     /// <summary>The cache's size limit: a game's board and cards are a few hundred MB of the whole pack.</summary>
-    public const long DefaultLimit = 2L * 1024 * 1024 * 1024;
+    public const long DefaultLimit = 1024L * 1024 * 1024;
 
     /// <summary>The largest single file taken (the pack's largest model is well under this).</summary>
     internal const long MaxFile = 64L * 1024 * 1024;
@@ -469,7 +469,11 @@ public sealed partial class ReplaySitePack
     {
         try
         {
-            File.SetLastAccessTimeUtc(path, _now());
+            // One stamp per match watched is enough to tell what is used: a page asks for hundreds of files, again and again.
+            if (_now() - File.GetLastAccessTimeUtc(path) > TimeSpan.FromMinutes(30))
+            {
+                File.SetLastAccessTimeUtc(path, _now());
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

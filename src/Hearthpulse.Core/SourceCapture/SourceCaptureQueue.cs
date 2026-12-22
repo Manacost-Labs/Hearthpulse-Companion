@@ -67,6 +67,8 @@ public sealed partial class SourceCaptureQueue : IAsyncDisposable
     {
         get { lock (_gate) return new(_status, _dropped, _manifests.Count, _store.Revocations.Count); }
     }
+    /// <summary>Records admitted and not yet taken by the writer (the disk bench waits for it).</summary>
+    internal int Waiting => _commands.Reader.Count;
     public string? Generation { get { lock (_gate) return _store.Generation; } }
     /// <summary>Settings were applied and this queue currently admits new source; use to gate GameSession.</summary>
     public bool Capturing { get { lock (_gate) return _acceptGeneration is not null; } }
@@ -166,63 +168,6 @@ public sealed partial class SourceCaptureQueue : IAsyncDisposable
         await done.Task.ConfigureAwait(false);
     }
 
-    private async Task PumpAsync()
-    {
-        await foreach (var command in _commands.Reader.ReadAllAsync().ConfigureAwait(false))
-        {
-            await _disk.WaitAsync().ConfigureAwait(false);
-            try
-            {
-                if (command.Frame is { } frame && command.Generation == _store.Generation)
-                {
-                    bool failed;
-                    lock (_gate) failed = _failed.Contains(frame.CaptureId);
-                    if (failed) DeleteCapture(frame.CaptureId);
-                    else Append(frame);
-                }
-                if (command.Done is not null || _store.Dropped != Interlocked.Read(ref _dropped)) SaveStore();
-                command.Done?.TrySetResult();
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
-            {
-                if (command.Frame is { } frame) { lock (_gate) _failed.Add(frame.CaptureId); }
-                Interlocked.Increment(ref _dropped); SetStatus("disk_error");
-                command.Done?.TrySetException(new IOException("Source spool is unavailable."));
-            }
-            finally { _disk.Release(); }
-        }
-    }
-
-    private void Append(SourceCaptureFrame frame)
-    {
-        if (!SourceCaptureTokens.Hex(frame.CaptureId, 32)) throw new InvalidDataException("Invalid capture key.");
-        var bytes = Encoding.UTF8.GetBytes(frame.Record.ToJson() + "\n");
-        if (bytes.Length > MaxLineBytes || DirectoryBytes() + bytes.Length > _maxBytes)
-        {
-            Drop(frame.CaptureId, "dropped_local"); return;
-        }
-        if (!_manifests.TryGetValue(frame.CaptureId, out var manifest))
-        {
-            if (frame.Record.Kind != "start" || frame.Record.Seq != 0) { Drop(frame.CaptureId, "invalid"); return; }
-            Directory.CreateDirectory(CaptureDir(frame.CaptureId));
-            manifest = new(_store.Iid!, _store.Generation!, frame.CaptureId, frame.CaptureKind, frame.Mode, frame.Day, "incomplete", 0, false, [], frame.Record.V);
-            _manifests[frame.CaptureId] = manifest;
-            SaveManifest(manifest);
-        }
-        // One source, one wire version: the decoder rejects a capture that mixes them.
-        if (manifest.Finalized || frame.Record.V != manifest.SourceVersion) { Drop(frame.CaptureId, "invalid"); return; }
-        var files = ChunkFiles(frame.CaptureId);
-        var index = files.Length == 0 ? 0 : int.Parse(Path.GetFileNameWithoutExtension(files[^1]), CultureInfo.InvariantCulture);
-        var path = ChunkPath(frame.CaptureId, index);
-        if (File.Exists(path) && new FileInfo(path).Length + bytes.Length > TargetChunkBytes) path = ChunkPath(frame.CaptureId, ++index);
-        // Leave room for recovery gap/end in the final chunk.
-        if (index >= MaxChunks || index == MaxChunks - 1 && new FileInfo(path).Exists && new FileInfo(path).Length + bytes.Length > MaxChunkBytes - MaxLineBytes)
-        { Drop(frame.CaptureId, "dropped_local"); return; }
-        using (var file = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read)) { file.Write(bytes); file.Flush(flushToDisk: true); }
-        if (frame.Record.Kind == "end") FinalizeCapture(manifest);
-        SetStatus("queued");
-    }
-
     private void Drop(string id, string status)
     {
         lock (_gate) _failed.Add(id);
@@ -265,8 +210,20 @@ public sealed partial class SourceCaptureQueue : IAsyncDisposable
         if (files.Length == 0) { Drop(manifest.CaptureId, "dropped_local"); return; }
         var last = files[^1];
         var bytes = ReadChunk(last);
-        var end = Array.LastIndexOf(bytes, (byte)'\n') + 1;
-        using (var trim = new FileStream(last, FileMode.Open, FileAccess.Write)) { trim.SetLength(end); trim.Flush(true); }
+        // A zero byte is where a power cut left a gap in the file: what comes after it no longer follows what is before.
+        var hole = Array.IndexOf(bytes, (byte)0);
+        var end = bytes.AsSpan(0, hole < 0 ? bytes.Length : hole).LastIndexOf((byte)'\n') + 1;
+        if (end == 0 && files.Length > 1)
+        {
+            // A power cut took the few records of a chunk just begun: the source ends with the chunk before it.
+            File.Delete(last);
+            files = files[..^1];
+            last = files[^1];
+        }
+        else
+        {
+            using var trim = new FileStream(last, FileMode.Open, FileAccess.Write); trim.SetLength(end); trim.Flush(true);
+        }
         string? lastLine = null;
         foreach (var path in files)
         {

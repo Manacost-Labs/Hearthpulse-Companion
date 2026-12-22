@@ -29,7 +29,7 @@ public sealed class CardNamesTests
     [Fact]
     public async Task Names_are_kept_and_a_broken_answer_never_replaces_them()
     {
-        var path = Path.Combine(AppPaths.Cache, "card-names.qaQA.json");
+        var path = Path.Combine(AppPaths.Cache, "card-names.qaQA.json.gz");
         File.Delete(path);
         var calls = new List<string>();
 
@@ -48,7 +48,7 @@ public sealed class CardNamesTests
     [Fact]
     public async Task No_answer_and_no_file_give_no_names()
     {
-        File.Delete(Path.Combine(AppPaths.Cache, "card-names.qbQB.json"));
+        File.Delete(Path.Combine(AppPaths.Cache, "card-names.qbQB.json.gz"));
 
         var names = await CardNames.LoadAsync("qbQB", new HttpClient(new Answer(HttpStatusCode.ServiceUnavailable, "{}", [])));
 

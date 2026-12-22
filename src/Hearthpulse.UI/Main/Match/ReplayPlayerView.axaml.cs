@@ -511,7 +511,8 @@ public partial class ReplayPlayerView : UserControl
         e.EnableDevTools = false;
         if (e is WindowsWebView2EnvironmentRequestedEventArgs windows)
         {
-            windows.UserDataFolder = Path.Combine(AppPaths.Cache, "webview2");
+            windows.UserDataFolder = PlayerWebProfile.Folder;
+            windows.AdditionalBrowserArguments = PlayerWebProfile.BrowserArguments;
         }
     }
 

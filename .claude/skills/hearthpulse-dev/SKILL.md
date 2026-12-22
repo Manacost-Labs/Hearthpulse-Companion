@@ -162,7 +162,7 @@ the normal simulation options and cancellation). Read `BattlegroundsTracker.Comb
   `~/.local/share/Hearthpulse` (Linux). `HEARTHPULSE_DATA` overrides it (use a scratch folder in experiments).
 - Always set `HEARTHPULSE_DATA` to a scratch copy when running the app or `--render-ui` during development.
 - Contents: `settings.json`, `history.db`, `account.dat` (signed-in session; never copy it into scratch data),
-  `updates/` (staged update), `hearthpulse.log` (`Diag.Info/Debug/Error`, rotated at 4 MB to
+  `updates/` (staged update), `hearthpulse.log` (`Diag.Info/Debug/Error`, rotated at 2 MB to
   `.old.log`), `cache/` (card JSON, meta), `cache/images/`, `replays/`, `combat-captures/` (each Battlegrounds game's
   fights as the simulator got them, `Tracking/CombatCaptureStore`; local only, never sent; `docs/bg-combat-sim.md`),
   `collection.json` (the collection read from the client, `Collection/CollectionStore`; local only, never sent).

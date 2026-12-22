@@ -109,7 +109,7 @@ the file).
 - `cosmetics.json` (`CosmeticsStore`, `version: 1`): `readAt`, `cardBacks` (`id`, `name`, `description`, `category`
   by name, `sortOrder`), `ownedCardBacks`, `favoriteCardBacks`, `coins` (`id`, `cardDbfId`, `name`, `description`),
   `ownedCoins`, `favoriteCoins`.
-- `achievements.json` (`AchievementsStore`, `version: 1`): `readAt`, `categories`, `subcategories`, `sections`,
+- `achievements.json` (`AchievementsStore`, `version: 1`, packed with gzip since 2026-12-22, plain ones are read): `readAt`, `categories`, `subcategories`, `sections`,
   `achievements` (`id`, `sectionId`, `sortOrder`, `name`, `description`, `hidden`, `quota`, `points`, `nextTierId`),
   `states` (`id`, `status` by name, `progress`, `completedAt` or null), `gains` (`headId`, `tiers`, `progress`, `at`).
 

@@ -28,7 +28,8 @@ public static class CardNames
             return new Dictionary<string, string>();
         }
 
-        var path = Path.Combine(AppPaths.Cache, $"card-names.{locale}.json");
+        var name = Path.Combine(AppPaths.Cache, $"card-names.{locale}.json");
+        var path = PackedCache.Named(name);
         var file = new FileInfo(path);
         if (!file.Exists || DateTime.UtcNow - file.LastWriteTimeUtc > MaxAge)
         {
@@ -40,8 +41,7 @@ public static class CardNames
                 var names = ParseCards(bytes);
                 if (names.Count > 0)
                 {
-                    await File.WriteAllBytesAsync(path + ".tmp", Write(names), cancellationToken).ConfigureAwait(false);
-                    File.Move(path + ".tmp", path, overwrite: true);
+                    await PackedCache.ReplaceAsync(name, Write(names), cancellationToken).ConfigureAwait(false);
                     return names;
                 }
             }
@@ -54,7 +54,7 @@ public static class CardNames
 
         try
         {
-            return File.Exists(path) ? Read(await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false)) : new Dictionary<string, string>();
+            return File.Exists(path) ? Read(PackedCache.ReadAllBytes(path)) : new Dictionary<string, string>();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {

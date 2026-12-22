@@ -17,7 +17,7 @@ public sealed class CardPoolFallbackTests
     public async Task A_broken_answer_is_not_kept_as_the_cached_card_list()
     {
         // The only test of the fallback: it owns these cache files.
-        File.Delete(Path.Combine(AppPaths.Cache, "cards.enUS.collectible.json"));
+        File.Delete(Path.Combine(AppPaths.Cache, "cards.enUS.collectible.json.gz"));
         Directory.CreateDirectory(Path.Combine(AppPaths.Cache, "api"));
         File.Delete(Path.Combine(AppPaths.Cache, "api", "card-pool.json"));
         var api = new HearthpulseApi(new HttpClient(new Answer(HttpStatusCode.ServiceUnavailable, "{}")), "https://api.test/");

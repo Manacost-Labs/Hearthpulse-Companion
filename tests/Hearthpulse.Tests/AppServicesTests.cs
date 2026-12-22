@@ -212,7 +212,7 @@ public sealed class AppServicesCardPoolTests
     {
         Directory.CreateDirectory(Path.Combine(AppPaths.Cache, "api"));
         File.Delete(Path.Combine(AppPaths.Cache, "api", "card-pool.json"));
-        File.Delete(Path.Combine(AppPaths.Cache, "cards.enUS.collectible.json"));
+        File.Delete(Path.Combine(AppPaths.Cache, "cards.enUS.collectible.json.gz"));
     }
 
     [Fact]

@@ -43,7 +43,7 @@ public static partial class CardArt
     private static readonly SizedCache<ImageSource> Zooms = new(MaxCachedZoomBytes, PixelBytes);
     private static readonly ConcurrentDictionary<string, Task<ImageSource?>> Pending = new();
     private static readonly ConcurrentDictionary<string, bool> Unreadable = new();
-    private static readonly CardImageFiles Files = new(downloads: 6);
+    private static readonly CardImageFiles Files = new(downloads: 6) { Shrink = ArtShrink.ToWidth };
 
     /// <summary>
     /// Art with no file and no download (offline, no client yet, a failed fetch): for <see cref="AbsentRetryMs"/> it is

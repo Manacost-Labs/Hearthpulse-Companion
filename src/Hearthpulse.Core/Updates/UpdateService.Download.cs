@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Hearthpulse.Core.Localization;
 
 namespace Hearthpulse.Core.Updates;
@@ -146,6 +147,32 @@ public static partial class UpdateService
         var hash = await System.Security.Cryptography.SHA256.HashDataAsync(stream, cancellationToken).ConfigureAwait(false);
         return Convert.ToHexStringLower(hash) == info.Sha256;
     }
+
+    /// <summary>
+    /// Removes from the updates folder the downloads of versions up to the running one (installed already) and downloads
+    /// that never finished. A newer version waiting for the app to close stays, and so does a file with no version in its name.
+    /// </summary>
+    internal static void CleanUpDownloads(string folder, string runningVersion, DateTime utcNow)
+    {
+        if (!Directory.Exists(folder))
+        {
+            return;
+        }
+
+        foreach (var file in new DirectoryInfo(folder).GetFiles("hearthpulse*"))
+        {
+            // Another running copy may be downloading: its limit is 30 minutes.
+            var version = VersionInName().Match(file.Name);
+            var unfinished = file.Extension == ".part" && utcNow - file.LastWriteTimeUtc > TimeSpan.FromHours(1);
+            if (unfinished || (version.Success && CompareVersions(version.Value, runningVersion) <= 0))
+            {
+                TryDelete(file.FullName);
+            }
+        }
+    }
+
+    [GeneratedRegex(@"(?<=[-_])\d{1,5}\.\d{1,5}\.\d{1,5}", RegexOptions.CultureInvariant)]
+    private static partial Regex VersionInName();
 
     /// <summary>Earlier downloads are a hundred megabytes each and are never needed again.</summary>
     private static void DeleteOldDownloads(string keep)

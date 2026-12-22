@@ -106,7 +106,8 @@ public sealed partial class CardDb
 
     private static async Task<List<Card>> LoadCardsAsync(string locale, HttpClient http, CancellationToken cancellationToken)
     {
-        var path = Path.Combine(AppPaths.Cache, $"cards.{locale}.json");
+        var name = Path.Combine(AppPaths.Cache, $"cards.{locale}.json");
+        var path = PackedCache.Named(name);
         var file = new FileInfo(path);
         if (!file.Exists || DateTime.UtcNow - file.LastWriteTimeUtc > MaxAge)
         {
@@ -117,9 +118,7 @@ public sealed partial class CardDb
                 // Validate before replacing a working cache with a truncated or error body.
                 var cards = ParseList(bytes);
 
-                var temp = path + ".tmp";
-                await File.WriteAllBytesAsync(temp, bytes, cancellationToken).ConfigureAwait(false);
-                File.Move(temp, path, overwrite: true);
+                await PackedCache.ReplaceAsync(name, bytes, cancellationToken).ConfigureAwait(false);
                 Diag.Info($"Card data refreshed ({locale}, {bytes.Length:N0} bytes)");
                 return cards;
             }
@@ -137,7 +136,7 @@ public sealed partial class CardDb
 
         try
         {
-            var stream = File.OpenRead(path);
+            var stream = PackedCache.Open(path);
             await using var streamScope = stream.ConfigureAwait(false);
             return ParseList(stream);
         }

@@ -57,7 +57,7 @@
   "Replay3D.Error.Other.Title": "The 3D board didn't open",
   "Replay3D.Error.Other.Text": "The player stopped on an error. Press Retry; if that doesn't help, open the replay in the browser.",
   "Settings.Replay3D.Title": "3D replay",
-  "Settings.Replay3D.Caption": "The 3D replay loads the board, the card frames and the models from hearthpulse.net as it needs them and keeps them in a cache (replay-cache in the data folder, up to 2 GB). Nothing to set up.",
+  "Settings.Replay3D.Caption": "The 3D replay loads the board, the card frames and the models from hearthpulse.net as it needs them and keeps them in a cache (replay-cache in the data folder, up to 1 GB). Nothing to set up.",
   "Settings.Replay3D.PackReady": "The board's base is downloaded ahead: a replay opens at once and offline",
   "Settings.Replay3D.PackDownloading": "Downloading the board's base ahead: {0}%",
   "Settings.Replay3D.PackPaused": "The board's base download waits for the game to end: {0}%",

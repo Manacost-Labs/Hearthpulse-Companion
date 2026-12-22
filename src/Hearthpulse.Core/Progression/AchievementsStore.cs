@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
@@ -18,7 +19,7 @@ public sealed class AchievementsStore
     /// <summary>The file's format; a file of another version is not read.</summary>
     public const int FormatVersion = 1;
 
-    // The file is a megabyte or two (thousands of descriptions); anything far larger is not ours.
+    // Unpacked, the file is a megabyte or two (thousands of descriptions); anything far larger is not ours.
     private const long MaxBytes = 32 * 1024 * 1024;
 
     // By name exactly: Enum.TryParse would also take numbers.
@@ -50,7 +51,7 @@ public sealed class AchievementsStore
                 return null;
             }
 
-            using var document = JsonDocument.Parse(File.ReadAllBytes(_path));
+            using var document = JsonDocument.Parse(PackedCache.ReadAllBytes(_path, MaxBytes));
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object
                 || !root.TryGetProperty("version", out var version) || !version.TryGetInt32(out var number) || number != FormatVersion
@@ -86,7 +87,7 @@ public sealed class AchievementsStore
 
     /// <summary>
     /// Writes the book over the saved one through a temp file beside it and a move, so a crash or a full disk leaves the
-    /// old file whole. Throws what the file system throws; the caller logs it and tries again. Not for two writers at once.
+    /// old file whole. Packed (gzip, a tenth of the text): it is written after every game. Throws what the file system throws; the caller logs it and tries again. Not for two writers at once.
     /// </summary>
     public void Save(AchievementBook book)
     {
@@ -98,7 +99,8 @@ public sealed class AchievementsStore
 
         try
         {
-            using (var stream = File.Create(TempPath))
+            using (var file = File.Create(TempPath))
+            using (var stream = new GZipStream(file, CompressionLevel.Optimal))
             using (var json = new Utf8JsonWriter(stream, WriterOptions))
             {
                 json.WriteStartObject();

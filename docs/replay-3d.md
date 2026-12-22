@@ -60,7 +60,7 @@ answers from the pack on disk when there is one, else from the cache, fetching a
 - A file the build's `manifest.json` lists is kept only when its SHA-256 matches. Only the build's folder is asked for;
   the cache's own files (`.tmp`) are never served.
 - Only `https://hearthpulse.net` on its own port is followed: a redirect anywhere else is not taken into the cache.
-- The cache holds at most 2 GB (a game's board and cards are a few hundred MB). Past that, the least recently used
+- The cache holds at most 1 GB (a game's board and cards are a few hundred MB). Past that, the least recently used
   files go first. `current.json` and each build's `manifest.json` and `files.json` never go by the limit: without
   its manifest every other file of the build would be refused until it is fetched again.
 - Nothing from the game client is in the app or its repository; the site's pack is fetched at run time like card art.

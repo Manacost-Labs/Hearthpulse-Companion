@@ -9,7 +9,9 @@ namespace Hearthpulse.Tests;
 /// </summary>
 public sealed class ApiCacheTests
 {
-    private const string Answer = """{"data":[{"hero_card_id":"TB_BaconShop_HERO_01","avg_final_placement":4.1}]}""";
+    private const string Answer = """{"data":[{"id":"TB_BaconShop_HERO_01","avg_placement":4.1}]}""";
+
+    private const string CacheFile = "bg-heroes-top_50_percent.json";
 
     [Fact]
     public async Task A_404_keeps_a_good_answer_from_the_last_two_days()
@@ -53,13 +55,83 @@ public sealed class ApiCacheTests
         Assert.Contains("TB_BaconShop_HERO_01", File.ReadAllText(file), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A load that moves its answer into place still holds the file for a moment after its name appears. On Windows a load
+    /// beside it was refused, answered "nothing", and the mulligan guide stayed away for five minutes.
+    /// </summary>
+    [Fact]
+    public async Task A_cached_answer_is_read_while_another_load_still_holds_its_file()
+    {
+        var (folder, file) = CacheWith(Answer, TimeSpan.FromMinutes(10));
+        var server = new Answers();
+        await using var held = Hold(file);
+
+        var slice = await Data(server, folder).LoadHeroesAsync();
+
+        Assert.Equal("TB_BaconShop_HERO_01", Assert.Single(slice.Heroes).Key);
+        Assert.Equal(0, server.Requests);
+    }
+
+    [Fact]
+    public async Task A_404_keeps_a_good_answer_whose_file_another_load_still_holds()
+    {
+        var (folder, file) = CacheWith(Answer, TimeSpan.FromHours(8));
+        BgHeroSlice slice;
+        await using (Hold(file))
+        {
+            slice = await Data(new NotFound(), folder).LoadHeroesAsync();
+        }
+
+        Assert.Single(slice.Heroes);
+        Assert.Equal(Answer, await File.ReadAllTextAsync(file));
+    }
+
+    [Fact]
+    public async Task An_answer_that_cannot_be_cached_is_still_returned()
+    {
+        // A folder where the file goes: the move fails on every system, its retries included.
+        var folder = TestDataFolder.Scratch("api");
+        Directory.CreateDirectory(Path.Combine(folder, CacheFile));
+
+        var slice = await Data(new Answers(), folder).LoadHeroesAsync();
+
+        Assert.Single(slice.Heroes);
+        Assert.Empty(Directory.GetFiles(folder, "*.tmp"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(8)]
+    public async Task Loads_side_by_side_all_get_the_answer(int? oldCopyHours)
+    {
+        for (var round = 0; round < 3; round++)
+        {
+            var folder = oldCopyHours is { } hours ? CacheWith(Answer, TimeSpan.FromHours(hours)).Folder : TestDataFolder.Scratch("api");
+            var data = Data(new Answers(), folder);
+
+            var slices = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => data.LoadHeroesAsync())));
+
+            Assert.All(slices, s => Assert.Single(s.Heroes));
+            Assert.Empty(Directory.GetFiles(folder, "*.tmp"));
+            Assert.Single((await Data(new NotFound(), folder).LoadHeroesAsync()).Heroes);
+        }
+    }
+
+    private static HearthpulseData Data(HttpMessageHandler server, string folder) =>
+        new(new HearthpulseApi(new HttpClient(server), "https://api.test/"), folder);
+
+    /// <summary>A handle like the move's: whoever opens the file without sharing writes and deletes is refused (Windows).</summary>
+    private static FileStream Hold(string file) => new(file, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+
     private sealed class Answers : HttpMessageHandler
     {
-        public int Requests { get; private set; }
+        private int _requests;
+
+        public int Requests => _requests;
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Requests++;
+            Interlocked.Increment(ref _requests);
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Answer) });
         }
     }
@@ -68,7 +140,7 @@ public sealed class ApiCacheTests
     {
         var folder = Path.Combine(TestDataFolder.Path, "api-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
-        var file = Path.Combine(folder, "bg-heroes-top_50_percent.json");
+        var file = Path.Combine(folder, CacheFile);
         File.WriteAllText(file, text);
         File.SetLastWriteTimeUtc(file, DateTime.UtcNow - age);
         return (folder, file);

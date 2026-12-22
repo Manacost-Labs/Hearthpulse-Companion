@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Cards;
 using Xunit.Abstractions;
 
@@ -96,13 +97,13 @@ public sealed class CardDbParseTests(ITestOutputHelper output)
     public void Cached_card_data_of_this_machine_matches_the_reference_parser()
     {
         var cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Hearthpulse", "cache");
-        var files = Directory.Exists(cache) ? Directory.GetFiles(cache, "cards.*.json") : [];
+        var files = Directory.Exists(cache) ? Directory.GetFiles(cache, "cards.*.json*") : [];
         foreach (var file in files)
         {
             byte[] bytes;
             try
             {
-                bytes = File.ReadAllBytes(file);
+                bytes = PackedCache.ReadAllBytes(file);
             }
             catch (IOException)
             {

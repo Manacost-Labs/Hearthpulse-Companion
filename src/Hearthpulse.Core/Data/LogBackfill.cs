@@ -88,6 +88,12 @@ public static class LogBackfill
                     continue;
                 }
 
+                // The client writes on after a game, so the log of a saved last game is newer than it at every start.
+                if (!PowerLogGames.AnyAfter(path, start, newest.StartedAt))
+                {
+                    continue;
+                }
+
                 foreach (var record in Parse(path, start, cards, cancellationToken, history.Replays, after: newest.StartedAt, history: history))
                 {
                     if (history.Add(record))

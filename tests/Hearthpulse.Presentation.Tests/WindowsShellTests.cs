@@ -1,4 +1,7 @@
 using System.Runtime.InteropServices;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Threading;
 using Hearthpulse.App.Infrastructure;
 
 namespace Hearthpulse.Presentation.Tests;
@@ -25,4 +28,78 @@ public sealed class WindowsShellTests
         });
         Assert.Equal(primary, Monitors.Of(0));
     }
+
+    [Fact]
+    public void A_right_click_on_the_tray_icon_opens_its_menu_and_a_double_click_the_app()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                ClickTheIcon();
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+            finally
+            {
+                Dispatcher.CurrentDispatcher.InvokeShutdown();
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure is not null)
+        {
+            throw new InvalidOperationException("The tray icon failed", failure);
+        }
+    }
+
+    private static void ClickTheIcon()
+    {
+        const int Callback = 0x0400 + 1024;
+        var seen = new List<string>();
+        ContextMenu? menu = null;
+        using var tray = new TrayIcon("Hearthpulse test", () => seen.Add("open"), () =>
+        {
+            menu = new ContextMenu();
+            menu.Items.Add(new MenuItem { Header = "One" });
+            menu.Opened += (_, _) => seen.Add("menu opened");
+            menu.Closed += (_, _) => seen.Add("menu closed");
+            return menu;
+        });
+
+        PostMessage(tray.Handle, Callback, 1, 0x0203); // WM_LBUTTONDBLCLK
+        PostMessage(tray.Handle, Callback, 1, 0x0205); // WM_RBUTTONUP
+        Pump(TimeSpan.FromMilliseconds(700));
+
+        Assert.Equal(["open", "menu opened"], seen);
+        Assert.True(menu!.IsOpen);
+        var popup = Assert.IsType<HwndSource>(System.Windows.PresentationSource.FromVisual(menu));
+        Assert.True(IsWindowVisible(popup.Handle));
+        menu.IsOpen = false;
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.Equal("menu closed", seen[^1]);
+    }
+
+    private static void Pump(TimeSpan time)
+    {
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer { Interval = time };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            frame.Continue = false;
+        };
+        timer.Start();
+        Dispatcher.PushFrame(frame);
+    }
+
+    [DllImport("user32.dll", EntryPoint = "PostMessageW")]
+    private static extern bool PostMessage(nint window, int message, nint wParam, nint lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(nint window);
 }

@@ -134,10 +134,11 @@ Wait-Until { [Shell]::TrayIcon($tray) -ge 0 } 30 'The icon in the notification a
 Write-Host 'The icon is in the notification area'
 Start-Sleep 6
 $before = @(Get-AppWindow $app.Id | Where-Object Visible).Handle
-[Shell]::PostMessage($tray, 0x0400 + 1024, [IntPtr]1, [IntPtr]0x0205) | Out-Null # a right click on the icon
-Wait-Until { Get-AppWindow $app.Id | Where-Object { $_.Visible -and $_.Width -gt 60 -and $_.Handle -notin $before } } 10 'The tray menu'
+if (-not [Shell]::PostMessage($tray, 0x0400 + 1024, [IntPtr]1, [IntPtr]0x0205)) { throw 'The click did not reach the tray window' } # a right click
 Start-Sleep 1
 Save-Screen 'tray-menu'
+Get-AppWindow $app.Id | Format-Table | Out-String | Write-Host
+Wait-Until { Get-AppWindow $app.Id | Where-Object { $_.Visible -and $_.Width -gt 60 -and $_.Handle -notin $before } } 10 'The tray menu'
 Write-Host 'A right click opens the menu'
 Stop-Process $app -Force; $app.WaitForExit()
 

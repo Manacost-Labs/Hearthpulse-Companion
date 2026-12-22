@@ -56,6 +56,9 @@ internal sealed partial class TrayIcon : IDisposable
         Add();
     }
 
+    /// <summary>The hidden window the icon's clicks arrive at.</summary>
+    internal nint Handle => _window.Handle;
+
     public void SetTip(string tip)
     {
         _tip = tip;

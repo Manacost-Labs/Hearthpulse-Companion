@@ -124,10 +124,11 @@ then along its buttons; Left comes back, Esc closes an open card and then return
 |---|---|---|---|---|
 | Page opened, filled (3 runs) | 237-247 | 214-271 | 537-579 | 355-375 |
 | Mode filter, filled (3 runs) | 133-463 | 73-117 | 391-549 | 192-322 |
-| Scroll, average / p95 of a step (1 run) | 3.9 / 8.3 | 2.9 / 6.4 | 38 / 83 | 28 / 70 |
-| Private memory after the scroll, MB (1 run) | 306 | 310 | 268 | 278 |
+| Scroll, average of a step (WPF 3 runs, Avalonia 2) | 3.9-4.1 | 2.9-3.7 | 36-38 | 28 |
+| Scroll, p95 of a step | 7.6-8.3 | 6.0-6.4 | 78-83 | 70-72 |
+| Private memory after the scroll, MB | 299-306 | 310-332 | 268-282 | 278-281 |
 
-The scroll is still to be measured in three runs on a quiet machine. Avalonia here draws without a GPU: 45 % of a frame
+Avalonia here draws without a GPU: 45 % of a frame
 was the window's backdrop, now kept as a picture (`MainView.axaml`, `ContentPlate`).
 ## Known limits
 

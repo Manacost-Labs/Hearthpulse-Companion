@@ -70,7 +70,7 @@
                                         <Border x:Name="Bar" Height="4" Background="{StaticResource Surface4}" />
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                             <TextBlock x:Name="Number" Text="{Binding Number}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}"
-                                                       Foreground="{StaticResource Muted}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                       Foreground="{StaticResource Muted}" Margin="0,0,4,0" VerticalAlignment="Center" />
                                             <TextBlock x:Name="Name" Text="{Binding Title}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </StackPanel>
@@ -135,7 +135,9 @@
                         <StackPanel>
                             <TextBlock Text="{i:Loc Setup.Layout.Title}" Style="{StaticResource SetupStepTitle}" />
                             <TextBlock Text="{i:Loc Setup.Layout.Text}" Style="{StaticResource SetupStepText}" />
-                            <Button x:Name="ArrangeButton" Style="{StaticResource PrimaryButton}" Content="{i:Loc Settings.Layout.Arrange}" Click="OnArrange" HorizontalAlignment="Left" />
+                            <Button x:Name="ArrangeButton" Style="{StaticResource PrimaryButton}" Click="OnArrange" HorizontalAlignment="Left">
+                                <TextBlock Text="{i:Loc Settings.Layout.Arrange}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
                         </StackPanel>
                         <!-- The art a little taller than the step on both ends, so the splash's light edges fall outside the clip -->
                         <Border Grid.Column="1" Style="{StaticResource ArtPanel}" AutomationProperties.Name="{i:Loc Settings.Overlay.Preview}">

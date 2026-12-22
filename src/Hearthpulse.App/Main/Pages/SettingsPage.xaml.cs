@@ -19,9 +19,12 @@ public partial class SettingsPage : UserControl
     /// <summary>Under this width the sections' list leaves its column and becomes tiles over the open section.</summary>
     private const double NarrowBelow = 800;
 
+    /// <summary>Narrower than this (the smallest window at 120 %) four tiles in a row would cut "Appearance" and "About".</summary>
+    private const double SmallBelow = 620;
+
     private readonly UserControl?[] _tabs = new UserControl?[TabNames.Length];
 
-    private bool? _narrow;
+    private int _columns;
 
     public SettingsPage() => InitializeComponent();
 
@@ -116,20 +119,21 @@ public partial class SettingsPage : UserControl
         }
     }
 
-    private void OnLayoutSize(object sender, SizeChangedEventArgs e) => Arrange(e.NewSize.Width < NarrowBelow);
+    private void OnLayoutSize(object sender, SizeChangedEventArgs e) => Arrange(e.NewSize.Width >= NarrowBelow ? 1 : e.NewSize.Width >= SmallBelow ? 4 : 3);
 
     /// <summary>
     /// Narrow: the section moves to the row under the tiles, so their cell is only as tall as they are and StickyHeader
     /// leaves them in place.
     /// </summary>
-    private void Arrange(bool narrow)
+    private void Arrange(int columns)
     {
-        if (_narrow == narrow)
+        if (_columns == columns)
         {
             return;
         }
 
-        _narrow = narrow;
+        _columns = columns;
+        var narrow = columns > 1;
         NavColumn.Width = narrow ? new GridLength(1, GridUnitType.Star) : new GridLength(208);
         NavColumn.MaxWidth = narrow ? 780 : double.PositiveInfinity;
         GapColumn.Width = new GridLength(narrow ? 0 : 24);
@@ -137,7 +141,7 @@ public partial class SettingsPage : UserControl
         Grid.SetRow(SettingsContent, narrow ? 1 : 0);
         Grid.SetColumn(SettingsContent, narrow ? 0 : 2);
         SettingsContent.Margin = new Thickness(0, narrow ? 16 : 0, 0, 0);
-        SettingsNavList.Columns = narrow ? 4 : 1;
+        SettingsNavList.Columns = columns;
         SettingsNav.SetCompact(SettingsNavList, narrow);
     }
 }

@@ -271,7 +271,7 @@
         <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding IsChecked, ElementName=DeckMore, Converter={StaticResource Vis}}">
             <ItemsControl ItemsSource="{Binding MoreTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,1,25" />
             <!-- Win rate over time + results by game length -->
-            <Grid Margin="0,0,0,24">
+            <Grid Margin="0,0,0,24" i:StackBelow.Width="640">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
                     <ColumnDefinition Width="24" />
@@ -325,8 +325,8 @@
             </Grid>
         </StackPanel>
 
-        <!-- Matchups (the filter) and versions; the main version's list and curve beside them -->
-        <Grid Margin="0,0,0,24">
+        <!-- Matchups (the filter) and versions; the main version's list and curve beside them, under them in a narrow page -->
+        <Grid Margin="0,0,0,24" i:StackBelow.Width="640">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="24" />
@@ -341,7 +341,7 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="68" />
                                     <ColumnDefinition Width="128" />
                                 </Grid.ColumnDefinitions>
                                 <c:SortHeader Text="{i:Loc Deck.Matchups.Opponent}" Column="Name" Sort="{Binding MatchupSort}" HorizontalAlignment="Left" ToolTip="{i:Loc Stats.Table.NameTip}" />
@@ -359,7 +359,7 @@
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="56" />
+                                                    <ColumnDefinition Width="68" />
                                                     <ColumnDefinition Width="128" />
                                                 </Grid.ColumnDefinitions>
                                                 <Border x:Name="Portrait" Width="28" Height="28" Margin="0,0,8,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />

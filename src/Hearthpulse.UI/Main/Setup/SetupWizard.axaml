@@ -132,7 +132,7 @@
                                         <Border Classes="stepBar" Classes.current="{Binding Current}" Classes.done="{Binding Done}" Height="4" />
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                             <TextBlock Classes="stepNumber" Classes.current="{Binding Current}" Text="{Binding Number}" FontFamily="{StaticResource DisplayFont}"
-                                                       FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                       FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,4,0" VerticalAlignment="Center" />
                                             <TextBlock Classes="caption stepName wide" Classes.current="{Binding Current}" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
                                                        VerticalAlignment="Center" />
                                         </StackPanel>
@@ -175,7 +175,9 @@
                         <StackPanel>
                             <TextBlock Text="{i:Loc Setup.Layout.Title}" Classes="stepTitle" AutomationProperties.HeadingLevel="2" />
                             <TextBlock Text="{i:Loc Setup.Layout.Text}" Classes="stepText" />
-                            <Button Name="ArrangeButton" Classes="ghost primary" Content="{i:Loc Settings.Layout.Arrange}" Click="OnArrange" HorizontalAlignment="Left" />
+                            <Button Name="ArrangeButton" Classes="ghost primary" Click="OnArrange" HorizontalAlignment="Left">
+                                <TextBlock Text="{i:Loc Settings.Layout.Arrange}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
                         </StackPanel>
                         <!-- The art a little taller than the step on both ends, so the splash's light edges fall outside the clip -->
                         <Border Grid.Column="1" Classes="artPanel" AutomationProperties.Name="{i:Loc Settings.Overlay.Preview}">

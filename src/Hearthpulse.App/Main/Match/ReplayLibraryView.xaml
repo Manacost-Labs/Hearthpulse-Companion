@@ -411,7 +411,17 @@
                             <ColumnDefinition Width="128" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="1" Text="{i:Loc Library.Table.Game}" Style="{StaticResource TableHead}" />
-                        <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Opponent}" Style="{StaticResource TableHead}" />
+                        <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Opponent}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource TableHead}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=664}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                         <TextBlock Grid.Column="3" Text="{i:Loc Library.Table.Result}" Style="{StaticResource TableHead}" />
                     </Grid>
                 </Border>

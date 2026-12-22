@@ -151,7 +151,7 @@
             <Setter Property="Margin" Value="0,12,0,0" />
         </Style>
         <!-- Stacked in compact, the deck list's card keeps the page's 24 between cards -->
-        <Style Selector="m|MainView.compact Grid.deckColumns > :is(Control).statsRight">
+        <Style Selector="m|MainView.compact Grid.deckColumns > :is(Control).statsRight, Grid.deckColumns.tight > :is(Control).statsRight">
             <Setter Property="Margin" Value="0,24,0,0" />
         </Style>
         <Style Selector="Border.row.selected">
@@ -249,7 +249,7 @@
         <StackPanel IsVisible="{Binding #DeckMore.IsChecked}" i:Motion.RevealOnShow="True">
             <ItemsControl ItemsSource="{Binding MoreTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,25" />
             <!-- Win rate over time + results by game length -->
-            <Grid Classes="deckColumns" Margin="0,0,0,24" RowDefinitions="Auto,Auto">
+            <Grid Classes="deckColumns" i:Tight.Below="640" Margin="0,0,0,24" RowDefinitions="Auto,Auto">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
                     <ColumnDefinition Width="24" />
@@ -300,7 +300,7 @@
         </StackPanel>
 
         <!-- Matchups (the filter) and versions; the main version's list and curve beside them -->
-        <Grid Classes="deckColumns" Margin="0,0,0,24" RowDefinitions="Auto,Auto">
+        <Grid Classes="deckColumns" i:Tight.Below="640" Margin="0,0,0,24" RowDefinitions="Auto,Auto">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="24" />
@@ -316,7 +316,7 @@
                                 <!-- The win rate's column is as wide as the rows' (bar and value; the value alone in compact), so the heads sit over their columns -->
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="68" />
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="MatchupWin" />
                                 </Grid.ColumnDefinitions>
                                 <c:SortHeader Text="{i:Loc Deck.Matchups.Opponent}" Column="Name" Sort="{Binding MatchupSort}" HorizontalAlignment="Left"
@@ -337,7 +337,7 @@
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="56" />
+                                                    <ColumnDefinition Width="68" />
                                                     <ColumnDefinition Width="Auto" SharedSizeGroup="MatchupWin" />
                                                 </Grid.ColumnDefinitions>
                                                 <Border Width="28" Height="28" CornerRadius="14" Margin="0,0,8,0" Background="{StaticResource Surface4}" ClipToBounds="True"

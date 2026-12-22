@@ -296,8 +296,9 @@
         <StackPanel Margin="40,0,40,120">
             <c:PageBanner x:Name="Banner" Title="{i:Loc CollectionPage.Title}" Subtitle="{i:Loc Banner.Collection.Subtitle}" Margin="0,0,0,24" />
 
-            <!-- The tabs; the set filter on their right (on Expansions only: the cards have it among their filters) -->
-            <Grid Margin="0,0,0,16">
+            <!-- The tabs; the set filter on their right, under them in a narrow page (on Expansions only: the cards have it among
+                 their filters) -->
+            <Grid Margin="0,0,0,16" i:StackBelow.Width="660" i:StackBelow.Gap="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -316,7 +317,7 @@
                                      IsChecked="{Binding CollectionTabBacks}" ToolTip="{i:Loc CollectionPage.Tab.BacksTip}" />
                     </StackPanel>
                 </Border>
-                <Border x:Name="SetFilter" Grid.Column="1" Margin="16,0,0,0" Style="{StaticResource SegmentBar}" ToolTip="{i:Loc CollectionPage.Filter.Tip}"
+                <Border x:Name="SetFilter" Grid.Column="1" Margin="16,0,0,0" HorizontalAlignment="Left" Style="{StaticResource SegmentBar}" ToolTip="{i:Loc CollectionPage.Filter.Tip}"
                         Visibility="{Binding CollectionFilterShown, Converter={StaticResource Vis}}">
                     <StackPanel Orientation="Horizontal">
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc CollectionPage.Filter.Standard}" GroupName="CollectionFilter" IsChecked="{Binding CollectionFilterStandard}" />

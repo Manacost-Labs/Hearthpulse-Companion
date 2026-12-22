@@ -197,6 +197,9 @@ Buttons are rounded rectangles (r8), never stretched ovals; icon buttons stay ci
   (one of two cards side by side at 1040 is as narrow as compact) goes by its own width: `i:Tight.Below="<px>"`
   (`Infrastructure/Tight.cs`) gives the element the class `tight` while it is narrower (recent games, deck rows, group
   rows, the `Grid.statsPair` pairs of cards).
+- The smallest window is 1040x660 with the interface at up to 120 % (a page 530 wide): `NarrowWindowTests` and
+  `NarrowWindowAvaloniaTests` walk every page but Home there and fail on a cut word of ours. WPF pairs of cards stack by
+  `i:StackBelow.Width="<px>"` (`Infrastructure/StackBelow.cs`), Avalonia's by `i:Tight.Below`.
 - Overlay: laid out on a 1080-unit-high reference surface and scaled to the game client (`ReferenceHeight = 1080` in
   `OverlayWindow.xaml.cs` and `OverlayView.axaml.cs`).
 

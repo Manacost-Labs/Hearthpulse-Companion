@@ -118,7 +118,7 @@
                         </TextBlock>
                     </StackPanel>
                     <StackPanel Grid.Column="4" Margin="16,0,0,0" ToolTip="{i:Loc Stats.Bg.PlacementDistributionTip}">
-                        <TextBlock Text="{i:Loc Stats.Bg.PlacementDistribution}" Style="{StaticResource StatsHead}" />
+                        <TextBlock Text="{i:Loc Stats.Bg.PlacementDistribution}" Style="{StaticResource StatsHead}" TextWrapping="Wrap" />
                         <TextBlock Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}">
                             <Run Text="{i:Loc Stats.You}" Foreground="{StaticResource Accent}" /><Run Text="{i:Loc Stats.VsSeparator}" /><Run Text="{i:Loc Stats.Global}" />
                         </TextBlock>

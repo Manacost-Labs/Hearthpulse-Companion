@@ -17,6 +17,16 @@
     <Style Selector="TextBlock.turnLabel">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
     </Style>
+    <!-- A side's hand or board: always one row; a full one shrinks to the table's width instead of wrapping -->
+    <Style Selector="ItemsControl.tableRow">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ItemsControl">
+                <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+                    <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
+    </Style>
     <Style Selector="TextBlock.replaced">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
     </Style>
@@ -193,7 +203,7 @@
     <Style Selector="Border.bgBadge">
         <Setter Property="Width" Value="20" />
         <Setter Property="Height" Value="20" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Background" Value="{StaticResource Surface3}" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="HorizontalAlignment" Value="Right" />
@@ -297,7 +307,7 @@
     <Style Selector="Panel.mark Border.badge">
         <Setter Property="Width" Value="20" />
         <Setter Property="Height" Value="20" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="CornerRadius" Value="10" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="Background" Value="{StaticResource Surface3}" />
         <Setter Property="BorderThickness" Value="1" />

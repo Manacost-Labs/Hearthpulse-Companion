@@ -186,7 +186,7 @@
                                 AutomationProperties.LiveSetting="Polite" Visibility="{Binding AchievementsEmptyShown, Converter={StaticResource Vis}}" />
             </DockPanel>
             <Button x:Name="RetryAchievementsButton" Style="{StaticResource GhostButton}" Content="{i:Loc Achievements.Retry}" Command="{Binding RetryAchievements}"
-                    HorizontalAlignment="Center" Margin="0,8,0,0" Visibility="{Binding AchievementsFailed, Converter={StaticResource Vis}}" />
+                    HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="{Binding AchievementsFailed, Converter={StaticResource Vis}}" />
 
             <StackPanel x:Name="AchievementsContent" i:Motion.RevealOnShow="True" Visibility="{Binding AchievementsShown, Converter={StaticResource Vis}}">
                 <Border x:Name="SummaryCard" Style="{StaticResource Card}" Margin="0,0,0,24">
@@ -283,13 +283,10 @@
                             </Border>
                             <Grid Grid.Column="2" VerticalAlignment="Center">
                                 <TextBox x:Name="SearchBox" Text="{Binding AchievementSearch, UpdateSourceTrigger=PropertyChanged}"
-                                         Padding="32,4,32,4" Height="32" VerticalContentAlignment="Center"
+                                         Padding="32,0,32,0" Height="32" VerticalContentAlignment="Center" Tag="{i:Loc Achievements.Search.Placeholder}"
                                          AutomationProperties.Name="{i:Loc Achievements.Search.Label}" PreviewKeyDown="OnSearchKey" />
                                 <TextBlock Text="&#xF0349;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Muted}"
                                            Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False" />
-                                <TextBlock Text="{i:Loc Achievements.Search.Placeholder}" Style="{StaticResource Caption}" Margin="32,0,32,0"
-                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
-                                           Visibility="{Binding Text, ElementName=SearchBox, Converter={StaticResource Vis}, ConverterParameter=!}" />
                                 <Button Style="{StaticResource IconButton}" Width="28" Height="28" Content="&#xF0156;" HorizontalAlignment="Right" Margin="0,0,2,0"
                                         Command="{Binding ClearAchievementSearch}" ToolTip="{i:Loc Achievements.Search.Clear}"
                                         AutomationProperties.Name="{i:Loc Achievements.Search.Clear}"

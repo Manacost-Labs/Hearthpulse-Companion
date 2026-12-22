@@ -58,7 +58,7 @@ public sealed partial class DeckDetailsViewModel
             new StatTile(Loc.T("Deck.Tile.Games"), summary.Record.Games.ToString("N0", CultureInfo.CurrentCulture),
                 all.Count != games.Count ? Loc.F("Deck.Tile.GamesOf", all.Count) : string.Empty),
             new StatTile(Loc.T("Deck.Tile.AvgGame"), summary.AverageDuration is { } avg ? Loc.F("Deck.Minutes", avg.TotalMinutes) : "—",
-                summary.AverageTurns is { } turns ? Loc.F("Deck.Tile.AvgTurns", turns) : "—"),
+                summary.AverageTurns is { } turns ? Loc.F("Deck.Tile.AvgTurns", turns) : string.Empty),
         ];
         if (archetype is not null && deckRate is { } rate)
         {
@@ -338,7 +338,7 @@ public sealed partial class DeckDetailsViewModel
 
     private static string GameDetail(GameRecord g) => string.Join(" · ", new[]
     {
-        Loc.P("Deck.Game.Turns", g.Turns),
+        g.Turns > 0 ? Loc.P("Deck.Game.Turns", g.Turns) : null,
         g.Duration > TimeSpan.Zero ? Loc.F("Deck.Minutes", g.Duration.TotalMinutes) : null,
         g.WentFirst switch { true => Loc.T("Deck.Game.WentFirst"), false => Loc.T("Deck.Game.OnCoin"), _ => null },
         Core.Memory.RankInfo.Localize(g.Rank),

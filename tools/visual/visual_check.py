@@ -71,7 +71,12 @@ THEMES = {
     "Shadow": ["main-overview", "main-settings", "overlay-counters-16x9"],
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
-PENDING: dict[str, str] = {}
+PENDING: dict[str, str] = {
+    "main-standard": "even deck rows with separators, whole tile captions",
+    "main-history": "tab count in the tab's colour, heads over their columns",
+    "main-settings": "readable search hint, even card notes",
+    "overlay-odds-16x9": "line heights of the odds panel",
+}
 # Areas left out of the comparison (left, top, right, bottom), by scene prefix: the app version under the sidebar
 # changes with every release.
 MASKS = {

@@ -228,7 +228,7 @@ public sealed partial class MainViewModel
                 parts.Add(Loc.P("Brawl.Decks.Cards", deck.CardCount));
             }
 
-            rows.Add(new BrawlDeckRow(title, string.Join(" · ", parts), hero, deck.Code)
+            rows.Add(new BrawlDeckRow(title, Capital(string.Join(" · ", parts)), hero, deck.Code)
             {
                 Copied = string.Equals(deck.Code, _copiedBrawlDeckCode, StringComparison.Ordinal),
             });
@@ -266,7 +266,7 @@ public sealed partial class MainViewModel
                     parts.Add(Loc.P("Stats.Games", deck.Games));
                 }
 
-                rows.Add(new BrawlDeckRow(title, string.Join(" · ", parts), hero, deck.Code)
+                rows.Add(new BrawlDeckRow(title, Capital(string.Join(" · ", parts)), hero, deck.Code)
                 {
                     Copied = string.Equals(deck.Code, _copiedBrawlDeckCode, StringComparison.Ordinal),
                 });

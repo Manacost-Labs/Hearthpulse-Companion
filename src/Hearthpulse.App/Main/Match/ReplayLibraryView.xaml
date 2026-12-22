@@ -60,6 +60,9 @@
             </ItemsPanelTemplate>
 
             <i:BoardFit x:Key="BoardFit" />
+            <!-- A view under 664 (the minimum window at an interface size over 100 %) has no room for the opponent's
+                 column: it goes, as in Avalonia's compact (the small portrait and its tooltip stay) -->
+            <i:WidthBelow x:Key="WidthBelow" />
 
             <!-- The final board as its room shows it: whole minions, then "+N" naming the rest in its tooltip -->
             <DataTemplate x:Key="BoardRow" DataType="{x:Type mt:LibraryBoardView}">
@@ -156,7 +159,7 @@
                             <Grid Visibility="{Binding IsBattlegrounds, Converter={StaticResource Vis}}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="56" />
-                                    <ColumnDefinition Width="244" />
+                                    <ColumnDefinition Width="1000*" MaxWidth="244" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="150" />
                                     <ColumnDefinition Width="128" />
@@ -204,7 +207,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="56" />
                                     <ColumnDefinition Width="3*" />
-                                    <ColumnDefinition Width="2*" MinWidth="160" />
+                                    <ColumnDefinition x:Name="OpponentColumn" Width="2*" MinWidth="160" />
                                     <ColumnDefinition Width="150" />
                                     <ColumnDefinition Width="128" />
                                 </Grid.ColumnDefinitions>
@@ -218,7 +221,7 @@
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
                                     <TextBlock Text="{Binding Caption}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Caption}" />
                                 </StackPanel>
-                                <DockPanel Grid.Column="2" Width="148" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding OpponentTip}">
+                                <DockPanel x:Name="Opponent" Grid.Column="2" Width="148" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding OpponentTip}">
                                     <Border DockPanel.Dock="Left" Width="20" Height="20" Style="{StaticResource StatsPortrait}" Margin="0,0,8,0" VerticalAlignment="Center"
                                             i:CardArt.Portrait="{Binding OpponentHeroCardId}" Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}" />
                                     <StackPanel VerticalAlignment="Center">
@@ -250,6 +253,13 @@
                         </StackPanel>
                     </Border>
                 </Button>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=664}" Value="True">
+                        <Setter TargetName="OpponentColumn" Property="Width" Value="0" />
+                        <Setter TargetName="OpponentColumn" Property="MinWidth" Value="0" />
+                        <Setter TargetName="Opponent" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
             </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -291,19 +301,19 @@
                     <RadioButton Style="{StaticResource Tab}" GroupName="Library" IsChecked="{Binding IsRecent, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Recent">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Recent}" />
-                            <TextBlock Text="{Binding RecentCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
+                            <TextBlock Text="{Binding RecentCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource Tab}" GroupName="Library" IsChecked="{Binding IsSaved, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Saved">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Saved}" />
-                            <TextBlock Text="{Binding SavedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
+                            <TextBlock Text="{Binding SavedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource Tab}" GroupName="Library" IsChecked="{Binding IsImported, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Imported">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Imported}" />
-                            <TextBlock Text="{Binding ImportedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
+                            <TextBlock Text="{Binding ImportedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
                 </WrapPanel>
@@ -318,14 +328,10 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Grid VerticalAlignment="Center">
-                <!-- The theme's text box applies Padding twice (frame and text view): 17,4,15,4 reads as 34 left, 30 right -->
-                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Height="32" VerticalContentAlignment="Center" Padding="16,0,16,0" ToolTip="{i:Loc Library.Search.Tip}"
+                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Height="32" VerticalContentAlignment="Center" Padding="32,0,32,0" Tag="{i:Loc Library.Search.Placeholder}" ToolTip="{i:Loc Library.Search.Tip}"
                          AutomationProperties.Name="{i:Loc Library.Search.Name}" PreviewKeyDown="OnSearchKey" />
                 <TextBlock Text="&#xF0349;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Margin="12,0,0,0"
                            HorizontalAlignment="Left" IsHitTestVisible="False" />
-                <TextBlock Text="{i:Loc Library.Search.Placeholder}" Foreground="{StaticResource Faint}" Margin="32,0,32,0" VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
-                           Visibility="{Binding Search, Converter={StaticResource Vis}, ConverterParameter=!}" />
                 <Button Style="{StaticResource IconButton}" Content="&#xF0156;" Width="26" Height="26" FontSize="{StaticResource FontSizeLead}" Focusable="False" HorizontalAlignment="Right"
                         Margin="0,0,4,0" Click="OnClearSearchText" ToolTip="{i:Loc Library.Search.ClearTip}"
                         AutomationProperties.Name="{i:Loc Library.Search.ClearTip}" Visibility="{Binding Search, Converter={StaticResource Vis}}" />
@@ -375,11 +381,25 @@
                 <!-- The column heads (the shared TableHeadRow) on the rows' columns: the game, the opponent (the Constructed
                      rows' column), then result and date -->
                 <Border Style="{StaticResource TableHeadRow}" Visibility="{Binding IsEmpty, Converter={StaticResource Vis}, ConverterParameter=!}">
-                    <Grid>
+                    <!-- The rows stand inside the list's frame (2) and beside its scroll bar (6) -->
+                    <Grid Margin="2,0,8,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="56" />
                             <ColumnDefinition Width="3*" />
-                            <ColumnDefinition Width="2*" MinWidth="160" />
+                            <ColumnDefinition>
+                                <ColumnDefinition.Style>
+                                    <Style TargetType="ColumnDefinition">
+                                        <Setter Property="Width" Value="2*" />
+                                        <Setter Property="MinWidth" Value="160" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=664}" Value="True">
+                                                <Setter Property="Width" Value="0" />
+                                                <Setter Property="MinWidth" Value="0" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ColumnDefinition.Style>
+                            </ColumnDefinition>
                             <ColumnDefinition Width="150" />
                             <ColumnDefinition Width="128" />
                         </Grid.ColumnDefinitions>

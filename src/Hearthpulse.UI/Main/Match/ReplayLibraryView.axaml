@@ -252,6 +252,24 @@
             <Setter Property="Width" Value="128" />
             <Setter Property="HorizontalContentAlignment" Value="Right" />
         </Style>
+        <!-- A view under 664 (a window near 1040 at an interface size over 100 %): the opponent column and the chips go as in
+             compact, the result and the buttons keep their columns -->
+        <Style Selector="Grid.libraryView.tight :is(Panel).wide">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid.libraryView.tight TextBlock.opponentHead">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid.libraryView.tight TextBlock.gameHead">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid.libraryView.tight StackPanel.ctName">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid.libraryView.tight StackPanel.bgName">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
         <!-- Compact (< 900): the opponent column and the Battlegrounds chips go (the opponent stays as the small portrait
              with its tooltip, the hero powers on the match page) -->
         <Style Selector="m|MainView.compact :is(Panel).wide">
@@ -317,7 +335,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*">
+    <Grid Classes="libraryView" i:Tight.Below="664" RowDefinitions="Auto,Auto,Auto,*">
         <!-- The tabs on the left, the folder, Export and Import on their right as in WPF (d2); a narrow view puts the
              buttons on a line of their own, still on the right -->
         <c:TabRowPanel Name="LibraryHead" Margin="0,0,0,8">
@@ -326,19 +344,19 @@
                     <RadioButton Classes="segment" GroupName="Library" IsChecked="{Binding IsRecent, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Recent">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Recent}" />
-                            <TextBlock Text="{Binding RecentCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
+                            <TextBlock Text="{Binding RecentCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Classes="segment" GroupName="Library" IsChecked="{Binding IsSaved, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Saved">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Saved}" />
-                            <TextBlock Text="{Binding SavedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
+                            <TextBlock Text="{Binding SavedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Classes="segment" GroupName="Library" IsChecked="{Binding IsImported, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Imported">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Imported}" />
-                            <TextBlock Text="{Binding ImportedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
+                            <TextBlock Text="{Binding ImportedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
                 </WrapPanel>
@@ -407,7 +425,7 @@
                 <TextBlock Text="{Binding BatchText}" TextWrapping="Wrap" Classes="caption batchQuestion" VerticalAlignment="Center" />
                 <StackPanel Classes="batchActions" Orientation="Horizontal">
                     <Button Classes="ghost" Command="{Binding CancelBatch}" Content="{i:Loc Library.ConfirmNo}" Height="32" Margin="8,0,0,0" />
-                    <Button Classes="primary" Command="{Binding ConfirmBatch}" Content="{i:Loc Library.Batch.Confirm}"
+                    <Button Classes="ghost primary" Command="{Binding ConfirmBatch}" Content="{i:Loc Library.Batch.Confirm}"
                             IsVisible="{Binding ConfirmingBatch}" Height="32" Margin="8,0,0,0" />
                 </StackPanel>
             </Grid>
@@ -437,8 +455,8 @@
                                 <ColumnDefinition Width="150" />
                                 <ColumnDefinition Width="128" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="1" Text="{i:Loc Library.Table.Game}" Classes="tableHead" />
-                            <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Opponent}" Classes="tableHead wide" />
+                            <TextBlock Grid.Column="1" Text="{i:Loc Library.Table.Game}" Classes="tableHead gameHead" />
+                            <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Opponent}" Classes="tableHead wide opponentHead" />
                             <TextBlock Grid.Column="3" Text="{i:Loc Library.Table.Result}" Classes="tableHead wide" />
                         </Grid>
                     </Border>

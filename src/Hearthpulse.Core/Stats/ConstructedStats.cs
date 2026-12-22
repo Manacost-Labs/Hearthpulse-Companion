@@ -53,7 +53,7 @@ public static class ConstructedStats
         return new ConstructedSummary(
             WinLoss.Of(games),
             StatsFilter.TimePlayed(games),
-            games.Count > 0 ? games.Average(g => g.Turns) : null,
+            games.Where(g => g.Turns > 0).Select(g => (double?)g.Turns).Average(),
             timed.Count > 0 ? TimeSpan.FromTicks((long)timed.Average(g => g.Duration.Ticks)) : null,
             ranks.Count > 0 ? ranks[^1].Label : null,
             best?.Label,

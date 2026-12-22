@@ -10,12 +10,10 @@
     </UserControl.Resources>
     <StackPanel>
         <Grid Margin="0,0,0,16">
-            <TextBox x:Name="Query" Text="{Binding SettingsQuery, UpdateSourceTrigger=PropertyChanged, Delay=120}" Padding="24,6,40,6" Height="32" MinWidth="320"
+            <TextBox x:Name="Query" Text="{Binding SettingsQuery, UpdateSourceTrigger=PropertyChanged, Delay=120}" Padding="40,0,40,0" Height="32" VerticalContentAlignment="Center" Tag="{i:Loc Settings.Search.Placeholder}" MinWidth="320"
                      AutomationProperties.Name="{i:Loc Settings.Search.Name}" PreviewKeyDown="OnQueryKey" />
             <TextBlock Text="&#xF0349;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Muted}"
                        Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" />
-            <TextBlock Text="{i:Loc Settings.Search.Placeholder}" Style="{StaticResource Caption}" Margin="40,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                       Visibility="{Binding Text, ElementName=Query, Converter={StaticResource Vis}, ConverterParameter=!}" />
             <Button Style="{StaticResource IconButton}" Width="28" Height="28" Content="&#xF0156;" HorizontalAlignment="Right" Margin="0,0,4,0"
                     Command="{Binding ClearSettingsQuery}" ToolTip="{i:Loc Settings.Search.Clear}" AutomationProperties.Name="{i:Loc Settings.Search.Clear}"
                     Visibility="{Binding SettingsSearching, Converter={StaticResource Vis}}" />

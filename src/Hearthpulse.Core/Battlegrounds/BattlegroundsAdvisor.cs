@@ -136,7 +136,7 @@ public sealed partial class BattlegroundsAdvisor
             FreezeAdvice = FreezeTip(view, shop, target),
             Pairs = pairs,
             ShopPlan = plan,
-            MetaSource = $"{meta.Source} · {percentile} · {meta.Updated.ToString("dd MMM HH:mm", Loc.DateCulture)}"
+            MetaSource = $"{meta.Source} · {percentile} · {meta.Updated.ToString("d MMM HH:mm", Loc.DateCulture)}"
                 + (meta.SharedGames > 0 ? " · " + Loc.P("Core.Bg.SharedGames", meta.SharedGames) : string.Empty),
             // What is left today, or why the pool's numbers are missing (empty for a subscriber or without limits).
             UsageNote = Limited(meta) && Usage!.Note(Accounts.UsageGate.BgPoolStats) is { Length: > 0 } note ? note : null,

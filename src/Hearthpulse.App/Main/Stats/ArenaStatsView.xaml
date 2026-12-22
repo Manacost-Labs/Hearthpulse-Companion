@@ -48,15 +48,12 @@
                         <TextBlock Text="{i:Loc Stats.Arena.Rewards.Gold}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <Grid>
-                        <TextBox x:Name="GoldBox" Text="{Binding Gold, UpdateSourceTrigger=PropertyChanged}" Padding="4,4" TextAlignment="Right" MaxLength="5"
+                        <TextBox x:Name="GoldBox" Text="{Binding Gold, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" Tag="0" TextAlignment="Right" MaxLength="5"
                                  AutomationProperties.Name="{i:Loc Stats.Arena.Rewards.Gold}" Loaded="FocusOnLoad">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Return" Command="{Binding Save}" />
                             </TextBox.InputBindings>
                         </TextBox>
-                        <!-- Empty means 0 -->
-                        <TextBlock Text="0" Foreground="{StaticResource Faint}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False"
-                                   Visibility="{Binding Gold, Converter={StaticResource Vis}, ConverterParameter=!}" />
                     </Grid>
                 </StackPanel>
                 <StackPanel Margin="0,0,8,8" ToolTip="{i:Loc Stats.Arena.Rewards.DustTip}">
@@ -65,15 +62,12 @@
                         <TextBlock Text="{i:Loc Stats.Arena.Rewards.Dust}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <Grid>
-                        <TextBox x:Name="DustBox" Text="{Binding Dust, UpdateSourceTrigger=PropertyChanged}" Padding="4,4" TextAlignment="Right" MaxLength="5"
+                        <TextBox x:Name="DustBox" Text="{Binding Dust, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" Tag="0" TextAlignment="Right" MaxLength="5"
                                  AutomationProperties.Name="{i:Loc Stats.Arena.Rewards.Dust}">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Return" Command="{Binding Save}" />
                             </TextBox.InputBindings>
                         </TextBox>
-                        <!-- Empty means 0 -->
-                        <TextBlock Text="0" Foreground="{StaticResource Faint}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False"
-                                   Visibility="{Binding Dust, Converter={StaticResource Vis}, ConverterParameter=!}" />
                     </Grid>
                 </StackPanel>
                 <StackPanel Margin="0,0,8,8" ToolTip="{i:Loc Stats.Arena.Rewards.PacksTip}">
@@ -82,15 +76,12 @@
                         <TextBlock Text="{i:Loc Stats.Arena.Rewards.Packs}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <Grid>
-                        <TextBox x:Name="PacksBox" Text="{Binding Packs, UpdateSourceTrigger=PropertyChanged}" Padding="4,4" TextAlignment="Right" MaxLength="5"
+                        <TextBox x:Name="PacksBox" Text="{Binding Packs, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" Tag="0" TextAlignment="Right" MaxLength="5"
                                  AutomationProperties.Name="{i:Loc Stats.Arena.Rewards.Packs}">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Return" Command="{Binding Save}" />
                             </TextBox.InputBindings>
                         </TextBox>
-                        <!-- Empty means 0 -->
-                        <TextBlock Text="0" Foreground="{StaticResource Faint}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False"
-                                   Visibility="{Binding Packs, Converter={StaticResource Vis}, ConverterParameter=!}" />
                     </Grid>
                 </StackPanel>
                 <StackPanel Margin="0,0,8,8" ToolTip="{i:Loc Stats.Arena.Rewards.TicketsTip}">
@@ -99,15 +90,12 @@
                         <TextBlock Text="{i:Loc Stats.Arena.Rewards.Tickets}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <Grid>
-                        <TextBox x:Name="TicketsBox" Text="{Binding Tickets, UpdateSourceTrigger=PropertyChanged}" Padding="4,4" TextAlignment="Right" MaxLength="5"
+                        <TextBox x:Name="TicketsBox" Text="{Binding Tickets, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" Tag="0" TextAlignment="Right" MaxLength="5"
                                  AutomationProperties.Name="{i:Loc Stats.Arena.Rewards.Tickets}">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Return" Command="{Binding Save}" />
                             </TextBox.InputBindings>
                         </TextBox>
-                        <!-- Empty means 0 -->
-                        <TextBlock Text="0" Foreground="{StaticResource Faint}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False"
-                                   Visibility="{Binding Tickets, Converter={StaticResource Vis}, ConverterParameter=!}" />
                     </Grid>
                 </StackPanel>
                 <StackPanel Margin="0,0,8,8" ToolTip="{i:Loc Stats.Arena.Rewards.CardsTip}">
@@ -116,15 +104,12 @@
                         <TextBlock Text="{i:Loc Stats.Arena.Rewards.Cards}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <Grid>
-                        <TextBox x:Name="CardsBox" Text="{Binding Cards, UpdateSourceTrigger=PropertyChanged}" Padding="4,4" TextAlignment="Right" MaxLength="5"
+                        <TextBox x:Name="CardsBox" Text="{Binding Cards, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" Tag="0" TextAlignment="Right" MaxLength="5"
                                  AutomationProperties.Name="{i:Loc Stats.Arena.Rewards.Cards}">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Return" Command="{Binding Save}" />
                             </TextBox.InputBindings>
                         </TextBox>
-                        <!-- Empty means 0 -->
-                        <TextBlock Text="0" Foreground="{StaticResource Faint}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False"
-                                   Visibility="{Binding Cards, Converter={StaticResource Vis}, ConverterParameter=!}" />
                     </Grid>
                 </StackPanel>
                     </UniformGrid>

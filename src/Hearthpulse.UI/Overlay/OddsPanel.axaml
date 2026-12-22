@@ -33,7 +33,7 @@
         </Style>
         <Style Selector="TextBlock.line">
             <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
-            <Setter Property="LineHeight" Value="14" />
+            <Setter Property="LineHeight" Value="16" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="FontFeatures">
                 <FontFeatureCollection>
@@ -60,7 +60,7 @@
             <Setter Property="ToolTip.ShowDelay" Value="250" />
         </Style>
         <Style Selector="Grid.details">
-            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="Margin" Value="0,2,0,0" />
         </Style>
         <!-- The compact panel keeps the top row and swaps the worded bottom row for the strip; the red top bar stays -->
         <Style Selector="o|MovablePanel.compact Grid.details">
@@ -148,7 +148,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                <TextBlock x:Name="TieLine" Grid.Column="1" Text="{Binding OddsTieShare}" Classes="line" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" Margin="8,0" />
+                <TextBlock x:Name="TieLine" Grid.Column="1" Text="{Binding OddsTieShare}" Classes="line" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" Margin="4,0" />
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <TextBlock Text="{Binding OddsLossLine}" ToolTip.Tip="{Binding OddsDamageLossTip}" Classes="line damage" Foreground="{StaticResource Negative}" />
                     <Border x:Name="TakenCap" Classes="mark" ToolTip.Tip="{Binding OddsNote}" AutomationProperties.Name="{Binding OddsNote}" o:OverlayHit.Interactive="True"

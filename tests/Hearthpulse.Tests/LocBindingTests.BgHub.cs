@@ -128,11 +128,11 @@ public sealed partial class LocBindingTests
 
     /// <summary>
     /// Every shown text, icon and button under <paramref name="root"/> ends at the tab's content edge: the card's right
-    /// border (1) and the tab's padding (12) stay clear.
+    /// border (1) and the tab's padding (12) stay clear, but for a scroll bar, which runs in that padding beside the text.
     /// </summary>
     private static void InsideTab(Border card, Control root)
     {
-        var shown = root.GetVisualDescendants().OfType<Control>().Where(e => e is TextBlock or BgIcon or Button && e.IsEffectivelyVisible).ToList();
+        var shown = root.GetVisualDescendants().OfType<Control>().Where(e => e is TextBlock or BgIcon or Button && e.IsEffectivelyVisible && !InScrollBar(e)).ToList();
         Assert.NotEmpty(shown);
         foreach (var e in shown)
         {
@@ -140,6 +140,8 @@ public sealed partial class LocBindingTests
             Assert.True(right <= card.Bounds.Width - 13 + 0.5, $"{e.GetType().Name} {(e as TextBlock)?.Text} ends at {right}");
         }
     }
+
+    private static bool InScrollBar(Visual e) => e.GetVisualAncestors().OfType<Avalonia.Controls.Primitives.ScrollBar>().Any();
 
     private static void BgHubToggles()
     {

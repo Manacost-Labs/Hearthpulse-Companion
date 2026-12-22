@@ -63,21 +63,14 @@
             </Grid>
             <Grid Grid.Row="3">
                 <TextBox x:Name="MessageInput" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                         MinHeight="96" MaxHeight="240" VerticalContentAlignment="Top" MaxLength="{x:Static d:FeedbackMessage.MaxMessage}" IsEnabled="{Binding CanEdit}"
+                         MinHeight="96" MaxHeight="240" VerticalContentAlignment="Top" Tag="{Binding MessageHint}" MaxLength="{x:Static d:FeedbackMessage.MaxMessage}" IsEnabled="{Binding CanEdit}"
                          AutomationProperties.Name="{i:Loc Feedback.Message}" AutomationProperties.HelpText="{Binding MessageHint}" />
-                <!-- The theme's text box applies Padding twice (frame and text view): typed text starts 27 px in and 13 px down, and so do the hints -->
-                <TextBlock x:Name="MessageHintLine" Text="{Binding MessageHint}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="27,13,27,0"
-                           VerticalAlignment="Top" IsHitTestVisible="False"
-                           Visibility="{Binding Text, ElementName=MessageInput, Converter={StaticResource Vis}, ConverterParameter=!}" />
             </Grid>
 
             <TextBlock Grid.Row="4" Text="{i:Loc Feedback.Contact}" Style="{StaticResource SettingGroup}" Margin="0,16,0,8" />
             <Grid Grid.Row="5">
                 <TextBox x:Name="ContactInput" Text="{Binding Contact, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static d:FeedbackMessage.MaxContact}" IsEnabled="{Binding CanEdit}"
-                         AutomationProperties.Name="{i:Loc Feedback.Contact}" AutomationProperties.HelpText="{i:Loc Feedback.ContactHint}" />
-                <TextBlock Text="{i:Loc Feedback.ContactHint}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" Margin="27,0,27,0" VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
-                           Visibility="{Binding Text, ElementName=ContactInput, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                         VerticalContentAlignment="Center" Tag="{i:Loc Feedback.ContactHint}" AutomationProperties.Name="{i:Loc Feedback.Contact}" AutomationProperties.HelpText="{i:Loc Feedback.ContactHint}" />
             </Grid>
 
             <CheckBox x:Name="AttachSwitch" Grid.Row="6" Style="{StaticResource Switch}" Content="{i:Loc Feedback.Attach}" IsChecked="{Binding AttachDiagnostics}" IsEnabled="{Binding CanEdit}"

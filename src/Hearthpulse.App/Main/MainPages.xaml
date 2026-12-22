@@ -148,17 +148,15 @@
                 Content="{Binding}" ContentTemplate="{StaticResource GameRowTemplate}" ToolTip="{i:Loc Match.View.OpenTip}" />
     </DataTemplate>
 
-    <!-- Theme picker: each theme is a small window in its own colours - its backdrop and motif, a sidebar whose first
+    <!-- Theme picker: each theme is a small window in its own colours - its backdrop, a sidebar whose first
          item is lit, a page plate with a title line, a button in its accent and a gem of its second accent. Short enough
          that two rows with their names fit the setup wizard's look step.
          The Avalonia twin is the ThemeTile template in MainView.axaml. -->
     <DataTemplate x:Key="ThemeTile" DataType="{x:Type m:ThemeChoice}">
-        <Border x:Name="Tile" Width="132" CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}" BorderBrush="{StaticResource Border}"
+        <Border x:Name="Tile" Width="131" CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}" BorderBrush="{StaticResource Border}"
                 BorderThickness="1.5" Padding="8,6" SnapsToDevicePixels="True">
             <StackPanel>
                 <Grid Height="52" ClipToBounds="True">
-                    <Path Data="{Binding Motif}" Stretch="Uniform" Width="70" Height="70" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                          Margin="0,0,-18,-20" Stroke="{Binding Accent}" StrokeThickness="1" Opacity="0.3" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="26" />

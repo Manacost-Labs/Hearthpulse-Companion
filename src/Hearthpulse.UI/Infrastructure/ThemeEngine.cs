@@ -238,7 +238,7 @@ public static class ThemeEngine
     private static Color ToColor(uint argb) => Color.FromUInt32(argb);
 
     /// <summary>Controls that draw themselves (charts, rules, ornaments) read brushes while rendering: draw them again.</summary>
-    private static void Repaint(Visual root)
+    internal static void Repaint(Visual root)
     {
         root.InvalidateVisual();
         foreach (var visual in root.GetVisualDescendants())

@@ -23,8 +23,9 @@ namespace Hearthpulse.Bench;
 /// </summary>
 internal static class LibraryBench
 {
-    /// <summary>A UI's window to the measuring: <c>Turn</c> runs the queue and draws a frame, <c>Idle</c> empties the queue.</summary>
-    private sealed record Page(Func<Task> Refresh, Func<Task> LibraryIdle, Action<string> Filter, Action Open, Action Turn, Action Idle,
+    /// <summary>A UI's window to the measuring: <c>Turn</c> runs the queue and draws a frame, <c>Rest</c> with the background work
+    /// (a row draws its table there the first time), <c>Idle</c> empties the queue.</summary>
+    private sealed record Page(Func<Task> Refresh, Func<Task> LibraryIdle, Action<string> Filter, Action Open, Action Turn, Action Rest, Action Idle,
         Func<(double Offset, double End, int Rows)> List, Action<double> ScrollTo);
 
     public static void Run(Options options)
@@ -60,7 +61,7 @@ internal static class LibraryBench
         ListBox List() => list ??= Child<ListBox>(Child<App.Main.Match.ReplayLibraryView>(main.PageHistory)!, l => l.Name == "List")!;
         ScrollViewer Scroll() => scroll ??= Child<ScrollViewer>(List())!;
         Run(new Page(vm.RefreshAsync, () => LibraryIdle(vm), f => vm.SetHistoryFilter.Execute(f), () => main.ShowPage("History"),
-            () => WpfBench.Pump(DispatcherPriority.Input), () => WpfBench.Pump(),
+            () => WpfBench.Pump(DispatcherPriority.Input), () => WpfBench.Pump(DispatcherPriority.Background), () => WpfBench.Pump(),
             () => (Scroll().VerticalOffset, Scroll().ScrollableHeight, Child<VirtualizingStackPanel>(List())!.Children.Count),
             y => Scroll().ScrollToVerticalOffset(y)), "WPF", rounds);
         WpfBench.ImageCaches();
@@ -107,7 +108,7 @@ internal static class LibraryBench
         global::Avalonia.Controls.ScrollViewer? scroll = null;
         global::Avalonia.Controls.ScrollViewer Scroll() => scroll ??= List().GetVisualDescendants().OfType<global::Avalonia.Controls.ScrollViewer>().First();
         Run(new Page(vm.RefreshAsync, () => LibraryIdle(vm), f => vm.SetHistoryFilter.Execute(f), () => view.ShowPage("History"),
-            () => Frame(AvaloniaPriority.Input), () => Frame(AvaloniaPriority.SystemIdle),
+            () => Frame(AvaloniaPriority.Input), () => Frame(AvaloniaPriority.Background), () => Frame(AvaloniaPriority.SystemIdle),
             () => (Scroll().Offset.Y, Scroll().Extent.Height - Scroll().Viewport.Height, List().GetVisualDescendants().OfType<global::Avalonia.Controls.VirtualizingStackPanel>().First().Children.Count),
             y => Scroll().Offset = new global::Avalonia.Vector(0, y)), "Avalonia", rounds);
         window.Close();
@@ -173,7 +174,7 @@ internal static class LibraryBench
         {
             for (var clock = Stopwatch.StartNew(); clock.ElapsedMilliseconds < 3000; Thread.Sleep(5))
             {
-                page.Turn();
+                page.Rest();
             }
         }
 
@@ -194,7 +195,7 @@ internal static class LibraryBench
                     peak = Math.Max(peak, rows);
                     var start = Stopwatch.GetTimestamp();
                     page.ScrollTo(Math.Clamp(offset + (direction * 48), 0, end));
-                    page.Turn();
+                    page.Rest();
                     steps.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
                 }
             }

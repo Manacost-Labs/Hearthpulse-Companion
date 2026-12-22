@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
 using Hearthpulse.App.Infrastructure;
 using Hearthpulse.Core.Diagnostics;
-using Forms = System.Windows.Forms;
 
 namespace Hearthpulse.App.Main.Report;
 
@@ -15,10 +14,10 @@ internal static partial class DisplayList
     private const int EffectiveDpi = 0;
 
     public static IReadOnlyList<DisplayInfo> All() =>
-        [.. Forms.Screen.AllScreens.Select(s => new DisplayInfo(s.Bounds.Width, s.Bounds.Height, Scale(s.Bounds), s.Primary))];
+        [.. Monitors.All().Select(s => new DisplayInfo(s.Bounds.Width, s.Bounds.Height, Scale(s.Bounds), s.Primary))];
 
     /// <summary>The scale of the monitor under the screen's centre (1.5 = 150 %); 0 when Windows does not say.</summary>
-    private static double Scale(System.Drawing.Rectangle bounds)
+    private static double Scale(Native.RECT bounds)
     {
         try
         {

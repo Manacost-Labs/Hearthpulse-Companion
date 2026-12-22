@@ -29,6 +29,11 @@
     <HpUnusedRuntimeFile Include="PresentationFramework.Aero;PresentationFramework.Luna;PresentationFramework.Royale;PresentationFramework.Fluent" />
     <!-- The client side of UI Automation (for apps that read others; ours is read through UIAutomationProvider). -->
     <HpUnusedRuntimeFile Include="UIAutomationClient;UIAutomationClientSideProviders" />
+    <!-- Windows Forms with its designer, and what only it used. PresentationUI's forms (check_app.py: NEVER_REACHED) sign
+         XPS documents. -->
+    <HpUnusedRuntimeFile Include="System.Windows.Forms;System.Windows.Forms.Design;System.Windows.Forms.Design.Editors;System.Windows.Forms.Primitives" />
+    <HpUnusedRuntimeFile Include="WindowsFormsIntegration;System.Drawing.Common;System.Private.Windows.GdiPlus;PresentationFramework-SystemDrawing" />
+    <HpUnusedRuntimeFile Include="System.Design;System.Drawing.Design;System.DirectoryServices;System.Resources.Extensions" />
     <HpUnusedRuntimeFile Include="Microsoft.VisualBasic.Forms;System.CodeDom;System.Diagnostics.EventLog.Messages;System.Diagnostics.PerformanceCounter" />
     <HpUnusedRuntimeFile Include="System.IO.Pipes;System.Net.WebSockets;System.Net.WebSockets.Client" />
   </ItemGroup>
@@ -44,6 +49,13 @@
       <RuntimePackAsset Remove="@(_HpUnusedName)" MatchOnMetadata="HpName" MatchOnMetadataOptions="CaseInsensitive" />
       <_HpUnusedAsset Remove="@(RuntimePackAsset)" />
       <ReferenceCopyLocalPaths Remove="@(_HpUnusedAsset)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- WebView2's package references its Windows Forms control beside the WPF one. -->
+  <Target Name="HpDropWebView2Forms" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
     </ItemGroup>
   </Target>
 

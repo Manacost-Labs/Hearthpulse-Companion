@@ -81,8 +81,11 @@ NEVER_REACHED = {
     # Screen capture through WinRT (CoreWebView2CompositionController): only with the WinRT projection referenced.
     ("Microsoft.Web.WebView2.Wpf", "Microsoft.Windows.SDK.NET"),
     ("Microsoft.Web.WebView2.Wpf", "WinRT.Runtime"),
-    # WinForms' designer serializers, for Visual Studio.
-    ("System.Windows.Forms.Design", "System.CodeDom"),
+    # Signing and rights management of XPS documents (DocumentViewer in a browser): Windows Forms dialogs.
+    ("PresentationUI", "System.DirectoryServices"),
+    ("PresentationUI", "System.Drawing.Common"),
+    ("PresentationUI", "System.Windows.Forms"),
+    ("PresentationUI", "System.Windows.Forms.Primitives"),
 }
 
 

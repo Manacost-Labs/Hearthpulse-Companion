@@ -166,6 +166,13 @@ public sealed class LibraryViewModelTests : IDisposable
         var card = vm.Library.Cards.Single(c => c.HistoryKey == "20261028123000|me#1|GT_BATTLEGROUNDS");
 
         Assert.Contains(TokenPart.ShieldBubble, TokenGeometry.PartsOf(Assert.Single(card.Table.Minions).Face));
+
+        vm.Library.ToggleStar.Execute(card);
+        vm.Library.SetTab.Execute("Saved");
+        await vm.LibraryIdleAsync();
+        var saved = Assert.Single(vm.Library.Cards);
+        Assert.Equal(card.HistoryKey, saved.HistoryKey);
+        Assert.Contains(TokenPart.ShieldBubble, TokenGeometry.PartsOf(Assert.Single(saved.Table.Minions).Face));
     }
 
     /// <summary>

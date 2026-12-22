@@ -35,6 +35,7 @@ public abstract partial class HoverStrip
     {
         var strip = (HoverStrip)d;
         strip._current = 0;
+        strip.Settle();
         if (strip.ItemCount > 0)
         {
             strip._stop ??= strip.NewStop();

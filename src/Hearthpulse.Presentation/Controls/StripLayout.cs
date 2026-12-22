@@ -11,6 +11,9 @@ namespace Hearthpulse.UI.Controls;
 /// </summary>
 public readonly record struct StripLayout(int Count, double ItemWidth, double Gap, double Lead = 0)
 {
+    /// <summary>How far the item under the pointer or the focus stands above the others.</summary>
+    public const double Lift = 4;
+
     private double Step => ItemWidth + Gap;
 
     public double Width => Count <= 0 ? 0 : Lead + (Count * ItemWidth) + ((Count - 1) * Gap);

@@ -34,6 +34,7 @@ public abstract partial class HoverStrip
     protected void OnItemsChanged()
     {
         _current = 0;
+        Settle();
         if (ItemCount > 0)
         {
             _stop ??= NewStop();

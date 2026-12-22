@@ -23,6 +23,9 @@
     <Using Include="System.IO" />
     <Using Include="Hearthpulse.Tests" />
     <Compile Include="..\Hearthpulse.Tests\TestDataFolder.cs" Link="Support\TestDataFolder.cs" />
+    <Compile Include="..\Hearthpulse.Tests\PostedWork.cs" Link="Support\PostedWork.cs" />
+    <Compile Include="..\Hearthpulse.Tests\PostedWorkFramework.cs" Link="Support\PostedWorkFramework.cs" />
+    <Compile Include="..\Hearthpulse.Tests\PostedWorkTests.cs" Link="Support\PostedWorkTests.cs" />
     <Compile Include="..\Hearthpulse.Tests\TestHistory.cs" Link="Support\TestHistory.cs" />
     <Compile Include="..\Hearthpulse.Tests\KeyboardWalk.cs" Link="Support\KeyboardWalk.cs" />
     <Compile Include="..\Hearthpulse.Tests\HomeScenes.cs" Link="Support\HomeScenes.cs" />

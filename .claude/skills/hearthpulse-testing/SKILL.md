@@ -184,6 +184,9 @@ cores beside CPU-bound work on the pool; inventory and numbers in `docs/mutation
   happens" in a new test: hold the fake with a `TaskCompletionSource` and wait for the signal.
 - A view that must be collected: wait for what holds it first (`CardArt.LoadsInFlightAsync()` for card art asked for by
   its pages), then collect.
+- Both suites run a test that returns nothing under `PostedWork` (`PostedWorkFramework.cs`), not xUnit's own context,
+  which can lose the end of a test and hang the run (`docs/mutation-testing.md`, "A run that never ended"). A new test
+  project links the same three `PostedWork*.cs` files.
 - A flaky wait is fixed at its cause. Never by a longer timeout, a retry, `GC.Collect`, or a `[Collection]` put on
   "so they do not disturb each other" before the cause is known.
 

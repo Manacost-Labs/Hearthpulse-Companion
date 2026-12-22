@@ -224,7 +224,7 @@
 
     <!-- The preview over the gallery: the theme under the pointer or focus, larger, with its full art -->
     <DataTemplate x:Key="GalleryPreview" DataType="{x:Type m:ThemeChoice}">
-        <Border CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}" BorderBrush="{Binding Accent}" BorderThickness="2" Height="200" c:RoundClip.Radius="{Binding TopLeft, Source={StaticResource RadiusLarge}}" SnapsToDevicePixels="True">
+        <Border CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}" BorderBrush="{Binding Accent}" BorderThickness="2" Height="200" ClipToBounds="True" c:RoundClip.Radius="{Binding TopLeft, Source={StaticResource RadiusLarge}}" SnapsToDevicePixels="True">
             <Grid>
                 <Border Width="300" HorizontalAlignment="Right" i:CardArt.Splash="{Binding Hero}" Opacity="0.8" OpacityMask="{StaticResource PageHeroFade}" />
                 <Path Data="{Binding Motif}" Stretch="Uniform" Width="200" Height="200" HorizontalAlignment="Left" VerticalAlignment="Bottom"

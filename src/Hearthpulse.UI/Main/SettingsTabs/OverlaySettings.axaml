@@ -183,7 +183,7 @@
                     <TextBlock Text="{i:Loc Widgets.Ladder.Break}" Classes="settingLabel" ToolTip.Tip="{i:Loc Widgets.Ladder.BreakTip}" />
                     <Slider Grid.Column="1" Minimum="1" Maximum="12" Value="{Binding LadderSessionBreakHours}" SmallChange="1" LargeChange="2"
                             IsSnapToTickEnabled="True" TickFrequency="1" />
-                    <TextBlock Grid.Column="2" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Classes="caption">
+                    <TextBlock Grid.Column="2" Margin="8,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" Classes="caption">
                         <Run Text="{Binding LadderSessionBreakHours, Mode=OneWay}" /><Run Text=" " /><Run Text="{i:Loc Widgets.Ladder.HoursUnit}" />
                     </TextBlock>
                 </Grid>

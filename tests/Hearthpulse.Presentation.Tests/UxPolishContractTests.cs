@@ -180,8 +180,8 @@ public sealed partial class UxPolishContractTests
             slider.Value = 0.08;
             Settle(root);
             var value = ((Grid)slider.Parent).Children.OfType<TextBlock>().Single(t => Grid.GetColumn(t) == 2);
-            // WPF formats with the element's language, as the overlay size beside it does.
-            Assert.Equal(0.08.ToString("P0", value.Language.GetSpecificCulture()), value.Text);
+            // The app's culture ("8 %" in Russian), as every other percent, not the element's language.
+            Assert.Equal(0.08.ToString("P0", System.Globalization.CultureInfo.CurrentCulture), value.Text);
             Assert.True(value.ActualWidth > 0);
         }
 

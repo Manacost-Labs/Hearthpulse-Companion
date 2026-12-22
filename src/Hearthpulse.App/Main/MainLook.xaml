@@ -189,7 +189,7 @@
     <!-- Settings cards: one muted line under the card's Ornament heading says what the card is for -->
     <Style x:Key="CardNote" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="Margin" Value="0,-6,0,18" />
+        <Setter Property="Margin" Value="0,-2,0,16" />
     </Style>
     <!-- A setting's name on the left of a slider or a choice: the same size as a switch's text -->
     <Style x:Key="SettingLabel" TargetType="TextBlock" BasedOn="{StaticResource Base}">

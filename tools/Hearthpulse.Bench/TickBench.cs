@@ -356,15 +356,15 @@ internal static class TickBench
 
     private static void Drive(List<object> points, MethodInfo clickThrough, MethodInfo hover, OverlayWindow window, object rect)
     {
-        // UpdateClickThrough takes the tick's time as well (the drag arm), UpdateLeaderboardHover only the cursor and rect.
+        // UpdateClickThrough takes whether Ctrl is held as well, UpdateLeaderboardHover only the cursor and rect.
         var args = new object?[2];
-        var timed = new object?[3];
-        args[1] = timed[1] = rect;
-        timed[2] = DateTime.UtcNow;
+        var withControl = new object?[3];
+        args[1] = withControl[1] = rect;
+        withControl[2] = false;
         foreach (var point in points)
         {
-            args[0] = timed[0] = point;
-            clickThrough.Invoke(window, clickThrough.GetParameters().Length == 3 ? timed : args);
+            args[0] = withControl[0] = point;
+            clickThrough.Invoke(window, clickThrough.GetParameters().Length == 3 ? withControl : args);
             hover.Invoke(window, args);
         }
     }

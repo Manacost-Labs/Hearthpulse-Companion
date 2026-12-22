@@ -35,6 +35,11 @@ internal static class Program
                     30/s and when shown again (HP_BENCH_SIZES=WxH,... other sizes)
           hover     replay: game time during which the card under the mouse is read from the game, before and now
           cleanup   run the start-up cache clean-up on HEARTHPULSE_DATA: size of cache/ before and after (deletes files)
+          diskgame  what a game writes: every kept log played with history, replay, captures, the journal's spool and the
+                    game record on, nothing sent: write calls and bytes, and the files that changed
+          diskrest  what the watcher and the tracker write with the game closed, --rounds minutes
+          diskrefresh   what a start writes when every cached answer is stale (network), again with the same answers, and
+                    with fresh copies
           history   history store and My Stats queries on 1 000 / 5 000 (/ --games) synthetic games; one more saved game and
                     an imported game's match against them, wall and CPU (HP_BENCH_HISTORY_KEEP=1: the filled histories kept in
                     the temp folder and reused by the next run)
@@ -163,6 +168,14 @@ internal static class Program
                 return MemoryBench.Record(args.Length > 1 ? args[1] : "memory-fixture");
             case "cleanup":
                 CoreBench.Cleanup();
+                break;
+            case "diskgame":
+                return DiskBench.Game(options);
+            case "diskrest":
+                DiskBench.Rest(options);
+                break;
+            case "diskrefresh":
+                DiskBench.Refresh();
                 break;
             case "startup":
                 WpfBench.Startup();

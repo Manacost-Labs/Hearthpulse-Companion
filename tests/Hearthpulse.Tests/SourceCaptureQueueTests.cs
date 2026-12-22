@@ -47,6 +47,74 @@ public sealed class SourceCaptureQueueTests
     }
 
     [Fact]
+    public async Task Records_reach_the_file_at_once_but_the_device_only_every_half_minute_and_at_the_end()
+    {
+        using var scratch = new SourceScratch();
+        var time = new StepClock();
+        await using var queue = await scratch.Open(time: time);
+        queue.TryAppend(SourceScratch.Frame(0, "start"));
+        for (var seq = 1; seq <= 500; seq++) queue.TryAppend(SourceScratch.Frame(seq, "tag"));
+        await Written(501);
+        Assert.Equal(0, queue.DeviceFlushes);
+
+        time.Advance(SourceCaptureQueue.DeviceFlushInterval);
+        queue.TryAppend(SourceScratch.Frame(501, "tag"));
+        await Until(() => queue.DeviceFlushes == 1);
+        queue.TryAppend(SourceScratch.Frame(502, "tag"));
+        await Written(503);
+        Assert.Equal(1, queue.DeviceFlushes);
+
+        queue.TryAppend(SourceScratch.Frame(503, "end"));
+        await Until(() => queue.DeviceFlushes == 2);
+        await queue.FlushAsync();
+        using var manifest = scratch.Manifest();
+        Assert.True(manifest.RootElement.GetProperty("finalized").GetBoolean());
+
+        // Without a flush: a crash of the app at this moment keeps every record admitted so far.
+        Task Written(int lines) => Until(() => Directory.GetFiles(scratch.Path, "*.jsonl", SearchOption.AllDirectories) is [var file] && Lines(file) == lines);
+
+        static int Lines(string file)
+        {
+            using var reader = new StreamReader(new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+            return reader.ReadToEnd().Count(c => c == '\n');
+        }
+
+        static async Task Until(Func<bool> done)
+        {
+            for (var i = 0; i < 1000 && !done(); i++) await Task.Delay(10);
+            Assert.True(done());
+        }
+    }
+
+    [Theory]
+    [InlineData(0)] // the new chunk's file was made, its records never reached the device
+    [InlineData(300)] // its length reached the device, its records did not
+    public async Task A_power_cut_right_after_a_new_chunk_began_keeps_the_chunks_before_it(int zeros)
+    {
+        using var scratch = new SourceScratch();
+        await using (var queue = await scratch.Open()) { queue.TryAppend(SourceScratch.Frame(0, "start")); queue.TryAppend(SourceScratch.Frame(1, "tag")); await queue.FlushAsync(); }
+        var first = Directory.GetFiles(scratch.Path, "*.jsonl", SearchOption.AllDirectories).Single();
+        File.WriteAllBytes(Path.Combine(Path.GetDirectoryName(first)!, "0001.jsonl"), new byte[zeros]);
+        await using var recovered = await SourceCaptureQueue.OpenAsync(scratch.Path);
+        Assert.Equal(1, recovered.State.PendingCaptures);
+        using var manifest = scratch.Manifest();
+        Assert.True(manifest.RootElement.GetProperty("finalized").GetBoolean());
+        Assert.Equal(1, manifest.RootElement.GetProperty("chunks").GetArrayLength());
+        Assert.Equal(4, File.ReadAllLines(first).Length); // start, tag, the shutdown gap, end
+    }
+
+    private sealed class StepClock : TimeProvider
+    {
+        private long _ticks = 1;
+
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        public override long GetTimestamp() => Interlocked.Read(ref _ticks);
+
+        public void Advance(TimeSpan by) => Interlocked.Add(ref _ticks, by.Ticks);
+    }
+
+    [Fact]
     public async Task Finalized_chunks_have_exact_utf8_lf_hash_and_restart_keeps_the_same_generation()
     {
         using var scratch = new SourceScratch(); string? generation;

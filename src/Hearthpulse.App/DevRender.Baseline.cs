@@ -62,6 +62,8 @@ public partial class App
         var root = (FrameworkElement)VisualTreeHelper.GetChild(_main, 0);
         root.Measure(new Size(width, height));
         root.Arrange(new Rect(0, 0, width, height));
+        // What the arrange leaves for later (the selected page's mark moves on LayoutUpdated) belongs to this frame.
+        root.UpdateLayout();
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {

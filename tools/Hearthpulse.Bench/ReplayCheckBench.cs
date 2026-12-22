@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Hearthstone;
@@ -23,7 +24,7 @@ internal static class ReplayCheckBench
         }
 
         var source = Path.Combine(data, "cache", "cards.ruRU.json");
-        using var stream = File.OpenRead(source);
+        using var stream = PackedCache.Open(PackedCache.Named(source));
         var cards = CardDb.Parse("ruRU", stream);
         var recordings = Path.Combine(options.Out, "local");
         var shared = new ReplayStore(Path.Combine(options.Out, "shared")) { AutoPrune = false };

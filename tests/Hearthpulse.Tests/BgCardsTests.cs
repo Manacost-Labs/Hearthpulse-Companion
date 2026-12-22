@@ -107,7 +107,7 @@ public sealed class BgCardsTests
     [InlineData("""{"data":[{"id":3,"externalId":"SPELL_1","name":"A Spell","tier":2,"cardType":"spell","categories":["tavern"]}],"pagination":{"total":1.5,"nextOffset":1e12}}""")]
     public async Task An_odd_answer_from_hsbg_cards_does_not_throw(string answer)
     {
-        File.Delete(Path.Combine(AppPaths.Cache, "bgcards.hsbg.json"));
+        File.Delete(Path.Combine(AppPaths.Cache, "bgcards.hsbg.json.gz"));
         using var http = new HttpClient(new Answer(answer));
 
         var db = await BgCardDb.LoadAsync(http);

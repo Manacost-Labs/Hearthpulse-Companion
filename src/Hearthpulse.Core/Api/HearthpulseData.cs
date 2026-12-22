@@ -353,55 +353,21 @@ public sealed partial class HearthpulseData(HearthpulseApi api, string? cacheDir
     /// Opens a cache file for reading beside another load that is moving its answer into place: the move's handle asks for
     /// delete access, and a reader that does not share it (<see cref="File.ReadAllBytes(string)"/>) is refused.
     /// </summary>
-    internal static FileStream OpenCache(string file) => new(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+    internal static Stream OpenCache(string file) => PackedCache.Open(file);
 
     /// <summary>
-    /// Writes a cache file through a temporary file, so a reader (another load, the mulligan guide) never sees half of it
-    /// and a crash mid-write leaves the old answer.
+    /// Writes a cache file (<see cref="PackedCache"/>: packed, only when the answer changed); a failure is logged, the answer
+    /// is used without being kept.
     /// </summary>
     internal static async Task WriteCacheAsync(string file, string text, CancellationToken cancellationToken)
     {
-        var temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            await File.WriteAllTextAsync(temp, text, cancellationToken).ConfigureAwait(false);
-            await MoveWithRetryAsync(temp, file, cancellationToken).ConfigureAwait(false);
+            await PackedCache.WriteAsync(file, System.Text.Encoding.UTF8.GetBytes(text), cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Diag.Error($"Hearthpulse API cache not written ({Path.GetFileName(file)})", ex);
-        }
-        finally
-        {
-            // A cancelled or failed write leaves no half-written temporary file behind (after the move there is none).
-            try
-            {
-                File.Delete(temp);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-            }
-        }
-    }
-
-    /// <summary>
-    /// On Windows a reader of the old copy, an antivirus scanner or the search indexer can hold the file for a moment
-    /// (seen in a log: UnauthorizedAccessException on the move); a short retry keeps the fresh answer.
-    /// </summary>
-    private static async Task MoveWithRetryAsync(string temp, string file, CancellationToken cancellationToken)
-    {
-        for (var attempt = 0; ; attempt++)
-        {
-            try
-            {
-                File.Move(temp, file, overwrite: true);
-                return;
-            }
-            catch (Exception ex) when (attempt < 4 && ex is IOException or UnauthorizedAccessException)
-            {
-                await Task.Delay(25 << attempt, cancellationToken).ConfigureAwait(false);
-            }
         }
     }
 

@@ -70,7 +70,8 @@ public static class DeckDetails
         return new DeckSummary(
             WinLoss.Of(games),
             timed.Count > 0 ? TimeSpan.FromTicks((long)timed.Average(g => g.Duration.Ticks)) : null,
-            games.Count > 0 ? games.Average(g => g.Turns) : null,
+            // Turns 0 is a game recorded without them, not a short one
+            games.Where(g => g.Turns > 0).Select(g => (double?)g.Turns).Average(),
             WinLoss.Of(games.Where(g => g.WentFirst == true)),
             WinLoss.Of(games.Where(g => g.WentFirst == false)));
     }

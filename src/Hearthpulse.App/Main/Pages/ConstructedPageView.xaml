@@ -118,7 +118,8 @@
                         <ItemsControl ItemsSource="{Binding Decks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type m:DeckRow}">
-                                    <Button Style="{StaticResource RowButton}" Command="{Binding DataContext.OpenDeck, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    <Border BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
+                                    <Button Style="{StaticResource RowButton}" Margin="-12,0" Command="{Binding DataContext.OpenDeck, RelativeSource={RelativeSource AncestorType=Window}}"
                                             CommandParameter="{Binding}">
                                         <DockPanel>
                                         <!-- The class hero, a round thumb at the row's edge -->
@@ -155,6 +156,7 @@
                                         </Grid>
                                         </DockPanel>
                                     </Button>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

@@ -54,7 +54,7 @@
   "Growth.Deck.CoverTip": "Широкая картинка с артом класса и кривой маны — для превью видео",
   "Growth.Deck.Dust": "{0:N0} пыли",
   "Growth.Deck.Cards": "{0} карта|{0} карты|{0} карт",
-  "Growth.Deck.AverageCost": "средняя стоимость {0:0.0}",
+  "Growth.Deck.AverageCost": "средняя стоимость {0:0.0}",
   "Growth.Deck.Curve": "Кривая маны",
   "Growth.Deck.FileName": "Hearthpulse — {0}",
   "Growth.Board.Title": "Итоговый стол",

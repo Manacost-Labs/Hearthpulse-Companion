@@ -217,7 +217,8 @@ public sealed class MinionToken : Control
         var family = owner.TryFindResource("DisplayFont", owner.ActualThemeVariant, out var value) && value is FontFamily font ? font : FontFamily.Default;
         if (!Numbers.TryGetValue((family, text), out var glyphs))
         {
-            if (Numbers.Count >= 512)
+            // Scrolling History can visit the whole 0..999 range before coming back to the first game.
+            if (Numbers.Count >= 1024)
             {
                 Numbers.Clear();
             }

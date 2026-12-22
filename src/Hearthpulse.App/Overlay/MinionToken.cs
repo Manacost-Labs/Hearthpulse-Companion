@@ -199,7 +199,8 @@ public sealed class MinionToken : FrameworkElement
         var family = owner.TryFindResource("DisplayFont") as FontFamily ?? TextFont.Family;
         if (!Numbers.TryGetValue((family, text), out var glyphs))
         {
-            if (Numbers.Count >= 512)
+            // Scrolling History can visit the whole 0..999 range before coming back to the first game.
+            if (Numbers.Count >= 1024)
             {
                 Numbers.Clear();
             }
@@ -225,7 +226,9 @@ public sealed class MinionToken : FrameworkElement
     {
         var number = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
             new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), TokenGeometry.NumberSize(text), Brushes.Black, pixelsPerDip);
-        var glyphs = number.BuildGeometry(default);
+        // BuildGeometry can return nested groups. WPF expands those into transformed figures every time
+        // a recycled row sends them to the compositor. Keep the equivalent single path in the number cache.
+        var glyphs = PathGeometry.CreateFromGeometry(number.BuildGeometry(default));
         var bounds = glyphs.Bounds;
         if (!bounds.IsEmpty)
         {

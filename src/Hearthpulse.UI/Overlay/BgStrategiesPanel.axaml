@@ -5,6 +5,7 @@
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.BgStrategiesPanel"
              x:DataType="o:OverlayViewModel"
+             ClipToBounds="False"
              AutomationProperties.Name="{i:Loc Overlay.Strategies.Title}">
     <!-- The "Strategies" tab of the Battlegrounds hub (246 wide, at most 524 high): sections under title bands, the pinned
          first (blue bar, the colour of their tavern marks; an unbuildable one dimmed with the reason), then one per tier. A
@@ -222,7 +223,7 @@
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding StrategiesNote}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
                    IsVisible="{Binding StrategiesNoteShown}" />
         <Panel>
-            <ScrollViewer Name="StrategyListScroll" VerticalScrollBarVisibility="Auto" IsVisible="{Binding StrategyListShown}">
+            <ScrollViewer Name="StrategyListScroll" VerticalScrollBarVisibility="Auto" Margin="0,0,-8,0" Padding="0,0,8,0" IsVisible="{Binding StrategyListShown}">
                 <ItemsControl Name="StrategyList" ItemsSource="{Binding StrategyGroups}" ItemTemplate="{StaticResource StrategyGroupTemplate}" />
             </ScrollViewer>
 
@@ -256,7 +257,8 @@
                     </Grid>
                     <Border Height="1" Background="{StaticResource OverlayBorder}" Margin="0,12" />
                 </StackPanel>
-                <ScrollViewer Name="StrategyPageScroll" DataContext="{Binding StrategyPage}" x:DataType="o:StrategyPage" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Name="StrategyPageScroll" DataContext="{Binding StrategyPage}" x:DataType="o:StrategyPage" VerticalScrollBarVisibility="Auto"
+                              Margin="0,0,-8,0" Padding="0,0,8,0">
                     <StackPanel>
                         <TextBlock Text="{i:Loc Overlay.Strategies.NoDetails}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
                                    Margin="0,0,0,16" IsVisible="{Binding NoDetails}" />

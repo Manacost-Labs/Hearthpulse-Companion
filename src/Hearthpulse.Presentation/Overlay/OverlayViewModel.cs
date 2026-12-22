@@ -325,6 +325,7 @@ public sealed partial class OverlayViewModel : Observable
         ShowOpponent = constructed is not null && settings.ShowOpponentTracker;
         ShowChance = settings.ShowDrawChance;
         FollowDeckStyle(settings);
+        UpdateDeckCounts();
         if (constructed is not null)
         {
             UpdateConstructed(constructed, deck);

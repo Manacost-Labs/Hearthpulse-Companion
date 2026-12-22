@@ -12,6 +12,8 @@ public sealed partial class OverlayViewModel
     private DeckStyle _deckStyle;
     private string? _playerHeroId;
     private int _deckLeftCount;
+    private bool _showDeckCount;
+    private bool _showOpponentCounts;
     private string _deckTip = string.Empty;
 
     public DeckStyle DeckStyle
@@ -37,6 +39,18 @@ public sealed partial class OverlayViewModel
 
     /// <summary>The list has a panel behind it; the capsules lie on the game's board by themselves.</summary>
     public bool DeckOnPlate => !DeckAsCapsules;
+
+    /// <summary>The number of the player's deck on its stack: the capsules have no header or footer to say it.</summary>
+    public bool ShowDeckCount { get => _showDeckCount; private set => Set(ref _showDeckCount, value); }
+
+    /// <summary>The numbers of the opponent's deck and hand beside them, with the capsules.</summary>
+    public bool ShowOpponentCounts { get => _showOpponentCounts; private set => Set(ref _showOpponentCounts, value); }
+
+    private void UpdateDeckCounts()
+    {
+        ShowDeckCount = DeckAsCapsules && ShowConstructed;
+        ShowOpponentCounts = DeckAsCapsules && ShowOpponent;
+    }
 
     /// <summary>The player's hero, for the portrait over the tiles.</summary>
     public string? PlayerHeroId { get => _playerHeroId; private set => Set(ref _playerHeroId, value); }

@@ -8,6 +8,7 @@ Material Design Icons (font)
   Pictogrammers
   Licence: Apache-2.0
   https://github.com/Templarian/MaterialDesign-Webfont
+  Changed: only the glyphs Hearthpulse uses are kept (tools/fonts/subset_icons.py).
 
 Manrope (font; the Graphite UI text; static instances Regular, Medium, SemiBold, Bold cut from the variable font)
   Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)

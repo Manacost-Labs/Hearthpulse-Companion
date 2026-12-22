@@ -124,7 +124,9 @@ Font files (both projects, `Assets/Fonts/`): `Manrope-{Regular,Medium,SemiBold,B
 (OFL, static instances of the Google Fonts variable fonts; WPF cannot pick a variable font's weights),
 `MaterialDesignIcons.ttf`. Icons are MDI code points written as XML entities, e.g. `&#xF02DC;` (Home nav),
 `&#xF0787;` (Battlegrounds), `&#xF063A;` (Constructed), `&#xF02DA;` (History), `&#xF08BB;` (Settings),
-`&#xF012A;` (Rating ornament), `&#xF01BE;` (arrange overlay), `&#xF0EB7;` (live bar).
+`&#xF012A;` (Rating ornament), `&#xF01BE;` (arrange overlay), `&#xF0EB7;` (live bar). The shipped file holds only the
+glyphs the sources use: after adding an icon run `python tools/fonts/subset_icons.py` (needs fonttools; it cuts both
+copies from the full font beside it) and commit the fonts, else the icon is an empty box and `test_icon_font.py` fails.
 
 ## Type ramp
 

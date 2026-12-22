@@ -32,10 +32,20 @@ Without a replay the main button is "Open the game".
 
 ## Sizes
 
-The page's own width decides: under 950 a row's caption and time share one line, under 720 (Avalonia only) the table
-goes under the name and the actions wrap. A board with too little room is drawn smaller, never cut (`StripLayout`).
-A strip is one element: it draws its tokens itself, finds the one under the pointer for the card preview, and tells a
-screen reader the row's names.
+The page's own width decides: under 950 a row's caption and time share one line, under 720 (the smallest
+window at 120 %, Avalonia's compact one) the table goes under the name and the stage's buttons under the hero. A board
+with too little room is drawn smaller, never cut (`StripLayout`). `NarrowWindowTests` and `NarrowWindowAvaloniaTests`
+read Home in each of its states (`HomeScenes`) at 1040 x 660, 100 % and 120 %, and allow no cut text.
+
+## Keyboard
+
+A strip is one element: it draws its tokens itself and finds the one under the pointer for the card preview. For the
+keyboard it is one Tab stop (`HoverStrip.Keyboard.cs`): a small element lies over the current token, carries the focus
+ring and says "Murloc, attack 4, health 3" with its place in the row. Left, Right, Home and End move it, the card opens
+beside it, Esc puts the card away, Enter or Space on a row's token opens the row.
+
+A match opened on Home goes back to Home (`MainViewModel.LeaveMatch`; the Back button says so), to the row it was opened
+from, also when the games were read again meanwhile. A deck opened on Home still goes back to its Standard or Wild list.
 
 ## Cost
 

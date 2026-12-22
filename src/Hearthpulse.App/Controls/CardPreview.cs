@@ -224,7 +224,8 @@ public sealed partial class CardPreviewHost : Canvas
         {
             foreach (var reference in Hosts)
             {
-                if (reference.TryGetTarget(out var host) && Window.GetWindow(host) == window)
+                // A host of another UI thread cannot be asked for its window, and is never this one's.
+                if (reference.TryGetTarget(out var host) && host.CheckAccess() && Window.GetWindow(host) == window)
                 {
                     return host;
                 }

@@ -35,6 +35,8 @@ internal static class Program
                     30/s and when shown again (HP_BENCH_SIZES=WxH,... other sizes)
           hover     replay: game time during which the card under the mouse is read from the game, before and now
           cleanup   run the start-up cache clean-up on HEARTHPULSE_DATA: size of cache/ before and after (deletes files)
+          historywheel   scroll Battlegrounds History down and up by 48 px in WPF and headless Avalonia
+                         (--games 300 --rounds 3, seven cached portraits a row, HP_BENCH_UI=wpf|ava for one UI)
           history   history store and My Stats queries on 1 000 / 5 000 (/ --games) synthetic games; one more saved game and
                     an imported game's match against them, wall and CPU (HP_BENCH_HISTORY_KEEP=1: the filled histories kept in
                     the temp folder and reused by the next run)
@@ -134,6 +136,9 @@ internal static class Program
                 return CaptureBench.Run(options);
             case "overlay":
                 WpfBench.Overlay(options);
+                break;
+            case "historywheel":
+                HistoryWheelBench.Run(options);
                 break;
             case "popup":
                 PopupBench.Run(options);

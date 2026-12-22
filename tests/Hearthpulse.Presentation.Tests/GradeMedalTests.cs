@@ -103,12 +103,16 @@ public sealed class GradeMedalTests
         Assert.StartsWith("Alpha · Keep\n", (string)first.Tooltip, StringComparison.Ordinal);
         Assert.Contains("S +8.0 · A +5.0 · B +1.5 · C −1.5", ((string)first.Tooltip).Replace(',', '.'), StringComparison.Ordinal);
         var impact = (string)model.MulliganImpact;
+        Assert.Equal((true, false), ((bool)model.MulliganImpactGood, (bool)model.MulliganImpactBad));
         Assert.StartsWith(Loc.F("Mulligan.Impact", impact), (string)model.MulliganDetails, StringComparison.Ordinal);
 
         model.ToggleMulliganCard.Execute(2);
         Assert.Equal([("S", true, "Kept"), ("B", true, "Replaced"), ("D", false, "Replaced")], Medals());
         Assert.EndsWith(", you replace it", (string)((IEnumerable<dynamic>)model.MulliganCards).ElementAt(1).AccessibleName, StringComparison.Ordinal);
         Assert.NotEqual(impact, (string)model.MulliganImpact);
+        // Below the best keeps the token is no longer filled, and red only with a minus.
+        Assert.False((bool)model.MulliganImpactGood);
+        Assert.Equal(((string)model.MulliganImpact).StartsWith('−'), (bool)model.MulliganImpactBad);
 
         model.ToggleMulliganCard.Execute(2);
         Assert.Equal([("S", true, "Kept"), ("B", true, "Kept"), ("D", false, "Replaced")], Medals());

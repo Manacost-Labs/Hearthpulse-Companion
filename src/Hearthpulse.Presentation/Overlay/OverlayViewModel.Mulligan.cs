@@ -125,8 +125,10 @@ public sealed partial class OverlayViewModel
     /// <summary>The summary's tooltip: average hand, full mulligan, recommended keeps, curve and synergy notes.</summary>
     public string MulliganDetails { get => _mulliganDetails; private set => Set(ref _mulliganDetails, value); }
 
+    /// <summary>The best keeps, better than an average hand: the token is filled.</summary>
     public bool MulliganImpactGood { get => _mulliganImpactGood; private set => Set(ref _mulliganImpactGood, value); }
 
+    /// <summary>Worse than an average hand while better keeps exist; a plus is never red.</summary>
     public bool MulliganImpactBad { get => _mulliganImpactBad; private set => Set(ref _mulliganImpactBad, value); }
 
     /// <summary>Click a medal: mark the card as kept or replaced; the summary follows.</summary>
@@ -245,7 +247,7 @@ public sealed partial class OverlayViewModel
             }.Concat(notes).Append(view.HasPairData || view.ArenaBasis is not null ? string.Empty : Loc.T("Mulligan.NoPairData"))
              .Where(s => s.Length > 0));
             MulliganImpactGood = impact.Expected >= impact.Recommended - OverlayFormat.HalfStep && vsAverage > OverlayFormat.HalfStep;
-            MulliganImpactBad = impact.Expected < impact.Recommended - 0.005;
+            MulliganImpactBad = impact.Expected < impact.Recommended - 0.005 && vsAverage < -OverlayFormat.HalfStep;
         }
 
         if (view.NoStats is not null)

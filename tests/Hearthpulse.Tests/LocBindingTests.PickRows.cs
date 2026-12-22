@@ -340,6 +340,8 @@ public sealed partial class LocBindingTests
 
             var note = Shown<Border>(overlay, "trinket-row").Where(b => b.Name == "BgTrinketDataNote").SelectMany(b => b.GetVisualDescendants().OfType<TextBlock>()).SingleOrDefault();
             Assert.Equal(late, note?.Text?.StartsWith(language == Loc.Russian ? "данные от " : "data from ", StringComparison.Ordinal) == true);
+            // Above the medals: the trinkets lie right under them.
+            Assert.True(note is null || OnScreen(note, overlay).Bottom <= 226, $"{tested}: the date is on the medals");
             Assert.All(labels, label => Assert.True(label.Width <= (OverlayViewModel.BgBadgeLabelWidth * scale) + 1 && label.Height <= (OverlayViewModel.BgBadgeLabelHeight * scale) + 1, $"{tested}: a label is {label.Width:0.#} x {label.Height:0.#}"));
         }
         finally

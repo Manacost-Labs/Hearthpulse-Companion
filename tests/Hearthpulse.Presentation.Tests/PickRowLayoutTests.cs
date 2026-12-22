@@ -264,6 +264,8 @@ public sealed partial class PickRowLayoutTests
 
                         var note = Named<Border>(row, "BgTrinketDataNote").SelectMany(Descendants<TextBlock>).SingleOrDefault();
                         Assert.Equal(late, note?.Text.StartsWith(language == Loc.Russian ? "данные от " : "data from ", StringComparison.Ordinal) == true);
+                        // Above the medals: the trinkets lie right under them.
+                        Assert.True(note is null || Bounds(note, root).Bottom <= 226, $"{tested}: the date is on the medals");
                         Assert.All(labels, label => Assert.True(label.Width <= (WpfOverlay.BgBadgeLabelWidth * scale) + 1 && label.Height <= (WpfOverlay.BgBadgeLabelHeight * scale) + 1, $"{tested}: a label is {label.Width:0.#} x {label.Height:0.#}"));
                         // UseLayoutRounding rounds the surface to device pixels (the CI runner is 96 DPI).
                         // Keep the bound to half a device pixel; badge centres and intersections above remain exact geometry checks.

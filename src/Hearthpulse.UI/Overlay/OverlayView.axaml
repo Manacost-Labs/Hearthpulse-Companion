@@ -217,7 +217,7 @@
 
                 <!-- ============ Battlegrounds: trinket pick medals (HDT: pitch 277, +10 x) ============ -->
                 <o:MovablePanel Id="trinket-row" PlaceholderAlignment="Right" Title="{i:Loc Overlay.Panel.TrinketPick}" GameAnchored="True" MinWidth="{Binding TrinketRowWidth}" Shown="{Binding ShowTrinkets}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20,226,0,0">
-                    <StackPanel>
+                    <Panel>
                         <LayoutTransformControl Name="TrinketPickRow" HorizontalAlignment="Center" LayoutTransform="{Binding TrinketPickZoom, Converter={StaticResource ZoomTransform}}"
                                                 UseLayoutRounding="False">
                             <ItemsControl ItemsSource="{Binding TrinketPicks}" ItemTemplate="{StaticResource TrinketBadgeTemplate}" ItemsPanel="{StaticResource HRow}">
@@ -228,12 +228,12 @@
                                 </ItemsControl.Styles>
                             </ItemsControl>
                         </LayoutTransformControl>
-                        <!-- When these numbers were collected, while their source is late -->
-                        <Border Name="BgTrinketDataNote" HorizontalAlignment="Center" Margin="0,6,0,0" Classes="noteChip"
+                        <!-- When these numbers were collected, while their source is late: above the medals, the cards lie right under them -->
+                        <Border Name="BgTrinketDataNote" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-26,0,0" Classes="noteChip"
                                 IsVisible="{Binding BgTrinketDataNote, Converter={StaticResource Truthy}}">
                             <TextBlock Text="{Binding BgTrinketDataNote}" FontSize="10" Foreground="{StaticResource Muted}" />
                         </Border>
-                    </StackPanel>
+                    </Panel>
                 </o:MovablePanel>
 
                 <!-- ============ Battlegrounds: buy hints over the tavern row (HDT: row top 0.297H, pitch 138): capsules on the top 40,

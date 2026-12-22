@@ -213,7 +213,7 @@
 
             <!-- ============ Battlegrounds: trinket pick medals (HDT: pitch 277, +10 x) ============ -->
             <o:MovablePanel Id="trinket-row" PlaceholderAlignment="Right" Title="{i:Loc Overlay.Panel.TrinketPick}" GameAnchored="True" MinWidth="{Binding TrinketRowWidth}" Shown="{Binding ShowTrinkets}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20,226,0,0">
-                <StackPanel>
+                <Grid>
                     <ItemsControl x:Name="TrinketPickRow" ItemsSource="{Binding TrinketPicks}" ItemTemplate="{StaticResource TrinketBadgeTemplate}" ItemsPanel="{StaticResource HRow}" HorizontalAlignment="Center"
                                   UseLayoutRounding="False">
                         <ItemsControl.LayoutTransform>
@@ -225,12 +225,12 @@
                             </Style>
                         </ItemsControl.ItemContainerStyle>
                     </ItemsControl>
-                    <!-- When these numbers were collected, while their source is late -->
-                    <Border x:Name="BgTrinketDataNote" HorizontalAlignment="Center" Margin="0,6,0,0" Style="{StaticResource OverlayNoteChip}"
+                    <!-- When these numbers were collected, while their source is late: above the medals, the cards lie right under them -->
+                    <Border x:Name="BgTrinketDataNote" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-26,0,0" Style="{StaticResource OverlayNoteChip}"
                             Visibility="{Binding BgTrinketDataNote, Converter={StaticResource Vis}}">
                         <TextBlock Text="{Binding BgTrinketDataNote}" FontSize="10" Foreground="{StaticResource Muted}" />
                     </Border>
-                </StackPanel>
+                </Grid>
             </o:MovablePanel>
 
             <!-- ============ Battlegrounds: buy hints over the tavern row (HDT: row top 0.297H, pitch 138): capsules on the top 40,

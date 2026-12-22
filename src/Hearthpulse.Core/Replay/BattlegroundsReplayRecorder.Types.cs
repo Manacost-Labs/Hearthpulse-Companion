@@ -23,6 +23,9 @@ public sealed partial class BattlegroundsReplayRecorder
 
         /// <summary>A Deity's sigil (<see cref="IsSigil"/>): its line carries <see cref="SigilTags"/>, not the card tags.</summary>
         public bool Sigil { get; set; }
+
+        /// <summary>The price last written (<see cref="PriceOf"/>); <see cref="NoPrice"/> when the card shows none.</summary>
+        public int Price { get; set; } = NoPrice;
     }
 
     /// <summary>Our choice offered and not picked yet: its option entities, read again at the pick.</summary>

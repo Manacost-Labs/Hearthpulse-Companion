@@ -155,6 +155,8 @@ many lines follow; no names. Events (space-separated; `L`/`O` = local/opponent s
 | `C kind source opt,opt,..` | Local choice offered (Discover etc.); `c card` = picked |
 | `Z n pos` | Card `n` moved within its zone |
 | `S step` | Game step `BEGIN_MULLIGAN`, `MAIN_READY`, `FINAL_GAMEOVER` |
+| `t n KEYWORD` | Face-up card `n` triggered; its effects follow (since 2026-12-22: "What the client draws") |
+| `r elapsed limit` | The rope burns: `elapsed` seconds of a turn of `limit` (since 2026-12-22: "What the client draws") |
 | `R result` | Local PLAYSTATE at the end |
 
 Post-game part, after the events (written once the game is over, read only by the match page):
@@ -187,8 +189,8 @@ The header adds `summary` (`ReplaySummary`): mode, game type, format, start (UTC
 opponent's hero, class and archetype (Constructed), result, turns, first/coin, deck code, place, rating before and
 after, tavern tier, anomaly, tribes, and for Battlegrounds the hero powers, trinkets, final board (stats, golden,
 keywords), hand at the end and the lobby's Deity (`deityDbfId`, `deityCardId`: see "Hero choice" below). No names, BattleTags, account ids or deck name. Constructed events are the grammar of
-format 3, with the tags of "Sleeping minions and quest progress" and "Live card text" below added since 2026-12-17
-(same format line).
+format 3, with the tags of "Sleeping minions and quest progress" and "Live card text" below added since 2026-12-17 and
+the lines of "What the client draws" since 2026-12-22 (same format line).
 
 ### Sleeping minions and quest progress (Constructed)
 
@@ -260,7 +262,7 @@ foreign file can start from it.
 | `Y n` | Card `n` died (from play to the graveyard): shown dying in this step, gone after it |
 | `Z n pos` | Card `n` moved to slot `pos` |
 | `V n TAG v` | A tag of card `n` (the lists above: a sigil's for a sigil, the card tags for any other card), the value the block left |
-| `V L TAG v` | Our player: `RESOURCES`, `RESOURCES_USED`, `TEMP_RESOURCES` (gold), `PLAYER_TECH_LEVEL`; since 2026-12-17 also what a card's text reads: `TAVERN_SPELL_ATTACK_INCREASE`, `TAVERN_SPELL_HEALTH_INCREASE` (the extra +X/+Y tavern spells give), `BACON_BLOODGEMBUFFATKVALUE`, `BACON_BLOODGEMBUFFHEALTHVALUE` (a Blood Gem's extra stats), as the log writes them on our player entity (`TAG_CHANGE Entity=<player> tag=TAVERN_SPELL_ATTACK_INCREASE value=1`). Not written while 0, so a file without them means no bonus; an older Hearthpulse refuses a file with them on import |
+| `V L TAG v` | Our player: `RESOURCES`, `RESOURCES_USED`, `TEMP_RESOURCES` (gold), `PLAYER_TECH_LEVEL`; since 2026-12-22 the buttons' prices ("What the client draws"); since 2026-12-17 also what a card's text reads: `TAVERN_SPELL_ATTACK_INCREASE`, `TAVERN_SPELL_HEALTH_INCREASE` (the extra +X/+Y tavern spells give), `BACON_BLOODGEMBUFFATKVALUE`, `BACON_BLOODGEMBUFFHEALTHVALUE` (a Blood Gem's extra stats), as the log writes them on our player entity (`TAG_CHANGE Entity=<player> tag=TAVERN_SPELL_ATTACK_INCREASE value=1`). Not written while 0, so a file without them means no bonus; an older Hearthpulse refuses a file with them on import |
 | `L slot side hero place health armor tier` | A leaderboard row changed: `slot` = the game's player slot, `side` `L` ours or `-`, the hero card shown, place (`0` before it is known), health left (`0` for a dead hero, never negative), armor, tavern tier. The rows before `f` and `R` are the ones of that moment |
 
 Rules a reader (and the import sanitizer) can check: `H` lines come before the `C HERO` they describe;
@@ -466,6 +468,52 @@ Not recorded: the bartender's look and the board skin were already there (`barte
 `boardSkinId`, `boardSkins`, "Storage"). No saved log has a secret with `SECRET_LOCKED` 1 or a location; no game of
 the saved logs has an immune minion (`IMMUNE` 1 only on heroes and a weapon). The anonymized Duos logs have no direct
 hand transfer between partners, so they give no `M PASS` or `M RECEIVE`; the rule of "Storage" (format 5) stays.
+
+### What the client draws
+
+What the client draws beside the cards and the 3D player could not show. Recorded since 2026-12-22 with the same format
+line; the summary flag `"clientFields":true`, in a file of either kind, says the events carry it. `ReplayRecorder.Client.cs`
+(Constructed), `BattlegroundsReplayRecorder.Prices.cs` (Battlegrounds); tests: `ReplayClientFieldsTests`.
+
+| Data | In the file | From the log | Absent in a file with the flag |
+|---|---|---|---|
+| Corpse counter (Constructed) | `V L CORPSES n`, `V O CORPSES n`: the corpses left to spend; `-1` when the counter goes away | the player's `CORPSES` less `CORPSES_SPENT_THIS_GAME` | the client shows no counter for this player |
+| What triggered (Constructed) | `t n KEYWORD` where the block starts | `BLOCK_START BlockType=TRIGGER Entity=[... id=5 zone=PLAY cardId=CS2_097 ...] ... TriggerKeyword=TRIGGER_VISUAL` (arena.power.log of `.hp-cache/arena-logs`, line 3050) | no card in view triggered |
+| Rope (Constructed) | `r elapsed limit` | `TAG_CHANGE Entity=2 tag=TIMEOUT value=45` (the same log, line 447) and the time of the lines since `MAIN_READY` | the rope did not burn, or the turn has no `TIMEOUT` |
+| Tavern buttons (Battlegrounds) | `V L REFRESH_COST n`, `V L UPGRADE_COST n`, `V L FREEZE_COST n`; `-1`: no such button | `COST` of our buttons in play | does not happen once a tavern has opened |
+| Tavern spell and our hero power (Battlegrounds) | `COST=n` as the last tag of the `E` line (0 is written too), then `V n COST m`; `-1`: the coin goes away | `COST` of the card | no coin on it |
+
+- **Corpses.** The log gives `CORPSES` for both players of every class, so the tag is no sign of a counter. The client's
+  rule (`CorpseCounter.ShouldShowCorpseCounter`): a side has one while a card of only the Death Knight class, or one with
+  `CORPSE_SPENDER`, is its hero, hero power, weapon, on its board, among its open secrets or, on our side, in hand. The
+  opponent's hand never counts here. Not covered: a Death Knight card among the options of an open choice, and an
+  enchantment on the player with `CORPSE_SPENDER`.
+- **Triggers.** Only the keywords the client plays an effect for (`TriggerSpellController.GetActorTriggerSpellType`), a
+  deathrattle and a secret; a block without one shows nothing on the card and is not written. An enchantment's trigger is
+  written for the card it is on. A card back has no `t`: an opponent's secret gets it only once the block reveals the
+  secret, under the id it is revealed with; a card in the opponent's hand or a deck never does. The import and Share
+  filter drops a `t` of a card back. Battlegrounds has `M TRIGGER n` for the same, at the top level only: a trigger inside
+  another card's block is not written.
+- **Rope.** It lights 20 seconds before the limit (`m_RopeCapSeconds` of the client's `TurnTimer` prefab, 37.2.2). The
+  first `r` of a turn is the second it lit, then one comes with the time of each step taken under it and one at the
+  turn's end. The client gets the rope from the server (`TurnTimerUpdate`), which the log does not hold: the moment is
+  worked out from the limit and was not compared with a recording of the screen. A longer `TIMEOUT` within the turn (an
+  away player's 10 seconds end at the first move) writes an `r` with the new limit, and `limit - elapsed > 20` puts the
+  rope out. The app's own turn timer still warns at 15 seconds (`TurnClockView.RopeSeconds`).
+- **Prices.** The freeze button has no `COST` in the log: 0. The buttons leave for a combat and keep their last price
+  in the file. A passive hero power (`HIDE_COST`) and a price that is not gold (`CARD_ALTERNATE_COST` 5,
+  `BACON_COSTS_HEALTH_TO_BUY`) have no coin and are not written.
+
+Not recorded, because the log does not say it or it was not established: the price of a minion (usually 3; what the
+effects make of it is not read), a price in health, and the **partner's pings in Duos**: four Duos logs and the six
+sessions kept in `D:\Hearthstone\Logs` have no line of one in Power.log.
+
+Size over 21 games (gzip): +0.9 % in all; Battlegrounds +0.1 to +1.2 %, Constructed +1.2 to +2.7 %. No kept log has a
+Death Knight who gains corpses; by an estimate of 44 changes a game the counter adds 2.1 to 2.6 % more.
+
+Compatibility: files written before read as before. The match page and older web players skip the lines and tags. The
+import and Share filter of this version accepts them; an older app's import refuses a file with them. The site's filter
+takes them since 2026-12-22, so the upload sends them as recorded ([web-replays.md](web-replays.md)).
 
 ## Model (`Core/Replay`)
 

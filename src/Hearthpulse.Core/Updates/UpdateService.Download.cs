@@ -159,7 +159,7 @@ public static partial class UpdateService
             return;
         }
 
-        foreach (var file in new DirectoryInfo(folder).GetFiles("hearthpulse*"))
+        foreach (var file in new DirectoryInfo(folder).GetFiles("hearthpulse*", new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive }))
         {
             // Another running copy may be downloading: its limit is 30 minutes.
             var version = VersionInName().Match(file.Name);

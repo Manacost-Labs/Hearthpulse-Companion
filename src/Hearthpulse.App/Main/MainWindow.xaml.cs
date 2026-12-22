@@ -323,7 +323,7 @@ public partial class MainWindow : Window
     /// Moves the selection pill behind the checked sidebar item. An item of the scrolling list keeps its pill inside
     /// the list's viewport, so a page scrolled half out of view never lights the status card or the foot.
     /// </summary>
-    private void PlacePill(bool animate)
+    internal void PlacePill(bool animate)
     {
         var nav = PageButtons.FirstOrDefault(n => n.IsChecked == true);
         if (nav is null || Sidebar is null || nav.ActualHeight <= 0)

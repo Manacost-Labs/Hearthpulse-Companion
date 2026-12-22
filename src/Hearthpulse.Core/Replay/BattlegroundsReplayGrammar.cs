@@ -19,7 +19,7 @@ internal static partial class BattlegroundsReplayGrammar
     private const string CardTag = "(?:ATK|HEALTH|DAMAGE|ARMOR|PREMIUM|TAUNT|DIVINE_SHIELD|REBORN|POISONOUS|VENOMOUS|WINDFURY|MEGA_WINDFURY|STEALTH|FROZEN|TECH_LEVEL)";
     private const string Table = "(?:HERO|HERO_POWER|MINION|BATTLEGROUND_TRINKET|BATTLEGROUND_QUEST_REWARD)";
     private const string Offer = "(?:MINION|BATTLEGROUND_SPELL|SPELL)";
-    private const string Tags = "(?: " + CardTag + "=" + Number + ")*";
+    private const string Tags = "(?: " + CardTag + "=" + Number + ")*(?: COST=" + Number + ")?";
     private const string SigilTag = "(?:BACON_EVOLUTION_CARD_ID|EXHAUSTED|QUEST_PROGRESS|QUEST_PROGRESS_TOTAL|TAG_SCRIPT_DATA_NUM_2|TAG_SCRIPT_DATA_NUM_3)";
     private const string At = " " + Small + " " + Card + " ";
 
@@ -55,6 +55,7 @@ internal static partial class BattlegroundsReplayGrammar
         + "|[XY] " + Id
         + "|Z " + Id + " " + Small
         + "|V " + Id + " (?:" + CardTag + "|" + SigilTag + ") " + Number
+        + "|V (?:" + Id + " COST|L (?:REFRESH|UPGRADE|FREEZE)_COST) (?:-1|" + Number + ")"
         + "|V L (?:RESOURCES|RESOURCES_USED|TEMP_RESOURCES|PLAYER_TECH_LEVEL"
         + "|TAVERN_SPELL_ATTACK_INCREASE|TAVERN_SPELL_HEALTH_INCREASE|BACON_BLOODGEMBUFFATKVALUE|BACON_BLOODGEMBUFFHEALTHVALUE) " + Number
         + "|L " + Small + " [L-] " + Card + " " + Small + " " + Number + " " + Number + " " + Small

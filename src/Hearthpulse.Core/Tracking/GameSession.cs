@@ -40,7 +40,7 @@ public sealed partial class GameSession : ILogConsumer, IPowerListener
     private readonly TurnClock _turnClock;
     private readonly BattlegroundsTracker _battlegrounds = new();
     private readonly GameFactsTracker _facts = new();
-    private readonly ReplayRecorder _replay = new();
+    private readonly ReplayRecorder _replay;
     private readonly Lock _statsGate = new();
 
     // The watchdog can replace a wedged log watcher while its thread is still in here. This lock keeps the old and the
@@ -133,6 +133,7 @@ public sealed partial class GameSession : ILogConsumer, IPowerListener
         CosmeticsWatch = new Hearthpulse.Core.Collection.CosmeticsWatch(new Hearthpulse.Core.Collection.CosmeticsStore(AppPaths.Cosmetics));
         AchievementsWatch = new Hearthpulse.Core.Progression.AchievementsWatch(new Hearthpulse.Core.Progression.AchievementsStore(AppPaths.Achievements));
         _turnClock = new TurnClock(() => _parser?.LastTimestamp);
+        _replay = new ReplayRecorder(() => _parser?.LastTimestamp);
         _sourceCapture.Combats = SourceCombats;
         _history.Changed += () =>
         {
@@ -310,6 +311,7 @@ public sealed partial class GameSession : ILogConsumer, IPowerListener
         {
             _cards = value;
             _battlegrounds.Cards = value;
+            _replay.Cards = value;
             _dirty = true;
         }
     }

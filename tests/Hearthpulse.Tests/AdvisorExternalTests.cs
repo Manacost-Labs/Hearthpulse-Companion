@@ -471,7 +471,7 @@ public sealed class AdvisorExternalTests : IDisposable
         Assert.DoesNotContain(server.Requests, r => r.Contains("api/bg/heroes/", StringComparison.Ordinal));
 
         // Only what is read is kept on disk: no placement distributions.
-        var cached = File.ReadAllText(Path.Combine(_dir, "bg-hero-comps-top_50_percent.json"));
+        var cached = System.Text.Encoding.UTF8.GetString(PackedCache.ReadAllBytes(Path.Combine(_dir, "bg-hero-comps-top_50_percent.json")));
         Assert.DoesNotContain("placement_distribution", cached, StringComparison.Ordinal);
         Assert.Contains("\"fetched_at\"", cached, StringComparison.Ordinal);
 

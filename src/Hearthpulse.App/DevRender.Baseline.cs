@@ -62,8 +62,9 @@ public partial class App
         var root = (FrameworkElement)VisualTreeHelper.GetChild(_main, 0);
         root.Measure(new Size(width, height));
         root.Arrange(new Rect(0, 0, width, height));
-        // What the arrange leaves for later (the selected page's mark moves on LayoutUpdated) belongs to this frame.
-        root.UpdateLayout();
+        // The selected page's mark follows the sidebar only after a full layout pass, which would also give the window its
+        // own size back; it is placed for this frame here.
+        _main.PlacePill(animate: false);
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {

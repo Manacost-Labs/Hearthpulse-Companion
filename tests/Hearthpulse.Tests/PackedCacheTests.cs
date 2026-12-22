@@ -51,7 +51,11 @@ public sealed class PackedCacheTests : IDisposable
         }
 
         Assert.True(DateTime.UtcNow - File.GetLastWriteTimeUtc(File1) < TimeSpan.FromMinutes(5));
-        Assert.Equal(created, File.GetCreationTimeUtc(File1), TimeSpan.FromSeconds(1)); // still the first file, not a new one
+        if (OperatingSystem.IsWindows()) // elsewhere a file's creation time cannot be set
+        {
+            Assert.Equal(created, File.GetCreationTimeUtc(File1), TimeSpan.FromSeconds(1)); // still the first file, not a new one
+        }
+
         await PackedCache.WriteAsync(File1, Answer.AsMemory(0, Answer.Length - 1), CancellationToken.None);
         Assert.Equal(Answer.Length - 1, PackedCache.ReadAllBytes(File1).Length);
     }

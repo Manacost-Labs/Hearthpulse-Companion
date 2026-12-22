@@ -292,7 +292,7 @@ public sealed class ReplayClientFieldsTests
     // ---- File, import, upload --------------------------------------------------------------------------------------
 
     [Fact]
-    public void The_lines_and_their_flag_pass_the_import_filter_and_stay_out_of_the_upload()
+    public void The_lines_and_their_flag_pass_the_import_filter_and_the_upload()
     {
         var events = Timed(
         [
@@ -301,8 +301,7 @@ public sealed class ReplayClientFieldsTests
             (0, "DebugPrintPower() - TAG_CHANGE Entity=GameEntity tag=STEP value=MAIN_READY "),
             (60, Block("TRIGGER", 22, "TRIGGER_VISUAL")), (60, PlayerTag(Local, "CORPSES", 1)), (60, End),
         ]);
-        var own = events.Where(IsClientLine).ToList();
-        Assert.Equal(4, own.Count);
+        Assert.Equal(4, events.Count(e => e[0] is 't' or 'r' || e.Contains("CORPSES", StringComparison.Ordinal)));
         var text = Text(ReplayFile.Constructed, events);
 
         var clean = ReplayImport.Sanitize(text, CardDb.Empty, out var error);
@@ -312,16 +311,13 @@ public sealed class ReplayClientFieldsTests
         Assert.True(header.Summary?.ClientFields);
 
         var (sent, upload) = ReplayFile.Read(ReplayUpload.Prepare(text, CardDb.Empty)!)!.Value;
-        Assert.Equal(events.Where(e => !IsClientLine(e)), upload);
+        Assert.Equal(events, upload);
         Assert.Equal(upload.Count, sent.Events);
-        Assert.Null(sent.Summary?.ClientFields);
-        Assert.True(sent.Summary?.PlayDetails);
-
-        static bool IsClientLine(string e) => e[0] is 't' or 'r' || e.Contains("CORPSES", StringComparison.Ordinal);
+        Assert.True(sent.Summary?.ClientFields);
     }
 
     [Fact]
-    public void Tavern_prices_pass_the_import_filter_and_stay_out_of_the_upload()
+    public void Tavern_prices_pass_the_import_filter_and_the_upload()
     {
         var events = Bg.Run(
         [
@@ -340,10 +336,9 @@ public sealed class ReplayClientFieldsTests
         Assert.True(ReplayFile.Read(clean!)!.Value.Header.Summary?.ClientFields);
 
         var upload = ReplayUpload.Prepare(text, CardDb.Empty)!;
-        Assert.DoesNotContain("COST", upload, StringComparison.Ordinal);
-        Assert.DoesNotContain("clientFields", upload, StringComparison.Ordinal);
-        Assert.Contains("B PLAY 4 BG28_512 BATTLEGROUND_SPELL TECH_LEVEL=1\n", upload, StringComparison.Ordinal);
-        Assert.Contains("\nM UPGRADE -\n", upload, StringComparison.Ordinal);
+        Assert.Contains("\"clientFields\":true", upload, StringComparison.Ordinal);
+        Assert.Contains("B PLAY 4 BG28_512 BATTLEGROUND_SPELL TECH_LEVEL=1 COST=2\n", upload, StringComparison.Ordinal);
+        Assert.Contains("\nV L UPGRADE_COST -1\n", upload, StringComparison.Ordinal);
     }
 
     [Fact]

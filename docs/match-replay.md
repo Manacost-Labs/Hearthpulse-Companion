@@ -513,7 +513,7 @@ Death Knight who gains corpses; by an estimate of 44 changes a game the counter 
 
 Compatibility: files written before read as before. The match page and older web players skip the lines and tags. The
 import and Share filter of this version accepts them; an older app's import refuses a file with them. The site's filter
-does not know them yet, so the upload leaves them and the flag out ([web-replays.md](web-replays.md)).
+takes them since 2026-12-22, so the upload sends them as recorded ([web-replays.md](web-replays.md)).
 
 ## Model (`Core/Replay`)
 

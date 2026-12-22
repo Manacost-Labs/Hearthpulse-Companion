@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -104,8 +103,7 @@ public sealed class BgHubAvaloniaLayoutTests
         Assert.True(tab.Bounds.Width >= 54 && tab.Bounds.Height >= 52, $"{name}: {tab.Bounds.Size}");
         Assert.Equal(new Thickness(1), tab.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "Plate").BorderThickness);
         Assert.False(string.IsNullOrEmpty(tab.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "Glyph").Text));
-        // Hit tests read the last drawn frame.
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        AvaloniaSkia.Draw();
         foreach (var at in new[] { new Point(1, 1), new Point(tab.Bounds.Width - 1, 1), new Point(1, tab.Bounds.Height - 1), new Point(tab.Bounds.Width / 2, tab.Bounds.Height / 2) })
         {
             Assert.True(tab.InputHitTest(at) is not null, $"{name}: no hit at {at}");

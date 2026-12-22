@@ -54,8 +54,22 @@ public sealed partial class ReplayRecorder : IPowerListener
         ["3968"] = "NON_KEYWORD_CHARGE", ["3672"] = "SHOW_SLEEP_ZZZ_OVERRIDE", ["4786"] = "ACTIVATABLE_MINION",
     };
 
-    /// <summary>A quest's or questline's progress, written for a face-up card in a secret zone.</summary>
-    private static readonly HashSet<string> QuestTags = new(StringComparer.Ordinal) { "QUEST_PROGRESS", "QUEST_PROGRESS_TOTAL" };
+    /// <summary>
+    /// A face-up card in a secret zone: a quest's or questline's progress, and SECRET_LOCKED (2676), which only dims the
+    /// glow of a secret's icon.
+    /// </summary>
+    private static readonly HashSet<string> SecretTags = new(StringComparer.Ordinal) { "QUEST_PROGRESS", "QUEST_PROGRESS_TOTAL", SecretLocked };
+
+    /// <summary>
+    /// A secret (SECRET=1) the client shows sheathed: EXHAUSTED is 1 from its play or its owner's turn start to the end
+    /// of that turn. Not written for a quest or another card of the zone, nor for a card in another zone.
+    /// </summary>
+    private const string Exhausted = "EXHAUSTED";
+
+    /// <summary>A location in play waiting for its next use (LOCATION_ACTION_COOLDOWN, 2353).</summary>
+    private const string LocationCooldown = "LOCATION_ACTION_COOLDOWN";
+
+    private const string SecretLocked = "SECRET_LOCKED";
 
     /// <summary>
     /// Numbers a card in hand shows in its text: a counter (<c>{0}</c>) or a value the card keeps (TAG_SCRIPT_DATA_NUM_1/2).
@@ -65,15 +79,17 @@ public sealed partial class ReplayRecorder : IPowerListener
 
     private const string TurnsInPlay = "NUM_TURNS_IN_PLAY";
     private const string AttacksThisTurn = "NUM_ATTACKS_THIS_TURN";
+    private const string CardTarget = "CARD_TARGET";
 
     /// <summary>
     /// Player tags the replay shows: mana crystals and overload (both players), the local mulligan and result. Spell
     /// damage and the doubling of spell damage and healing (both players) change the numbers in a hand card's text.
+    /// FATIGUE counts a player's draws from an empty deck: the damage of the last one.
     /// </summary>
     private static readonly HashSet<string> PlayerTags = new(StringComparer.Ordinal)
     {
         "RESOURCES", "RESOURCES_USED", "TEMP_RESOURCES", "OVERLOAD_LOCKED", "OVERLOAD_OWED",
-        "CURRENT_SPELLPOWER", "SPELLPOWER_DOUBLE", "HEALING_DOUBLE", "SPELL_HEALING_DOUBLE",
+        "CURRENT_SPELLPOWER", "SPELLPOWER_DOUBLE", "HEALING_DOUBLE", "SPELL_HEALING_DOUBLE", "FATIGUE",
     };
 
     private static readonly HashSet<string> LocalPlayerTags = new(StringComparer.Ordinal) { GameTag.MulliganState, GameTag.PlayState };
@@ -262,6 +278,13 @@ public sealed partial class ReplayRecorder : IPowerListener
             return;
         }
 
+        if (tag == CardTarget)
+        {
+            // A hero power or location in use gets its target inside its block; a target used again is not written again.
+            EmitUses(entity.Id);
+            return;
+        }
+
         if (tag is GameTag.Zone or GameTag.Controller or GameTag.ZonePosition or GameTag.CardType or GameTag.Secret)
         {
             // A card shown into a secret zone waits for the rest of its tags (OnEntityRevealed): an opponent's quest gets
@@ -300,8 +323,10 @@ public sealed partial class ReplayRecorder : IPowerListener
             _blocks.Clear();
         }
 
-        var pending = new Pending(blockType, source, source?.GetInt("CARD_TARGET") ?? 0);
-        _blocks.Add(pending);
+        // The effects of a use start: the use goes first, its target set by now.
+        EmitUses();
+        // Already on the table: a hero power or a location being used, not a card played from hand.
+        _blocks.Add(new Pending(blockType, source, source?.GetInt(CardTarget) ?? 0, used: blockType == "PLAY" && source is { Zone: not "HAND" }));
         if (blockType != "PLAY")
         {
             return;
@@ -314,11 +339,6 @@ public sealed partial class ReplayRecorder : IPowerListener
 
         // A step boundary: what follows (the card leaving the hand, its effects) belongs to this play.
         Emit("B");
-        if (source is { Zone: not "HAND" })
-        {
-            // Already on the table: a hero power or a location being used, not a card played from hand.
-            EmitPlay(pending, used: true);
-        }
     }
 
     public void OnBlockEnd(GameState game)
@@ -378,6 +398,7 @@ public sealed partial class ReplayRecorder : IPowerListener
         var ids = options.Select(o => o.CardId).Where(id => id.Length > 0).ToList();
         if (ids.Count > 0)
         {
+            EmitUses();
             Emit($"C {Token(choiceType)} {FaceUpCard(source)} {string.Join(',', ids)}");
         }
     }

@@ -26,25 +26,14 @@ namespace Hearthpulse.App.Overlay;
 namespace Hearthpulse.UI.Overlay;
 #endif
 
-/// <summary>The badge over one offered draft card (or hero): tier, score (or class win rate), a caption.</summary>
+/// <summary>
+/// The badge over one offered draft card (or hero): the tier letter and the score (or class win rate), nothing more (owner,
+/// 2026-12-22). The best option is marked by the star and the gold frame.
+/// </summary>
 /// <param name="Number">ArenaSmith score ("54") or class win rate ("55.4%"); "—" without numbers.</param>
 /// <param name="Tier">Tier letter for the colour, or empty.</param>
-/// <param name="Caption">
-/// "No score yet", a hero's 7+ wins share (or its class), or empty for a plain score. The best option says nothing more:
-/// the star and the gold frame mark it.
-/// </param>
-/// <param name="FitCost">A hero's place among the classes ("#3 of 11 classes"); empty for a card.</param>
-/// <param name="FitType">
-/// The package a card brings ("+2 cards with it"); empty otherwise. Its curve bucket and type are left out: the draft
-/// panel's curve and types line show the deck.
-/// </param>
-/// <param name="DeckFit">
-/// Our own adjustment for the deck so far, apart from <paramref name="Number"/> (the source's score): "Deck fit: −1.5";
-/// empty when nothing applies.
-/// </param>
-/// <param name="DeckFitWhy">Why: "Many cards at 5 mana · Few minions" (the two strongest reasons); empty with <paramref name="DeckFit"/>.</param>
-public sealed record ArenaPickBadge(string CardId, string Number, string Tier, string Caption, bool IsBest, string FitCost = "", string FitType = "",
-    string DeckFit = "", string DeckFitWhy = "") : IImmutableView
+/// <param name="Caption">"No score yet" for a card without a score, else empty.</param>
+public sealed record ArenaPickBadge(string CardId, string Number, string Tier, string Caption, bool IsBest) : IImmutableView
 {
     /// <summary>
     /// Nothing to show (a hero without class numbers): the badge keeps its slot, so the others stay over their own
@@ -195,7 +184,7 @@ public sealed partial class OverlayViewModel
 
         // Snapshots arrive every 100 ms while anything changes; rebuild only when what the panels show changed.
         var print = $"{Loc.Instance.Language}|{draft.PlayerClass}|{draft.HasData}|{draft.Score.Average:0.00}|{draft.Phase}|{draft.Underground}|{draft.ScoresFromOtherMode}|"
-                    + string.Join(',', draft.Options.Select(o => $"{o.CardId}:{o.Score}:{o.WinRate}:{o.IsBest}:{o.Package?.Count}:{FitPrint(o.Fit)}")) + "|"
+                    + string.Join(',', draft.Options.Select(o => $"{o.CardId}:{o.Score}:{o.WinRate}:{o.IsBest}")) + "|"
                     + string.Join(',', draft.Deck.Select(c => $"{c.CardId}:{c.Count}:{c.Score}")) + "|"
                     + string.Join(',', draft.Classes.Select(c => $"{c.PlayerClass}:{c.WinRate}:{c.Offered}")) + "|"
                     + $"{draft.RunClass?.WinRate}:{draft.RunClass?.SevenPlus}:{draft.RunClass?.Rank}";
@@ -208,7 +197,7 @@ public sealed partial class OverlayViewModel
         _arenaPrint = print;
         var culture = CultureInfo.CurrentCulture;
         ArenaPicks = draft.Phase is ArenaDraftPhase.Hero or ArenaDraftPhase.Cards
-            ? draft.Options.Select(o => draft.HeroPick ? HeroBadge(o, draft, culture) : CardBadge(o, culture)).ToList()
+            ? draft.Options.Select(o => draft.HeroPick ? HeroBadge(o, culture) : CardBadge(o, culture)).ToList()
             : [];
         ShowArenaPicks &= ArenaPicks.Any(b => !b.Empty);
 
@@ -270,76 +259,17 @@ public sealed partial class OverlayViewModel
     }
 
     /// <summary>
-    /// A hero: class win rate, its place among the classes and the 7+ wins share. Without a win rate the badge is
-    /// <see cref="ArenaPickBadge.Empty"/>: it keeps its slot over the portrait and draws nothing.
+    /// A hero: its class win rate (the panel's class list has the place and the 7+ wins share). Without a win rate the badge
+    /// is <see cref="ArenaPickBadge.Empty"/>: it keeps its slot over the portrait and draws nothing.
     /// </summary>
-    private static ArenaPickBadge HeroBadge(ArenaPickOption o, ArenaDraftView draft, CultureInfo culture)
-    {
-        if (o.WinRate is not { } winRate)
-        {
-            return new ArenaPickBadge(o.CardId, "—", string.Empty, string.Empty, false) { Empty = true };
-        }
+    private static ArenaPickBadge HeroBadge(ArenaPickOption o, CultureInfo culture) =>
+        o.WinRate is { } winRate
+            ? new ArenaPickBadge(o.CardId, winRate.ToString("P1", culture), o.Tier ?? string.Empty, string.Empty, o.IsBest)
+            : new ArenaPickBadge(o.CardId, "—", string.Empty, string.Empty, false) { Empty = true };
 
-        var seven = draft.Classes.FirstOrDefault(c => c.PlayerClass == o.PlayerClass)?.SevenPlus;
-        var caption = seven is { } s ? Loc.F("Arena.SevenPlus", s.ToString("P0", culture)) : ClassName(o.PlayerClass);
-        var rank = o.ClassRank is { } place && draft.Classes.Count > 0 ? Loc.F("Arena.ClassRank", place, draft.Classes.Count) : string.Empty;
-        return new ArenaPickBadge(o.CardId, winRate.ToString("P1", culture), o.Tier ?? string.Empty, caption, o.IsBest, rank);
-    }
-
-    /// <summary>A card: its score, the package it brings, and our adjustment for the deck so far.</summary>
-    private static ArenaPickBadge CardBadge(ArenaPickOption o, CultureInfo culture)
-    {
-        // The number is the score: only a card without one gets a caption.
-        var caption = o.Score is null ? Loc.T("Arena.NoScore") : string.Empty;
-        var package = o.Package is { Count: > 0 } cards ? Loc.P("Arena.Package", cards.Count) : string.Empty;
-        var (fit, why) = DeckFit(o.Fit, culture);
-        return new ArenaPickBadge(o.CardId, o.Score?.ToString("0", culture) ?? "—", o.Tier ?? string.Empty, caption, o.IsBest, string.Empty, package, fit, why);
-    }
-
-    /// <summary>How many reasons the badge names: the strongest ones, so the line stays short.</summary>
-    private const int ArenaFitReasons = 2;
-
-    /// <summary>
-    /// Our adjustment as its own line ("Deck fit: −1.5") and the reasons under it. The source's score stays the badge's
-    /// number; an adjustment that rounds to nothing (reasons that cancel out) shows no line.
-    /// </summary>
-    private static (string Fit, string Why) DeckFit(ArenaFit? fit, CultureInfo culture)
-    {
-        if (fit is null || fit.Parts.Count == 0)
-        {
-            return (string.Empty, string.Empty);
-        }
-
-        // This is a hand-set rule, not a measured gain. Show coarse half-point steps, with no signed zero.
-        var shown = Math.Round(fit.Points * 2, MidpointRounding.AwayFromZero) / 2;
-        if (shown == 0)
-        {
-            return (string.Empty, string.Empty);
-        }
-
-        var number = (shown > 0 ? "+" : "−") + Math.Abs(shown).ToString("0.#", culture);
-        var why = string.Join(" · ", fit.Parts.Take(ArenaFitReasons).Select(p => p.Reason switch
-        {
-            ArenaFitReason.CurveCrowded => Loc.F("Arena.DeckFit.CurveCrowded", SlotLabel(p.Slot, culture)),
-            ArenaFitReason.CurveThin => Loc.F("Arena.DeckFit.CurveThin", SlotLabel(p.Slot, culture)),
-            ArenaFitReason.Copies => Loc.F("Arena.DeckFit.Copies", p.Count),
-            ArenaFitReason.FewMinions => Loc.T("Arena.DeckFit.FewMinions"),
-            ArenaFitReason.FewEarlyMinions => Loc.T("Arena.DeckFit.FewEarlyMinions"),
-            ArenaFitReason.ManySpells => Loc.T("Arena.DeckFit.ManySpells"),
-            ArenaFitReason.ManyWeapons => Loc.T("Arena.DeckFit.ManyWeapons"),
-            _ => string.Empty,
-        }).Where(text => text.Length > 0));
-        return (Loc.F("Arena.DeckFit", number), why);
-    }
-
-    /// <summary>"0–1", "2" ... "6", "7+": the cost slots of the target curve.</summary>
-    private static string SlotLabel(int slot, CultureInfo culture) =>
-        slot <= 0 ? "0–1"
-        : slot >= ArenaDeckFit.Slots - 1 ? (slot + 1).ToString(culture) + "+"
-        : (slot + 1).ToString(culture);
-
-    private static string FitPrint(ArenaFit? fit) =>
-        fit is null ? string.Empty : fit.Points.ToString("0.00", CultureInfo.InvariantCulture) + "/" + string.Join('+', fit.Parts.Select(p => $"{p.Reason}{p.Slot}{p.Count}"));
+    /// <summary>A card: its score, a legendary's as the average of the package it brings. Only a card without one gets a caption.</summary>
+    private static ArenaPickBadge CardBadge(ArenaPickOption o, CultureInfo culture) =>
+        new(o.CardId, o.Score?.ToString("0", culture) ?? "—", o.Tier ?? string.Empty, o.Score is null ? Loc.T("Arena.NoScore") : string.Empty, o.IsBest);
 
     /// <summary>"12 minions · 5 spells · 1 weapon": the types the deck has, empty before the first card.</summary>
     private static string TypesLine(ArenaDeckTypes types)

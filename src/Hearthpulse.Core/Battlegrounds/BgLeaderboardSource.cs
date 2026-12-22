@@ -257,7 +257,8 @@ public sealed partial class BgLeaderboardSource(HearthpulseApi api, string? cach
         board = null;
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllBytes(file));
+            using var stream = HearthpulseData.OpenCache(file);
+            using var doc = JsonDocument.Parse(stream);
             var root = doc.RootElement;
             if (!root.TryGetProperty("rows", out var list) || list.ValueKind == JsonValueKind.Null)
             {

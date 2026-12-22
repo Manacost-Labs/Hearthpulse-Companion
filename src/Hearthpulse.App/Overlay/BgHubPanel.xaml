@@ -5,7 +5,7 @@
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
              xmlns:c="clr-namespace:Hearthpulse.App.Controls">
     <!-- "bg-hub" (task 2026-12-04, after HSReplay; 272 x 600 since 2026-12-05): a strip flush with the screen's top edge, the
-         turn and the tabs; a tab drops its panel under the strip and folds it again. The card is 272 wide folded and open and
+         turn and the tabs' buttons; a button drops its panel under the strip and folds it again. The card is 272 wide folded and open and
          at most 600 high, the open tab scrolls inside. The whole card takes the mouse. Same tree as the Avalonia BgHubPanel.axaml. -->
     <UserControl.Resources>
         <ResourceDictionary>
@@ -13,30 +13,51 @@
                 <ResourceDictionary Source="/Hearthpulse;component/Overlay/OverlayPanels.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- A tab of the strip: its name on a thin line, muted; the open one in the accent with a 2 px accent line -->
+            <!-- A tab of the strip as a button (owner, 2026-12-22): a bordered plate, its glyph (Tag) over its name. Lit under the
+                 mouse, framed in the accent while pressed, in its container while the panel is open. The whole height of the
+                 strip takes the click, up to the screen's edge. Wider while there are only two -->
             <Style x:Key="HubTab" TargetType="ToggleButton">
                 <Setter Property="Cursor" Value="Hand" />
                 <Setter Property="Focusable" Value="False" />
+                <Setter Property="MinWidth" Value="54" />
+                <Setter Property="Foreground" Value="{StaticResource Text}" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ToggleButton">
-                            <Grid Background="Transparent" Height="40">
-                                <TextBlock x:Name="Label" Text="{TemplateBinding Content}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
-                                           Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="4,0" />
-                                <Border x:Name="Line" Height="2" VerticalAlignment="Bottom" Margin="2,0" CornerRadius="1" Background="Transparent" />
+                            <Grid Background="Transparent">
+                                <Border x:Name="Plate" Margin="2,4" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}"
+                                        BorderBrush="{StaticResource Outline}" BorderThickness="1" />
+                                <Border x:Name="State" Margin="2,4" CornerRadius="{StaticResource RadiusSmall}" Background="Transparent" />
+                                <StackPanel VerticalAlignment="Center" Margin="8,0">
+                                    <TextBlock x:Name="Glyph" Text="{TemplateBinding Tag}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}"
+                                               Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" />
+                                    <TextBlock x:Name="Label" Text="{TemplateBinding Content}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
+                                               Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" />
+                                </StackPanel>
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Text}" />
+                                    <Setter TargetName="Plate" Property="BorderBrush" Value="{StaticResource AccentLine}" />
+                                    <Setter TargetName="Plate" Property="Background" Value="{StaticResource Surface4}" />
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Accent}" />
-                                    <Setter TargetName="Line" Property="Background" Value="{StaticResource Accent}" />
+                                    <Setter TargetName="Plate" Property="Background" Value="{StaticResource AccentContainer}" />
+                                    <Setter TargetName="Plate" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                    <Setter Property="Foreground" Value="{StaticResource OnAccentContainer}" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Plate" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                    <Setter TargetName="State" Property="Background" Value="{StaticResource Pressed}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding ShowTimewarpPool}" Value="False">
+                        <Setter Property="MinWidth" Value="104" />
+                    </DataTrigger>
+                </Style.Triggers>
             </Style>
 
             <!-- A tavern tier: a toggle whose state is the view model's (ChoiceToggle). Its shield faded, bright with an accent
@@ -174,28 +195,28 @@
     <Border x:Name="HubCard" Style="{StaticResource OverlayCardSolid}" Width="272" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1,0,1,1" HorizontalAlignment="Right"
             o:OverlayHit.Interactive="True">
         <DockPanel>
-            <!-- The strip: the turn, then the tabs at the right edge; the last label ends as far in from the edge as the turn starts -->
-            <DockPanel x:Name="Strip" DockPanel.Dock="Top" Height="40">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,8,0">
-                    <ToggleButton x:Name="LibraryTab" Style="{StaticResource HubTab}" Content="{i:Loc Overlay.BgHub.Tab.Library}" IsChecked="{Binding HubOnLibrary, Mode=TwoWay}"
+            <!-- The strip: the turn as a plain readout, its glyph over the number, then the tabs' buttons at the right edge -->
+            <DockPanel x:Name="Strip" DockPanel.Dock="Top" Height="52">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,2,0">
+                    <ToggleButton x:Name="LibraryTab" Style="{StaticResource HubTab}" Tag="&#xF05DA;" Content="{i:Loc Overlay.BgHub.Tab.Library}" IsChecked="{Binding HubOnLibrary, Mode=TwoWay}"
                                   AutomationProperties.Name="{i:Loc Overlay.BgHub.Tab.Library}" />
-                    <ToggleButton x:Name="StrategiesTab" Style="{StaticResource HubTab}" Content="{i:Loc Overlay.BgHub.Tab.Strategies}" IsChecked="{Binding HubOnStrategies, Mode=TwoWay}"
+                    <ToggleButton x:Name="StrategiesTab" Style="{StaticResource HubTab}" Tag="&#xF0858;" Content="{i:Loc Overlay.BgHub.Tab.Strategies}" IsChecked="{Binding HubOnStrategies, Mode=TwoWay}"
                                   AutomationProperties.Name="{i:Loc Overlay.BgHub.Tab.Strategies}" />
                     <!-- "Хроно" in Russian, where the full name does not fit 272; the full name in the tooltip and to UI Automation -->
-                    <ToggleButton x:Name="TimewarpTab" Style="{StaticResource HubTab}" Content="{i:Loc Overlay.BgHub.Tab.TimewarpShort}" IsChecked="{Binding HubOnTimewarp, Mode=TwoWay}"
+                    <ToggleButton x:Name="TimewarpTab" Style="{StaticResource HubTab}" Tag="&#xF02DA;" Content="{i:Loc Overlay.BgHub.Tab.TimewarpShort}" IsChecked="{Binding HubOnTimewarp, Mode=TwoWay}"
                                   ToolTip="{i:Loc Overlay.BgHub.Tab.Timewarp}" AutomationProperties.Name="{i:Loc Overlay.BgHub.Tab.Timewarp}"
                                   Visibility="{Binding ShowTimewarpPool, Converter={StaticResource Vis}}" />
                 </StackPanel>
                 <!-- A Label: UI Automation reads "Turn N" from it; the glyph and number its template draws stay out of the tree -->
-                <Label x:Name="TurnBlock" VerticalAlignment="Center" Margin="12,0,4,0" Padding="0" Background="Transparent" Focusable="False"
+                <Label x:Name="TurnBlock" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,2,0" Padding="0" Background="Transparent" Focusable="False"
                        ToolTip="{Binding HubTurnTip}" AutomationProperties.Name="{Binding HubTurnTip}">
                     <Label.Template>
                         <ControlTemplate TargetType="Label">
-                            <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <StackPanel Background="Transparent">
                                 <TextBlock Text="&#xF051F;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}"
-                                           VerticalAlignment="Center" Margin="0,0,4,0" />
+                                           HorizontalAlignment="Center" />
                                 <TextBlock Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold"
-                                           Foreground="{StaticResource Text}" VerticalAlignment="Center" />
+                                           Foreground="{StaticResource Text}" HorizontalAlignment="Center" />
                             </StackPanel>
                         </ControlTemplate>
                     </Label.Template>
@@ -203,7 +224,7 @@
             </DockPanel>
 
             <!-- The open tab's panel, under a hairline -->
-            <Border x:Name="OpenPanel" MaxHeight="559" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="0,1,0,0"
+            <Border x:Name="OpenPanel" MaxHeight="547" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="0,1,0,0"
                     Visibility="{Binding HubOpen, Converter={StaticResource Vis}}">
                 <Grid>
                     <!-- Library: the tier shields, the tribe filter, the lobby's minions of the tiers on show by tribe; the list

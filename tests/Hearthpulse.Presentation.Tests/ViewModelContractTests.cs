@@ -283,63 +283,50 @@ public sealed class ViewModelContractTests
         """)));
 
     /// <summary>
-    /// The deck-fit adjustment is our own number: both hosts show it on a line of its own with the reasons, and the
-    /// badge's number stays the source's score.
+    /// The badge is a tier letter and a number (owner, 2026-12-22): nothing about the deck, a legendary's package, a hero's
+    /// place or 7+ wins, in either host. Only a card without a score says so.
     /// </summary>
     [Theory]
     [InlineData(Loc.English)]
     [InlineData(Loc.Russian)]
-    public void Overlay_arena_badges_show_the_deck_fit_apart_from_the_score_in_both_hosts(string language)
+    public void Overlay_arena_badges_are_a_tier_letter_and_a_number_in_both_hosts(string language)
     {
         Loc.Instance.SetLanguage(language);
         try
         {
-            var english = language == Loc.English;
             var meta = new Hearthpulse.Core.Arena.ArenaMeta(
-                [new("BIG", 11, 50, null, null, 0), new("SPELL", 12, 30, null, null, 0), new("ONE", 13, null, null, null, 0)], []);
-            // Eight 2-cost spells and a 1-cost minion (n = 9).
-            // BIG (6-cost minion): slot "6" (0 + 1) - 3 * 10/30 = 0: nothing; minions 1 * 2 < 9 -> +1.
-            // SPELL: slot "2" (8 + 1) - 7 * 10/30 = 6.67 -> -2; spells 9 > 0.4 * 10 -> -1; eight of its name -> -2;
-            // sum -5, kept at -4.
+                [new("BIG", 11, 50, null, null, 0), new("SPELL", 12, 30, null, null, 0), new("ONE", 13, null, null, null, 0)],
+                [new("WARLOCK", 0.552, 0.8, 0.15, 100)]);
+            // Eight spells and one minion taken: a deck the removed "Deck fit" line had something to say about.
             string[] deck = ["SPELL", "SPELL", "SPELL", "SPELL", "SPELL", "SPELL", "SPELL", "SPELL", "ONE"];
-            var view = Hearthpulse.Core.Arena.ArenaDraft.Build(new("HERO_07", 0, deck, "DRAFTING"), ["BIG", "SPELL", "ONE"], meta, ArenaCards);
-            var snapshot = LiveSnapshot.Empty with { Scene = "DRAFT", HearthstoneRunning = true, ArenaDraft = view };
+            var picks = Hearthpulse.Core.Arena.ArenaDraft.Build(new("HERO_07", 0, deck, "DRAFTING"), ["BIG", "SPELL", "ONE"], meta, ArenaCards);
+            // BIG brings a SPELL: scored as the average of the two, 40.
+            var package = Hearthpulse.Core.Arena.ArenaDraft.Build(new("HERO_07", 0, deck, "DRAFTING"),
+                new Hearthpulse.Core.Arena.ArenaDraftOffer(["BIG", "SPELL"], false, [["SPELL"], []]), meta, ArenaCards);
+            var hero = Hearthpulse.Core.Arena.ArenaDraft.Build(Hearthpulse.Core.Arena.ArenaDraftState.Empty, ["HERO_07"], meta, ArenaCards);
             var settings = new AppSettings { ShowArenaDraft = true };
-            var wpf = new WpfOverlay();
-            var ava = new AvaOverlay();
-            wpf.Update(snapshot, ArenaCards, settings, null);
-            ava.Update(snapshot, ArenaCards, settings, null);
-
-            Assert.Equal(wpf.ArenaPicks.Select(b => (b.Number, b.DeckFit, b.DeckFitWhy)), ava.ArenaPicks.Select(b => (b.Number, b.DeckFit, b.DeckFitWhy)));
-            // The numbers of the source are untouched by the adjustment.
-            Assert.Equal(("50", "30", "—"), (ava.ArenaPicks[0].Number, ava.ArenaPicks[1].Number, ava.ArenaPicks[2].Number));
-            Assert.Equal(english ? "Deck fit: +1" : "Под колоду: +1", ava.ArenaPicks[0].DeckFit);
-            Assert.Equal(english ? "Few minions" : "Мало существ", ava.ArenaPicks[0].DeckFitWhy);
-            Assert.Equal(english ? "Deck fit: −4" : "Под колоду: −4", ava.ArenaPicks[1].DeckFit);
-            // The two strongest reasons only.
-            Assert.Equal(english ? "Many cards at 2 mana · 8 copies already" : "Много карт за 2 · В колоде уже 8 шт.", ava.ArenaPicks[1].DeckFitWhy);
-            // A card without a score has nothing to adjust.
-            Assert.Equal((string.Empty, string.Empty), (ava.ArenaPicks[2].DeckFit, ava.ArenaPicks[2].DeckFitWhy));
-
-            // Six 6-cost minions (n = 6): neither offered card has a reason, so the badges get no line.
-            // SPELL: slot "2" (0 + 1) - 7 * 7/30 = -0.63; spells 1 > 0.4 * 7 = 2.8: no.
-            // ONE (1-cost minion, scored here): slot "0-1" (0 + 1) - 3 * 7/30 = 0.3; early minions (0 + 1) - 8 * 7/30 = -0.87.
-            var scored = new Hearthpulse.Core.Arena.ArenaMeta([new("SPELL", 12, 30, null, null, 0), new("ONE", 13, 20, null, null, 0)], []);
-            string[] big = ["BIG", "BIG", "BIG", "BIG", "BIG", "BIG"];
-            var plain = Hearthpulse.Core.Arena.ArenaDraft.Build(new("HERO_07", 0, big, "DRAFTING"), ["SPELL", "ONE"], scored, ArenaCards);
-            wpf.Update(snapshot with { ArenaDraft = plain }, ArenaCards, settings, null);
-            ava.Update(snapshot with { ArenaDraft = plain }, ArenaCards, settings, null);
-            Assert.All(wpf.ArenaPicks, b => Assert.Equal((string.Empty, string.Empty), (b.DeckFit, b.DeckFitWhy)));
-            Assert.All(ava.ArenaPicks, b => Assert.Equal((string.Empty, string.Empty), (b.DeckFit, b.DeckFitWhy)));
+            var winRate = 0.552.ToString("P1", CultureInfo.CurrentCulture);
+            foreach (dynamic model in new object[] { new WpfOverlay(), new AvaOverlay() })
+            {
+                Assert.Equal([("50", "A", "", true), ("30", "C", "", false), ("—", "", Loc.T("Arena.NoScore"), false)], Badges(model, picks, settings));
+                Assert.Equal([("40", "B", "", true), ("30", "C", "", false)], Badges(model, package, settings));
+                Assert.Equal([(winRate, "S", "", false)], Badges(model, hero, settings));
+            }
         }
         finally
         {
             Loc.Instance.SetLanguage(Loc.English);
         }
+
+        static List<(string, string, string, bool)> Badges(dynamic model, Hearthpulse.Core.Arena.ArenaDraftView view, AppSettings settings)
+        {
+            model.Update(LiveSnapshot.Empty with { Scene = "DRAFT", HearthstoneRunning = true, ArenaDraft = view }, ArenaCards, settings, null);
+            return ((IEnumerable<dynamic>)model.ArenaPicks).Select(b => ((string)b.Number, (string)b.Tier, (string)b.Caption, (bool)b.IsBest)).ToList();
+        }
     }
 
     [Fact]
-    public void Overlay_arena_badges_show_the_same_fit_in_both_hosts_and_hide_for_hero_powers()
+    public void Overlay_arena_badges_and_panel_match_in_both_hosts_and_hide_for_hero_powers()
     {
         Loc.Instance.SetLanguage(Loc.English);
         var meta = new Hearthpulse.Core.Arena.ArenaMeta(
@@ -354,11 +341,10 @@ public sealed class ViewModelContractTests
         ava.Update(snapshot, ArenaCards, settings, null);
 
         Assert.True(wpf.ShowArenaPicks && ava.ShowArenaPicks);
-        Assert.Equal(wpf.ArenaPicks.Select(b => (b.Number, b.Caption, b.FitCost, b.FitType)), ava.ArenaPicks.Select(b => (b.Number, b.Caption, b.FitCost, b.FitType)));
+        Assert.Equal(wpf.ArenaPicks.Select(b => (b.Number, b.Caption)), ava.ArenaPicks.Select(b => (b.Number, b.Caption)));
         // The best pick is marked by its star and gold frame, not a caption (O-30); where a card sits on the curve and
         // among the types is the draft panel's curve and types line (O-29).
-        Assert.Equal((true, string.Empty, string.Empty, string.Empty), (ava.ArenaPicks[0].IsBest, ava.ArenaPicks[0].Caption, ava.ArenaPicks[0].FitCost, ava.ArenaPicks[0].FitType));
-        Assert.Equal((string.Empty, string.Empty), (ava.ArenaPicks[1].FitCost, ava.ArenaPicks[1].FitType));
+        Assert.Equal((true, string.Empty), (ava.ArenaPicks[0].IsBest, ava.ArenaPicks[0].Caption));
         Assert.Equal([2, 6], ava.ArenaCurve.Select((bar, cost) => (bar, cost)).Where(b => b.bar.Offered).Select(b => b.cost));
         Assert.Equal(wpf.ArenaCurve.Select(b => (b.Label, b.Count, b.Height, b.Offered)), ava.ArenaCurve.Select(b => (b.Label, b.Count, b.Height, b.Offered)));
         Assert.Equal("1 minion · 2 spells", ava.ArenaTypes);
@@ -417,8 +403,7 @@ public sealed class ViewModelContractTests
             var badges = ((IEnumerable<dynamic>)model.ArenaPicks).ToList();
             Assert.Equal((false, true), ((bool)badges[0].Empty, (bool)badges[1].Empty));
             Assert.True((bool)model.ShowArenaPicks);
-            // The best class is marked by its star and frame; the caption is its 7+ wins share as on the others (O-30).
-            Assert.Equal(Loc.F("Arena.SevenPlus", 0.15.ToString("P0", CultureInfo.CurrentCulture)), (string)badges[0].Caption);
+            Assert.Equal((0.552.ToString("P1", CultureInfo.CurrentCulture), string.Empty), ((string)badges[0].Number, (string)badges[0].Caption));
 
             // No class has numbers: no badges at all, the draft panel says why.
             model.Update(snapshot with { ArenaDraft = none }, cards, settings, null);

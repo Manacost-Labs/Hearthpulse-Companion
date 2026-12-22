@@ -356,7 +356,7 @@ public sealed class BgPoolPanelTests : IDisposable
 
     /// <summary>
     /// The pool lives in the hub's "Library" tab ("bg-hub"): the same card in both UIs - 272 wide folded and open, rounded
-    /// at the bottom only, its dropped panel at most 559 high (600 with the strip), no list of a fixed height - with its
+    /// at the bottom only, its dropped panel at most 547 high (600 with the strip), no list of a fixed height - with its
     /// rows bound to the pool's groups (no attack or health), and named slots StrategiesHost and TimewarpHost.
     /// </summary>
     [Fact]
@@ -367,7 +367,7 @@ public sealed class BgPoolPanelTests : IDisposable
             var hub = Markup(panel);
             Assert.Equal("{StaticResource RadiusMedium}", (string?)Named(hub, "HubCard").Attribute("CornerRadius"));
             Assert.Equal(272, Number(Named(hub, "HubCard"), "Width"));
-            Assert.Equal(559, Number(Named(hub, "OpenPanel"), "MaxHeight"));
+            Assert.Equal(547, Number(Named(hub, "OpenPanel"), "MaxHeight"));
             Assert.Null(Named(hub, "OpenPanel").Attribute("MinWidth"));
             Assert.DoesNotContain(hub.Descendants(), e => e.Name.LocalName == "ScrollViewer" && e.Attribute("MaxHeight") is not null);
             Assert.Equal("12,10,12,12", (string?)Named(hub, "StrategiesHost").Attribute("Margin"));

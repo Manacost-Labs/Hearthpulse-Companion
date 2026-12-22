@@ -146,9 +146,9 @@ public sealed class OverlayLayoutTests
         }
     }
 
-    // The strip with the turn and three tabs in Russian, the longest: 16 + "Ход 99" + the tabs with their 12 + 12 padding.
-    private const double StripWidth = 440;
-    private const double StripHeight = 40;
+    // The strip's card: 272 wide, the 52 high strip of buttons and its bottom border.
+    private const double StripWidth = 272;
+    private const double StripHeight = 53;
 
     // The tavern's cards start at 0.297 of the game's height (HDT).
     private const double TavernRowTop = 0.297;

@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:b="using:Hearthpulse.UI.Behaviors"
         xmlns:m="using:Hearthpulse.UI.Main"
         xmlns:st="using:Hearthpulse.UI.Main.SettingsTabs">
     <!-- What the Settings page and its tabs share: the section buttons, the card, the "Advanced" disclosure and the
@@ -8,6 +9,7 @@
 
     <!-- A section in the page's list (MainView.axaml), drawn as the sidebar's page button -->
     <Style Selector="RadioButton.settingsNav">
+        <Setter Property="b:RadioKeys.Arrows" Value="Walk" />
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />

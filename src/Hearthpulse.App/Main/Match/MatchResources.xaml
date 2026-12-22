@@ -272,6 +272,7 @@
             <ItemsControl ItemsSource="{Binding Cards}" ItemsPanel="{StaticResource ChoicePanel}">
                 <ItemsControl.Style>
                     <Style TargetType="ItemsControl">
+                        <Setter Property="Focusable" Value="False" />
                         <Setter Property="ItemTemplate" Value="{StaticResource ChoiceCard}" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsHero}" Value="True">
@@ -486,6 +487,7 @@
 
     <!-- A side's hand or board: always one row; a full one shrinks to the table's width instead of wrapping -->
     <Style x:Key="TableRow" TargetType="ItemsControl">
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
             <Setter.Value>

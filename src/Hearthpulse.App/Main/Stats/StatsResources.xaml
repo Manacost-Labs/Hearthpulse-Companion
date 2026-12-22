@@ -13,6 +13,7 @@
     <!-- «Подробнее» / «Свернуть»: opens the secondary part of a page (classes, archetypes, rarely read columns). The part
          binds its visibility to the toggle's IsChecked; closed by default. Avalonia twin: ToggleButton.more (StatsStyles). -->
     <Style x:Key="MoreToggle" TargetType="ToggleButton">
+        <Setter Property="KeyboardNavigation.AcceptsReturn" Value="True" />
         <Setter Property="Foreground" Value="{StaticResource Accent}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
@@ -157,6 +158,7 @@
     </DataTemplate>
     <!-- A row of KPI cells: the cells' 1 px overlap is given back here, 24 under the strip -->
     <Style x:Key="StatsTiles" TargetType="ItemsControl">
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="ItemTemplate" Value="{StaticResource StatsTile}" />
         <Setter Property="Margin" Value="0,0,1,25" />
         <Setter Property="Focusable" Value="False" />

@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:m="clr-namespace:Hearthpulse.App.Main"
+                    xmlns:b="clr-namespace:Hearthpulse.App.Behaviors"
                     xmlns:c="clr-namespace:Hearthpulse.App.Controls"
                     xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
                     xmlns:st="clr-namespace:Hearthpulse.App.Main.SettingsTabs">
@@ -20,6 +21,8 @@
         <Setter Property="Margin" Value="0,0,8,4" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="b:RadioKeys.Arrows" Value="Walk" />
+        <Setter Property="KeyboardNavigation.AcceptsReturn" Value="True" />
         <Setter Property="AutomationProperties.HelpText" Value="{Binding (st:SettingsNav.Note), RelativeSource={RelativeSource Self}}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -93,6 +96,7 @@
 
     <!-- "Дополнительно": a muted chevron line that opens the rare options of a card under it -->
     <Style x:Key="AdvancedToggle" TargetType="ToggleButton">
+        <Setter Property="KeyboardNavigation.AcceptsReturn" Value="True" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />

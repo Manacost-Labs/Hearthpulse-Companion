@@ -235,10 +235,8 @@ public static partial class ThemeEngine
         using var stream = typeof(ThemeEngine).Assembly.GetManifestResourceStream("Hearthpulse.Theme.xaml")
             ?? throw new InvalidOperationException("Theme source is missing from the app.");
         using var reader = new StreamReader(stream);
-        // The app's own controls (GoldGlyph in the NavItem template) are named without an assembly, as the markup compiler
-        // needs; XamlReader needs the assembly.
-        return reader.ReadToEnd().Replace(ControlsNamespace + "\"", ControlsNamespace + ";assembly=Hearthpulse\"", StringComparison.Ordinal);
+        // The app's own controls and behaviors (GoldGlyph in the NavItem template, RadioKeys) are named without an
+        // assembly, as the markup compiler needs; XamlReader needs the assembly.
+        return LocalNamespace().Replace(reader.ReadToEnd(), "clr-namespace:$1;assembly=Hearthpulse\"");
     }
-
-    private const string ControlsNamespace = "clr-namespace:Hearthpulse.App.Controls";
 }

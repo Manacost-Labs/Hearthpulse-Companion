@@ -73,5 +73,6 @@
 
   <Import Project="..\Hearthpulse.Presentation\Hearthpulse.Presentation.projitems" />
   <Import Project="..\ReplayPlayer.targets" />
+  <Import Project="..\UnusedRuntimeFiles.targets" />
 
 </Project>

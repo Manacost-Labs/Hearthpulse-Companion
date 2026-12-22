@@ -31,6 +31,7 @@ for ARCH in "${ARCHS[@]}"; do
   dotnet publish "$ROOT/src/Hearthpulse.Desktop/Hearthpulse.Desktop.csproj" -c Release -r "osx-$ARCH" --self-contained true \
     -p:Version="$VERSION" -p:UseAppHost=true -o "$APP/Contents/MacOS" -nologo -v q
   python3 -B -I "$ROOT/installer/check_player.py" --published "$APP/Contents/MacOS/replay-player"
+  python3 -B -I "$ROOT/installer/check_app.py" "$APP/Contents/MacOS"
   chmod +x "$APP/Contents/MacOS/Hearthpulse"
   sed "s/@VERSION@/$VERSION/g" "$HERE/Info.plist" > "$APP/Contents/Info.plist"
   cp "$ASSETS/hearthpulse.icns" "$APP/Contents/Resources/hearthpulse.icns"

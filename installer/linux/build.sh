@@ -28,6 +28,7 @@ echo "== Publishing the app (linux-$ARCH, self-contained)"
 dotnet publish "$ROOT/src/Hearthpulse.Desktop/Hearthpulse.Desktop.csproj" -c Release -r "linux-$ARCH" --self-contained true \
   -p:Version="$VERSION" -o "$WORK/app" -nologo -v q
 python3 -B -I "$ROOT/installer/check_player.py" --published "$WORK/app/replay-player"
+python3 -B -I "$ROOT/installer/check_app.py" "$WORK/app"
 chmod +x "$WORK/app/Hearthpulse"
 
 # ---- Shared system layout for .deb and .rpm -------------------------------------------------

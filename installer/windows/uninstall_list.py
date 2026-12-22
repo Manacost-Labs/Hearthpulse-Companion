@@ -1,6 +1,6 @@
-"""Build the uninstaller list and remember versioned files across full upgrades."""
+"""Build the uninstaller list, remember versioned files across full upgrades and list the files setup removes."""
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import runpy
 import sys
@@ -20,12 +20,30 @@ for base, subdirs, names in os.walk(root):
         if not safe(Path(rel).as_posix()):
             sys.exit(f"Invalid installation folder: {rel}")
         dirs.append(rel.replace("/", "\\"))
+
+# Files earlier releases installed and this one does not carry: setup deletes them after copying the new files, the
+# uninstaller tries again (a file busy during the upgrade). A name that came back is skipped.
+retired = (Path(__file__).with_name("retired_files.txt")).read_text(encoding="ascii").split("\n")
+retired = [line.replace("/", "\\") for line in retired if line and not line.startswith("#")]
+if bad := [path for path in retired if not safe(path.replace("\\", "/"))]:
+    sys.exit(f"Invalid retired path: {bad}")
+shipped = {path.lower() for path in files}
+retired = [path for path in retired if path.lower() not in shipped]
+shipped_dirs = {path.lower() for path in dirs}
+retired_dirs = sorted({str(parent) for path in retired for parent in PureWindowsPath(path).parents if str(parent) != "."
+                       and str(parent).lower() not in shipped_dirs}, key=lambda d: d.count("\\"), reverse=True)
+with open(out + ".retired", "w", encoding="utf-8") as f:
+    for p in retired:
+        f.write(f'  Delete "$INSTDIR\\{p}"\n')
+    for d in retired_dirs:
+        f.write(f'  RMDir "$INSTDIR\\{d}"\n')
+
 with open(out, "w", encoding="utf-8") as f:
-    for p in files:
+    for p in retired + files:
         f.write(f'  StrCpy $1 "{p}"\n  Call un.RemoveRecordedPath\n')
-    for d in sorted(dirs, key=lambda d: d.count("\\"), reverse=True):
+    for d in retired_dirs + sorted(dirs, key=lambda d: d.count("\\"), reverse=True):
         f.write(f'  StrCpy $1 "{d}\\"\n  Call un.RemoveRecordedPath\n')
-print(f"uninstall list: {len(files)} files, {len(dirs)} folders")
+print(f"uninstall list: {len(files)} files, {len(dirs)} folders, {len(retired)} retired files")
 # A later full setup replaces this uninstaller. Remember these names like delta updates remember
 # their additions, so even a future uninstaller can remove the old bundles without using wildcards.
 player = r"replay-player\\assets\\(?:app-[A-Za-z0-9_-]+\.(?:js|css)|decode\.worker-[A-Za-z0-9_-]+\.js)"

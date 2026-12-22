@@ -1,0 +1,58 @@
+<Project>
+
+  <!-- Files a self-contained publish carries and the app never loads: left out of the publish, deps.json included (the
+       host refuses to start when deps.json names a missing file). Whole files only: no code is trimmed.
+       installer/check_app.py (every build.sh runs it) reads the metadata of what is left and fails when a shipped assembly
+       uses a type from one that is not there: a package or a new feature needs it, so delete its line here. -->
+  <ItemGroup>
+    <!-- Debugging and dump analysis (a debugger takes these from Microsoft's symbol server), the standalone GCs (only
+         with DOTNET_GCName), HTTP/3 (nothing asks for it: HttpClient speaks 1.1 and 2), LTTng and ETW event texts. -->
+    <HpUnusedNative Include="mscordbi;mscordaccore;Microsoft.DiaSymReader.Native.amd64;createdump;clretwrc" />
+    <HpUnusedNative Include="clrgc;clrgcexp;msquic;coreclrtraceptprovider" />
+    <HpUnusedRuntimeFile Include="@(HpUnusedNative);@(HpUnusedNative->'lib%(Identity)')" />
+
+    <!-- No shipped assembly uses a type of these. -->
+    <HpUnusedRuntimeFile Include="Microsoft.CSharp;Microsoft.VisualBasic.Core;System.IO.FileSystem.Watcher" />
+    <HpUnusedRuntimeFile Include="System.Linq.AsyncEnumerable;System.Linq.Parallel;System.Linq.Queryable" />
+    <HpUnusedRuntimeFile Include="System.Net.HttpListener;System.Net.Mail;System.Net.Ping;System.Net.ServerSentEvents" />
+    <HpUnusedRuntimeFile Include="System.Private.DataContractSerialization;System.Reflection.DispatchProxy;System.Threading.Tasks.Dataflow" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseWPF)' != 'true'">
+    <HpUnusedRuntimeFile Include="System.Net.Requests;System.Net.WebClient;System.Text.Encoding.CodePages" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseWPF)' == 'true'">
+    <!-- WPF themes of Windows Vista, 7 and XP, and Fluent (only with ThemeMode). Windows 10 and 11 draw with Aero2, high
+         contrast with AeroLite, no theme at all with Classic. System.Windows.Controls.Ribbon stays, used or not: compiled
+         XAML names every assembly that maps WPF's XML namespace, and WPF loads them all to resolve a name. -->
+    <HpUnusedRuntimeFile Include="PresentationFramework.Aero;PresentationFramework.Luna;PresentationFramework.Royale;PresentationFramework.Fluent" />
+    <!-- The client side of UI Automation (for apps that read others; ours is read through UIAutomationProvider). -->
+    <HpUnusedRuntimeFile Include="UIAutomationClient;UIAutomationClientSideProviders" />
+    <HpUnusedRuntimeFile Include="Microsoft.VisualBasic.Forms;System.CodeDom;System.Diagnostics.EventLog.Messages;System.Diagnostics.PerformanceCounter" />
+    <HpUnusedRuntimeFile Include="System.IO.Pipes;System.Net.WebSockets;System.Net.WebSockets.Client" />
+  </ItemGroup>
+
+  <Target Name="HpDropUnusedRuntimeFiles" AfterTargets="ResolveRuntimePackAssets" Condition="'@(RuntimePackAsset)' != ''">
+    <ItemGroup>
+      <!-- The runtime pack also has the data access library under its versioned name, and Russian texts per assembly. -->
+      <RuntimePackAsset>
+        <HpName>$([System.Text.RegularExpressions.Regex]::Replace('%(Filename)', '(_amd64_amd64_[0-9.]+|\.resources)$', ''))</HpName>
+      </RuntimePackAsset>
+      <_HpUnusedName Include="@(HpUnusedRuntimeFile)" HpName="%(Identity)" />
+      <_HpUnusedAsset Include="@(RuntimePackAsset)" />
+      <RuntimePackAsset Remove="@(_HpUnusedName)" MatchOnMetadata="HpName" MatchOnMetadataOptions="CaseInsensitive" />
+      <_HpUnusedAsset Remove="@(RuntimePackAsset)" />
+      <ReferenceCopyLocalPaths Remove="@(_HpUnusedAsset)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- WebView2's package adds IntelliSense texts and, under runtimes/, a second copy of its loader. -->
+  <Target Name="HpDropUnusedContent" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::new('%(Filename)').StartsWith('Microsoft.Web.WebView2.')) and '%(Extension)' == '.xml'" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'WebView2Loader.dll' and '%(RelativePath)' != 'WebView2Loader.dll'" />
+    </ItemGroup>
+  </Target>
+
+</Project>

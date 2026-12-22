@@ -142,6 +142,61 @@ jobs:
         if: steps.code.outputs.run == 'true'
         run: dotnet build Hearthpulse.slnx --no-restore -c Release
 
+  # The Windows app as the installer ships it: src/UnusedRuntimeFiles.targets leaves files of .NET and WPF out, so what is
+  # left must be complete (check_app.py), start and draw a page. Its size is held to installer/size-budget.json.
+  windows-package:
+    name: Windows app as shipped (files, size, start)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Code changed?
+        id: code
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/ci/code-changed.sh
+      - name: Fast temp and package folders
+        if: steps.code.outputs.run == 'true'
+        shell: pwsh
+        run: *fast-folders
+      - name: Installed .NET SDK
+        if: steps.code.outputs.run == 'true'
+        id: sdk
+        shell: bash
+        run: *sdk-check
+      - uses: actions/setup-dotnet@v4
+        if: steps.code.outputs.run == 'true' && steps.sdk.outputs.have10 != 'true'
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish the Windows app
+        if: steps.code.outputs.run == 'true'
+        run: dotnet publish src/Hearthpulse.App/Hearthpulse.App.csproj -c Release -r win-x64 --self-contained true -o publish -p:RunAnalyzers=false
+      - name: Published files and size
+        if: steps.code.outputs.run == 'true'
+        shell: bash
+        run: |
+          python -B -I installer/check_app.py publish
+          python -B -I installer/check_size.py app win-x64 publish
+      - name: Start the app and draw its home page
+        if: steps.code.outputs.run == 'true'
+        shell: bash
+        timeout-minutes: 4
+        env:
+          HEARTHPULSE_RENDER_ONLY: home
+        run: |
+          export HEARTHPULSE_DATA="$RUNNER_TEMP/hearthpulse-data"
+          ./publish/Hearthpulse.exe --render-ui "$RUNNER_TEMP/frames"
+          test -s "$RUNNER_TEMP/frames/main-overview-full.png"
+          if grep -E "FileNotFoundException|DllNotFoundException|TypeLoadException" "$HEARTHPULSE_DATA/hearthpulse.log"; then exit 1; fi
+      - name: App log
+        if: always() && steps.code.outputs.run == 'true'
+        shell: bash
+        run: cat "$RUNNER_TEMP/hearthpulse-data/hearthpulse.log" 2>/dev/null || echo "no log"
+
   # The presentation suite references both UIs, so it builds most of the solution itself; as jobs of their own its
   # parts run beside the whole-solution build instead of after it.
   windows-presentation:
@@ -421,6 +476,11 @@ jobs:
       - name: Publish the cross-platform app (linux-x64)
         if: steps.code.outputs.run == 'true' && matrix.part == 1
         run: dotnet publish src/Hearthpulse.Desktop/Hearthpulse.Desktop.csproj -c Release -r linux-x64 --self-contained -o publish -p:RunAnalyzers=false
+      - name: Published files and size
+        if: steps.code.outputs.run == 'true' && matrix.part == 1
+        run: |
+          python3 -B -I installer/check_app.py publish
+          python3 -B -I installer/check_size.py app linux-x64 publish
       - name: Build the tests
         if: steps.code.outputs.run == 'true'
         run: dotnet build tests/Hearthpulse.Tests/Hearthpulse.Tests.csproj -c Release -p:RunAnalyzers=false

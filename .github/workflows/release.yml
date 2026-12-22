@@ -299,6 +299,8 @@ jobs:
             done
             test -s "dist/Hearthpulse-Portable-$V-macOS-$arch.zip" || { echo "::error::macOS $arch portable zip was not built"; exit 1; }
           done
+      - name: Package sizes
+        run: python3 -B -I installer/check_size.py packages dist
       - name: Checksums
         run: |
           cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt

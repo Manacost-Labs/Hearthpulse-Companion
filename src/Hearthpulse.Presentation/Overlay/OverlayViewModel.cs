@@ -195,10 +195,7 @@ public sealed partial class OverlayViewModel : Observable
     /// <summary>Why the stats pool's numbers are missing: today's free games are used up (plan 3.1); empty otherwise.</summary>
     public string UsageNote { get => _usageNote; private set => Set(ref _usageNote, value); }
 
-    private string _discoverTitle = string.Empty;
 
-    /// <summary>What the open choice comes from ("Hero power · …") and whether there is a clear best pick.</summary>
-    public string DiscoverTitle { get => _discoverTitle; private set => Set(ref _discoverTitle, value); }
     /// <summary>
     /// The tavern tiers the "Library" lists, in ascending order; empty while it shows none (outside a Battlegrounds game,
     /// before it first opens). The shields add and remove tiers (<see cref="ShowHubTier"/>), the last one stays.
@@ -336,6 +333,7 @@ public sealed partial class OverlayViewModel : Observable
             _deckLeft.Clear();
         }
 
+        UpdatePickRows(settings);
         UpdateLive(constructed, settings);
         UpdateHandMarks(overlayConstructed, settings);
         UpdateCardPool(overlayConstructed, settings);
@@ -356,11 +354,10 @@ public sealed partial class OverlayViewModel : Observable
         UpdateArena(snapshot.ArenaDraft, settings);
         ShowBattlegrounds = PastHeroPick(bg);
         ApplyPickSettings(settings);
-        UpdatePickRows(settings);
         var heroPick = overlayBg is { IsHeroSelection: true } && ShowPickPanels && overlayBg.HeroOptions.Count > 0;
         var playing = overlayBg is { IsHeroSelection: false, HeroCardId: not null } && ShowPickPanels;
         var trinketPick = playing && overlayBg!.TrinketOptions.Count > 0;
-        ShowDiscover = playing && overlayBg!.DiscoverAdvice.Count > 0 && (ShowBestBadges || !TimewarpOffered(overlayBg));
+        ShowDiscover = playing && overlayBg!.DiscoverAdvice.Count > 0 && !TimewarpOffered(overlayBg);
         _oddsWanted = settings.ShowCombatOdds && bg is { InCombat: true, CombatOdds: not null };
         ShowOdds = _oddsWanted && Lobby is null;
         // Buy hints sit on the tavern row, so only while recruiting and while no choice covers the shop; the Timewarped

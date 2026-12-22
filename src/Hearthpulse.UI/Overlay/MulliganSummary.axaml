@@ -4,31 +4,21 @@
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.MulliganSummary"
              x:DataType="o:OverlayViewModel">
-    <!-- The mulligan summary, one line under the offered cards and above Confirm (the bars over them: MulliganPanel): the
-         keeps' impact or why there are no numbers; the source, the slice and the notes in the tooltip. DataContext:
-         OverlayViewModel. Tokens only (hearthpulse-design). -->
+    <!-- The mulligan summary under the offered cards and above Confirm (the medals over them: MulliganPanel): the keeps'
+         impact on a token, or a line why there are no numbers; what it means, the source, the slice and the notes in the
+         tooltip. DataContext: OverlayViewModel. Tokens only (hearthpulse-design). -->
     <UserControl.Resources>
         <i:Truthy x:Key="Truthy" />
+        <i:ZoomTransform x:Key="ZoomTransform" />
     </UserControl.Resources>
 
-    <UserControl.Styles>
-        <Style Selector="TextBlock.summary.good">
-            <Setter Property="Foreground" Value="{StaticResource Positive}" />
-        </Style>
-        <Style Selector="TextBlock.summary.bad">
-            <Setter Property="Foreground" Value="{StaticResource Negative}" />
-        </Style>
-    </UserControl.Styles>
-
-    <Border Classes="overlayCard solid"
-            HorizontalAlignment="Center" BorderThickness="1.5" Padding="12,6" ToolTip.Tip="{Binding MulliganDetails}" o:OverlayHit.Interactive="True">
-        <StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <TextBlock Text="{Binding MulliganSummary}" Classes="summary" Classes.good="{Binding MulliganImpactGood}" Classes.bad="{Binding MulliganImpactBad}"
-                           FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                <TextBlock Text="&#xF02FD;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0"
-                           IsVisible="{Binding MulliganHasWarnings}" />
-            </StackPanel>
-        </StackPanel>
-    </Border>
+    <Panel HorizontalAlignment="Center" ToolTip.Tip="{Binding MulliganDetails}" o:OverlayHit.Interactive="True">
+        <LayoutTransformControl LayoutTransform="{Binding MedalZoom, Converter={StaticResource ZoomTransform}}" IsVisible="{Binding MulliganImpact, Converter={StaticResource Truthy}}">
+            <o:ValueToken Name="Impact" Text="{Binding MulliganImpact}" Good="{Binding MulliganImpactGood}" Bad="{Binding MulliganImpactBad}" AutomationProperties.Name="{Binding MulliganSummary}" />
+        </LayoutTransformControl>
+        <Border Name="NoNumbers" Classes="overlayCard solid" BorderThickness="1.5" Padding="12,6"
+                IsVisible="{Binding MulliganImpact, Converter={StaticResource Truthy}, ConverterParameter=!}">
+            <TextBlock Text="{Binding MulliganSummary}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" />
+        </Border>
+    </Panel>
 </UserControl>

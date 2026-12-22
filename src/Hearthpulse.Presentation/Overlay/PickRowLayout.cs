@@ -5,7 +5,7 @@ namespace Hearthpulse.UI.Overlay;
 #endif
 
 /// <summary>
-/// The rows of pick badges that stand over the game's own cards: one badge above each offered hero or trinket. The
+/// The rows of grade medals that stand over the game's own cards: one above each offered hero, trinket or choice. The
 /// game draws those cards a fixed step apart whatever the player's overlay scale is, so the step of the badges is kept
 /// in screen units (it undoes the overlay scale), and a badge never grows wider than its step: past that scale it
 /// stops growing instead of running into its neighbour or off the screen. The same numbers in both overlays.
@@ -25,22 +25,24 @@ public sealed record PickRowLayout(double Pitch, double Card, int Slots, double 
     public const double Gap = 12;
 
     /// <summary>
-    /// Hero pick: HDT's hero step, the large tier medal (156 x 56, 8 under the row's top), four heroes at most, the row's
-    /// centre 7 right of the screen's.
+    /// Hero pick: HDT's hero step, four heroes at most, the row's centre 7 right of the screen's.
     /// </summary>
-    public static PickRowLayout Heroes { get; } = new(340, 156, 4, 7, 212, 64);
+    public static PickRowLayout Heroes { get; } = new(340, MedalLayout.Width, 4, 7, 212, MedalLayout.Height);
 
     /// <summary>
-    /// Trinket pick: HDT's trinket step, a 196-wide badge, four trinkets at most, the row's centre 10 right of the
-    /// screen's; its height counts the two-line "update delayed" warning under the date.
+    /// Trinket pick: HDT's trinket step, four trinkets at most, the row's centre 10 right of the screen's.
     /// </summary>
-    public static PickRowLayout Trinkets { get; } = new(277, 196, 4, 10, 226, 108);
+    public static PickRowLayout Trinkets { get; } = new(277, MedalLayout.Width, 4, 10, 226, MedalLayout.Height);
+
+    /// <summary>A Discover, a triple's reward, a Dark Gift: the same step as the heroes', four options at most.</summary>
+    public static PickRowLayout Choices { get; } = new(340, MedalLayout.Width, 4, 7, 222, MedalLayout.Height);
 
     /// <summary>
-    /// What the row is scaled by on top of the overlay scale: 1 while a badge with its <see cref="Gap"/> fits the step,
-    /// less past that, so the badge on screen is never wider than its step.
+    /// What the row is scaled by on top of the overlay scale: 1 until the medals' largest size
+    /// (<see cref="MedalLayout.Zoom"/>), and never so much that a badge with its <see cref="Gap"/> passes its step.
     /// </summary>
-    public double Zoom(double overlayScale) => overlayScale > 0 ? Math.Min(1, Pitch / ((Card + Gap) * overlayScale)) : 1;
+    public double Zoom(double overlayScale) =>
+        overlayScale > 0 ? Math.Min(MedalLayout.Zoom(overlayScale), Pitch / ((Card + Gap) * overlayScale)) : 1;
 
     /// <summary>The width of one badge's slot in the row's own units (inside <see cref="Zoom"/>): one step of the game on screen.</summary>
     public double Slot(double overlayScale) => overlayScale > 0 ? Pitch / (overlayScale * Zoom(overlayScale)) : Pitch;

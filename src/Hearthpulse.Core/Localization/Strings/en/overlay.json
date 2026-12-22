@@ -96,10 +96,13 @@
   "Overlay.Browser.TavernSpells": "Tavern spells",
 
   "Overlay.Badge.BestPick": "BEST PICK",
-  "Overlay.Badge.AvgPlace": "avg place",
   "Overlay.Badge.NoData": "no data",
   "Overlay.Badge.NoDataYet": "no data yet",
   "Overlay.Badge.PickRate": "{0} pick",
+  "Overlay.Medal.Grade": "Grade {0}: {1}",
+  "Overlay.Medal.Letter": "Grade {0}",
+  "Overlay.Medal.NoData": "Not enough data for a grade",
+  "Overlay.Medal.Take": "{0}, recommended",
   "Overlay.Hero.Personal": "You: {1:0.0} avg in {0}|You: {1:0.0} avg in {0}",
   "Overlay.Hero.CompsTitle": "Best comps available",
   "Overlay.Hero.CompTier": "tier {0}",
@@ -111,16 +114,9 @@
 
   "Overlay.Tag.Triple": "Triple",
   "Overlay.Tag.Pair": "Pair",
-  "Overlay.Tag.Core": "Core",
-  "Overlay.Tag.AddOn": "Add-on",
-  "Overlay.Tag.Cycle": "Cycle",
-  "Overlay.Tag.FitsTribe": "Fits tribe",
   "Overlay.Tag.BoardSynergy": "Board synergy",
   "Overlay.Tag.BestStats": "Best stats",
 
-  "Overlay.Discover.Name": "Discover",
-  "Overlay.Discover.BestMarked": "{0}  ·  best pick marked",
-  "Overlay.Discover.CloseCall": "{0}  ·  close call, no clear best",
 
   "Overlay.Odds.Win": "Win",
   "Overlay.Odds.Loss": "Loss",
@@ -214,5 +210,6 @@
   "Overlay.Tier.ArenaCards": "Card tiers: S 53+ · A 45+ · B 35+ · C 24+ · D 10+ · else E",
   "Overlay.Tier.ArenaClasses": "Class tiers: S 54%+ · A 50%+ · B 46%+ · C 42%+ · D 38%+ · else E",
   "Overlay.Tier.Heroes": "Tiers by average place: S under 3.75 · A under 4.05 · B under 4.35 · C under 4.65 · else D",
+  "Overlay.Tier.Mulligan": "Letters by what keeping is worth, in win rate points: S {0} · A {1} · B {2} · C {3} · else D",
   "Overlay.Tier.Meta": "Tier by the lower bound of the win rate, as on the Hearthpulse site: S 53%+ · A 51%+ · B 49%+ · C 47%+ · else D"
 }

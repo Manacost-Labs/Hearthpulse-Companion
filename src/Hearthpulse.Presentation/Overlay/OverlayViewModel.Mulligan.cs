@@ -16,38 +16,36 @@ namespace Hearthpulse.UI.Overlay;
 #endif
 
 /// <summary>
-/// The plate over one offered card: the guide's call with its icon and colour, and what keeping is worth against
-/// replacing in points; the win rate, the keep rate and the rest are in the short tooltip.
+/// The medal over one offered card: how much keeping it is worth as a letter, the number the letter comes from, and the
+/// player's own choice; the call in words, the win rate and the rest are in the tooltip.
 /// </summary>
-/// <param name="Call">"Keep", "Replace" or "No data": what the guide recommends.</param>
-/// <param name="Number">What keeping is worth against replacing, in points ("+3.1"); empty without numbers.</param>
+/// <param name="Letter">S to D (<see cref="MulliganGuide.TierOf(MulliganView, MulliganCardStat)"/>); empty without numbers.</param>
+/// <param name="Number">What keeping is worth against replacing, in points ("+3.1"); empty without a number of its own.</param>
+/// <param name="Take">The guide says keep: the medal is filled. Several cards of a hand can be.</param>
 /// <param name="Kept">The player's current choice (starts as the recommendation; a click toggles it).</param>
-/// <param name="Synergy">Kept together with another offered card, the pair does better (a small mark).</param>
-/// <param name="LateKept">A late card (curve rule) the player keeps: a small clock, the one time it matters.</param>
-/// <param name="Soft">The call comes from the cards' general results, not the deck's mulligan stats (Arena): "keep" in
-/// the accent colour, "replace" muted, instead of green and red.</param>
+/// <param name="Mark">That choice drawn, only once the player clicked: until then it repeats the advice.</param>
 public sealed record MulliganPlate(
     int EntityId,
     string Name,
-    string Call,
-    bool KeepCall,
-    bool MulliganCall,
+    string Letter,
     string Number,
-    bool Synergy,
-    bool LateKept,
+    bool Take,
     bool Kept,
-    string Tooltip,
-    bool Soft = false) : IImmutableView
+    PlayerMark Mark,
+    string Tooltip) : IImmutableView
 {
-    /// <summary>Neither keep nor replace: no numbers for the card.</summary>
-    public bool NoCall => !KeepCall && !MulliganCall;
-
-    public string AccessibleName => Call.Length > 0 ? $"{Name}, {Call}" : Name;
+    /// <summary>"Frostbolt, Grade A: +4.2, recommended" and the player's choice once they made one.</summary>
+    public string AccessibleName => $"{Name}, {MedalLayout.Name(Letter, Number, Take)}" + Mark switch
+    {
+        PlayerMark.Kept => ", " + Loc.T("Mulligan.Mark.Kept"),
+        PlayerMark.Replaced => ", " + Loc.T("Mulligan.Mark.Replaced"),
+        _ => string.Empty,
+    };
 }
 
 /// <summary>
-/// The mulligan bars (MulliganPanel.xaml): a bar over each offered card, lined up with the cards of the mulligan screen,
-/// under one summary line. It is up while the local MULLIGAN_STATE is INPUT or DEALING (gone at WAITING), with or without numbers.
+/// The mulligan medals (MulliganPanel.xaml): one over each offered card, lined up with the cards of the mulligan screen,
+/// and one summary line. It is up while the local MULLIGAN_STATE is INPUT or DEALING (gone at WAITING), with or without numbers.
 /// </summary>
 public sealed partial class OverlayViewModel
 {
@@ -72,14 +70,15 @@ public sealed partial class OverlayViewModel
 
     private bool _showMulligan;
     private bool _showMulliganBars;
-    private IReadOnlyList<MulliganPlate> _mulliganCards = [];
+    private double _medalZoom = 1;
+    private SyncList<MulliganPlate> _mulliganCards = [];
     private string _mulliganSummary = string.Empty;
+    private string _mulliganImpact = string.Empty;
     private string _mulliganSource = string.Empty;
     private string _mulliganScopeLine = string.Empty;
     private string _mulliganDetails = string.Empty;
     private bool _mulliganImpactGood;
     private bool _mulliganImpactBad;
-    private bool _mulliganHasWarnings;
     private MulliganView? _mulligan;
     private string? _mulliganHand;
     private string? _mulliganPrint;
@@ -91,18 +90,25 @@ public sealed partial class OverlayViewModel
     public bool ShowMulligan { get => _showMulligan; private set => Set(ref _showMulligan, value); }
 
     /// <summary>
-    /// The bars over the cards, only with numbers to show: without them the summary says so once ("No mulligan stats for
+    /// The medals over the cards, only with numbers to show: without them the summary says so once ("No mulligan stats for
     /// this deck yet", O-13).
     /// </summary>
     public bool ShowMulliganBars { get => _showMulliganBars; private set => Set(ref _showMulliganBars, value); }
 
     /// <summary>
-    /// The strip's row in overlay units: the game's card row, whatever the player's overlay scale (which only sizes the
-    /// badges), so each badge stays under its card.
+    /// The medals' row in its own units (inside <see cref="MedalZoom"/>): the game's card row, whatever the player's
+    /// overlay scale (which only sizes the medals), so each medal stays over its card.
     /// </summary>
     public double MulliganRowWidth { get => _mulliganRowWidth; private set => Set(ref _mulliganRowWidth, value); }
 
-    public IReadOnlyList<MulliganPlate> MulliganCards { get => _mulliganCards; private set => Set(ref _mulliganCards, value); }
+    /// <summary>What the medals of the mulligan and the Arena draft are scaled by on top of the overlay scale (<see cref="MedalLayout.Zoom"/>).</summary>
+    public double MedalZoom { get => _medalZoom; private set => Set(ref _medalZoom, value); }
+
+    /// <summary>Changes in place: a click on one medal leaves the others' visuals alone.</summary>
+    public IReadOnlyList<MulliganPlate> MulliganCards => _mulliganCards;
+
+    /// <summary>The number of the summary, "+2.1%", on its token; empty without numbers (<see cref="MulliganSummary"/> says why).</summary>
+    public string MulliganImpact { get => _mulliganImpact; private set => Set(ref _mulliganImpact, value); }
 
     /// <summary>"Expected impact of your keeps: +2.1%", or why there are no numbers.</summary>
     public string MulliganSummary { get => _mulliganSummary; private set => Set(ref _mulliganSummary, value); }
@@ -123,10 +129,7 @@ public sealed partial class OverlayViewModel
 
     public bool MulliganImpactBad { get => _mulliganImpactBad; private set => Set(ref _mulliganImpactBad, value); }
 
-    /// <summary>A curve or synergy remark is in <see cref="MulliganDetails"/> (an info mark next to the summary).</summary>
-    public bool MulliganHasWarnings { get => _mulliganHasWarnings; private set => Set(ref _mulliganHasWarnings, value); }
-
-    /// <summary>Click a badge: mark the card as kept or replaced; the summary follows.</summary>
+    /// <summary>Click a medal: mark the card as kept or replaced; the summary follows.</summary>
     public RelayCommand ToggleMulliganCard => _toggleMulliganCard ??= new RelayCommand(p =>
     {
         if (p is int id && !_mulliganKept.Remove(id))
@@ -142,7 +145,7 @@ public sealed partial class OverlayViewModel
     private void UpdateMulligan(MulliganView? mulligan, AppSettings settings)
     {
         ShowMulligan = settings.ShowMulligan && mulligan is not null;
-        MulliganRowWidth = MulliganRowGameWidth / SurfaceScale(settings);
+        MulliganRowWidth = MulliganRowGameWidth / (SurfaceScale(settings) * MedalZoom);
         // The tracker logs why the strip has or lacks numbers; only the setting is known here.
         var offBySetting = mulligan is not null && !settings.ShowMulligan;
         if (offBySetting && !_mulliganOffNoted)
@@ -169,7 +172,7 @@ public sealed partial class OverlayViewModel
             _mulliganTouched = false;
         }
 
-        // Without numbers there is no advice: every card starts kept, so no badge looks like "replace it".
+        // Without numbers there is no advice: every card starts kept.
         var recommended = mulligan.NoStats is null ? mulligan.Recommended : mulligan.Cards.Select(c => c.EntityId).ToList();
         if (!_mulliganTouched && !_mulliganKept.SetEquals(recommended))
         {
@@ -188,10 +191,10 @@ public sealed partial class OverlayViewModel
             return;
         }
 
-        // Snapshots arrive every 100 ms while anything changes; rebuild the badges only when what they show changed. The
+        // Snapshots arrive every 100 ms while anything changes; rebuild the medals only when what they show changed. The
         // language is part of it: after a switch the host pushes the last snapshot again and the texts are made anew.
         var print = $"{Loc.Instance.Language}|{view.Context}|{view.Source}|{view.NoStats}|{view.BaseWinRate:0.0000}|{view.ReplaceDelta:0.0000}|{view.OpponentClass}|{view.ClassShift:0.0000}|{view.GoingFirst}|{view.SliceRank}|{view.ArenaBasis}|{view.Scope}|{view.DeckGames}|{view.DataAsOf:O}|{view.DeckDifference}|"
-                    + $"{string.Join(',', _mulliganKept.Order())}|"
+                    + $"{string.Join(',', _mulliganKept.Order())}|{_mulliganTouched}|"
                     + string.Join(';', view.Cards.Select(c => $"{c.EntityId}|{c.CardId}|{c.Call}|{c.Delta:0.0000}|{c.Edge:0.0000}|{c.KeepRate:0.0000}|{c.KeptDelta:0.0000}|{c.DrawnDelta:0.0000}"));
         if (print == _mulliganPrint)
         {
@@ -204,18 +207,19 @@ public sealed partial class OverlayViewModel
         if (view.NoStats is { } missing)
         {
             MulliganSummary = missing;
+            MulliganImpact = string.Empty;
             MulliganSource = initiative ?? string.Empty;
             MulliganScopeLine = string.Empty;
-            // The source line heads the tooltip: the strip itself carries only the impact.
             MulliganDetails = string.Join('\n', new[] { MulliganSource, Loc.T("Mulligan.NoNumbers") }.Where(s => s.Length > 0));
-            MulliganImpactGood = MulliganImpactBad = MulliganHasWarnings = false;
+            MulliganImpactGood = MulliganImpactBad = false;
         }
         else
         {
             var impact = MulliganGuide.Evaluate(view, _mulliganKept);
             var vsAverage = impact.Expected - view.BaseWinRate;
             var vsClass = view.OpponentClass is { } opponent ? Loc.F("Mulligan.VsClass", ClassName(opponent)) : string.Empty;
-            MulliganSummary = Loc.F("Mulligan.Impact", OverlayFormat.SignedPercent(vsAverage));
+            MulliganImpact = OverlayFormat.SignedPercent(vsAverage);
+            MulliganSummary = Loc.F("Mulligan.Impact", MulliganImpact);
             // Archetype names come from the API in English.
             var context = string.IsNullOrEmpty(view.Context) ? view.Context : ArchetypeNames.Display(view.Context);
             // A source that already names the rank ("Hearthpulse data, Legend, 7 days") is not followed by "slice: Legend".
@@ -227,8 +231,10 @@ public sealed partial class OverlayViewModel
             var notes = impact.Warnings
                 .Concat(impact.Synergies.Select(s => Loc.F("Mulligan.SynergyKept", s.NameA, s.NameB, Points(s.Interaction), Margin(s.Margin), s.Games)))
                 .ToList();
+            // The token carries the number alone, so its tooltip begins with what the number means.
             MulliganDetails = string.Join('\n', new[]
             {
+                MulliganSummary,
                 view.ArenaBasis is null ? string.Empty : Loc.T("Mulligan.Arena.Note"),
                 MulliganSource,
                 MulliganScopeLine,
@@ -240,28 +246,34 @@ public sealed partial class OverlayViewModel
              .Where(s => s.Length > 0));
             MulliganImpactGood = impact.Expected >= impact.Recommended - OverlayFormat.HalfStep && vsAverage > OverlayFormat.HalfStep;
             MulliganImpactBad = impact.Expected < impact.Recommended - 0.005;
-            MulliganHasWarnings = notes.Count > 0;
         }
 
         if (view.NoStats is not null)
         {
-            MulliganCards = [];
+            Sync(ref _mulliganCards, nameof(MulliganCards), []);
             return;
         }
 
-        // The tooltip stays short: what the plate's number means, the win rate with the card, who keeps it, and only the
-        // notes that change the decision. The coin and class shifts are already inside the numbers.
-        MulliganCards = view.Cards.Select(c =>
+        // The tooltip stays short: the call in words, what the medal's number and letter mean, the win rate with the card,
+        // who keeps it, and only the notes that change the decision. The coin and class shifts are already inside the numbers.
+        var tiers = Loc.F("Overlay.Tier.Mulligan", [.. MulliganGuide.TierPoints.Select(t => (object)Points(t.Points / 100))]);
+        Sync(ref _mulliganCards, nameof(MulliganCards), view.Cards.Select(c =>
         {
             var kept = _mulliganKept.Contains(c.EntityId);
             var synergy = view.Synergies.FirstOrDefault(s => s.EntityA == c.EntityId || s.EntityB == c.EntityId);
-            var late = MulliganGuide.IsLate(c);
-            var lines = new List<string> { c.Name };
+            var call = c.Call switch
+            {
+                MulliganCall.Keep => Loc.T("Mulligan.Call.Keep"),
+                MulliganCall.Mulligan => Loc.T("Mulligan.Call.Replace"),
+                _ => Loc.T("Mulligan.Call.NoData"),
+            };
+            var lines = new List<string> { $"{c.Name} · {call}" };
             if (c.WinRate is { } rate && c.Delta is not null)
             {
                 if (c.Edge is { } edge)
                 {
                     lines.Add(Loc.F("Mulligan.EdgeLine", Points(edge)));
+                    lines.Add(tiers);
                 }
 
                 if (view.ArenaBasis is { } basis)
@@ -286,7 +298,7 @@ public sealed partial class OverlayViewModel
                 lines.Add(Loc.T("Mulligan.NotEnoughGames"));
             }
 
-            if (late)
+            if (MulliganGuide.IsLate(c))
             {
                 lines.Add(Loc.F("Mulligan.LateCard", c.ExpectedTurn.ToString("0", culture)));
             }
@@ -310,16 +322,13 @@ public sealed partial class OverlayViewModel
             return new MulliganPlate(
                 c.EntityId,
                 c.Name,
-                c.Call switch { Core.Tracking.MulliganCall.Keep => Loc.T("Mulligan.Call.Keep"), Core.Tracking.MulliganCall.Mulligan => Loc.T("Mulligan.Call.Replace"), _ => Loc.T("Mulligan.Call.NoData") },
-                c.Call == Core.Tracking.MulliganCall.Keep,
-                c.Call == Core.Tracking.MulliganCall.Mulligan,
+                MulliganGuide.TierOf(view, c) ?? string.Empty,
                 c.Edge is { } shown ? Points(shown) : string.Empty,
-                synergy is not null,
-                late && kept,
+                c.Call == MulliganCall.Keep,
                 kept,
-                string.Join('\n', lines),
-                view.ArenaBasis is not null);
-        }).ToList();
+                !_mulliganTouched ? PlayerMark.None : kept ? PlayerMark.Kept : PlayerMark.Replaced,
+                string.Join('\n', lines));
+        }).ToList());
     }
 
     /// <summary>

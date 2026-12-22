@@ -25,7 +25,7 @@
 
     <Panel Name="Root">
         <LayoutTransformControl Name="SurfaceHost" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
-            <Grid Name="Surface" Width="1920" Height="1080" Classes.marking="{Binding ShowBestBadges}">
+            <Grid Name="Surface" Width="1920" Height="1080">
 
                 <!-- ============ Battlegrounds: tier and main tribe beside every leaderboard tile (under everything else) ============ -->
                 <o:BgBadgesLayer />
@@ -181,7 +181,7 @@
                     <o:BgLobbyPanel />
                 </o:MovablePanel>
 
-                <!-- ============ Battlegrounds: hero pick badges, one above each hero (HDT: pitch 340, +7 x) ============ -->
+                <!-- ============ Battlegrounds: hero pick medals, one above each hero (HDT: pitch 340, +7 x) ============ -->
                 <o:MovablePanel Id="hero-row" PlaceholderAlignment="Left" Title="{i:Loc Overlay.Panel.HeroPick}" GameAnchored="True" MinWidth="{Binding HeroRowWidth}" Shown="{Binding ShowHeroPick}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="14,212,0,0">
                     <!-- Where the numbers come from and what the tier letters mean: the tier badge's tooltip -->
                     <StackPanel>
@@ -215,10 +215,11 @@
                     </StackPanel>
                 </o:MovablePanel>
 
-                <!-- ============ Battlegrounds: trinket pick badges (HDT: pitch 277, +10 x) ============ -->
+                <!-- ============ Battlegrounds: trinket pick medals (HDT: pitch 277, +10 x) ============ -->
                 <o:MovablePanel Id="trinket-row" PlaceholderAlignment="Right" Title="{i:Loc Overlay.Panel.TrinketPick}" GameAnchored="True" MinWidth="{Binding TrinketRowWidth}" Shown="{Binding ShowTrinkets}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20,226,0,0">
                     <StackPanel>
-                        <LayoutTransformControl Name="TrinketPickRow" HorizontalAlignment="Center" LayoutTransform="{Binding TrinketPickZoom, Converter={StaticResource ZoomTransform}}">
+                        <LayoutTransformControl Name="TrinketPickRow" HorizontalAlignment="Center" LayoutTransform="{Binding TrinketPickZoom, Converter={StaticResource ZoomTransform}}"
+                                                UseLayoutRounding="False">
                             <ItemsControl ItemsSource="{Binding TrinketPicks}" ItemTemplate="{StaticResource TrinketBadgeTemplate}" ItemsPanel="{StaticResource HRow}">
                                 <ItemsControl.Styles>
                                     <Style Selector="ItemsControl > ContentPresenter">
@@ -227,6 +228,11 @@
                                 </ItemsControl.Styles>
                             </ItemsControl>
                         </LayoutTransformControl>
+                        <!-- When these numbers were collected, while their source is late -->
+                        <Border Name="BgTrinketDataNote" HorizontalAlignment="Center" Margin="0,6,0,0" Classes="noteChip"
+                                IsVisible="{Binding BgTrinketDataNote, Converter={StaticResource Truthy}}">
+                            <TextBlock Text="{Binding BgTrinketDataNote}" FontSize="10" Foreground="{StaticResource Muted}" />
+                        </Border>
                     </StackPanel>
                 </o:MovablePanel>
 
@@ -278,17 +284,17 @@
                 </o:MovablePanel>
 
                 <!-- ============ Battlegrounds: Discover pick hints (Dark Gift, triple reward…) ============ -->
-                <o:MovablePanel Id="choice-row" PlaceholderAlignment="Center" Title="{i:Loc Overlay.Panel.Choice}" MinWidth="1360" Shown="{Binding ShowDiscover}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="14,222,0,0">
-                    <StackPanel>
-                        <Border HorizontalAlignment="Center" Classes="noteChip"
-                                IsVisible="{Binding DiscoverTitle, Converter={StaticResource Truthy}}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xF0674;" Classes="icon" FontSize="12" Foreground="{StaticResource Accent}" Margin="0,0,6,0" />
-                                <TextBlock Text="{Binding DiscoverTitle}" FontSize="11" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
-                        <ItemsControl ItemsSource="{Binding DiscoverBadges}" ItemTemplate="{StaticResource DiscoverBadgeTemplate}" ItemsPanel="{StaticResource HRow}" HorizontalAlignment="Center" />
-                    </StackPanel>
+                <o:MovablePanel Id="choice-row" PlaceholderAlignment="Center" Title="{i:Loc Overlay.Panel.Choice}" GameAnchored="True" MinWidth="{Binding ChoiceRowWidth}" Shown="{Binding ShowDiscover}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="14,222,0,0">
+                    <LayoutTransformControl Name="ChoiceRow" HorizontalAlignment="Center" LayoutTransform="{Binding ChoiceZoom, Converter={StaticResource ZoomTransform}}"
+                                            UseLayoutRounding="False">
+                        <ItemsControl ItemsSource="{Binding DiscoverBadges}" ItemTemplate="{StaticResource DiscoverBadgeTemplate}" ItemsPanel="{StaticResource HRow}">
+                            <ItemsControl.Styles>
+                                <Style Selector="ItemsControl > ContentPresenter">
+                                    <Setter Property="Width" Value="{Binding $parent[ItemsControl].((o:OverlayViewModel)DataContext).ChoiceSlot}" />
+                                </Style>
+                            </ItemsControl.Styles>
+                        </ItemsControl>
+                    </LayoutTransformControl>
                 </o:MovablePanel>
 
                 <!-- ============ Battlegrounds: the opponent under the mouse on the leaderboard (top centre, where the odds sit; they

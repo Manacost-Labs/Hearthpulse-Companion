@@ -33,7 +33,5 @@
   "Source.Health.Delay": "Данные от {0:d MMM HH:mm}: обновление задерживается.",
   "Source.Health.DelayNoDate": "Обновление задерживается.",
   "Source.Health.Updated": "Данные Hearthpulse · обновлено {0:d MMM HH:mm}",
-  "Source.Health.Overlay": "данные от {0:d MMM}",
-  "Source.Health.OverlayDelayed": "данные от {0:d MMM} · задержка обновления",
-  "Source.Health.OverlayDelay": "задержка обновления"
+  "Source.Health.OverlayDelayed": "данные от {0:d MMM} · задержка обновления"
 }

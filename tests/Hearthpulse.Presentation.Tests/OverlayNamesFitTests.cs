@@ -6,7 +6,6 @@ using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Tracking.Counters;
 using WpfChip = Hearthpulse.App.Overlay.CounterChip;
-using WpfTrinket = Hearthpulse.App.Overlay.TrinketBadge;
 
 namespace Hearthpulse.Presentation.Tests;
 
@@ -53,39 +52,6 @@ public sealed class OverlayNamesFitTests
                 {
                     AssertFits(bgTitle, name, lines: 2, $"{language} Battlegrounds counter");
                 }
-            }
-        }
-        finally
-        {
-            Loc.Instance.SetLanguage(Loc.English);
-        }
-    });
-
-    [Fact]
-    public void A_trinket_badge_shows_a_late_update_on_its_own_line_whole() => WpfThread.RunThemed(() =>
-    {
-        var panels = Panels();
-        try
-        {
-            foreach (var language in new[] { Loc.Russian, Loc.English })
-            {
-                Loc.Instance.SetLanguage(language);
-                var date = Loc.F("Source.Health.Overlay", new DateTime(2026, 11, 28));
-                var delay = Loc.T("Source.Health.OverlayDelay");
-                var badge = Laid(panels, "TrinketBadgeTemplate", new WpfTrinket("TRK", "Trinket", "S", "4.55", Loc.F("Overlay.Badge.PickRate", "14 %"), false, true) { Updated = date, Delay = delay }, 400);
-                var texts = Texts(badge).Where(t => Shown(t, badge)).ToList();
-
-                // The date stays one line; the delay is a warning mark and words that wrap, never an ellipsis.
-                var dateLine = Assert.Single(texts, t => t.Text == date);
-                Assert.True(Width(dateLine, date) <= dateLine.ActualWidth + 0.5, $"{language}: \"{date}\" is cut at {dateLine.ActualWidth:0.#}");
-                var delayLine = Assert.Single(texts, t => t.Text == delay);
-                Assert.Equal(TextWrapping.Wrap, delayLine.TextWrapping);
-                AssertFits(delayLine, delay, lines: 2, language);
-                Assert.Contains(texts, t => t.Text == "\U000F0026");
-
-                // Fresh numbers: no warning line.
-                var fresh = Laid(panels, "TrinketBadgeTemplate", new WpfTrinket("TRK", "Trinket", "S", "4.55", "14 %", false, true) { Updated = date }, 400);
-                Assert.DoesNotContain(Texts(fresh).Where(t => Shown(t, fresh)), t => t.Text == delay || t.Text == "\U000F0026");
             }
         }
         finally

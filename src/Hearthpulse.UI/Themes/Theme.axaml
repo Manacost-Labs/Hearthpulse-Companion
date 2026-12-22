@@ -423,6 +423,13 @@
             <SolidColorBrush x:Key="TierTavern6" Color="#F2564D" />
             <SolidColorBrush x:Key="TierTavernText" Color="#0D0F12" />
 
+            <!-- The overlay's grade medals and value tokens (MedalLayout): the dark plate, the text on it, the text on a
+                 tier's fill and the empty part of the arc, the same in every theme -->
+            <SolidColorBrush x:Key="TierPlate" Color="#0D0F12" />
+            <SolidColorBrush x:Key="TierPlateText" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TierFillText" Color="#0D0F12" />
+            <SolidColorBrush x:Key="TierTrack" Color="#363D49" />
+
             <!-- Battlegrounds keyword marks and effects and the triple glow: the game's own colours, the same in every theme
                  (keys start with Keyword or Tier, which the theme engine leaves alone). Same as the WPF tokens. -->
             <Color x:Key="KeywordShieldColor">#FFE27A</Color>

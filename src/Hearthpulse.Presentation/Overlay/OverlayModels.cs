@@ -39,44 +39,40 @@ public sealed record TierButton(int Tier, bool IsCurrent, bool IsSelected, bool 
 /// <summary>One fight with an opponent on the leaderboard popup: its result ("Win", "Loss", "Tie") as a coloured dot.</summary>
 public sealed record CombatDot(string Result) : IImmutableView;
 
-/// <summary>The tier medal above one hero portrait during hero selection (design section 2): the letter and the number, nothing else.</summary>
+/// <summary>The medal above one hero portrait during hero selection: the letter and the number, nothing else.</summary>
 /// <param name="Tier">S to D; empty without numbers.</param>
-/// <param name="Place">The average place, lobby-adjusted once four tribes are known ("3.62"); "no data" without numbers.</param>
-public sealed record HeroPickCard(string CardId, string Name, string Tier, string Place, bool Recommended, bool HasMeta) : IImmutableView
+/// <param name="Place">The average place, lobby-adjusted once four tribes are known ("3.62"); empty without numbers.</param>
+/// <param name="Recommended">The advisor's pick, in "Mark the best" only: the medal is filled.</param>
+public sealed record HeroPickCard(string CardId, string Name, string Tier, string Place, bool Recommended) : IImmutableView
 {
     /// <summary>
     /// The medal's tooltip: the place in this lobby and overall, the player's own results, the comps the lobby allows,
     /// what the tier letters mean, how often players pick the hero and where the numbers come from.
     /// </summary>
     public string TierTip { get; init; } = string.Empty;
+
+    /// <summary>"Millhouse Manastorm, Grade B: 4.12".</summary>
+    public string AccessibleName => $"{Name}, {MedalLayout.Name(Tier, Place, Recommended)}";
 }
 
-/// <summary>Compact stats badge drawn above one trinket during a trinket choice.</summary>
-/// <param name="Note">"no data" for a trinket without numbers; empty otherwise (its pick rate is in <see cref="TierTip"/>).</param>
-public sealed record TrinketBadge(string CardId, string Name, string Tier, string Place, string Note, bool Recommended, bool HasMeta) : IImmutableView
+/// <summary>The medal above one trinket during a trinket choice, as <see cref="HeroPickCard"/> is for a hero.</summary>
+public sealed record TrinketBadge(string CardId, string Name, string Tier, string Place, bool Recommended) : IImmutableView
 {
     /// <summary>
     /// What the tier letters mean, how often players pick the trinket and where the numbers come from: the source, its
-    /// date and the sample (a lower bound is said to be one), in the tier badge's tooltip.
+    /// date and the sample (a lower bound is said to be one).
     /// </summary>
     public string TierTip { get; init; } = string.Empty;
 
-    /// <summary>The date of the numbers ("data from 15 Nov") while they are late (<see cref="Delay"/>); empty otherwise.</summary>
-    public string Updated { get; init; } = string.Empty;
-
-    /// <summary>
-    /// "update delayed" while the data API's collector of these numbers is late, else empty: a warning line of its own
-    /// under <see cref="Updated"/>, so the narrow badge never cuts it off.
-    /// </summary>
-    public string Delay { get; init; } = string.Empty;
+    /// <summary>"Bob's Tip Jar, Grade A: 3.90, recommended".</summary>
+    public string AccessibleName => $"{Name}, {MedalLayout.Name(Tier, Place, Recommended)}";
 }
 
 /// <summary>
-/// One Discover option slot, above its card: rank among the options, community average placement around this
-/// turn, the advisor's reasons and the Dark Gift it carries. <see cref="Rank"/> is 0 when pick suggestions are not
-/// "Mark the best" (no ranking is shown then). No tavern tier: the game shows it on the card.
+/// The medal above one option of a Discover-like choice: the letter and the community's average place around this turn,
+/// empty without data. <see cref="Best"/> is the advisor's pick, in "Mark the best" only.
 /// </summary>
-public sealed record DiscoverBadge(int Rank, string Label, string Gift, string Placement, string PlacementNote, bool Best, bool HasData) : IImmutableView;
+public sealed record DiscoverBadge(string Tier, string Placement, bool Best) : IImmutableView;
 
 /// <summary>
 /// One group of the minion pool: a tribe's minions under its glyph (<see cref="Tribe"/>, ALL for minions of every

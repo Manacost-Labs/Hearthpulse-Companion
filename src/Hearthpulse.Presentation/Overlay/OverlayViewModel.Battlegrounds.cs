@@ -39,15 +39,14 @@ public sealed partial class OverlayViewModel
         // Lobby-adjusted numbers only mean something once the tribes are known.
         var lobbyKnown = view.Races.Count >= 4;
         var heroTierTip = Loc.T("Overlay.Tier.Heroes");
-        // The medal holds the letter and the number only (design section 2); the rest is its tooltip.
+        // A medal holds the letter and the number only; the rest is its tooltip.
         Replace(nameof(HeroPicks), view.HeroOptions, h => $"{heroTierTip}{lobbyKnown}{h.CardId}{h.Meta}{h.Stats}{highlight && h.Recommended}{string.Join(',', h.TopComps ?? [])}", () => HeroPicks = !view.HeroOptions.Any(h => h.Meta is not null) ? [] : view.HeroOptions
             .Select(h => new HeroPickCard(
                 h.CardId,
                 h.Name,
                 h.Meta?.Tier ?? string.Empty,
-                h.Meta is null ? Loc.T("Overlay.Badge.NoData") : (lobbyKnown ? h.Meta.AdjustedPosition : h.Meta.AveragePosition).ToString("0.00", CultureInfo.CurrentCulture),
-                highlight && h.Recommended,
-                h.Meta is not null)
+                h.Meta is null ? string.Empty : (lobbyKnown ? h.Meta.AdjustedPosition : h.Meta.AveragePosition).ToString("0.00", CultureInfo.CurrentCulture),
+                highlight && h.Recommended)
             {
                 TierTip = HeroTip(h, lobbyKnown, heroTierTip),
             })
@@ -55,60 +54,43 @@ public sealed partial class OverlayViewModel
 
         var trinketTierTip = Loc.T("Overlay.Tier.Heroes");
         var trinketsLate = _dataHealth.Section(DataSection.BgTrinkets).Delayed;
-        Replace(nameof(TrinketPicks), view.TrinketOptions, t => $"{trinketTierTip}{t.CardId}{t.Meta}{highlight && t.Recommended}{trinketsLate}", () => TrinketPicks = !view.TrinketOptions.Any(t => t.Meta is not null) ? [] : view.TrinketOptions
-            .Select(t =>
-            {
-                // The date and an "update delayed" line only while the data API's collector of these numbers is late:
-                // fresh numbers need no date on the badge (it is in the tooltip, with the source).
-                var delay = DataHealthText.OverlayDelay(t.Meta?.Updated, _dataHealth, t.Meta is { External: true } ? [DataSection.BgTrinkets] : []);
-                return new TrinketBadge(
+        Replace(nameof(TrinketPicks), view.TrinketOptions, t => $"{trinketTierTip}{t.CardId}{t.Meta}{highlight && t.Recommended}{trinketsLate}", () =>
+        {
+            TrinketPicks = !view.TrinketOptions.Any(t => t.Meta is not null) ? [] : view.TrinketOptions
+                .Select(t => new TrinketBadge(
                     t.CardId,
                     t.Name,
-                    t.Meta?.Tier ?? "–",
-                    t.Meta is null ? "—" : t.Meta.AveragePlacement.ToString("0.00", CultureInfo.CurrentCulture),
-                    t.Meta is null ? Loc.T("Overlay.Badge.NoData") : string.Empty,
-                    highlight && t.Recommended,
-                    t.Meta is not null)
+                    t.Meta?.Tier ?? string.Empty,
+                    t.Meta?.AveragePlacement.ToString("0.00", CultureInfo.CurrentCulture) ?? string.Empty,
+                    highlight && t.Recommended)
                 {
                     TierTip = t.Meta is null
                         ? trinketTierTip
                         : string.Join("\n", trinketTierTip, Loc.F("Overlay.Badge.PickRate", t.Meta.PickRate.ToString("P0", CultureInfo.CurrentCulture)), TrinketSource(t.Meta)),
-                    Updated = delay.Length > 0 ? DataHealthText.OverlayDate(t.Meta?.Updated) : string.Empty,
-                    Delay = delay,
-                };
-            })
-            .ToList());
+                })
+                .ToList();
+            // Under the row, and only while the data API's collector of these numbers is late: fresh numbers need no date
+            // (it is in the tooltip, with the source).
+            BgTrinketDataNote = view.TrinketOptions.Select(t => t.Meta).FirstOrDefault(m => m is { External: true }) is { } meta
+                ? DataHealthText.Overlay(meta.Updated, _dataHealth, DataSection.BgTrinkets)
+                : string.Empty;
+        });
 
         var mode = $"{_pickHints}";
 
-        // One slot per option in screen order, so each badge lands above its own card. The Timewarped tavern's options
+        // One slot per option in screen order, so each medal lands above its own card. The Timewarped tavern's options
         // lie on the tavern's own spots: their letters are in the tavern row (UpdateBgShop), none here.
         var timewarp = TimewarpOffered(view);
-        Replace(nameof(DiscoverBadges), view.DiscoverAdvice, d => $"{mode}{timewarp}{d.Slot}{d.Score}{d.Best}{d.Reason}{d.Placement:0.000}", () =>
+        Replace(nameof(DiscoverBadges), view.DiscoverAdvice, d => $"{mode}{timewarp}{d.Slot}{d.Best}{d.Placement:0.000}", () =>
         {
-            var gifts = view.DiscoverOptions;
-            var ranked = view.DiscoverAdvice.OrderByDescending(d => d.Score).Select(d => d.Slot).ToList();
             DiscoverBadges = timewarp ? [] : view.DiscoverAdvice
                 .OrderBy(d => d.Slot)
                 .Select(d => new DiscoverBadge(
-                    highlight ? ranked.IndexOf(d.Slot) + 1 : 0,
-                    ShortReason(d.Reason, highlight),
-                    d.Slot < gifts.Count ? gifts[d.Slot].DarkGift ?? string.Empty : string.Empty,
-                    d.Placement is { } p ? p.ToString("0.00", CultureInfo.CurrentCulture) : "—",
-                    d.Placement is null ? Loc.T("Overlay.Badge.NoDataYet") : Loc.T("Overlay.Badge.AvgPlace"),
-                    highlight && d.Best,
-                    d.Placement is not null))
+                    d.Placement is { } place ? BattlegroundsAdvisor.TierOf(place) : string.Empty,
+                    d.Placement?.ToString("0.00", CultureInfo.CurrentCulture) ?? string.Empty,
+                    highlight && d.Best))
                 .ToList();
         });
-        // A caption only in "Mark the best", where it says whether one was marked; in "Stats only" it would name only the
-        // source, which the game shows itself (O-27).
-        var source = timewarp ? Loc.T("Overlay.BgPicks.TimewarpTavern") : view.DiscoverSource ?? Loc.T("Overlay.Discover.Name");
-        DiscoverTitle = view.DiscoverAdvice.Count == 0 || !highlight
-            ? string.Empty
-            : view.DiscoverAdvice.Any(d => d.Best)
-                ? Loc.F("Overlay.Discover.BestMarked", source)
-                : Loc.F("Overlay.Discover.CloseCall", source);
-
         UsageNote = view.UsageNote ?? string.Empty;
 
         // "Mark the best" badges the best buy and other strong ones; "Stats only" shows what is known about every minion.
@@ -225,37 +207,4 @@ public sealed partial class OverlayViewModel
     public const double ShopMinionPitch = 138;
     private const double ShopRowCenter = ShopRowWidth / 2;
     private const int StrongPick = 40;
-
-    private static readonly string[] ReasonTags = ["Triple", "Pair", "Core", "Add-on", "Cycle", "Fits tribe", "Board synergy"];
-
-    /// <summary>String keys of <see cref="ReasonTags"/> (and "Best stats"), for the badge text.</summary>
-    private static readonly Dictionary<string, string> ReasonTagKeys = new(StringComparer.Ordinal)
-    {
-        ["Triple"] = "Overlay.Tag.Triple",
-        ["Pair"] = "Overlay.Tag.Pair",
-        ["Core"] = "Overlay.Tag.Core",
-        ["Add-on"] = "Overlay.Tag.AddOn",
-        ["Cycle"] = "Overlay.Tag.Cycle",
-        ["Fits tribe"] = "Overlay.Tag.FitsTribe",
-        ["Board synergy"] = "Overlay.Tag.BoardSynergy",
-        ["Best stats"] = "Overlay.Tag.BestStats",
-    };
-    // Tags about a target comp: the overlay shows no comp since the game plan panel went, so they would point at nothing.
-    private static readonly string[] CompReasonTags = ["Core", "Add-on", "Cycle", "Fits tribe"];
-
-    /// <summary>
-    /// Badge text from the advisor's reason: its tags only, without the comp name or the tags about a comp.
-    /// <paramref name="bestStats"/> false drops the "Best stats" fallback.
-    /// </summary>
-    private static string ShortReason(string reason, bool bestStats)
-    {
-        var parts = reason.Split(" · ");
-        var tags = parts.Where(p => ReasonTags.Contains(p) && !CompReasonTags.Contains(p)).Take(2).ToList();
-        if (tags.Count == 0 && bestStats && parts.Contains("Best stats available"))
-        {
-            tags.Add("Best stats");
-        }
-
-        return string.Join(" · ", tags.Select(t => Loc.T(ReasonTagKeys[t])));
-    }
 }

@@ -284,7 +284,7 @@ public sealed class ViewModelContractTests
 
     /// <summary>
     /// The badge is a tier letter and a number (owner, 2026-12-22): nothing about the deck, a legendary's package, a hero's
-    /// place or 7+ wins, in either host. Only a card without a score says so.
+    /// place or 7+ wins, in either host. A card without a score has neither.
     /// </summary>
     [Theory]
     [InlineData(Loc.English)]
@@ -308,9 +308,9 @@ public sealed class ViewModelContractTests
             var winRate = 0.552.ToString("P1", CultureInfo.CurrentCulture);
             foreach (dynamic model in new object[] { new WpfOverlay(), new AvaOverlay() })
             {
-                Assert.Equal([("50", "A", "", true), ("30", "C", "", false), ("—", "", Loc.T("Arena.NoScore"), false)], Badges(model, picks, settings));
-                Assert.Equal([("40", "B", "", true), ("30", "C", "", false)], Badges(model, package, settings));
-                Assert.Equal([(winRate, "S", "", false)], Badges(model, hero, settings));
+                Assert.Equal([("50", "A", true), ("30", "C", false), ("", "", false)], Badges(model, picks, settings));
+                Assert.Equal([("40", "B", true), ("30", "C", false)], Badges(model, package, settings));
+                Assert.Equal([(winRate, "S", false)], Badges(model, hero, settings));
             }
         }
         finally
@@ -318,10 +318,10 @@ public sealed class ViewModelContractTests
             Loc.Instance.SetLanguage(Loc.English);
         }
 
-        static List<(string, string, string, bool)> Badges(dynamic model, Hearthpulse.Core.Arena.ArenaDraftView view, AppSettings settings)
+        static List<(string, string, bool)> Badges(dynamic model, Hearthpulse.Core.Arena.ArenaDraftView view, AppSettings settings)
         {
             model.Update(LiveSnapshot.Empty with { Scene = "DRAFT", HearthstoneRunning = true, ArenaDraft = view }, ArenaCards, settings, null);
-            return ((IEnumerable<dynamic>)model.ArenaPicks).Select(b => ((string)b.Number, (string)b.Tier, (string)b.Caption, (bool)b.IsBest)).ToList();
+            return ((IEnumerable<dynamic>)model.ArenaPicks).Select(b => ((string)b.Number, (string)b.Tier, (bool)b.IsBest)).ToList();
         }
     }
 
@@ -341,10 +341,10 @@ public sealed class ViewModelContractTests
         ava.Update(snapshot, ArenaCards, settings, null);
 
         Assert.True(wpf.ShowArenaPicks && ava.ShowArenaPicks);
-        Assert.Equal(wpf.ArenaPicks.Select(b => (b.Number, b.Caption)), ava.ArenaPicks.Select(b => (b.Number, b.Caption)));
-        // The best pick is marked by its star and gold frame, not a caption (O-30); where a card sits on the curve and
-        // among the types is the draft panel's curve and types line (O-29).
-        Assert.Equal((true, string.Empty), (ava.ArenaPicks[0].IsBest, ava.ArenaPicks[0].Caption));
+        Assert.Equal(wpf.ArenaPicks.Select(b => (b.Number, b.Tier, b.IsBest)), ava.ArenaPicks.Select(b => (b.Number, b.Tier, b.IsBest)));
+        // The best pick's medal is filled, without a caption (O-30); where a card sits on the curve and among the types is
+        // the draft panel's curve and types line (O-29).
+        Assert.True(ava.ArenaPicks[0].IsBest);
         Assert.Equal([2, 6], ava.ArenaCurve.Select((bar, cost) => (bar, cost)).Where(b => b.bar.Offered).Select(b => b.cost));
         Assert.Equal(wpf.ArenaCurve.Select(b => (b.Label, b.Count, b.Height, b.Offered)), ava.ArenaCurve.Select(b => (b.Label, b.Count, b.Height, b.Offered)));
         Assert.Equal("1 minion · 2 spells", ava.ArenaTypes);
@@ -352,8 +352,6 @@ public sealed class ViewModelContractTests
         Assert.Equal("Normal Arena", ava.ArenaMode);
         // In the header's tooltip only (O-31).
         Assert.Equal("from Underground Arena games", ava.ArenaSliceNote);
-        // A scored card that is not the best pick needs no caption under its number.
-        Assert.Equal(string.Empty, ava.ArenaPicks[1].Caption);
         // The letters are explained once, on the card scale while cards are offered.
         Assert.Equal((wpf.ArenaTierLegend, "Card tiers: S 53+ · A 45+ · B 35+ · C 24+ · D 10+ · else E"), (ava.ArenaTierLegend, ava.ArenaTierLegend));
         Assert.Empty(ava.ArenaClassStats);
@@ -403,7 +401,7 @@ public sealed class ViewModelContractTests
             var badges = ((IEnumerable<dynamic>)model.ArenaPicks).ToList();
             Assert.Equal((false, true), ((bool)badges[0].Empty, (bool)badges[1].Empty));
             Assert.True((bool)model.ShowArenaPicks);
-            Assert.Equal((0.552.ToString("P1", CultureInfo.CurrentCulture), string.Empty), ((string)badges[0].Number, (string)badges[0].Caption));
+            Assert.Equal(0.552.ToString("P1", CultureInfo.CurrentCulture), (string)badges[0].Number);
 
             // No class has numbers: no badges at all, the draft panel says why.
             model.Update(snapshot with { ArenaDraft = none }, cards, settings, null);
@@ -578,13 +576,13 @@ public sealed class ViewModelContractTests
 
         foreach (var (source, cards, summary, details) in new[]
                  {
-                     (wpf.MulliganSource, wpf.MulliganCards.Select(c => (c.KeepCall, c.Soft)).ToList(), wpf.MulliganSummary, wpf.MulliganDetails),
-                     (ava.MulliganSource, ava.MulliganCards.Select(c => (c.KeepCall, c.Soft)).ToList(), ava.MulliganSummary, ava.MulliganDetails),
+                     (wpf.MulliganSource, wpf.MulliganCards.Select(c => (c.Letter, c.Take)).ToList(), wpf.MulliganSummary, wpf.MulliganDetails),
+                     (ava.MulliganSource, ava.MulliganCards.Select(c => (c.Letter, c.Take)).ToList(), ava.MulliganSummary, ava.MulliganDetails),
                  })
         {
             Assert.Equal("Arena · card win rate when drawn", source);
-            // The draft tier and the card's win rate are in the bar's tooltip, not on a second line (O-14).
-            Assert.Equal([(true, true), (false, true)], cards);
+            // The draft tier and the card's win rate are in the medal's tooltip (O-14).
+            Assert.Equal([("A", true), ("D", false)], cards);
             Assert.StartsWith("Your keeps", summary);
             Assert.Contains("Arena decks have no mulligan stats", details);
         }

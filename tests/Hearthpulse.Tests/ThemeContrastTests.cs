@@ -301,6 +301,28 @@ public sealed class ThemeContrastTests
         Assert.Equal(looks.Count - 1, looks.Select(l => l.Accent).Distinct().Count());
     }
 
+    /// <summary>
+    /// The overlay's medals and tokens: the letter and the number on a tier's fill at AA, the letter on the dark plate at
+    /// the 3:1 of large text, the arc against its track; the same colours in every theme.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Presets))]
+    public void Medal_letters_and_numbers_read_on_their_fills(string preset)
+    {
+        var colours = Colours();
+        var theme = Theme(preset);
+        uint Of(string key) => key.StartsWith("Tier", StringComparison.Ordinal) ? colours[key][0] : ThemePalette.Map(colours[key][0], theme);
+        foreach (var tier in new[] { "TierS", "TierA", "TierB", "TierC", "TierD", "Positive" })
+        {
+            Assert.True(Contrast(Of("TierFillText"), Of(tier)) >= 4.5, $"{preset}: text on {tier}");
+            Assert.True(Contrast(Of(tier), Of("TierPlate")) >= 4.5, $"{preset}: {tier} on the plate");
+        }
+
+        Assert.True(Contrast(Of("Negative"), Of("TierPlate")) >= 4.5, $"{preset}: a bad number on the plate");
+        Assert.True(Contrast(Of("TierPlateText"), Of("TierPlate")) >= 7);
+        Assert.True(Contrast(Of("TierC"), Of("TierTrack")) >= 3, $"{preset}: the arc on its track");
+    }
+
     /// <summary>Every colour token of Theme.xaml as 0xAARRGGBB values: one for a colour or brush, one per gradient stop.</summary>
     private static Dictionary<string, uint[]> Colours()
     {

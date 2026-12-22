@@ -86,7 +86,7 @@ public sealed class BgPickSourcesTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void A_trinket_badge_dates_its_numbers_and_calls_an_external_sample_a_lower_bound(bool wpf)
+    public void A_trinket_medal_dates_its_numbers_and_calls_an_external_sample_a_lower_bound(bool wpf)
     {
         Loc.Instance.SetLanguage(Loc.English);
         dynamic model = wpf ? new WpfOverlay() : new AvaOverlay();
@@ -101,27 +101,25 @@ public sealed class BgPickSourcesTests
 
         var badges = ((IEnumerable<dynamic>)model.TrinketPicks).ToList();
         var local = Fetched.ToLocalTime();
-        var day = local.ToString("d MMM", Loc.DateCulture);
         var time = local.ToString("d MMM HH:mm", Loc.DateCulture);
         var tiers = Loc.T("Overlay.Tier.Heroes");
 
         string Pick(double rate) => Loc.F("Overlay.Badge.PickRate", rate.ToString("P0", System.Globalization.CultureInfo.CurrentCulture));
         Assert.Equal(3.47.ToString("0.00", System.Globalization.CultureInfo.CurrentCulture), (string)badges[0].Place);
-        // Fresh numbers: no date on the badge (DataHealthContractTests has the late ones); the pick rate is in the tooltip.
-        Assert.Equal((string.Empty, string.Empty), ((string)badges[0].Updated, (string)badges[0].Note));
+        // Fresh numbers: no date under the row (DataHealthContractTests has the late ones); the pick rate is in the tooltip.
+        Assert.Equal(string.Empty, (string)model.BgTrinketDataNote);
         Assert.Equal($"{tiers}\n{Pick(0.277)}\nHearthpulse data · updated {time} · at least {2528:N0} games (a lower bound)", (string)badges[0].TierTip);
         // The pool's own numbers keep the pool's name and are a count.
         Assert.Equal($"{tiers}\n{Pick(0.5)}\nHearthpulse stats pool · updated {time} · {240:N0} games", (string)badges[1].TierTip);
-        // Nothing known: no date, the badge says so, and the tooltip explains the tiers alone.
-        Assert.Equal((string.Empty, Loc.T("Overlay.Badge.NoData"), tiers), ((string)badges[2].Updated, (string)badges[2].Note, (string)badges[2].TierTip));
-        Assert.NotEmpty(day);
+        // Nothing known: no letter and no number, the name says so, and the tooltip explains the tiers alone.
+        Assert.Equal((string.Empty, string.Empty, tiers), ((string)badges[2].Tier, (string)badges[2].Place, (string)badges[2].TierTip));
+        Assert.Equal("None, " + Loc.T("Overlay.Medal.NoData"), (string)badges[2].AccessibleName);
 
         Loc.Instance.SetLanguage(Loc.Russian);
         try
         {
             model.Update(Live(View([], trinkets)), CardDb.Empty, new AppSettings(), null);
             var russian = ((IEnumerable<dynamic>)model.TrinketPicks).First();
-            Assert.Equal(string.Empty, (string)russian.Updated);
             Assert.Contains("выбор ", (string)russian.TierTip, StringComparison.Ordinal);
             Assert.Contains("Данные Hearthpulse · обновлено ", (string)russian.TierTip, StringComparison.Ordinal);
             Assert.EndsWith($"не меньше {2528:N0} игр (оценка снизу)", (string)russian.TierTip, StringComparison.Ordinal);
@@ -133,93 +131,46 @@ public sealed class BgPickSourcesTests
     }
 
     /// <summary>
-    /// The WPF badge templates built with data (a XAML mistake shows only when the template is loaded): the hero medal
-    /// has the letter and the number and nothing else, its tooltip the rest; the trinket badge its date line and its
-    /// "no data" note, without them those lines absent; neither badge has a pick rate line.
+    /// The WPF templates built with data (a XAML mistake shows only when the template is loaded): one medal with the
+    /// letter, the number and the advice, everything else in its tooltip and its name. A choice's medal takes no mouse:
+    /// the option under it is the game's.
     /// </summary>
     [Fact]
-    public void Wpf_hero_medal_has_two_texts_and_the_trinket_badge_its_date_line() => WpfThread.RunThemed(() =>
+    public void Wpf_pick_templates_are_one_medal_each() => WpfThread.RunThemed(() =>
     {
         Loc.Instance.SetLanguage(Loc.English);
         var panels = new System.Windows.ResourceDictionary { Source = new Uri("/Hearthpulse;component/Overlay/OverlayPanels.xaml", UriKind.Relative) };
 
-        // The hero medal: two texts, the letter and the number; everything else is in its tooltip.
-        var hero = Shown(panels, "HeroPickTemplate", new Hearthpulse.App.Overlay.HeroPickCard("HERO_A", "Hero A", "A", "3.90", false, true) { TierTip = "tip" });
-        Assert.Equal(["3.90", "A"], hero.Select(t => t.Text).Where(t => t.Length > 0).Order(StringComparer.Ordinal));
-        var mark = Assert.IsType<Hearthpulse.App.Overlay.TierMark>(Ancestor<Hearthpulse.App.Overlay.TierMark>(hero[0]));
-        Assert.Equal("tip", mark.ToolTip);
-        Assert.True(Hearthpulse.App.Overlay.OverlayHit.GetInteractive(mark));
-        var bare = Shown(panels, "HeroPickTemplate", new Hearthpulse.App.Overlay.HeroPickCard("HERO_B", "Hero B", string.Empty, Loc.T("Overlay.Badge.NoData"), false, false));
-        Assert.Equal(["no data", "–"], bare.Select(t => t.Text).Where(t => t.Length > 0).Order(StringComparer.Ordinal));
+        var hero = Medal(panels, "HeroPickTemplate", new Hearthpulse.App.Overlay.HeroPickCard("HERO_A", "Hero A", "A", "3.90", true) { TierTip = "tip" });
+        Assert.Equal(("A", "3.90", true, "tip"), (hero.Letter, hero.Value, hero.Take, hero.ToolTip));
+        Assert.Equal("Hero A, Grade A: 3.90, recommended", System.Windows.Automation.AutomationProperties.GetName(hero));
+        Assert.True(Hearthpulse.App.Overlay.OverlayHit.GetInteractive(hero));
 
-        var trinket = Shown(panels, "TrinketBadgeTemplate", new Hearthpulse.App.Overlay.TrinketBadge("TRK", "Trinket", "S", "3.47", string.Empty, false, true) { Updated = "data from 15 Nov" });
-        Assert.Contains(trinket, t => t.Text == "data from 15 Nov");
-        var undated = Shown(panels, "TrinketBadgeTemplate", new Hearthpulse.App.Overlay.TrinketBadge("TRK", "Trinket", "S", "3.47", string.Empty, false, true));
-        Assert.Equal(["S", "3.47", "avg place"], undated.Select(t => t.Text).Where(t => t.Length > 0 && !t.Any(char.IsSurrogate) && t != Loc.T("Overlay.Badge.BestPick")));
-        var unknown = Shown(panels, "TrinketBadgeTemplate", new Hearthpulse.App.Overlay.TrinketBadge("TRK", "Trinket", "–", "—", "no data", false, false));
-        Assert.Contains(unknown, t => t.Text == "no data");
+        var trinket = Medal(panels, "TrinketBadgeTemplate", new Hearthpulse.App.Overlay.TrinketBadge("TRK", "Trinket", "S", "3.47", false) { TierTip = "tip" });
+        Assert.Equal(("S", "3.47", false, "tip"), (trinket.Letter, trinket.Value, trinket.Take, trinket.ToolTip));
+        Assert.True(Hearthpulse.App.Overlay.OverlayHit.GetInteractive(trinket));
+
+        var choice = Medal(panels, "DiscoverBadgeTemplate", new Hearthpulse.App.Overlay.DiscoverBadge("B", "4.12", true));
+        Assert.Equal(("B", "4.12", true), (choice.Letter, choice.Value, choice.Take));
+        Assert.False(choice.IsHitTestVisible);
     });
 
-    /// <summary>The nearest <typeparamref name="T"/> up the tree from <paramref name="element"/>.</summary>
-    private static T? Ancestor<T>(System.Windows.DependencyObject element) where T : System.Windows.DependencyObject
+    /// <summary>The medal of a template of the overlay's panels, laid out with <paramref name="item"/>.</summary>
+    private static Hearthpulse.App.Overlay.GradeMedal Medal(System.Windows.ResourceDictionary panels, string template, object item)
     {
-        for (var e = element; e is not null; e = System.Windows.Media.VisualTreeHelper.GetParent(e))
-        {
-            if (e is T found)
-            {
-                return found;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>The visible text blocks of a template of the overlay's panels, laid out with <paramref name="item"/>.</summary>
-    private static List<System.Windows.Controls.TextBlock> Shown(System.Windows.ResourceDictionary panels, string template, object item)
-    {
-        var host = new System.Windows.Controls.ContentControl
-        {
-            Resources = panels,
-            Content = item,
-            ContentTemplate = (System.Windows.DataTemplate)panels[template],
-        };
+        var host = new System.Windows.Controls.ContentControl { Resources = panels, Content = item, ContentTemplate = (System.Windows.DataTemplate)panels[template] };
         host.Measure(new System.Windows.Size(400, 300));
         host.Arrange(new System.Windows.Rect(0, 0, 400, 300));
-        // Bindings attach at DataBind priority: let them, then lay out again.
+        // Bindings attach at DataBind priority: let them.
         var frame = new System.Windows.Threading.DispatcherFrame();
         _ = System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => frame.Continue = false));
         System.Windows.Threading.Dispatcher.PushFrame(frame);
-        host.UpdateLayout();
-        return [.. Texts(host).Where(t => Visible(t, host))];
-
-        static IEnumerable<System.Windows.Controls.TextBlock> Texts(System.Windows.DependencyObject root)
+        System.Windows.DependencyObject child = host;
+        while (child is not Hearthpulse.App.Overlay.GradeMedal)
         {
-            for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
-            {
-                var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
-                if (child is System.Windows.Controls.TextBlock text)
-                {
-                    yield return text;
-                }
-
-                foreach (var nested in Texts(child))
-                {
-                    yield return nested;
-                }
-            }
+            child = System.Windows.Media.VisualTreeHelper.GetChild(child, 0);
         }
 
-        static bool Visible(System.Windows.DependencyObject element, System.Windows.DependencyObject root)
-        {
-            for (var e = element; e is not null && !ReferenceEquals(e, root); e = System.Windows.Media.VisualTreeHelper.GetParent(e))
-            {
-                if (e is System.Windows.UIElement { Visibility: not System.Windows.Visibility.Visible })
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
+        return (Hearthpulse.App.Overlay.GradeMedal)child;
     }
 }

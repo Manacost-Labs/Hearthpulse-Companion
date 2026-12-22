@@ -3,35 +3,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
-    <!-- The mulligan summary, one line under the offered cards and above Confirm (the bars over them: MulliganPanel): the
-         keeps' impact or why there are no numbers; the source, the slice and the notes in the tooltip. DataContext:
-         OverlayViewModel. Tokens only (hearthpulse-design). -->
+    <!-- The mulligan summary under the offered cards and above Confirm (the medals over them: MulliganPanel): the keeps'
+         impact on a token, or a line why there are no numbers; what it means, the source, the slice and the notes in the
+         tooltip. DataContext: OverlayViewModel. Tokens only (hearthpulse-design). -->
     <UserControl.Resources>
         <i:VisibleWhen x:Key="Vis" />
     </UserControl.Resources>
 
-    <Border Style="{StaticResource OverlayCardSolid}"
-            HorizontalAlignment="Center" BorderThickness="1.5" Padding="12,6" ToolTip="{Binding MulliganDetails}" o:OverlayHit.Interactive="True"
-            ToolTipService.InitialShowDelay="200">
-        <StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <TextBlock Text="{Binding MulliganSummary}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" VerticalAlignment="Center">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource Base}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding MulliganImpactGood}" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource Positive}" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding MulliganImpactBad}" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource Negative}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-                <TextBlock Text="&#xF02FD;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0"
-                           Visibility="{Binding MulliganHasWarnings, Converter={StaticResource Vis}}" />
-            </StackPanel>
-        </StackPanel>
-    </Border>
+    <Grid HorizontalAlignment="Center" ToolTip="{Binding MulliganDetails}" o:OverlayHit.Interactive="True" ToolTipService.InitialShowDelay="200">
+        <o:ValueToken x:Name="Impact" Text="{Binding MulliganImpact}" Good="{Binding MulliganImpactGood}" Bad="{Binding MulliganImpactBad}" AutomationProperties.Name="{Binding MulliganSummary}"
+                      Visibility="{Binding MulliganImpact, Converter={StaticResource Vis}}">
+            <o:ValueToken.LayoutTransform>
+                <ScaleTransform ScaleX="{Binding MedalZoom}" ScaleY="{Binding MedalZoom}" />
+            </o:ValueToken.LayoutTransform>
+        </o:ValueToken>
+        <Border x:Name="NoNumbers" Style="{StaticResource OverlayCardSolid}" BorderThickness="1.5" Padding="12,6"
+                Visibility="{Binding MulliganImpact, Converter={StaticResource Vis}, ConverterParameter=!}">
+            <TextBlock Text="{Binding MulliganSummary}" Style="{StaticResource Base}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" />
+        </Border>
+    </Grid>
 </UserControl>

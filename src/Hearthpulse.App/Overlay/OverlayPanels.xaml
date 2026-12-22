@@ -347,74 +347,17 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- Hero pick: the large tier medal centred above each hero portrait (its slot, one hero step of the game, comes from
-         the row: PickRowLayout), the letter and the number only; the rest is its tooltip. Recommended is true only in
-         "Mark the best": the ribbon, gold edge and halo. -->
+    <!-- Hero pick: the grade medal above each hero portrait (its slot, one hero step of the game, comes from the row:
+         PickRowLayout), the letter and the number only; the rest is its tooltip. Filled for the advisor's pick of "Mark the best". -->
     <DataTemplate x:Key="HeroPickTemplate" DataType="{x:Type o:HeroPickCard}">
-        <o:TierMark x:Name="Card" Size="Large" Letter="{Binding Tier}" Value="{Binding Place}" Best="{Binding Recommended}"
-                    HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0"
-                    ToolTip="{Binding TierTip}" ToolTipService.InitialShowDelay="250" o:OverlayHit.Interactive="True" />
+        <o:GradeMedal x:Name="Card" Letter="{Binding Tier}" Value="{Binding Place}" Take="{Binding Recommended}" AutomationProperties.Name="{Binding AccessibleName}"
+                      HorizontalAlignment="Center" ToolTip="{Binding TierTip}" ToolTipService.InitialShowDelay="250" o:OverlayHit.Interactive="True" />
     </DataTemplate>
 
-    <!-- Trinket pick: compact badge above each offered trinket (its slot, one trinket step of the game, comes from the row: PickRowLayout) -->
+    <!-- Trinket pick: the same medal above each offered trinket (its slot: one trinket step of the game) -->
     <DataTemplate x:Key="TrinketBadgeTemplate" DataType="{x:Type o:TrinketBadge}">
-        <Grid>
-            <Border x:Name="Halo" Width="232" HorizontalAlignment="Center" Margin="0,-6,0,-14" CornerRadius="{StaticResource RadiusLarge}"
-                    Background="{StaticResource BestHalo}" IsHitTestVisible="False" Visibility="Collapsed" />
-            <Border x:Name="Card" Style="{StaticResource OverlayCardSolid}" HorizontalAlignment="Center"
-                    Width="196" Padding="9,7" Margin="0,8,0,0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid Width="40" Height="40" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding TierTip}" o:OverlayHit.Interactive="True">
-                        <c:Scallop Fill="{Binding Tier, Converter={StaticResource KeyBrush}}" Lobes="9" Depth="0.1" />
-                        <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Grid>
-                    <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Place}" Style="{StaticResource Number}" FontSize="{StaticResource FontSizeTitle}" />
-                            <TextBlock Text="{i:Loc Overlay.Badge.AvgPlace}" FontSize="10.5" Foreground="{StaticResource Muted}" Margin="6,0,0,2" VerticalAlignment="Bottom" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding Note}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
-                                   Visibility="{Binding Note, Converter={StaticResource Vis}}" />
-                        <TextBlock Text="{Binding Updated}" FontSize="10.5" Foreground="{StaticResource Muted}"
-                                   Visibility="{Binding Updated, Converter={StaticResource Vis}}" />
-                        <!-- A late source: a warning mark and words on a line of their own that wraps, never cut at the badge's width -->
-                        <DockPanel x:Name="Delay" Margin="0,1,0,0" Visibility="{Binding Delay, Converter={StaticResource Vis}}">
-                            <TextBlock DockPanel.Dock="Left" Text="&#xF0026;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource InfoCaution}"
-                                       Margin="0,1,4,0" VerticalAlignment="Top" />
-                            <TextBlock Text="{Binding Delay}" FontSize="10.5" Foreground="{StaticResource Text}" TextWrapping="Wrap" />
-                        </DockPanel>
-                    </StackPanel>
-                </Grid>
-            </Border>
-            <Border x:Name="Best" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource PrimaryFill}" CornerRadius="{StaticResource RadiusSmall}"
-                    Padding="8,1" Visibility="Collapsed">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xF0AE2;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource OnAccent}" Margin="0,0,4,0" />
-                    <TextBlock Text="{i:Loc Overlay.Badge.BestPick}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
-                </StackPanel>
-            </Border>
-        </Grid>
-        <DataTemplate.Triggers>
-            <!-- Only "Mark the best" (Settings > Pick suggestions) singles one option out -->
-            <MultiDataTrigger>
-                <MultiDataTrigger.Conditions>
-                    <Condition Binding="{Binding Recommended}" Value="True" />
-                    <Condition Binding="{Binding DataContext.ShowBestBadges, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
-                </MultiDataTrigger.Conditions>
-                <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource BestEdge}" />
-                <Setter TargetName="Card" Property="BorderThickness" Value="1.5" />
-                <Setter TargetName="Best" Property="Visibility" Value="Visible" />
-                <Setter TargetName="Halo" Property="Visibility" Value="Visible" />
-            </MultiDataTrigger>
-            <DataTrigger Binding="{Binding HasMeta}" Value="False">
-                <Setter TargetName="Card" Property="Opacity" Value="0.7" />
-            </DataTrigger>
-        </DataTemplate.Triggers>
+        <o:GradeMedal x:Name="Card" Letter="{Binding Tier}" Value="{Binding Place}" Take="{Binding Recommended}" AutomationProperties.Name="{Binding AccessibleName}"
+                      HorizontalAlignment="Center" ToolTip="{Binding TierTip}" ToolTipService.InitialShowDelay="250" o:OverlayHit.Interactive="True" />
     </DataTemplate>
 
     <!-- Tavern (design section 6): a capsule of marks over one minion, centred in its slot (one step of the row): the
@@ -517,74 +460,10 @@
         </Grid>
     </DataTemplate>
 
-    <!-- Discover-style choice (hero power, spell, triple reward, Dark Gift…): one badge above each option (slot = 340 units) -->
+    <!-- Discover-style choice (hero power, spell, triple reward, Dark Gift…): the same medal above each option. Takes no
+         mouse: the options under it are the game's. -->
     <DataTemplate x:Key="DiscoverBadgeTemplate" DataType="{x:Type o:DiscoverBadge}">
-        <Grid Width="340">
-            <Border x:Name="Card" Style="{StaticResource OverlayCardSolid}" HorizontalAlignment="Center"
-                    MinWidth="150" MaxWidth="236" Padding="9,7,12,7" Margin="0,9,0,0" Opacity="0.85">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <!-- Rank among the options: "Mark the best" only -->
-                    <Grid x:Name="RankCookie" Width="32" Height="32" VerticalAlignment="Center" Visibility="Collapsed">
-                        <c:Scallop x:Name="Cookie" Fill="{StaticResource Surface4}" Lobes="8" Depth="0.1" />
-                        <TextBlock x:Name="RankText" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Run Text="#" FontSize="{StaticResource FontSizeMicro}" /><Run Text="{Binding Rank, Mode=OneWay}" />
-                        </TextBlock>
-                    </Grid>
-                    <StackPanel x:Name="Info" Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Placement}" Style="{StaticResource Number}" FontSize="{StaticResource FontSizeTitle}" />
-                            <TextBlock Text="{Binding PlacementNote}" FontSize="10.5" Foreground="{StaticResource Muted}" Margin="5,0,0,2" VerticalAlignment="Bottom" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis"
-                                   Visibility="{Binding Label, Converter={StaticResource Vis}}" />
-                        <TextBlock Text="{Binding Gift}" FontSize="10.5" Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis"
-                                   Visibility="{Binding Gift, Converter={StaticResource Vis}}" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-            <Border x:Name="Best" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource PrimaryFill}" CornerRadius="{StaticResource RadiusSmall}"
-                    Padding="8,1" Visibility="Collapsed">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xF0AE2;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource OnAccent}" Margin="0,0,4,0" />
-                    <TextBlock Text="{i:Loc Overlay.Badge.BestPick}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
-                </StackPanel>
-            </Border>
-        </Grid>
-        <DataTemplate.Triggers>
-            <!-- "Mark the best": ranked options, the others dimmed a little next to the best one -->
-            <DataTrigger Binding="{Binding DataContext.ShowBestBadges, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                <Setter TargetName="RankCookie" Property="Visibility" Value="Visible" />
-            </DataTrigger>
-            <!-- "Stats only": every option at full strength, only the ones without data dimmed; no rank, so no room for one -->
-            <DataTrigger Binding="{Binding DataContext.ShowBestBadges, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
-                <Setter TargetName="Card" Property="Opacity" Value="1" />
-                <Setter TargetName="Info" Property="Margin" Value="0" />
-            </DataTrigger>
-            <MultiDataTrigger>
-                <MultiDataTrigger.Conditions>
-                    <Condition Binding="{Binding DataContext.ShowBestBadges, RelativeSource={RelativeSource AncestorType=Window}}" Value="False" />
-                    <Condition Binding="{Binding HasData}" Value="False" />
-                </MultiDataTrigger.Conditions>
-                <Setter TargetName="Card" Property="Opacity" Value="0.7" />
-            </MultiDataTrigger>
-            <MultiDataTrigger>
-                <MultiDataTrigger.Conditions>
-                    <Condition Binding="{Binding Best}" Value="True" />
-                    <Condition Binding="{Binding DataContext.ShowBestBadges, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
-                </MultiDataTrigger.Conditions>
-                <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource BestEdge}" />
-                <Setter TargetName="Card" Property="BorderThickness" Value="1.5" />
-                <Setter TargetName="Card" Property="Opacity" Value="1" />
-                <Setter TargetName="Cookie" Property="Fill" Value="{StaticResource Accent}" />
-                <Setter TargetName="RankText" Property="Foreground" Value="{StaticResource OnAccent}" />
-                <Setter TargetName="Best" Property="Visibility" Value="Visible" />
-            </MultiDataTrigger>
-        </DataTemplate.Triggers>
+        <o:GradeMedal Letter="{Binding Tier}" Value="{Binding Placement}" Take="{Binding Best}" HorizontalAlignment="Center" IsHitTestVisible="False" />
     </DataTemplate>
 
     <!-- A button on a panel's name tag (size, opacity, compact, reset): an icon on the accent plate -->

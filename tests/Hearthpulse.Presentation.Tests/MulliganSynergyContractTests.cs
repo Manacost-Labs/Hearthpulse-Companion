@@ -17,7 +17,7 @@ namespace Hearthpulse.Presentation.Tests;
 public sealed class MulliganSynergyContractTests
 {
     [Fact]
-    public void A_synergy_flags_both_cards_and_names_its_source_in_both_hosts()
+    public void A_synergy_is_in_both_cards_tooltips_with_its_source_in_both_hosts()
     {
         var constructed = MulliganReplay.DeckSample(CardDb.Empty, near: false)!;
         var view = constructed.Mulligan!;
@@ -31,7 +31,6 @@ public sealed class MulliganSynergyContractTests
 
         foreach (var (cards, details) in Shown(constructed with { Mulligan = paired }))
         {
-            Assert.Equal(new[] { a.EntityId, b.EntityId }.Order(), cards.Where(c => c.Synergy).Select(c => c.EntityId).Order());
             var points = (3.2).ToString("+0.0", System.Globalization.CultureInfo.CurrentCulture);
             var margin = (1.4).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture);
             var withB = Loc.F("Mulligan.SynergyWith", b.Name, points, margin, 412);
@@ -52,19 +51,19 @@ public sealed class MulliganSynergyContractTests
     }
 
     [Fact]
-    public void Without_a_synergy_no_card_is_flagged_and_the_note_shows_only_while_there_is_no_pair_data()
+    public void Without_a_synergy_no_card_names_one_and_the_note_shows_only_while_there_is_no_pair_data()
     {
         var constructed = MulliganReplay.DeckSample(CardDb.Empty, near: false)!;
 
         foreach (var (cards, details) in Shown(constructed))
         {
-            Assert.DoesNotContain(cards, c => c.Synergy);
+            Assert.DoesNotContain(cards, c => c.Tooltip.Contains('±', StringComparison.Ordinal));
             Assert.Contains(Loc.T("Mulligan.NoPairData"), details, StringComparison.Ordinal);
         }
 
         foreach (var (cards, details) in Shown(constructed with { Mulligan = constructed.Mulligan! with { HasPairData = true } }))
         {
-            Assert.DoesNotContain(cards, c => c.Synergy);
+            Assert.DoesNotContain(cards, c => c.Tooltip.Contains('±', StringComparison.Ordinal));
             Assert.DoesNotContain(Loc.T("Mulligan.NoPairData"), details, StringComparison.Ordinal);
         }
     }
@@ -86,28 +85,26 @@ public sealed class MulliganSynergyContractTests
     }
 
     [Fact]
-    public void Both_panels_bind_the_flag_the_tooltip_and_the_details()
+    public void Both_panels_bind_the_tooltip_and_the_details()
     {
         var wpf = File.ReadAllText(Path.Combine(Root(), "src", "Hearthpulse.App", "Overlay", "MulliganPanel.xaml"));
         var ava = File.ReadAllText(Path.Combine(Root(), "src", "Hearthpulse.UI", "Overlay", "MulliganPanel.axaml"));
-        Assert.Contains("Visibility=\"{Binding Synergy, Converter={StaticResource Vis}}\"", wpf, StringComparison.Ordinal);
         Assert.Contains("ToolTip=\"{Binding Tooltip}\"", wpf, StringComparison.Ordinal);
-        Assert.Contains("IsVisible=\"{Binding Synergy}\"", ava, StringComparison.Ordinal);
         Assert.Contains("ToolTip.Tip=\"{Binding Tooltip}\"", ava, StringComparison.Ordinal);
         Assert.Contains("ToolTip=\"{Binding MulliganDetails}\"", File.ReadAllText(Path.Combine(Root(), "src", "Hearthpulse.App", "Overlay", "MulliganSummary.xaml")), StringComparison.Ordinal);
         Assert.Contains("ToolTip.Tip=\"{Binding MulliganDetails}\"", File.ReadAllText(Path.Combine(Root(), "src", "Hearthpulse.UI", "Overlay", "MulliganSummary.axaml")), StringComparison.Ordinal);
     }
 
-    /// <summary>What each host's overlay shows for the mulligan: (entity, flag, tooltip) per card and the summary's details.</summary>
-    private static IEnumerable<(IReadOnlyList<(int EntityId, bool Synergy, string Tooltip)> Cards, string Details)> Shown(ConstructedView constructed)
+    /// <summary>What each host's overlay shows for the mulligan: (entity, tooltip) per card and the summary's details.</summary>
+    private static IEnumerable<(IReadOnlyList<(int EntityId, string Tooltip)> Cards, string Details)> Shown(ConstructedView constructed)
     {
         var snapshot = LiveSnapshot.Empty with { Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_RANKED", Constructed = constructed };
         var wpf = new WpfOverlay();
         var ava = new AvaOverlay();
         wpf.Update(snapshot, CardDb.Empty, new AppSettings(), null);
         ava.Update(snapshot, CardDb.Empty, new AppSettings(), null);
-        yield return (wpf.MulliganCards.Select(c => (c.EntityId, c.Synergy, c.Tooltip)).ToList(), wpf.MulliganDetails);
-        yield return (ava.MulliganCards.Select(c => (c.EntityId, c.Synergy, c.Tooltip)).ToList(), ava.MulliganDetails);
+        yield return (wpf.MulliganCards.Select(c => (c.EntityId, c.Tooltip)).ToList(), wpf.MulliganDetails);
+        yield return (ava.MulliganCards.Select(c => (c.EntityId, c.Tooltip)).ToList(), ava.MulliganDetails);
     }
 
     /// <summary>The folder with <c>Hearthpulse.slnx</c>, found above this source file.</summary>

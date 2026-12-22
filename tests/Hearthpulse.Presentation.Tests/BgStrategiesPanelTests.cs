@@ -351,7 +351,7 @@ public sealed class BgStrategiesPanelTests
 
     /// <summary>
     /// AC14, AC17 in WPF: in the tab's 246 a row holds the medal, emblem, name in at most two lines, chevron and a 28 pin,
-    /// no card and no tooltip; a long strategy's page (420 letters, 12 cards) stays within 536, scrolls under the rule, and
+    /// no card and no tooltip; a long strategy's page (420 letters, 12 cards) stays within 524, scrolls under the rule, and
     /// "All strategies" and the name stay on top while it scrolls.
     /// </summary>
     [Fact]
@@ -363,7 +363,7 @@ public sealed class BgStrategiesPanelTests
         var panel = new Hearthpulse.App.Overlay.BgStrategiesPanel { DataContext = model };
         Settle(panel);
 
-        Assert.True(panel.ActualHeight <= 536.5, $"list {panel.ActualHeight}");
+        Assert.True(panel.ActualHeight <= 524.5, $"list {panel.ActualHeight}");
         var heads = Descendants<Button>(panel).Where(b => b.Name == "Head" && Visible(b, panel)).ToList();
         Assert.NotEmpty(heads);
         foreach (var head in heads)
@@ -382,7 +382,7 @@ public sealed class BgStrategiesPanelTests
 
         model.OpenStrategy.Execute("long");
         Settle(panel);
-        Assert.True(panel.ActualHeight <= 536.5, $"page {panel.ActualHeight}");
+        Assert.True(panel.ActualHeight <= 524.5, $"page {panel.ActualHeight}");
         var scroll = Descendants<ScrollViewer>(panel).Single(s => s.Name == "StrategyPageScroll");
         Assert.True(scroll.ExtentHeight > scroll.ViewportHeight, $"{scroll.ExtentHeight} in {scroll.ViewportHeight}");
         var back = Descendants<Button>(panel).Single(b => b.Name == "StrategyBack");

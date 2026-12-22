@@ -17,7 +17,7 @@ public sealed partial class LocBindingTests
     /// <summary>
     /// The Avalonia "Strategies" tab in its 246 (task 2026-12-05, AC14, AC17): a row holds the medal, emblem, name in at most
     /// two lines, chevron and a 28 pin, no card and no tooltip, named "Open strategy “…”"; a long strategy's page (420
-    /// letters, 12 cards) stays within 536, scrolls under its rule, "All strategies" and the name stay on top while it
+    /// letters, 12 cards) stays within 524, scrolls under its rule, "All strategies" and the name stay on top while it
     /// scrolls; "All strategies" brings the list back.
     /// </summary>
     [Fact]
@@ -39,7 +39,7 @@ public sealed partial class LocBindingTests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(panel.Bounds.Height <= 536.5, $"list {panel.Bounds.Height}");
+            Assert.True(panel.Bounds.Height <= 524.5, $"list {panel.Bounds.Height}");
             var heads = panel.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("strategyHead") && b.IsEffectivelyVisible).ToList();
             Assert.NotEmpty(heads);
             foreach (var head in heads)
@@ -59,7 +59,7 @@ public sealed partial class LocBindingTests
 
             model.OpenStrategy.Execute("long");
             Dispatcher.UIThread.RunJobs();
-            Assert.True(panel.Bounds.Height <= 536.5, $"page {panel.Bounds.Height}");
+            Assert.True(panel.Bounds.Height <= 524.5, $"page {panel.Bounds.Height}");
             var scroll = panel.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "StrategyPageScroll");
             Assert.True(scroll.Extent.Height > scroll.Viewport.Height, $"{scroll.Extent.Height} in {scroll.Viewport.Height}");
             var back = panel.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "StrategyBack");

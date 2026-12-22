@@ -72,6 +72,7 @@ THEMES = {
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
 PENDING: dict[str, str] = {
+    "main-overview": "Home opens with the last game's table (docs/home-table.md, 2026-12-22)",
     "main-history": "History shows seven 64 px tokens from the saved final board without a replay (2026-12-22)",
     "share-board": "new: the final board share picture (2026-12-21), its first baselines come from CI",
 }

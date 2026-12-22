@@ -58,7 +58,7 @@
                                 <c:TrendLine x:Name="BandLine" Points="{Binding HomeBand.Points}" Height="44" HorizontalAlignment="Left" ToolTip="{i:Loc Main.Home.Band.Line}" AutomationProperties.Name="{i:Loc Main.Home.Band.Line}"
                                              Visibility="{Binding HomeBand.HasLine, Converter={StaticResource Vis}, FallbackValue=Collapsed}" />
                             </DockPanel>
-                            <ItemsControl x:Name="BandFigures" Grid.Column="1" ItemsSource="{Binding HomeBand.Figures}" Focusable="False">
+                            <ItemsControl Grid.Column="1" ItemsSource="{Binding HomeBand.Figures}" Focusable="False">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <StackPanel Orientation="Horizontal" />
@@ -71,7 +71,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <!-- No rating to show, or the client is not read: why, and what to do -->
-                            <TextBlock x:Name="BandNote" Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding HomeBand.Note}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding HomeBand.Note}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
                                        Visibility="{Binding HomeBand.Note, Converter={StaticResource Vis}, FallbackValue=Collapsed}" />
                         </Grid>
                     </Border>
@@ -211,7 +211,7 @@
                     </StackPanel>
 
                     <!-- The games before the stage's, by day -->
-                    <ItemsControl x:Name="GameDays" ItemsSource="{Binding HomeDays}" ItemTemplate="{StaticResource HomeDayTemplate}" Focusable="False" />
+                    <ItemsControl ItemsSource="{Binding HomeDays}" ItemTemplate="{StaticResource HomeDayTemplate}" Focusable="False" />
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0" Visibility="{Binding HomeStage, Converter={StaticResource Vis}}">
                         <Button x:Name="AllGamesButton" Content="{i:Loc Main.Home.ViewAll}" Style="{StaticResource GhostButton}" Click="OnViewHistory" Margin="0,0,8,0" />
                         <Button x:Name="SessionRecapButton" Content="{i:Loc Growth.Recap.Button}" Style="{StaticResource GhostButton}" Click="OnSessionRecap" ToolTip="{i:Loc Growth.Recap.ButtonTip}"
@@ -224,9 +224,9 @@
                     </Grid>
 
                     <!-- The three decks played last; a click opens the deck -->
-                    <StackPanel x:Name="HomeDecksSection" Margin="0,24,0,0" Visibility="{Binding HomeDecks, Converter={StaticResource Vis}}">
+                    <StackPanel Margin="0,24,0,0" Visibility="{Binding HomeDecks, Converter={StaticResource Vis}}">
                         <TextBlock Text="{i:Loc Main.Home.YourDecks}" FontWeight="SemiBold" Margin="0,12,0,12" />
-                        <ItemsControl x:Name="HomeDecksList" ItemsSource="{Binding HomeDecks}" ItemTemplate="{StaticResource HomeDeckTemplate}" Margin="-16,0" Focusable="False" />
+                        <ItemsControl ItemsSource="{Binding HomeDecks}" ItemTemplate="{StaticResource HomeDeckTemplate}" Margin="-16,0" Focusable="False" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>

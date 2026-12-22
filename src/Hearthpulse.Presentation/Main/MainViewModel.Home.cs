@@ -99,8 +99,6 @@ public sealed partial class MainViewModel
         HomeBand = HomeBand.Of(recent, _homeRating.Points, duos, now == "—" ? string.Empty : now, RatingOffReason, DateTime.Today);
     }
 
-    // ---- "Watch in 3D" -----------------------------------------------------------------------
-
     /// <summary>
     /// The stage's 3D button shows for a game whose replay file the player can play, as on the match page
     /// (<see cref="MatchViewModel.ShowReplay3D"/>). Without it "Open the game" is the stage's main button.

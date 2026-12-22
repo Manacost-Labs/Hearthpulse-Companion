@@ -65,7 +65,7 @@
                 </o:BoardStrip.Style>
             </o:BoardStrip>
             <StackPanel Orientation="Horizontal" Margin="0,8,0,24" Visibility="{Binding HomeStage.Table.HasCards, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
-                <c:CardStrip x:Name="StageCards" Cards="{Binding HomeStage.Table.Cards}" AutomationProperties.Name="{Binding HomeStage.Table.Spoken}">
+                <c:CardStrip Cards="{Binding HomeStage.Table.Cards}" AutomationProperties.Name="{Binding HomeStage.Table.Spoken}">
                     <c:CardStrip.Style>
                         <Style TargetType="c:CardStrip">
                             <Setter Property="ItemHeight" Value="140" />
@@ -83,7 +83,7 @@
             </StackPanel>
             <TextBlock x:Name="StageNoTable" Text="{Binding HomeStage.Table.Missing}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,16,0,32"
                        Visibility="{Binding HomeStage.Table.Missing, Converter={StaticResource Vis}, FallbackValue=Collapsed}" />
-            <o:BoardStrip x:Name="StageEmptyBoard" EmptySlots="7" Opacity="0.55" Margin="0,12,0,24" AutomationProperties.Name="{i:Loc Main.Home.Empty.Title}"
+            <o:BoardStrip EmptySlots="7" Opacity="0.55" Margin="0,12,0,24" AutomationProperties.Name="{i:Loc Main.Home.Empty.Title}"
                           Visibility="{Binding HomeStageEmpty, Converter={StaticResource Vis}}">
                 <o:BoardStrip.Style>
                     <Style TargetType="o:BoardStrip">
@@ -138,7 +138,7 @@
                     </TextBlock>
                     <TextBlock x:Name="StageCaption" Text="{Binding HomeStage.Caption}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                     <StackPanel Orientation="Horizontal" Margin="0,2,0,0" Visibility="{Binding HomeStage.Rating, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
-                        <TextBlock x:Name="StageRating" Text="{Binding HomeStage.Rating}" Style="{StaticResource Caption}" />
+                        <TextBlock Text="{Binding HomeStage.Rating}" Style="{StaticResource Caption}" />
                         <TextBlock Text="{Binding HomeStage.RatingChange}" Style="{StaticResource Caption}" FontWeight="SemiBold" Margin="8,0,0,0" ToolTip="{i:Loc Main.Game.RatingChange}"
                                    Foreground="{Binding HomeStage.RatingValue, Converter={StaticResource SignBrush}}" />
                     </StackPanel>

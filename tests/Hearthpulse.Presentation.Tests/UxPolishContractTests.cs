@@ -28,11 +28,11 @@ public sealed partial class UxPolishContractTests
     {
         var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
         // The narrowest window: the line has the least room in the banner's text column.
-        var (window, root) = Open(model, "Home", width: 1040);
+        var (window, root) = Open(model, "Battlegrounds", width: 1040);
         model.Busy = Loc.T("Host.Busy.GameNotFound");
         Settle(root);
 
-        // Home has a hero banner: the line is the banner's muted line under its subtitle, the top bar's stays hidden.
+        // The page has a hero banner: the line is the banner's muted line under its subtitle, the top bar's stays hidden.
         Assert.Equal(Visibility.Collapsed, Named<DockPanel>(window, "BusyLine").Visibility);
         var banner = Descendants<Hearthpulse.App.Controls.PageBanner>(root).Single(b => b.ActualWidth > 0);
         var line = Assert.IsType<DockPanel>(banner.Template.FindName("PART_Busy", banner));
@@ -55,6 +55,12 @@ public sealed partial class UxPolishContractTests
         model.Busy = string.Empty;
         Settle(root);
         Assert.Equal(Visibility.Collapsed, line.Visibility);
+
+        // Home opens with its stage and no banner: there the line is the top bar's.
+        window.ShowPage("Home");
+        model.Busy = Loc.T("Host.Busy.GameNotFound");
+        Settle(root);
+        Assert.Equal(Visibility.Visible, Named<DockPanel>(window, "BusyLine").Visibility);
         window.Close();
     });
 
@@ -331,7 +337,7 @@ public sealed partial class UxPolishContractTests
         await (Task)model.RefreshAsync();
         Assert.False((bool)model.ShowGettingStarted);
 
-        // Step 2, the logs: only once Hearthstone is found (it runs) and nothing is missing from its log settings.
+        // The logs: only once Hearthstone is found (it runs) and nothing is missing from its log settings.
         model.Apply(LiveSnapshot.Empty);
         Assert.False((bool)model.LogsReady);
         model.Apply(LiveSnapshot.Empty with { HearthstoneRunning = true, LogConfigMissing = ["Power"] });
@@ -339,53 +345,6 @@ public sealed partial class UxPolishContractTests
         model.Apply(LiveSnapshot.Empty with { HearthstoneRunning = true });
         Assert.True((bool)model.LogsReady);
     }
-
-    [Fact]
-    public async Task Getting_started_steps_follow_the_app_and_its_buttons_run_the_existing_actions()
-    {
-        var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
-        await model.RefreshAsync();
-        Sta(() =>
-        {
-            var (window, root) = Open(model, "Home");
-            var card = Named<Border>(window, "GettingStartedCard");
-            Assert.Equal(Visibility.Visible, card.Visibility);
-            Assert.True(card.ActualHeight > 0);
-            var steps = ((StackPanel)card.Child).Children.OfType<Grid>().ToList();
-            Assert.Equal(3, steps.Count);
-            Assert.Equal(new[] { "Step1", "Step2", "Step3" }.Select(k => Loc.T("Main.Home.Start." + k)), steps.Select(g => g.Children.OfType<TextBlock>().Single(t => Grid.GetColumn(t) == 1).Text));
-
-            // Hearthstone not running, logs not configured yet: every step waits.
-            model.Apply(LiveSnapshot.Empty with { LogConfigMissing = ["Power"] });
-            Settle(root);
-            Assert.Equal([Waiting, Waiting, Waiting], steps.Select(Glyph));
-
-            // Not found yet: with no install folder nothing reads as missing, yet the logs are not known to be ready.
-            model.Apply(LiveSnapshot.Empty);
-            Settle(root);
-            Assert.Equal([Waiting, Waiting, Waiting], steps.Select(Glyph));
-            Assert.Equal(Loc.T("Main.Home.Start.Step2Tip"), steps[1].Children.OfType<TextBlock>().Single(t => Grid.GetColumn(t) == 1).ToolTip);
-
-            // Running with the logs ready: the first two are done; the match is still to be played.
-            model.Apply(LiveSnapshot.Empty with { HearthstoneRunning = true });
-            Settle(root);
-            Assert.Equal([Done, Done, Waiting], steps.Select(Glyph));
-
-            var imports = 0;
-            var arranges = 0;
-            window.ReimportRequested += () => imports++;
-            window.ArrangeOverlayRequested += () => arranges++;
-            Named<Button>(window, "GettingStartedImport").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-            Named<Button>(window, "GettingStartedArrange").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-            Assert.Equal((1, 1), (imports, arranges));
-            window.Close();
-        });
-
-        static string Glyph(Grid step) => step.Children.OfType<TextBlock>().Single(t => Grid.GetColumn(t) == 0 && t.Visibility == Visibility.Visible).Text;
-    }
-
-    private const string Done = "\U000F05E0";
-    private const string Waiting = "\U000F0766";
 
     /// <summary>
     /// The overlay switched from the live bar or the tray: the Settings page's master switch, and with it the

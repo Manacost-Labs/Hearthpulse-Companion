@@ -29,11 +29,11 @@
                           IsVisible="{Binding HomeStage.Table.HasMinions, FallbackValue=False}" />
             <DockPanel Margin="0,8,0,24" IsVisible="{Binding HomeStage.Table.HasCards, FallbackValue=False}">
                 <TextBlock DockPanel.Dock="Right" Text="{Binding HomeStage.Table.More}" Classes="h2" Foreground="{StaticResource Muted}" Margin="16,0,0,0" VerticalAlignment="Center" />
-                <c:CardStrip Name="StageCards" Classes="stageCards" Cards="{Binding HomeStage.Table.Cards}" AutomationProperties.Name="{Binding HomeStage.Table.Spoken}" />
+                <c:CardStrip Classes="stageCards" Cards="{Binding HomeStage.Table.Cards}" AutomationProperties.Name="{Binding HomeStage.Table.Spoken}" />
             </DockPanel>
             <TextBlock Name="StageNoTable" Text="{Binding HomeStage.Table.Missing}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,16,0,32"
                        IsVisible="{Binding HomeStage.Table.Missing, Converter={StaticResource Truthy}, FallbackValue=False}" />
-            <o:BoardStrip Name="StageEmptyBoard" Classes="stageEmpty" EmptySlots="7" Opacity="0.55" Margin="0,12,0,24" AutomationProperties.Name="{i:Loc Main.Home.Empty.Title}"
+            <o:BoardStrip Classes="stageEmpty" EmptySlots="7" Opacity="0.55" Margin="0,12,0,24" AutomationProperties.Name="{i:Loc Main.Home.Empty.Title}"
                           IsVisible="{Binding HomeStageEmpty}" />
         </Panel>
 
@@ -45,7 +45,7 @@
                     <TextBlock Name="StageName" Classes="stageName" Text="{Binding HomeStage.Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding HomeStage.Name}" />
                     <TextBlock Name="StageCaption" Text="{Binding HomeStage.Caption}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
                     <StackPanel Orientation="Horizontal" Margin="0,2,0,0" IsVisible="{Binding HomeStage.Rating, Converter={StaticResource Truthy}, FallbackValue=False}">
-                        <TextBlock Name="StageRating" Text="{Binding HomeStage.Rating}" Classes="caption" />
+                        <TextBlock Text="{Binding HomeStage.Rating}" Classes="caption" />
                         <TextBlock Text="{Binding HomeStage.RatingChange}" Classes="caption" FontWeight="SemiBold" Margin="8,0,0,0" ToolTip.Tip="{i:Loc Main.Game.RatingChange}"
                                    Foreground="{Binding HomeStage.RatingValue, Converter={StaticResource SignBrush}}" />
                     </StackPanel>
@@ -60,7 +60,7 @@
                 <Button Name="StageWatch" Classes="ghost primary" Click="OnWatch" ToolTip.Tip="{Binding HomeWatchTip}" AutomationProperties.Name="{Binding HomeWatchText}" IsVisible="{Binding HomeWatchShown}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xF01A6;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnAccent}" Margin="0,0,8,0" />
-                        <TextBlock Text="{Binding HomeWatchText}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding HomeWatchText}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <!-- No 3D replay of this game: the match page is the one main action -->

@@ -48,7 +48,7 @@
                                 <c:TrendLine Name="BandLine" Points="{Binding HomeBand.Points}" Height="44" HorizontalAlignment="Left" ToolTip.Tip="{i:Loc Main.Home.Band.Line}" AutomationProperties.Name="{i:Loc Main.Home.Band.Line}"
                                              IsVisible="{Binding HomeBand.HasLine, FallbackValue=False}" />
                             </DockPanel>
-                            <ItemsControl Name="BandFigures" Classes="bandFigures" ItemsSource="{Binding HomeBand.Figures}">
+                            <ItemsControl Classes="bandFigures" ItemsSource="{Binding HomeBand.Figures}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <WrapPanel LineSpacing="8" />
@@ -61,7 +61,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <!-- No rating to show, or the client is not read: why, and what to do -->
-                            <TextBlock Name="BandNote" Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding HomeBand.Note}" Classes="caption" TextWrapping="Wrap" Margin="0,8,0,0"
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding HomeBand.Note}" Classes="caption" TextWrapping="Wrap" Margin="0,8,0,0"
                                        IsVisible="{Binding HomeBand.Note, Converter={StaticResource Truthy}, FallbackValue=False}" />
                         </Grid>
                     </Border>
@@ -111,7 +111,7 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </StackPanel>
-                                <WrapPanel Name="GettingStartedOffer" Grid.Column="2" VerticalAlignment="Center" ItemSpacing="8" LineSpacing="8">
+                                <WrapPanel Grid.Column="2" VerticalAlignment="Center" ItemSpacing="8" LineSpacing="8">
                                     <Button Name="GettingStartedNotNow" Classes="ghost" Content="{i:Loc Migration.Action.NotNow}" Command="{Binding NotNow}" ToolTip.Tip="{i:Loc Migration.Action.NotNowTip}" />
                                     <Button Name="GettingStartedMove" Classes="ghost primary" Content="{i:Loc Main.Home.Ready.Move}" Command="{Binding Migrate}" CommandParameter="home" ToolTip.Tip="{i:Loc Migration.What}" IsEnabled="{Binding CanMigrate}" />
                                 </WrapPanel>
@@ -178,7 +178,7 @@
                     </StackPanel>
 
                     <!-- The games before the stage's, by day -->
-                    <ItemsControl Name="GameDays" ItemsSource="{Binding HomeDays}" ItemTemplate="{StaticResource HomeDayTemplate}" />
+                    <ItemsControl ItemsSource="{Binding HomeDays}" ItemTemplate="{StaticResource HomeDayTemplate}" />
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0" IsVisible="{Binding HomeStage, Converter={StaticResource Truthy}}">
                         <Button Name="AllGamesButton" Content="{i:Loc Main.Home.ViewAll}" Classes="ghost" Click="OnViewHistory" Margin="0,0,8,0" />
                         <Button Name="SessionRecapButton" Content="{i:Loc Growth.Recap.Button}" Classes="ghost" Click="OnSessionRecap" ToolTip.Tip="{i:Loc Growth.Recap.ButtonTip}"
@@ -191,9 +191,9 @@
                     </Panel>
 
                     <!-- The three decks played last; a click opens the deck -->
-                    <StackPanel Name="HomeDecksSection" Margin="0,24,0,0" IsVisible="{Binding HomeDecks, Converter={StaticResource Truthy}}">
+                    <StackPanel Margin="0,24,0,0" IsVisible="{Binding HomeDecks, Converter={StaticResource Truthy}}">
                         <TextBlock Text="{i:Loc Main.Home.YourDecks}" FontWeight="SemiBold" Margin="0,12,0,12" />
-                        <ItemsControl Name="HomeDecksList" ItemsSource="{Binding HomeDecks}" ItemTemplate="{StaticResource HomeDeckTemplate}" Margin="-16,0" />
+                        <ItemsControl ItemsSource="{Binding HomeDecks}" ItemTemplate="{StaticResource HomeDeckTemplate}" Margin="-16,0" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>

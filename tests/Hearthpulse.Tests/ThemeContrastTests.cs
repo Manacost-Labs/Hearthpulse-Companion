@@ -17,12 +17,19 @@ public sealed class ThemeContrastTests
     private static readonly (string Text, string[] On, double Min)[] Pairs =
     [
         // GrooveFill: the plate of the segments and icons in a PageBanner's actions (BannerSegmentBar), over the hero's art
-        ("Text", ["Bg", "Surface", "Surface2", "Surface3", "Surface4", "Row", "CardFill", "GhostFill", "SelectedFill", "GrooveFill", "OverlayCardFill", "OverlayPanelSolid", "OverlayBadgeShade"], 4.5),
-        ("Muted", ["Bg", "Surface", "Surface2", "Surface3", "Surface4", "Row", "CardFill", "GrooveFill", "OverlayCardFill", "OverlayPanelSolid", "OverlayBadgeShade"], 4.5),
+        ("Text", ["Bg", "Surface", "Surface2", "Surface3", "Surface4", "Row", "CardFill", "StageFill", "GhostFill", "SelectedFill", "GrooveFill", "OverlayCardFill", "OverlayPanelSolid", "OverlayBadgeShade"], 4.5),
+        ("Muted", ["Bg", "Surface", "Surface2", "Surface3", "Surface4", "Row", "CardFill", "StageFill", "GrooveFill", "OverlayCardFill", "OverlayPanelSolid", "OverlayBadgeShade"], 4.5),
         ("Accent", ["Bg", "Surface", "Surface2", "CardFill", "SelectedFill", "GrooveFill", "OverlayCardFill", "OverlayPanelSolid", "OverlayBadgeShade"], 4.5),
         // A KPI tile's result line (KpiTile on Surface2) in the colours no theme moves
         ("Positive", ["Surface2"], 4.5),
         ("Negative", ["Surface2"], 4.5),
+        // Home (docs/home-table.md): the rating's change on the stage and in the rows of games; a lost place on the stage is
+        // drawn at FontSizeHero, large text (3:1)
+        ("Positive", ["StageFill", "Bg"], 4.5),
+        ("Negative", ["StageFill"], 3.0),
+        ("Negative", ["Bg"], 4.5),
+        // The place in a row of Home's games: the page's own colour as ink on a plate of the result's colour
+        ("Bg", ["Positive"], 4.5),
         ("OnAccent", ["Accent", "PrimaryFill", "PrimaryFillHover"], 4.5),
         ("OnSecondaryContainer", ["SecondaryContainer", "GhostFill"], 4.5),
         ("OnAccentContainer", ["AccentContainer"], 4.5),

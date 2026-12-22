@@ -10,8 +10,6 @@ namespace Hearthpulse.Tests;
 public sealed class GameMemoryMarkupTests
 {
     [Theory]
-    [InlineData("src/Hearthpulse.App/Main/Pages/OverviewPage.xaml", "RatingChart", "{Binding BgRatingEmpty}", "{Binding RatingOffReason}")]
-    [InlineData("src/Hearthpulse.UI/Main/Pages/OverviewPage.axaml", "RatingChart", "{Binding BgRatingEmpty}", "{Binding RatingOffReason}")]
     [InlineData("src/Hearthpulse.App/Main/Stats/BattlegroundsStatsView.xaml", "StatsLineChart", "{Binding BgRatingEmpty}", "{Binding RatingOffReason}")]
     [InlineData("src/Hearthpulse.UI/Main/Stats/BattlegroundsStatsView.axaml", "StatsLineChart", "{Binding BgRatingEmpty}", "{Binding RatingOffReason}")]
     [InlineData("src/Hearthpulse.App/Main/Stats/ConstructedStatsView.xaml", "StatsLineChart", "{Binding CtRankEmpty}", "{Binding RankOffReason}")]
@@ -26,4 +24,11 @@ public sealed class GameMemoryMarkupTests
         // No block of the file falls back on the fixed texts that ask for more games whatever the switch says.
         Assert.DoesNotContain(elements, e => e.Attributes().Any(a => a.Value is "{i:Loc Stats.Bg.RatingEmpty}" or "{i:Loc Stats.Ct.RankEmpty}"));
     }
+
+    /// <summary>Home has a line in place of the chart: the reason is the band's note (<c>HomeBand.Of</c> takes RatingOffReason).</summary>
+    [Theory]
+    [InlineData("src/Hearthpulse.App/Main/Pages/OverviewPage.xaml")]
+    [InlineData("src/Hearthpulse.UI/Main/Pages/OverviewPage.axaml")]
+    public void Homes_band_shows_its_note(string file) =>
+        Assert.Contains(XDocument.Load(Path.Combine(RepoFiles.Root, file)).Root!.Descendants(), e => e.Name.LocalName == "TextBlock" && (string?)e.Attribute("Text") == "{Binding HomeBand.Note}");
 }

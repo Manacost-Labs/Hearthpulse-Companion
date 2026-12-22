@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Runtime.ExceptionServices;
 using Avalonia;
 using Avalonia.Headless;
+using Avalonia.Threading;
 
 namespace Hearthpulse.Presentation.Tests;
 
@@ -41,6 +42,20 @@ internal static class AvaloniaSkia
         });
         done.Wait();
         failure?.Throw();
+    }
+
+    /// <summary>
+    /// Draws the tree as it is now, for a hit test: it reads the last drawn frame. The compositor takes a new frame only
+    /// after it has drawn the one before, so one tick may still draw what an earlier test left (its closed window), by the
+    /// wall clock: 17 of 120 runs of the hub's strip found nothing under the pointer.
+    /// </summary>
+    public static void Draw()
+    {
+        for (var frame = 0; frame < 2; frame++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
     }
 
     private static Thread Start()

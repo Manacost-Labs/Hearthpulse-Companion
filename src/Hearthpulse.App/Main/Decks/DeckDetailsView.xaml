@@ -229,7 +229,7 @@
     <StackPanel>
         <!-- Header: back, then the banner (the deck's name, its class and format; the art is the page's hero, so no portrait)
              with the rename pencil in its actions, and the deck's key numbers as KPI tiles rising onto its floor -->
-        <Button Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,8"
+        <Button x:Name="BackButton" Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,8" AutomationProperties.Name="{i:Loc Deck.Back}"
                 ToolTip="{i:Loc Deck.BackTip}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xF004D;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,4,0" />
@@ -267,11 +267,11 @@
         </Border>
 
         <!-- The rest of the summary, closed until asked for: going first / on the coin, win rate over time, results by length -->
-        <ToggleButton x:Name="DeckMore" Style="{StaticResource MoreToggle}" />
+        <ToggleButton x:Name="DeckMore" Style="{StaticResource MoreToggle}" AutomationProperties.Name="{i:Loc Stats.More}" />
         <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding IsChecked, ElementName=DeckMore, Converter={StaticResource Vis}}">
             <ItemsControl ItemsSource="{Binding MoreTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,1,25" />
             <!-- Win rate over time + results by game length -->
-            <Grid Margin="0,0,0,24">
+            <Grid Margin="0,0,0,24" i:StackBelow.Width="640">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
                     <ColumnDefinition Width="24" />
@@ -325,8 +325,8 @@
             </Grid>
         </StackPanel>
 
-        <!-- Matchups (the filter) and versions; the main version's list and curve beside them -->
-        <Grid Margin="0,0,0,24">
+        <!-- Matchups (the filter) and versions; the main version's list and curve beside them, under them in a narrow page -->
+        <Grid Margin="0,0,0,24" i:StackBelow.Width="640">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="24" />
@@ -341,7 +341,7 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="68" />
                                     <ColumnDefinition Width="128" />
                                 </Grid.ColumnDefinitions>
                                 <c:SortHeader Text="{i:Loc Deck.Matchups.Opponent}" Column="Name" Sort="{Binding MatchupSort}" HorizontalAlignment="Left" ToolTip="{i:Loc Stats.Table.NameTip}" />
@@ -352,14 +352,14 @@
                         <ItemsControl ItemsSource="{Binding Matchups}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type d:DeckMatchupRow}">
-                                    <Button Style="{StaticResource RowButton}" Padding="8,4" Margin="-8,0,-8,2" Command="{Binding DataContext.SelectMatchup, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    <Button Style="{StaticResource RowButton}" Padding="8,4" Margin="-8,0,-8,2" Command="{Binding DataContext.SelectMatchup, RelativeSource={RelativeSource AncestorType=UserControl}}" AutomationProperties.Name="{Binding AccessibleName}"
                                             CommandParameter="{Binding Key}">
                                         <Border x:Name="Plate" CornerRadius="{StaticResource RadiusSmall}" Margin="-8,-4" Padding="8,4" BorderThickness="1" BorderBrush="Transparent">
                                             <Grid x:Name="Row">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="56" />
+                                                    <ColumnDefinition Width="68" />
                                                     <ColumnDefinition Width="128" />
                                                 </Grid.ColumnDefinitions>
                                                 <Border x:Name="Portrait" Width="28" Height="28" Margin="0,0,8,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
@@ -410,7 +410,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBox x:Name="NameBox" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Padding="8,4"
+                            <TextBox x:Name="NameBox" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Padding="8,4" AutomationProperties.Name="{i:Loc Deck.Versions.NamePlaceholder}"
                                      ToolTip="{i:Loc Deck.Versions.RenameTip}">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Return" Command="{Binding Rename}" />
@@ -471,7 +471,7 @@
                                                 </StackPanel>
                                                 <!-- ⋯ menu: make main, take out, show differences (only in a family of two or more) -->
                                                 <Button Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xF01D8;" Width="28" Height="28" FontSize="{StaticResource FontSizeTitle}" Margin="4,0,-4,0"
-                                                        VerticalAlignment="Center" ToolTip="{i:Loc Deck.Versions.MoreTip}" AutomationProperties.Name="{i:Loc Deck.Versions.MoreTip}" Click="OnMore"
+                                                        VerticalAlignment="Center" ToolTip="{i:Loc Deck.Versions.MoreTip}" AutomationProperties.Name="{Binding MoreName}" Click="OnMore"
                                                         Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         Visibility="{Binding CanManage, Converter={StaticResource Vis}}">
                                                     <Button.ContextMenu>
@@ -498,7 +498,7 @@
                                                     </Button.ContextMenu>
                                                 </Button>
                                             </Grid>
-                                            <Button Style="{StaticResource DiffToggle}" Margin="0,4,0,0" Visibility="{Binding HasDiff, Converter={StaticResource Vis}}"
+                                            <Button Style="{StaticResource DiffToggle}" Margin="0,4,0,0" Visibility="{Binding HasDiff, Converter={StaticResource Vis}}" AutomationProperties.Name="{Binding DiffName}"
                                                     Command="{Binding DataContext.ToggleDiff, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}"
                                                     Content="{Binding Changes}" Tag="{Binding DiffOpen}" ToolTip="{i:Loc Deck.Versions.DiffTip}" />
                                             <ItemsControl ItemsSource="{Binding Diff}" ItemTemplate="{StaticResource DiffTile}" Focusable="False" Margin="0,4,0,0"
@@ -521,7 +521,7 @@
                                 <TextBlock Text="&#xF012C;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Positive}" Margin="0,0,8,0" />
                                 <TextBlock Grid.Column="1" Text="{Binding UndoText}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}"
                                            TextWrapping="Wrap" />
-                                <Button Grid.Column="2" Style="{StaticResource GhostButton}" Command="{Binding UndoMerge}" Padding="8,4" Margin="8,0,0,0" FontSize="{StaticResource FontSizeLabel}">
+                                <Button Grid.Column="2" Style="{StaticResource GhostButton}" Command="{Binding UndoMerge}" Padding="8,4" Margin="8,0,0,0" FontSize="{StaticResource FontSizeLabel}" AutomationProperties.Name="{i:Loc Deck.Versions.Undo}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xF054C;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent}" Margin="0,0,4,0" />
                                         <TextBlock Text="{i:Loc Deck.Versions.Undo}" VerticalAlignment="Center" />
@@ -545,15 +545,15 @@
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
-                                                    <Button Style="{StaticResource DiffToggle}" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                    <Button Style="{StaticResource DiffToggle}" HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="{Binding DiffName}"
                                                             Visibility="{Binding Changes, Converter={StaticResource Vis}}"
                                                             Command="{Binding DataContext.ToggleDiff, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding SecondKey}"
                                                             Content="{Binding Changes}" Tag="{Binding DiffOpen}" ToolTip="{i:Loc Deck.Versions.ShowCards}" />
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Deck.Versions.Merge}" Padding="12,4" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,4,0"
+                                                        <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Deck.Versions.Merge}" Padding="12,4" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,4,0" AutomationProperties.Name="{Binding MergeName}"
                                                                 ToolTip="{i:Loc Deck.Versions.MergeTip}"
                                                                 Command="{Binding DataContext.Merge, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                                        <Button Style="{StaticResource GhostButton}" Content="{i:Loc Deck.Versions.NotSame}" Padding="8,4" FontSize="{StaticResource FontSizeLabel}"
+                                                        <Button Style="{StaticResource GhostButton}" Content="{i:Loc Deck.Versions.NotSame}" Padding="8,4" FontSize="{StaticResource FontSizeLabel}" AutomationProperties.Name="{Binding NotSameName}"
                                                                 ToolTip="{i:Loc Deck.Versions.NotSameTip}"
                                                                 Command="{Binding DataContext.Dismiss, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                                     </StackPanel>
@@ -568,7 +568,7 @@
                         </StackPanel>
 
                         <!-- Add another deck of this class and format by hand -->
-                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Padding="12,4" Margin="0,8,0,0" Command="{Binding TogglePicker}"
+                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Padding="12,4" Margin="0,8,0,0" Command="{Binding TogglePicker}" AutomationProperties.Name="{i:Loc Deck.Versions.AddDeck}"
                                 ToolTip="{i:Loc Deck.Versions.AddDeckTip}" Visibility="{Binding PickerOpen, Converter={StaticResource Vis}, ConverterParameter=!}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xF0415;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}" Margin="0,0,4,0" />
@@ -585,7 +585,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{i:Loc Deck.Versions.PickerTitle}" Style="{StaticResource Label}" VerticalAlignment="Center" />
                                     <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xF0156;" Width="26" Height="26" FontSize="{StaticResource FontSizeLead}"
-                                            Command="{Binding TogglePicker}" ToolTip="{i:Loc Deck.Versions.Cancel}" AutomationProperties.Name="{i:Loc Deck.Versions.Cancel}" />
+                                            Command="{Binding TogglePicker}" ToolTip="{i:Loc Deck.Versions.ClosePicker}" AutomationProperties.Name="{i:Loc Deck.Versions.ClosePicker}" />
                                 </Grid>
                                 <Grid>
                                     <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="32,4,8,4" VerticalContentAlignment="Center" Tag="{i:Loc Deck.Versions.SearchPlaceholder}"
@@ -597,7 +597,7 @@
                                     <ItemsControl ItemsSource="{Binding Candidates}" Margin="4,0">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type d:MergeCandidateRow}">
-                                                <Button Style="{StaticResource CandidateRow}" Padding="8,8" Margin="0,0,0,2"
+                                                <Button Style="{StaticResource CandidateRow}" Padding="8,8" Margin="0,0,0,2" AutomationProperties.Name="{Binding AccessibleName}"
                                                         Command="{Binding DataContext.Choose, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}">
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
@@ -626,7 +626,7 @@
                                 <TextBlock Text="{Binding CandidatesEmpty}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="2,8,2,2"
                                            Visibility="{Binding CandidatesEmpty, Converter={StaticResource Vis}}" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-                                    <Button Style="{StaticResource GhostButton}" Content="{i:Loc Deck.Versions.Cancel}" Command="{Binding TogglePicker}" Padding="12,4" />
+                                    <Button Style="{StaticResource GhostButton}" Content="{i:Loc Deck.Versions.Cancel}" AutomationProperties.Name="{i:Loc Deck.Versions.CancelAdd}" Command="{Binding TogglePicker}" Padding="12,4" />
                                     <Button Content="{i:Loc Deck.Versions.AddChosen}" Command="{Binding AddChosen}" Padding="12,4" Margin="8,0,0,0"
                                             IsEnabled="{Binding CanAddChosen}" ToolTipService.ShowOnDisabled="True">
                                         <Button.Style>
@@ -867,10 +867,12 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type d:DeckGameRow}">
                             <Border Style="{StaticResource StatsRow}">
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xF02DA;" Margin="8,0,0,0" ToolTip="{i:Loc Deck.Recent.ShowInHistory}" AutomationProperties.Name="{i:Loc Deck.Recent.ShowInHistory}"
-                                            Command="{Binding DataContext.OpenGame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}" />
-                                    <Button Style="{StaticResource BareRow}" HorizontalContentAlignment="Stretch" ToolTip="{i:Loc Match.View.OpenTip}"
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Style="{StaticResource BareRow}" HorizontalContentAlignment="Stretch" ToolTip="{i:Loc Match.View.OpenTip}" AutomationProperties.Name="{Binding AccessibleName}"
                                             Command="{Binding DataContext.OpenMatch, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}">
                                         <Grid Background="Transparent">
                                             <Grid.ColumnDefinitions>
@@ -889,7 +891,9 @@
                                                        Foreground="{Binding Result, Converter={StaticResource KeyBrush}}" />
                                         </Grid>
                                     </Button>
-                                </DockPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xF02DA;" Margin="8,0,0,0" ToolTip="{i:Loc Deck.Recent.ShowInHistory}" AutomationProperties.Name="{Binding ShowInHistoryName}"
+                                            Command="{Binding DataContext.OpenGame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}" />
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

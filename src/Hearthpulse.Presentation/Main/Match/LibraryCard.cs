@@ -313,6 +313,14 @@ public sealed class LibraryCard : Observable
 
     public bool Confirming => _confirmText.Length > 0;
 
+    /// <summary>The card to a screen reader and an agent: "Shudderwock, Win, yesterday 21:40, Battlegrounds".</summary>
+    public string AccessibleName => RowText.Join(Title, Result, When, Caption, OpponentName, Rating);
+
+    public string CancelName => RowText.Action("Library.ConfirmNo", Title);
+
+    /// <summary>WPF names the list's rows by it.</summary>
+    public override string ToString() => AccessibleName;
+
     /// <summary>The confirm button's word for the question asked: "Delete", "Upload", "Remove from site".</summary>
     public string ConfirmLabel
     {

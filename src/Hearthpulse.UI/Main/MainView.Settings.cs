@@ -21,9 +21,12 @@ public partial class MainView
     /// <summary>Under this width the sections' list leaves its column and becomes tiles over the open section.</summary>
     private const double SettingsNarrowBelow = 800;
 
+    /// <summary>Narrower than this (the smallest window at 120 %) four tiles in a row would cut "Appearance" and "About".</summary>
+    private const double SettingsSmallBelow = 620;
+
     private bool _syncingSettings;
 
-    private bool? _settingsNarrow;
+    private int _settingsNavColumns;
 
     private RadioButton[] SettingsTabs => [SettingsTabGeneral, SettingsTabAppearance, SettingsTabOverlay, SettingsTabTracker, SettingsTabStream, SettingsTabAccount, SettingsTabData, SettingsTabAbout];
 
@@ -43,20 +46,22 @@ public partial class MainView
         }
     }
 
-    private void OnSettingsLayoutSize(object? sender, SizeChangedEventArgs e) => ArrangeSettings(e.NewSize.Width < SettingsNarrowBelow);
+    private void OnSettingsLayoutSize(object? sender, SizeChangedEventArgs e) =>
+        ArrangeSettings(e.NewSize.Width >= SettingsNarrowBelow ? 1 : e.NewSize.Width >= SettingsSmallBelow ? 4 : 3);
 
     /// <summary>
     /// Narrow: the section moves to the row under the tiles, so their cell is only as tall as they are and StickyHeader
     /// leaves them in place. WPF twin: SettingsPage.Arrange.
     /// </summary>
-    private void ArrangeSettings(bool narrow)
+    private void ArrangeSettings(int navColumns)
     {
-        if (_settingsNarrow == narrow)
+        if (_settingsNavColumns == navColumns)
         {
             return;
         }
 
-        _settingsNarrow = narrow;
+        _settingsNavColumns = navColumns;
+        var narrow = navColumns > 1;
         var columns = SettingsLayout.ColumnDefinitions;
         columns[0].Width = narrow ? new GridLength(1, GridUnitType.Star) : new GridLength(208);
         columns[0].MaxWidth = narrow ? 780 : double.PositiveInfinity;
@@ -65,7 +70,7 @@ public partial class MainView
         Grid.SetRow(SettingsContent, narrow ? 1 : 0);
         Grid.SetColumn(SettingsContent, narrow ? 0 : 2);
         SettingsContent.Margin = new Thickness(0, narrow ? 16 : 0, 0, 0);
-        SettingsNavList.Columns = narrow ? 4 : 1;
+        SettingsNavList.Columns = navColumns;
         SettingsNavList.Classes.Set("tiles", narrow);
     }
 

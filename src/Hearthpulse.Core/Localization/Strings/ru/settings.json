@@ -254,6 +254,7 @@
   "Settings.Advanced": "Дополнительно",
   "Settings.Reset.Group": "Сбросить",
   "Settings.Reset.GroupTip": "Вернуть значения по умолчанию в этом разделе",
+  "Settings.Reset.LeaderboardTip": "Вернуть рамки таблицы лидеров по умолчанию",
   "Settings.Reset.All": "Сбросить все настройки",
   "Settings.Reset.Ask": "Вернуть все настройки по умолчанию? История игр, аккаунт и расположение панелей останутся.",
   "Settings.Reset.Confirm": "Сбросить всё",

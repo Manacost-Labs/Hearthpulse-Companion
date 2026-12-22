@@ -93,7 +93,7 @@
                                 <ColumnDefinition Width="220" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Name="SizeLabel" Text="{i:Loc Settings.Overlay.Size}" Classes="settingLabel lookLabel" TextWrapping="Wrap" ToolTip.Tip="{i:Loc Settings.Overlay.SizeTip}" />
-                            <Slider Name="SizeSlider" Grid.Column="3" VerticalAlignment="Center" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" />
+                            <Slider Name="SizeSlider" Grid.Column="3" VerticalAlignment="Center" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" AutomationProperties.Name="{i:Loc Settings.Overlay.Size}" />
                             <TextBlock Grid.Column="2" Text="{Binding #SizeSlider.Value, StringFormat='{}{0:P0}'}" HorizontalAlignment="Left" VerticalAlignment="Center" Classes="caption" />
                         </Grid>
                         <Grid MinHeight="32">
@@ -104,7 +104,7 @@
                                 <ColumnDefinition Width="220" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Name="OpacityLabel" Text="{i:Loc Settings.Overlay.Opacity}" Classes="settingLabel lookLabel" TextWrapping="Wrap" ToolTip.Tip="{i:Loc Settings.Overlay.OpacityTip}" />
-                            <Slider Name="OpacitySlider" Grid.Column="3" VerticalAlignment="Center" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" />
+                            <Slider Name="OpacitySlider" Grid.Column="3" VerticalAlignment="Center" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" AutomationProperties.Name="{i:Loc Settings.Overlay.Opacity}" />
                             <TextBlock Grid.Column="2" Text="{Binding #OpacitySlider.Value, StringFormat='{}{0:P0}'}" HorizontalAlignment="Left" VerticalAlignment="Center" Classes="caption" />
                         </Grid>
                     </StackPanel>
@@ -181,7 +181,7 @@
                           ToolTip.Tip="{i:Loc Widgets.Ladder.SettingTip}" />
                 <Grid Margin="0,0,0,14" ColumnDefinitions="*,228,52">
                     <TextBlock Text="{i:Loc Widgets.Ladder.Break}" Classes="settingLabel" ToolTip.Tip="{i:Loc Widgets.Ladder.BreakTip}" />
-                    <Slider Grid.Column="1" Minimum="1" Maximum="12" Value="{Binding LadderSessionBreakHours}" SmallChange="1" LargeChange="2"
+                    <Slider Grid.Column="1" Minimum="1" Maximum="12" Value="{Binding LadderSessionBreakHours}" SmallChange="1" LargeChange="2" AutomationProperties.Name="{i:Loc Widgets.Ladder.Break}"
                             IsSnapToTickEnabled="True" TickFrequency="1" />
                     <TextBlock Grid.Column="2" Margin="8,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" Classes="caption">
                         <Run Text="{Binding LadderSessionBreakHours, Mode=OneWay}" /><Run Text=" " /><Run Text="{i:Loc Widgets.Ladder.HoursUnit}" />
@@ -265,7 +265,7 @@
                 <StackPanel Name="AdvancedPanel" Margin="0,16,0,0" Tag="{Binding #AdvancedToggle}" IsVisible="{Binding #AdvancedToggle.IsChecked}" i:Motion.RevealOnShow="True">
                 <Grid Margin="0,0,0,12" ColumnDefinitions="*,Auto">
                     <c:Ornament Text="{i:Loc Settings.Leaderboard.Title}" Size="12" />
-                    <Button Grid.Column="1" Margin="12,0,0,0" Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}" AutomationProperties.Name="{i:Loc Settings.Reset.GroupTip}"
+                    <Button Grid.Column="1" Margin="12,0,0,0" Classes="ghost reset" Content="{i:Loc Settings.Reset.Group}" ToolTip.Tip="{i:Loc Settings.Reset.GroupTip}" AutomationProperties.Name="{i:Loc Settings.Reset.LeaderboardTip}"
                             Command="{Binding $parent[UserControl].((m:MainViewModel)DataContext).ResetSettingsGroup}" CommandParameter="{x:Static core:SettingsGroups.Leaderboard}" />
                 </Grid>
                 <TextBlock Text="{i:Loc Settings.Leaderboard.CaptionCrossPlatform}" Classes="caption cardNote" />
@@ -273,19 +273,19 @@
                           ToolTip.Tip="{i:Loc Settings.Leaderboard.CaptionCrossPlatform}" />
                 <Grid Margin="0,0,0,10" ColumnDefinitions="*,228,52">
                     <TextBlock Text="{i:Loc Settings.Leaderboard.Top}" Classes="settingLabel" />
-                    <Slider Name="LeaderboardTopSlider" Grid.Column="1" Minimum="0.05" Maximum="0.25" Value="{Binding LeaderboardTop}" />
+                    <Slider Name="LeaderboardTopSlider" Grid.Column="1" Minimum="0.05" Maximum="0.25" Value="{Binding LeaderboardTop}" AutomationProperties.Name="{i:Loc Settings.Leaderboard.Top}" />
                     <!-- From the slider itself: the settings object does not notify -->
                     <TextBlock Grid.Column="2" Text="{Binding #LeaderboardTopSlider.Value, StringFormat='{}{0:P0}'}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Classes="caption" />
                 </Grid>
                 <Grid Margin="0,0,0,10" ColumnDefinitions="*,228,52">
                     <TextBlock Text="{i:Loc Settings.Leaderboard.SlotHeight}" Classes="settingLabel" />
-                    <Slider Name="LeaderboardSlotSlider" Grid.Column="1" Minimum="0.06" Maximum="0.12" Value="{Binding LeaderboardSlotHeight}" />
+                    <Slider Name="LeaderboardSlotSlider" Grid.Column="1" Minimum="0.06" Maximum="0.12" Value="{Binding LeaderboardSlotHeight}" AutomationProperties.Name="{i:Loc Settings.Leaderboard.SlotHeight}" />
                     <!-- From the slider itself: the settings object does not notify -->
                     <TextBlock Grid.Column="2" Text="{Binding #LeaderboardSlotSlider.Value, StringFormat='{}{0:P0}'}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Classes="caption" />
                 </Grid>
                 <Grid ColumnDefinitions="*,228,52">
                     <TextBlock Text="{i:Loc Settings.Leaderboard.Width}" Classes="settingLabel" />
-                    <Slider Name="LeaderboardWidthSlider" Grid.Column="1" Minimum="0.04" Maximum="0.2" Value="{Binding LeaderboardWidth}" />
+                    <Slider Name="LeaderboardWidthSlider" Grid.Column="1" Minimum="0.04" Maximum="0.2" Value="{Binding LeaderboardWidth}" AutomationProperties.Name="{i:Loc Settings.Leaderboard.Width}" />
                     <!-- From the slider itself: the settings object does not notify -->
                     <TextBlock Grid.Column="2" Text="{Binding #LeaderboardWidthSlider.Value, StringFormat='{}{0:P0}'}" Margin="8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Classes="caption" />
                 </Grid>

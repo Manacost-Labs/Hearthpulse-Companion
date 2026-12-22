@@ -216,7 +216,10 @@ public sealed class ThemeFileTests
             return;
         }
 
-        var xaml = File.ReadAllText(RepoFile("src/Hearthpulse.App/Themes/Theme.xaml"));
+        // The app is not loaded here, so its own attached properties cannot be resolved; the Windows suite loads the theme
+        // with them (ThemeEngine).
+        var xaml = string.Join('\n', File.ReadLines(RepoFile("src/Hearthpulse.App/Themes/Theme.xaml"))
+            .Where(line => !line.Contains("<Setter Property=\"b:", StringComparison.Ordinal)));
         var wpf = new WindowsDesktopContext(WindowsDesktopRuntime());
 
         Exception? failure = null;

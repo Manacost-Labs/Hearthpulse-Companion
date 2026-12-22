@@ -33,10 +33,9 @@ public partial class MainView
         e.Handled = true;
     }
 
-    /// <summary>True while the focus sits on the card page (or nowhere): then closing the page must put it somewhere.</summary>
-    private bool FocusIsOnCardPage() =>
-        TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Visual { IsEffectivelyVisible: true } focused
-        || ReferenceEquals(focused, PageCard) || PageCard.IsVisualAncestorOf(focused);
+    /// <summary>True while the focus sits on <paramref name="page"/> (or nowhere): then closing it must put it somewhere.</summary>
+    private bool FocusIsOn(Visual page) =>
+        FocusedVisual is not { IsEffectivelyVisible: true } focused || ReferenceEquals(focused, page) || page.IsVisualAncestorOf(focused);
 
     /// <summary>The page has opened: the focus leaves the row (now hidden) for the page's first control, Back.</summary>
     private void FocusCardPage() => FocusWhenShown(() => _viewModel?.CardOpen == true ? CardDetails.BackButton : null);

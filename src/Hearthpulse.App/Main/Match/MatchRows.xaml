@@ -22,7 +22,7 @@
     <!-- An action of the turn: clicking it shows its step. Your actions carry the gold accent, the opponent's the
          second accent (edge + icon disc); a key card's biggest swing is starred, with why in the tooltip. -->
     <DataTemplate x:Key="ActionRow" DataType="{x:Type mt:MatchActionItem}">
-        <Button x:Name="Row" Style="{StaticResource RowButton}" Padding="10,6" Margin="0,0,0,3"
+        <Button x:Name="Row" Style="{StaticResource RowButton}" Padding="10,6" Margin="0,0,0,3" AutomationProperties.Name="{Binding Text}"
                 Command="{Binding DataContext.GoFrame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
             <Grid>
                 <Border x:Name="Mark" CornerRadius="{StaticResource RadiusMedium}" Margin="-10,-6" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />

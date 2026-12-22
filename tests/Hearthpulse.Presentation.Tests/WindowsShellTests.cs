@@ -91,7 +91,13 @@ public sealed class WindowsShellTests
         var popup = Assert.IsType<HwndSource>(System.Windows.PresentationSource.FromVisual(menu));
         Assert.True(IsWindowVisible(popup.Handle));
         menu.IsOpen = false;
-        Pump(TimeSpan.FromMilliseconds(100));
+        // WPF says "closed" once the menu has faded out (150 ms), which it does only where Windows animates menus: this
+        // PC does, a CI machine does not.
+        for (var waited = 0; waited < 20 && !string.Equals(seen[^1], "menu closed", StringComparison.Ordinal); waited++)
+        {
+            Pump(TimeSpan.FromMilliseconds(100));
+        }
+
         Assert.Equal("menu closed", seen[^1]);
         window.Close();
     }

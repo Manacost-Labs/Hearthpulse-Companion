@@ -55,7 +55,6 @@ public static class StickyHeader
 
         head.SetValue(PageProperty, page);
         head.RenderTransform = new TranslateTransform();
-        Panel.SetZIndex(head, 1);
         ScrollChangedEventHandler scrolled = (_, _) => Update(head, page);
         page.ScrollChanged += scrolled;
         head.SetValue(HandlerProperty, scrolled);
@@ -103,6 +102,8 @@ public static class StickyHeader
         var room = Math.Max(0, table.ActualHeight - inTable - head.ActualHeight);
         var y = Math.Clamp(-inPage, 0, room);
         shift.Y = y;
+        // Above the rows only while they pass under it: WPF's Tab follows the Z order, and a raised head came after them.
+        Panel.SetZIndex(head, y > 0 ? 1 : 0);
         var fill = head switch
         {
             Border => Border.BackgroundProperty,

@@ -99,7 +99,7 @@
 
     <!-- A game row that opens the match page (History, recent games) -->
     <DataTemplate x:Key="OpenGameRow" x:DataType="m:GameRow">
-        <Button Classes="bare tableOpen" ClipToBounds="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Match.View.OpenTip}"
+        <Button Classes="bare tableOpen" ClipToBounds="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Match.View.OpenTip}" AutomationProperties.Name="{Binding AccessibleName}"
                 Command="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).OpenMatch}" CommandParameter="{Binding}"
                 Content="{Binding}" ContentTemplate="{StaticResource GameRowTemplate}" />
     </DataTemplate>

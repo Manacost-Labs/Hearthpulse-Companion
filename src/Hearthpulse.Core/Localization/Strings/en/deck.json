@@ -58,6 +58,8 @@
   "Deck.Versions.NamePlaceholder": "Deck name",
   "Deck.Versions.Save": "Save",
   "Deck.Versions.Cancel": "Cancel",
+  "Deck.Versions.ClosePicker": "Close the deck list",
+  "Deck.Versions.CancelAdd": "Cancel adding a deck",
   "Deck.Versions.SuggestionsTitle": "Looks like the same deck",
   "Deck.Versions.Merge": "Merge",
   "Deck.Versions.MergeTip": "Count the games of both as one deck. You can undo it right after.",

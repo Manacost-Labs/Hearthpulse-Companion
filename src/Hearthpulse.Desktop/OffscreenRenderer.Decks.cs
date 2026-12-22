@@ -178,7 +178,7 @@ internal static partial class OffscreenRenderer
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         if (TopLevel.GetTopLevel(content) is { } top && top != owner)
         {
-            top.CaptureRenderedFrame()?.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            SaveFrame(top, path);
             Console.WriteLine("wrote " + path);
         }
         else

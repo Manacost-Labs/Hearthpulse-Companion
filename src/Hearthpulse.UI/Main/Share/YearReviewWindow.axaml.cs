@@ -17,6 +17,7 @@ public partial class YearReviewWindow : Window
         InitializeComponent();
         _model = model;
         DataContext = model;
+        Opened += (_, _) => ShareButton.Focus();
     }
 
     /// <summary>Opens the page over <paramref name="owner"/>'s window (not modal).</summary>

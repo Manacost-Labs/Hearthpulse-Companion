@@ -11,6 +11,7 @@
   "Library.ImportTitle": "Импорт реплея",
   "Library.ImportFilter": "Реплеи и логи (*.hpr; *.log)",
   "Library.OpenFolder": "Открыть папку",
+  "Library.OpenStatusFolder": "Открыть папку с файлом",
   "Library.Importing": "Импорт…",
   "Library.Imported.One": "Игра добавлена в «Импортированные».",
   "Library.Imported.Log": "Из лога добавлена {0} игра.|Из лога добавлены {0} игры.|Из лога добавлено {0} игр.",

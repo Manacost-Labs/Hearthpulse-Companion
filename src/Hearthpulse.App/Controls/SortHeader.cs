@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -36,8 +38,8 @@ public sealed class SortHeader : Border
     public SortHeader()
     {
         Background = Brushes.Transparent;
-        Focusable = true;
-        FocusVisualStyle = null;
+        Focusable = false;
+        SetResourceReference(FocusVisualStyleProperty, "FocusRingSquare");
         VerticalAlignment = VerticalAlignment.Center;
         _text.SetResourceReference(StyleProperty, "StatsHead");
         _arrow.SetResourceReference(StyleProperty, "Icon");
@@ -59,6 +61,8 @@ public sealed class SortHeader : Border
 
     /// <summary>True while the table is sorted by this column.</summary>
     public bool IsSorted => Sort is { } sort && sort.Column == Column;
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new HeadPeer(this);
 
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
@@ -141,6 +145,7 @@ public sealed class SortHeader : Border
         _arrow.Visibility = sorted ? Visibility.Visible : Visibility.Collapsed;
         _arrow.Margin = HorizontalAlignment == HorizontalAlignment.Right ? new Thickness(0, 0, 1, 0) : new Thickness(1, 0, 0, 0);
         Cursor = Sort is null ? null : Cursors.Hand;
+        Focusable = Sort is not null;
         AutomationProperties.SetName(this, Text);
 
         // The arrow docks on the side away from the numbers' edge; the text takes the rest and wraps in a narrow column.
@@ -151,5 +156,19 @@ public sealed class SortHeader : Border
         }
 
         DockPanel.SetDock(_arrow, HorizontalAlignment == HorizontalAlignment.Right ? Dock.Left : Dock.Right);
+    }
+
+    /// <summary>A Border has no peer, so a screen reader passed the head by: a button that sorts, named by its text.</summary>
+    private sealed class HeadPeer(SortHeader head) : FrameworkElementAutomationPeer(head), IInvokeProvider
+    {
+        public override object? GetPattern(PatternInterface patternInterface) =>
+            patternInterface == PatternInterface.Invoke && head.Sort is not null ? this : base.GetPattern(patternInterface);
+
+        public void Invoke() => head.Sort?.Toggle(head.Column);
+
+        protected override AutomationControlType GetAutomationControlTypeCore() =>
+            head.Sort is null ? AutomationControlType.Text : AutomationControlType.Button;
+
+        protected override string GetClassNameCore() => nameof(SortHeader);
     }
 }

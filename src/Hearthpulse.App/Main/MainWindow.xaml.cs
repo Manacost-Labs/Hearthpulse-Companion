@@ -177,6 +177,12 @@ public partial class MainWindow : Window
                 SyncStatus();
                 break;
             case nameof(MainViewModel.DeckOpen):
+                var deckHadFocus = FocusIsOn(PageDeck);
+                if (_viewModel.DeckOpen)
+                {
+                    RememberOrigin(_deckOrigin);
+                }
+
                 if (ConstructedShown)
                 {
                     OnNavigate(this, new RoutedEventArgs());
@@ -187,10 +193,19 @@ public partial class MainWindow : Window
                     ShowPage(ConstructedPage.PageOf(_viewModel.ConstructedFormat));
                 }
 
+                if (_viewModel.DeckOpen)
+                {
+                    FocusPageBack(() => _viewModel is { DeckOpen: true, CardOpen: false } ? DeckDetailsPage.BackButton : null);
+                }
+                else
+                {
+                    ReturnFocus(_deckOrigin, deckHadFocus && ConstructedShown);
+                }
+
                 break;
             case nameof(MainViewModel.CardOpen):
                 // Read before the page is hidden: a focus the player moved elsewhere (a sidebar button) is left alone.
-                var cardHadFocus = FocusIsOnCardPage();
+                var cardHadFocus = FocusIsOn(PageCard);
                 if (ConstructedShown)
                 {
                     // Back from a card leaves the page under it where the player was reading.
@@ -226,9 +241,19 @@ public partial class MainWindow : Window
 
                 break;
             case nameof(MainViewModel.SetupOpen) when _viewModel.SetupOpen:
+                RememberOrigin(_setupOrigin);
                 _ = SetupView;
                 break;
+            case nameof(MainViewModel.SetupOpen):
+                ReturnFocus(_setupOrigin, FocusIsOn(SlotSetup));
+                break;
             case nameof(MainViewModel.MatchOpen):
+                var matchHadFocus = FocusIsOn(PageMatch);
+                if (_viewModel.MatchOpen)
+                {
+                    RememberOrigin(_matchOrigin);
+                }
+
                 // A game opened from the Overview's recent games goes to History, where its page lives.
                 if (_viewModel.MatchOpen && NavHistory.IsChecked != true)
                 {
@@ -237,6 +262,15 @@ public partial class MainWindow : Window
                 else if (NavHistory.IsChecked == true)
                 {
                     OnNavigate(this, new RoutedEventArgs());
+                }
+
+                if (_viewModel.MatchOpen)
+                {
+                    FocusPageBack(() => _viewModel.MatchOpen ? MatchDetails.BackButton : null);
+                }
+                else
+                {
+                    ReturnFocus(_matchOrigin, matchHadFocus && NavHistory.IsChecked == true);
                 }
 
                 break;

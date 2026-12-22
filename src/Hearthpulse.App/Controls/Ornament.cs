@@ -82,7 +82,8 @@ public sealed class Ornament : FrameworkElement
     {
         var text = Format();
         var iconWidth = TextLeft;
-        var width = double.IsInfinity(availableSize.Width) ? iconWidth + text.Width : availableSize.Width;
+        // Up to a whole pixel: layout rounding would take a fraction off and the title would end in "…" with room to spare.
+        var width = double.IsInfinity(availableSize.Width) ? Math.Ceiling(iconWidth + text.Width) : availableSize.Width;
         return new Size(width, Math.Max(Math.Ceiling(text.Height) + 4, Icon.Length > 0 ? IconSize : 0));
     }
 

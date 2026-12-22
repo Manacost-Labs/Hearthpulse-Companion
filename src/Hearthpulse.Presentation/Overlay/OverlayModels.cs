@@ -322,6 +322,8 @@ public sealed record CounterChip(string Id, string Title, string Value, double P
     /// </summary>
     public bool ShowsTitle { get; init; } = true;
 
+    public string HideName => $"{Loc.T("Overlay.Counter.HideName")}: {Title}";
+
     /// <summary>The goal in steps, done ones first ("1/4": one lit of four); empty when the goal is drawn as a bar or there is none.</summary>
     public IReadOnlyList<bool> Segments { get; init; } = [];
 

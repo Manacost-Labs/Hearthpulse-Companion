@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -43,7 +45,6 @@ public sealed class SortHeader : Border
     public SortHeader()
     {
         Background = Brushes.Transparent;
-        Focusable = true;
         VerticalAlignment = VerticalAlignment.Center;
         _arrow.Classes.Add("icon");
         _panel.Children.Add(_arrow);
@@ -89,6 +90,8 @@ public sealed class SortHeader : Border
         base.OnDetachedFromVisualTree(e);
         Listen(false);
     }
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new HeadPeer(this);
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
@@ -149,6 +152,18 @@ public sealed class SortHeader : Border
         // column's far edge: the panel takes its content's width on the numbers' side.
         _panel.HorizontalAlignment = right ? HorizontalAlignment.Right : HorizontalAlignment.Left;
         Cursor = Sort is null ? null : new Cursor(StandardCursorType.Hand);
+        Focusable = Sort is not null;
         AutomationProperties.SetName(this, Text);
+    }
+
+    /// <summary>To a screen reader a button that sorts, named by its text, rather than a bare Border.</summary>
+    private sealed class HeadPeer(SortHeader head) : ControlAutomationPeer(head), IInvokeProvider
+    {
+        public void Invoke() => head.Sort?.Toggle(head.Column);
+
+        protected override AutomationControlType GetAutomationControlTypeCore() =>
+            head.Sort is null ? AutomationControlType.Text : AutomationControlType.Button;
+
+        protected override string GetClassNameCore() => nameof(SortHeader);
     }
 }

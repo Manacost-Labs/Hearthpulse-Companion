@@ -50,7 +50,7 @@
     <StackPanel>
         <!-- Header: back; the banner with the card's name and its cost / class / set / format; the card as the game draws it
              beside its text -->
-        <Button x:Name="BackButton" Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,8"
+        <Button x:Name="BackButton" Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,8" AutomationProperties.Name="{i:Loc Card.Back}"
                 ToolTip="{i:Loc Card.BackTip}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xF004D;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,4,0" />

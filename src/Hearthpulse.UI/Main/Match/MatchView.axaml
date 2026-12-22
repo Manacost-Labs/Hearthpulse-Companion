@@ -7,7 +7,7 @@
              xmlns:r="using:Hearthpulse.Core.Replay"
              xmlns:m="using:Hearthpulse.UI.Main"
              xmlns:mt="using:Hearthpulse.UI.Main.Match"
-             Focusable="True" FocusAdorner="{x:Null}">
+             Focusable="True" IsTabStop="False" FocusAdorner="{x:Null}">
     <!-- The match page: one History game. DataContext is MainViewModel.MatchPage. Colours are theme tokens only.
          It takes the keyboard focus so the player's keys (code-behind) work on the Replay tab. -->
     <UserControl.Resources>
@@ -23,7 +23,7 @@
     </UserControl.Styles>
 
     <StackPanel>
-        <Button Classes="ghost" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip.Tip="{i:Loc Match.View.BackTip}">
+        <Button Name="BackButton" Classes="ghost" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip.Tip="{i:Loc Match.View.BackTip}" AutomationProperties.Name="{i:Loc Match.View.Back}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xF004D;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />
                 <TextBlock Text="{i:Loc Match.View.Back}" VerticalAlignment="Center" />
@@ -41,7 +41,8 @@
                     <!-- The header's toolbar (owner, 2026-12-17): Screenshot, Deck, Favourite, Share, Board, Open, each an icon and a label on one
                          solid square strip, always in their places; one with nothing to act on is dimmed and its tooltip says why. -->
                     <Border Name="HeaderTools" Classes="headerActions">
-                        <StackPanel Orientation="Horizontal">
+                        <!-- The smallest window at 120 % has no room for all six in Russian: the last goes under -->
+                        <WrapPanel>
                             <!-- The tab on screen as a PNG in Pictures\Hearthpulse: the step's table on Replay, else the tab -->
                             <Button Classes="headerTool first" Click="OnExportStep" IsEnabled="{Binding CanScreenshot}"
                                     ToolTip.Tip="{Binding ScreenshotTip}" AutomationProperties.Name="{i:Loc Match.Tool.Screenshot}">
@@ -90,7 +91,7 @@
                                     <TextBlock Text="{Binding HeaderOpenLabel}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
-                        </StackPanel>
+                        </WrapPanel>
                     </Border>
                 </c:PageBanner.Actions>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
@@ -170,10 +171,10 @@
                                     </Border>
                                     <TextBlock Text="{Binding Header.Local.Hero}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 </WrapPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0" IsVisible="{Binding Header.Local.Rank, Converter={StaticResource Truthy}}">
+                                <DockPanel Margin="0,5,0,0" IsVisible="{Binding Header.Local.Rank, Converter={StaticResource Truthy}}">
                                     <TextBlock Text="&#xF04CE;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Header.Local.Rank}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" />
-                                </StackPanel>
+                                    <TextBlock Text="{Binding Header.Local.Rank}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </DockPanel>
                             </StackPanel>
                         </DockPanel>
                         <!-- The result: a plate in the result's colour (styles resultPlate.win / .loss / .first); in Battlegrounds it is
@@ -209,10 +210,10 @@
                                     <TextBlock Text="{Binding Header.Opponent.Hero}" Classes="caption" Margin="8,0,0,0" VerticalAlignment="Center" FlowDirection="LeftToRight"
                                                TextTrimming="CharacterEllipsis" />
                                 </WrapPanel>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,5,0,0" IsVisible="{Binding Header.Opponent.Rank, Converter={StaticResource Truthy}}">
+                                <DockPanel HorizontalAlignment="Right" Margin="0,5,0,0" IsVisible="{Binding Header.Opponent.Rank, Converter={StaticResource Truthy}}">
                                     <TextBlock Text="&#xF04CE;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Header.Opponent.Rank}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" />
-                                </StackPanel>
+                                    <TextBlock Text="{Binding Header.Opponent.Rank}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </DockPanel>
                             </StackPanel>
                         </DockPanel>
                     </Grid>

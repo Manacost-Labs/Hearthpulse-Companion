@@ -35,8 +35,8 @@ public partial class MainWindow
         e.Handled = true;
     }
 
-    /// <summary>True while the focus sits on the card page (or nowhere): then closing the page must put it somewhere.</summary>
-    private bool FocusIsOnCardPage()
+    /// <summary>True while the focus sits on <paramref name="page"/> (or nowhere): then closing it must put it somewhere.</summary>
+    private bool FocusIsOn(FrameworkElement page)
     {
         var focused = FocusManager.GetFocusedElement(this) as DependencyObject;
         if (focused is null || focused is UIElement { IsVisible: false })
@@ -46,7 +46,7 @@ public partial class MainWindow
 
         for (var parent = focused; parent is not null; parent = parent is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(parent) : LogicalTreeHelper.GetParent(parent))
         {
-            if (ReferenceEquals(parent, PageCard))
+            if (ReferenceEquals(parent, page))
             {
                 return true;
             }

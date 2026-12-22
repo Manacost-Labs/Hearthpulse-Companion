@@ -57,6 +57,9 @@ public sealed record GameRow(
 
     /// <summary>The rating change in its own column of the dense table: "+25", or a muted "—" for a game without one.</summary>
     public string RatingCell => Rating.Length > 0 ? Rating : "—";
+
+    /// <summary>The row to a screen reader and an agent: "Shudderwock, Win, today 21:40, Ranked · Big Shaman, +25".</summary>
+    public string AccessibleName => RowText.Join(Hero, Result, When, Subtitle, Opponent, Rating);
 }
 
 public sealed record HeroRow(string CardId, string Name, int Games, string AveragePlace, double AverageValue, string Top4, string Wins, string Net, int NetValue, string Tier) : IImmutableView;
@@ -72,6 +75,25 @@ internal static class RowText
         className.Length > 0
         && name.StartsWith(className, StringComparison.CurrentCultureIgnoreCase)
         && (name.Length == className.Length || !char.IsLetter(name[className.Length]));
+
+    /// <summary>A row read aloud: what its cells show, the empty ones left out.</summary>
+    public static string Join(params IEnumerable<string> parts) => string.Join(", ", parts.Where(p => p.Length > 0));
+
+    /// <summary>An action of a row: the words on its button, then the row ("Merge: Big Shaman"), so no two buttons share a name.</summary>
+    public static string Action(string key, string row) => $"{Loc.T(key)}: {row}";
+}
+
+/// <summary>What identifies a row that opens a page, across a rebuild of its list: the focus finds its row by it.</summary>
+internal static class RowKeys
+{
+    public static string? Of(object? row) => row switch
+    {
+        DeckRow deck => deck.Key,
+        GameRow game => game.Key,
+        Decks.DeckGameRow game => game.Key,
+        Match.LibraryCard card => card.HistoryKey ?? card.FileName,
+        _ => null,
+    };
 }
 
 /// <summary>A deck in "Your decks": a family of versions or a single one (<see cref="Key"/> is the family key).</summary>
@@ -107,6 +129,8 @@ public sealed record DeckRow(
 
     /// <summary>"Warrior · 10 Nov" under the name; the date alone when the name already says the class.</summary>
     public string Caption => Class.Length == 0 || RowText.NameHasClass(Name, Class) ? LastPlayed : $"{Class} · {LastPlayed}";
+
+    public string AccessibleName => RowText.Join(Name, Versions, Caption, Record, WinRate);
 }
 
 /// <summary>

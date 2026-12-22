@@ -78,13 +78,14 @@ internal static class ReplayCheckBench
     {
         var parser = new PowerParser(start);
         var tracker = new BattlegroundsTracker { Cards = cards };
-        var recorder = new ReplayRecorder();
+        var recorder = new ReplayRecorder(() => parser.LastTimestamp) { Cards = cards };
         var games = new List<GameRecord>();
         parser.AddListener(tracker);
         parser.AddListener(recorder);
         parser.AddListener(new PartialGames(cards, tracker, recorder, store, games));
         foreach (var line in File.ReadLines(log))
         {
+            recorder.Line = line;
             parser.Feed(line);
         }
         parser.AbandonCurrentGame();

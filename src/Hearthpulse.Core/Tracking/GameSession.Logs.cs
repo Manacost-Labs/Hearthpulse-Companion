@@ -134,6 +134,7 @@ public sealed partial class GameSession
                     try
                     {
                         _sourceCapture.ObservePowerLine(line);
+                        _replay.Line = line;
                         _parser?.Feed(line);
                     }
                     catch (Exception ex) when (ex is FormatException or OverflowException or ArgumentException

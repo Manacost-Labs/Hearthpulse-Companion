@@ -12,7 +12,10 @@ Starring an import or deleting its original cannot make it eligible. The site pa
 day), with the visible Duos combat table in HPR5 when present,
 **without the post-game part of a Constructed game** (`N`/`K`: opponent cards the log revealed, which the player may
 never have seen on screen). The site takes the play details since 2026-12-22 (`SECRET_LOCKED`, a secret's `EXHAUSTED`,
-`LOCATION_ACTION_COOLDOWN`, `FATIGUE` and the summary's `playDetails`: match-replay.md, "Data for the 3D player"). A
+`LOCATION_ACTION_COOLDOWN`, `FATIGUE` and the summary's `playDetails`: match-replay.md, "Data for the 3D player"). It
+does not take the client fields yet (match-replay.md, "What the client draws"): one unknown line would reject the whole
+file, so `ReplayUpload.ForSite` leaves out the `t` and `r` lines, `CORPSES`, the tavern's prices and the summary's
+`clientFields`. Once `sanitize.ts` and `replayHeader.ts` accept them, remove that step. A
 public page shows the game as the player saw it; the full post-game reveal stays on the player's own match page. Gzip, base64, `POST {site}/api/v1/tracker/replays` `{"v":1,"hpr":"..."}` with the account's
 sign-in (`tracker.write`, `AccountService.UploadReplayAsync`). The answer is `{id, url, deleteToken}`; the link goes to
 the clipboard and the status line.

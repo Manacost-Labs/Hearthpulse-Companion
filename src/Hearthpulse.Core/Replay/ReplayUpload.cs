@@ -53,8 +53,41 @@ public static class ReplayUpload
 
         var lines = clean.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
         var constructed = lines.Length > 1 && lines[1].Contains("\"kind\":\"constructed\"", StringComparison.Ordinal);
-        var kept = lines.Where((line, index) => index < 2 || !constructed || !(line.StartsWith("N ", StringComparison.Ordinal) || line.StartsWith("K ", StringComparison.Ordinal)));
-        return string.Join('\n', kept);
+        var kept = lines.Where((line, index) => index < 2 || !constructed || !(line.StartsWith("N ", StringComparison.Ordinal) || line.StartsWith("K ", StringComparison.Ordinal))).ToList();
+        var site = kept.Take(2).Concat(kept.Skip(2).Select(line => ForSite(line, constructed)).OfType<string>()).ToList();
+        var header = JsonSerializer.Deserialize<ReplayHeader>(site[1], ReplayFile.Json)!;
+        if (header.Summary?.ClientFields is null && site.SequenceEqual(kept, StringComparer.Ordinal))
+        {
+            return string.Join('\n', kept);
+        }
+
+        // Without the lines the upload does not claim them either: a reader would show no rope and no triggers. The header
+        // counts the events, so the filter writes it again (the start is a date already: cutting it twice would move it a
+        // day back west of Greenwich).
+        site[1] = JsonSerializer.Serialize(header with { Summary = header.Summary is { } summary ? summary with { ClientFields = null } : null }, ReplayFile.Json);
+        return ReplayImport.Sanitize(string.Join('\n', site), cards, out _);
+    }
+
+    /// <summary>
+    /// An event line without the client fields (<see cref="ReplaySummary.ClientFields"/>), null for a line that is one: the
+    /// site's filter does not know them yet (docs/web-replays.md), and one would reject the whole upload. They stay in the
+    /// local file and its Share copy.
+    /// </summary>
+    private static string? ForSite(string line, bool constructed)
+    {
+        if (constructed)
+        {
+            return line.Length > 1 && line[1] == ' ' && (line[0] is 't' or 'r'
+                || line.StartsWith("V L CORPSES ", StringComparison.Ordinal) || line.StartsWith("V O CORPSES ", StringComparison.Ordinal)) ? null : line;
+        }
+
+        if (line.StartsWith("V ", StringComparison.Ordinal))
+        {
+            return line.Split(' ')[2] is "COST" or "REFRESH_COST" or "UPGRADE_COST" or "FREEZE_COST" ? null : line;
+        }
+
+        var price = line.StartsWith("E ", StringComparison.Ordinal) ? line.LastIndexOf(" COST=", StringComparison.Ordinal) : -1;
+        return price < 0 ? line : line[..price];
     }
 
     /// <summary>Gzip, then base64: the body the site takes.</summary>

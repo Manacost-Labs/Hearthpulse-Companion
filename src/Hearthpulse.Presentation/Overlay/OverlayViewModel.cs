@@ -427,7 +427,10 @@ public sealed partial class OverlayViewModel : Observable
         var (record, recordTip, _) = DeckHeader.Describe(deck, view.DeckMeta);
         DeckRecord = record;
         DeckRecordTip = recordTip;
+        DeckTip = record.Length > 0 ? DeckName + '\n' + record : DeckName;
         DeckCounts = Loc.F("Overlay.Deck.Counts", view.DeckCount);
+        DeckLeft = view.DeckCount;
+        PlayerHeroId = view.PlayerHeroCardId;
         Replace(nameof(Deck), view.Deck, r => $"{r.CardId}{r.Remaining}{r.Total}{r.DrawChance:0.00}{ShowChance}", () =>
         {
             var changed = DeckChanges(view.Deck);

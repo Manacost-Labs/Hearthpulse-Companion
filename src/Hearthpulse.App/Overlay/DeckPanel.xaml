@@ -15,14 +15,22 @@
                 <ResourceDictionary Source="OverlayLook.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <i:VisibleWhen x:Key="Vis" />
+            <Style x:Key="DeckRows" TargetType="o:RowScroll" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+                <Setter Property="Margin" Value="8,0" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding DeckAsList}" Value="False">
+                        <Setter Property="Margin" Value="0" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Style="{StaticResource OverlayCard}" Width="260">
+    <Border Style="{StaticResource CardListPlate}" Width="260">
         <!-- Header and footer stay in sight; when the overlay holds the panel to the screen (MovablePanel FitsHeight: a large
              overlay scale, a 30-card list) the rows give up height, and past their least height the list scrolls -->
         <DockPanel>
-            <Border DockPanel.Dock="Top" Style="{StaticResource OverlayHeader}" Padding="14,12" Margin="0,0,0,8">
+            <Border DockPanel.Dock="Top" Style="{StaticResource OverlayHeader}" Padding="14,12" Margin="0,0,0,8" Visibility="{Binding DeckAsList, Converter={StaticResource Vis}}">
                 <StackPanel>
                     <TextBlock x:Name="DeckTitle" Text="{Binding DeckName}" Style="{StaticResource OverlayHeaderTitle}" FontSize="17" FontWeight="Bold"
                                Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckName}" />
@@ -31,10 +39,24 @@
                                Visibility="{Binding DeckRecord, Converter={StaticResource Vis}}" />
                 </StackPanel>
             </Border>
-            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="14,8" Margin="0,8,0,0">
+            <!-- The tiles' header: the class portrait, the deck's name, and the cards left as the big number -->
+            <Border DockPanel.Dock="Top" Background="{StaticResource Surface2}" Height="84" Padding="12,0,14,0" Visibility="{Binding DeckAsTiles, Converter={StaticResource Vis}}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="60" Height="60" CornerRadius="30" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="2" Padding="1">
+                        <Border CornerRadius="28" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding PlayerHeroId}" />
+                    </Border>
+                    <TextBlock x:Name="DeckLeftNumber" DockPanel.Dock="Right" Text="{Binding DeckLeft}" FontFamily="{StaticResource DisplayFont}" FontSize="42" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                               VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <StackPanel VerticalAlignment="Center" Margin="12,0,0,0" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckTip}">
+                        <TextBlock Text="{Binding DeckName}" Style="{StaticResource OverlayHeaderTitle}" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="{i:Loc Overlay.Deck.Left}" Style="{StaticResource OverlayHeaderNote}" FontSize="{StaticResource FontSizeBody}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="14,8" Margin="0,8,0,0" Visibility="{Binding DeckAsList, Converter={StaticResource Vis}}">
                 <TextBlock Text="{Binding DeckCounts}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" />
             </Border>
-            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="8,0" o:OverlayHit.Interactive="True">
+            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Style="{StaticResource DeckRows}" o:OverlayHit.Interactive="True">
                 <ItemsControl ItemsSource="{Binding Deck}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" Focusable="False" />
             </o:RowScroll>
         </DockPanel>

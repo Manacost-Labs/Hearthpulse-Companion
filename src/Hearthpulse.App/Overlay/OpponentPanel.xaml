@@ -11,9 +11,9 @@
     <UserControl.Resources>
         <ResourceDictionary Source="/Hearthpulse;component/Overlay/OverlayPanels.xaml" />
     </UserControl.Resources>
-    <Border Style="{StaticResource OverlayCard}" Width="260">
+    <Border Style="{StaticResource CardListPlate}" Width="260">
         <StackPanel>
-            <Border Style="{StaticResource OverlayHeader}">
+            <Border Style="{StaticResource OverlayHeader}" Visibility="{Binding DeckOnPlate, Converter={StaticResource Vis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -31,9 +31,9 @@
                     </StackPanel>
                 </Grid>
             </Border>
-        <StackPanel Margin="12,0">
+        <StackPanel>
             <!-- Hand and deck: the numbers first, a stats strip right under the header (its line is the strip's top) -->
-            <Border Style="{StaticResource OverlayStatPlate}" Margin="-12,0" BorderThickness="0,0,0,1">
+            <Border Style="{StaticResource OverlayStatPlate}" BorderThickness="0,0,0,1" Visibility="{Binding DeckOnPlate, Converter={StaticResource Vis}}">
                 <UniformGrid Columns="2">
                     <Border Style="{StaticResource OverlayStatCell}">
                         <StackPanel>
@@ -52,10 +52,10 @@
 
             <!-- Played: its own 10 below, so a panel without it ends on the strip's line -->
             <StackPanel Margin="0,0,0,10" Visibility="{Binding Played, Converter={StaticResource Vis}}">
-                <ContentControl Style="{StaticResource OverlaySection}" Content="{i:Loc Overlay.Opponent.Played}" Margin="0,12,0,6" />
-                <ItemsControl ItemsSource="{Binding Played}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
+                <ContentControl Style="{StaticResource OverlaySection}" Content="{i:Loc Overlay.Opponent.Played}" Margin="14,12,0,6" Visibility="{Binding DeckOnPlate, Converter={StaticResource Vis}}" />
+                <ItemsControl Style="{StaticResource ListRows}" ItemsSource="{Binding Played}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
                 <!-- A long game: the oldest played cards fold into this line (named in its tip), so the panel ends above the counters -->
-                <TextBlock Text="{Binding PlayedEarlier}" ToolTip="{Binding PlayedEarlierTip}" Style="{StaticResource OverlayHeaderNote}" Margin="4,2,0,0"
+                <TextBlock Text="{Binding PlayedEarlier}" ToolTip="{Binding PlayedEarlierTip}" Style="{StaticResource OverlayHeaderNote}" Margin="14,2,0,0"
                            Background="Transparent" o:OverlayHit.Interactive="True" Visibility="{Binding PlayedEarlier, Converter={StaticResource Vis}}" />
             </StackPanel>
         </StackPanel>

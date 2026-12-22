@@ -48,6 +48,7 @@
   "Overlay.Layout.AppearsInArenaDraft": "Появится во время драфта Арены",
 
   "Overlay.Deck.Fallback": "Колода",
+  "Overlay.Deck.Left": "осталось карт",
   "Overlay.Deck.Counts": "{0} в колоде",
   "Overlay.Deck.ChanceTip": "Шанс вытянуть: {0}",
 

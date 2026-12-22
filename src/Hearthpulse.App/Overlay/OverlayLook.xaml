@@ -14,6 +14,25 @@
         <o:RowStack />
     </ItemsPanelTemplate>
 
+    <!-- The panel behind a card list: none under the capsules, which lie on the board by themselves -->
+    <Style x:Key="CardListPlate" TargetType="Border" BasedOn="{StaticResource OverlayCard}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding DeckOnPlate}" Value="False">
+                <Setter Property="Background" Value="{x:Null}" />
+                <Setter Property="BorderThickness" Value="0" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Parts of a list's panel that only some looks have -->
+    <Style x:Key="ListRows" TargetType="FrameworkElement">
+        <Setter Property="Margin" Value="8,0" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding DeckAsList}" Value="False">
+                <Setter Property="Margin" Value="0" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- Panel header (Graphite): a flat bar one step lighter than the panel, a 1 px line under it -->
     <Style x:Key="OverlayHeader" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Surface2}" />

@@ -10,8 +10,42 @@ namespace Hearthpulse.UI.Overlay;
 public sealed partial class OverlayViewModel
 {
     private DeckStyle _deckStyle;
+    private string? _playerHeroId;
+    private int _deckLeftCount;
+    private string _deckTip = string.Empty;
 
-    public DeckStyle DeckStyle { get => _deckStyle; private set => Set(ref _deckStyle, value); }
+    public DeckStyle DeckStyle
+    {
+        get => _deckStyle;
+        private set
+        {
+            if (Set(ref _deckStyle, value))
+            {
+                Raise(nameof(DeckAsList));
+                Raise(nameof(DeckAsTiles));
+                Raise(nameof(DeckAsCapsules));
+                Raise(nameof(DeckOnPlate));
+            }
+        }
+    }
+
+    public bool DeckAsList => DeckStyle == DeckStyle.List;
+
+    public bool DeckAsTiles => DeckStyle == DeckStyle.Tiles;
+
+    public bool DeckAsCapsules => DeckStyle == DeckStyle.Capsules;
+
+    /// <summary>The list has a panel behind it; the capsules lie on the game's board by themselves.</summary>
+    public bool DeckOnPlate => !DeckAsCapsules;
+
+    /// <summary>The player's hero, for the portrait over the tiles.</summary>
+    public string? PlayerHeroId { get => _playerHeroId; private set => Set(ref _playerHeroId, value); }
+
+    /// <summary>The cards left in the player's deck.</summary>
+    public int DeckLeft { get => _deckLeftCount; private set => Set(ref _deckLeftCount, value); }
+
+    /// <summary>The deck's whole name and its record, for the looks that have no room for them.</summary>
+    public string DeckTip { get => _deckTip; private set => Set(ref _deckTip, value); }
 
     /// <summary>Takes the look from the settings: on every update, and at once for the preview in Settings.</summary>
     public void FollowDeckStyle(AppSettings settings)

@@ -5,6 +5,19 @@
     <!-- Overlay-only look shared by the overlay view and its panels (WPF: Overlay/OverlayLook.xaml, same names as keys).
          Theme tokens only, no hex. Nothing here loops, blurs or casts a shadow: the overlay draws over the game. The one motion is the row flash below. -->
 
+    <!-- The panel behind a card list: none under the capsules, which lie on the board by themselves -->
+    <Style Selector="Border.bareList">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <!-- The rows stand 8 inside the list's panel; the tiles and the capsules take its whole width -->
+    <Style Selector=":is(Control).listRows">
+        <Setter Property="Margin" Value="8,0" />
+    </Style>
+    <Style Selector=":is(Control).listRows.toEdge">
+        <Setter Property="Margin" Value="0" />
+    </Style>
+
     <!-- Panel header (Graphite): a flat bar one step lighter than the panel, a 1 px line under it -->
     <Style Selector="Border.overlayHeader">
         <Setter Property="Background" Value="{StaticResource Surface2}" />

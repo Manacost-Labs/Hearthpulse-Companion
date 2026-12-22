@@ -19,11 +19,11 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Classes="overlayCard" Width="260">
+    <Border Classes="overlayCard" Classes.bareList="{Binding DeckAsCapsules}" Width="260">
         <!-- Header and footer stay in sight; when the overlay holds the panel to the screen (MovablePanel FitsHeight: a large
              overlay scale, a 30-card list) the rows give up height, and past their least height the list scrolls -->
         <DockPanel>
-            <Border DockPanel.Dock="Top" Classes="overlayHeader" Padding="14,12" Margin="0,0,0,8">
+            <Border DockPanel.Dock="Top" Classes="overlayHeader" Padding="14,12" Margin="0,0,0,8" IsVisible="{Binding DeckAsList}">
                 <StackPanel>
                     <TextBlock Name="DeckTitle" Text="{Binding DeckName}" Classes="headerTitle" FontSize="17" FontWeight="Bold"
                                Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckName}" />
@@ -32,10 +32,24 @@
                                IsVisible="{Binding DeckRecord, Converter={StaticResource Truthy}}" />
                 </StackPanel>
             </Border>
-            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="14,8" Margin="0,8,0,0">
+            <!-- The tiles' header: the class portrait, the deck's name, and the cards left as the big number -->
+            <Border DockPanel.Dock="Top" Background="{StaticResource Surface2}" Height="84" Padding="12,0,14,0" IsVisible="{Binding DeckAsTiles}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="60" Height="60" CornerRadius="30" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="2" Padding="1">
+                        <Border CornerRadius="28" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding PlayerHeroId}" />
+                    </Border>
+                    <TextBlock Name="DeckLeftNumber" DockPanel.Dock="Right" Text="{Binding DeckLeft}" FontFamily="{StaticResource DisplayFont}" FontSize="42" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                               VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <StackPanel VerticalAlignment="Center" Margin="12,0,0,0" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckTip}">
+                        <TextBlock Text="{Binding DeckName}" Classes="headerTitle" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="{i:Loc Overlay.Deck.Left}" Classes="headerNote" FontSize="{StaticResource FontSizeBody}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="14,8" Margin="0,8,0,0" IsVisible="{Binding DeckAsList}">
                 <TextBlock Text="{Binding DeckCounts}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" />
             </Border>
-            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="8,0" o:OverlayHit.Interactive="True">
+            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Classes="listRows" Classes.toEdge="{Binding !DeckAsList}" o:OverlayHit.Interactive="True">
                 <ItemsControl ItemsSource="{Binding Deck}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
             </o:RowScroll>
         </DockPanel>

@@ -11,9 +11,9 @@ public static class ArenaDraftScene
 {
     private const string Warlock = "HERO_07";
 
-    /// <summary>The hero pick of an Underground run: Warlock, Mage and Warrior on offer.</summary>
+    /// <summary>The hero pick of a normal-Arena run (Underground has no class numbers): Warlock, Mage and Warrior on offer.</summary>
     public static ArenaDraftView HeroPick(ArenaMeta meta, CardDb cards) =>
-        ArenaDraft.Build(ArenaDraftState.Empty, [Warlock, "HERO_08", "HERO_01"], meta, cards, underground: true);
+        ArenaDraft.Build(ArenaDraftState.Empty, [Warlock, "HERO_08", "HERO_01"], meta, cards, underground: false);
 
     /// <summary>The hero power pick after the Warlock: three hero powers, no numbers (only the panel shows).</summary>
     public static ArenaDraftView HeroPowerPick(ArenaMeta meta, CardDb cards) =>

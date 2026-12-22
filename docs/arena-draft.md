@@ -5,14 +5,13 @@ Backlog A2 (data and card scores), A1 (draft helper on the overlay), W2 (communi
 ## What the player sees
 
 - **Draft screen, overlay panel `arena-picks`**: a badge over each of the three offered cards with its ArenaSmith
-  score and tier colour; the highest score gets a gold border and a star, no caption (O-30). Where a card would sit in
-  the deck is the draft panel's curve and types line, not the badge's (O-29). A legendary that
-  brings a package (Underground) is scored as the average of the whole package and says "+2 cards with it". From
-  the sixth pick on, a scored card may get two more lines, our own adjustment for the deck so far and why
-  ("Deck fit: −2" / "Many cards at 5 mana · Few minions", see Deck fit); the big number stays the source's score. At the
-  hero pick the badges show the class win rate (tier from the win rate), the class's place among all classes and the
-  7+ wins share; the best class has the star and gold frame. A hero without class numbers keeps its slot and draws no
-  badge (O-28). At the hero power pick there are no badges (no numbers exist for it).
+  tier letter and score, **nothing more** (owner, 2026-12-22); the highest score gets a gold border and a star, no
+  caption (O-30). Where a card would sit in the deck is the draft panel's curve and types line, not the badge's (O-29).
+  A legendary that brings a package (Underground) is scored as the average of the whole package. Only a card without a
+  score has words: "No score yet". At the hero pick the badges show the tier letter and the class win rate; the class's
+  place and 7+ wins share are in the draft panel's class list. The best class has the star and gold frame. A hero
+  without class numbers keeps its slot and draws no badge (O-28). At the hero power pick there are no badges (no numbers
+  exist for it).
 - **Overlay panel `arena-draft`** (left edge): run class (or "Choose a hero" / "Choose a hero power"), the run's mode
   ("Underground Arena" / "Normal Arena") once the client told it, picks `n/30`, average ArenaSmith score of the deck so
   far with its tier, mana curve 0..7+ with the buckets of the offered cards lit, the deck's card types
@@ -115,60 +114,22 @@ Backlog A2 (data and card scores), A1 (draft helper on the overlay), W2 (communi
 
 The small cards route asked for here exists since 2026-11-15 (`v1/arena/cards`, above).
 
-## Deck fit (our own adjustment, 2026-11-15)
+## No deck fit on the badge (owner, 2026-12-22)
 
-A source score says how good a card is on average, not what this deck still needs. `Arena/ArenaDeckFit.cs` adds a
-small adjustment from the card data alone (cost, type, name). It is our own rule: no synergy table and no number of
-HDT, Firestone or HearthArena was read for it, and it is no statistic of the data API.
-
-- **Shown apart.** The badge's number, its tier letter and the best pick's star are the source's and do not move. The
-  adjustment is a line of its own under them ("Deck fit: −2", `Arena.DeckFit`), rounded to half-point steps with no
-  signed zero, with the two strongest reasons on
-  the next line. `ArenaPickOption.Score` stays the source's score, `ArenaPickOption.Fit` (`ArenaFit`: `Points`,
-  `Parts`) carries ours.
-- **When.** For a card offer, from five known cards in the deck on (`MinPicks`: the first picks take the strongest
-  card). Not for a card without a score (nothing to adjust), not for a legendary shown with its package (its number
-  is the package's average), not for heroes and hero powers, not for a card the card data does not know.
-- **Limit.** Each term is at most 2 points, the sum is kept within ±4 (`ArenaDeckFit.Limit`) on the 0-60 score scale.
-- **Target curve** of a 30-card deck by cost slot, set by us (a plain tempo curve: the bulk at 2-4 mana):
-
-  | Cost | 0-1 | 2 | 3 | 4 | 5 | 6 | 7+ |
-  |---|---|---|---|---|---|---|---|
-  | Cards of 30 | 3 | 7 | 6 | 5 | 4 | 3 | 2 |
-
-- **Rule**, with `n` known cards in the deck (hero powers are no cards; unknown cards contribute neither to `n`
-  nor to the type and cost counts) and `share = (n + 1) / 30`:
-
-  | Term | Condition | Points | Reason on the badge |
-  |---|---|---|---|
-  | Curve, crowded | at least 2 cards already in the slot; `d = (cards in the card's slot + 1) − target × share`, `d ≥ 1` | `−min(d, 2)` | "Many cards at N mana" |
-  | Curve, thin | `d ≤ −1` | `+min(−d, 2)` | "Few cards at N mana" |
-  | Minions | the card is a minion and `minions × 2 < n` | +1 | "Few minions" |
-  | Early minions | the card is a minion costing 3 or less and `(minions costing ≤ 3 + 1) − 8 × share ≤ −1` | +1 | "Few early minions" |
-  | Spells | the card is a spell and `spells + 1 > 0.4 × (n + 1)` | −1 | "Many spells" |
-  | Weapons | the card is a weapon and the deck has 2 or more | −1 | "Enough weapons" |
-  | Copies | `k ≥ 2` cards of the same name in the deck (a CORE reprint is the same card) | `−min(k − 1, 2)` | "k copies already" |
-
-  Between −1 and +1 the curve term is nothing, so a card on the curve gets no line. Locations and hero cards have
-  the curve and copies terms only.
-- **Example.** 14 cards taken: ten 5-cost spells and four 6-cost minions; a 2-cost minion with a source score of 38
-  is offered. `share = 15/30 = 0.5`. Curve: slot "2" has 0, so `d = 1 − 7 × 0.5 = −2.5`, +2. Minions: `4 × 2 < 14`,
-  +1. Early minions: `1 − 8 × 0.5 = −3`, +1. Sum +4. The badge reads "38" and under it "Deck fit: +4" /
-  "Few cards at 2 mana · Few minions". The same spell offered an eleventh time: slot "5" `11 − 4 × 0.5 = 9`, −2;
-  spells `11 > 6`, −1; ten copies, −2; sum −5, shown as "Deck fit: −4".
-- Tests with the sums worked out by hand: `ArenaDeckFitTests`; both hosts and both languages:
-  `ViewModelContractTests.Overlay_arena_badges_show_the_deck_fit_apart_from_the_score_in_both_hosts`.
-- Not done on purpose: the best pick is still the highest source score (the adjustment only informs); tribes,
-  card text and class are not read; the target curve is the same for every class.
+From 2026-11-15 a scored card could carry two more lines, our own adjustment for the deck so far and its reasons ("Deck
+fit: +1" / "Few cards at 5 mana"). The owner had them removed as clutter. The adjustment was never part of the badge's
+number, its tier letter or the best pick's star, so none of them changed; with nothing left to show it, its rule
+(`ArenaDeckFit`), strings and tests are deleted too. What the deck lacks is read from the draft panel: the mana curve
+with the offered cards' buckets lit, and the types line.
 
 ## Legendary packages and L-M1 (decision, 2026-11-15)
 
 The roadmap asks to read `hsreplay_arena_legendaries` "to show the package's average when the client did not reveal
 the package". L-M1 (legal report `LEGAL-Hearthpulse-claude-arena-draft-v1.md`) forbids exactly that: before the pick a
-badge may name only what the client itself put on screen. So:
+badge may use only what the client itself put on screen. So:
 
-- **Before the pick nothing changes and the server's list is never used.** The badge's package ("+N cards with
-  it") and the package's average come only from the offer read from the client (`m_packageCardIds`), as before; that
+- **Before the pick nothing changes and the server's list is never used.** The package's average on the
+  badge comes only from the offer read from the client (`m_packageCardIds`), as before; that
   rule and its open check (item 2 of the list below) stand. With no package in the offer, the badge shows the
   legendary's own score and no package, although `ArenaMeta.PackageOf` knows one. Pinned by
   `ArenaDataRouteTests.The_servers_package_list_is_never_shown_on_an_offer`.
@@ -284,8 +245,7 @@ Arena screen; screen recording on (the package question, item 2, is answered by 
    on the left says "Choose a hero".
 2. Pick the hero, then the hero power if the client offers one (no badges there, the panel says so).
 3. Draft all 30 cards at an ordinary pace. On every offer look at the three badges: a number or "—", the mode line
-   "Normal Arena" in the panel, and from the sixth pick on, on some cards, "Deck fit" with a reason. Take at least
-   one card twice in a row if it is offered twice.
+   "Normal Arena" in the panel. Take at least one card twice in a row if it is offered twice.
 4. At 30/30 stay on the deck screen for a few seconds, then start one game of the run and play at least to the
    mulligan.
 5. Send `hearthpulse.log`, the session's `Arena.log` and `Decks.log`
@@ -299,7 +259,7 @@ Decks.log's "Starting Arena Game With Deck"; no `the game's deck differs from th
 helper on, or the current one):
 
 1. On a new run's first card pick, before clicking: does the client show the cards that come with each legendary
-   (hover it too)? This is item 2; the recording answers it. Note what the badge said ("+N cards with it").
+   (hover it too)? This is item 2; the recording answers it. Note the badge's number.
 2. Play until the client offers the redraft after a loss. Start it, take the offered picks one by one. Once, in the
    middle (after two picks), leave to the main menu and come back to the Arena screen, then finish the redraft.
 3. Stay on the deck screen for a few seconds, start one game, play to the mulligan.
@@ -332,5 +292,5 @@ Card names in `Client chooses:` lines stay; a BattleTag or a user path in any of
 - Tests: `tests/Hearthpulse.Tests/ArenaDraftTests.cs` (fixtures `Fixtures/Arena`, trimmed live answers; its fake
   server has no route, so it runs the dataset path), `ArenaDataRouteTests.cs` (the route, its fallback and cache,
   pages, the packages and their rule; `arena-cards-route.json` and `arena-legendaries.json` are live answers of
-  2026-11-15 cut to a few rows), `ArenaDeckFitTests.cs`, `ArenaDraftRedraftTests.cs` and the
+  2026-11-15 cut to a few rows), `ArenaDraftRedraftTests.cs` and the
   two-host contract in `tests/Hearthpulse.Presentation.Tests/ViewModelContractTests.cs`.

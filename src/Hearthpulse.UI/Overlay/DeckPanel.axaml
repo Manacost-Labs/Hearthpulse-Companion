@@ -42,7 +42,7 @@
                     <TextBlock Name="DeckLeftNumber" DockPanel.Dock="Right" Text="{Binding DeckLeft}" FontFamily="{StaticResource DisplayFont}" FontSize="42" FontWeight="SemiBold" Foreground="{StaticResource Text}"
                                VerticalAlignment="Center" Margin="8,0,0,0" />
                     <StackPanel VerticalAlignment="Center" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckTip}">
-                        <TextBlock Text="{Binding DeckName}" Classes="headerTitle" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="42" />
+                        <TextBlock Text="{Binding DeckName}" Classes="headerTitle" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" TextWrapping="Wrap" MaxLines="2" LineHeight="20" />
                         <TextBlock Text="{i:Loc Overlay.Deck.Left}" Classes="headerNote" FontSize="{StaticResource FontSizeBody}" Margin="0,3,0,0" />
                     </StackPanel>
                 </DockPanel>

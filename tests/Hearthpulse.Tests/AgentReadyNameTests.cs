@@ -14,11 +14,14 @@ public sealed partial class AgentReadyNameTests(ITestOutputHelper output)
 {
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    /// <summary>What is left on 2026-11-26. Lower these when a fix lands; never raise them.</summary>
+    /// <summary>
+    /// Every control has a name and every row action its row (2026-12-22). The repeats left are the two tab bars of the
+    /// match page, which never show together, and Home's setup button. Never raise these.
+    /// </summary>
     private static readonly Dictionary<string, (int Unnamed, int Duplicate, int Row)> Baseline = new(StringComparer.Ordinal)
     {
-        ["wpf"] = (44, 7, 17),
-        ["avalonia"] = (47, 8, 17),
+        ["wpf"] = (0, 2, 0),
+        ["avalonia"] = (0, 2, 0),
     };
 
     private static readonly string[] ContentNamed =
@@ -107,6 +110,9 @@ public sealed partial class AgentReadyNameTests(ITestOutputHelper output)
                 <Button x:Name="templated"><Button.Template><ControlTemplate><TextBlock Text="{i:Loc Main.Update.Ready}" /></ControlTemplate></Button.Template></Button>
                 <Button x:Name="styled" Style="{StaticResource Reset}" />
                 <Button x:Name="styledNamed" Style="{StaticResource Reset}" AutomationProperties.Name="{i:Loc Reset.Overlay}" />
+                <Button x:Name="styledInside"><Button.Style><Style TargetType="Button"><Setter Property="Content" Value="{i:Loc Main.Update.Ready}" /></Style></Button.Style></Button>
+                <Style Selector="Button#styledByName"><Setter Property="Content" Value="{i:Loc Main.Update.Later}" /></Style>
+                <Button Name="styledByName" />
                 <Button x:Name="card" CardLink.CardName="{Binding Name}" />
                 <CheckBox x:Name="check" Content="{i:Loc Settings.Timers}" />
                 <TextBox x:Name="box" PlaceholderText="Search" />
@@ -246,7 +252,7 @@ public sealed partial class AgentReadyNameTests(ITestOutputHelper output)
             return new(true, null, "AutomationProperties.Name");
         }
 
-        var style = ResourceKey((string?)control.Attribute("Style")) is { } key && styles.TryGetValue(key, out var setter) ? setter : default;
+        var style = ResourceKey((string?)control.Attribute("Style")) is { } key && styles.TryGetValue(key, out var setter) ? setter : OwnStyle(control);
         if (style.Property == "AutomationProperties.Name")
         {
             return Value(style.Value, "the style's AutomationProperties.Name");
@@ -353,22 +359,38 @@ public sealed partial class AgentReadyNameTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>A style of this one control: written inside it (WPF), or in its view with the selector "Button#Name" (Avalonia).</summary>
+    private static (string Property, string Value) OwnStyle(XElement control)
+    {
+        var tag = control.Name.LocalName;
+        var name = (string?)control.Attribute("Name") ?? (string?)control.Attribute(X + "Name");
+        var own = control.Elements().FirstOrDefault(e => e.Name.LocalName == tag + ".Style")?.Elements().FirstOrDefault()
+                  ?? (name is null ? null : control.AncestorsAndSelf().Last().Descendants()
+                      .FirstOrDefault(e => e.Name.LocalName == "Style" && (string?)e.Attribute("Selector") == $"{tag}#{name}" && NameSetter(e) is not null));
+        return own is null ? default : NameSetter(own) ?? default;
+    }
+
     /// <summary>Keyed styles that set a name or a text content (not through a template part).</summary>
     private static Dictionary<string, (string Property, string Value)> StyleNames(IEnumerable<XElement> roots)
     {
         var named = new Dictionary<string, (string Property, string Value)>(StringComparer.Ordinal);
         foreach (var style in roots.SelectMany(r => r.DescendantsAndSelf()).Where(e => e.Name.LocalName == "Style" && e.Attribute(X + "Key") is not null))
         {
-            var setters = style.Elements().Where(s => s.Name.LocalName == "Setter" && s.Attribute("TargetName") is null && s.Attribute("Value") is not null).ToList();
-            var setter = setters.FirstOrDefault(s => (string?)s.Attribute("Property") == "AutomationProperties.Name")
-                         ?? setters.FirstOrDefault(s => (string?)s.Attribute("Property") == "Content");
-            if (setter is not null)
+            if (NameSetter(style) is { } setter)
             {
-                named.TryAdd((string)style.Attribute(X + "Key")!, ((string)setter.Attribute("Property")!, (string)setter.Attribute("Value")!));
+                named.TryAdd((string)style.Attribute(X + "Key")!, setter);
             }
         }
 
         return named;
+    }
+
+    private static (string Property, string Value)? NameSetter(XElement style)
+    {
+        var setters = style.Elements().Where(s => s.Name.LocalName == "Setter" && s.Attribute("TargetName") is null && s.Attribute("Value") is not null).ToList();
+        var setter = setters.FirstOrDefault(s => (string?)s.Attribute("Property") == "AutomationProperties.Name")
+                     ?? setters.FirstOrDefault(s => (string?)s.Attribute("Property") == "Content");
+        return setter is null ? null : ((string)setter.Attribute("Property")!, (string)setter.Attribute("Value")!);
     }
 
     private static string? ResourceKey(string? value) =>

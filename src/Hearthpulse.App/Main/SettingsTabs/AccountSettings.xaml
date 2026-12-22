@@ -126,14 +126,14 @@
                                    Visibility="{Binding AccountCodeLive, Converter={StaticResource Vis}}" />
                     </StackPanel>
                     <WrapPanel Orientation="Horizontal">
-                        <Button Style="{StaticResource GhostButton}" Command="{Binding CopyAccountCode}" Margin="0,0,8,8"
+                        <Button Style="{StaticResource GhostButton}" Command="{Binding CopyAccountCode}" Margin="0,0,8,8" AutomationProperties.Name="{i:Loc Settings.Account.Copy}"
                                 Visibility="{Binding AccountCodeLive, Converter={StaticResource Vis}}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xF018F;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />
                                 <TextBlock Text="{i:Loc Settings.Account.Copy}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource GhostButton}" Command="{Binding OpenSignInPage}" Margin="0,0,8,8"
+                        <Button Style="{StaticResource GhostButton}" Command="{Binding OpenSignInPage}" Margin="0,0,8,8" AutomationProperties.Name="{i:Loc Settings.Account.OpenAgain}"
                                 Visibility="{Binding AccountCodeLive, Converter={StaticResource Vis}}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xF03CC;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />

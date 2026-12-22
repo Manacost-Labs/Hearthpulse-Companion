@@ -58,6 +58,8 @@
   "Deck.Versions.NamePlaceholder": "Название колоды",
   "Deck.Versions.Save": "Сохранить",
   "Deck.Versions.Cancel": "Отмена",
+  "Deck.Versions.ClosePicker": "Закрыть список колод",
+  "Deck.Versions.CancelAdd": "Отмена добавления колоды",
   "Deck.Versions.SuggestionsTitle": "Похоже на ту же колоду",
   "Deck.Versions.Merge": "Объединить",
   "Deck.Versions.MergeTip": "Считать игры обеих одной колодой. Сразу после этого можно отменить.",

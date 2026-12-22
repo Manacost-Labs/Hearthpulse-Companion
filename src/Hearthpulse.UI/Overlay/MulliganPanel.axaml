@@ -97,7 +97,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="o:MulliganPlate">
-                    <Button Classes="bare barButton" HorizontalAlignment="Center" VerticalAlignment="Bottom" Focusable="False" Cursor="Hand" ToolTip.Tip="{Binding Tooltip}" o:OverlayHit.Interactive="True"
+                    <Button Classes="bare barButton" HorizontalAlignment="Center" VerticalAlignment="Bottom" Focusable="False" Cursor="Hand" ToolTip.Tip="{Binding Tooltip}" o:OverlayHit.Interactive="True" AutomationProperties.Name="{Binding AccessibleName}"
                             Command="{Binding $parent[o:MulliganPanel].((o:OverlayViewModel)DataContext).ToggleMulliganCard}" CommandParameter="{Binding EntityId}">
                         <Panel>
                             <Border Classes="bar" Classes.keep="{Binding KeepCall}" Classes.toss="{Binding MulliganCall}" Classes.soft="{Binding Soft}" Classes.replaced="{Binding !Kept}">

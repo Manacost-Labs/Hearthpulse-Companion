@@ -271,7 +271,7 @@
     <!-- An action of the turn: clicking it shows its step. Your actions carry the gold accent, the opponent's the
          second accent (edge + icon disc); a key card's biggest swing is starred, with why in the tooltip. -->
     <DataTemplate x:Key="ActionRow" x:DataType="mt:MatchActionItem">
-        <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,3"
+        <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,3" AutomationProperties.Name="{Binding Text}"
                 ToolTip.Tip="{Binding KeyReason}"
                 Command="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).GoFrame}" CommandParameter="{Binding}">
             <Border Classes="row step" Classes.current="{Binding Current}" Classes.key="{Binding Key}" BorderThickness="1" BorderBrush="Transparent" Padding="10,6">

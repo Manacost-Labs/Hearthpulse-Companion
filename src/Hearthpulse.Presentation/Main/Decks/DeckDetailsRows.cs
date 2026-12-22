@@ -49,6 +49,8 @@ public sealed record DeckMatchupRow(
     /// <summary>+1 on the best opponent class of the table, -1 on the worst (enough games only), else 0.</summary>
     public int WinMark { get; init; }
 
+    public string AccessibleName => RowText.Join(Label, Record, WinRate);
+
     public bool WinBest => WinMark > 0;
 
     public bool WinWorst => WinMark < 0;
@@ -203,6 +205,10 @@ public sealed record DeckVersionRow(
     public string DiffAction => DiffOpen ? DeckVersionsText.HideDiff : DeckVersionsText.ShowDiff;
 
     public string FewGamesTip => DeckVersionsText.FewGamesTip;
+
+    public string MoreName => RowText.Action("Deck.Versions.MoreTip", Name);
+
+    public string DiffName => $"{Changes}, {DiffAction}: {Name}";
 }
 
 /// <summary>
@@ -211,6 +217,12 @@ public sealed record DeckVersionRow(
 /// </summary>
 public sealed record DeckSuggestionRow(string FirstKey, string SecondKey, string Title, string Detail) : IImmutableView
 {
+    public string MergeName => RowText.Action("Deck.Versions.Merge", Title);
+
+    public string NotSameName => RowText.Action("Deck.Versions.NotSame", Title);
+
+    public string DiffName => $"{Changes}, {Loc.T("Deck.Versions.ShowCards")}: {Title}";
+
     public string Changes { get; init; } = string.Empty;
 
     public IReadOnlyList<CardDiffRow> Diff { get; init; } = [];
@@ -219,7 +231,10 @@ public sealed record DeckSuggestionRow(string FirstKey, string SecondKey, string
 }
 
 /// <summary>A deck of the same class and format that can be added to this one by hand (most alike first).</summary>
-public sealed record MergeCandidateRow(string Key, string Name, string HeroCardId, string Detail, string Shared, bool Dismissed, bool Selected) : IImmutableView;
+public sealed record MergeCandidateRow(string Key, string Name, string HeroCardId, string Detail, string Shared, bool Dismissed, bool Selected) : IImmutableView
+{
+    public string AccessibleName => RowText.Join(Name, Detail, Shared);
+}
 
 /// <summary>A recent game of the deck.</summary>
 public sealed record DeckGameRow(string Key, string When, string Result, string Opponent, string OpponentHeroCardId, string Detail) : IImmutableView
@@ -228,4 +243,8 @@ public sealed record DeckGameRow(string Key, string When, string Result, string 
 
     /// <summary>The result as the player reads it; <see cref="Result"/> keeps the stored value for the colour.</summary>
     public string ResultText => DeckDetailsViewModel.ResultText(Result);
+
+    public string AccessibleName => RowText.Join(Opponent, ResultText, When, Detail);
+
+    public string ShowInHistoryName => RowText.Action("Deck.Recent.ShowInHistory", RowText.Join(Opponent, When));
 }

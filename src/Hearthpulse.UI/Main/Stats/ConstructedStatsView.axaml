@@ -35,7 +35,7 @@
         </Border>
 
         <!-- The rest of My stats, closed until asked for: going first / on the coin, classes, opponents, archetypes, length -->
-        <ToggleButton Name="CtMore" Classes="more" IsChecked="{Binding CtMoreOpen}" />
+        <ToggleButton Name="CtMore" Classes="more" IsChecked="{Binding CtMoreOpen}" AutomationProperties.Name="{i:Loc Stats.More}" />
         <StackPanel IsVisible="{Binding #CtMore.IsChecked}" i:Motion.RevealOnShow="True">
             <ItemsControl ItemsSource="{Binding CtMoreTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,25" />
             <Grid Classes="statsPair" i:Tight.Below="760" Margin="0,0,0,24" RowDefinitions="Auto,Auto">

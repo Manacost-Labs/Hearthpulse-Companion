@@ -11,6 +11,7 @@
   "Library.ImportTitle": "Import a replay",
   "Library.ImportFilter": "Replays and logs (*.hpr; *.log)",
   "Library.OpenFolder": "Open the folder",
+  "Library.OpenStatusFolder": "Open the folder with the file",
   "Library.Importing": "Importing…",
   "Library.Imported.One": "The game is in Imported.",
   "Library.Imported.Log": "{0} game from the log is in Imported.|{0} games from the log are in Imported.",

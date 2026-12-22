@@ -41,6 +41,8 @@ public sealed record MulliganPlate(
 {
     /// <summary>Neither keep nor replace: no numbers for the card.</summary>
     public bool NoCall => !KeepCall && !MulliganCall;
+
+    public string AccessibleName => Call.Length > 0 ? $"{Name}, {Call}" : Name;
 }
 
 /// <summary>

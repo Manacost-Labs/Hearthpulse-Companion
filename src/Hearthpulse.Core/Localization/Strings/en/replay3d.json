@@ -68,6 +68,7 @@
   "Settings.Replay3D.DownloadNow": "Download now",
   "Settings.Replay3D.DownloadNowTip": "Download the 3D board's base (about 75 MB) from hearthpulse.net now",
   "Settings.Replay3D.Advanced":"Advanced: your own asset pack",
+  "Settings.Replay3D.BuildCommand": "Command that builds the pack",
   "Settings.Replay3D.AdvancedCaption": "You can build the pack from your own Hearthstone files so the 3D replay works offline. Your own pack comes before the site's: the chosen folder, then HP_ASSETS_DIR, then replay-assets in the data folder. Close Hearthstone and Battle.net and run this in the Prometeusz folder:",
   "Settings.Replay3D.Site": "Pack: from hearthpulse.net (cache: {0})",
   "Settings.Replay3D.Choose": "Choose folder…",

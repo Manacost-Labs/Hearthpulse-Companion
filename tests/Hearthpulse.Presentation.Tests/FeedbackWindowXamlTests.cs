@@ -48,7 +48,7 @@ public sealed class FeedbackWindowXamlTests
             // The empty form: nothing to send yet, and the button says why.
             Assert.Equal(Loc.T("Feedback.Title"), window.Title);
             var message = (TextBox)window.FindName("MessageInput");
-            var hint = (TextBlock)window.FindName("MessageHintLine");
+            var hint = (TextBlock)message.Template.FindName("Hint", message);
             var send = (Button)window.FindName("SendButton");
             var status = (TextBlock)window.FindName("StatusLine");
             var form = (Grid)window.FindName("Form");
@@ -73,13 +73,13 @@ public sealed class FeedbackWindowXamlTests
             Assert.Equal(Visibility.Collapsed, another.Visibility);
             Assert.Equal(Visibility.Collapsed, ((TextBlock)window.FindName("SentMark")).Visibility);
 
-            // The hints start where typed text does: the theme's box insets its text by Padding twice.
+            // The hints start where typed text does: the theme's box draws its Tag there.
             var caret = message.GetRectFromCharacterIndex(0);
             var hintAt = hint.TranslatePoint(default, message);
             Assert.InRange(hintAt.X - caret.X, -1, 1);
             Assert.InRange(hintAt.Y - caret.Y, -1, 1);
             var contact = (TextBox)window.FindName("ContactInput");
-            var contactHint = ((Grid)contact.Parent).Children.OfType<TextBlock>().Single();
+            var contactHint = (TextBlock)contact.Template.FindName("Hint", contact);
             Assert.InRange(contactHint.TranslatePoint(default, contact).X - contact.GetRectFromCharacterIndex(0).X, -1, 1);
 
             // The count of characters left shows near the site's limit only.

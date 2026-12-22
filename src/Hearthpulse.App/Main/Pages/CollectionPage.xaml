@@ -362,16 +362,12 @@
                                          AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.All}" ToolTip="{i:Loc CollectionPage.Filter.AllTip}" />
                         </StackPanel>
                     </Border>
-                    <!-- The theme's text box applies Padding twice (frame and text view): 16 reads as 32 on each side -->
                     <Grid Width="260" Margin="0,0,12,12" VerticalAlignment="Center">
                         <TextBox x:Name="CardSearch" Text="{Binding CollectionCardSearch, UpdateSourceTrigger=PropertyChanged}" Height="32" VerticalContentAlignment="Center"
-                                 Padding="16,0,16,0" ToolTip="{i:Loc CollectionPage.Cards.SearchTip}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Search}"
+                                 Padding="32,0,32,0" Tag="{i:Loc CollectionPage.Cards.Search}" ToolTip="{i:Loc CollectionPage.Cards.SearchTip}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Search}"
                                  PreviewKeyDown="OnCardSearchKey" />
                         <TextBlock Text="&#xF0349;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Margin="12,0,0,0"
                                    HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
-                        <TextBlock Text="{i:Loc CollectionPage.Cards.Search}" Foreground="{StaticResource Muted}" Margin="32,0,32,0" VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
-                                   Visibility="{Binding HasCollectionCardSearch, Converter={StaticResource Vis}, ConverterParameter=!}" />
                         <Button Style="{StaticResource IconButton}" Content="&#xF0156;" Width="26" Height="26" FontSize="{StaticResource FontSizeLead}" Focusable="False" HorizontalAlignment="Right"
                                 Margin="0,0,4,0" Click="OnClearCardSearch" ToolTip="{i:Loc CollectionPage.Cards.SearchClear}"
                                 AutomationProperties.Name="{i:Loc CollectionPage.Cards.SearchClear}" Visibility="{Binding HasCollectionCardSearch, Converter={StaticResource Vis}}" />

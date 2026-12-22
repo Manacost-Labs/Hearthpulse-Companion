@@ -57,6 +57,9 @@
             <SolidColorBrush x:Key="ScrollBarButtonBackgroundPressed" Color="#1FF4E7C9" />
 
             <!-- Fluent sliders: the unfilled track is Surface4 (Outline on hover), like the WPF slider. -->
+            <!-- 32 high with its handle, as the other rows of settings; Fluent leaves 15 above and below -->
+            <GridLength x:Key="SliderPreContentMargin">6</GridLength>
+            <GridLength x:Key="SliderPostContentMargin">6</GridLength>
             <SolidColorBrush x:Key="SliderTrackFill" Color="#4A331E" />
             <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#6E4E2C" />
             <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#4A331E" />
@@ -1408,12 +1411,17 @@
     <Style Selector="TextBox">
         <Setter Property="Background" Value="{StaticResource GrooveFill}" />
         <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="PlaceholderForeground" Value="{StaticResource Muted}" />
         <Setter Property="CaretBrush" Value="{StaticResource Accent}" />
         <Setter Property="SelectionBrush" Value="{StaticResource AccentDeep}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <!-- Fluent halves the hint's opacity, which takes Muted below AA; :empty, as only a conditional style outranks a template's value -->
+    <Style Selector="TextBox:empty /template/ TextBlock#PART_Placeholder">
+        <Setter Property="Opacity" Value="1" />
     </Style>
     <!-- Settings → Appearance: the built-in shape is Graphite's (square plates, 2 on small pills, CardPadding 16); the "rounded"
          corners and "dense" density are classes on the main view and the overlay (ThemeLook, ThemeEngine.Dress); the WPF engine

@@ -156,7 +156,7 @@ public static class GameProcess
             foreach (var process in Process.GetProcessesByName(name))
             {
                 // Every Process holds a handle until disposed; only the kept one stays open.
-                if (found is null)
+                if (found is null && !Exited(process))
                 {
                     found = process;
                 }
@@ -174,5 +174,18 @@ public static class GameProcess
         }
 
         return null;
+    }
+
+    /// <summary>A snapshot may still list a process that has just exited; one whose handle is not given counts as running.</summary>
+    private static bool Exited(Process process)
+    {
+        try
+        {
+            return process.HasExited;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+        {
+            return false;
+        }
     }
 }

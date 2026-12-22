@@ -210,7 +210,9 @@ public sealed partial class SourceCaptureQueue : IAsyncDisposable
         if (files.Length == 0) { Drop(manifest.CaptureId, "dropped_local"); return; }
         var last = files[^1];
         var bytes = ReadChunk(last);
-        var end = Array.LastIndexOf(bytes, (byte)'\n') + 1;
+        // A zero byte is where a power cut left a gap in the file: what comes after it no longer follows what is before.
+        var hole = Array.IndexOf(bytes, (byte)0);
+        var end = bytes.AsSpan(0, hole < 0 ? bytes.Length : hole).LastIndexOf((byte)'\n') + 1;
         if (end == 0 && files.Length > 1)
         {
             // A power cut took the few records of a chunk just begun: the source ends with the chunk before it.

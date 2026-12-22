@@ -103,6 +103,29 @@ public sealed class SourceCaptureQueueTests
         Assert.Equal(4, File.ReadAllLines(first).Length); // start, tag, the shutdown gap, end
     }
 
+    [Fact]
+    public async Task A_power_cut_that_left_a_gap_in_the_file_keeps_the_records_before_it()
+    {
+        using var scratch = new SourceScratch();
+        await using (var queue = await scratch.Open())
+        {
+            for (var i = 0; i < 4; i++) queue.TryAppend(SourceScratch.Frame(i, i == 0 ? "start" : "tag"));
+            await queue.FlushAsync();
+        }
+
+        var file = Directory.GetFiles(scratch.Path, "*.jsonl", SearchOption.AllDirectories).Single();
+        var lines = File.ReadAllLines(file);
+        lines[2] = new string('\0', lines[2].Length); // a page that never reached the device, the next one did
+        File.WriteAllText(file, string.Join('\n', lines) + "\n");
+
+        await using var recovered = await SourceCaptureQueue.OpenAsync(scratch.Path);
+        Assert.Equal(1, recovered.State.PendingCaptures);
+        Assert.Equal(0, recovered.State.Dropped);
+        var kept = File.ReadAllLines(file);
+        Assert.Equal(lines[..2], kept[..2]);
+        Assert.Equal(4, kept.Length); // start, tag, the shutdown gap, end
+    }
+
     private sealed class StepClock : TimeProvider
     {
         private long _ticks = 1;

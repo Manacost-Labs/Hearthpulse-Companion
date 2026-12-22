@@ -13,13 +13,13 @@ description: Use when a Hearthpulse change must stay diagnosable after it ships,
 # Seeing what Hearthpulse is doing
 
 A signal exists to answer a question someone will ask later. Write the questions first, then find or add the one
-signal that answers each. A line that answers no question is noise in a 4 MB log.
+signal that answers each. A line that answers no question is noise in a 2 MB log.
 
 ## Three planes, kept apart
 
 | Plane | Who reads the signal | What exists | What must not be added |
 |---|---|---|---|
-| **The app on the player's PC** | the player, or a developer handed a log or a consented crash report | `Diag.Info/Debug/Error` to `hearthpulse.log` (rotated at 4 MB to `.old.log`); `CrashLog` and `CrashReporter` (off by default, `docs/crash-reports.md`); the account center's journal (`AccountActivity`: sent, waiting, paused with reason and next try, refused) | any background report of usage, features, timings or errors that the player did not switch on. No setting for it exists, so none is sent. A new outbound signal starts with a consent setting and its text: [hearthpulse-privacy](../hearthpulse-privacy/SKILL.md) |
+| **The app on the player's PC** | the player, or a developer handed a log or a consented crash report | `Diag.Info/Debug/Error` to `hearthpulse.log` (rotated at 2 MB to `.old.log`; state lines at rest every 10 min, `Diag.State`); `CrashLog` and `CrashReporter` (off by default, `docs/crash-reports.md`); the account center's journal (`AccountActivity`: sent, waiting, paused with reason and next try, refused) | any background report of usage, features, timings or errors that the player did not switch on. No setting for it exists, so none is sent. A new outbound signal starts with a consent setting and its text: [hearthpulse-privacy](../hearthpulse-privacy/SKILL.md) |
 | **The stats pool** (`server/pool`, Node service) | whoever operates the host | `GET /healthz`: capture counts by status, archive bytes and metadata bytes each against its cap, whether a worker is configured; one-line JSON failure records with a fixed code (`reportFailure`); `deploy/synthetic-smoke.mjs`; the runbook `deploy/LINUX-RUNBOOK.md` | access logs, request bodies, install ids, capture keys or source snippets in any log or monitor |
 | **Collectors and the site** (data API, hearthpulse.net; other repositories) | their own monitoring | from here only their answers are visible: `fetched_at` / `completed_at` in data API bodies, the site's `/health/ready` | assumptions about their internals; say "seen in the response on <date>" |
 

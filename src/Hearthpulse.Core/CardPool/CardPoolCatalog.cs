@@ -121,7 +121,7 @@ public sealed class CardPoolCatalog
             if (await FetchApiAsync(api, cancellationToken).ConfigureAwait(false) is { Count: > 0 } fresh)
             {
                 var catalog = new CardPoolCatalog(fresh, ApiSource, DateTime.UtcNow);
-                WriteCache(file, catalog);
+                await WriteCacheAsync(file, catalog).ConfigureAwait(false);
                 return catalog;
             }
         }
@@ -236,7 +236,8 @@ public sealed class CardPoolCatalog
 
     private static async Task<CardPoolCatalog> LoadHearthstoneJsonAsync(HttpClient http, CancellationToken cancellationToken)
     {
-        var path = Path.Combine(AppPaths.Cache, "cards.enUS.collectible.json");
+        var name = Path.Combine(AppPaths.Cache, "cards.enUS.collectible.json");
+        var path = PackedCache.Named(name);
         try
         {
             var info = new FileInfo(path);
@@ -249,8 +250,7 @@ public sealed class CardPoolCatalog
                     // for two days and leave the pool empty. Written through a temp file, so a crash leaves the old one.
                     if (ParseHearthstoneJson(new MemoryStream(bytes)).Count > 0)
                     {
-                        await File.WriteAllBytesAsync(path + ".tmp", bytes, cancellationToken).ConfigureAwait(false);
-                        File.Move(path + ".tmp", path, overwrite: true);
+                        path = await PackedCache.ReplaceAsync(name, bytes, cancellationToken).ConfigureAwait(false);
                     }
                 }
                 catch (Exception ex) when (ex is JsonException or InvalidOperationException)
@@ -269,7 +269,7 @@ public sealed class CardPoolCatalog
                 return Empty;
             }
 
-            var stream = File.OpenRead(path);
+            var stream = PackedCache.Open(path);
             await using var streamScope = stream.ConfigureAwait(false);
             var cards = ParseHearthstoneJson(stream);
             Diag.Info($"Card pool: {cards.Count} cards from HearthstoneJSON (API unavailable)");
@@ -332,7 +332,7 @@ public sealed class CardPoolCatalog
                 return null;
             }
 
-            using var stream = File.OpenRead(file);
+            using var stream = PackedCache.Open(file);
             return Read(stream);
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or NotSupportedException)
@@ -342,18 +342,13 @@ public sealed class CardPoolCatalog
         }
     }
 
-    private static void WriteCache(string file, CardPoolCatalog catalog)
+    private static async Task WriteCacheAsync(string file, CardPoolCatalog catalog)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            var temp = file + ".tmp";
-            using (var stream = File.Create(temp))
-            {
-                catalog.Write(stream);
-            }
-
-            File.Move(temp, file, overwrite: true);
+            using var content = new MemoryStream();
+            catalog.Write(content);
+            await PackedCache.WriteAsync(file, content.GetBuffer().AsMemory(0, (int)content.Length), CancellationToken.None).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

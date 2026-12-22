@@ -131,6 +131,25 @@ public sealed class AppSettingsTests : IDisposable
 
     /// <summary>A settings file from before the YouTube timestamps went (2026-12-08) still loads with its other values.</summary>
     [Fact]
+    public void Saving_the_same_settings_again_does_not_write_the_file()
+    {
+        new AppSettings().Save(FilePath);
+        var settings = AppSettings.Load(FilePath);
+        settings.Save(FilePath);
+        var written = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(FilePath, written);
+
+        AppSettings.Load(FilePath).Save(FilePath);
+        settings.Save(FilePath);
+        Assert.Equal(written, File.GetLastWriteTimeUtc(FilePath));
+
+        settings.HearthstonePath = "D:/Games/Hearthstone";
+        settings.Save(FilePath);
+        Assert.NotEqual(written, File.GetLastWriteTimeUtc(FilePath));
+        Assert.Equal("D:/Games/Hearthstone", AppSettings.Load(FilePath).HearthstonePath);
+    }
+
+    [Fact]
     public void File_with_a_removed_setting_loads()
     {
         File.WriteAllText(FilePath, """{"TimestampLeadInSeconds":45,"Theme":"Grove"}""");

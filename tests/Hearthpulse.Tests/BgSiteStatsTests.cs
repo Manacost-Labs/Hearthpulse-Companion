@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Battlegrounds.Site;
 using Microsoft.Extensions.Time.Testing;
 
@@ -697,12 +698,12 @@ public sealed class BgSiteStatsTests : IDisposable
     {
         await Client(FakeSite.Real()).LoadAsync();
 
-        var kept = await File.ReadAllTextAsync(Path.Combine(_cache, "bgsite-tier-lists.json"));
+        var kept = Encoding.UTF8.GetString(PackedCache.ReadAllBytes(Path.Combine(_cache, "bgsite-tier-lists.json")));
         using var lists = JsonDocument.Parse(kept);
         Assert.Equal(["heroes", "minions", "trinkets"], lists.RootElement.GetProperty("lists").EnumerateObject().Select(l => l.Name));
         // The rows of the refused lists are gone (the fixture's are invented, under these ids).
         Assert.DoesNotContain("TEST_FS_", kept, StringComparison.Ordinal);
-        var keptComps = await File.ReadAllTextAsync(Path.Combine(_cache, "bgsite-comps.json"));
+        var keptComps = Encoding.UTF8.GetString(PackedCache.ReadAllBytes(Path.Combine(_cache, "bgsite-comps.json")));
         using var comps = JsonDocument.Parse(keptComps);
         Assert.All(comps.RootElement.GetProperty("comps").EnumerateArray(), c => Assert.Equal("HSReplay", c.GetProperty("source").GetString()));
         Assert.Equal(3, comps.RootElement.GetProperty("comps").GetArrayLength());
@@ -747,7 +748,7 @@ public sealed class BgSiteStatsTests : IDisposable
         Assert.Equal(("b", (string?)null), (comp.Id, comp.Tier));
 
         Assert.DoesNotContain("BG_A", await File.ReadAllTextAsync(Path.Combine(_cache, "bgsite-tier-lists.json")), StringComparison.Ordinal);
-        Assert.DoesNotContain("\"a\"", await File.ReadAllTextAsync(Path.Combine(_cache, "bgsite-comps.json")), StringComparison.Ordinal);
+        Assert.DoesNotContain("\"a\"", Encoding.UTF8.GetString(PackedCache.ReadAllBytes(Path.Combine(_cache, "bgsite-comps.json"))), StringComparison.Ordinal);
         // An answer with nothing left to show is not kept at all.
         Assert.False(File.Exists(Path.Combine(_cache, "bgsite-minion-stats.json")));
         Assert.False(File.Exists(Path.Combine(_cache, "bgsite-heroes.json")));

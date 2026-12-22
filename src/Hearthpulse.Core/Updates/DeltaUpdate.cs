@@ -168,7 +168,8 @@ public static partial class DeltaUpdate
 
     /// <summary>
     /// After a start: drops what an earlier delta left that is no longer needed - the copy folder next to the app, and
-    /// staged files, packages and failure marks of versions up to the running one. Nothing while <see cref="IsBroken"/>:
+    /// staged files, packages and failure marks of versions up to the running one, and their setups (some 100 MB each, in
+    /// the updates folder itself; see <see cref="UpdateService.CleanUpDownloads"/>). Nothing while <see cref="IsBroken"/>:
     /// the backup and the mark wait for the full setup (which removes the backup itself).
     /// </summary>
     public static void CleanUp(string appDirectory, string runningVersion)
@@ -179,6 +180,7 @@ public static partial class DeltaUpdate
         }
 
         DeleteDirectory(appDirectory.TrimEnd('\\', '/') + ".update-new");
+        UpdateService.CleanUpDownloads(Path.Combine(AppPaths.Root, "updates"), runningVersion, DateTime.UtcNow);
         var root = Path.Combine(AppPaths.Root, "updates", "delta");
         if (!Directory.Exists(root))
         {

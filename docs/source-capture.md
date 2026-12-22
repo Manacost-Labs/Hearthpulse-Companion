@@ -263,7 +263,10 @@ of 26 395; 9 games are `parsed`, the cut one `partial`.
 ## Delivery and lifecycle
 
 Sources are written to a separate durable spool, compressed and sent in chunks with SHA-256 over the exact
-uncompressed bytes. Receipts must match the submitted index and hash before a chunk is acknowledged locally.
+uncompressed bytes. Records waiting together go to the file in one write, at once; the device is flushed every 30
+seconds, at the end of a chunk and at the end of the game, so a crash of the app loses nothing and a power cut at most
+the last 30 seconds of an unfinished game. What is after a gap such a cut left in the file is dropped and the source is
+sealed `incomplete`. Receipts must match the submitted index and hash before a chunk is acknowledged locally.
 The manifest is committed after all chunks; `stored`, `processing`, `parsed`, `partial` and `failed` are distinct
 states. Missing parts, conflicting hashes, rejected data and revoked generations are not successful delivery.
 

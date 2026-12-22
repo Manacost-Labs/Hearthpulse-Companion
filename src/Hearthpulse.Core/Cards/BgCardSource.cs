@@ -103,11 +103,13 @@ public sealed class BgCardDb
     /// </summary>
     public static async Task<BgCardDb> LoadAsync(HttpClient http, CancellationToken cancellationToken = default)
     {
-        var path = Path.Combine(AppPaths.Cache, "bgcards.hsbg.json");
+        var name = Path.Combine(AppPaths.Cache, "bgcards.hsbg.json");
+        var path = PackedCache.Named(name);
         var file = new FileInfo(path);
         if (!file.Exists || DateTime.UtcNow - file.LastWriteTimeUtc > MaxAge)
         {
-            await RefreshAsync(http, path, cancellationToken).ConfigureAwait(false);
+            await RefreshAsync(http, name, cancellationToken).ConfigureAwait(false);
+            path = PackedCache.Named(name);
         }
 
         if (!File.Exists(path))
@@ -117,7 +119,7 @@ public sealed class BgCardDb
 
         try
         {
-            var stream = File.OpenRead(path);
+            var stream = PackedCache.Open(path);
             await using var streamScope = stream.ConfigureAwait(false);
             return Parse(stream);
         }
@@ -128,7 +130,7 @@ public sealed class BgCardDb
         }
     }
 
-    private static async Task RefreshAsync(HttpClient http, string path, CancellationToken cancellationToken)
+    private static async Task RefreshAsync(HttpClient http, string name, CancellationToken cancellationToken)
     {
         var items = new List<string>();
         var offset = 0;
@@ -182,7 +184,7 @@ public sealed class BgCardDb
         }
 
         // A partial page set would poison the cache for half a day: keep the previous copy instead.
-        if (items.Count == 0 || (!complete && File.Exists(path)))
+        if (items.Count == 0 || (!complete && File.Exists(PackedCache.Named(name))))
         {
             return;
         }
@@ -190,8 +192,7 @@ public sealed class BgCardDb
         try
         {
             var bytes = Encoding.UTF8.GetBytes("[" + string.Join(',', items) + "]");
-            await File.WriteAllBytesAsync(path + ".tmp", bytes, cancellationToken).ConfigureAwait(false);
-            File.Move(path + ".tmp", path, overwrite: true);
+            await PackedCache.ReplaceAsync(name, bytes, cancellationToken).ConfigureAwait(false);
             Diag.Info($"BG card supplement refreshed ({items.Count} cards)");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))

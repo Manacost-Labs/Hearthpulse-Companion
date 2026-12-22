@@ -13,6 +13,55 @@ do yet.
 | `achievements.json` | The same, with texts up to 4 000 characters, and inconsistent (a record pointing at a category, subcategory, section or achievement the file does not hold, a status by another name, a date outside 2000..2100): "no achievements yet"; left as it is and replaced by the next read. Saves as above (`achievements.json.tmp`). | `AchievementsStore.Load`, `Save`, `AchievementsWatch` |
 | `cache/api/*.json` | Younger than 6 hours but not JSON: deleted and asked for again once; when offline, an older readable answer stands in. | `HearthpulseData.FetchAsync` |
 
+## What takes space, and what bounds it
+
+Sizes: one real data folder of 22 December 2026 (128 MB), before and after the change of that day. "Dropped" is only
+ever something the app downloads again; the player's own data has a bound only where it had one before.
+
+| What | Before | After | Bound, and who applies it |
+|---|---:|---:|---|
+| `cache/webview2` (browser of the 3D replay) | 61.5 MB | 11 MB | 32 MB, then dropped as a whole (`CacheCleanup`); no page cache, no Edge components (`PlayerWebProfile`) |
+| `cache/api`, `cache/pool` (answers) | 22.9 MB | 6.6 MB, 2.3 MB of it renewed that day | 50 MB; not renewed for 30 days while others were: dropped (`CacheCleanup`) |
+| `cache/images` | 20 MB | 16.3 MB | 100 MB of browser renders and 100 MB of the rest, least recently used first (`CacheCleanup`); the site's originals are stored 256 or 512 wide (`CardImageFiles`, `ArtShrink`) |
+| `cache/cards.*`, `card-names.*`, `bgcards.*` | 13.8 MB | 2.2 MB | One per language; a language not renewed for 30 days is dropped |
+| `replay-cache` (models of the 3D replay) | none here | none here | 1 GB, was 2 (`ReplaySitePack`) |
+| `updates` (setups, some 100 MB each) | none here | none here | Versions up to the running one and broken downloads go after a start (`UpdateService.CleanUpDownloads`) |
+| `hearthpulse.log`, `.old.log` | 5.9 MB | up to 4 MB | 2 MB each, was 4 (`DiagFile`) |
+| `achievements.json` | 1.87 MB | 0.17 MB | One file, rewritten after a game |
+| `replays` | 1 MB | the same | 300 MB and 3,000 files (`ReplayStore`) |
+| `combat-captures` | 0.4 MB | the same | 32 MB and 500 games |
+| `history.db` | 0.4 MB | the same | None: the player's history |
+| `source-capture`, `game-stats`, `pool-outbox`, profile queue, `crash-reports` | 0 | the same | Unsent data: 2 GB and 14 days; 300 records, 4 MB and 14 days; the queues' own counts; 30 days |
+| `collection.json`, `cosmetics.json`, `settings.json`, `usage.json`, `account-activity.json`, `update-state` | 0.3 MB | the same | One file each |
+
+`CacheCleanup` runs once, two minutes after a start: 0.2 s when it dropped 607 files (63 MB), 24 ms with nothing to do.
+Offline nothing is renewed, so no answer is dropped for its age.
+
+## How often it writes
+
+| Scenario (`Hearthpulse.Bench`, a copy of the data) | Before | After |
+|---|---:|---:|
+| Ten minutes at rest, log watcher and tracker (`diskrest`) | 80 writes, 15 KB | 2 writes, under 1 KB |
+| A Battlegrounds game, 52 MB of Power.log (`diskgame`) | 13,553 writes, 2.9 MB; the disk took 222-256 MB | 1,562-1,621 writes, 2.9 MB; the disk took 6-54 MB |
+| A Standard game, 1.2 MB of Power.log (`diskgame`) | 1,659 writes, 287 KB | 326-336 writes, 287 KB |
+| A start with every answer out of date (`diskrefresh`) | 2,028 writes, 32.3 MB | 127 writes, 4.5 MB |
+| The same, the servers' answers unchanged | 2,028 writes, 32.3 MB | 3 writes, under 1 KB |
+
+"The disk took" counts the whole volume, so other programs are in it, and the bench replays a game in seconds: in a real
+game the 30-second flushes below add up to some 40-60 more.
+
+- **Cache files** are packed (gzip, from 4 KB) and written only when the content changed; the same answer only renews the
+  file's time (`PackedCache`). Plain files of earlier versions are read. An earlier version cannot read a packed
+  `cache/api` answer: it deletes it and asks again.
+- **The journal of a game** (`SourceCaptureQueue`) hands its records to Windows at once, several per write, so a crash of
+  the app loses none. The disk itself is told to store them every 30 seconds, at the end of each part and at the
+  end of the game: a power cut in a game loses at most the last 30 seconds, and the journal is then sealed incomplete.
+- **The log** holds back the state lines of an app at rest (`Diag.State`): the last ones are written every ten minutes and
+  right before any other line, so an error keeps the state it happened in. In a game they are written as before.
+- **`settings.json`** is written only when it would differ from the file.
+- **`achievements.json`** is packed; a plain one is read. An earlier version cannot read a packed one: it shows no
+  achievements until the next read of the client, and the saved last gains are lost.
+
 ## Which games are recorded
 
 - **Watched in spectator mode: never.** A game the player only watches is somebody else's: no history row, match

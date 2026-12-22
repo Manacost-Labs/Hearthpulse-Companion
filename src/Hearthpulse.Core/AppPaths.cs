@@ -112,35 +112,20 @@ public static class AppPaths
 /// <summary>Tiny append-only diagnostic log.</summary>
 public static class Diag
 {
-    private static readonly Lock Gate = new();
+    private static readonly Diagnostics.DiagFile Log = new(AppPaths.LogFile);
 
-    public static void Info(string message) => Write("INFO", message);
+    public static void Info(string message) => Log.Write("INFO", message);
 
-    /// <summary>Regular state reports (heartbeats), so a log shows what every part was doing when something stopped.</summary>
-    public static void Debug(string message) => Write("DEBUG", message);
+    public static void Debug(string message) => Log.Write("DEBUG", message);
+
+    /// <summary>
+    /// Regular state reports (heartbeats), so a log shows what every part was doing when something stopped. A part at rest
+    /// is written every ten minutes and right before the next other line, not each time.
+    /// </summary>
+    /// <param name="part">The part's name; each part has one report waiting at most.</param>
+    /// <param name="active">Whether the part did something since its last report.</param>
+    public static void State(string part, bool active, string message) => Log.WriteState(part, active, message);
 
     public static void Error(string message, Exception? ex = null) =>
-        Write("ERROR", ex is null ? message : $"{message}: {ex}");
-
-    private static void Write(string level, string message)
-    {
-        try
-        {
-            lock (Gate)
-            {
-                var file = new FileInfo(AppPaths.LogFile);
-                if (file.Exists && file.Length > 4 * 1024 * 1024)
-                {
-                    // The previous file is kept, so a long session never loses the start of a problem.
-                    File.Move(AppPaths.LogFile, Path.ChangeExtension(AppPaths.LogFile, ".old.log"), overwrite: true);
-                }
-
-                File.AppendAllText(AppPaths.LogFile, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {level} {message}{Environment.NewLine}");
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Logging must never throw: it runs inside the crash handlers.
-        }
-    }
+        Log.Write("ERROR", ex is null ? message : $"{message}: {ex}");
 }

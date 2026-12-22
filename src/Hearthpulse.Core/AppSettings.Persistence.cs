@@ -169,13 +169,34 @@ public sealed partial class AppSettings
                 _unpreservedFile = null;
             }
 
+            var content = System.Text.Encoding.UTF8.GetBytes(ToJson());
+            if (Holds(path, content))
+            {
+                return;
+            }
+
             var temp = path + ".tmp";
             using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                file.Write(System.Text.Encoding.UTF8.GetBytes(ToJson()));
+                file.Write(content);
                 file.Flush(flushToDisk: true);
             }
             File.Move(temp, path, overwrite: true);
+        }
+    }
+
+    /// <summary>Whether the file is these bytes already: the app saves at every start and exit, mostly nothing new.</summary>
+    private static bool Holds(string path, byte[] content)
+    {
+        try
+        {
+            var file = new FileInfo(path);
+            return file.Exists && file.Length == content.Length && content.AsSpan().SequenceEqual(File.ReadAllBytes(path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Held by another program: saved the usual way, which reports it.
+            return false;
         }
     }
 

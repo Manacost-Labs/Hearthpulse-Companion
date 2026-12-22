@@ -93,7 +93,7 @@ public partial class App
         {
             using var process = System.Diagnostics.Process.GetCurrentProcess();
             var (applied, slowestApply, longestWait) = _feed.TakeStats();
-            Diag.Debug($"Window: showed {applied} snapshots (BG turn {_feed.Last.Battlegrounds?.Turn}), slowest {slowestApply:N0} ms, "
+            Diag.State("Window", applied > 0 || _slowestUi > 250, $"Window: showed {applied} snapshots (BG turn {_feed.Last.Battlegrounds?.Turn}), slowest {slowestApply:N0} ms, "
                        + $"longest wait {longestWait:N0} ms, slowest UI answer {_slowestUi:N0} ms, overlay {(_overlay is null ? "not built" : _overlay.Suppressed ? "hidden" : "on")}, "
                        + $"RAM {process.WorkingSet64 / (1024 * 1024):N0} MB, managed {GC.GetTotalMemory(false) / (1024 * 1024):N0} MB");
             _slowestUi = 0;

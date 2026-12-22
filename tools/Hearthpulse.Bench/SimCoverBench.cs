@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Text.Json;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Battlegrounds.Effects;
 using Hearthpulse.Core.Cards;
@@ -316,7 +317,7 @@ internal static class SimCoverBench
             return;
         }
 
-        using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
+        using var doc = JsonDocument.Parse(PackedCache.ReadAllBytes(path));
         var missing = new List<(double Share, string Id, string Why)>();
         var boardClean = 1.0;
         var minions = 0;

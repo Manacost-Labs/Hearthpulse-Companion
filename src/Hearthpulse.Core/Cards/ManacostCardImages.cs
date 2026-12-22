@@ -49,7 +49,7 @@ internal sealed class ManacostCardImages(string cacheFile)
         {
             if (saved is null && File.Exists(cacheFile))
             {
-                using var stream = File.OpenRead(cacheFile);
+                using var stream = PackedCache.Open(cacheFile);
                 saved = await JsonSerializer.DeserializeAsync<Dictionary<string, Media>>(stream).ConfigureAwait(false);
                 expires = File.GetLastWriteTimeUtc(cacheFile) + MaxAge;
             }
@@ -182,25 +182,8 @@ internal sealed class ManacostCardImages(string cacheFile)
         return new Page(total, pages, cards);
     }
 
-    private async Task SaveAsync(Dictionary<string, Media> cards)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(cacheFile)!);
-        var temp = $"{cacheFile}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            var stream = File.Create(temp);
-            await using (stream.ConfigureAwait(false))
-            {
-                await JsonSerializer.SerializeAsync(stream, cards, CacheJson).ConfigureAwait(false);
-            }
-
-            File.Move(temp, cacheFile, overwrite: true);
-        }
-        finally
-        {
-            CardImageFiles.TryDelete(temp);
-        }
-    }
+    private Task SaveAsync(Dictionary<string, Media> cards) =>
+        PackedCache.WriteAsync(cacheFile, JsonSerializer.SerializeToUtf8Bytes(cards, CacheJson), CancellationToken.None);
 
     private static string? ImageUrl(JsonElement parent, string key) =>
         String(parent, key) ?? String(Property(parent, key), "url");

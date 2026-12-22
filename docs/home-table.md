@@ -36,3 +36,21 @@ The page's own width decides: under 950 a row's caption and time share one line,
 goes under the name and the actions wrap. A board with too little room is drawn smaller, never cut (`StripLayout`).
 A strip is one element: it draws its tokens itself, finds the one under the pointer for the card preview, and tells a
 screen reader the row's names.
+
+## Cost
+
+`tools/Hearthpulse.Bench`, Release, 3 runs each beside the Home before it (9eb1b089), 2026-12-22, WPF:
+
+| | Before | Now |
+|---|---|---|
+| Start to the first frame | 1.82-1.94 s | 1.70-1.80 s |
+| Memory after the start (working set) | 186-190 MB | 182-183 MB |
+| First fill with the history, after the window is shown | 0.40-0.56 s | 1.02-1.05 s |
+| Opening Home again | 4-8 ms | 2-4 ms |
+| First opening of History | 288-300 ms | 189-216 ms |
+
+The longer first fill is the boards' own: about 56 tokens drawn for the first time, their art and their numbers, which
+History then finds ready. What kept it from being worse: art that arrives together redraws a strip once (`TokenArt`),
+a token layer is decoded when first drawn (`TokenEffects`), and the empty stage asks for Bob's picture only when shown.
+Tried and dropped: `PageRowsPanel` for the ten rows saves 0.2 s, but keeps the tallest row's height when the page
+turns narrow.

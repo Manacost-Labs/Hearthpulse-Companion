@@ -74,7 +74,7 @@
                 <TextBlock Text="{i:Loc Main.Home.Empty.Title}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}" TextWrapping="Wrap" />
                 <TextBlock Text="{i:Loc Main.Home.Empty.Text}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" Margin="0,4,0,0" />
             </StackPanel>
-            <Border Grid.Column="1" Classes="stagePortrait" i:CardArt.Portrait="TB_BaconShopBob" />
+            <Border Grid.Column="1" Classes="stagePortrait" i:CardArt.Portrait="{Binding HomeStageHost}" />
         </Grid>
     </Grid>
 </UserControl>

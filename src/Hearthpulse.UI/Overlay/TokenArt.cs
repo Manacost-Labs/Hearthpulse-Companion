@@ -15,6 +15,11 @@ internal sealed class TokenArt(Control owner, Func<string, bool> draws)
     /// <summary>The cards whose art the control waits for, so a redraw meanwhile does not ask again.</summary>
     private readonly HashSet<string> _awaiting = [];
 
+    /// <summary>How long arrived art waits for the rest of the element's: a strip redraws whole, and Home's first show brings dozens.</summary>
+    private static readonly TimeSpan Hold = TimeSpan.FromMilliseconds(100);
+
+    private bool _undrawn;
+
     public Bitmap? Of(string cardId)
     {
         if (MinionToken.ArtInMemory(cardId) is { } art)
@@ -34,8 +39,15 @@ internal sealed class TokenArt(Control owner, Func<string, bool> draws)
     {
         var art = await MinionToken.ArtArrival(cardId);
         _awaiting.Remove(cardId);
-        if (art is not null && draws(cardId))
+        _undrawn |= art is not null && draws(cardId);
+        if (_undrawn && _awaiting.Count > 0)
         {
+            await Task.Delay(Hold);
+        }
+
+        if (_undrawn)
+        {
+            _undrawn = false;
             // Posted: art already on disk completes the task at once, inside the render pass that asked for it.
             Dispatcher.UIThread.Post(owner.InvalidateVisual, DispatcherPriority.Background);
         }

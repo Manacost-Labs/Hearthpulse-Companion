@@ -41,6 +41,7 @@ public sealed partial class MainViewModel
             if (Set(ref _showGettingStarted, value))
             {
                 Raise(nameof(HomeStageEmpty));
+                Raise(nameof(HomeStageHost));
             }
         }
     }
@@ -76,6 +77,9 @@ public sealed partial class MainViewModel
 
     /// <summary>The empty stage: seven frames waiting for the first board.</summary>
     public bool HomeStageEmpty => ShowGettingStarted;
+
+    /// <summary>Bob on the empty stage; null for a player with games, or the hidden picture loads the image catalogue before the first frame.</summary>
+    public string? HomeStageHost => ShowGettingStarted ? "TB_BaconShopBob" : null;
 
     private HomeBand? _homeBand;
 

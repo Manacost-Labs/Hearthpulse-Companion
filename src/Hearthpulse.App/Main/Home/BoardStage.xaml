@@ -84,7 +84,7 @@
             <TextBlock x:Name="StageNoTable" Text="{Binding HomeStage.Table.Missing}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,16,0,32"
                        Visibility="{Binding HomeStage.Table.Missing, Converter={StaticResource Vis}, FallbackValue=Collapsed}" />
             <o:BoardStrip EmptySlots="7" Opacity="0.55" Margin="0,12,0,24" AutomationProperties.Name="{i:Loc Main.Home.Empty.Title}"
-                          Visibility="{Binding HomeStageEmpty, Converter={StaticResource Vis}}">
+                          Visibility="{Binding HomeStageEmpty, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
                 <o:BoardStrip.Style>
                     <Style TargetType="o:BoardStrip">
                         <Setter Property="ItemHeight" Value="148" />
@@ -99,7 +99,7 @@
             </o:BoardStrip>
         </Grid>
 
-        <Grid x:Name="StageGame" Grid.Row="1" Margin="40,0" Visibility="{Binding HomeStage, Converter={StaticResource Vis}}">
+        <Grid x:Name="StageGame" Grid.Row="1" Margin="40,0" Visibility="{Binding HomeStage, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -163,7 +163,7 @@
             </StackPanel>
         </Grid>
 
-        <Grid x:Name="StageWelcome" Grid.Row="1" Margin="40,0" Visibility="{Binding HomeStageEmpty, Converter={StaticResource Vis}}">
+        <Grid x:Name="StageWelcome" Grid.Row="1" Margin="40,0" Visibility="{Binding HomeStageEmpty, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -173,7 +173,7 @@
                 <TextBlock Text="{i:Loc Main.Home.Empty.Title}" Style="{StaticResource Base}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}" TextWrapping="Wrap" />
                 <TextBlock Text="{i:Loc Main.Home.Empty.Text}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" Margin="0,4,0,0" />
             </StackPanel>
-            <Border Grid.Column="1" Style="{StaticResource StagePortrait}" i:CardArt.Portrait="TB_BaconShopBob" />
+            <Border Grid.Column="1" Style="{StaticResource StagePortrait}" i:CardArt.Portrait="{Binding HomeStageHost}" />
         </Grid>
     </Grid>
 </UserControl>

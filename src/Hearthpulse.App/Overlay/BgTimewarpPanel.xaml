@@ -131,7 +131,7 @@
                     <TextBlock Text="{Binding TimewarpState}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" TextWrapping="Wrap" />
                 </DockPanel>
             </Border>
-            <TextBlock DockPanel.Dock="Bottom" Text="{Binding TimewarpSource}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" Margin="0,4,0,0"
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding TimewarpSource}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" Margin="0,8,0,0"
                        Visibility="{Binding TimewarpSource, Converter={StaticResource Vis}}" />
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <ItemsControl ItemsSource="{Binding TimewarpGroups}" ItemTemplate="{StaticResource TimewarpGroupTemplate}" Focusable="False" />

@@ -47,7 +47,7 @@
 
         <DockPanel Grid.Row="2" Margin="0,16,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-                <Button Name="CopyButton" Classes="primary" Content="{i:Loc Growth.Share.Copy}" Click="OnCopy" IsDefault="True"
+                <Button Name="CopyButton" Classes="ghost primary" Content="{i:Loc Growth.Share.Copy}" Click="OnCopy" IsDefault="True"
                         ToolTip.Tip="{i:Loc Growth.Share.CopyTip}" AutomationProperties.Name="{i:Loc Growth.Share.Copy}" />
                 <Button Name="SaveButton" Classes="ghost" Content="{i:Loc Growth.Share.Save}" Click="OnSave"
                         ToolTip.Tip="{i:Loc Growth.Share.SaveTip}" AutomationProperties.Name="{i:Loc Growth.Share.Save}" />

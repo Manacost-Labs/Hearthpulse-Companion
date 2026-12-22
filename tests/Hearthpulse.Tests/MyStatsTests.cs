@@ -233,6 +233,9 @@ public sealed class MyStatsTests
 
         var summary = ConstructedStats.Summary(games);
 
+        // Turns 0 is a game recorded without them: it does not pull the average down, and alone it gives none.
+        Assert.Equal(8.25, ConstructedStats.Summary([.. games, Ranked("Win", 0)]).AverageTurns);
+        Assert.Null(ConstructedStats.Summary([Ranked("Win", 0)]).AverageTurns);
         Assert.Equal(new WinLoss(4, 3, 1), summary.Record);
         Assert.Equal(0.75, summary.Record.WinRate);
         Assert.Equal(new WinLoss(1, 1, 0), summary.OnPlay);

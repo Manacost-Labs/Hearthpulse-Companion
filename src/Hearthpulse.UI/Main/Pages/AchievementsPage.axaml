@@ -220,7 +220,7 @@
                                 AutomationProperties.LiveSetting="Polite" IsVisible="{Binding AchievementsEmptyShown}" />
             </DockPanel>
             <Button Name="RetryAchievementsButton" Classes="ghost" Content="{i:Loc Achievements.Retry}" Command="{Binding RetryAchievements}"
-                    HorizontalAlignment="Center" Margin="0,8,0,0" IsVisible="{Binding AchievementsFailed}" />
+                    HorizontalAlignment="Left" Margin="0,8,0,0" IsVisible="{Binding AchievementsFailed}" />
 
             <StackPanel Name="AchievementsContent" i:Motion.RevealOnShow="True" IsVisible="{Binding AchievementsShown}">
                 <Border Name="SummaryCard" Classes="card" Margin="0,0,0,24">

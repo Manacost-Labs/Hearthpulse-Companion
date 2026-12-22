@@ -167,8 +167,16 @@ public sealed class MatchArrowLayer : FrameworkElement
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
         {
+            var visual = VisualTreeHelper.GetChild(node, i);
+            if (visual is not FrameworkElement child)
+            {
+                // A row's Viewbox keeps its content in a plain visual
+                Find(visual, ref from, ref to, ref middle);
+                continue;
+            }
+
             // Visibility, not IsVisible: the walk skips a collapsed branch whole, and it works off screen too (renders, tests).
-            if (VisualTreeHelper.GetChild(node, i) is not FrameworkElement child || ReferenceEquals(child, this) || child.Visibility != Visibility.Visible)
+            if (ReferenceEquals(child, this) || child.Visibility != Visibility.Visible)
             {
                 continue;
             }
@@ -196,8 +204,9 @@ public sealed class MatchArrowLayer : FrameworkElement
 
     private MatchArrowPoint AnchorOf(FrameworkElement element)
     {
-        var at = Place(element);
-        return MatchArrowLayout.Anchor(GetAnchor(element), at.X, at.Y, element.ActualWidth, element.ActualHeight);
+        // A full row is drawn smaller: the element's box as the layer sees it
+        var box = element.TransformToVisual(this).TransformBounds(new Rect(element.RenderSize));
+        return MatchArrowLayout.Anchor(GetAnchor(element), box.X, box.Y, box.Width, box.Height);
     }
 
     protected override void OnRender(DrawingContext drawingContext)

@@ -73,7 +73,8 @@ public sealed partial class LocBindingTests
             Dispatcher.UIThread.RunJobs();
             Assert.True(scroll.Offset.Y > 0);
             Assert.Equal(top, (Top(back), Top(pageName)));
-            Assert.All(scroll.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible), c => Assert.True(c.Bounds.Width <= 246.5, $"{c} {c.Bounds.Width}"));
+            // The page itself: the scroll bar runs beside it, in the card's padding.
+            Assert.All(((Visual)scroll.Content!).GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible), c => Assert.True(c.Bounds.Width <= 246.5, $"{c} {c.Bounds.Width}"));
 
             // Another strategy's page opens at its top; the same page rebuilt by its pin stays where it was scrolled.
             model.OpenStrategy.Execute("long2");

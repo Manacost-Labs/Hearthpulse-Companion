@@ -66,9 +66,9 @@
         </WrapPanel>
 
         <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,24,0,0">
-            <Button Name="SendButton" Classes="primary" Content="{i:Loc Feedback.Send}" Command="{Binding Send}" IsEnabled="{Binding CanSend}"
+            <Button Name="SendButton" Classes="ghost primary" Content="{i:Loc Feedback.Send}" Command="{Binding Send}" IsEnabled="{Binding CanSend}"
                     ToolTip.Tip="{Binding SendTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding SendTip}" IsVisible="{Binding !IsSent}" />
-            <Button Name="AnotherButton" Classes="primary" Content="{i:Loc Feedback.Another}" Command="{Binding WriteAnother}" IsVisible="{Binding IsSent}" />
+            <Button Name="AnotherButton" Classes="ghost primary" Content="{i:Loc Feedback.Another}" Command="{Binding WriteAnother}" IsVisible="{Binding IsSent}" />
             <Button Name="CloseButton" Classes="ghost" Content="{i:Loc Report.Close}" Click="OnClose" IsCancel="True" />
         </StackPanel>
     </Grid>

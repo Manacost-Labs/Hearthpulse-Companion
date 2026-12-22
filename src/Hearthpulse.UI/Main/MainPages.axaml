@@ -108,16 +108,14 @@
         <UniformGrid Rows="1" />
     </ItemsPanelTemplate>
 
-    <!-- Theme picker: each theme is a small window in its own colours - its backdrop and motif, a sidebar whose first
+    <!-- Theme picker: each theme is a small window in its own colours - its backdrop, a sidebar whose first
          item is lit, a page plate with a title line, a button in its accent and a gem of its second accent.
          Same as the WPF ThemeTile. -->
     <DataTemplate x:Key="ThemeTile" x:DataType="m:ThemeChoice">
-        <Border Classes="themeTile" Classes.selected="{Binding Selected}" Width="132" CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}"
+        <Border Classes="themeTile" Classes.selected="{Binding Selected}" Width="131" CornerRadius="{StaticResource RadiusLarge}" Background="{Binding Background}"
                 BorderThickness="1.5" Padding="8,6">
             <StackPanel>
                 <Panel Height="52" ClipToBounds="True">
-                    <Path Data="{Binding Motif}" Stretch="Uniform" Width="70" Height="70" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                          Margin="0,0,-18,-20" Stroke="{Binding Accent}" StrokeThickness="1" Opacity="0.3" />
                     <Grid ColumnDefinitions="26,*">
                         <StackPanel Margin="0,2,6,0">
                             <Border Height="9" CornerRadius="3" Background="{Binding Surface}">

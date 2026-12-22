@@ -12,7 +12,7 @@
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" MaxWidth="720" Margin="24,16,24,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,16,0" Spacing="8">
-                <Button Name="ShareButton" Classes="primary" Content="{i:Loc Growth.Year.Share}" Click="OnShare"
+                <Button Name="ShareButton" Classes="ghost primary" Content="{i:Loc Growth.Year.Share}" Click="OnShare"
                         ToolTip.Tip="{i:Loc Growth.Year.ShareTip}" AutomationProperties.Name="{i:Loc Growth.Year.Share}" />
                 <Button Name="CloseButton" Classes="ghost" Content="{i:Loc Growth.Close}" Click="OnClose" IsCancel="True"
                         AutomationProperties.Name="{i:Loc Growth.Close}" />

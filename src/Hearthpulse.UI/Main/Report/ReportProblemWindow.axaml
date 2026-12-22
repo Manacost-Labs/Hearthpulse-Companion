@@ -65,7 +65,7 @@
         </WrapPanel>
 
         <StackPanel Grid.Row="9" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,24,0,0">
-            <Button Name="SaveButton" Classes="primary" Content="{i:Loc Report.Save}" Click="OnSave" IsDefault="True" IsEnabled="{Binding CanSave}" />
+            <Button Name="SaveButton" Classes="ghost primary" Content="{i:Loc Report.Save}" Click="OnSave" IsDefault="True" IsEnabled="{Binding CanSave}" />
             <Button Name="CloseButton" Classes="ghost" Content="{i:Loc Report.Close}" Click="OnClose" IsCancel="True" />
         </StackPanel>
     </Grid>

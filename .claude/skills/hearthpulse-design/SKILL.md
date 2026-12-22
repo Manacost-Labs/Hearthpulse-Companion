@@ -75,8 +75,8 @@ Consequences:
   hues only for semantic colours.
 - Map tokens to meaning, not to looks: `Positive`/`Negative` for results (`SignBrush` converter), `Tier*` via
   `KeyBrush`, `Rarity*`, the `ManaCost` control for cost gems, `Accent` for the one thing that matters, `Muted` for
-  secondary text the player reads (AA on every surface and preset). `Faint` is below AA: only separators, glyphs, an
-  empty box's placeholder and disabled things. `ReadableTextTests` fails on a bound or localized text painted `Faint`,
+  secondary text the player reads (AA on every surface and preset). `Faint` is below AA: only separators, glyphs
+  and disabled things (an empty box's hint is `Muted`: `TextBox.Tag` in WPF, `PlaceholderText` in Avalonia). `ReadableTextTests` fails on a bound or localized text painted `Faint`,
   directly or through its style (outside `Themes/`).
 - Avalonia has its own engine, `src/Hearthpulse.UI/Infrastructure/ThemeEngine.cs`: it rewrites the brushes of
   Theme.axaml in place through the same `ThemePalette.Map` and fixed prefixes, picked in Settings like WPF

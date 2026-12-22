@@ -135,9 +135,10 @@
                     <TextBlock Text="{Binding TimewarpState}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" TextWrapping="Wrap" />
                 </DockPanel>
             </Border>
-            <TextBlock DockPanel.Dock="Bottom" Text="{Binding TimewarpSource}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" Margin="0,4,0,0"
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding TimewarpSource}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" Margin="0,8,0,0"
                        IsVisible="{Binding TimewarpSource, Converter={StaticResource Truthy}}" />
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <!-- The bar runs in the card's padding, not over the numbers -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-8,0" Padding="0,0,8,0">
                 <ItemsControl ItemsSource="{Binding TimewarpGroups}" ItemTemplate="{StaticResource TimewarpGroupTemplate}" Focusable="False" />
             </ScrollViewer>
         </DockPanel>

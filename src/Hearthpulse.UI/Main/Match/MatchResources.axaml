@@ -68,8 +68,8 @@
                     <Border Margin="7,7,7,34" CornerRadius="26,26,4,4" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" ClipToBounds="True"
                             i:CardArt.Portrait="{Binding CardId}" />
                     <Border Height="22" Margin="2,0,2,14" VerticalAlignment="Bottom" CornerRadius="3" Background="{StaticResource TribePlate}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1">
-                        <TextBlock Text="{Binding Name}" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource StatText}" TextAlignment="Center" TextWrapping="Wrap"
-                                   TextTrimming="CharacterEllipsis" LineHeight="10" MaxLines="2" Margin="2,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Name}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource StatText}" TextAlignment="Center" TextWrapping="WrapWithOverflow"
+                                   TextTrimming="CharacterEllipsis" LineHeight="10" MaxLines="2" Margin="0" VerticalAlignment="Center" />
                     </Border>
                     <Panel Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-5,-5,0,0">
                         <Ellipse Fill="{StaticResource ManaGem}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="1.5" />
@@ -468,7 +468,7 @@
                             Background="{StaticResource Surface4}" BorderThickness="2" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
                     <!-- Health by a heart and armor by a shield, apart: "30 + 15" read as a sum -->
                     <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" Padding="5,1,6,1"
-                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="-40,0,-40,-8" ToolTip.Tip="{Binding HealthTip}"
+                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="-20,0,-20,-8" ToolTip.Tip="{Binding HealthTip}"
                             AutomationProperties.Name="{Binding HealthTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xF02D1;" Classes="icon" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" Margin="0,0,2,0" />
@@ -488,16 +488,16 @@
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                     <Border Classes="pill" Background="{StaticResource SecondaryContainer}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{i:Loc Match.Player.Table.Tavern}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,5,0" />
-                            <TextBlock Text="{Binding Tier}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
+                            <TextBlock Text="{i:Loc Match.Player.Table.Tavern}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding Tier}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                     <Border Classes="pill" Background="{StaticResource AccentContainer}" Margin="8,0,0,0"
                             IsVisible="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).BgTable.Gold, Converter={StaticResource Truthy}}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{i:Loc Match.Player.Table.Gold}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,5,0" />
+                            <TextBlock Text="{i:Loc Match.Player.Table.Gold}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" VerticalAlignment="Center" Margin="0,0,4,0" />
                             <TextBlock Text="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).BgTable.Gold}" FontFamily="{DynamicResource DisplayFont}"
-                                       FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" />
+                                       FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

@@ -360,7 +360,7 @@ public sealed class AdvisorExternalTests : IDisposable
         Assert.False(merged.FromPool);
         Assert.Equal(0, merged.SharedGames);
         Assert.StartsWith("Hearthpulse data · ", advice.MetaSource, StringComparison.Ordinal);
-        Assert.EndsWith(external.Updated.ToString("dd MMM HH:mm", Loc.DateCulture), advice.MetaSource, StringComparison.Ordinal);
+        Assert.EndsWith(external.Updated.ToString("d MMM HH:mm", Loc.DateCulture), advice.MetaSource, StringComparison.Ordinal);
         Assert.DoesNotContain(Loc.Or("Core.BgMeta.PoolName", BattlegroundsMeta.PoolName), advice.MetaSource, StringComparison.Ordinal);
         Assert.DoesNotContain(Loc.P("Core.Bg.SharedGames", 7), advice.MetaSource, StringComparison.Ordinal);
     }

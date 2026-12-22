@@ -149,7 +149,7 @@
                     </Border>
                 </StackPanel>
                 <TextBlock x:Name="TieLine" Grid.Column="1" Text="{Binding OddsTieShare}" Style="{StaticResource Line}" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"
-                           Margin="8,0" />
+                           Margin="4,0" />
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <TextBlock Text="{Binding OddsLossLine}" ToolTip="{Binding OddsDamageLossTip}" Style="{StaticResource Damage}" Foreground="{StaticResource Negative}" />
                     <Border x:Name="TakenCap" Style="{StaticResource Mark}" ToolTip="{Binding OddsNote}" AutomationProperties.Name="{Binding OddsNote}" o:OverlayHit.Interactive="True"

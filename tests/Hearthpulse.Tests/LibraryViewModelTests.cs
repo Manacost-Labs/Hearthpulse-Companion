@@ -339,6 +339,22 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.Equal(string.Empty, vm.MatchPage.Missing);
     }
 
+    /// <summary>A game recorded without the player's BattleTag opens with "You" at its header's own side, not a blank.</summary>
+    [Fact]
+    public async Task A_game_without_the_players_name_opens_with_You()
+    {
+        var start = new DateTime(2026, 10, 28, 17, 0, 0);
+        _history.Add(new GameRecord
+        {
+            Key = "20261028170000||GT_RANKED", StartedAt = start, EndedAt = start.AddMinutes(8), Mode = "Ranked", PlayerClass = "MAGE", Result = "Win", Turns = 9,
+        });
+        var vm = await Open();
+
+        Assert.True(await vm.OpenLibraryCard(vm.Library.Cards.Single(c => c.HistoryKey == "20261028170000||GT_RANKED")));
+
+        Assert.Equal(Loc.T("Match.You"), vm.MatchPage.Header!.Local.Name);
+    }
+
     [Fact]
     public async Task An_import_lands_in_imported_selected_with_a_status()
     {

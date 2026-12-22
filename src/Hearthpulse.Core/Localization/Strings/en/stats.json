@@ -118,7 +118,7 @@
   "Stats.Arena.RunCount": "{0} run|{0} runs",
   "Stats.Arena.Finished": "{0} finished",
   "Stats.Arena.AvgWins": "Avg. wins",
-  "Stats.Arena.PerFinishedRun": "per finished run",
+  "Stats.Arena.PerFinishedRun": "Per finished run",
   "Stats.Arena.BestRun": "Best run",
   "Stats.Arena.Wins": "{0} win|{0} wins",
   "Stats.Arena.InProgress": "{0} · in progress",

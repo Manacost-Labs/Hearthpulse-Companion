@@ -52,6 +52,7 @@ public static class VisualBaseline
             Key = "baseline-bg", StartedAt = new DateTime(2026, 1, 15, 19, 30, 0), EndedAt = new DateTime(2026, 1, 15, 19, 52, 0),
             Mode = "Battlegrounds", GameType = "GT_BATTLEGROUNDS", PlayerName = "Tester", HeroCardId = "TB_BaconShop_HERO_41",
             Result = "Win", Placement = 2, RatingBefore = 6500, RatingAfter = 6560, Turns = 12, TavernTier = 5, Source = "baseline",
+            FinalBoard = BoardShareScene.Game(duos: false, minions: 7).FinalBoard,
         },
         new()
         {

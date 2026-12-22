@@ -20,7 +20,8 @@ internal sealed class TokenArt(Control owner, Func<string, bool> draws)
 
     private bool _undrawn;
 
-    public Bitmap? Of(string cardId)
+    /// <param name="prepare">What to do with art that had to be waited for before the control draws.</param>
+    public Bitmap? Of(string cardId, Func<Bitmap, Task>? prepare = null)
     {
         if (MinionToken.ArtInMemory(cardId) is { } art)
         {
@@ -29,15 +30,20 @@ internal sealed class TokenArt(Control owner, Func<string, bool> draws)
 
         if (_awaiting.Add(cardId))
         {
-            AwaitAsync(cardId).Forget("Token art");
+            AwaitAsync(cardId, prepare).Forget("Token art");
         }
 
         return null;
     }
 
-    private async Task AwaitAsync(string cardId)
+    private async Task AwaitAsync(string cardId, Func<Bitmap, Task>? prepare)
     {
         var art = await MinionToken.ArtArrival(cardId);
+        if (art is not null && prepare is not null && draws(cardId))
+        {
+            await prepare(art);
+        }
+
         _awaiting.Remove(cardId);
         _undrawn |= art is not null && draws(cardId);
         if (_undrawn && _awaiting.Count > 0)

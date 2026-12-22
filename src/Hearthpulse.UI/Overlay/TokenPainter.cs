@@ -122,7 +122,8 @@ internal sealed class TokenPainter(Control owner, Func<string, bool> draws)
     {
         var box = TokenGeometry.PortraitBox(face.Golden);
         var rect = new Rect(box.X, box.Y, box.Width, box.Height);
-        if (!TokenPortraits.TryGet(face.CardId, face.Golden, out var portrait) && _art.Of(face.CardId) is { } art)
+        if (!TokenPortraits.TryGet(face.CardId, face.Golden, out var portrait)
+            && _art.Of(face.CardId, art => TokenPortraits.PrepareAsync(face.CardId, face.Golden, art)) is { } art)
         {
             portrait = TokenPortraits.For(face.CardId, face.Golden, art);
         }

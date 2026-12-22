@@ -16,8 +16,9 @@ namespace Hearthpulse.App.Overlay;
 /// </summary>
 internal sealed class TokenPainter(FrameworkElement owner, Func<string, bool> draws)
 {
-    /// <summary>The numbers drawn so far, built once: a hover redraws seven tokens on the UI thread.</summary>
-    private static readonly Dictionary<(FontFamily Family, string Text), Geometry> Numbers = [];
+    private const double GlyphSize = 100;
+
+    private static readonly Dictionary<(FontFamily Family, char Character), (Geometry Outline, Rect Bounds, double Advance)> Glyphs = [];
 
     private readonly TokenArt _art = new(owner, draws);
 
@@ -107,7 +108,8 @@ internal sealed class TokenPainter(FrameworkElement owner, Func<string, bool> dr
     /// <summary>The composed portrait; while CardArt has no art for the card, the slot in <c>Surface4</c>, and the art asked for.</summary>
     private void DrawPortrait(DrawingContext dc, MinionFace face)
     {
-        if (!TokenPortraits.TryGet(face.CardId, face.Golden, out var portrait) && _art.Of(face.CardId) is { } art)
+        if (!TokenPortraits.TryGet(face.CardId, face.Golden, out var portrait)
+            && _art.Of(face.CardId, art => TokenPortraits.PrepareAsync(face.CardId, face.Golden, art)) is { } art)
         {
             portrait = TokenPortraits.For(face.CardId, face.Golden, art);
         }
@@ -124,52 +126,64 @@ internal sealed class TokenPainter(FrameworkElement owner, Func<string, bool> dr
         dc.Pop();
     }
 
-    internal static Geometry NumberOf(FrameworkElement owner, string text)
+    /// <summary>A number from the outlines of its characters, centred on the glyphs, not the line box, as the game centres its digits.</summary>
+    internal static TokenNumber NumberOf(FrameworkElement owner, string text)
     {
         var family = owner.TryFindResource("DisplayFont") as FontFamily ?? TextFont.Family;
-        if (!Numbers.TryGetValue((family, text), out var glyphs))
+        var pixelsPerDip = VisualTreeHelper.GetDpi(owner).PixelsPerDip;
+        var glyphs = new List<(Geometry Outline, double Left)>(text.Length);
+        var bounds = Rect.Empty;
+        var left = 0.0;
+        foreach (var character in text)
         {
-            // Scrolling History can visit the whole 0..999 range before coming back to the first game.
-            if (Numbers.Count >= 1024)
-            {
-                Numbers.Clear();
-            }
-
-            glyphs = Numbers[(family, text)] = Number(family, text, VisualTreeHelper.GetDpi(owner).PixelsPerDip);
+            var glyph = GlyphOf(family, character, pixelsPerDip);
+            glyphs.Add((glyph.Outline, left));
+            bounds.Union(Rect.Offset(glyph.Bounds, left, 0));
+            left += glyph.Advance;
         }
 
-        return glyphs;
+        var size = TokenGeometry.NumberSize(text) / GlyphSize;
+        return bounds.IsEmpty ? new([], default, size)
+            : new(glyphs, new(bounds.X + (bounds.Width / 2), bounds.Y + (bounds.Height / 2)), Math.Min(size, TokenGeometry.NumberMaxWidth / bounds.Width));
     }
 
     private void DrawNumber(DrawingContext dc, string text, StatTone tone, Pen outline, double zoom, (double X, double Y) centre)
     {
-        var glyphs = NumberOf(owner, text);
-        dc.PushTransform(new MatrixTransform(zoom, 0, 0, zoom, centre.X, centre.Y));
+        var number = NumberOf(owner, text);
+        var scale = zoom * number.Scale;
+        var pen = new Pen(outline.Brush, outline.Thickness / number.Scale) { LineJoin = PenLineJoin.Round };
+        pen.Freeze();
         // Stroke first, then fill on top, so the outline sits outside the glyph instead of eating into it.
-        dc.DrawGeometry(null, outline, glyphs);
-        dc.DrawGeometry(Brush(TokenGeometry.BrushKey(tone)), null, glyphs);
-        dc.Pop();
+        Fill(null, pen);
+        Fill(Brush(TokenGeometry.BrushKey(tone)), null);
+
+        void Fill(Brush? brush, Pen? stroke)
+        {
+            foreach (var (glyph, left) in number.Glyphs)
+            {
+                dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, centre.X + ((left - number.Centre.X) * scale), centre.Y - (number.Centre.Y * scale)));
+                dc.DrawGeometry(brush, stroke, glyph);
+                dc.Pop();
+            }
+        }
     }
 
-    /// <summary>A number's outline centred on the origin: centred on the glyphs, not the line box, as the game centres its digits.</summary>
-    private static Geometry Number(FontFamily family, string text, double pixelsPerDip)
+    /// <summary>
+    /// A character's outline at <see cref="GlyphSize"/>, made once. A path laid out for each number takes WPF 1 ms to make and
+    /// 1 ms to measure, and Home's boards bring ninety of them at once.
+    /// </summary>
+    private static (Geometry Outline, Rect Bounds, double Advance) GlyphOf(FontFamily family, char character, double pixelsPerDip)
     {
-        var number = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), TokenGeometry.NumberSize(text), Brushes.Black, pixelsPerDip);
-        // BuildGeometry can return nested groups. WPF expands those into transformed figures every time
-        // a recycled row sends them to the compositor. Keep the equivalent single path in the number cache.
-        var glyphs = PathGeometry.CreateFromGeometry(number.BuildGeometry(default));
-        var bounds = glyphs.Bounds;
-        if (!bounds.IsEmpty)
+        if (!Glyphs.TryGetValue((family, character), out var glyph))
         {
-            var scale = Math.Min(1, TokenGeometry.NumberMaxWidth / bounds.Width);
-            var place = new TransformGroup();
-            place.Children.Add(new TranslateTransform(-(bounds.Left + (bounds.Width / 2)), -(bounds.Top + (bounds.Height / 2))));
-            place.Children.Add(new ScaleTransform(scale, scale));
-            glyphs.Transform = place;
+            var text = new FormattedText(character.ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), GlyphSize, Brushes.Black, pixelsPerDip);
+            // The parsed form is one stream WPF sends as it is; a path or a group is written out again at every draw.
+            var outline = Frozen(Geometry.Parse(PathGeometry.CreateFromGeometry(text.BuildGeometry(default)).ToString(CultureInfo.InvariantCulture)));
+            glyph = Glyphs[(family, character)] = (outline, outline.Bounds, text.WidthIncludingTrailingWhitespace);
         }
 
-        return Frozen(glyphs);
+        return glyph;
     }
 
     private static T Frozen<T>(T freezable)
@@ -179,3 +193,6 @@ internal sealed class TokenPainter(FrameworkElement owner, Func<string, bool> dr
         return freezable;
     }
 }
+
+/// <summary>A number ready to draw: its characters' outlines with their left edges, the point to centre and the scale.</summary>
+internal readonly record struct TokenNumber(IReadOnlyList<(Geometry Outline, double Left)> Glyphs, Point Centre, double Scale);

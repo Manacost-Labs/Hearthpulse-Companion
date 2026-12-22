@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Hearthpulse.App.Controls;
 
@@ -26,6 +27,7 @@ public abstract class HoverStrip : FrameworkElement
     /// <summary>Holds the hovered item's place for the preview; made on the first hover.</summary>
     private FrameworkElement? _spot;
     private int _hovered = -1;
+    private bool _shown;
 
     protected HoverStrip() => RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
 
@@ -66,6 +68,14 @@ public abstract class HoverStrip : FrameworkElement
 
         // The whole row takes the pointer, not only what is painted.
         drawingContext.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
+        if (!_shown)
+        {
+            // Home brings a dozen rows at once, 10-20 ms each to draw for the first time: the page comes first, then row by row.
+            _shown = true;
+            _ = Dispatcher.InvokeAsync(InvalidateVisual, DispatcherPriority.Background);
+            return;
+        }
+
         var scale = layout.ScaleIn(ActualWidth);
         for (var i = 0; i < layout.Count; i++)
         {

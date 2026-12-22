@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Hearthpulse.App.Infrastructure;
 
 namespace Hearthpulse.App.Overlay;
 
@@ -20,6 +21,7 @@ internal static class TokenPortraits
 
     private static readonly Dictionary<(string CardId, bool Golden), LinkedListNode<((string CardId, bool Golden) Key, Drawing Portrait)>> Index = [];
     private static readonly LinkedList<((string CardId, bool Golden) Key, Drawing Portrait)> Used = new();
+    private static readonly byte[]?[] MaskAlpha = new byte[]?[2];
     private static readonly Brush[] Masks = [MaskOver(golden: false), MaskOver(golden: true)];
 
     /// <summary>Portraits composed so far (tests).</summary>
@@ -56,6 +58,28 @@ internal static class TokenPortraits
         }
 
         portrait = Compose(art, golden);
+        Keep(cardId, golden, portrait);
+        return portrait;
+    }
+
+    /// <summary>Composes the portrait on a worker thread, for the draw that comes next.</summary>
+    public static async Task PrepareAsync(string cardId, bool golden, ImageSource art)
+    {
+        if (Index.ContainsKey((cardId, golden)))
+        {
+            return;
+        }
+
+        var portrait = await Task.Run(() => Compose(art, golden));
+        if (!Index.ContainsKey((cardId, golden)))
+        {
+            Keep(cardId, golden, portrait);
+        }
+    }
+
+    private static void Keep(string cardId, bool golden, Drawing portrait)
+    {
+        Builds++;
         Index[(cardId, golden)] = Used.AddFirst(((cardId, golden), portrait));
         if (Index.Count > Capacity)
         {
@@ -63,8 +87,6 @@ internal static class TokenPortraits
             Used.RemoveLast();
             Index.Remove(oldest.Value.Key);
         }
-
-        return portrait;
     }
 
     internal static void Clear()
@@ -74,37 +96,39 @@ internal static class TokenPortraits
         Builds = 0;
     }
 
+    /// <summary>
+    /// Plain pixels, not a RenderTargetBitmap: each of those waits for the render thread, and Home asks for dozens at once.
+    /// </summary>
     private static Drawing Compose(ImageSource art, bool golden)
     {
+        var bitmap = (BitmapSource)art;
         var box = TokenGeometry.PortraitBox(golden);
         var width = (int)Math.Ceiling(box.Width * PixelsPerUnit);
         var height = (int)Math.Ceiling(box.Height * PixelsPerUnit);
-        var source = TokenGeometry.ArtSource(art.Width, art.Height, golden);
-        var fill = new ImageBrush(art)
+        var source = TokenGeometry.ArtSource(bitmap.PixelWidth, bitmap.PixelHeight, golden);
+        var pixels = PixelScaler.Scale(bitmap, new Rect(source.X, source.Y, source.Width, source.Height), width, height);
+        var mask = MaskAlpha[golden ? 1 : 0] ??= AlphaOf(golden, box, width, height);
+        for (var i = 0; i < pixels.Length; i++)
         {
-            ViewboxUnits = BrushMappingMode.Absolute,
-            Viewbox = new Rect(source.X, source.Y, source.Width, source.Height),
-            Stretch = Stretch.Fill,
-        };
-        var visual = new DrawingVisual();
-        RenderOptions.SetBitmapScalingMode(visual, BitmapScalingMode.HighQuality);
-        using (var dc = visual.RenderOpen())
-        {
-            dc.PushOpacityMask(MaskOf(golden));
-            dc.DrawRectangle(fill, null, new Rect(0, 0, width, height));
-            dc.Pop();
+            pixels[i] = (byte)(((pixels[i] * mask[i >> 2]) + 127) / 255);
         }
 
-        var composed = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-        composed.Render(visual);
+        var composed = BitmapSource.Create(width, height, 96, 96, PixelFormats.Pbgra32, null, pixels, width * 4);
         composed.Freeze();
         // Drawn on the token with the default filter: the high-quality one softened the art at the overlay's scale 0.7.
         var portrait = new DrawingGroup();
         RenderOptions.SetBitmapScalingMode(portrait, BitmapScalingMode.Linear);
         portrait.Children.Add(new ImageDrawing(composed, new Rect(box.X, box.Y, box.Width, box.Height)));
         portrait.Freeze();
-        Builds++;
         return portrait;
+    }
+
+    private static byte[] AlphaOf(bool golden, TokenBox box, int width, int height)
+    {
+        var mask = (BitmapSource)TokenEffects.PortraitMask(golden);
+        var perUnit = mask.PixelWidth / TokenGeometry.Width;
+        var pixels = PixelScaler.Scale(mask, new Rect(box.X * perUnit, box.Y * perUnit, box.Width * perUnit, box.Height * perUnit), width, height);
+        return [.. Enumerable.Range(0, width * height).Select(i => pixels[(i * 4) + 3])];
     }
 
     private static ImageBrush MaskOver(bool golden)

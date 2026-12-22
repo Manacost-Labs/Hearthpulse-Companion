@@ -316,8 +316,10 @@ public sealed partial class MainViewModel : Observable
             var bgGames = recent.Where(g => g.Mode == mode && g.Placement > 0).ToList();
             var homeMode = recent.FirstOrDefault(g => g.IsBattlegrounds)?.Mode ?? "Battlegrounds";
             var rating = _history.RatingHistory(mode, HomeBand.RatingGames);
-            // The played cards of Home's few games; the list columns leave them out.
-            var home = _history.WithCards(recent.Take(HomeGames.Shown).ToList());
+            // The played cards of Home's few games, which the list columns leave out; a Battlegrounds game shows its board.
+            var home = recent.Take(HomeGames.Shown).ToList();
+            var played = _history.WithCards(home.Where(g => !g.IsBattlegrounds).ToList()).ToDictionary(g => g.Key, StringComparer.Ordinal);
+            home = home.Select(g => played.GetValueOrDefault(g.Key, g)).ToList();
             return (
                 Recent: recent,
                 Home: HomeGames.Of(recent, home, cards, DateTime.Today),

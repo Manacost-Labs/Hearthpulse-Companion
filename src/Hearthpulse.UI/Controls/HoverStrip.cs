@@ -3,6 +3,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.Media.Imaging;
 
 namespace Hearthpulse.UI.Controls;
@@ -24,6 +25,7 @@ public abstract class HoverStrip : Control
     /// <summary>Holds the hovered item's place for the preview; made on the first hover.</summary>
     private Control? _spot;
     private int _hovered = -1;
+    private bool _shown;
 
     static HoverStrip()
     {
@@ -70,6 +72,14 @@ public abstract class HoverStrip : Control
 
         // The whole row takes the pointer, not only what is painted.
         context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+        if (!_shown)
+        {
+            // Home brings a dozen rows at once, 10-20 ms each to draw for the first time: the page comes first, then row by row.
+            _shown = true;
+            Dispatcher.UIThread.Post(InvalidateVisual, DispatcherPriority.Background);
+            return;
+        }
+
         var scale = layout.ScaleIn(Bounds.Width);
         for (var i = 0; i < layout.Count; i++)
         {

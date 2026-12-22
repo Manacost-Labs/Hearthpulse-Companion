@@ -101,7 +101,7 @@ public sealed class CardImageFiles
         if (kind is ArtKind.Tile or ArtKind.Portrait or ArtKind.Splash || locale == "ruRU")
         {
             var cards = await catalogue.GetAsync(http).ConfigureAwait(false);
-            if (cards is not null && cards.TryGetValue(cardId, out var media))
+            if (cards?.Get(cardId) is { } media)
             {
                 var folder = Path.Combine(imagesFolder, "manacost", maxPoolFiles.HasValue ? "pool" : kind.ToString().ToLowerInvariant());
                 foreach (var url in ManacostUrls(media, kind))

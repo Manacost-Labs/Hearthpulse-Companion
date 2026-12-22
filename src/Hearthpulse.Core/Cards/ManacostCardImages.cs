@@ -17,18 +17,18 @@ internal sealed class ManacostCardImages(string cacheFile)
     private static readonly JsonSerializerOptions CacheJson = new() { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
     private readonly Lock _gate = new();
-    private Dictionary<string, Media>? _cards;
-    private Task<Dictionary<string, Media>?>? _loading;
+    private ManacostImageTable? _cards;
+    private Task<ManacostImageTable?>? _loading;
     private DateTime _nextRefresh;
     private bool _readDisk;
 
-    internal Task<Dictionary<string, Media>?> GetAsync(HttpClient? http)
+    internal Task<ManacostImageTable?> GetAsync(HttpClient? http)
     {
         lock (_gate)
         {
             if (_loading is { IsCompleted: false } loading)
             {
-                return _cards is null ? loading : Task.FromResult<Dictionary<string, Media>?>(_cards);
+                return _cards is null ? loading : Task.FromResult<ManacostImageTable?>(_cards);
             }
 
             if (DateTime.UtcNow < _nextRefresh || _readDisk && (http is null || Isolation.On))
@@ -37,11 +37,11 @@ internal sealed class ManacostCardImages(string cacheFile)
             }
 
             _loading = Task.Run(() => RefreshAsync(http));
-            return _cards is null ? _loading : Task.FromResult<Dictionary<string, Media>?>(_cards);
+            return _cards is null ? _loading : Task.FromResult<ManacostImageTable?>(_cards);
         }
     }
 
-    private async Task<Dictionary<string, Media>?> RefreshAsync(HttpClient? http)
+    private async Task<ManacostImageTable?> RefreshAsync(HttpClient? http)
     {
         var saved = _cards;
         var expires = DateTime.MinValue;
@@ -50,7 +50,9 @@ internal sealed class ManacostCardImages(string cacheFile)
             if (saved is null && File.Exists(cacheFile))
             {
                 using var stream = File.OpenRead(cacheFile);
-                saved = await JsonSerializer.DeserializeAsync<Dictionary<string, Media>>(stream).ConfigureAwait(false);
+                saved = await JsonSerializer.DeserializeAsync<Dictionary<string, Media>>(stream).ConfigureAwait(false) is { } cards
+                    ? new ManacostImageTable(cards)
+                    : null;
                 expires = File.GetLastWriteTimeUtc(cacheFile) + MaxAge;
             }
         }
@@ -69,9 +71,10 @@ internal sealed class ManacostCardImages(string cacheFile)
         {
             try
             {
-                saved = await DownloadAsync(http).ConfigureAwait(false);
+                var cards = await DownloadAsync(http).ConfigureAwait(false);
+                saved = new ManacostImageTable(cards);
                 expires = DateTime.UtcNow + MaxAge;
-                await SaveAsync(saved).ConfigureAwait(false);
+                await SaveAsync(cards).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException
                 or UnauthorizedAccessException or JsonException or InvalidOperationException)

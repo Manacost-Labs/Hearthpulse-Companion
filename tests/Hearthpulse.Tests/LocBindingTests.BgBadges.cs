@@ -277,7 +277,7 @@ public sealed partial class LocBindingTests
             {
                 Assert.Equal((88.0, 120.0), (token.Bounds.Width, token.Bounds.Height));
                 Assert.Equal(new Rect(0, 0, 88, 120), Box(token, "Art"));
-                Assert.Equal(["TauntShield", "StealthMist", "GoldenFrame", "RebornRing", "ShieldBubble", "WindGusts", "PoisonVial"], Shown(token));
+                Assert.Equal(["TauntShield", "GoldenFrame", "StealthMist", "WindGusts", "ShieldBubble", "RebornRing", "PoisonVial"], Shown(token));
             });
             Assert.Equal((1_234_567, int.MaxValue, true), (Face(tokens[0]).Attack, Face(tokens[0]).Health, Face(tokens[0]).Golden));
 

@@ -34,6 +34,9 @@ public sealed class Card
 
     public IReadOnlyList<string> Races { get; init; } = Array.Empty<string>();
 
+    /// <summary>AUTO_ATTACK in referencedTags suppresses the sleep marker on the replay board.</summary>
+    public bool ReferencesAutoAttack { get; init; }
+
     public IReadOnlyList<string> Mechanics { get; init; } = Array.Empty<string>();
 
     /// <summary>Death Knight rune types in the card's cost (BLOOD, FROST, UNHOLY; HearthstoneJSON <c>runeCost</c>); empty for other cards.</summary>

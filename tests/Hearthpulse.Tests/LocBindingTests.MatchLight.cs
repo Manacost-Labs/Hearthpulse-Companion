@@ -209,8 +209,9 @@ public sealed partial class LocBindingTests
             var cards = lists.SelectMany(Containers).ToList();
             Assert.Equal(sides.Sum(s => s.Board.Count + s.Hand.Count + s.Secrets.Count), cards.Count);
             var targetRow = cards.Single(c => ReferenceEquals(c.DataContext, target));
-            string Text(int value) => value.ToString(System.Globalization.CultureInfo.CurrentCulture);
-            Assert.Contains(Text(health), targetRow.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text));
+            var token = Assert.Single(targetRow.GetVisualDescendants().OfType<Hearthpulse.UI.Overlay.MinionToken>());
+            Assert.True(token.IsEffectivelyVisible);
+            Assert.Equal(health, token.Face!.Health);
             var rows = BuiltFeedRows(feed);
             var current = model.FeedCurrentIndex;
 
@@ -220,9 +221,10 @@ public sealed partial class LocBindingTests
             // The table: every card's container is the same object, the health shown is the new one.
             Assert.Equal(cards, Lists().SelectMany(Containers), ReferenceEqualityComparer.Instance);
             Assert.Equal(health - 1, target.Health);
-            var shown = targetRow.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToList();
-            Assert.Contains(Text(health - 1), shown);
-            Assert.DoesNotContain(Text(health), shown);
+            Assert.Same(token, Assert.Single(targetRow.GetVisualDescendants().OfType<Hearthpulse.UI.Overlay.MinionToken>()));
+            Assert.True(token.IsEffectivelyVisible);
+            Assert.Equal(health - 1, token.Face!.Health);
+            Assert.True(token.Face.Damaged);
 
             // The feed: the mark went to the next row; the rows built before are the same containers on the same rows.
             Assert.Equal(current + 1, model.FeedCurrentIndex);

@@ -24,44 +24,15 @@
         </Border>
     </ControlTemplate>
 
-    <!-- A minion or location on the board: the full card render, the current attack and health over the printed
-         ones, a divine shield halo; the full card shows on hover. Plan R2 (styles Panel.mark.*, by the table's
-         attack / mine classes): the step's actor glows in a frame of its side's colour (a sword badge when it
-         attacks), an attack target is framed in Negative, a play's target dashed; the health it gained or lost on
-         the step sits over the art; one that died on the step fades under a skull. MatchArrowLayer draws the arrow. -->
+    <!-- Keep the arrow anchor, targeting rings and step badges on the cell when the token fades on death. -->
     <DataTemplate x:Key="Minion" x:DataType="mt:MatchCardItem">
-        <StackPanel Width="86" Margin="2,0" ToolTip.Tip="{Binding Tooltip}">
+        <StackPanel Width="86" Margin="2,0" AutomationProperties.Name="{Binding Tooltip}" ToolTip.Tip="{Binding Tooltip}">
             <Panel Classes="mark" Classes.acting="{Binding Acting}" Classes.targeted="{Binding Targeted}" Classes.dying="{Binding Dying}" Height="129" Background="Transparent"
                    c:CardPreview.CardId="{Binding CardId}" mt:MatchArrowLayer.Ref="{Binding Ref}" mt:MatchArrowLayer.Anchor="Minion">
                 <Ellipse Classes="halo" Margin="-6,-2,-6,10" Fill="{StaticResource Glow}" />
-                <!-- An original token drawn here (not the game's art): the card's portrait in an oval frame, Taunt as a
-                     shield behind it, Divine Shield as a ring around it, attack and health on round gems under it -->
                 <Panel Classes="body">
-                    <Path Width="82" Height="114" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,2,0,0" Stretch="Fill"
-                          Data="M41,0 L82,13 L80,68 Q74,100 41,116 Q8,100 2,68 L0,13 Z" Fill="{StaticResource Surface4}" Stroke="{StaticResource KeywordTaunt}" StrokeThickness="2.5"
-                          IsVisible="{Binding Taunt}" />
-                    <Ellipse Width="80" Height="104" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,5,0,0" Stroke="{StaticResource KeywordShield}" StrokeThickness="3.5"
-                             Fill="{StaticResource Decor}" Opacity="0.9" IsVisible="{Binding DivineShield}" />
-                    <Panel Width="70" Height="94" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0">
-                        <Ellipse Fill="{StaticResource Surface4}" />
-                        <TextBlock Text="{Binding Name}" Classes="caption" FontSize="10.5" TextWrapping="Wrap" TextAlignment="Center" Margin="8" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Border Background="{StaticResource Surface4}" i:CardArt.Portrait="{Binding CardId}">
-                            <Border.Clip>
-                                <EllipseGeometry Rect="0,0,70,94" />
-                            </Border.Clip>
-                        </Border>
-                        <Ellipse Classes="rim" Classes.golden="{Binding Golden}" />
-                        <Ellipse Margin="3" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="1" Opacity="0.6" />
-                    </Panel>
-                    <Panel Width="30" Height="30" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,90,0,0" IsVisible="{Binding ShowStats}">
-                        <Ellipse Fill="{StaticResource PoolStatAttackBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="2" />
-                        <TextBlock Classes="gem" Text="{Binding Attack}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Panel>
-                    <Panel Width="30" Height="30" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,90,4,0" IsVisible="{Binding ShowStats}">
-                        <Ellipse Classes="hpGem" Classes.damaged="{Binding Damaged}" StrokeThickness="2" />
-                        <TextBlock Classes="gem hp" Classes.damaged="{Binding Damaged}" Text="{Binding Health}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="15"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Panel>
+                    <o:MinionToken Face="{Binding Face}" Height="117" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <ContentControl Template="{StaticResource CardBack}" Margin="6,10" IsVisible="{Binding CardBack}" />
                 </Panel>
                 <Border Classes="frame act" Margin="-2,3,-2,-1" CornerRadius="40" BorderThickness="2.5" ToolTip.Tip="{i:Loc Match.Mark.Actor}" />
                 <Border Classes="frame hit" Margin="-2,3,-2,-1" CornerRadius="40" BorderThickness="3" ToolTip.Tip="{i:Loc Match.Mark.AttackTarget}" />

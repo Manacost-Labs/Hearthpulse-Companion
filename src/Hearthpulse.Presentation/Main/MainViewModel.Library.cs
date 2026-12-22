@@ -91,9 +91,13 @@ public sealed partial class MainViewModel
         var read = await Task.Run(() =>
         {
             var saved = files.SavedNames();
-            var headers = cards.Select(c => c.FileName is { } name
-                ? files.Header(ReplayShelf.Recent, name) ?? (saved.Contains(name) ? files.Header(ReplayShelf.Saved, name) : null)
-                : null).ToList();
+            var headers = cards.Select(c =>
+            {
+                var header = c.FileName is { } name
+                    ? files.Header(ReplayShelf.Recent, name) ?? (saved.Contains(name) ? files.Header(ReplayShelf.Saved, name) : null)
+                    : null;
+                return (HasReplay: header is not null, Summary: WithHistoryBoard(header?.Summary, c.Game));
+            }).ToList();
             PruneBookmarks(files);
             uploads.All();
             return (Saved: saved, Headers: headers, Imported: files.Imported.Names().Count);
@@ -108,9 +112,9 @@ public sealed partial class MainViewModel
         {
             var card = cards[i];
             card.Starred = card.FileName is { } name && read.Saved.Contains(name);
-            card.HasReplay = read.Headers[i] is not null;
+            card.HasReplay = read.Headers[i].HasReplay;
             card.SiteUrl = SiteUrlOf(links, card);
-            if (read.Headers[i]?.Summary is { } summary)
+            if (read.Headers[i].Summary is { } summary)
             {
                 ApplySummary(card, summary);
             }
@@ -174,7 +178,7 @@ public sealed partial class MainViewModel
             var card = LibraryCardOf(game, shelf, name, row?.Key);
             card.Starred = read.Saved.Contains(name);
             card.SiteUrl = SiteUrlOf(links, card);
-            if (header?.Summary is { } summary)
+            if (WithHistoryBoard(header?.Summary, row) is { } summary)
             {
                 ApplySummary(card, summary);
             }
@@ -295,6 +299,20 @@ public sealed partial class MainViewModel
     private static string SortKeyOf(GameRecord g, string? fileName) =>
         g.StartedAt != DateTime.MinValue ? g.StartedAt.ToString("yyyyMMddHHmmss", System.Globalization.CultureInfo.InvariantCulture) : fileName ?? string.Empty;
 
+    // A replay can expire while its History row still holds the final board. Keep any chips from the header.
+    private static ReplaySummary? WithHistoryBoard(ReplaySummary? summary, GameRecord? game)
+    {
+        if (summary?.FinalBoard.Count > 0 || game is not { IsBattlegrounds: true, FinalBoard.Length: > 0 })
+        {
+            return summary;
+        }
+
+        var board = BattlegroundsStats.FinalBoard(game).Take(BoardSize)
+            .Select(m => new ReplayBgMinion(m.CardId, m.Attack, m.Health, m.Golden, Core.Battlegrounds.MinionFaces.TagsOf(m.Marks)))
+            .ToList();
+        return board.Count == 0 ? summary : (summary ?? new ReplaySummary()) with { FinalBoard = board };
+    }
+
     /// <summary>A Battlegrounds card's parts from its replay's summary: hero powers and trinkets, the final board.</summary>
     private void ApplySummary(LibraryCard card, ReplaySummary summary)
     {
@@ -309,20 +327,21 @@ public sealed partial class MainViewModel
             summary.FinalBoard.Select(m =>
             {
                 var stats = $"{m.Attack}/{m.Health}";
+                var marks = Core.Battlegrounds.MinionFaces.MarksOf(m.Keywords);
+                var face = Core.Battlegrounds.MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, marks);
                 var tip = string.Join(" · ", new[] { cards.NameOf(m.CardId), stats }
                     .Concat(m.Golden ? [Loc.T("Match.Round.Golden")] : [])
-                    .Concat(m.Keywords.Select(Keyword)));
-                var marks = Core.Battlegrounds.MinionFaces.MarksOf(m.Keywords);
+                    .Concat(m.Keywords.Select(Keyword).Union(face.Decorations(), StringComparer.Ordinal)));
                 return new LibraryMinion(m.CardId, stats, m.Golden, marks.HasFlag(Core.Battlegrounds.FaceMarks.Taunt), marks.HasFlag(Core.Battlegrounds.FaceMarks.DivineShield), tip, m.Attack, m.Health)
                 {
-                    Face = Core.Battlegrounds.MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, marks),
+                    Face = face,
                 };
             }).ToList());
     }
 
     /// <summary>A keyword as the match page names it; Venomous has its own Battlegrounds string.</summary>
     private static string Keyword(string keyword) =>
-        keyword == "VENOMOUS" ? Loc.T("Match.Bg.Keyword.Venomous") : Loc.Or("Match.Keyword." + keyword, keyword);
+        keyword == "ELUSIVE" ? Loc.T("Pool.Mechanic.ELUSIVE") : keyword == "VENOMOUS" ? Loc.T("Match.Bg.Keyword.Venomous") : Loc.Or("Match.Keyword." + keyword, keyword);
 
     /// <summary>Opens a card's match page: by its History row when it has one, else from its file. True when the page opened.</summary>
     internal Task<bool> OpenLibraryCard(LibraryCard card) =>

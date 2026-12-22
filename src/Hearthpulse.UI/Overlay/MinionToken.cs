@@ -13,7 +13,7 @@ using Hearthpulse.UI.Infrastructure;
 namespace Hearthpulse.UI.Overlay;
 
 /// <summary>
-/// A Battlegrounds minion as the game draws it on the board: every part of <see cref="TokenGeometry.PartsOf"/>, Taunt's
+/// A minion as the game draws it on the board: every part of <see cref="TokenGeometry.PartsOf"/>, Taunt's
 /// shield and the portrait included, in units of the 88 x 120 cell scaled to the control's height (any size of that
 /// aspect). The portrait comes composed from <see cref="TokenPortraits"/>; until CardArt has the art the slot is
 /// <c>Surface4</c>, and the token draws again when it arrives. The numbers use the display font, not the game's licensed
@@ -24,8 +24,6 @@ public sealed class MinionToken : Control
 {
     public static readonly StyledProperty<MinionFace?> FaceProperty = AvaloniaProperty.Register<MinionToken, MinionFace?>(nameof(Face));
 
-    private static readonly Geometry Gust = Geometry.Parse(TokenGeometry.WindGust);
-    private static readonly Geometry Streak = Geometry.Parse(TokenGeometry.WindStreak);
     private static readonly RenderOptions Sharp = new() { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality };
 
     /// <summary>The numbers drawn so far, built once: a hover redraws seven tokens on the UI thread.</summary>
@@ -65,7 +63,7 @@ public sealed class MinionToken : Control
 
         var scale = Bounds.Height / TokenGeometry.Height;
         using var place = context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation((Bounds.Width - (TokenGeometry.Width * scale)) / 2, 0));
-        var outline = new ImmutablePen(Find<IBrush>(TokenGeometry.OutlineKey)?.ToImmutable() ?? Brushes.Transparent, TokenGeometry.NumberOutlineAt(scale), lineJoin: PenLineJoin.Round);
+        var outline = new ImmutablePen(Find<IBrush>(TokenGeometry.OutlineKey)?.ToImmutable() ?? Brushes.Transparent, TokenGeometry.NumberOutlineAt(scale) / TokenGeometry.NumberZoom(Bounds.Height), lineJoin: PenLineJoin.Round);
         foreach (var part in TokenGeometry.PartsOf(face))
         {
             switch (part)
@@ -92,11 +90,28 @@ public sealed class MinionToken : Control
                     Draw(context, TokenEffects.DivineShield, TokenGeometry.Cell);
                     break;
                 case TokenPart.WindGusts:
-                    DrawWind(context, Gust);
+                    Draw(context, TokenEffects.Wind, TokenGeometry.Cell);
                     break;
                 case TokenPart.MegaGusts:
-                    DrawWind(context, Gust);
-                    DrawWind(context, Streak);
+                    Draw(context, TokenEffects.MegaWind, TokenGeometry.Cell);
+                    break;
+                case TokenPart.LegendaryDragon:
+                    Draw(context, face.Golden ? TokenEffects.GoldenDragon : TokenEffects.Dragon, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Frozen:
+                    Draw(context, TokenEffects.Frozen, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Immune:
+                    Draw(context, TokenEffects.Immune, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Silenced:
+                    Draw(context, TokenEffects.Silenced, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Elusive:
+                    Draw(context, TokenEffects.Elusive, TokenGeometry.Cell);
+                    break;
+                case TokenPart.Trigger:
+                    Draw(context, TokenEffects.Trigger, TokenGeometry.Trigger);
                     break;
                 case TokenPart.DeathrattleMark:
                     Draw(context, TokenEffects.Deathrattle, TokenGeometry.Deathrattle);
@@ -105,11 +120,11 @@ public sealed class MinionToken : Control
                     Draw(context, TokenEffects.Tier(face.Tier), TokenGeometry.Tier);
                     break;
                 case TokenPart.AttackGem:
-                    Draw(context, TokenEffects.Attack, TokenGeometry.Attack);
+                    Draw(context, TokenEffects.Attack, TokenGeometry.GemAt(TokenGeometry.Attack, TokenGeometry.AttackNumber, Bounds.Height));
                     DrawNumber(context, StatNumber.Short(face.Attack), face.AttackTone, outline, TokenGeometry.AttackNumber);
                     break;
                 case TokenPart.HealthDrop:
-                    Draw(context, TokenEffects.Health, TokenGeometry.Health);
+                    Draw(context, TokenEffects.Health, TokenGeometry.GemAt(TokenGeometry.Health, TokenGeometry.HealthNumber, Bounds.Height));
                     DrawNumber(context, StatNumber.Short(face.Health), face.HealthTone, outline, TokenGeometry.HealthNumber);
                     break;
                 case TokenPart.PoisonVial or TokenPart.VenomVial:
@@ -151,9 +166,13 @@ public sealed class MinionToken : Control
             return;
         }
 
-        using (context.PushOpacityMask(TokenPortraits.MaskOf(face.Golden), rect))
+        // Keep the mask relative to (0, 0), as in TokenPortraits.Compose. On a scaled export the
+        // immediate renderer offsets a non-zero mask and loses the token transform on the next number.
+        var slot = new Rect(rect.Size);
+        using (context.PushTransform(Matrix.CreateTranslation(rect.X, rect.Y)))
+        using (context.PushOpacityMask(TokenPortraits.MaskOf(face.Golden), slot))
         {
-            context.FillRectangle(Find<IBrush>("Surface4") ?? Brushes.Transparent, rect);
+            context.FillRectangle(Find<IBrush>("Surface4") ?? Brushes.Transparent, slot);
         }
 
         if (_awaiting != face.CardId)
@@ -178,23 +197,6 @@ public sealed class MinionToken : Control
         }
     }
 
-    /// <summary>A gust on a faint halo of its own colour, with an Ink edge, so it reads over any portrait.</summary>
-    private void DrawWind(DrawingContext context, Geometry wind)
-    {
-        var air = Find<IBrush>("KeywordWindfury") ?? Brushes.Transparent;
-        var edge = Find<IBrush>("Ink") ?? Brushes.Transparent;
-        using (context.PushOpacity(0.35))
-        {
-            context.DrawGeometry(null, new Pen(air, 3.2, lineJoin: PenLineJoin.Round), wind);
-        }
-
-        // Air, not a blade: a little of the portrait shows through, the edge thin.
-        using (context.PushOpacity(0.8))
-        {
-            context.DrawGeometry(air, new Pen(edge, 0.8, lineJoin: PenLineJoin.Round), wind);
-        }
-    }
-
     /// <summary>
     /// Builds the numbers of <paramref name="faces"/> ahead of the first draw (a hidden panel calls it): the first drawn
     /// number also loads the font face, a few milliseconds of the first hover otherwise.
@@ -215,7 +217,8 @@ public sealed class MinionToken : Control
         var family = owner.TryFindResource("DisplayFont", owner.ActualThemeVariant, out var value) && value is FontFamily font ? font : FontFamily.Default;
         if (!Numbers.TryGetValue((family, text), out var glyphs))
         {
-            if (Numbers.Count >= 512)
+            // Scrolling History can visit the whole 0..999 range before coming back to the first game.
+            if (Numbers.Count >= 1024)
             {
                 Numbers.Clear();
             }
@@ -233,7 +236,8 @@ public sealed class MinionToken : Control
             return;
         }
 
-        using (context.PushTransform(Matrix.CreateTranslation(centre.X, centre.Y)))
+        var zoom = TokenGeometry.NumberZoom(Bounds.Height);
+        using (context.PushTransform(new Matrix(zoom, 0, 0, zoom, centre.X, centre.Y)))
         {
             // Stroke first, then fill on top, so the outline sits outside the glyph instead of eating into it.
             context.DrawGeometry(null, outline, glyphs);

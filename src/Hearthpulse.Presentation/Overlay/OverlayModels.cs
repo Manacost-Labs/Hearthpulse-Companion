@@ -166,7 +166,7 @@ public sealed record LobbyMinion(string CardId, string Name, int Attack, int Hea
         Golden ? Hearthpulse.Core.Localization.Loc.F("Overlay.BgLeaderboard.Golden", Name) : Name,
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Attack}/{Health}"),
     }.Concat(Keywords.Select(k => BgIconSet.Name("keyword", k)))
-     .Concat(Face.Has(Hearthpulse.Core.Battlegrounds.FaceMarks.Deathrattle) ? [Hearthpulse.Core.Localization.Loc.T("Match.Keyword.DEATHRATTLE")] : []));
+     .Concat(Face.Decorations()));
 
     private bool Has(string keyword) => Keywords.Contains(keyword, StringComparer.Ordinal);
 }

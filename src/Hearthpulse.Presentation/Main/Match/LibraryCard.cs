@@ -59,7 +59,7 @@ public sealed record LibrarySummary(
     /// <summary>Chips shown before the rest goes into "+N".</summary>
     public const int Shown = 3;
 
-    /// <summary>A minion of the board in the views: 52 wide (its portrait over its attack and health badges) and 1 apart.</summary>
+    /// <summary>A minion of the board in the views: each 64-high token has a 52-wide cell and a gap of 1.</summary>
     public const double MinionRoom = 53;
 
     /// <summary>The board's "+N" pill ("+6" at 11 px with the pill's padding) and the gap before it.</summary>

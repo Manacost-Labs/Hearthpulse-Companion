@@ -40,6 +40,8 @@ internal static class Program
           diskrest  what the watcher and the tracker write with the game closed, --rounds minutes
           diskrefresh   what a start writes when every cached answer is stale (network), again with the same answers, and
                     with fresh copies
+          historywheel   scroll Battlegrounds History down and up by 48 px in WPF and headless Avalonia
+                         (--games 300 --rounds 3, seven cached portraits a row, HP_BENCH_UI=wpf|ava for one UI)
           history   history store and My Stats queries on 1 000 / 5 000 (/ --games) synthetic games; one more saved game and
                     an imported game's match against them, wall and CPU (HP_BENCH_HISTORY_KEEP=1: the filled histories kept in
                     the temp folder and reused by the next run)
@@ -139,6 +141,9 @@ internal static class Program
                 return CaptureBench.Run(options);
             case "overlay":
                 WpfBench.Overlay(options);
+                break;
+            case "historywheel":
+                HistoryWheelBench.Run(options);
                 break;
             case "popup":
                 PopupBench.Run(options);

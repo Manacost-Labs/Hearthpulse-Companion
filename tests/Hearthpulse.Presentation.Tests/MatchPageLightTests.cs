@@ -166,7 +166,9 @@ public sealed class MatchPageLightTests
         var cards = lists.SelectMany(Containers).ToList();
         Assert.Equal(new[] { model.Table.Top, model.Table.Bottom }.Sum(s => s.Board.Count + s.Hand.Count + s.Secrets.Count), cards.Count);
         var targetRow = cards.Single(c => ReferenceEquals(c.DataContext, target));
-        Assert.Contains(Descendants(targetRow).OfType<TextBlock>(), t => t.Name == "Hp" && t.Text == health.ToString(System.Globalization.CultureInfo.CurrentCulture));
+        var token = Assert.Single(Descendants(targetRow).OfType<Hearthpulse.App.Overlay.MinionToken>());
+        Assert.True(token.IsVisible);
+        Assert.Equal(health, token.Face!.Health);
         var rows = Built(feed);
         var current = model.FeedCurrentIndex;
 
@@ -176,7 +178,10 @@ public sealed class MatchPageLightTests
         // The table: every card's container is the same object, the health shown is the new one.
         Assert.Equal(cards, lists.SelectMany(Containers), ReferenceEqualityComparer.Instance);
         Assert.Equal(health - 1, target.Health);
-        Assert.Contains(Descendants(targetRow).OfType<TextBlock>(), t => t.Name == "Hp" && t.Text == (health - 1).ToString(System.Globalization.CultureInfo.CurrentCulture));
+        Assert.Same(token, Assert.Single(Descendants(targetRow).OfType<Hearthpulse.App.Overlay.MinionToken>()));
+        Assert.True(token.IsVisible);
+        Assert.Equal(health - 1, token.Face!.Health);
+        Assert.True(token.Face.Damaged);
 
         // The feed: the mark went to the next row; the rows built before are the same containers on the same rows.
         Assert.Equal(current + 1, model.FeedCurrentIndex);

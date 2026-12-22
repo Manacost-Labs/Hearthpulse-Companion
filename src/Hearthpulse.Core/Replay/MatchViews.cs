@@ -94,7 +94,7 @@ public sealed record MatchCardView(string? CardId, string Name, bool CardBack) :
 
     public string ChangeTip => Change == 0 ? string.Empty : Loc.F("Match.Mark.Change", ChangeText);
 
-    /// <summary>A Battlegrounds round minion or offer as its token draws it; null in Constructed.</summary>
+    /// <summary>The token for a Constructed board card, Battlegrounds round minion or shop offer.</summary>
     public MinionFace? Face { get; init; }
 
     internal static string ChangeOf(int change) =>

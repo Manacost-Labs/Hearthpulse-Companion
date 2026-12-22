@@ -1,4 +1,5 @@
 using System.Globalization;
+using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Constructed;
 using Hearthpulse.Core.Data;
@@ -333,6 +334,27 @@ public sealed partial class MatchPage
         var stats = card.Type is "MINION" or "WEAPON" or "HERO" or "LOCATION";
         var keywords = card.Keywords.Select(Keyword).Where(k => k.Length > 0).ToList();
         var note = card.Zone == "HAND" && card.EnteredTurn > 0 ? Loc.F("Match.Note.Turn", card.EnteredTurn) : keywords.FirstOrDefault() ?? string.Empty;
+        MinionFace? face = null;
+        var tip = name;
+        if (card is { Zone: "PLAY", Type: "MINION" or "LOCATION", CardId: { } idOnBoard })
+        {
+            var marks = MinionFaces.MarksOf(card.Keywords);
+            if (card.Keywords.Contains("DEATHRATTLE") && !card.Keywords.Contains("SILENCED"))
+            {
+                marks |= FaceMarks.Deathrattle;
+            }
+
+            face = MinionFaces.Build(_cards, idOnBoard, card.Attack, card.Health, card.Golden, marks, card.Damaged);
+            tip = Loc.F("Match.Bg.Card.Stats", name, card.Attack, card.Health);
+            if (card.Golden) keywords.Add(Loc.T("Match.Bg.Card.Golden"));
+            keywords = keywords.Union(face.Decorations(), StringComparer.Ordinal).ToList();
+            if (card.Asleep && _cards.Get(idOnBoard)?.ReferencesAutoAttack != true)
+            {
+                keywords.Add(Loc.T("Match.Keyword.ASLEEP"));
+                note = "Zzz";
+            }
+        }
+
         return new MatchCardView(card.CardId, name, false)
         {
             Attack = card.Attack,
@@ -344,7 +366,8 @@ public sealed partial class MatchPage
             Taunt = card.Keywords.Contains("TAUNT"),
             DivineShield = card.Keywords.Contains("DIVINE_SHIELD"),
             Note = note,
-            Tooltip = keywords.Count > 0 ? $"{name} · {string.Join(", ", keywords)}" : name,
+            Face = face,
+            Tooltip = keywords.Count > 0 ? $"{tip} · {string.Join(", ", keywords)}" : tip,
         };
     }
 

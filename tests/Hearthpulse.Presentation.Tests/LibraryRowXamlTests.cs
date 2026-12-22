@@ -11,12 +11,7 @@ using Hearthpulse.Core.Replay;
 
 namespace Hearthpulse.Presentation.Tests;
 
-/// <summary>
-/// The WPF History row: the Battlegrounds board shows the minions that fit whole in its room and "+N" for the rest. A
-/// card is the window less 374 px (nav 250, page margins 80, the list card's border and padding 34, list chrome 2,
-/// scroll bar 6, item border 2): 666 at the minimum window (1040: one minion and "+6"), 886 at the default (1260: five
-/// and "+2"); all seven from a card of 910 (a window of about 1285). The caption wraps to two lines, not trimmed at one.
-/// </summary>
+/// <summary>All seven History tokens fit under the name even at the minimum window width of 1040.</summary>
 public sealed class LibraryRowXamlTests
 {
     [Fact]
@@ -74,6 +69,7 @@ public sealed class LibraryRowXamlTests
                 Assert.Equal(minion.Tooltip, System.Windows.Automation.AutomationProperties.GetName(cell));
                 var token = Assert.Single(Descendants(cell).OfType<MinionToken>());
                 Assert.Equal(minion.Face, token.Face);
+                Assert.Equal(64, token.ActualHeight, 3);
             }
             var pill = Descendants(row).OfType<Border>().Single(b => b.DataContext is LibraryBoardView && b.ToolTip is not null);
             Assert.Equal(more.Length > 0, Shown(pill, row));

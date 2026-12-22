@@ -279,9 +279,9 @@ public sealed partial class MatchPage
         if (c.Windfury) parts.Add(Loc.T("Match.Keyword.WINDFURY"));
         if (c.Stealth) parts.Add(Loc.T("Match.Keyword.STEALTH"));
         var face = minion ? MinionFaces.Build(_cards, c.CardId, c.Attack, c.Health, c.Golden, MarksOf(c), c.Damaged, tier) : null;
-        if (face?.Has(FaceMarks.Deathrattle) == true) parts.Add(Loc.T("Match.Keyword.DEATHRATTLE"));
+        if (face is not null) parts.AddRange(face.Decorations());
         if (tier > 0) parts.Add(Loc.F("Match.Bg.Card.Tier", tier));
-        if (c.Frozen) parts.Add(Loc.T("Match.Keyword.FROZEN"));
+        if (c.Frozen && face is null) parts.Add(Loc.T("Match.Keyword.FROZEN"));
         if (attacking) parts.Add(Loc.T("Match.Bg.Card.Attacking"));
         if (defending) parts.Add(Loc.T("Match.Bg.Card.Defending"));
         if (c.Dying) parts.Add(Loc.T("Match.Bg.Card.Dying"));
@@ -315,6 +315,7 @@ public sealed partial class MatchPage
         | (c.MegaWindfury ? FaceMarks.MegaWindfury : c.Windfury ? FaceMarks.Windfury : FaceMarks.None)
         | (c.Reborn ? FaceMarks.Reborn : FaceMarks.None)
         | (c.Poisonous ? FaceMarks.Poisonous : c.Venomous ? FaceMarks.Venomous : FaceMarks.None)
+        | (c.Frozen ? FaceMarks.Frozen : FaceMarks.None)
         | (c.Stealth ? FaceMarks.Stealth : FaceMarks.None);
 
     /// <summary>The step's cards of one side and zone (and card types), left to right.</summary>

@@ -42,6 +42,25 @@ public sealed class TokenGeometryTests
         Assert.Equal(1, WpfGeometry.ApertureMargin);
     }
 
+    [Fact]
+    public void History_stats_are_larger_and_stay_inside_their_half_of_the_cell()
+    {
+        var zoom = WpfGeometry.NumberZoom(64);
+        Assert.Equal(zoom, AvaGeometry.NumberZoom(64));
+        Assert.True(WpfGeometry.NumberSize("999") * zoom * 64 / WpfGeometry.Height >= 10);
+        var half = ((WpfGeometry.NumberMaxWidth * zoom) + WpfGeometry.NumberOutlineAt(64 / WpfGeometry.Height)) / 2;
+        foreach (var (gem, centre) in new[] { (WpfGeometry.Attack, WpfGeometry.AttackNumber), (WpfGeometry.Health, WpfGeometry.HealthNumber) })
+        {
+            var box = WpfGeometry.GemAt(gem, centre, 64);
+            Assert.True(box.Width > gem.Width && box.X >= 0 && box.X + box.Width <= WpfGeometry.Width);
+            Assert.True(centre.X >= half && centre.X + half <= WpfGeometry.Width);
+            Assert.Equal(gem, WpfGeometry.GemAt(gem, centre, 76));
+        }
+
+        Assert.True(WpfGeometry.AttackNumber.X + half < WpfGeometry.HealthNumber.X - half);
+        Assert.Equal(1, WpfGeometry.NumberZoom(76));
+    }
+
     private static readonly MinionFace Plain = new("BG_X", 3, 2, false) { BaseAttack = 3, BaseHealth = 2 };
 
     /// <summary>AC3, AC6: bottom up, as the game stacks a minion on the board.</summary>
@@ -55,13 +74,16 @@ public sealed class TokenGeometryTests
             Marks = FaceMarks.Taunt | FaceMarks.DivineShield | FaceMarks.MegaWindfury | FaceMarks.Reborn | FaceMarks.Stealth | FaceMarks.Deathrattle,
         };
         AssertParts(everything,
-            "TauntShield", "Portrait", "StealthMist", "GoldenFrame", "RebornRing", "ShieldBubble", "MegaGusts", "DeathrattleMark", "TierShield", "AttackGem", "HealthDrop");
+            "TauntShield", "Portrait", "GoldenFrame", "StealthMist", "MegaGusts", "ShieldBubble", "RebornRing", "DeathrattleMark", "TierShield", "AttackGem", "HealthDrop");
         // The poison vial takes the Deathrattle mark's place at the bottom of the frame.
         AssertParts(everything with { Marks = everything.Marks | FaceMarks.Poisonous },
-            "TauntShield", "Portrait", "StealthMist", "GoldenFrame", "RebornRing", "ShieldBubble", "MegaGusts", "TierShield", "AttackGem", "HealthDrop", "PoisonVial");
+            "TauntShield", "Portrait", "GoldenFrame", "StealthMist", "MegaGusts", "ShieldBubble", "RebornRing", "PoisonVial", "TierShield", "AttackGem", "HealthDrop");
         AssertParts(Plain with { Marks = FaceMarks.Venomous | FaceMarks.Deathrattle | FaceMarks.Windfury },
-            "Portrait", "Frame", "WindGusts", "AttackGem", "HealthDrop", "VenomVial");
+            "Portrait", "Frame", "WindGusts", "VenomVial", "AttackGem", "HealthDrop");
         AssertParts(Plain with { Marks = FaceMarks.Deathrattle }, "Portrait", "Frame", "DeathrattleMark", "AttackGem", "HealthDrop");
+        AssertParts(Plain with { Marks = FaceMarks.Legendary | FaceMarks.Frozen | FaceMarks.Immune | FaceMarks.Silenced | FaceMarks.Elusive | FaceMarks.Trigger },
+            "Portrait", "Frame", "LegendaryDragon", "Frozen", "Immune", "Silenced", "Elusive", "Trigger", "AttackGem", "HealthDrop");
+        AssertParts(Plain with { Marks = FaceMarks.Deathrattle | FaceMarks.Trigger }, "Portrait", "Frame", "DeathrattleMark", "AttackGem", "HealthDrop");
         AssertParts(Plain, "Portrait", "Frame", "AttackGem", "HealthDrop");
         // Tier 0 is none; 8 is no tier of the game.
         AssertParts(Plain with { Tier = 8 }, "Portrait", "Frame", "AttackGem", "HealthDrop");

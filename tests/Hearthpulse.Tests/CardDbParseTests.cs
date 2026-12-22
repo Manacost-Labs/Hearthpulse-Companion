@@ -31,7 +31,7 @@ public sealed class CardDbParseTests(ITestOutputHelper output)
             [
               {"id": "A1", "dbfId": 1, "name": "Plain", "text": "<b>Hi</b>", "cost": 3, "attack": 2, "health": 4, "armor": 0,
                "type": "MINION", "rarity": "RARE", "cardClass": "MAGE", "set": "CORE", "race": "BEAST",
-               "mechanics": ["BATTLECRY", "TAUNT"], "collectible": true},
+               "mechanics": ["BATTLECRY", "TAUNT"], "referencedTags": [null, ["nested"], "AUTO_ATTACK"], "collectible": true},
               {"id": "A2", "races": ["DRAGON", "MECHANICAL"], "race": "BEAST", "runeCost": {"blood": 1, "frost": 0, "unholy": 2}},
               {"id": "A3", "cost": "3", "attack": 2.5, "health": 99999999999, "name": 7, "text": null, "collectible": "yes",
                "mechanics": ["X", 1, null, {"a": [1]}, ["nested"], "Y"], "races": [], "race": "MURLOC",
@@ -235,6 +235,7 @@ public sealed class CardDbParseTests(ITestOutputHelper output)
                 Classes = StrArray(e, "classes"),
                 Set = Str(e, "set"),
                 Races = StrArray(e, "races") is { Count: > 0 } races ? races : Str(e, "race") is { Length: > 0 } race ? [race] : Array.Empty<string>(),
+                ReferencesAutoAttack = StrArray(e, "referencedTags").Contains("AUTO_ATTACK"),
                 Mechanics = StrArray(e, "mechanics"),
                 Runes = CardDb.RunesOf(e),
                 Collectible = Bool(e, "collectible"),

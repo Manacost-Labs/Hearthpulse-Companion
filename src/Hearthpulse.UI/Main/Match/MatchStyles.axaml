@@ -23,33 +23,13 @@
     <Style Selector="TextBlock.hp.damaged">
         <Setter Property="Foreground" Value="{StaticResource Negative}" />
     </Style>
-    <!-- The native board's drawn gems and frames (MatchResources.axaml: Minion, HandCard, HeroLine) -->
+    <!-- The native board's drawn gems and frames (MatchResources.axaml: HandCard, HeroLine) -->
     <Style Selector="TextBlock.gem">
         <Setter Property="Foreground" Value="{StaticResource KeywordStatPlain}" />
         <!-- The numeral's dark outline, as on the game's gems: it reads on the light top of a gold or red gem -->
         <Setter Property="Effect">
             <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="3" Opacity="1" Color="{StaticResource KeywordStatOutlineColor}" />
         </Setter>
-    </Style>
-    <Style Selector="Ellipse.hpGem">
-        <Setter Property="Fill" Value="{StaticResource PoolStatHealthBar}" />
-        <Setter Property="Stroke" Value="{StaticResource KeywordStatOutline}" />
-    </Style>
-    <!-- Damaged: the red number on a dark gem with a red ring (red on the red gem did not read) -->
-    <Style Selector="Ellipse.hpGem.damaged">
-        <Setter Property="Fill" Value="{StaticResource KeywordStatOutline}" />
-        <Setter Property="Stroke" Value="{StaticResource KeywordStatDamaged}" />
-    </Style>
-    <Style Selector="TextBlock.gem.hp.damaged">
-        <Setter Property="Foreground" Value="{StaticResource KeywordStatDamaged}" />
-    </Style>
-    <Style Selector="Ellipse.rim">
-        <Setter Property="Stroke" Value="{StaticResource TribeRim}" />
-        <Setter Property="StrokeThickness" Value="3" />
-    </Style>
-    <Style Selector="Ellipse.rim.golden">
-        <Setter Property="Stroke" Value="{StaticResource GlyphGoldLit}" />
-        <Setter Property="StrokeThickness" Value="4" />
     </Style>
     <Style Selector="Path.crystal">
         <Setter Property="Fill" Value="{StaticResource Surface4}" />
@@ -499,7 +479,7 @@
     </Style>
 
     <!-- The header's toolbar in the banner's actions, beside the hero art: one solid, square, framed strip of labelled
-         buttons (Graphite), always the same six; a button with nothing to act on is dimmed and its tooltip says why -->
+         buttons (Graphite). All six stay visible. A disabled button is dimmed and its tooltip explains why. -->
     <Style Selector="Border.headerActions">
         <Setter Property="Padding" Value="0" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />

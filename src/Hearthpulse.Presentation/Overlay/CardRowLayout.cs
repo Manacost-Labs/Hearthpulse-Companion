@@ -113,6 +113,26 @@ public static class CardRowLayout
         return row is { Rarity: "LEGENDARY", Copies: 1 } ? "★" : row.Copies.ToString(CultureInfo.CurrentCulture);
     }
 
+    /// <summary>The theme brush of the name and the copies: a card that is out is faint, even a legendary.</summary>
+    public static string InkKey(ICardRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return row.Gone ? "Faint" : row.Rarity == "LEGENDARY" ? "RarityLegendary" : "Text";
+    }
+
+    /// <summary>The theme brush of the rarity: the bar, the gem, the capsule's edge.</summary>
+    public static string RarityKey(ICardRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return row.Rarity switch
+        {
+            "RARE" => "RarityRare",
+            "EPIC" => "RarityEpic",
+            "LEGENDARY" => "RarityLegendary",
+            _ => "RarityCommon",
+        };
+    }
+
     /// <summary>The rarity gem of the tiles stands only on the cards that are not common.</summary>
     public static bool HasGem(ICardRow row, DeckStyle style)
     {

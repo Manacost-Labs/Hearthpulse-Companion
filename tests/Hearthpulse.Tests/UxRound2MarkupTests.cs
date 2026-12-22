@@ -120,14 +120,14 @@ public sealed class UxRound2MarkupTests
     [Fact]
     public void Compact_rows_keep_text_size_and_one_gem_size_in_both_uis()
     {
-        // WPF: the row templates' triggers (Overlay/OverlayPanels.xaml) on the panel's compact flag (the deck's rows live in their own panel control).
-        var setters = new[] { "src/Hearthpulse.App/Overlay/OverlayPanels.xaml", "src/Hearthpulse.App/Overlay/DeckPanel.xaml" }.SelectMany(f => Markup(f).Descendants())
+        // WPF: the row template's triggers on the panel's compact flag; the card lists' rows are CardRow (CardRowLayoutTests).
+        var setters = Markup("src/Hearthpulse.App/Overlay/GraveyardPanel.xaml").Descendants()
             .Where(e => e.Name.LocalName == "Trigger" && (string?)e.Attribute("Property") == "o:MovablePanel.Compact")
             .SelectMany(t => t.Elements().Where(e => e.Name.LocalName == "Setter")).ToList();
         Assert.NotEmpty(setters);
         Assert.DoesNotContain(setters, s => (string?)s.Attribute("Property") == "FontSize");
         var gem = setters.Where(s => (string?)s.Attribute("TargetName") == "Gem").ToList();
-        Assert.Equal(4, gem.Count);
+        Assert.Equal(2, gem.Count);
         Assert.All(gem, s => Assert.Equal("18", (string?)s.Attribute("Value")));
 
         // Avalonia: the styles under a compact panel (in OverlayLook, shared by the overlay and the OBS windows).

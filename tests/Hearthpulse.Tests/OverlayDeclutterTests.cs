@@ -45,13 +45,13 @@ public sealed class OverlayDeclutterTests : IDisposable
         Assert.Equal((warrior, string.Empty), (unknown.OpponentTitle, unknown.OpponentSubtitle));
         Assert.Equal((warrior, string.Empty), (Updated(Constructed(null)).OpponentTitle, Updated(Constructed(null)).OpponentSubtitle));
 
-        // A rank still has its line; a real name keeps the class under it.
+        // A rank still has its line; a real name goes under the class, which heads the panel: the opponent's deck has no name.
         var ranked = Updated(Constructed(null, new RankInfo("FT_STANDARD", 4, 5, 0, 1)));
         Assert.Equal(warrior, ranked.OpponentTitle);
         Assert.DoesNotContain(warrior, ranked.OpponentSubtitle, StringComparison.Ordinal);
         Assert.NotEmpty(ranked.OpponentSubtitle);
         var named = Updated(Constructed("Rival#1234"));
-        Assert.Equal(("Rival#1234", warrior), (named.OpponentTitle, named.OpponentSubtitle));
+        Assert.Equal((warrior, "Rival#1234"), (named.OpponentTitle, named.OpponentSubtitle));
     }
 
     [Fact]

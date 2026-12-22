@@ -30,8 +30,8 @@ public sealed record StreamWindowSpec(string Id, string NameKey, double Width, d
     /// <summary>The window's margin around the panel, each side.</summary>
     public const double Padding = 8;
 
-    /// <summary>The panel 252 wide; 720 holds 23 rows at scale 1, a longer deck shrinks as a whole.</summary>
-    public static readonly StreamWindowSpec Deck = new("deck", "Stream.Window.Deck", 268, 720, 168, 200, 24, 24);
+    /// <summary>The panel 260 wide; 720 holds 17 full rows, a longer deck gives them less height and then shrinks as a whole.</summary>
+    public static readonly StreamWindowSpec Deck = new("deck", "Stream.Window.Deck", 276, 720, 168, 200, 24, 24);
 
     /// <summary>The panel 230 × about 290: eight players at scale 1.</summary>
     public static readonly StreamWindowSpec Lobby = new("lobby", "Stream.Window.Lobby", 246, 306, 156, 120, 308, 24);

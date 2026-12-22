@@ -1,0 +1,87 @@
+using Hearthpulse.Core;
+using Hearthpulse.UI.Overlay;
+
+namespace Hearthpulse.Tests;
+
+/// <summary>The rules of a card row in the three looks (<see cref="CardRowLayout"/>).</summary>
+public sealed class CardRowLayoutTests
+{
+    private static DeckTile Row(int copies, string rarity = "COMMON") =>
+        new("X", "X", 1, string.Empty, true, copies == 0, rarity, string.Empty, false) { Copies = copies };
+
+    /// <summary>Seven units a letter at the size asked: enough to tell one line from two.</summary>
+    private static double Measure(string text) => text.Length * 7;
+
+    [Fact]
+    public void The_list_always_says_how_many_and_the_other_looks_only_past_one()
+    {
+        Assert.Equal(["0", "1", "2"], new[] { 0, 1, 2 }.Select(n => CardRowLayout.CountText(Row(n), DeckStyle.List)));
+        Assert.Equal("★", CardRowLayout.CountText(Row(1, "LEGENDARY"), DeckStyle.List));
+        Assert.Equal("0", CardRowLayout.CountText(Row(0, "LEGENDARY"), DeckStyle.List));
+        foreach (var look in new[] { DeckStyle.Tiles, DeckStyle.Capsules })
+        {
+            Assert.Equal(["", "", "2"], new[] { 0, 1, 2 }.Select(n => CardRowLayout.CountText(Row(n), look)));
+        }
+
+        // The likely deck's played copies stand in every look
+        Assert.All(Enum.GetValues<DeckStyle>(), look => Assert.Equal("1/2", CardRowLayout.CountText(new LikelyDeckTile("X", "X", 1, "RARE", "1/2", false), look)));
+        Assert.Equal("2", CardRowLayout.CountText(new LikelyDeckTile("X", "X", 1, "RARE", "2", false), DeckStyle.Tiles));
+    }
+
+    [Fact]
+    public void A_card_that_is_out_is_faint_even_when_legendary()
+    {
+        Assert.Equal(["RarityLegendary", "Faint", "Text"], new[] { Row(1, "LEGENDARY"), Row(0, "LEGENDARY"), Row(2) }.Select(CardRowLayout.InkKey));
+        Assert.Equal(["RarityCommon", "RarityRare", "RarityEpic", "RarityLegendary"], new[] { "FREE", "RARE", "EPIC", "LEGENDARY" }.Select(r => CardRowLayout.RarityKey(Row(1, r))));
+        Assert.True(CardRowLayout.HasGem(Row(1, "EPIC"), DeckStyle.Tiles));
+        Assert.False(CardRowLayout.HasGem(Row(1), DeckStyle.Tiles));
+        Assert.False(CardRowLayout.HasGem(Row(1, "EPIC"), DeckStyle.List));
+    }
+
+    [Fact]
+    public void A_name_is_never_cut_it_takes_a_second_line_or_shrinks()
+    {
+        Assert.Equal(("Огненный шар", "", 14d), CardRowLayout.SetName("Огненный шар", 150, 34, 14, Measure));
+        var (first, second, size) = CardRowLayout.SetName("Исследовательница Света и Тьмы", 150, 34, 14, Measure);
+        Assert.Equal("Исследовательница Света и Тьмы", first + " " + second);
+        Assert.NotEmpty(second);
+        Assert.InRange(size, 12, 12.7);
+        // One long word has nowhere to break
+        var word = CardRowLayout.SetName("Перераспределительница", 100, 34, 14, Measure);
+        Assert.Equal(("Перераспределительница", ""), (word.First, word.Second));
+        Assert.True(word.Size * 22 / 2 <= 100.01);
+    }
+
+    [Theory]
+    [InlineData(DeckStyle.List, 34)]
+    [InlineData(DeckStyle.Tiles, 34)]
+    [InlineData(DeckStyle.Capsules, 40)]
+    public void Rows_give_up_height_before_the_list_scrolls(DeckStyle look, double full)
+    {
+        Assert.Equal(full, CardRowLayout.Fit(look, false, 15, 900));
+        Assert.Equal(full, CardRowLayout.Fit(look, false, 30, double.PositiveInfinity));
+        Assert.InRange((CardRowLayout.Fit(look, false, 30, 900) + CardRowLayout.Gap(look)) * 30, 890, 900.01);
+        Assert.InRange((CardRowLayout.Fit(look, false, 40, 900) + CardRowLayout.Gap(look)) * 40, 890, 900.01);
+        Assert.Equal(CardRowLayout.MinHeight, CardRowLayout.Fit(look, false, 90, 900));
+    }
+
+    [Theory]
+    [InlineData(DeckStyle.List, 244, 34)]
+    [InlineData(DeckStyle.List, 168, 22)]
+    [InlineData(DeckStyle.Tiles, 260, 34)]
+    [InlineData(DeckStyle.Tiles, 184, 24)]
+    [InlineData(DeckStyle.Capsules, 260, 40)]
+    [InlineData(DeckStyle.Capsules, 184, 24)]
+    public void The_parts_of_a_row_stand_apart(DeckStyle look, double width, double height)
+    {
+        foreach (var left in new[] { false, true })
+        {
+            var plan = CardRowLayout.Plan(look, left, width, height, 10, 0, look == DeckStyle.Tiles);
+            Assert.True(plan.CostX + plan.CostSize < plan.NameX);
+            Assert.True(plan.NameX + plan.NameWidth <= plan.Count.X);
+            Assert.True(plan.Count.X + plan.Count.Width <= (plan.Gem > 0 ? plan.GemX : width) + 0.01);
+            Assert.True(plan.CostSize <= height && plan.Count.Height <= height);
+            Assert.True(plan.ArtX + plan.ArtWidth <= width + 0.01);
+        }
+    }
+}

@@ -131,7 +131,7 @@ public sealed class StreamWindowContractTests
         // The overlay's own deck panel with a row per card, scaled to the window's width (the deck fits its height).
         var panel = Assert.Single(Descendants<Hearthpulse.App.Overlay.DeckPanel>(root));
         Assert.Equal(10, Descendants<ItemsControl>(panel).Single(i => i.ItemsSource is not null && i.Items.Count > 0).Items.Count);
-        Assert.InRange(panel.ActualWidth, 251, 253);
+        Assert.InRange(panel.ActualWidth, 259, 261);
         settings.StreamWindowBackground = StreamBackgrounds.Theme;
         deck.ApplyLook();
         Assert.Same(app.FindResource("Bg"), deck.Background);

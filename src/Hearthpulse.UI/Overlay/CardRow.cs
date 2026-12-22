@@ -118,7 +118,7 @@ public sealed class CardRow : Control
         var look = CardList.GetLook(this);
         var left = CardList.GetLeft(this);
         var countText = CardRowLayout.CountText(row, look);
-        var ink = MedalPainter.Brush(this, row.Gone ? "Faint" : row.Rarity == "LEGENDARY" ? "RarityLegendary" : "Text");
+        var ink = MedalPainter.Brush(this, CardRowLayout.InkKey(row));
         var plan = CardRowLayout.Plan(look, left, Bounds.Width, Bounds.Height, TextWidth(countText, 15), TextWidth(row.Note, 12), CardRowLayout.HasGem(row, look));
         var bounds = new Rect(0, 0, Bounds.Width, Bounds.Height);
 
@@ -140,7 +140,7 @@ public sealed class CardRow : Control
         {
             if (plan.Bar > 0)
             {
-                dc.DrawRectangle(MedalPainter.Brush(this, RarityKey(row)), null, new Rect(0, 0, plan.Bar, Bounds.Height));
+                dc.DrawRectangle(MedalPainter.Brush(this, CardRowLayout.RarityKey(row)), null, new Rect(0, 0, plan.Bar, Bounds.Height));
             }
 
             ManaCost.Draw(dc, this, row.Cost.ToString(CultureInfo.CurrentCulture), plan.CostX, (Bounds.Height - plan.CostSize) / 2, plan.CostSize);
@@ -178,14 +178,6 @@ public sealed class CardRow : Control
     private double TextWidth(string text, double size) =>
         text.Length == 0 ? 0 : MedalPainter.Text(this, text, size, Brushes.Transparent).WidthIncludingTrailingWhitespace;
 
-    private static string RarityKey(ICardRow row) => row.Rarity switch
-    {
-        "RARE" => "RarityRare",
-        "EPIC" => "RarityEpic",
-        "LEGENDARY" => "RarityLegendary",
-        _ => "RarityCommon",
-    };
-
     private void DrawArt(DrawingContext dc, ICardRow row, in CardRowPlan plan)
     {
         if (CardList.GetCompact(this) || plan.ArtWidth <= 0 || _art.Of(row.CardId) is not { } art)
@@ -216,7 +208,7 @@ public sealed class CardRow : Control
         var side = plan.Gem;
         using var turned = dc.PushTransform(Matrix.CreateTranslation(-plan.GemX, -Bounds.Height / 2) * Matrix.CreateRotation(Math.PI / 4) * Matrix.CreateTranslation(plan.GemX, Bounds.Height / 2));
         dc.DrawRectangle(MedalPainter.Brush(this, MedalLayout.PlateKey), null, new Rect(plan.GemX - (side / 2) - 2, (Bounds.Height - side) / 2 - 2, side + 4, side + 4));
-        dc.DrawRectangle(MedalPainter.Brush(this, RarityKey(row)), null, new Rect(plan.GemX - (side / 2), (Bounds.Height - side) / 2, side, side));
+        dc.DrawRectangle(MedalPainter.Brush(this, CardRowLayout.RarityKey(row)), null, new Rect(plan.GemX - (side / 2), (Bounds.Height - side) / 2, side, side));
     }
 
     private void DrawName(DrawingContext dc, ICardRow row, in CardRowPlan plan, IBrush ink)
@@ -275,7 +267,7 @@ public sealed class CardRow : Control
             return;
         }
 
-        var key = IsPointerOver ? "Text" : !row.Gone && row.Rarity is ("RARE" or "EPIC" or "LEGENDARY") ? RarityKey(row) : MedalLayout.PlateKey;
+        var key = IsPointerOver ? "Text" : !row.Gone && row.Rarity is ("RARE" or "EPIC" or "LEGENDARY") ? CardRowLayout.RarityKey(row) : MedalLayout.PlateKey;
         var around = shape.Inflate(CardRowLayout.CapsuleEdge / 2);
         dc.DrawRectangle(null, Line(key, CardRowLayout.CapsuleEdge), around, radius + 1, radius + 1);
     }

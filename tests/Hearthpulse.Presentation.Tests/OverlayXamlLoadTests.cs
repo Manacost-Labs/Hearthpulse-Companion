@@ -100,12 +100,11 @@ public sealed class OverlayXamlLoadTests
             Assert.True(panel.DesiredSize.Height > 0, panel.GetType().Name);
         }
 
-        // A deck row with no copies left whose count just moved: the dimming setters and the flash storyboard resolve.
+        // A deck row with no copies left whose count just moved: it draws, dimmed and lit.
         var row = new System.Windows.Controls.ContentPresenter
         {
             Content = new DeckTile("CS2_029", "Fireball", 4, "0", true, true, "COMMON", string.Empty, false, Changed: true),
-            // The deck panel's own template (the panel is a control of its own, shared with the OBS window).
-            ContentTemplate = (DataTemplate)new Hearthpulse.App.Overlay.DeckPanel().FindResource("DeckTileTemplate"),
+            ContentTemplate = (DataTemplate)new Hearthpulse.App.Overlay.DeckPanel().FindResource("CardRowTemplate"),
         };
         ((System.Windows.Controls.Panel)root).Children.Add(row);
         row.Measure(new Size(240, 30));
@@ -135,11 +134,7 @@ public sealed class OverlayXamlLoadTests
         deck.ApplyLook(new PanelLook { Opacity = 0.55, Compact = true });
         Assert.Equal(0.55, ((FrameworkElement)deck.Template.FindName("Body", deck)).Opacity, 3);
         Assert.Equal(1, ((FrameworkElement)deck.Template.FindName("Frame", deck)).Opacity);
-        MovablePanel.SetCompact(row, true);
-        row.UpdateLayout();
-        var rowRoot = Descendants<System.Windows.Controls.Grid>(row).First(g => g.Name == "RowRoot");
-        Assert.Equal(18, rowRoot.ActualHeight, 0.5); // layout rounding to the test machine's pixels
-        Assert.Equal(Visibility.Collapsed, Descendants<System.Windows.Controls.Image>(row).First(i => i.Name == "Art").Visibility);
+        Assert.True(MovablePanel.GetCompact((DependencyObject)deck.Content));
         deck.ApplyLook(null);
         Assert.False(MovablePanel.GetCompact(deck));
         deck.IsDragArmed = false;

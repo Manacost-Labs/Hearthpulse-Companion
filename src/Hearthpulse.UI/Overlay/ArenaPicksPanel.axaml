@@ -5,9 +5,9 @@
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.ArenaPicksPanel"
              x:DataType="o:OverlayViewModel">
-    <!-- Arena draft: a badge over each offered card (ArenaSmith score and tier, the package it brings, our deck fit) or
-         hero (class win rate, 7+ wins, place), the best one with the star and gold frame; a hero without numbers keeps its
-         slot empty. Laid over the draft screen's card row, takes no clicks. DataContext: OverlayViewModel. Tokens only. -->
+    <!-- Arena draft: a badge over each offered card (tier letter and ArenaSmith score) or hero (tier letter and class win
+         rate), nothing more; the best one with the star and gold frame; a hero without numbers keeps its slot empty.
+         Laid over the draft screen's card row, takes no clicks. DataContext: OverlayViewModel. Tokens only. -->
     <UserControl.Resources>
         <i:KeyBrush x:Key="KeyBrush" />
         <i:Truthy x:Key="Truthy" />
@@ -20,7 +20,6 @@
             <Setter Property="BorderThickness" Value="1.5" />
             <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
             <Setter Property="Padding" Value="6,5,14,5" />
-            <Setter Property="MinWidth" Value="146" />
         </Style>
         <Style Selector="Border.arenaBadge.best">
             <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
@@ -73,16 +72,6 @@
                                 </StackPanel>
                                 <TextBlock Text="{Binding Caption}" Classes="badgeCaption" Classes.best="{Binding IsBest}" TextWrapping="Wrap"
                                            IsVisible="{Binding Caption, Converter={StaticResource Truthy}}" />
-                                <!-- Where the card would sit in the deck: its curve bucket, its type (or package) -->
-                                <TextBlock Text="{Binding FitCost}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="0,2,0,0"
-                                           IsVisible="{Binding FitCost, Converter={StaticResource Truthy}}" />
-                                <TextBlock Text="{Binding FitType}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
-                                           IsVisible="{Binding FitType, Converter={StaticResource Truthy}}" />
-                                <!-- Our own adjustment for the deck so far, on a line of its own: the big number stays the source's score -->
-                                <TextBlock Text="{Binding DeckFit}" FontSize="{StaticResource FontSizeMicro}" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="0,2,0,0"
-                                           IsVisible="{Binding DeckFit, Converter={StaticResource Truthy}}" />
-                                <TextBlock Text="{Binding DeckFitWhy}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" MaxWidth="150"
-                                           IsVisible="{Binding DeckFitWhy, Converter={StaticResource Truthy}}" />
                             </StackPanel>
                         </DockPanel>
                     </Border>

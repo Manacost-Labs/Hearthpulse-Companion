@@ -19,7 +19,7 @@ public sealed partial class LocBindingTests
 {
     /// <summary>
     /// The Avalonia "bg-hub" card (task 2026-12-05, AC6, AC13): in Russian and English, 272 wide folded and open, at most
-    /// 600 high with a long Library list that scrolls inside; the Strategies slot 248 x 536 at most; the Timewarped tab's
+    /// 600 high with a long Library list that scrolls inside; the Strategies slot 246 x 524 at most; the Timewarped tab's
     /// rows inside the card. This headless platform sizes text by the font size per character, so the strip's text (AC7)
     /// is measured with real fonts in the Windows suite (BgHubAvaloniaLayoutTests).
     /// </summary>
@@ -73,7 +73,7 @@ public sealed partial class LocBindingTests
             window.Show();
             Dispatcher.UIThread.RunJobs();
             var card = panel.FindControl<Border>("HubCard")!;
-            Assert.Equal((272d, 41d), (card.Bounds.Width, card.Bounds.Height));
+            Assert.Equal((272d, 53d), (card.Bounds.Width, card.Bounds.Height));
             // The turn reads "Turn 9", the glyph is out of the control view; the third tab is "Хроно" in Russian, its full
             // name in the tooltip and to UI Automation (QA P2, Q5).
             Assert.Equal(russian ? "Ход 9" : "Turn 9", AutomationProperties.GetName(panel.FindControl<StackPanel>("TurnBlock")!));
@@ -101,21 +101,21 @@ public sealed partial class LocBindingTests
             var strategies = panel.FindControl<ContentControl>("StrategiesHost")!;
             // 272 less the card's 1 px side borders and the slot's 12 px margins.
             Assert.Equal(246, strategies.Bounds.Width);
-            Assert.InRange(strategies.Bounds.Height, 1, 536);
-            Assert.InRange(card.Bounds.Height, 41, 600);
+            Assert.InRange(strategies.Bounds.Height, 1, 524);
+            Assert.InRange(card.Bounds.Height, 53, 600);
             InsideTab(card, strategies);
 
             // A strategy's page in the same slot.
             model.OpenStrategy.Execute(model.StrategyGroups[0].Rows[0].Id);
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(246, strategies.Bounds.Width);
-            Assert.InRange(strategies.Bounds.Height, 1, 536);
+            Assert.InRange(strategies.Bounds.Height, 1, 524);
             InsideTab(card, strategies);
 
             model.HubOnTimewarp = true;
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(272, card.Bounds.Width);
-            Assert.InRange(card.Bounds.Height, 41, 600);
+            Assert.InRange(card.Bounds.Height, 53, 600);
             InsideTab(card, panel.FindControl<ContentControl>("TimewarpHost")!);
         }
         finally

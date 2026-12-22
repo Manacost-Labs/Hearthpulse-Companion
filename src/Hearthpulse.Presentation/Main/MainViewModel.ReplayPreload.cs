@@ -204,5 +204,6 @@ public sealed partial class MainViewModel
         Raise(nameof(CanDownloadReplayPack));
         Raise(nameof(ReplayPackProgress));
         Raise(nameof(ReplayPackSize));
+        RaiseHomeWatch();
     }
 }

@@ -31,10 +31,10 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// The pages whose first block is a hero banner (PageBanner): every sidebar page. The deck, card and match pages open
+    /// The pages whose first block is a hero banner (PageBanner): every sidebar page but Home, whose stage has none. The deck, card and match pages open
     /// over one of them and carry a banner too. Their busy line is the banner's own muted line under the subtitle.
     /// </summary>
-    private bool PageHasBanner => NavPages.Contains(_shownPage);
+    private bool PageHasBanner => _shownPage != "Overview" && NavPages.Contains(_shownPage);
 
     /// <summary>
     /// The busy line in the top bar, over the page: only on a page without a hero banner. A banner carries it as its own

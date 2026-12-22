@@ -1,8 +1,10 @@
 #if HEARTHPULSE_WPF
 using Hearthpulse.App.Infrastructure;
+using Hearthpulse.App.Main.Home;
 using Hearthpulse.App.Overlay;
 #else
 using Hearthpulse.UI.Infrastructure;
+using Hearthpulse.UI.Main.Home;
 using Hearthpulse.UI.Overlay;
 #endif
 using System.Globalization;
@@ -229,8 +231,13 @@ public sealed partial class MainViewModel : Observable
 
         if (s.Rating is { } r)
         {
+            var (solo, duos) = (SoloRating, DuosRating);
             SoloRating = r.Solo > 0 ? r.Solo.ToString("N0", CultureInfo.CurrentCulture) : "—";
             DuosRating = r.Duos > 0 ? r.Duos.ToString("N0", CultureInfo.CurrentCulture) : "—";
+            if (solo != SoloRating || duos != DuosRating)
+            {
+                ShowHomeBand();
+            }
         }
 
         SessionDeltaValue = s.Session.Delta ?? 0;
@@ -307,11 +314,19 @@ public sealed partial class MainViewModel : Observable
         {
             var recent = _history.Recent(400);
             var bgGames = recent.Where(g => g.Mode == mode && g.Placement > 0).ToList();
+            var homeMode = recent.FirstOrDefault(g => g.IsBattlegrounds)?.Mode ?? "Battlegrounds";
+            var rating = _history.RatingHistory(mode, HomeBand.RatingGames);
+            // The played cards of Home's few games, which the list columns leave out; a Battlegrounds game shows its board.
+            var home = recent.Take(HomeGames.Shown).ToList();
+            var played = _history.WithCards(home.Where(g => !g.IsBattlegrounds).ToList()).ToDictionary(g => g.Key, StringComparer.Ordinal);
+            home = home.Select(g => played.GetValueOrDefault(g.Key, g)).ToList();
             return (
                 Recent: recent,
+                Home: HomeGames.Of(recent, home, cards, DateTime.Today),
                 // Every recorded game, not only the 400 read for the lists
                 Total: _history.GameCount(),
-                Rating: _history.RatingHistory(mode, 200),
+                Rating: rating,
+                HomeRating: (homeMode, homeMode == mode ? rating : _history.RatingHistory(homeMode, HomeBand.RatingGames)),
                 Distribution: _history.PlacementDistribution(mode),
                 Heroes: _history.HeroStats(cards.BaseHeroId, mode),
                 // The heroes tab shows the solo list when the service has no Duos one: its "You" column needs solo games.
@@ -330,9 +345,11 @@ public sealed partial class MainViewModel : Observable
         HistoryCount = data.Total;
         ShowGettingStarted = data.Total == 0;
         OfferSetup(data.Total == 0);
-        Recent = data.Recent.Take(8).Select(Row).ToList();
+        Recent = data.Recent.Take(HomeGames.Shown).Select(Row).ToList();
+        HomeGames = data.Home;
         ApplyHistoryFilter();
         RatingPoints = data.Rating;
+        _homeRating = data.HomeRating;
         RestoreRatingFromHistory(mode, data.Rating);
 
         HasBgGames = data.Distribution.Sum() > 0 || data.Rating.Count >= 2;
@@ -354,6 +371,7 @@ public sealed partial class MainViewModel : Observable
         // game is recorded; a figure with nothing behind it is a muted "—" with a short hint, not a large 0.
         _overviewOtherTiles = HomeTiles(data.Recent, data.Total, DateTime.Today);
         OverviewTiles = [.. _overviewOtherTiles, RatingTile()];
+        ShowHomeBand();
 
         await RefreshMyStatsAsync();
     }
@@ -365,6 +383,15 @@ public sealed partial class MainViewModel : Observable
         return StreamerMode || name.Length == 0 || name.StartsWith("UNKNOWN", StringComparison.Ordinal)
             ? label : label.Length == 0 ? name : $"{name} · {label}";
     }
+
+    /// <summary>
+    /// A game's hero; the class's default one, as for a deck, where the record kept only the class (an Arena or
+    /// Underground Arena game), instead of an empty portrait and no name.
+    /// </summary>
+    internal static string HeroOf(GameRecord g) => g.HeroCardId is { Length: > 0 } hero ? hero : DeckString.ClassHero(g.PlayerClass) ?? string.Empty;
+
+    /// <summary>A change with its sign ("+38", "−12"); empty when it is not known.</summary>
+    internal static string ChangeText(int? change) => change is { } d ? (d >= 0 ? $"+{d}" : $"−{-d}") : string.Empty;
 
     private GameRow Row(GameRecord g)
     {
@@ -383,9 +410,7 @@ public sealed partial class MainViewModel : Observable
                 RankInfo.Localize(g.Rank) is { } rank ? Unbroken(rank) : null,
                 Unbroken(Loc.P("Main.Game.Turns", g.Turns)),
             }.Where(x => !string.IsNullOrEmpty(x)));
-        // A game recorded without its hero (an Arena or Underground Arena record that kept only the class) shows the
-        // class's default hero, as a deck does, instead of an empty portrait and no name.
-        var hero = g.HeroCardId is { Length: > 0 } ? g.HeroCardId : DeckString.ClassHero(g.PlayerClass) ?? string.Empty;
+        var hero = HeroOf(g);
         // The dense table's own cells: the mode with the deck (or the tavern tier), the opponent's class as its hero's
         // portrait, the rank and the turns.
         var mode = Unbroken(ModeOf(g));
@@ -403,7 +428,7 @@ public sealed partial class MainViewModel : Observable
             bg && !g.IsAbandoned ? Ordinal(g.Placement) : ResultText(g.Result),
             resultKey,
             detail,
-            g.RatingDelta is { } d ? (d >= 0 ? $"+{d}" : $"−{-d}") : string.Empty,
+            ChangeText(g.RatingDelta),
             g.RatingDelta ?? 0,
             g.Key,
             line,
@@ -472,7 +497,7 @@ public sealed partial class MainViewModel : Observable
     };
 
     /// <summary>A saved game's mode as the player reads it; Underground Arena apart from the regular one.</summary>
-    private static string ModeOf(GameRecord g) => StatsFilter.IsArena(g) && ArenaStats.KindOf(g) == ArenaKind.Underground ? Loc.T("Main.Mode.Underground") : Mode(g.Mode);
+    internal static string ModeOf(GameRecord g) => StatsFilter.IsArena(g) && ArenaStats.KindOf(g) == ArenaKind.Underground ? Loc.T("Main.Mode.Underground") : Mode(g.Mode);
 
     private static string Scene(string scene) => scene switch
     {
@@ -485,7 +510,7 @@ public sealed partial class MainViewModel : Observable
         _ => scene.ToLowerInvariant(),
     };
 
-    private static string Ordinal(int n) => n switch
+    internal static string Ordinal(int n) => n switch
     {
         <= 0 => "—",
         1 => Loc.T("Main.Place.1"),
@@ -495,7 +520,7 @@ public sealed partial class MainViewModel : Observable
     };
 
     /// <summary>A history result ("Win", "Loss", "Tie", "Abandoned", "Unknown") as the player reads it; the colour keeps the stored value.</summary>
-    private static string ResultText(string result) => result switch
+    internal static string ResultText(string result) => result switch
     {
         "Win" => Loc.T("Main.Result.Win"),
         "Loss" => Loc.T("Main.Result.Loss"),

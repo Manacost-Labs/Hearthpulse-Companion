@@ -23,10 +23,10 @@
     </UserControl.Styles>
 
     <StackPanel>
-        <Button Name="BackButton" Classes="ghost" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip.Tip="{i:Loc Match.View.BackTip}" AutomationProperties.Name="{i:Loc Match.View.Back}">
+        <Button Name="BackButton" Classes="ghost" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip.Tip="{Binding BackTip}" AutomationProperties.Name="{Binding BackText}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xF004D;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />
-                <TextBlock Text="{i:Loc Match.View.Back}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding BackText}" VerticalAlignment="Center" />
             </StackPanel>
         </Button>
 

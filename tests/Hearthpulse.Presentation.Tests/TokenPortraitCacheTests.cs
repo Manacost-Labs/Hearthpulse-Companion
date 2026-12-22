@@ -282,7 +282,7 @@ public sealed class TokenPortraitCacheTests
                 later.SetResult(art);
             }
 
-            Pump();
+            PumpUntil(() => WpfPortraits.Builds > 0, Pump);
             host.UpdateLayout();
             Assert.Equal(Red, WpfPixel(Snapshot(token), 44, 62));
             Assert.Equal(1, WpfPortraits.Builds);
@@ -319,8 +319,8 @@ public sealed class TokenPortraitCacheTests
         var window = Window(new AvaToken { Face = new MinionFace(cardId, 3, 2, false) });
         try
         {
-            // Art there at once: the redraw posted from the first draw runs in the same round of jobs that drew it, so no frame
-            // shows the empty slot; drawn directly inside the draw, Avalonia refuses it and the slot stays Surface4.
+            // Art there at once: the redraw is posted from the first draw; drawn directly inside the draw, Avalonia refuses it
+            // and the slot stays Surface4.
             if (!atOnce)
             {
                 var surface = (Avalonia.Media.ISolidColorBrush)Hearthpulse.UI.Infrastructure.ThemeBrushes.Get("Surface4");
@@ -329,7 +329,7 @@ public sealed class TokenPortraitCacheTests
                 later.SetResult(art);
             }
 
-            Dispatcher.UIThread.RunJobs();
+            PumpUntil(() => AvaPortraits.Builds > 0, () => Dispatcher.UIThread.RunJobs());
             Assert.Equal(Red, WpfPixel(Frame(window), 44, 62));
             Assert.Equal(1, AvaPortraits.Builds);
         }
@@ -410,8 +410,88 @@ public sealed class TokenPortraitCacheTests
         }
     });
 
-    /// <summary>The token as drawn last, without asking it to draw again.</summary>
-    private static BitmapSource Snapshot(WpfToken token)
+    /// <summary>
+    /// Home's first fill: a strip takes its room at once, leaves its first draw to the time after the page's layout, and its
+    /// size does not change when it draws.
+    /// </summary>
+    [Fact]
+    public void Wpf_strip_takes_its_room_at_once_and_draws_after_the_page() => WpfThread.RunThemed(() =>
+    {
+        WpfPortraits.Clear();
+        var inMemory = WpfToken.ArtInMemory;
+        var art = WpfArt();
+        WpfToken.ArtInMemory = id => id == "STRIP" ? art : inMemory(id);
+        try
+        {
+            var strip = new Hearthpulse.App.Overlay.BoardStrip
+            {
+                ItemHeight = 120,
+                Minions = [new Hearthpulse.App.Main.Home.StripMinion(new MinionFace("STRIP", 3, 2, false), string.Empty)],
+            };
+            var host = new System.Windows.Controls.Border { Child = strip };
+            host.Measure(new Size(88, 120));
+            host.Arrange(new Rect(0, 0, 88, 120));
+            var room = strip.RenderSize;
+            Assert.Equal((new Size(88, 120), 0), (room, WpfPortraits.Builds));
+
+            Pump();
+            host.UpdateLayout();
+            Assert.Equal((room, 1), (strip.RenderSize, WpfPortraits.Builds));
+            Assert.Equal(Red, WpfPixel(Snapshot(strip), 44, 62));
+        }
+        finally
+        {
+            WpfToken.ArtInMemory = inMemory;
+            WpfPortraits.Clear();
+        }
+    });
+
+    [Fact]
+    public void Avalonia_strip_takes_its_room_at_once_and_draws_after_the_page() => AvaloniaSkia.Run(() =>
+    {
+        AvaPortraits.Clear();
+        using var art = AvaArt();
+        var inMemory = AvaToken.ArtInMemory;
+        AvaToken.ArtInMemory = id => id == "STRIP" ? art : inMemory(id);
+        var strip = new Hearthpulse.UI.Overlay.BoardStrip
+        {
+            ItemHeight = 120,
+            Minions = [new Hearthpulse.UI.Main.Home.StripMinion(new MinionFace("STRIP", 3, 2, false), string.Empty)],
+        };
+        var window = new Avalonia.Controls.Window { Width = 200, Height = 200, Content = new Avalonia.Controls.Canvas { Children = { strip } } };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs(DispatcherPriority.Input);
+            var room = strip.Bounds.Size;
+            Assert.Equal((new Avalonia.Size(88, 120), 0), (room, AvaPortraits.Builds));
+
+            _ = Frame(window);
+            Assert.Equal(Red, WpfPixel(Frame(window), 44, 62));
+            Assert.Equal((room, 1), (strip.Bounds.Size, AvaPortraits.Builds));
+        }
+        finally
+        {
+            window.Close();
+            AvaToken.ArtInMemory = inMemory;
+            AvaPortraits.Clear();
+        }
+    });
+
+    /// <summary>Runs the dispatcher until a worker's result is in; a result that never comes fails the caller's own check.</summary>
+    private static void PumpUntil(Func<bool> arrived, Action pump)
+    {
+        for (var turn = 0; turn < 500 && !arrived(); turn++)
+        {
+            pump();
+            Thread.Sleep(10);
+        }
+
+        pump();
+    }
+
+    /// <summary>The element as drawn last, without asking it to draw again.</summary>
+    private static BitmapSource Snapshot(FrameworkElement token)
     {
         var bitmap = new RenderTargetBitmap(88, 120, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(token);

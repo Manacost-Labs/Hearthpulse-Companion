@@ -48,6 +48,15 @@ public sealed class NarrowWindowAvaloniaTests(ITestOutputHelper output)
             Assert.True(ours.Count == 0, string.Join('\n', ours));
         }));
 
+    [Theory]
+    [MemberData(nameof(NarrowWindowTests.HomeCases), MemberType = typeof(NarrowWindowTests))]
+    public void Home_is_read_whole_whatever_it_shows(string scene, string language, double scale) => AvaloniaSkia.Run(() =>
+        MainTourAvalonia.WithMain(language, new Size(1040, 660), scale, (window, _, _) =>
+        {
+            MainTourAvalonia.Settle(window);
+            Assert.Empty(Cut(window));
+        }, scene));
+
     private static IEnumerable<ClippedText> Cut(Window window)
     {
         // A heading trims itself and then carries the whole title in its tooltip.

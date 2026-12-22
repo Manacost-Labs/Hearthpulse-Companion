@@ -20,7 +20,7 @@ using Xunit.Abstractions;
 namespace Hearthpulse.Tests;
 
 /// <summary>
-/// Tab through every page of the Avalonia main window but Home, as a keyboard player meets it: each stop has a name,
+/// Tab through every page of the Avalonia main window, as a keyboard player meets it: each stop has a name,
 /// shows the focus and follows the one before it as read (<see cref="KeyboardWalk"/>). The WPF twin is
 /// <c>KeyboardOrderTests</c> in Hearthpulse.Presentation.Tests.
 /// </summary>
@@ -129,12 +129,12 @@ public sealed class KeyboardOrderAvaloniaTests(ITestOutputHelper output)
         Assert.True(below.TranslatePoint(default, tiles[0])!.Value.Y > 0);
     });
 
-    private static void WithMain(string language, Action<Window, MainView, MainViewModel> check) => LocBindingTests.Headless.Run(() =>
+    internal static void WithMain(string language, Action<Window, MainView, MainViewModel> check, string? home = null) => LocBindingTests.Headless.Run(() =>
     {
         var theme = PageRowsPanelAvaloniaTests.Theme();
         try
         {
-            MainTourAvalonia.WithMain(language, new Size(1260, 840), 1, check);
+            MainTourAvalonia.WithMain(language, new Size(1260, 840), 1, check, home);
         }
         finally
         {

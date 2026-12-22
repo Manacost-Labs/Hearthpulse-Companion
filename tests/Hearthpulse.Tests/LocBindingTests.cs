@@ -88,24 +88,24 @@ public sealed partial class LocBindingTests
             window.Content = view;
             Dispatcher.UIThread.RunJobs();
 
-            // Each page opens with its banner and its look (Theme.axaml): seven pages, and the three library pages after
+            // Each page but Home, which opens with its stage, opens with its banner and its look (Theme.axaml): six pages, and the three library pages after
             // History (Collection, Achievements, Recap). The deck, card and match pages have their own.
             var banners = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>()
                 .Where(b => b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Decks.DeckDetailsView>() is null
                     && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Cards.CardPageView>() is null).ToList();
-            Assert.Equal(10, banners.Count);
+            Assert.Equal(9, banners.Count);
             Assert.All(banners, b => Assert.Equal(136, b.MinHeight)); // Graphite's shorter banner (was 200)
             Assert.DoesNotContain(view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.Wave>(), w => w.Classes.Contains("pageRule")
                 && w.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null);
 
             // An empty list shows its glyph beside the localized line, not the content's type name; in Graphite on a flat
             // compact box (the emptyBox) rather than the old scallop cookie.
-            var empty = view.GetLogicalDescendants().OfType<ContentControl>().Single(c => c.Classes.Contains("emptyState") && Equals(c.Tag, "\U000F02DA"));
+            var empty = view.GetLogicalDescendants().OfType<ContentControl>().Single(c => c.Classes.Contains("emptyState") && Equals(c.Content, Loc.T("Deck.List.Empty")));
             empty.ApplyTemplate();
             Dispatcher.UIThread.RunJobs();
             var texts = empty.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToArray();
-            Assert.Contains(Loc.T("Main.Home.NoGames"), texts);
-            Assert.Contains("\U000F02DA", texts);
+            Assert.Contains(Loc.T("Deck.List.Empty"), texts);
+            Assert.Contains("\U000F0638", texts);
             Assert.Empty(empty.GetVisualDescendants().OfType<Hearthpulse.UI.Controls.Scallop>());
             Assert.Single(empty.GetVisualDescendants().OfType<Border>(), b => b.Classes.Contains("emptyBox"));
         }

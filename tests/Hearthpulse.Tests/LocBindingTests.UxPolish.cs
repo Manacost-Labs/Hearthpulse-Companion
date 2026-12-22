@@ -28,7 +28,12 @@ public sealed partial class LocBindingTests
         model.Busy = Loc.T("Host.Busy.GameNotFound");
         Dispatcher.UIThread.RunJobs();
 
-        // Home has a hero banner: the line is the banner's muted line under its subtitle, the top bar's stays hidden.
+        // Home opens with its stage and no banner: there the line is the top bar's.
+        Assert.True(view.FindControl<DockPanel>("BusyLine")!.IsVisible);
+
+        // A page with a hero banner: the line is the banner's muted line under its subtitle, the top bar's is hidden.
+        view.ShowPage("Battlegrounds");
+        Dispatcher.UIThread.RunJobs();
         Assert.False(view.FindControl<DockPanel>("BusyLine")!.IsVisible);
         var banner = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>().First(b => b.IsEffectivelyVisible);
         var line = banner.GetVisualDescendants().OfType<DockPanel>().Single(d => d.Name == "PART_Busy");
@@ -286,33 +291,33 @@ public sealed partial class LocBindingTests
     }
 
     [Fact]
-    public async Task Getting_started_steps_follow_the_app_and_its_buttons_run_the_existing_actions()
+    public async Task Getting_started_says_what_is_ready_and_its_buttons_run_the_existing_actions()
     {
         var model = new MainViewModel(TestHistory.At(Path.Combine(AppPaths.Root, $"hp-ux-polish-{Guid.NewGuid():N}.db")), new AppSettings(), TestDataFolder.App);
         await model.RefreshAsync();
         Assert.True(model.ShowGettingStarted);
         Headless.Run(() => WithMainView((view, _) =>
         {
-            var card = Named<Border>(view, "GettingStartedCard");
+            var card = Named<StackPanel>(view, "GettingStartedCard");
             Assert.True(card.IsVisible);
-            var steps = card.GetLogicalDescendants().OfType<Grid>().ToList();
-            Assert.Equal(3, steps.Count);
-            Assert.Equal(new[] { "Step1", "Step2", "Step3" }.Select(k => Loc.T("Main.Home.Start." + k)),
-                steps.Select(g => g.Children.OfType<TextBlock>().Single(t => Grid.GetColumn(t) == 1).Text));
+            Assert.True(Named<Control>(view, "StageWelcome").IsVisible);
+            Assert.False(Named<Control>(view, "StageGame").IsVisible);
 
-            model.Apply(LiveSnapshot.Empty with { LogConfigMissing = ["Power"] });
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal([Waiting, Waiting, Waiting], steps.Select(Glyph));
-
-            // Not found yet: with no install folder nothing reads as missing, yet the logs are not known to be ready.
-            model.Apply(LiveSnapshot.Empty);
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal([Waiting, Waiting, Waiting], steps.Select(Glyph));
-            Assert.Equal(Loc.T("Main.Home.Start.Step2Tip"), ToolTip.GetTip(steps[1].Children.OfType<TextBlock>().Single(t => Grid.GetColumn(t) == 1)));
+            // The logs are not configured, then not found: with no install folder nothing reads as missing, yet they are not ready.
+            foreach (var waiting in new[] { LiveSnapshot.Empty with { LogConfigMissing = ["Power"] }, LiveSnapshot.Empty })
+            {
+                model.Apply(waiting);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Contains(Loc.T("Main.Home.Ready.NoLogs"), Lines(card));
+                Assert.Contains(Loc.T("Main.Home.Ready.TitleSoon"), Lines(card));
+                Assert.DoesNotContain(Loc.T("Main.Home.Ready.Logs"), Lines(card));
+            }
 
             model.Apply(LiveSnapshot.Empty with { HearthstoneRunning = true });
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal([Done, Done, Waiting], steps.Select(Glyph));
+            Assert.Contains(Loc.T("Main.Home.Ready.Logs"), Lines(card));
+            Assert.Contains(Loc.T("Main.Home.Ready.Title"), Lines(card));
+            Assert.DoesNotContain(Loc.T("Main.Home.Ready.NoLogs"), Lines(card));
 
             var imports = 0;
             var arranges = 0;
@@ -323,11 +328,9 @@ public sealed partial class LocBindingTests
             Assert.Equal((1, 1), (imports, arranges));
         }, model: model));
 
-        static string? Glyph(Grid step) => step.Children.OfType<TextBlock>().Single(t => Grid.GetColumn(t) == 0 && t.IsVisible).Text;
+        static List<string?> Lines(StackPanel card) => card.GetLogicalDescendants().OfType<TextBlock>()
+            .Where(t => t.IsVisible && t.GetLogicalAncestors().TakeWhile(a => a != card).OfType<Control>().All(a => a.IsVisible)).Select(t => t.Text).ToList();
     }
-
-    private const string Done = "\U000F05E0";
-    private const string Waiting = "\U000F0766";
 
     /// <summary>
     /// The status line's tip carries the whole live line, never trimmed (it used to be the status card's one trimmed

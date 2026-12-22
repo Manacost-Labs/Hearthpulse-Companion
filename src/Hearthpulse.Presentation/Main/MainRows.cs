@@ -91,6 +91,8 @@ internal static class RowKeys
         DeckRow deck => deck.Key,
         GameRow game => game.Key,
         Decks.DeckGameRow game => game.Key,
+        Home.HomeGameRow game => game.Key,
+        HomeDeck deck => deck.Key,
         Match.LibraryCard card => card.HistoryKey ?? card.FileName,
         _ => null,
     };

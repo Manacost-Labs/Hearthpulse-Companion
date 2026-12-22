@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Hearthpulse.App.Behaviors;
+using Hearthpulse.App.Main.Home;
 
 namespace Hearthpulse.App.Main;
 
@@ -53,7 +54,8 @@ public partial class MainWindow
     {
         for (var parent = VisualTreeHelper.GetParent(element); parent is not null; parent = VisualTreeHelper.GetParent(parent))
         {
-            if (parent is ItemsControl list)
+            // Home's games are lists by day in one list of days: a refresh builds the days again, so the outer one is kept.
+            if (parent is ItemsControl list and not { DataContext: HomeDay })
             {
                 return list;
             }
@@ -70,19 +72,26 @@ public partial class MainWindow
         public bool IsUsable(ButtonBase element) => Controls.CardLink.FocusTree.Instance.IsUsable(element);
 
         public IReadOnlyList<ButtonBase> ItemsOf(object collection) => collection is ItemsControl { IsVisible: true } list
-            ? [.. Enumerable.Range(0, list.Items.Count).Select(i => list.ItemContainerGenerator.ContainerFromIndex(i)).OfType<Visual>().Select(FirstButton).OfType<ButtonBase>()]
+            ? [.. Enumerable.Range(0, list.Items.Count).Select(i => list.ItemContainerGenerator.ContainerFromIndex(i)).OfType<Visual>().SelectMany(RowsOf)]
             : [];
 
         public string? KeyOf(ButtonBase element) => RowKeys.Of(element.DataContext);
 
-        private static ButtonBase? FirstButton(DependencyObject row)
+        /// <summary>A row's button; the buttons of all its games for a day of Home's.</summary>
+        private IEnumerable<ButtonBase> RowsOf(Visual row) =>
+            row is FrameworkElement { DataContext: HomeDay } && First<ItemsControl>(row) is { } games ? ItemsOf(games)
+            : First<ButtonBase>(row) is { } button ? [button]
+            : [];
+
+        private static T? First<T>(DependencyObject row)
+            where T : UIElement
         {
             for (var i = 0; i < VisualTreeHelper.GetChildrenCount(row); i++)
             {
                 var child = VisualTreeHelper.GetChild(row, i);
-                if ((child as ButtonBase ?? FirstButton(child)) is { IsVisible: true } button)
+                if ((child as T ?? First<T>(child)) is { IsVisible: true } found)
                 {
-                    return button;
+                    return found;
                 }
             }
 

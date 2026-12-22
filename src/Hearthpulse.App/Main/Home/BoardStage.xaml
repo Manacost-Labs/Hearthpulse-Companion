@@ -1,0 +1,223 @@
+<UserControl x:Class="Hearthpulse.App.Main.Home.BoardStage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hm="clr-namespace:Hearthpulse.App.Main.Home"
+             xmlns:pg="clr-namespace:Hearthpulse.App.Main.Pages"
+             xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
+             xmlns:c="clr-namespace:Hearthpulse.App.Controls"
+             xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
+    <!-- Home's stage: the last game's table, under it the place, the hero and one main button. Without a table a line says
+         so and the stage is lower; before the first game seven empty frames. The background is the page's (StageFill), so it
+         reaches the window's top. DataContext: MainViewModel. Same tree as the Avalonia BoardStage.axaml. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <!-- The hero in the middle of the stage: a circle, half its size as the radius -->
+            <Style x:Key="StagePortrait" TargetType="Border">
+                <Setter Property="Width" Value="128" />
+                <Setter Property="Height" Value="128" />
+                <Setter Property="Margin" Value="32,0" />
+                <Setter Property="CornerRadius" Value="64" />
+                <Setter Property="BorderThickness" Value="2" />
+                <Setter Property="BorderBrush" Value="{StaticResource Outline}" />
+                <Setter Property="Background" Value="{StaticResource Surface4}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType=hm:BoardStage}}" Value="True">
+                        <Setter Property="Width" Value="96" />
+                        <Setter Property="Height" Value="96" />
+                        <Setter Property="Margin" Value="16,0" />
+                        <Setter Property="CornerRadius" Value="48" />
+                    </DataTrigger>
+                    <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                        <Setter Property="Width" Value="64" />
+                        <Setter Property="Height" Value="64" />
+                        <Setter Property="Margin" Value="12,0,0,0" />
+                        <Setter Property="CornerRadius" Value="32" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <!-- Until the history is read the stage keeps its place, so the page does not jump -->
+                <DataTrigger Binding="{Binding HomeStage}" Value="{x:Null}">
+                    <Setter Property="MinHeight" Value="336" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
+    <Grid Margin="0,0,0,28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid HorizontalAlignment="Center" Margin="24,0">
+            <o:BoardStrip x:Name="StageBoard" Minions="{Binding HomeStage.Table.Minions}" Margin="0,0,0,8" AutomationProperties.Name="{Binding HomeStage.TableTitle}" AutomationProperties.HelpText="{Binding HomeStage.Table.Spoken}"
+                          Visibility="{Binding HomeStage.Table.HasMinions, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                <o:BoardStrip.Style>
+                    <Style TargetType="o:BoardStrip">
+                        <Setter Property="ItemHeight" Value="172" />
+                        <Setter Property="Gap" Value="2" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType=hm:BoardStage}}" Value="True">
+                                <Setter Property="ItemHeight" Value="124" />
+                                <Setter Property="Gap" Value="-4" />
+                            </DataTrigger>
+                            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                                <Setter Property="ItemHeight" Value="84" />
+                                <Setter Property="Gap" Value="-7" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </o:BoardStrip.Style>
+            </o:BoardStrip>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,24" Visibility="{Binding HomeStage.Table.HasCards, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                <c:CardStrip Cards="{Binding HomeStage.Table.Cards}" AutomationProperties.Name="{Binding HomeStage.TableTitle}" AutomationProperties.HelpText="{Binding HomeStage.Table.Spoken}">
+                    <c:CardStrip.Style>
+                        <Style TargetType="c:CardStrip">
+                            <Setter Property="ItemHeight" Value="140" />
+                            <Setter Property="Gap" Value="24" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType=hm:BoardStage}}" Value="True">
+                                    <Setter Property="ItemHeight" Value="100" />
+                                    <Setter Property="Gap" Value="20" />
+                                </DataTrigger>
+                                <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                                    <Setter Property="ItemHeight" Value="68" />
+                                    <Setter Property="Gap" Value="8" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </c:CardStrip.Style>
+                </c:CardStrip>
+                <TextBlock Text="{Binding HomeStage.Table.More}" Style="{StaticResource H2}" Foreground="{StaticResource Muted}" Margin="16,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock x:Name="StageNoTable" Text="{Binding HomeStage.Table.Missing}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,16,0,32"
+                       Visibility="{Binding HomeStage.Table.Missing, Converter={StaticResource Vis}, FallbackValue=Collapsed}" />
+            <o:BoardStrip EmptySlots="7" Opacity="0.55" Margin="0,12,0,24" AutomationProperties.Name="{i:Loc Main.Home.Empty.Title}"
+                          Visibility="{Binding HomeStageEmpty, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                <o:BoardStrip.Style>
+                    <Style TargetType="o:BoardStrip">
+                        <Setter Property="ItemHeight" Value="148" />
+                        <Setter Property="Gap" Value="-4" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType=hm:BoardStage}}" Value="True">
+                                <Setter Property="ItemHeight" Value="124" />
+                            </DataTrigger>
+                            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                                <Setter Property="ItemHeight" Value="84" />
+                                <Setter Property="Gap" Value="-7" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </o:BoardStrip.Style>
+            </o:BoardStrip>
+        </Grid>
+
+        <Grid x:Name="StageGame" Grid.Row="1" Margin="40,0" Visibility="{Binding HomeStage, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="ActionsColumn" Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <DockPanel VerticalAlignment="Center">
+                <TextBlock x:Name="StagePlace" DockPanel.Dock="Left" Text="{Binding HomeStage.Place}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0"
+                           Foreground="{Binding HomeStage.ResultKey, Converter={StaticResource KeyBrush}}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Base}">
+                            <Setter Property="FontSize" Value="{StaticResource FontSizeHero}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType=hm:BoardStage}}" Value="True">
+                                    <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
+                                </DataTrigger>
+                                <!-- A result in words is long: "Поражение" at 64 would push the hero off the middle -->
+                                <DataTrigger Binding="{Binding HomeStage.IsPlace}" Value="False">
+                                    <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="StageName" Text="{Binding HomeStage.Name}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding HomeStage.Name}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Base}">
+                                <Setter Property="FontSize" Value="{StaticResource FontSizeSubhead}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType=hm:BoardStage}}" Value="True">
+                                        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+                                    </DataTrigger>
+                                    <!-- Two lines -->
+                                    <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                        <Setter Property="MaxHeight" Value="48" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock x:Name="StageCaption" Text="{Binding HomeStage.Caption}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0" Visibility="{Binding HomeStage.Rating, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                        <TextBlock Text="{Binding HomeStage.Rating}" Style="{StaticResource Caption}" />
+                        <TextBlock Text="{Binding HomeStage.RatingChange}" Style="{StaticResource Caption}" FontWeight="SemiBold" Margin="8,0,0,0" ToolTip="{i:Loc Main.Game.RatingChange}"
+                                   Foreground="{Binding HomeStage.RatingValue, Converter={StaticResource SignBrush}}" />
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+            <Border x:Name="StageHero" Grid.Column="1" Style="{StaticResource StagePortrait}" i:CardArt.Portrait="{Binding HomeStage.HeroCardId}" />
+            <StackPanel x:Name="StageActions" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Grid.Column" Value="2" />
+                        <Setter Property="HorizontalAlignment" Value="Right" />
+                        <Style.Triggers>
+                            <!-- On a line of their own -->
+                            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                                <Setter Property="Grid.Column" Value="0" />
+                                <Setter Property="Grid.Row" Value="1" />
+                                <Setter Property="Grid.ColumnSpan" Value="3" />
+                                <Setter Property="HorizontalAlignment" Value="Left" />
+                                <Setter Property="Margin" Value="0,16,0,0" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <Button x:Name="StageShare" Style="{StaticResource IconButton}" Content="&#xF0497;" Margin="0,0,8,0" Click="OnShare" ToolTip="{i:Loc Main.Home.Stage.Share}"
+                        AutomationProperties.Name="{i:Loc Main.Home.Stage.Share}" Visibility="{Binding HomeStage.CanShare, Converter={StaticResource Vis}, FallbackValue=Collapsed}" />
+                <Button x:Name="StageOpen" Style="{StaticResource GhostButton}" Content="{i:Loc Main.Home.Stage.Open}" Margin="0,0,8,0" Command="{Binding OpenMatch}" CommandParameter="{Binding HomeStage.Key}"
+                        ToolTip="{i:Loc Main.Home.Stage.OpenTip}" Visibility="{Binding HomeWatchShown, Converter={StaticResource Vis}}" />
+                <Button x:Name="StageWatch" Style="{StaticResource PrimaryButton}" Click="OnWatch" ToolTip="{Binding HomeWatchTip}" AutomationProperties.Name="{Binding HomeWatchText}"
+                        Visibility="{Binding HomeWatchShown, Converter={StaticResource Vis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xF01A6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnAccent}" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding HomeWatchText}" Foreground="{StaticResource OnAccent}" FontWeight="Bold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <!-- No 3D replay of this game: the match page is the one main action -->
+                <Button x:Name="StageOpenMain" Style="{StaticResource PrimaryButton}" Content="{i:Loc Main.Home.Stage.Open}" Command="{Binding OpenMatch}" CommandParameter="{Binding HomeStage.Key}"
+                        ToolTip="{i:Loc Main.Home.Stage.OpenTip}" Visibility="{Binding HomeWatchShown, Converter={StaticResource Vis}, ConverterParameter=!}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid x:Name="StageWelcome" Grid.Row="1" Margin="40,0" Visibility="{Binding HomeStageEmpty, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="WelcomeColumn" Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{i:Loc Main.Home.Empty.Title}" Style="{StaticResource Base}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}" TextWrapping="Wrap" />
+                <TextBlock Text="{i:Loc Main.Home.Empty.Text}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" Margin="0,4,0,0" />
+            </StackPanel>
+            <Border Grid.Column="1" Style="{StaticResource StagePortrait}" i:CardArt.Portrait="{Binding HomeStageHost}" />
+        </Grid>
+    </Grid>
+</UserControl>

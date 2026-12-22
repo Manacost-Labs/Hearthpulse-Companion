@@ -71,7 +71,9 @@ THEMES = {
     "Shadow": ["main-overview", "main-settings", "overlay-counters-16x9"],
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
-PENDING: dict[str, str] = {}
+PENDING: dict[str, str] = {
+    "main-overview": "Home opens with the last game's table (docs/home-table.md, 2026-12-22)",
+}
 # Areas left out of the comparison (left, top, right, bottom), by scene prefix: the app version under the sidebar
 # changes with every release.
 MASKS = {

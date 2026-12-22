@@ -1,0 +1,75 @@
+# Home: the last game's table
+
+Direction A "Table" of the December 2026 design refresh. Home opens with the board the last game ended on, not with a
+banner; the other pages keep theirs. Both UIs draw the same tree: `Main/Pages/OverviewPage`, `Main/Home/BoardStage`,
+`Main/Home/HomeRows`; the models are shared (`src/Hearthpulse.Presentation/Main/Home`, `MainViewModel.Home.cs`).
+
+| Block | Content |
+|---|---|
+| Stage (`HomeStage`, `StageFill`) | The board, the place or the result, the hero or the deck, when and how long, the rating it left, one main button |
+| Band (`HomeBand`) | The rating with its line of up to 200 games, two figures of the last 7 days (30 after a break) |
+| Games (`HomeDay`, `HomeGameRow`) | The seven games before the last one by day, each with its board or cards; a day's summary counts all its games |
+| Decks (`HomeDeck`) | The three decks played last, each with six cards |
+
+## What the stage shows
+
+| Last game | Stage |
+|---|---|
+| Battlegrounds | The final board (`GameRecord.FinalBoard`), up to seven tokens; the place green in the top half |
+| Duos | The same, "Duos" in the caption, the top half is 1st and 2nd; the band shows the Duos rating |
+| Ranked, Arena, another mode | "Win" or "Loss", the deck (Arena: the class) and the first six different cards the player played, "+N" for the rest |
+| No board or no cards saved | One line that says so, never empty frames |
+| No games yet | Seven waiting frames and, under them, whether the logs and the overlay are ready, the layout and the import |
+
+The band follows the mode of the last Battlegrounds game. A player without a Battlegrounds rating whose last game was
+another one sees the rank before the last ranked game.
+
+## The main button
+
+"Watch in 3D" when the build has the player and the game kept its replay ([replay-3d.md](replay-3d.md)). While the board
+pack is not downloaded the button reads "Set up 3D": it starts the download and opens Settings, Data at the pack's card.
+Without a replay the main button is "Open the game".
+
+## Sizes
+
+The page's own width decides: under 950 a row's caption and time share one line, under 720 (the smallest
+window at 120 %, Avalonia's compact one) the table goes under the name and the stage's buttons under the hero. A board
+with too little room is drawn smaller, never cut (`StripLayout`). `NarrowWindowTests` and `NarrowWindowAvaloniaTests`
+read Home in each of its states (`HomeScenes`) at 1040 x 660, 100 % and 120 %, and allow no cut text.
+
+## Keyboard
+
+A strip is one element: it draws its tokens itself and finds the one under the pointer for the card preview. For the
+keyboard it is one Tab stop (`HoverStrip.Keyboard.cs`): a small element lies over the current token, carries the focus
+ring and says "Murloc, attack 4, health 3" with its place in the row. Left, Right, Home and End move it, the card opens
+beside it, Esc puts the card away, Enter or Space on a row's token opens the row.
+
+A match opened on Home goes back to Home (`MainViewModel.LeaveMatch`; the Back button says so), to the row it was opened
+from, also when the games were read again meanwhile. A deck opened on Home still goes back to its Standard or Wild list.
+
+## Cost
+
+`tools/Hearthpulse.Bench`, Release, 3 runs each beside the Home before it (da8c2ac7), run in turns, 2026-12-22. `home`
+(3000 games; WPF with `HP_BENCH_ONSCREEN=1`), milliseconds:
+
+| | WPF before | WPF now | Avalonia before | Avalonia now |
+|---|---|---|---|---|
+| Rows with the history shown | 311-366 | 313-382 | 608-628 | 538-571 |
+| Everything drawn, the boards too | 341-387 | 526-571 | 608-628 | 700-797 |
+| Longest wait of input meanwhile | 124-198 | 149-222 | - | - |
+| Battlegrounds opened next, with its stats | 553-662 | 539-624 | 952-1146 | 839-1063 |
+
+`startup` and `ram`, WPF: first frame 1.41-1.58 s before, 1.45-1.50 s now; working set 187-214 MB and 179-183 MB; first
+opening of History 252-278 ms and 185-198 ms; Home again 3-4 ms in both.
+
+- The page comes first, the boards after it: a strip (`HoverStrip`) takes its room at once and draws at background
+  priority, row by row, so nothing moves and input goes between the rows.
+- Portraits are scaled and masked on a worker thread (`TokenPortraits.PrepareAsync`; WPF in plain pixels,
+  `PixelScaler`, because every `RenderTargetBitmap` waits for the render thread).
+- WPF draws the numbers from one outline per digit (`TokenPainter.GlyphOf`): laying out 92 numbers as text took 70-120 ms.
+- About one WPF run in three draws the last boards 0.2-0.4 s later, with input waiting up to 0.3 s: a fade makes WPF wait for its
+  render thread, which waits for the graphics card (`PresentWithD3D`). The old Home did it too, less often.
+- `ram`'s "open Battlegrounds" depends on whether My stats, built on a background thread, arrive before the page's first
+  layout: 0.1-0.2 s without them, 0.5-0.6 s with. `home` waits for them.
+- Tried and dropped: `PageRowsPanel` for the ten rows saves 0.2 s, but keeps the tallest row's height when the page turns
+  narrow.

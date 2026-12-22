@@ -33,6 +33,7 @@ public partial class MainView : UserControl
         PageOverview.ArrangeRequested += () => ArrangeOverlayRequested?.Invoke();
         Setup.ArrangeRequested += () => ArrangeOverlayRequested?.Invoke();
         PageOverview.HistoryRequested += () => NavHistory.IsChecked = true;
+        PageOverview.Replay3DSetupRequested += ShowReplay3DSetup;
         // The Tracker tab's "overlay is off" banner follows the Overlay tab's switch (two controls now, one binding).
         SettingsTracker.Bind(global::Hearthpulse.UI.Main.SettingsTabs.TrackerSettings.OverlayOnProperty,
             SettingsOverlay.OverlaySetting.GetObservable(ToggleButton.IsCheckedProperty, on => on == true));
@@ -389,6 +390,10 @@ public partial class MainView : UserControl
                 {
                     NavHistory.IsChecked = true;
                 }
+                else if (_viewModel.LeavingMatchForHome)
+                {
+                    NavOverview.IsChecked = true;
+                }
 
                 UpdatePages(_page);
                 PageMatch.Offset = default;
@@ -398,7 +403,7 @@ public partial class MainView : UserControl
                 }
                 else
                 {
-                    ReturnFocus(_matchOrigin, matchHadFocus && NavHistory.IsChecked == true, matchRing);
+                    ReturnFocus(_matchOrigin, matchHadFocus && (_viewModel.LeavingMatchForHome || NavHistory.IsChecked == true), matchRing);
                 }
 
                 break;

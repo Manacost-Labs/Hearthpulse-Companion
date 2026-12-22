@@ -71,7 +71,7 @@ public sealed partial class MatchViewModel : Observable
     {
         _delay = delay ?? Task.Delay;
         _owner = owner;
-        Back = new RelayCommand(owner.CloseMatch);
+        Back = new RelayCommand(owner.LeaveMatch);
         Previous = new RelayCommand(() => Frame--);
         Next = new RelayCommand(() => Frame++);
         First = new RelayCommand(() => Frame = 0);
@@ -101,6 +101,13 @@ public sealed partial class MatchViewModel : Observable
 
     public RelayCommand Back { get; }
 
+    /// <summary>The game was opened on Home, so Back returns there and not to History. <see cref="SetNeighbours"/> raises its texts.</summary>
+    internal bool FromHome { get; set; }
+
+    public string BackText => Loc.T(FromHome ? "Match.View.BackHome" : "Match.View.Back");
+
+    public string BackTip => Loc.T(FromHome ? "Match.View.BackHomeTip" : "Match.View.BackTip");
+
     /// <summary>Opens the game played before this one (History's order), on the tab on screen when it has it.</summary>
     public RelayCommand OlderGame { get; }
 
@@ -125,7 +132,7 @@ public sealed partial class MatchViewModel : Observable
         _olderGameTip = olderTip;
         _newerGameTip = newerTip;
         GamePosition = position;
-        foreach (var name in new[] { nameof(HasOlderGame), nameof(HasNewerGame), nameof(OlderGameTip), nameof(NewerGameTip) })
+        foreach (var name in new[] { nameof(BackText), nameof(BackTip), nameof(HasOlderGame), nameof(HasNewerGame), nameof(OlderGameTip), nameof(NewerGameTip) })
         {
             Raise(name);
         }

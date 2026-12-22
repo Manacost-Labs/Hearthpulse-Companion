@@ -47,18 +47,22 @@ public sealed class ManaCost : FrameworkElement
             return;
         }
 
-        var x = (ActualWidth - d) / 2;
-        var y = (ActualHeight - d) / 2;
+        Draw(dc, this, Text, (ActualWidth - d) / 2, (ActualHeight - d) / 2, d);
+    }
+
+    /// <summary>The badge drawn by another element (<see cref="CardStrip"/>): <paramref name="d"/> wide with its corner at <paramref name="x"/>, <paramref name="y"/>.</summary>
+    internal static void Draw(DrawingContext dc, FrameworkElement owner, string text, double x, double y, double d)
+    {
         dc.DrawImage(Gem, new Rect(x, y, d, d));
-        if (string.IsNullOrEmpty(Text))
+        if (string.IsNullOrEmpty(text))
         {
             return;
         }
 
-        var family = TryFindResource("DisplayFont") as FontFamily ?? FallbackFont;
-        var digit = new FormattedText(Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+        var family = owner.TryFindResource("DisplayFont") as FontFamily ?? FallbackFont;
+        var digit = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
             new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal),
-            d * (Text.Length > 1 ? 0.54 : 0.62), Brushes.White, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            d * (text.Length > 1 ? 0.54 : 0.62), Brushes.White, VisualTreeHelper.GetDpi(owner).PixelsPerDip);
         var glyphs = digit.BuildGeometry(new Point(x + ((d - digit.Width) / 2), y + ((d - digit.Height) / 2)));
 
         // Stroke first, then fill on top, so the outline sits outside the glyph instead of eating into it.

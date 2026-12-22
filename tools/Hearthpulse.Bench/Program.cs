@@ -50,6 +50,10 @@ internal static class Program
                     HP_BENCH_SQLITE_SPLIT=1: SQLite's first connection timed apart from opening the history;
                     HP_BENCH_NO_PREWARM=1: SQLite not loaded ahead on the thread pool, the order before stage 17)
           ram       working set step by step (cards, meta, window, every page and tab), image cache bytes, page times
+          home      Home filled with the history after the window is shown empty, then Battlegrounds opened once its stats are
+                    built: history read, rows shown, idle, the longest input wait (HP_BENCH_UI=wpf|avalonia, one UI a
+                    process; HP_BENCH_OPEN=now: Battlegrounds opened at once; HP_BENCH_MOTION=0: no fades;
+                    HP_BENCH_ONSCREEN=1: the WPF window on the primary screen at 2 %)
           games     memory after every game of the kept logs replayed into the main window and the shown 4K overlay
                     (--rounds n: the logs n times over; HP_BENCH_ONSCREEN=1: the overlay on the primary screen at 2 %;
                     HP_BENCH_PACE=n: each game lasts its log time / n; HP_BENCH_MAIN=0: no main window;
@@ -187,6 +191,9 @@ internal static class Program
                 break;
             case "ram":
                 WpfBench.Ram(options);
+                break;
+            case "home":
+                HomeBench.Run(options);
                 break;
             case "games":
                 GamesBench.Run(options);

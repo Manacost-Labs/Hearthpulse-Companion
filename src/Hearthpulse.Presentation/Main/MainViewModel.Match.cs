@@ -150,6 +150,11 @@ public sealed partial class MainViewModel
             MatchPage.BeginLoading();
         }
 
+        if (!MatchOpen)
+        {
+            MatchPage.FromHome = _shownPage == NavPages[0];
+        }
+
         MatchOpen = true;
         RefreshMatchNeighbours();
         var cards = _cards;
@@ -254,6 +259,17 @@ public sealed partial class MainViewModel
         return Library.AllCards.FirstOrDefault(c => c.HistoryKey == key && c.FileName == replay) is { } card
             ? (replay, card, false)
             : (replay, LibraryCardOf(game, Core.Replay.ReplayShelf.Recent, replay, key), true);
+    }
+
+    /// <summary>True while Back closes a game opened on Home: the window returns there, not to History.</summary>
+    public bool LeavingMatchForHome { get; private set; }
+
+    /// <summary>The match page's Back: to the page the game was opened on.</summary>
+    internal void LeaveMatch()
+    {
+        LeavingMatchForHome = MatchPage.FromHome;
+        CloseMatch();
+        LeavingMatchForHome = false;
     }
 
     internal void CloseMatch()

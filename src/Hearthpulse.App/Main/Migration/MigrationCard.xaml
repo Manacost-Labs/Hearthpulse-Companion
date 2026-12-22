@@ -60,21 +60,21 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="&#xF01BC;" Style="{StaticResource PromoIcon}" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True" Background="Transparent" ToolTip="{i:Loc Migration.What}">
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center" Background="Transparent" ToolTip="{i:Loc Migration.What}">
                     <TextBlock Text="{Binding HomeTitle}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <ItemsControl ItemsSource="{Binding HomeFoundLines}" Focusable="False" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" />
+                                <WrapPanel />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" Style="{StaticResource Caption}" Margin="0,0,12,0" />
+                                <TextBlock Text="{Binding}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,12,0" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </StackPanel>
+                </WrapPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
                     <Button Style="{StaticResource PrimaryButton}" Content="{Binding MigrateLabel}" Command="{Binding Migrate}" CommandParameter="home"
                             IsEnabled="{Binding CanMigrate}" Visibility="{Binding HomeShowMigrate, Converter={StaticResource Vis}}" />

@@ -29,7 +29,7 @@ internal static partial class OffscreenRenderer
         double.TryParse(Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_WIDTH"), System.Globalization.NumberStyles.Number,
             System.Globalization.CultureInfo.InvariantCulture, out var width) && width >= 400 ? width : null;
 
-    /// <summary><c>HEARTHPULSE_RENDER_HEIGHT=660</c>: the main window's height for the History list (the minimum is 660), else as it is.</summary>
+    /// <summary><c>HEARTHPULSE_RENDER_HEIGHT=660</c>: the main window's height for the History list and the pages (the minimum is 660), else as it is.</summary>
     private static double? RenderHeight =>
         double.TryParse(Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_HEIGHT"), System.Globalization.NumberStyles.Number,
             System.Globalization.CultureInfo.InvariantCulture, out var height) && height >= 400 ? height : null;
@@ -132,7 +132,7 @@ internal static partial class OffscreenRenderer
 
         if (RenderOnly("home"))
         {
-            // The whole home page: the recent games and the deck banners sit below the fold, so a tall frame; at
+            // The whole home page: the games and the decks sit below the fold, so a tall frame; at
             // HEARTHPULSE_RENDER_WIDTH if set (420: compact).
             if (RenderWidth is { } homeWidth)
             {
@@ -255,7 +255,7 @@ internal static partial class OffscreenRenderer
             // hero and its art at a wide window; HEARTHPULSE_RENDER_PAGES=Arena,Brawl picks other sidebar pages.
             var width = RenderWidth ?? 1260;
             main.Width = width;
-            main.Height = width >= 1600 ? 1080 : 840;
+            main.Height = RenderHeight ?? (width >= 1600 ? 1080 : 840);
             foreach (var page in RenderPagesOnly() is { } pages ? MainViewModel.NavPages.Where(pages.Contains) : ["Overview", "Battlegrounds"])
             {
                 view.ShowPage(page);

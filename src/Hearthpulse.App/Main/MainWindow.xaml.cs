@@ -24,6 +24,7 @@ public partial class MainWindow : Window
         PageOverview.ImportRequested += () => ReimportRequested?.Invoke();
         PageOverview.ArrangeRequested += () => ArrangeOverlayRequested?.Invoke();
         PageOverview.HistoryRequested += () => NavHistory.IsChecked = true;
+        PageOverview.Replay3DSetupRequested += ShowReplay3DSetup;
         _viewModel = viewModel;
         DataContext = viewModel;
         viewModel.PropertyChanged += OnViewModelChanged;
@@ -259,6 +260,10 @@ public partial class MainWindow : Window
                 {
                     NavHistory.IsChecked = true;
                 }
+                else if (_viewModel.LeavingMatchForHome)
+                {
+                    NavOverview.IsChecked = true;
+                }
                 else if (NavHistory.IsChecked == true)
                 {
                     OnNavigate(this, new RoutedEventArgs());
@@ -270,7 +275,7 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    ReturnFocus(_matchOrigin, matchHadFocus && NavHistory.IsChecked == true);
+                    ReturnFocus(_matchOrigin, matchHadFocus && (_viewModel.LeavingMatchForHome || NavHistory.IsChecked == true));
                 }
 
                 break;

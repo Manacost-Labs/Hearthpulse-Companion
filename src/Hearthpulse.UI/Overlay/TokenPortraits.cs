@@ -60,6 +60,31 @@ internal static class TokenPortraits
         }
 
         portrait = Compose(art, golden);
+        Keep(cardId, golden, portrait);
+        return portrait;
+    }
+
+    /// <summary>Composes the portrait on a worker thread, for the draw that comes next.</summary>
+    public static async Task PrepareAsync(string cardId, bool golden, Bitmap art)
+    {
+        if (Index.ContainsKey((cardId, golden)))
+        {
+            return;
+        }
+
+        var portrait = await Task.Run(() => Compose(art, golden));
+        if (Index.ContainsKey((cardId, golden)))
+        {
+            portrait.Dispose();
+            return;
+        }
+
+        Keep(cardId, golden, portrait);
+    }
+
+    private static void Keep(string cardId, bool golden, Bitmap portrait)
+    {
+        Builds++;
         Index[(cardId, golden)] = Used.AddFirst(((cardId, golden), portrait));
         if (Index.Count > Capacity)
         {
@@ -75,8 +100,6 @@ internal static class TokenPortraits
                 Released++;
             }, DispatcherPriority.Background);
         }
-
-        return portrait;
     }
 
     internal static void Clear()
@@ -101,7 +124,6 @@ internal static class TokenPortraits
             context.DrawImage(art, new Rect(source.X, source.Y, source.Width, source.Height), target);
         }
 
-        Builds++;
         return composed;
     }
 

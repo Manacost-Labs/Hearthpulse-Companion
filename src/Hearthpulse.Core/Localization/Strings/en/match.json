@@ -265,6 +265,8 @@
   "Match.Position": "Step {0} of {1}",
   "Match.View.Back": "History",
   "Match.View.BackTip": "Back to History (Esc)",
+  "Match.View.BackHome": "Home",
+  "Match.View.BackHomeTip": "Back to Home (Esc)",
   "Match.View.Older": "Older",
   "Match.View.Newer": "Newer",
   "Match.View.OlderTip": "Previous game: {0}",

@@ -158,13 +158,27 @@ public partial class MainWindow
         // After the tab is laid out: scroll the option into view, outline it and give it the keyboard.
         _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
-            target.BringIntoView(new Rect(-16, -48, target.ActualWidth + 32, target.ActualHeight + 96));
-            Highlight(target);
+            Point(target);
             if (target.Focusable)
             {
                 target.Focus();
             }
         });
+    }
+
+    /// <summary>Settings → Data at the 3D replay's card: how its board's download goes, and what stops it.</summary>
+    private void ShowReplay3DSetup()
+    {
+        ShowPage("Settings");
+        ShowSettingsTab("Data");
+        _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Point(SettingsView.SettingsData.Replay3DCard));
+    }
+
+    /// <summary>Scrolls to a laid-out setting with some room round it and outlines it.</summary>
+    private static void Point(FrameworkElement target)
+    {
+        target.BringIntoView(new Rect(-16, -48, target.ActualWidth + 32, target.ActualHeight + 96));
+        Highlight(target);
     }
 
     private static void Highlight(FrameworkElement target)

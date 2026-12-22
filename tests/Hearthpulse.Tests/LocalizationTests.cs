@@ -76,6 +76,27 @@ public sealed class LocalizationTests
         Assert.Empty(missing);
     }
 
+    /// <summary>A text with placeholders read whole shows its "{0}": it needs <c>Loc.F</c> or <c>Loc.P</c>.</summary>
+    [Fact]
+    public void Texts_with_placeholders_are_never_shown_unfilled()
+    {
+        var root = RepoFiles.Root;
+        var whole = new Regex(@"\{i:Loc\s+([A-Za-z0-9_.-]+)\s*\}|Loc\.T\(\s*""([A-Za-z0-9_.-]+)""\s*\)", RegexOptions.CultureInvariant);
+        var texts = Loc.Table(Loc.English);
+        var unfilled = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src"), "*.*", SearchOption.AllDirectories)
+                     .Where(f => f.EndsWith(".xaml", StringComparison.Ordinal) || f.EndsWith(".axaml", StringComparison.Ordinal) || f.EndsWith(".cs", StringComparison.Ordinal))
+                     .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
+        {
+            unfilled.AddRange(whole.Matches(File.ReadAllText(file))
+                .Select(match => match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value)
+                .Where(key => texts.TryGetValue(key, out var text) && Placeholder.IsMatch(text))
+                .Select(key => $"{Path.GetRelativePath(root, file)}: {key}"));
+        }
+
+        Assert.Empty(unfilled);
+    }
+
     [Fact]
     public void Keys_are_unique_across_files_and_no_text_is_empty()
     {

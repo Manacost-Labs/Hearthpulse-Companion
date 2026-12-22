@@ -61,9 +61,12 @@ public sealed partial class GameSession : ILogConsumer, IPowerListener
     private bool _catchingUp;
     private string _scene = "UNKNOWN";
 
-    private DeckDefinition? _queuedDeck;
+    private readonly DeckAnnouncements _decks = new();
     private string? _sessionDir;
     private DeckDefinition? _gameDeck;
+
+    /// <summary>The client named no deck for this game: <see cref="_gameDeck"/> is held only while the cards agree with it.</summary>
+    private bool _gameDeckGuessed;
 
     /// <summary>The game being tracked; internal for tests.</summary>
     internal GameState? Game => _parser?.Game;
@@ -72,11 +75,7 @@ public sealed partial class GameSession : ILogConsumer, IPowerListener
     internal bool ParserHasPending => _parser?.HasPending == true;
 
     /// <summary>The deck Decks.log announced for the next game; internal for tests.</summary>
-    internal DeckDefinition? QueuedDeck => _queuedDeck;
-
-    private string? _pendingDeckName;
-    private long _pendingDeckId;
-    private bool _readingDeck;
+    internal DeckDefinition? QueuedDeck => _decks.Last;
 
     private bool _recorded;
 
@@ -338,7 +337,8 @@ public sealed partial class GameSession : ILogConsumer, IPowerListener
             Advisor.PinnedCompId = null;
         }
 
-        _gameDeck = _queuedDeck;
+        (_gameDeck, var named) = _decks.Take(game.StartedAt);
+        _gameDeckGuessed = !named;
         _constructed.Deck = null;
         // With reading the client off a game starts without a rating: none is read, and no older one stands in for it.
         _ratingAtGameStart = _catchingUp || !_gameMemoryEnabled ? null : _rating;
@@ -367,9 +367,18 @@ public sealed partial class GameSession : ILogConsumer, IPowerListener
             }
         }
 
-        if (game.IsConstructedLike && _constructed.Deck is null && _gameDeck is not null && game.GameType.Length > 0)
+        if (game.IsConstructedLike && _gameDeck is not null && game.GameType.Length > 0)
         {
-            _constructed.Deck = _gameDeck;
+            if (_gameDeckGuessed && !DeckAnnouncements.Agrees(_gameDeck, game, _cards))
+            {
+                Diag.Info("The last named deck is not this game's: no deck is shown");
+                _gameDeck = null;
+                _constructed.Deck = null;
+            }
+            else
+            {
+                _constructed.Deck ??= _gameDeck;
+            }
         }
 
         if (game.IsBattlegrounds && _battlegrounds.LocalFinished)

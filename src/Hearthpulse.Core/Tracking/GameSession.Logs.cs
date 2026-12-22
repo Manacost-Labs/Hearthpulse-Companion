@@ -160,7 +160,7 @@ public sealed partial class GameSession
                 foreach (var line in lines) HandleLoadingScreen(line);
                 break;
             case "Decks.log":
-                foreach (var line in lines) HandleDecks(line);
+                foreach (var line in lines) _decks.Feed(line);
                 break;
             case "Arena.log":
                 foreach (var line in lines) HandleArena(line);
@@ -346,44 +346,6 @@ public sealed partial class GameSession
                 _achievementsWatch.SceneChanged(_scene, match.Groups["mode"].Value);
             }
             _scene = match.Groups["mode"].Value;
-        }
-    }
-
-    private void HandleDecks(string line)
-    {
-        if (DecksLog.DecksContent(line) is not { } content)
-        {
-            return;
-        }
-
-        if (content.EndsWith("With Deck:", StringComparison.Ordinal))
-        {
-            _readingDeck = true;
-            _pendingDeckName = null;
-            _pendingDeckId = 0;
-            return;
-        }
-
-        if (!_readingDeck)
-        {
-            return;
-        }
-
-        if (content.StartsWith("### ", StringComparison.Ordinal))
-        {
-            _pendingDeckName = content[4..];
-        }
-        else if (content.StartsWith("# Deck ID: ", StringComparison.Ordinal))
-        {
-            _ = long.TryParse(content.AsSpan(11), CultureInfo.InvariantCulture, out _pendingDeckId);
-        }
-        else if (!content.StartsWith('#'))
-        {
-            _readingDeck = false;
-            if (DeckString.TryDecode(content, _pendingDeckName ?? "Deck", _pendingDeckId) is { } deck)
-            {
-                _queuedDeck = deck;
-            }
         }
     }
 

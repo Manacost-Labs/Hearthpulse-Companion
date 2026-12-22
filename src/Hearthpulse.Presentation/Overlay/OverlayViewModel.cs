@@ -420,7 +420,9 @@ public sealed partial class OverlayViewModel : Observable
 
     private void UpdateConstructed(ConstructedView view, DeckAggregate? deck)
     {
-        DeckName = view.DeckName ?? Loc.T("Overlay.Deck.Fallback");
+        // The name the player gave the deck; the class stands in only for a deck that is not known.
+        DeckName = view.DeckName is { Length: > 0 } name ? name
+            : ClassName(view.PlayerClass) is { Length: > 0 } className ? className : Loc.T("Overlay.Deck.Fallback");
         var (record, recordTip, _) = DeckHeader.Describe(deck, view.DeckMeta);
         DeckRecord = record;
         DeckRecordTip = recordTip;

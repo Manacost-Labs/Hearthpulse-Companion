@@ -4,9 +4,12 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
+using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Replay;
 using A = Hearthpulse.UI.Main.Match;
+using AHome = Hearthpulse.UI.Main.Home;
 using W = Hearthpulse.App.Main.Match;
+using WHome = Hearthpulse.App.Main.Home;
 using AvaToken = Hearthpulse.UI.Overlay.MinionToken;
 using WpfToken = Hearthpulse.App.Overlay.MinionToken;
 
@@ -28,8 +31,7 @@ public sealed class HistoryTokenScrollTests
         list.ItemsSource = Enumerable.Range(0, Games).Select(i =>
         {
             var card = new W.LibraryCard(ReplayShelf.Recent, null, null, true) { Title = $"Game {i}" };
-            card.SetSummary([], Enumerable.Range(0, 7).Select(j =>
-                new W.LibraryMinion(Id(i, j), "3/2", false, false, false, "", 3, 2)).ToList());
+            card.SetTable(() => new WHome.HomeTable([.. Enumerable.Range(0, 7).Select(j => new WHome.StripMinion(new MinionFace(Id(i, j), 3, 2, false), ""))], [], "", ""));
             return card;
         }).ToList();
         var window = new Window
@@ -93,8 +95,7 @@ public sealed class HistoryTokenScrollTests
         list.ItemsSource = Enumerable.Range(0, Games).Select(i =>
         {
             var card = new A.LibraryCard(ReplayShelf.Recent, null, null, true) { Title = $"Game {i}" };
-            card.SetSummary([], Enumerable.Range(0, 7).Select(j =>
-                new A.LibraryMinion(Id(i, j), "3/2", false, false, false, "", 3, 2)).ToList());
+            card.SetTable(() => new AHome.HomeTable([.. Enumerable.Range(0, 7).Select(j => new AHome.StripMinion(new MinionFace(Id(i, j), 3, 2, false), ""))], [], "", ""));
             return card;
         }).ToList();
         var window = new Avalonia.Controls.Window { Width = 930, Height = 580, Content = view };

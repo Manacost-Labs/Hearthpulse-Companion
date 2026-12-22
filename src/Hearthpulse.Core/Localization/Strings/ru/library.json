@@ -42,7 +42,6 @@
   "Library.Empty.Imported": "Импортируйте реплей .hpr или Power.log кнопкой «Импорт» или вставьте файл: Ctrl+V.",
   "Library.Empty.Filter": "Нет игр этого режима. Выберите «Все» над списком, чтобы увидеть остальные.",
   "Library.Loading": "Загружаем реплеи…",
-  "Library.Batch.Button": "На сайт",
   "Library.Batch.Action": "Загрузить на сайт все реплеи из текущего списка",
   "Library.Batch.Question": "Загрузить на hearthpulse.net реплеи из списка ({0})? Они будут доступны по ссылке 180 дней. В Дуо видны стол напарника и передачи карт.",
   "Library.Batch.Confirm": "Загрузить",

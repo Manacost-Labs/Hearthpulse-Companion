@@ -1,90 +1,74 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
-using Avalonia.Threading;
+using Avalonia.Media;
 using Avalonia.VisualTree;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Replay;
+using Hearthpulse.UI.Infrastructure;
+using Hearthpulse.UI.Main;
+using Hearthpulse.UI.Main.Home;
 using Hearthpulse.UI.Main.Match;
+using Hearthpulse.UI.Main.Pages;
 using Hearthpulse.UI.Overlay;
 
 namespace Hearthpulse.Tests;
 
-/// <summary>The Avalonia History row: the Battlegrounds board fits its room with whole minions and "+N".</summary>
+/// <summary>
+/// The Avalonia row of History by its page's width: the whole table inside it, the time in its column or in the caption,
+/// the game's buttons unseen until asked for and then in the time's or the caption's place. The WPF twin is
+/// LibraryRowXamlTests.
+/// </summary>
 public sealed partial class LocBindingTests
 {
-    /// <summary>All seven tokens fit on their own row at the minimum, default and wide window sizes.</summary>
-    [Fact]
-    public void History_battlegrounds_row_shows_whole_minions_and_plus_n() => Headless.Run(() =>
+    [Theory]
+    [InlineData(1260)]
+    [InlineData(1040)]
+    [InlineData(420)]
+    public void A_history_row_follows_the_pages_width_and_shows_its_buttons_on_demand(double width) => Headless.Run(() =>
     {
-        var theme = Theme();
-        var view = new ReplayLibraryView();
-        var card = new LibraryCard(ReplayShelf.Recent, "a.hpr", "key", battlegrounds: true) { Title = "Hero", Caption = "Уровень 5 · 14 ходов", When = "Today 12:49 · 27 min" };
-        card.SetSummary(new[] { "A", "B", "C", "D", "E" }.Select(n => new LibraryChip("TB_BaconShop_HP_061", n)).ToList(),
-            Enumerable.Range(1, 7).Select(i => new LibraryMinion("BG21_00" + i, "136/63", i % 2 == 0, i == 1, i == 2, "Minion " + i, 136, 63)
-            {
-                Face = new MinionFace("BG21_00" + i, 136, 63, i % 2 == 0) { Marks = i == 1 ? FaceMarks.Taunt : i == 2 ? FaceMarks.DivineShield : FaceMarks.Reborn },
-            }).ToList());
-        var row = Assert.IsAssignableFrom<IDataTemplate>(view.Resources["LibraryCard"]).Build(card)!;
-        row.DataContext = card;
-        var window = new Window { Height = 200, Content = row };
+        var theme = PageRowsPanelAvaloniaTests.Theme();
+        var model = new MainViewModel(HistoryStore.InMemory(), new AppSettings { SetupDone = true }, TestDataFolder.App) { Background = BackgroundWork.Inline };
+        var view = new MainView { DataContext = model };
+        var window = new Window { Width = width, Height = 840, Content = view };
+        window.Resources["UiFont"] = FontFamily.Default;
         try
         {
             window.Show();
-            Dispatcher.UIThread.RunJobs();
-            window.UpdateLayout();
-            var caption = row.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "BgCaption");
-            Assert.Equal((Avalonia.Media.TextWrapping.NoWrap, Avalonia.Media.TextTrimming.CharacterEllipsis), (caption.TextWrapping, caption.TextTrimming));
-            var chipsMore = row.GetVisualDescendants().OfType<Border>().Single(b => Equals(ToolTip.GetTip(b), "D, E"));
-            Assert.Equal("D, E", Avalonia.Automation.AutomationProperties.GetName(chipsMore));
+            view.ShowPage("History");
+            var card = new LibraryCard(ReplayShelf.Recent, "a.hpr", "key", battlegrounds: true) { Title = "Hero", Caption = "14 ходов, уровень 5, 27 мин", Time = "12:49", Place = "1", ResultKey = "Win" };
+            card.SetTable(() => new HomeTable([.. Enumerable.Range(1, 7).Select(i => new StripMinion(new MinionFace("BG21_00" + i, 136, 63, i % 2 == 0), "Minion " + i))], [], string.Empty, string.Empty));
+            model.Library.SetCards([card]);
+            PageRowsPanelAvaloniaTests.Settle(window);
 
-            // The board has a line of its own under the name, as wide as the name, chips and result: all seven fit from the minimum window.
-            foreach (var (width, shown, more) in new[] { (676.0, 7, string.Empty), (896.0, 7, string.Empty), (978.0, 7, string.Empty) })
-            {
-                window.Width = width;
-                Dispatcher.UIThread.RunJobs();
-                window.UpdateLayout();
-                Dispatcher.UIThread.RunJobs();
-                window.UpdateLayout();
+            var page = view.GetVisualDescendants().OfType<HistoryPage>().Single();
+            var row = page.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("libraryCard"));
+            var board = row.GetVisualDescendants().OfType<BoardStrip>().Single();
+            var right = board.TranslatePoint(new Point(board.Bounds.Width, 0), row)!.Value.X;
+            Assert.True(board.Bounds.Width > 200 && right <= row.Bounds.Width - 15.5, $"{width}: the board is {board.Bounds.Width} wide and ends at {right} of {row.Bounds.Width}");
+            Assert.Equal(card.TableTitle, Avalonia.Automation.AutomationProperties.GetName(board));
 
-                // A minion is its token, the template's only panel (the rest of it is borders and text).
-                var minions = row.GetVisualDescendants().OfType<Panel>().Where(p => p.DataContext is LibraryMinion && p.IsEffectivelyVisible).ToList();
-                Assert.Equal(shown, minions.Count);
-                foreach (var cell in minions)
-                {
-                    var minion = (LibraryMinion)cell.DataContext!;
-                    Assert.Equal(minion.Tooltip, ToolTip.GetTip(cell));
-                    Assert.Equal(minion.Tooltip, Avalonia.Automation.AutomationProperties.GetName(cell));
-                    var token = Assert.Single(cell.GetVisualDescendants().OfType<MinionToken>());
-                    Assert.Equal(minion.Face, token.Face);
-                    Assert.Equal(64, token.Bounds.Height, 3);
-                }
-                var pill = row.GetVisualDescendants().OfType<Border>().SingleOrDefault(b => b.DataContext is LibraryBoardView && b.Classes.Contains("pill"));
-                Assert.NotNull(pill);
-                Assert.Equal(more.Length > 0, pill.IsEffectivelyVisible);
-                if (more.Length > 0)
-                {
-                    var rest = string.Join("\n", Enumerable.Range(shown + 1, 7 - shown).Select(i => "Minion " + i));
-                    Assert.Equal(more, pill.GetVisualDescendants().OfType<TextBlock>().Single().Text);
-                    Assert.Equal(rest, ToolTip.GetTip(pill));
-                    Assert.Equal(rest, Avalonia.Automation.AutomationProperties.GetName(pill));
-                }
+            var narrow = page.Bounds.Width < PageWidth.Narrow;
+            Assert.Equal(width < 1260, narrow);
+            var facts = row.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("facts") && t.IsEffectivelyVisible);
+            Assert.Equal(narrow ? card.CaptionNarrow : card.Caption, facts.Text);
+            var time = row.GetVisualDescendants().OfType<StackPanel>().Single(t => t.Classes.Contains("cardTime"));
+            Assert.Equal(!narrow, time.IsVisible);
 
-                // Whole minions only: the last one ends inside the board's room.
-                var room = row.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "BoardRoom");
-                if (minions.Count > 0)
-                {
-                    var last = minions[^1];
-                    var end = last.TranslatePoint(new Point(last.Bounds.Width, 0), room)!.Value.X;
-                    Assert.True(end <= room.Bounds.Width + 0.5, $"{width}: the last minion ends at {end}, the room is {room.Bounds.Width}");
-                }
-            }
+            var actions = row.GetVisualDescendants().OfType<ContentControl>().Single(t => t.Classes.Contains("cardActions"));
+            Assert.Equal((0, 1, 1), (actions.Opacity, facts.Opacity, time.Opacity));
+            card.SiteWork = SiteWork.Uploading;
+            PageRowsPanelAvaloniaTests.Settle(window);
+            Assert.Equal((1, narrow ? 0 : 1, 0), (actions.Opacity, facts.Opacity, time.Opacity));
+            var icons = actions.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).ToList();
+            Assert.Equal(3, icons.Count);
+            Assert.All(icons, b => Assert.InRange(b.TranslatePoint(new Point(b.Bounds.Width, 0), row)!.Value.X, 0, row.Bounds.Width));
         }
         finally
         {
             window.Close();
             Application.Current!.Styles.Remove(theme);
-            Dispatcher.UIThread.RunJobs();
         }
     });
 }

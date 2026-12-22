@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Controls;
 using Hearthpulse.UI.Main;
 using Hearthpulse.UI.Main.Home;
@@ -57,7 +58,7 @@ public sealed partial class MainCompactLayoutTests
     {
         var page = view.GetVisualDescendants().OfType<OverviewPage>().Single();
         var home = Named<Grid>(page, "Home");
-        Assert.Equal((page.Bounds.Width < OverviewPage.NarrowWidth, page.Bounds.Width < OverviewPage.SmallWidth), (home.Classes.Contains("homeNarrow"), home.Classes.Contains("homeSmall")));
+        Assert.Equal((page.Bounds.Width < PageWidth.Narrow, page.Bounds.Width < PageWidth.Small), (home.Classes.Contains("homeNarrow"), home.Classes.Contains("homeSmall")));
         Assert.True(page.GetVisualDescendants().OfType<BoardStage>().Single().Bounds.Height > 0, "the stage is laid out");
     }
 

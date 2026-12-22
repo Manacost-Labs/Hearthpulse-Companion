@@ -42,7 +42,6 @@
   "Library.Empty.Imported": "Import a .hpr replay or a Power.log with Import, or paste the file: Ctrl+V.",
   "Library.Empty.Filter": "No games of this mode. Pick All above to see the rest.",
   "Library.Loading": "Loading replays…",
-  "Library.Batch.Button": "Upload",
   "Library.Batch.Action": "Upload all replays in this list to the site",
   "Library.Batch.Question": "Upload the replays in this list ({0}) to hearthpulse.net? Anyone with a link can watch for 180 days. Duos includes the partner’s board and card transfers.",
   "Library.Batch.Confirm": "Upload",

@@ -60,7 +60,7 @@ public partial class ReplayLibraryView : UserControl
         var item = List.ItemContainerGenerator.ContainerFromItem(card);
         var buttons = item is null ? [] : Buttons(item).Where(b => b.IsVisible && b.IsEnabled).ToList();
         var table = item is null ? null : Within<HoverStrip>(item).FirstOrDefault(s => s.IsVisible);
-        var inTable = table is not null && System.Windows.Media.VisualTreeHelper.GetParent(current) == table;
+        var inTable = table is not null && ReferenceEquals(System.Windows.Media.VisualTreeHelper.GetParent(current), table);
         if (inTable && table!.Keeps(key))
         {
             // Another item of the table, the game's page (Enter), the open card (Esc): the table's own keys.

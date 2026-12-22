@@ -117,18 +117,6 @@ public sealed class HistoryExportContractTests
         Assert.Equal("CanExport", BindingOperations.GetBinding(button, UIElement.IsEnabledProperty)?.Path.Path);
         Assert.Equal(Loc.T("Library.Export.Tip"), button.ToolTip);
         Assert.True(ToolTipService.GetShowOnDisabled(button));
-        Assert.Contains(Descendants(button).OfType<TextBlock>(), t => t.Text == "Export to CSV");
+        Assert.Equal("Export to CSV", System.Windows.Automation.AutomationProperties.GetName(button));
     });
-
-    private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
-    {
-        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
-        {
-            yield return child;
-            foreach (var below in Descendants(child))
-            {
-                yield return below;
-            }
-        }
-    }
 }

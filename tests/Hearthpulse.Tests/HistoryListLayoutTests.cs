@@ -3,20 +3,21 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using Hearthpulse.Core;
+using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Replay;
 using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Main;
+using Hearthpulse.UI.Main.Home;
 using Hearthpulse.UI.Main.Match;
 using Hearthpulse.UI.Main.Pages;
 
 namespace Hearthpulse.Tests;
 
 /// <summary>
-/// The Avalonia History list fills its page and scrolls to the very last game: its card ends 24 px above the page's
-/// bottom (16 in compact), not 110 (the room the floating live bar once took, gone since 5159f021), and with Battlegrounds
-/// rows (two lines, the board) between Constructed ones the last game is brought into view. Owner's report "в истории баг
-/// что список не до конца", 2026-12-07; the WPF twin is <c>HistoryListLayoutTests</c> in the Windows suite.
+/// The Avalonia History list reaches the page's bottom and scrolls to the very last game, with Battlegrounds rows between
+/// Constructed ones. Owner's report "в истории баг что список не до конца", 2026-12-07; the WPF twin is
+/// <c>HistoryListLayoutTests</c> in the Windows suite.
 /// </summary>
 public sealed class HistoryListLayoutTests
 {
@@ -28,24 +29,23 @@ public sealed class HistoryListLayoutTests
         {
             var bg = new LibraryCard(ReplayShelf.Recent, $"g{i}.hpr", $"k{i}", battlegrounds: true)
             {
-                Title = "Hero " + i, Caption = "Уровень 5 · 14 ходов", Result = "1", When = "Today 12:49 · 27 min",
+                Title = "Hero " + i, Caption = "14 ходов, уровень 5, 27 мин", Result = "1", Place = "1", Time = "12:49",
             };
-            bg.SetSummary([new LibraryChip("TB_BaconShop_HP_061", "Power")],
-                [.. Enumerable.Range(1, 7).Select(m => new LibraryMinion("BG21_00" + m, "136/63", false, false, false, "Minion " + m))]);
+            bg.SetTable(() => new HomeTable([.. Enumerable.Range(1, 7).Select(m => new StripMinion(new MinionFace("BG21_00" + m, 136, 63, false), "Minion " + m))], [], string.Empty, string.Empty));
             return bg;
         }
 
         return new LibraryCard(ReplayShelf.Recent, null, $"k{i}", battlegrounds: false)
         {
-            Title = "Жрец " + i, Caption = "Рейтинговая · Вольный · 7 ходов · Золото 9", Opponent = "vs Разбойник", OpponentName = "Разбойник", Result = "Победа", When = "16 нояб. 10:35 · 8 мин",
+            Title = "Жрец " + i, Caption = "Рейтинговая, Вольный, vs Разбойник, 7 ходов, 8 мин, Золото 9", Opponent = "vs Разбойник", Result = "Победа", Time = "10:35",
         };
     }
 
     [Theory]
-    [InlineData(1040, 660, 24, true)]
-    [InlineData(1260, 840, 24, false)]
-    [InlineData(420, 700, 16, true)]
-    public void The_list_fills_the_page_and_scrolls_to_the_last_game(double width, double height, double gap, bool lowBanner) => LocBindingTests.Headless.Run(() =>
+    [InlineData(1040, 660)]
+    [InlineData(1260, 840)]
+    [InlineData(420, 700)]
+    public void The_list_fills_the_page_and_scrolls_to_the_last_game(double width, double height) => LocBindingTests.Headless.Run(() =>
     {
         var theme = PageRowsPanelAvaloniaTests.Theme();
         var model = new MainViewModel(HistoryStore.InMemory(), new AppSettings { SetupDone = true }, TestDataFolder.App)
@@ -66,22 +66,15 @@ public sealed class HistoryListLayoutTests
 
             var page = view.GetVisualDescendants().OfType<HistoryPage>().Single();
             var list = page.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "List");
-            var card = list.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
-            var bottom = card.TranslatePoint(new Point(0, card.Bounds.Height), page)!.Value.Y;
-            Assert.InRange(page.Bounds.Height - bottom, gap - 0.5, gap + 0.5);
-
-            // A short window: the banner is only as tall as its text (owner, 2026-12-08), else the full 136 (Graphite's shorter banner, was 200).
-            var banner = page.GetVisualDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>().Single();
-            Assert.Equal(lowBanner, banner.IsLow);
-            Assert.True(lowBanner ? banner.Bounds.Height < 160 : banner.Bounds.Height >= 136, $"banner {banner.Bounds.Height}");
+            var bottom = list.TranslatePoint(new Point(0, list.Bounds.Height), page)!.Value.Y;
+            Assert.Equal(page.Bounds.Height, bottom, 0.5);
 
             // The list's own viewport is bounded by the page: it scrolls, the page does not.
             var scroller = list.GetVisualDescendants().OfType<ScrollViewer>().First();
             Assert.True(scroller.Viewport.Height < scroller.Extent.Height, $"viewport {scroller.Viewport.Height}, extent {scroller.Extent.Height}");
             Assert.True(scroller.Viewport.Height <= list.Bounds.Height + 0.5, $"viewport {scroller.Viewport.Height}, list {list.Bounds.Height}");
 
-            // One scroll reaches the end: a Battlegrounds row is measured at its final height when it is built (BoardFit),
-            // not 28 px shorter until arranged, which kept the panel re-anchoring short of the end (1260: 6012 of 7796).
+            // One scroll reaches the end: a row is measured at its final height when it is built.
             scroller.ScrollToEnd();
             PageRowsPanelAvaloniaTests.Settle(window);
             Assert.InRange(scroller.Offset.Y, scroller.Extent.Height - scroller.Viewport.Height - 0.5, scroller.Extent.Height);
@@ -90,8 +83,7 @@ public sealed class HistoryListLayoutTests
             Assert.True(last.IsEffectivelyVisible);
             var top = last.TranslatePoint(default, scroller)!.Value.Y;
             var end = last.TranslatePoint(new Point(0, last.Bounds.Height), scroller)!.Value.Y;
-            // Scrolled to the end, the last game ends at the viewport's bottom; whole when it fits (headless fonts wrap the
-            // filters at 1040, and a Battlegrounds row is then taller than what is left).
+            // Scrolled to the end, the last game ends at the viewport's bottom; whole when it fits.
             var whole = last.Bounds.Height <= scroller.Viewport.Height;
             Assert.True(Math.Abs(end - scroller.Viewport.Height) <= 1 && (!whole || top >= -0.5), $"the last game spans {top}..{end}, the viewport is {scroller.Viewport.Height}");
         }

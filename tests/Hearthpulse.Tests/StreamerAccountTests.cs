@@ -50,8 +50,9 @@ public sealed class StreamerAccountTests : IDisposable
         vm.AttachAccount(account);
         Assert.Equal("StreamerName", vm.AccountName);
 
-        var raised = new List<string?>();
-        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        // The view model's own background work raises changes too, from its threads.
+        var raised = new System.Collections.Concurrent.ConcurrentQueue<string?>();
+        vm.PropertyChanged += (_, e) => raised.Enqueue(e.PropertyName);
         vm.StreamerMode = true;
         Assert.Contains(nameof(MainViewModel.AccountName), raised);
         Assert.Equal(Loc.T("Stream.Mode.AccountHidden"), vm.AccountName);

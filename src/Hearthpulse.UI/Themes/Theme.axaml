@@ -225,6 +225,11 @@
             <SolidColorBrush x:Key="ContentEdge" Color="#3D2A19" />
             <!-- Opaque: no hero lies under the cards any more (it lives in the PageBanner), a see-through card only blurred the motif -->
             <SolidColorBrush x:Key="CardFill" Color="#21160E" />
+            <!-- Home's stage behind the last game's board: lit in the middle, Surface at the edges, no frame -->
+            <RadialGradientBrush x:Key="StageFill" Center="50%,46%" GradientOrigin="50%,46%" RadiusX="58%" RadiusY="72%">
+                <GradientStop Offset="0" Color="{StaticResource Surface3Color}" />
+                <GradientStop Offset="1" Color="{StaticResource SurfaceColor}" />
+            </RadialGradientBrush>
             <!-- A card's edge in the Border tone, no gold -->
             <SolidColorBrush x:Key="CardEdge" Color="{StaticResource BorderColor}" />
             <!-- Popups (tooltips, flyouts) and the share pictures keep the gold rim lit on top: it is their only edge -->

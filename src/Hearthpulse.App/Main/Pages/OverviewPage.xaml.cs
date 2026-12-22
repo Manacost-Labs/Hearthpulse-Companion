@@ -1,47 +1,69 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 
 namespace Hearthpulse.App.Main.Pages;
 
 /// <summary>
 /// The Home page of the main window (its data: <see cref="MainViewModel"/>). Its buttons ask the window for what only
-/// the window does: the log import, arranging the overlay, opening History.
+/// the window does: the log import, arranging the overlay, opening History and the 3D replay's setting.
 /// </summary>
 public partial class OverviewPage : UserControl
 {
-    public OverviewPage() => InitializeComponent();
+    /// <summary>The page is narrow under this width: smaller tables and tokens, the time in a row's caption.</summary>
+    public const double NarrowWidth = 950;
 
-    /// <summary>"Import" on the getting-started card.</summary>
+    /// <summary>The top bar's part of the page, which only the stage's light fills; the first row of the page's grid.</summary>
+    private const double TopBar = 52;
+
+    public static readonly DependencyProperty IsNarrowProperty = DependencyProperty.Register(
+        nameof(IsNarrow), typeof(bool), typeof(OverviewPage), new PropertyMetadata(false));
+
+    /// <summary>The overlay is on: bound by the window to its switch.</summary>
+    public static readonly DependencyProperty OverlayOnProperty = DependencyProperty.Register(
+        nameof(OverlayOn), typeof(bool), typeof(OverviewPage), new PropertyMetadata(true));
+
+    public OverviewPage()
+    {
+        InitializeComponent();
+        Stage.Replay3DSetupRequested += () => Replay3DSetupRequested?.Invoke();
+        SizeChanged += (_, e) => Fit(e.NewSize.Width);
+    }
+
+    public bool IsNarrow { get => (bool)GetValue(IsNarrowProperty); private set => SetValue(IsNarrowProperty, value); }
+
+    public bool OverlayOn { get => (bool)GetValue(OverlayOnProperty); set => SetValue(OverlayOnProperty, value); }
+
+    /// <summary>"Import" of the first steps.</summary>
     public event Action? ImportRequested;
 
-    /// <summary>"Arrange the overlay" on the getting-started card.</summary>
+    /// <summary>"Arrange panels" of the first steps.</summary>
     public event Action? ArrangeRequested;
 
-    /// <summary>"View all" on the recent games card.</summary>
+    /// <summary>"All games" under the last ones.</summary>
     public event Action? HistoryRequested;
+
+    /// <summary>The stage's 3D button while the board is not downloaded: Settings → Data at the 3D replay.</summary>
+    public event Action? Replay3DSetupRequested;
+
+    /// <summary>The page's whole height, for a render that shows all of it.</summary>
+    internal double FullHeight => TopBar + Scroller.ExtentHeight;
+
+    private void Fit(double width)
+    {
+        IsNarrow = width < NarrowWidth;
+        Stage.IsNarrow = IsNarrow;
+        var side = IsNarrow ? 24 : 40;
+        Body.Margin = new Thickness(side, 0, side, Body.Margin.Bottom);
+    }
+
+    private void OnStageSized(object sender, SizeChangedEventArgs e) => StageLight.Height = TopBar + e.NewSize.Height;
+
+    /// <summary>The light goes up with the stage it lies under.</summary>
+    private void OnScrolled(object sender, ScrollChangedEventArgs e) => StageShift.Y = -e.VerticalOffset;
 
     private void OnImport(object sender, RoutedEventArgs e) => ImportRequested?.Invoke();
 
     private void OnArrange(object sender, RoutedEventArgs e) => ArrangeRequested?.Invoke();
 
     private void OnViewHistory(object sender, RoutedEventArgs e) => HistoryRequested?.Invoke();
-
-    /// <summary>The panel of Your decks, once built (the list builds it on its first layout).</summary>
-    private UniformGrid? _homeDecksPanel;
-
-    private void OnHomeDecksPanelLoaded(object sender, RoutedEventArgs e)
-    {
-        _homeDecksPanel = (UniformGrid)sender;
-        _homeDecksPanel.Columns = HomeDeck.ColumnsFor(HomeDecksList.ActualWidth);
-    }
-
-    /// <summary>Your decks: as many banners in a row as keep their name beside the art (<see cref="HomeDeck.ColumnsFor"/>).</summary>
-    private void OnHomeDecksSizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        if (_homeDecksPanel is not null)
-        {
-            _homeDecksPanel.Columns = HomeDeck.ColumnsFor(e.NewSize.Width);
-        }
-    }
 }

@@ -478,7 +478,7 @@
                  banner finds this grid when attached and follows it (not inherited: AC13). Same as the WPF MainWindow. -->
             <Grid Name="ContentArea" i:Tight.Below="480" RowDefinitions="52,*" c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}" c:PageBanner.Busy="{Binding BannerBusy}">
                 <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
-                <Grid Name="TopBar" ColumnDefinitions="*,Auto" i:Tight.Below="900" Classes.updating="{Binding UpdateBannerShown}">
+                <Grid Name="TopBar" ZIndex="1" ColumnDefinitions="*,Auto" i:Tight.Below="900" Classes.updating="{Binding UpdateBannerShown}">
                     <DockPanel Name="BusyLine" Margin="16,0,8,0" ClipToBounds="True" VerticalAlignment="Center" IsVisible="{Binding BusyInTopBar}">
                         <ToolTip.Tip>
                             <StackPanel MaxWidth="420">
@@ -527,7 +527,8 @@
                 </Grid>
 
                 <!-- ===== Home ===== -->
-                <pg:OverviewPage Name="PageOverview" Grid.Row="1" />
+                <!-- Under the top bar as well: the stage's light starts at the view's edge -->
+                <pg:OverviewPage Name="PageOverview" Grid.RowSpan="2" OverlayOn="{Binding #OverlaySwitch.IsChecked, Mode=OneWay, TargetNullValue=False}" />
 
                 <!-- ===== Battlegrounds ===== -->
                 <pg:BattlegroundsPage Name="PageBattlegrounds" Grid.Row="1" IsVisible="False" />

@@ -1,0 +1,91 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:m="using:Hearthpulse.UI.Main"
+                    xmlns:hm="using:Hearthpulse.UI.Main.Home"
+                    xmlns:pg="using:Hearthpulse.UI.Main.Pages"
+                    xmlns:o="using:Hearthpulse.UI.Overlay"
+                    xmlns:c="using:Hearthpulse.UI.Controls"
+                    xmlns:i="using:Hearthpulse.UI.Infrastructure">
+    <!-- Home's rows: a game with its table, a day of games, a deck with its cards, a figure of the band. The columns are the
+         same for games and decks, so the tables stand in one line down the page. Their sizes: HomeStyles.axaml. Same as the
+         WPF HomeRows.xaml. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Hearthpulse.UI/Main/MainPages.axaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="HomeGameTemplate" x:DataType="hm:HomeGameRow">
+        <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding $parent[pg:OverviewPage].((m:MainViewModel)DataContext).OpenMatch}"
+                CommandParameter="{Binding Key}" ToolTip.Tip="{i:Loc Match.View.OpenTip}" AutomationProperties.Name="{Binding Spoken}">
+            <Border Classes="homeRow">
+                <Grid ColumnDefinitions="32,Auto,*,Auto,Auto" RowDefinitions="*,Auto">
+                    <Border Classes="homePlate" Classes.win="{Binding Won}" Classes.loss="{Binding Lost}" ToolTip.Tip="{Binding Result}">
+                        <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Place}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" />
+                            <TextBlock Text="{Binding ResultGlyph}" FontFamily="{StaticResource IconFont}" FontSize="{StaticResource FontSizeTitle}" />
+                        </Panel>
+                    </Border>
+                    <Border Grid.Column="1" Classes="homePortrait" i:CardArt.Portrait="{Binding HeroCardId}" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="{Binding Name}" Classes="homeName" ToolTip.Tip="{Binding Name}" />
+                        <TextBlock Text="{Binding Caption}" Classes="caption whenWide" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        <TextBlock Text="{Binding CaptionNarrow}" Classes="caption whenNarrow" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Panel Classes="homeTable">
+                        <o:BoardStrip Classes="homeBoard" Minions="{Binding Table.Minions}" IsVisible="{Binding Table.HasMinions}" />
+                        <DockPanel IsVisible="{Binding Table.HasCards}" HorizontalAlignment="Left">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Table.More}" Classes="label" Margin="12,8,0,0" VerticalAlignment="Center" />
+                            <c:CardStrip Classes="homeCards" Cards="{Binding Table.Cards}" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding Table.Missing}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Table.Missing, Converter={StaticResource Truthy}}" />
+                    </Panel>
+                    <StackPanel Grid.Column="4" Classes="whenWide" MinWidth="92" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Time}" Classes="caption" FontFeatures="+tnum" HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding RatingChange}" Classes="caption" FontWeight="SemiBold" FontFeatures="+tnum" HorizontalAlignment="Right" Margin="0,2,0,0"
+                                   Foreground="{Binding RatingValue, Converter={StaticResource SignBrush}}" IsVisible="{Binding RatingChange, Converter={StaticResource Truthy}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Button>
+    </DataTemplate>
+
+    <DataTemplate x:Key="HomeDayTemplate" x:DataType="hm:HomeDay">
+        <StackPanel>
+            <DockPanel Height="40">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Summary}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            </DockPanel>
+            <!-- A row reaches 16 past the page's column on both sides, so the plate under the pointer has air round the text -->
+            <ItemsControl ItemsSource="{Binding Games}" ItemTemplate="{StaticResource HomeGameTemplate}" Margin="-16,0" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="HomeDeckTemplate" x:DataType="m:HomeDeck">
+        <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Main.Home.OpenDeckTip}" AutomationProperties.Name="{Binding Spoken}"
+                Command="{Binding $parent[pg:OverviewPage].((m:MainViewModel)DataContext).OpenDeck}" CommandParameter="{Binding Key}">
+            <Border Classes="homeRow">
+                <Grid ColumnDefinitions="32,Auto,*,Auto,Auto" RowDefinitions="*,Auto">
+                    <Border Grid.Column="1" Classes="homePortrait" i:CardArt.Portrait="{Binding HeroCardId}" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="{Binding Name}" Classes="homeName" ToolTip.Tip="{Binding Name}" />
+                        <TextBlock Text="{Binding Record}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Panel Classes="homeTable deckTable">
+                        <c:CardStrip Classes="homeCards" Cards="{Binding Cards}" />
+                    </Panel>
+                    <!-- Dimmed over too few games to judge by, with the reason in the tip -->
+                    <TextBlock Grid.Column="4" Classes="homeWinRate" Classes.few="{Binding Few}" Text="{Binding WinRate}" ToolTip.Tip="{Binding Line}" />
+                </Grid>
+            </Border>
+        </Button>
+    </DataTemplate>
+
+    <DataTemplate x:Key="HomeFigureTemplate" x:DataType="hm:HomeFigure">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding Value}" Classes="stat" VerticalAlignment="Center" />
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Line1}" Classes="caption" />
+                <TextBlock Text="{Binding Line2}" Classes="caption" IsVisible="{Binding Line2, Converter={StaticResource Truthy}}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

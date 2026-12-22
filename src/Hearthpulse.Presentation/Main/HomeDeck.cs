@@ -32,6 +32,9 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
     /// <summary>"5–5, 4 декабря": the wins, the losses and the day of the last game.</summary>
     public string Record { get; init; } = string.Empty;
 
+    /// <summary>The whole row in words, for a screen reader.</summary>
+    public string Spoken => $"{Name}, {Record}, {WinRate}";
+
     /// <summary>The win rate's colour key (DisplayRules.WinKey): Win, Loss, Even, or Few (dimmed).</summary>
     public string WinKey => Few ? "Few" : WinSign switch { > 0 => "Win", < 0 => "Loss", _ => "Even" };
 

@@ -20,7 +20,7 @@ public partial class App
         double.TryParse(Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_WIDTH"), System.Globalization.NumberStyles.Number,
             System.Globalization.CultureInfo.InvariantCulture, out var width) && width >= 400 ? width : null;
 
-    /// <summary><c>HEARTHPULSE_RENDER_HEIGHT=660</c>: the main window's height for the History list (the minimum is 660), else as it is.</summary>
+    /// <summary><c>HEARTHPULSE_RENDER_HEIGHT=660</c>: the main window's height for the History list and the pages (the minimum is 660), else as it is.</summary>
     private static double? RenderHeight =>
         double.TryParse(Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_HEIGHT"), System.Globalization.NumberStyles.Number,
             System.Globalization.CultureInfo.InvariantCulture, out var height) && height >= 400 ? height : null;
@@ -110,7 +110,7 @@ public partial class App
 
         if (RenderOnly("home"))
         {
-            // The whole home page: the recent games and the deck banners sit below the fold; at HEARTHPULSE_RENDER_WIDTH if set.
+            // The whole home page: the games and the decks sit below the fold; at HEARTHPULSE_RENDER_WIDTH if set.
             if (RenderWidth is { } homeWidth)
             {
                 _main.Width = homeWidth;
@@ -119,10 +119,11 @@ public partial class App
             _main.ShowPage("Overview");
             await Task.Delay(2500);
             _main.UpdateLayout();
-            if (_main.PageOverview.Content is System.Windows.Controls.ScrollViewer { Content: System.Windows.FrameworkElement content })
-            {
-                SaveFull(content, Path.Combine(folder, "main-overview-full.png"));
-            }
+            // The page as high as all of it, so its stage, light and rows are in one frame; its own content escapes the window's clip.
+            _main.PageOverview.Height = _main.PageOverview.FullHeight;
+            _main.UpdateLayout();
+            SaveFull((System.Windows.FrameworkElement)_main.PageOverview.Content, Path.Combine(folder, "main-overview-full.png"));
+            _main.PageOverview.Height = double.NaN;
         }
 
         if (RenderOnly("settings"))
@@ -217,7 +218,7 @@ public partial class App
             // hero and its art at a wide window; HEARTHPULSE_RENDER_PAGES=Arena,Brawl picks other sidebar pages.
             var width = RenderWidth ?? 1260;
             _main.Width = width;
-            _main.Height = width >= 1600 ? 1080 : 840;
+            _main.Height = RenderHeight ?? (width >= 1600 ? 1080 : 840);
             foreach (var page in RenderPagesOnly() is { } pages ? Hearthpulse.App.Main.MainViewModel.NavPages.Where(pages.Contains) : ["Overview", "Battlegrounds"])
             {
                 _main.ShowPage(page);

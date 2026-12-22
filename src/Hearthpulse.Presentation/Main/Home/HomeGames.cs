@@ -45,6 +45,10 @@ public sealed record HomeGameRow(string Key, string Place, string Result, string
     /// <summary>A check for a win, a cross for a loss, a dash for anything else.</summary>
     public string ResultGlyph => Place.Length > 0 ? string.Empty : ResultKey switch { "Win" => "\U000F012C", "Loss" => "\U000F0156", _ => "\U000F0374" };
 
+    public bool Won => ResultKey == "Win";
+
+    public bool Lost => ResultKey == "Loss";
+
     public string Spoken => string.Join(", ", new[] { Name, Result, Caption, Time, RatingChange, Table.Spoken }.Where(s => s.Length > 0));
 }
 
@@ -126,10 +130,10 @@ public sealed record HomeGames(HomeStage? Stage, IReadOnlyList<HomeDay> Days) : 
             HomeTable.Of(game, cards));
     }
 
-    /// <summary>A Battlegrounds game is its hero's; another one its deck's, else its class's.</summary>
+    /// <summary>A Battlegrounds game is its hero's; another one its deck's, else its class's. An Arena deck has no name of its own ("Deck").</summary>
     private static string NameOf(GameRecord game, CardDb cards) =>
         game.IsBattlegrounds ? cards.NameOf(MainViewModel.HeroOf(game))
-        : game.DeckName is { Length: > 0 } deck ? DeckName.Display(deck)
+        : game.Mode != "Arena" && game.DeckName is { Length: > 0 } deck ? DeckName.Display(deck)
         : game.PlayerClass.Length > 0 ? OverlayViewModel.ClassName(game.PlayerClass)
         : MainViewModel.ModeOf(game);
 

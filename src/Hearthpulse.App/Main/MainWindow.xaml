@@ -346,7 +346,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
-                    <Grid x:Name="TopBar">
+                    <Grid x:Name="TopBar" Panel.ZIndex="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -441,7 +441,8 @@
                     </Grid>
 
                     <!-- ===== Home ===== -->
-                    <pg:OverviewPage x:Name="PageOverview" Grid.Row="1" />
+                    <!-- Under the top bar as well: the stage's light starts at the window's edge -->
+                    <pg:OverviewPage x:Name="PageOverview" Grid.RowSpan="2" OverlayOn="{Binding IsChecked, ElementName=OverlaySwitch, Mode=OneWay}" />
 
                     <!-- ===== Battlegrounds ===== -->
                     <!-- Built on the first visit (MainWindow.PageBattlegrounds), so the start-up window builds only the page it shows. -->

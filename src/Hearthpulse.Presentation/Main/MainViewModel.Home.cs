@@ -10,6 +10,7 @@ using Hearthpulse.UI.Main.Match;
 using Hearthpulse.UI.Main.Share;
 #endif
 using Hearthpulse.Core;
+using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
 using Hearthpulse.Core.Replay3D;
@@ -81,6 +82,9 @@ public sealed partial class MainViewModel
     /// <summary>The rating and the week under the stage; null before the history is read and without games.</summary>
     public HomeBand? HomeBand { get => _homeBand; private set => Set(ref _homeBand, value); }
 
+    /// <summary>The mode of the last Battlegrounds game, whose rating Home shows (the page has no Solo / Duos switch), and that rating game by game.</summary>
+    private (string Mode, IReadOnlyList<RatingPoint> Points) _homeRating = ("Battlegrounds", []);
+
     /// <summary>The band from the games read last and the rating as it is known now.</summary>
     private void ShowHomeBand()
     {
@@ -90,9 +94,9 @@ public sealed partial class MainViewModel
             return;
         }
 
-        var duos = BgMode == "Duos";
+        var duos = _homeRating.Mode == "Duos";
         var now = duos ? DuosRating : SoloRating;
-        HomeBand = HomeBand.Of(recent, RatingPoints, duos, now == "—" ? string.Empty : now, RatingOffReason, DateTime.Today);
+        HomeBand = HomeBand.Of(recent, _homeRating.Points, duos, now == "—" ? string.Empty : now, RatingOffReason, DateTime.Today);
     }
 
     // ---- "Watch in 3D" -----------------------------------------------------------------------

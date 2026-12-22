@@ -1,299 +1,202 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:m="using:Hearthpulse.UI.Main"
+             xmlns:hm="using:Hearthpulse.UI.Main.Home"
+             xmlns:o="using:Hearthpulse.UI.Overlay"
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
+             xmlns:pg="using:Hearthpulse.UI.Main.Pages"
              xmlns:mg="using:Hearthpulse.UI.Main.Migration"
              xmlns:sh="using:Hearthpulse.UI.Main.Share"
              xmlns:cs="using:Hearthpulse.Core.Stats"
              x:Class="Hearthpulse.UI.Main.Pages.OverviewPage"
              x:DataType="m:MainViewModel">
-    <!-- Home: setup warning, migration card, getting started, tiles, ladder session, BG rating and placements, recent
-         games. Same tree as the WPF OverviewPage.xaml. -->
+    <!-- Home (docs/home-table.md): the last game on its stage, the rating and the week, the games before it as tables by day,
+         the decks. A new player sees an empty stage and what is ready. Same tree as the WPF OverviewPage.xaml. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://Hearthpulse.UI/Main/MainPages.axaml" />
+                <ResourceInclude Source="avares://Hearthpulse.UI/Main/Home/HomeRows.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
     <UserControl.Styles>
-        <!-- A recent game (GameRowTemplate, MainPages.axaml): a wide row is a table row (the hero and the mode with the
-             deck, then the opponent, rank, turns, rating, date and result in fixed cells under the head). Narrower than
-             the table (Border.gameTable.tight) the opponent, rank and turns cells go and the line under the name carries
-             them (GameRow.Summary, which wraps, so a long one takes a second line instead of an ellipsis); a tight row
-             (narrower than 560) has the facts (date, result, rating) flow on a line under the name and the details,
-             which take the row's whole width, and wrap when the date and the result do not fit side by side. -->
-        <Style Selector="Grid.gameRow > StackPanel.gameTitle">
-            <Setter Property="Margin" Value="0,0,12,0" />
-        </Style>
-        <Style Selector="Grid.gameRow TextBlock.gameSummary">
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
-        <Style Selector="Border.gameTable.tight WrapPanel.gameFacts > :is(Control).gameExtra">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="Border.gameHead.tight">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <!-- Each fact in a slot as high as the portrait, so it centres on the row as the cells of one grid row did -->
-        <Style Selector="Grid.gameRow > WrapPanel.gameFacts">
-            <Setter Property="Grid.Column" Value="2" />
-            <Setter Property="ItemHeight" Value="32" />
-        </Style>
-        <Style Selector="WrapPanel.gameFacts > Panel.gameOpponent">
-            <Setter Property="Width" Value="72" />
-        </Style>
-        <Style Selector="WrapPanel.gameFacts > TextBlock.gameRank">
-            <Setter Property="Width" Value="104" />
-            <Setter Property="Padding" Value="0,0,12,0" />
-        </Style>
-        <Style Selector="WrapPanel.gameFacts > TextBlock.gameTurns">
-            <Setter Property="Width" Value="48" />
-        </Style>
-        <Style Selector="WrapPanel.gameFacts > TextBlock.gameWhen">
-            <Setter Property="Width" Value="120" />
-            <Setter Property="Padding" Value="0,0,12,0" />
-        </Style>
-        <Style Selector="WrapPanel.gameFacts > Panel.gameResult">
-            <Setter Property="Width" Value="96" />
-        </Style>
-        <Style Selector="WrapPanel.gameFacts > TextBlock.gameRating">
-            <Setter Property="Width" Value="64" />
-        </Style>
-        <Style Selector="Grid.gameRow.tight > Border.gamePortrait">
-            <Setter Property="Grid.RowSpan" Value="2" />
-        </Style>
-        <Style Selector="Grid.gameRow.tight > StackPanel.gameTitle">
-            <Setter Property="Grid.ColumnSpan" Value="2" />
-            <Setter Property="Margin" Value="4,0,0,0" />
-        </Style>
-        <Style Selector="Grid.gameRow.tight > WrapPanel.gameFacts">
-            <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Grid.Column" Value="1" />
-            <Setter Property="Grid.ColumnSpan" Value="2" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="Margin" Value="4,4,0,0" />
-            <Setter Property="ItemHeight" Value="NaN" />
-            <Setter Property="ItemSpacing" Value="12" />
-            <Setter Property="LineSpacing" Value="4" />
-        </Style>
-        <Style Selector="Grid.gameRow.tight > WrapPanel.gameFacts > :is(Control)">
-            <Setter Property="Width" Value="NaN" />
-        </Style>
-        <Style Selector="Grid.gameRow.tight > WrapPanel.gameFacts > TextBlock.gameWhen">
-            <Setter Property="Padding" Value="0" />
-        </Style>
-        <Style Selector="Grid.gameRow.tight > WrapPanel.gameFacts > TextBlock.gameRating.none">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <!-- Your decks: as many banners in a row as keep their name, line and curve beside the art (code-behind, three at
-             most; bug-hunt #29), 12 between them and 8 between rows; the list reaches past the card's edge by the gaps,
-             so the last banner of a row ends on the edge. -->
-        <Style Selector="UniformGrid.homeDecks">
-            <Setter Property="Columns" Value="3" />
-        </Style>
-        <Style Selector="Button.homeDeck">
-            <Setter Property="Margin" Value="0,0,12,8" />
-        </Style>
-        <!-- A banner opens its deck: its edge lights up under the pointer, as the other clickable cards do -->
-        <Style Selector="Button.homeDeck Border.homeDeckPlate">
-            <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
-        </Style>
-        <Style Selector="Button.homeDeck:pointerover Border.homeDeckPlate">
-            <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-        </Style>
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/HomeStyles.axaml" />
     </UserControl.Styles>
-    <ScrollViewer Classes="page" VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-            <!-- The banner, then the headline tiles rising onto its floor; without tiles (no games yet) the banner stands alone -->
-            <Grid Name="BannerHead" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
-                <c:PageBanner Name="Banner" Title="{i:Loc Main.Nav.Home}" Subtitle="{i:Loc Banner.Home.Subtitle}" />
-                <Border Name="TilesOverlap" Grid.Row="1" Classes="bannerOverlap" IsVisible="{Binding OverviewTiles, Converter={StaticResource Truthy}}">
-                    <ItemsControl Name="OverviewTilesList" ItemsSource="{Binding OverviewTiles}" ItemTemplate="{StaticResource StatTileTemplate}" ItemsPanel="{StaticResource TilesPanel}"
-                                  Margin="0,0,1,0" />
-                </Border>
-            </Grid>
-
-            <Border Name="SetupBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusLarge}" Padding="17,13" Margin="0,0,0,24"
-                    IsVisible="{Binding SetupWarning, Converter={StaticResource Truthy}}">
-                <Grid ColumnDefinitions="Auto,*">
-                    <TextBlock Text="&#xF002A;" Classes="icon" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,12,0" />
-                    <TextBlock Name="SetupWarningText" Grid.Column="1" Text="{Binding SetupWarning}" TextWrapping="Wrap" Foreground="{StaticResource OnAccentContainer}" />
-                </Grid>
-            </Border>
-
-            <!-- First start: games and decks of HDT / Firestone found on this PC (Main/Migration) -->
-            <Panel IsVisible="{Binding Migration.ShowOnHome}">
-                <mg:MigrationCard DataContext="{Binding Migration}" Margin="0,0,0,24" />
-            </Panel>
-
-            <!-- Until the first game is recorded: three steps (the first two follow the app's state) and the two things
-                 worth doing before a match. The buttons are the existing import and layout actions. -->
-            <Border Name="GettingStartedCard" Classes="card" Margin="0,0,0,24" IsVisible="{Binding ShowGettingStarted}">
-                <StackPanel>
-                    <c:Ornament Text="{i:Loc Main.Home.Start.Title}" Icon="&#xF040A;" Size="13" Margin="0,0,0,14" />
-                    <Grid ColumnDefinitions="28,*" Margin="0,0,0,8">
-                        <TextBlock Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}" VerticalAlignment="Top" IsVisible="{Binding HearthstoneRunning}" />
-                        <TextBlock Text="&#xF0766;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" VerticalAlignment="Top" IsVisible="{Binding !HearthstoneRunning}" />
-                        <TextBlock Grid.Column="1" Text="{i:Loc Main.Home.Start.Step1}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    </Grid>
-                    <Grid ColumnDefinitions="28,*" Margin="0,0,0,8">
-                        <TextBlock Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}" VerticalAlignment="Top" IsVisible="{Binding LogsReady}" />
-                        <TextBlock Text="&#xF0766;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" VerticalAlignment="Top" IsVisible="{Binding !LogsReady}" />
-                        <TextBlock Grid.Column="1" Text="{i:Loc Main.Home.Start.Step2}" TextWrapping="Wrap" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Main.Home.Start.Step2Tip}" />
-                    </Grid>
-                    <Grid ColumnDefinitions="28,*" Margin="0,0,0,14">
-                        <TextBlock Text="&#xF0766;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" VerticalAlignment="Top" />
-                        <TextBlock Grid.Column="1" Text="{i:Loc Main.Home.Start.Step3}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    </Grid>
-                    <WrapPanel>
-                        <Button Name="GettingStartedSetup" Classes="ghost primary" Content="{i:Loc Setup.Open}" Command="{Binding OpenSetup}"
-                                ToolTip.Tip="{i:Loc Setup.OpenTip}" Margin="0,0,8,8" />
-                        <Button Name="GettingStartedImport" Classes="ghost" Content="{i:Loc Settings.Data.Import}" Click="OnImport" Margin="0,0,8,8"
-                                ToolTip.Tip="{i:Loc Settings.Data.ImportTip}" />
-                        <Button Name="GettingStartedArrange" Classes="ghost" Content="{i:Loc Settings.Layout.Arrange}" Click="OnArrange" Margin="0,0,0,8" />
-                    </WrapPanel>
-                </StackPanel>
-            </Border>
-
-
-            <!-- Ranked ladder session: Standard and Wild apart (the overlay shows it in the game's menus) -->
-            <Border Classes="card" Margin="0,0,0,24" IsVisible="{Binding ShowLadder}">
-                <StackPanel>
-                    <Grid Margin="0,0,0,10">
-                        <c:Ornament Text="{i:Loc Widgets.Ladder.Title}" Icon="&#xF0538;" Size="13" Margin="0,0,120,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding LadderSince}" Classes="caption" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                    </Grid>
-                    <ItemsControl ItemsSource="{Binding LadderLines}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="2" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="cs:LadderSessionLine">
-                                <StackPanel Margin="0,0,24,0">
-                                    <TextBlock Text="{Binding Format}" Classes="label" />
-                                    <DockPanel Margin="0,4,0,0">
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Change}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"
-                                                   Foreground="{Binding ChangeValue, Converter={StaticResource SignBrush}}" />
-                                        <TextBlock Text="{Binding Ranks}" FontFamily="{StaticResource DisplayFont}" FontSize="18" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                                                   ToolTip.Tip="{i:Loc Widgets.Ladder.RankNote}" />
-                                    </DockPanel>
-                                    <TextBlock Classes="caption" Margin="0,4,0,0" TextTrimming="CharacterEllipsis">
-                                        <Run Text="{Binding Games, Mode=OneWay}" /><Run Text=" · " Foreground="{StaticResource Faint}" /><Run Text="{Binding Record, Mode=OneWay}" Foreground="{StaticResource Text}" /><Run Text=" · " Foreground="{StaticResource Faint}" /><Run Text="{Binding WinRate, Mode=OneWay}" Foreground="{StaticResource Text}" />
-                                    </TextBlock>
-                                    <TextBlock Text="{Binding Streak}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Margin="0,3,0,0"
-                                               Foreground="{Binding StreakValue, Converter={StaticResource SignBrush}}" IsVisible="{Binding Streak, Converter={StaticResource Truthy}}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-
-            <!-- The last games first: what a player opens Home for -->
-            <Border Classes="card">
-                <StackPanel>
-                    <!-- The title and its buttons share a row; compact (MainView), the buttons drop under the title instead of covering it -->
-                    <Grid Classes="cardHead" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,10">
-                        <c:Ornament Text="{i:Loc Main.Home.RecentGames}" Icon="&#xF02DA;" Size="13" VerticalAlignment="Center" />
-                        <StackPanel Classes="headActions" Orientation="Horizontal" Spacing="8">
-                            <Button Name="SessionRecapButton" Content="{i:Loc Growth.Recap.Button}" Classes="ghost" Padding="14,6" FontSize="{StaticResource FontSizeLabel}"
-                                    Click="OnSessionRecap" ToolTip.Tip="{i:Loc Growth.Recap.ButtonTip}" AutomationProperties.Name="{i:Loc Growth.Recap.Button}" />
-                            <Button Content="{i:Loc Main.Home.ViewAll}" Classes="ghost" Padding="14,6" FontSize="{StaticResource FontSizeLabel}" Click="OnViewHistory" />
-                        </StackPanel>
-                    </Grid>
-                    <ContentControl ContentTemplate="{StaticResource GameHeadTemplate}" Content="{Binding}" ClipToBounds="False"
-                                    IsVisible="{Binding Recent, Converter={StaticResource Truthy}}" />
-                    <ItemsControl ItemsSource="{Binding Recent}" ItemTemplate="{StaticResource OpenGameRow}" ClipToBounds="False" />
-                    <ContentControl Classes="emptyState" Tag="&#xF02DA;" Content="{i:Loc Main.Home.NoGames}"
-                                    IsVisible="{Binding Recent, Converter={StaticResource Truthy}, ConverterParameter=!}" />
-                    <Button Classes="ghost" Content="{i:Loc Setup.Open}" Command="{Binding OpenSetup}" ToolTip.Tip="{i:Loc Setup.OpenTip}"
-                            HorizontalAlignment="Center" Margin="0,4,0,8" IsVisible="{Binding ShowGettingStarted}" />
-                </StackPanel>
-            </Border>
-
-            <!-- December and January: the year in review is ready (Main/Share); a strip under the games, which come first -->
-            <sh:YearReviewBanner />
-
-            <!-- Your decks (V3): the three decks played last as banners over their class hero's art; a click opens the deck -->
-            <Border Classes="card" Margin="0,24,0,0" IsVisible="{Binding HomeDecks, Converter={StaticResource Truthy}}">
-                <StackPanel>
-                    <c:Ornament Text="{i:Loc Main.Home.YourDecks}" Icon="&#xF063A;" Size="13" Margin="0,0,0,12" />
-                    <ItemsControl ItemsSource="{Binding HomeDecks}" Margin="0,0,-12,-8" SizeChanged="OnHomeDecksSizeChanged">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <!-- "fixed": the columns follow the list's width (code-behind), not MainView's two-column compact tiles -->
-                                <UniformGrid Classes="fixed homeDecks" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="m:HomeDeck">
-                                <Button Classes="bare homeDeck" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                        ToolTip.Tip="{i:Loc Main.Home.OpenDeckTip}" AutomationProperties.Name="{Binding Name}"
-                                        Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).OpenDeck}" CommandParameter="{Binding Key}">
-                                    <!-- The key card's art in a square at its own proportions (256 px art in 104): never stretched -->
-                                    <Border Classes="homeDeckPlate" Height="104" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="1"
-                                            Background="{StaticResource CardFill}" ClipToBounds="True">
-                                        <Grid ColumnDefinitions="102,*">
-                                            <Border Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding ArtCardId}" />
-                                            <StackPanel Grid.Column="1" Margin="12,8,12,8">
-                                                <DockPanel>
-                                                    <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" Margin="0,0,8,0" ClipToBounds="True"
-                                                            BorderBrush="{StaticResource AccentLine}" BorderThickness="1" Background="{StaticResource Surface3}"
-                                                            i:CardArt.Portrait="{Binding HeroCardId}" />
-                                                    <!-- Cut in the middle: the end ("Охотник на демонов 3" and "… 2") tells two versions apart -->
-                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}"
-                                                               TextTrimming="PrefixCharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Name}" />
-                                                </DockPanel>
-                                                <!-- The win rate in its result colour, the games muted -->
-                                                <TextBlock Classes="caption tabular" Margin="0,4,0,8" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Line}">
-                                                    <Run Text="{Binding WinRate, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding WinKey, Converter={StaticResource KeyBrush}}" /><Run Text="{Binding Games, Mode=OneWay}" /><Run Text="{Binding FewNote, Mode=OneWay}" />
-                                                </TextBlock>
-                                                <!-- The mana curve, 0 to 7+ -->
-                                                <ItemsControl ItemsSource="{Binding Curve}" Height="24" HorizontalAlignment="Left">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <StackPanel Orientation="Horizontal" />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate x:DataType="m:HomeDeckBar">
-                                                            <Border Width="8" Height="{Binding Height}" Margin="0,0,4,0" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}"
-                                                                    Background="{StaticResource Accent}" ToolTip.Tip="{Binding Tip}" />
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-            <!-- Battlegrounds rating over time; where you finish is on the Battlegrounds page (My stats) -->
-            <Border Classes="card" Margin="0,24,0,0" IsVisible="{Binding HasBgGames}">
-                <DockPanel>
-                    <c:Ornament Name="BgRatingTitle" Classes="wide" DockPanel.Dock="Top" Text="{i:Loc Main.Home.BgRating}" Icon="&#xF012A;" Size="13" Margin="0,0,0,12" />
-                    <!-- Compact: the same heading without its icon, which leaves the long Russian title its room (bug-hunt #30) -->
-                    <c:Ornament Name="BgRatingTitleCompact" Classes="narrow" DockPanel.Dock="Top" Text="{i:Loc Main.Home.BgRating}" Size="13" Margin="0,0,0,12" />
-                    <!-- Reading the game client is off: one reason line over the earlier games' rating; without them the chart says it -->
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding RatingOffReason}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
-                               IsVisible="{Binding HomeRatingOffShown}" />
-                    <!-- Fewer than two points (Graphite): a compact box with the glyph and why there is no line, not 200 empty pixels -->
-                    <Border Name="BgRatingEmptyBox" Classes="emptyBox" DockPanel.Dock="Top" IsVisible="{Binding !HasRatingLine}">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <TextBlock Text="&#xF012A;" Classes="icon" FontSize="20" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                            <TextBlock Text="{Binding BgRatingEmpty}" Classes="caption" TextWrapping="Wrap" MaxWidth="440" VerticalAlignment="Center" />
-                        </StackPanel>
+    <!-- The page lies under the view's top bar (MainView): the stage's light reaches the top edge and scrolls away with the
+         stage, while the rows stop under the bar and never slide behind its buttons. -->
+    <Grid Name="Home" Classes="home" RowDefinitions="52,*" ClipToBounds="True">
+        <Border Name="StageLight" Grid.RowSpan="2" VerticalAlignment="Top" Background="{StaticResource StageFill}" IsHitTestVisible="False" />
+        <ScrollViewer Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrolled">
+            <StackPanel>
+                <hm:BoardStage Name="Stage" SizeChanged="OnStageSized" />
+                <StackPanel Name="Body" Classes="homeBody">
+                    <Border Name="SetupBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusLarge}" Padding="17,13" Margin="0,24,0,0"
+                            IsVisible="{Binding SetupWarning, Converter={StaticResource Truthy}}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <TextBlock Text="&#xF002A;" Classes="icon" Foreground="{StaticResource OnAccentContainer}" Margin="0,0,12,0" />
+                            <TextBlock Name="SetupWarningText" Grid.Column="1" Text="{Binding SetupWarning}" TextWrapping="Wrap" Foreground="{StaticResource OnAccentContainer}" />
+                        </Grid>
                     </Border>
-                    <c:RatingChart Points="{Binding RatingPoints}" EmptyText="{Binding BgRatingEmpty}" Height="200" IsVisible="{Binding HasRatingLine}" />
-                </DockPanel>
-            </Border>
-        </StackPanel>
-    </ScrollViewer>
+
+                    <!-- The rating and where it goes, then the last week -->
+                    <Border Name="Band" MinHeight="88" Padding="0,16" IsVisible="{Binding HomeBand, Converter={StaticResource Truthy}}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">
+                            <DockPanel>
+                                <ContentControl Name="BandRating" DockPanel.Dock="Left" Content="{Binding HomeBand.Main}" ContentTemplate="{StaticResource HomeFigureTemplate}" Margin="0,0,24,0"
+                                                IsVisible="{Binding HomeBand.Main, Converter={StaticResource Truthy}, FallbackValue=False}" />
+                                <c:TrendLine Name="BandLine" Points="{Binding HomeBand.Points}" Height="44" HorizontalAlignment="Left" ToolTip.Tip="{i:Loc Main.Home.Band.Line}" AutomationProperties.Name="{i:Loc Main.Home.Band.Line}"
+                                             IsVisible="{Binding HomeBand.HasLine, FallbackValue=False}" />
+                            </DockPanel>
+                            <ItemsControl Name="BandFigures" Classes="bandFigures" ItemsSource="{Binding HomeBand.Figures}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel LineSpacing="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="hm:HomeFigure">
+                                        <ContentControl Classes="bandFigure" Content="{Binding}" ContentTemplate="{StaticResource HomeFigureTemplate}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <!-- No rating to show, or the client is not read: why, and what to do -->
+                            <TextBlock Name="BandNote" Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding HomeBand.Note}" Classes="caption" TextWrapping="Wrap" Margin="0,8,0,0"
+                                       IsVisible="{Binding HomeBand.Note, Converter={StaticResource Truthy}, FallbackValue=False}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Until the first game is recorded: what is ready and the things worth doing before a match -->
+                    <StackPanel Name="GettingStartedCard" Margin="0,24,0,0" IsVisible="{Binding ShowGettingStarted}">
+                        <TextBlock Text="{i:Loc Main.Home.Ready.Title}" Classes="h2" Margin="0,0,0,8" IsVisible="{Binding LogsReady}" />
+                        <TextBlock Text="{i:Loc Main.Home.Ready.TitleSoon}" Classes="h2" Margin="0,0,0,8" IsVisible="{Binding !LogsReady}" />
+                        <Grid ColumnDefinitions="34,*,Auto" MinHeight="64">
+                            <Panel HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <TextBlock Text="&#xF012C;" Classes="icon" Foreground="{StaticResource Positive}" IsVisible="{Binding LogsReady}" />
+                                <TextBlock Text="&#xF0766;" Classes="icon" Foreground="{StaticResource Muted}" IsVisible="{Binding !LogsReady}" />
+                            </Panel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,8,16,8">
+                                <TextBlock Text="{i:Loc Main.Home.Ready.Logs}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" IsVisible="{Binding LogsReady}" />
+                                <TextBlock Text="{i:Loc Main.Home.Ready.NoLogs}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" IsVisible="{Binding !LogsReady}" />
+                                <TextBlock Text="{i:Loc Main.Home.Ready.LogsText}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" IsVisible="{Binding LogsReady}" />
+                                <TextBlock Text="{i:Loc Main.Home.Ready.NoLogsText}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" IsVisible="{Binding !LogsReady}" />
+                            </StackPanel>
+                            <Button Name="GettingStartedSetup" Grid.Column="2" Classes="ghost" Content="{i:Loc Setup.Open}" Command="{Binding OpenSetup}" ToolTip.Tip="{i:Loc Setup.OpenTip}" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="34,*,Auto" MinHeight="64">
+                            <Panel HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <TextBlock Text="&#xF012C;" Classes="icon" Foreground="{StaticResource Positive}" IsVisible="{Binding $parent[pg:OverviewPage].OverlayOn}" />
+                                <TextBlock Text="&#xF0766;" Classes="icon" Foreground="{StaticResource Muted}" IsVisible="{Binding !$parent[pg:OverviewPage].OverlayOn}" />
+                            </Panel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,8,16,8">
+                                <TextBlock Text="{i:Loc Main.Home.Ready.Overlay}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" IsVisible="{Binding $parent[pg:OverviewPage].OverlayOn}" />
+                                <TextBlock Text="{i:Loc Main.Home.Ready.NoOverlay}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" IsVisible="{Binding !$parent[pg:OverviewPage].OverlayOn}" />
+                                <TextBlock Text="{i:Loc Main.Home.Ready.OverlayText}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" IsVisible="{Binding $parent[pg:OverviewPage].OverlayOn}" />
+                                <TextBlock Text="{i:Loc Main.Home.Ready.NoOverlayText}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" IsVisible="{Binding !$parent[pg:OverviewPage].OverlayOn}" />
+                            </StackPanel>
+                            <Button Name="GettingStartedArrange" Grid.Column="2" Classes="ghost" Content="{i:Loc Main.Home.Ready.Arrange}" Click="OnArrange" ToolTip.Tip="{i:Loc Settings.Layout.Arrange}" VerticalAlignment="Center" />
+                        </Grid>
+                        <Panel IsVisible="{Binding Migration.OfferOnHome}">
+                            <Grid ColumnDefinitions="34,*,Auto" MinHeight="64" DataContext="{Binding Migration}">
+                                <Panel HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xF02FA;" Classes="icon" Foreground="{StaticResource Muted}" />
+                                </Panel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,8,16,8">
+                                    <TextBlock Text="{Binding HomeTitle}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding HomeFoundLines}" Margin="0,2,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <TextBlock Text="{Binding}" Classes="caption" TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <WrapPanel Name="GettingStartedOffer" Grid.Column="2" VerticalAlignment="Center" ItemSpacing="8" LineSpacing="8">
+                                    <Button Name="GettingStartedNotNow" Classes="ghost" Content="{i:Loc Migration.Action.NotNow}" Command="{Binding NotNow}" ToolTip.Tip="{i:Loc Migration.Action.NotNowTip}" />
+                                    <Button Name="GettingStartedMove" Classes="ghost primary" Content="{i:Loc Main.Home.Ready.Move}" Command="{Binding Migrate}" CommandParameter="home" ToolTip.Tip="{i:Loc Migration.What}" IsEnabled="{Binding CanMigrate}" />
+                                </WrapPanel>
+                            </Grid>
+                        </Panel>
+                        <Grid ColumnDefinitions="34,*,Auto" MinHeight="64">
+                            <Panel HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <TextBlock Text="&#xF02FA;" Classes="icon" Foreground="{StaticResource Muted}" />
+                            </Panel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,8,16,8">
+                                <TextBlock Text="{i:Loc Main.Home.Ready.Import}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" />
+                                <TextBlock Text="{i:Loc Main.Home.Ready.ImportText}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <Button Name="GettingStartedImport" Grid.Column="2" Classes="ghost" Content="{i:Loc Settings.Data.Import}" Click="OnImport" ToolTip.Tip="{i:Loc Settings.Data.ImportTip}" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Games and decks of HDT / Firestone found on this PC (Main/Migration): the offer to a player with games, and
+                         the transfer itself; a new player gets the offer as a row above -->
+                    <Panel Name="MigrationOffer" Margin="0,8,0,16">
+                        <Panel.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="Migration.ShowOnHome" />
+                                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                    <Binding Path="!ShowGettingStarted" />
+                                    <Binding Path="!Migration.OfferOnHome" />
+                                </MultiBinding>
+                            </MultiBinding>
+                        </Panel.IsVisible>
+                        <mg:MigrationCard DataContext="{Binding Migration}" />
+                    </Panel>
+
+                    <!-- Ranked ladder session: Standard and Wild apart (the overlay shows it in the game's menus) -->
+                    <StackPanel Name="LadderSession" Margin="0,8,0,16" IsVisible="{Binding ShowLadder}">
+                        <StackPanel Orientation="Horizontal" Height="40">
+                            <TextBlock Text="{i:Loc Widgets.Ladder.Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding LadderSince}" Classes="caption" FontSize="{StaticResource FontSizeBody}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding LadderLines}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="cs:LadderSessionLine">
+                                    <StackPanel Margin="0,0,24,0">
+                                        <TextBlock Text="{Binding Format}" Classes="label" />
+                                        <DockPanel Margin="0,4,0,0">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Change}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"
+                                                       Foreground="{Binding ChangeValue, Converter={StaticResource SignBrush}}" />
+                                            <TextBlock Text="{Binding Ranks}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeIcon}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                       ToolTip.Tip="{i:Loc Widgets.Ladder.RankNote}" />
+                                        </DockPanel>
+                                        <TextBlock Classes="caption" Margin="0,4,0,0" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Games, Mode=OneWay}" /><Run Text=" · " Foreground="{StaticResource Faint}" /><Run Text="{Binding Record, Mode=OneWay}" Foreground="{StaticResource Text}" /><Run Text=" · " Foreground="{StaticResource Faint}" /><Run Text="{Binding WinRate, Mode=OneWay}" Foreground="{StaticResource Text}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Streak}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Margin="0,4,0,0"
+                                                   Foreground="{Binding StreakValue, Converter={StaticResource SignBrush}}" IsVisible="{Binding Streak, Converter={StaticResource Truthy}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- The games before the stage's, by day -->
+                    <ItemsControl Name="GameDays" ItemsSource="{Binding HomeDays}" ItemTemplate="{StaticResource HomeDayTemplate}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0" IsVisible="{Binding HomeStage, Converter={StaticResource Truthy}}">
+                        <Button Name="AllGamesButton" Content="{i:Loc Main.Home.ViewAll}" Classes="ghost" Click="OnViewHistory" Margin="0,0,8,0" />
+                        <Button Name="SessionRecapButton" Content="{i:Loc Growth.Recap.Button}" Classes="ghost" Click="OnSessionRecap" ToolTip.Tip="{i:Loc Growth.Recap.ButtonTip}"
+                                AutomationProperties.Name="{i:Loc Growth.Recap.Button}" />
+                    </StackPanel>
+
+                    <!-- December and January: the year in review is ready (Main/Share), for a player with games -->
+                    <Panel IsVisible="{Binding !ShowGettingStarted}">
+                        <sh:YearReviewBanner />
+                    </Panel>
+
+                    <!-- The three decks played last; a click opens the deck -->
+                    <StackPanel Name="HomeDecksSection" Margin="0,24,0,0" IsVisible="{Binding HomeDecks, Converter={StaticResource Truthy}}">
+                        <TextBlock Text="{i:Loc Main.Home.YourDecks}" FontWeight="SemiBold" Margin="0,12,0,12" />
+                        <ItemsControl Name="HomeDecksList" ItemsSource="{Binding HomeDecks}" ItemTemplate="{StaticResource HomeDeckTemplate}" Margin="-16,0" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

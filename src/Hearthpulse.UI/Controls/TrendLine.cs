@@ -16,6 +16,8 @@ public sealed class TrendLine : Control
 
     public IReadOnlyList<double>? Points { get => GetValue(PointsProperty); set => SetValue(PointsProperty, value); }
 
+    protected override Size MeasureOverride(Size availableSize) => new(Math.Min(availableSize.Width, TrendGeometry.Widest), 0);
+
     public override void Render(DrawingContext context)
     {
         var points = TrendGeometry.Of(Points ?? [], Bounds.Width, Bounds.Height);

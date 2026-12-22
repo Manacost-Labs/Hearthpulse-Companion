@@ -41,7 +41,7 @@ public sealed record HomeBand(HomeFigure? Main, string Note, IReadOnlyList<doubl
         ArgumentNullException.ThrowIfNull(recent);
         ArgumentNullException.ThrowIfNull(rating);
         var played = recent.Where(g => !g.IsAbandoned).ToList();
-        var figures = FiguresOf(played, today);
+        var figures = FiguresOf(played, duos, today);
         var value = now.Length > 0 ? now : rating.Count > 0 ? rating[^1].Rating.ToString("N0", CultureInfo.CurrentCulture) : string.Empty;
         if (value.Length > 0)
         {
@@ -56,27 +56,25 @@ public sealed record HomeBand(HomeFigure? Main, string Note, IReadOnlyList<doubl
                 figures);
         }
 
-        if (played.Exists(g => g.IsBattlegrounds))
-        {
-            return new HomeBand(null, note.Length > 0 ? note : Loc.T("Main.Home.Band.NoRating"), [], figures);
-        }
-
-        var rank = RankInfo.Localize(played.FirstOrDefault(g => g.Mode == "Ranked" && g.Rank is { Length: > 0 })?.Rank);
-        return new HomeBand(string.IsNullOrEmpty(rank) ? null : new HomeFigure(rank, Loc.T("Main.Home.Band.Rank"), Loc.T("Main.Home.Band.RankLast")),
-            string.Empty, [], figures);
+        // A Battlegrounds player is told why there is no rating; one whose last game was another shows the ladder's rank.
+        var rank = RankInfo.Localize(played.Find(g => g.Mode == "Ranked" && g.Rank is { Length: > 0 })?.Rank);
+        return played.Exists(g => g.IsBattlegrounds) && (string.IsNullOrEmpty(rank) || played[0].IsBattlegrounds)
+            ? new HomeBand(null, note.Length > 0 ? note : Loc.T("Main.Home.Band.NoRating"), [], figures)
+            : new HomeBand(string.IsNullOrEmpty(rank) ? null : new HomeFigure(rank, Loc.T("Main.Home.Band.Rank"), Loc.T("Main.Home.Band.RankLast")),
+                string.Empty, [], figures);
     }
 
     /// <summary>
     /// The last week's figures, the last month's for a player back from a break: the average place, then the top half in
     /// Battlegrounds or the win rate of the other games.
     /// </summary>
-    private static IReadOnlyList<HomeFigure> FiguresOf(List<GameRecord> played, DateTime today)
+    private static IReadOnlyList<HomeFigure> FiguresOf(List<GameRecord> played, bool duos, DateTime today)
     {
         foreach (var (days, key) in new[] { (7, "Main.Home.Band.Week"), (30, "Main.Home.Band.Month") })
         {
             var since = today.AddDays(1 - days);
             var games = played.Where(g => g.StartedAt >= since).ToList();
-            var figures = FiguresIn(games, Loc.T(key));
+            var figures = FiguresIn(games, duos, Loc.T(key));
             if (figures.Count > 0)
             {
                 return figures;
@@ -86,16 +84,15 @@ public sealed record HomeBand(HomeFigure? Main, string Note, IReadOnlyList<doubl
         return [];
     }
 
-    private static List<HomeFigure> FiguresIn(List<GameRecord> games, string period)
+    private static List<HomeFigure> FiguresIn(List<GameRecord> games, bool duos, string period)
     {
         var figures = new List<HomeFigure>(2);
-        // Solo and Duos places do not mix: 2nd of four is not 2nd of eight.
-        var solo = games.Where(g => g.Mode == "Battlegrounds" && g.Placement > 0).ToList();
-        var places = solo.Count > 0 ? solo : games.Where(g => g.Mode == "Duos" && g.Placement > 0).ToList();
+        // Solo and Duos places do not mix (2nd of four is not 2nd of eight): those of the rating's mode.
+        var places = games.Where(g => g.Mode == (duos ? "Duos" : "Battlegrounds") && g.Placement > 0).ToList();
         if (places.Count > 0)
         {
             figures.Add(new HomeFigure(places.Average(g => g.Placement).ToString("0.0", CultureInfo.CurrentCulture),
-                Loc.T(solo.Count > 0 ? "Main.Home.Band.AvgPlace" : "Main.Home.Band.AvgPlaceDuos"), period));
+                Loc.T(duos ? "Main.Home.Band.AvgPlaceDuos" : "Main.Home.Band.AvgPlace"), period));
         }
 
         var decided = games.Where(g => !g.IsBattlegrounds && g.Result is "Win" or "Loss").ToList();
@@ -107,7 +104,7 @@ public sealed record HomeBand(HomeFigure? Main, string Note, IReadOnlyList<doubl
         }
         else if (places.Count > 0)
         {
-            var top = solo.Count > 0 ? 4 : 2;
+            var top = duos ? 2 : 4;
             figures.Add(new HomeFigure(((double)places.Count(g => g.Placement <= top) / places.Count).ToString("P0", CultureInfo.CurrentCulture),
                 Loc.F("Main.Home.Band.Top", top), Loc.F("Main.Home.Band.OfGames", places.Count)));
         }

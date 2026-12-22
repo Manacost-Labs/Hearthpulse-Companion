@@ -23,17 +23,14 @@ namespace Hearthpulse.Tests;
 /// narrowest wide window (900), at the WPF minimum (1040) and at the usual width (1280), in Russian and English: what a
 /// player reads there is not cut and does not run into its neighbour (bug-hunt #3, #4, #6, #7, #23-#25, #29, #30 and
 /// pixel-hunt #12, #13 of TASK-2026-11-25-polish; AC1 of TASK-2026-11-26-release-cleanup and its QA round). What adapts
-/// goes by its own width (i:Tight), not the window's, and gives it back when it widens: a recent game's details wrap,
-/// and a row narrower than 560 puts its date, result and rating on a line under them that wraps rather than run the
-/// date into the result; a deck row narrower than 560 puts its record and win rate under a wrapped name and meta line;
-/// Home shows as many deck banners in a row as keep 260 each, their names cut in the middle; two cards side by side
-/// stack below 760; a group row narrower than 400 drops its record and bar and wraps its name and games line, a wider one
+/// goes by its own width (i:Tight), not the window's, and gives it back when it widens: a deck row narrower than 560 puts
+/// its record and win rate under a wrapped name and meta line; two cards side by side stack below 760; a group row
+/// narrower than 400 drops its record and bar and wraps its name and games line, a wider one
 /// keeps its bar. The rating title is whole, the KPI captions wrap, the "all columns" switch never covers its title, the
-/// sort bar stays inside its card and a hero's name has its tip. A game's details never start a line with "·" or split
-/// a rank.
+/// sort bar stays inside its card and a hero's name has its tip. Home: <c>MainCompactLayoutTests.Home.cs</c>.
 /// </summary>
 [Collection(nameof(GlobalLanguage))]
-public sealed class MainCompactLayoutTests
+public sealed partial class MainCompactLayoutTests
 {
     /// <summary>Headless glyphs are as wide as the font size; the app's fonts average about half of that (BgOwnLayoutTests).</summary>
     private const double GlyphScale = 0.6;
@@ -41,8 +38,8 @@ public sealed class MainCompactLayoutTests
     /// <summary>The width under which a group row and its head are tight (StatsResources.axaml, i:Tight).</summary>
     private const double TightBelow = 400;
 
-    /// <summary>The widths under which a recent game, a deck row and a pair of cards are tight.</summary>
-    private const double GameRowBelow = 560, DeckRowBelow = 560, PairBelow = 760;
+    /// <summary>The widths under which a deck row and a pair of cards are tight.</summary>
+    private const double DeckRowBelow = 560, PairBelow = 760;
 
     public MainCompactLayoutTests() => LocBindingTests.Headless.Run(() => Loc.Instance.SetLanguage(Loc.English));
 
@@ -56,89 +53,6 @@ public sealed class MainCompactLayoutTests
         { 1040, "en" },
         { 1280, "ru" },
     };
-
-    [Theory]
-    [MemberData(nameof(Widths))]
-    public void Home_keeps_the_games_the_decks_and_the_rating_title_whole(double width, string language) => OnPage(width, language, "Overview", (view, model, compact) =>
-    {
-        Assert.NotEmpty(model.Recent);
-        Assert.NotEmpty(model.HomeDecks);
-
-        // Recent games: the name and details keep their room; the date, the result and the rating sit beside them, or
-        // under them in a tight row, whole and apart.
-        var rows = Shown<Grid>(view, "gameRow");
-        Assert.NotEmpty(rows);
-        foreach (var row in rows)
-        {
-            var tight = Tight(row, GameRowBelow);
-            var title = Child<StackPanel>(row, "gameTitle");
-            var facts = Child<WrapPanel>(row, "gameFacts");
-            Assert.True(title.Bounds.Width >= (tight ? row.Bounds.Width - 60 : 220), $"game title {title.Bounds.Width} in {row.Bounds.Width}");
-            Assert.Equal(tight, facts.Bounds.Top >= title.Bounds.Bottom - 0.5);
-            // The details wrap on any row, whole; "·" sticks to the fact before it and a rank is never split.
-            var summary = title.Children.OfType<TextBlock>().Single(t => t.Classes.Contains("gameSummary"));
-            Assert.Equal(summary.Text, ToolTip.GetTip(summary));
-            Assert.Equal((TextWrapping.Wrap, TextTrimming.None), (summary.TextWrapping, summary.TextTrimming));
-            Whole(summary);
-            Assert.All(Enumerable.Range(0, summary.Text!.Length).Where(i => summary.Text[i] == '·'), i => Assert.Equal('\u00A0', summary.Text[i - 1]));
-
-            Assert.True(facts.Bounds.Right <= row.Bounds.Width + 0.5, $"the facts end at {facts.Bounds.Right} in {row.Bounds.Width}");
-            var cells = facts.Children.Where(c => c.IsVisible).ToList();
-            for (var i = 0; i < cells.Count; i++)
-            {
-                for (var j = i + 1; j < cells.Count; j++)
-                {
-                    Assert.False(Box(cells[i], row).Intersects(Box(cells[j], row)), $"{Name(cells[i])} {Box(cells[i], row)} runs into {Name(cells[j])} {Box(cells[j], row)}");
-                }
-            }
-
-            Assert.True(Needs(Child<TextBlock>(facts, "gameWhen")) <= Child<TextBlock>(facts, "gameWhen").Bounds.Width + 0.5, "the date is cut");
-            var result = Child<Panel>(facts, "gameResult");
-            var plate = (Border)result.Children.Single();
-            var plateText = (TextBlock)plate.Child!;
-            Assert.True(Needs(plateText) + plate.Padding.Left + plate.Padding.Right + 2 <= result.Bounds.Width + 0.5, $"the result {Needs(plateText)} in {result.Bounds.Width}");
-            var rating = Child<TextBlock>(facts, "gameRating");
-            Assert.True(!rating.IsVisible || Needs(rating) <= rating.Bounds.Width + 0.5, "the rating is cut");
-        }
-
-        var ranked = model.Recent.Single(r => r.Key == "main-compact-0");
-        Assert.Contains(MainViewModel.Unbroken(RankInfo.Localize("Platinum 5")!), ranked.Summary, StringComparison.Ordinal);
-        Assert.Contains(MainViewModel.Unbroken(Loc.P("Main.Game.Turns", 9)), ranked.Summary, StringComparison.Ordinal);
-
-        // A game without a rating change shows a muted "—" in the table's column (GameRow.RatingCell, class .none); a
-        // tight row leaves it out of its line instead of keeping a dash at its end.
-        var empty = rows.Select(r => (Row: r, Rating: Child<TextBlock>(Child<WrapPanel>(r, "gameFacts"), "gameRating")))
-            .Where(x => x.Rating.Classes.Contains("none")).ToList();
-        Assert.All(empty, x => Assert.Equal("—", x.Rating.Text));
-        Assert.NotEmpty(empty);
-        Assert.All(empty, x => Assert.Equal(!x.Row.Classes.Contains("tight"), x.Rating.IsVisible));
-
-        // Your decks: as many banners in a row as keep 260 each (three at most), the name beside the art.
-        var decks = Shown<UniformGrid>(view, "homeDecks").Single();
-        var list = decks.GetVisualAncestors().OfType<ItemsControl>().First();
-        Assert.Equal(Math.Clamp((int)(list.Bounds.Width / 272), 1, 3), decks.Columns);
-        // Graphite: the content plate lost its 10 px frame, so 900 keeps two banners (was one)
-        Assert.Equal(width >= 1280 ? 3 : width is 1040 or 900 or 860 ? 2 : 1, decks.Columns);
-        foreach (var deck in Shown<Button>(view, "homeDeck"))
-        {
-            Assert.True(deck.Bounds.Width >= 248, $"deck banner {deck.Bounds.Width}");
-            // Each keeps its 12 to the right; the list reaches 12 past the card's content, so the last ends on its edge.
-            var expected = (list.Bounds.Width / decks.Columns) - HomeDeck.BannerGap;
-            Assert.True(Math.Abs(expected - deck.Bounds.Width) <= 1, $"deck banner {deck.Bounds.Width}, expected {expected}");
-            var name = deck.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == ((HomeDeck)deck.DataContext!).Name);
-            Assert.True(name.Bounds.Width >= 80, $"deck name {name.Bounds.Width}");
-            // Cut in the middle, so "… 2" and "… 3" of one deck stay apart (QA Q5).
-            Assert.Equal(TextTrimming.PrefixCharacterEllipsis, name.TextTrimming);
-            Assert.True(Right(name, deck) <= deck.Bounds.Width + 0.5, $"deck name ends at {Right(name, deck)} in {deck.Bounds.Width}");
-            Assert.Equal(name.Text, ToolTip.GetTip(name));
-        }
-
-        // The rating card: the title with its icon on a wide page, without it (and whole) in compact.
-        var ornament = Named<Ornament>(view, "BgRatingTitle");
-        var plain = Named<Ornament>(view, "BgRatingTitleCompact");
-        Assert.Equal((!compact, compact), (ornament.IsEffectivelyVisible, plain.IsEffectivelyVisible));
-        TitleFits(compact ? plain : ornament);
-    });
 
     [Theory]
     [MemberData(nameof(Widths))]
@@ -440,7 +354,7 @@ public sealed class MainCompactLayoutTests
     /// <summary>
     /// One window narrowed and widened again (1280, 900, 420, 900, 1280): at each width every part that goes by its own
     /// width has its <c>tight</c> class exactly when it is narrower than its threshold, so the class goes again as the
-    /// window widens, and Home lays out as many deck banners in a row as the width keeps (QA P0 Q2).
+    /// window widens, and Home takes its narrow and small sizes by the same rule (QA P0 Q2).
     /// </summary>
     [Fact]
     public void Parts_take_tight_and_give_it_back_as_one_window_narrows_and_widens() => LocBindingTests.Headless.Run(() =>
@@ -456,12 +370,7 @@ public sealed class MainCompactLayoutTests
                 window.Width = width;
                 view.ShowPage("Overview");
                 Settle(view);
-                var games = Shown<Grid>(view, "gameRow");
-                Assert.NotEmpty(games);
-                Assert.All(games, g => Tight(g, GameRowBelow));
-                var decks = Shown<UniformGrid>(view, "homeDecks").Single();
-                // Graphite: the content plate lost its 10 px frame, so 900 keeps two banners (was one)
-                Assert.Equal(width >= 1280 ? 3 : width >= 900 ? 2 : 1, decks.Columns);
+                HomeSizesFollowThePage(view);
 
                 view.ShowPage("Standard");
                 Settle(view);
@@ -655,6 +564,7 @@ public sealed class MainCompactLayoutTests
             {
                 Key = "main-compact-bg-" + i, StartedAt = at.AddHours(1 + i), EndedAt = at.AddHours(1 + i).AddMinutes(20), Mode = "Battlegrounds",
                 GameType = "GT_BATTLEGROUNDS", Result = "Win", Placement = 2 + i, HeroCardId = "TB_BaconShop_HERO_56",
+                FinalBoard = "[" + string.Join(',', Enumerable.Repeat("""{"id":"T_LONG","atk":1204,"hp":987,"gold":false}""", 7)) + "]",
                 RatingBefore = rated ? 6000 + (i * 50) : null, RatingAfter = rated ? 6050 + (i * 50) : null,
             }));
         }

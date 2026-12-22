@@ -314,6 +314,8 @@ public sealed partial class MainViewModel : Observable
         {
             var recent = _history.Recent(400);
             var bgGames = recent.Where(g => g.Mode == mode && g.Placement > 0).ToList();
+            var homeMode = recent.FirstOrDefault(g => g.IsBattlegrounds)?.Mode ?? "Battlegrounds";
+            var rating = _history.RatingHistory(mode, HomeBand.RatingGames);
             // The played cards of Home's few games; the list columns leave them out.
             var home = _history.WithCards(recent.Take(HomeGames.Shown).ToList());
             return (
@@ -321,7 +323,8 @@ public sealed partial class MainViewModel : Observable
                 Home: HomeGames.Of(recent, home, cards, DateTime.Today),
                 // Every recorded game, not only the 400 read for the lists
                 Total: _history.GameCount(),
-                Rating: _history.RatingHistory(mode, 200),
+                Rating: rating,
+                HomeRating: (homeMode, homeMode == mode ? rating : _history.RatingHistory(homeMode, HomeBand.RatingGames)),
                 Distribution: _history.PlacementDistribution(mode),
                 Heroes: _history.HeroStats(cards.BaseHeroId, mode),
                 // The heroes tab shows the solo list when the service has no Duos one: its "You" column needs solo games.
@@ -344,6 +347,7 @@ public sealed partial class MainViewModel : Observable
         HomeGames = data.Home;
         ApplyHistoryFilter();
         RatingPoints = data.Rating;
+        _homeRating = data.HomeRating;
         RestoreRatingFromHistory(mode, data.Rating);
 
         HasBgGames = data.Distribution.Sum() > 0 || data.Rating.Count >= 2;

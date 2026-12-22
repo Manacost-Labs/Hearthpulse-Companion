@@ -43,7 +43,7 @@ public static partial class CardArt
     private static readonly SizedCache<Bitmap> Zooms = new(MaxCachedZoomBytes, PixelBytes);
     private static readonly ConcurrentDictionary<string, Task<Bitmap?>> Pending = new();
     private static readonly ConcurrentDictionary<string, bool> Unreadable = new();
-    private static readonly CardImageFiles Files = new(downloads: 6);
+    private static readonly CardImageFiles Files = new(downloads: 6) { Shrink = ArtShrink.ToWidth };
 
     /// <summary>
     /// How many images are decoded at the same time. A burst (the comp panel asks for dozens of cards at once) must not

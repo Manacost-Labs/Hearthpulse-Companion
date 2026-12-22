@@ -39,6 +39,9 @@ public sealed class CardImageFiles
 {
     private const int MaxImageBytes = 8 * 1024 * 1024;
 
+    /// <summary>Art up to this size is kept as it came.</summary>
+    private const int SmallEnough = 128 * 1024;
+
     /// <summary>
     /// Manacost renders kept for the pool and card browsers. Its 256 px WebP renders average about 25 KB (30 sampled,
     /// 2026-12-21), a quarter of a HearthstoneJSON PNG: every collectible card the collection can show (about 6,900)
@@ -58,6 +61,12 @@ public sealed class CardImageFiles
     private readonly ConcurrentDictionary<string, bool> _missing = new(StringComparer.Ordinal);
 
     private readonly ConcurrentDictionary<string, bool> _trimmed = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Makes a picture as narrow as given (null: keep it): the site's full art is up to 3000 x 4000 points and several
+    /// megabytes, a portrait is drawn at 200. Decoding needs the hosts' graphics library, so they set it.
+    /// </summary>
+    public Func<byte[], int, byte[]?>? Shrink { get; init; }
 
     /// <param name="downloads">How many downloads may run at the same time.</param>
     public CardImageFiles(int downloads) => _downloads = new SemaphoreSlim(downloads);
@@ -114,7 +123,7 @@ public sealed class CardImageFiles
                     var version = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(url)), 0, 12);
                     var path = Path.Combine(folder, version + Path.GetExtension(uri.AbsolutePath));
                     TrimOnce(folder, maxPoolFiles.HasValue ? MaxManacostPoolFiles : 4000, "*");
-                    if (await FindFileAsync(http, url, path, fileExists).ConfigureAwait(false))
+                    if (await FindFileAsync(http, url, path, fileExists, StoredWidth(kind)).ConfigureAwait(false))
                     {
                         return path;
                     }
@@ -131,6 +140,14 @@ public sealed class CardImageFiles
         return await FindFileAsync(http, fallbackUrl, file, fileExists).ConfigureAwait(false) ? file : null;
     }
 
+    /// <summary>How wide the site's art is kept, as HearthstoneJSON serves the same kinds; 0: renders and tiles come at their size.</summary>
+    private static int StoredWidth(ArtKind kind) => kind switch
+    {
+        ArtKind.Portrait => 256,
+        ArtKind.Splash => 512,
+        _ => 0,
+    };
+
     private static string?[] ManacostUrls(ManacostCardImages.Media media, ArtKind kind) => kind switch
     {
         ArtKind.Tile => [media.Horizontal],
@@ -144,7 +161,7 @@ public sealed class CardImageFiles
         Uri.TryCreate(url, UriKind.Absolute, out uri) && url is not null && uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort
         && uri.UserInfo.Length == 0 && uri.Host is "api.hs-manacost.ru" or "api.kolodahearthstone.com";
 
-    private async Task<bool> FindFileAsync(HttpClient? http, string url, string file, Func<string, bool> fileExists)
+    private async Task<bool> FindFileAsync(HttpClient? http, string url, string file, Func<string, bool> fileExists, int storedWidth = 0)
     {
         if (fileExists(file))
         {
@@ -159,7 +176,7 @@ public sealed class CardImageFiles
         await _downloads.WaitAsync().ConfigureAwait(false);
         try
         {
-            return fileExists(file) || await TryDownloadArtAsync(http, url, file).ConfigureAwait(false);
+            return fileExists(file) || await TryDownloadArtAsync(http, url, file, storedWidth).ConfigureAwait(false);
         }
         finally
         {
@@ -218,7 +235,7 @@ public sealed class CardImageFiles
         return left == 0 && top == 0 && right == width && bottom == height ? null : (left, top, right - left, bottom - top);
     }
 
-    private async Task<bool> TryDownloadArtAsync(HttpClient http, string url, string file)
+    private async Task<bool> TryDownloadArtAsync(HttpClient http, string url, string file, int storedWidth)
     {
         if (_missing.ContainsKey(url))
         {
@@ -246,6 +263,11 @@ public sealed class CardImageFiles
                 _missing[url] = true;
                 Diag.Info($"Art download was not an image ({url})");
                 return false;
+            }
+
+            if (storedWidth > 0 && bytes.Length > SmallEnough && Shrink?.Invoke(bytes, storedWidth) is { Length: > 0 } small && small.Length < bytes.Length)
+            {
+                bytes = small;
             }
 
             await SaveAsync(file, bytes).ConfigureAwait(false);

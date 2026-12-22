@@ -166,7 +166,7 @@ public sealed class HearthpulseDataPagesTests : IDisposable
         Assert.Equal(Enumerable.Range(0, 688).Select(Catalog.Name), archetypes.Select(a => a.Name));
         var url = $"v1/hsguru/archetypes?format={format}&min_games=50&limit={Size}";
         Assert.Equal([url, $"{url}&offset={Size}"], server.Requests);
-        using var cached = JsonDocument.Parse(File.ReadAllBytes(file));
+        using var cached = JsonDocument.Parse(Hearthpulse.Core.PackedCache.ReadAllBytes(file));
         Assert.Equal(688, cached.RootElement.GetProperty("data").GetArrayLength());
     }
 

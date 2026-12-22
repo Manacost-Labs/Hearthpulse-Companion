@@ -1,0 +1,30 @@
+{
+  "apps": {
+    "win-x64": 133.5,
+    "linux-x64": 113,
+    "osx-arm64": 122.5
+  },
+  "packages": {
+    "Hearthpulse-Setup-*-win-x64.exe": 43.5,
+    "Hearthpulse-Portable-*-win-x64.zip": 58.5,
+    "Hearthpulse-Preview-*-win-x64.zip": 48,
+    "hearthpulse_*_amd64.deb": 35,
+    "hearthpulse-*.x86_64.rpm": 38,
+    "Hearthpulse-*-linux-x64.AppImage": 43.5,
+    "Hearthpulse-[0-9]*-linux-x64.tar.gz": 47,
+    "Hearthpulse-Portable-*-linux-x64.tar.gz": 47,
+    "hearthpulse_*_arm64.deb": 32,
+    "hearthpulse-*.aarch64.rpm": 35.5,
+    "Hearthpulse-*-linux-arm64.AppImage": 41.5,
+    "Hearthpulse-[0-9]*-linux-arm64.tar.gz": 45,
+    "Hearthpulse-Portable-*-linux-arm64.tar.gz": 45,
+    "Hearthpulse-[0-9]*-macOS-arm64.dmg": 52.5,
+    "Hearthpulse-[0-9]*-macOS-arm64.pkg": 47.5,
+    "Hearthpulse-[0-9]*-macOS-arm64.zip": 48,
+    "Hearthpulse-Portable-*-macOS-arm64.zip": 48,
+    "Hearthpulse-[0-9]*-macOS-x64.dmg": 54.5,
+    "Hearthpulse-[0-9]*-macOS-x64.pkg": 49.5,
+    "Hearthpulse-[0-9]*-macOS-x64.zip": 50,
+    "Hearthpulse-Portable-*-macOS-x64.zip": 50
+  }
+}

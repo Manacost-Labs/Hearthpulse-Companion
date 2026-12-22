@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
-using Forms = System.Windows.Forms;
+using Hearthpulse.App.Infrastructure;
 
 namespace Hearthpulse.App.Main.Report;
 
@@ -36,12 +36,11 @@ internal static class ScreenFit
     private static Rect? WorkArea(Window window)
     {
         var handle = new WindowInteropHelper(window).Handle;
-        if (handle == IntPtr.Zero)
+        if (handle == IntPtr.Zero || Monitors.Of(handle)?.WorkArea is not { } area)
         {
             return null;
         }
 
-        var area = Forms.Screen.FromHandle(handle).WorkingArea;
         var dpi = VisualTreeHelper.GetDpi(window);
         return new Rect(area.Left / dpi.DpiScaleX, area.Top / dpi.DpiScaleY, area.Width / dpi.DpiScaleX, area.Height / dpi.DpiScaleY);
     }

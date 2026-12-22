@@ -79,6 +79,7 @@ Trackers, history and [HPR recording](match-replay.md) stay in Core. See [ADR 00
 | [GLOSSARY.md](GLOSSARY.md) | The project's terms: snapshot, panel, card pool vs stats pool, replay, match page, data folder… (Hearthstone terms: skill `hearthstone-context`) |
 | [mutation-testing.md](mutation-testing.md) | Stryker mutation tests of the sanitizers, crash report, likely deck and combat simulator: scores, what was closed, what to close next; tests that wait on the clock or the thread pool: inventory, the busy-pool runs, what was fixed |
 | [perf-architecture-audit.md](perf-architecture-audit.md) | Performance and architecture audit, stage by stage (in Russian); measured with `tools/Hearthpulse.Bench` |
+| [package-size.md](package-size.md) | What the packages weigh, before and after 2026-12-22, what each step gave, what was tried and dropped, the size budget (in Russian) |
 | [wpfui-assessment.md](wpfui-assessment.md) | Why the WPF app does not use the WPF UI (Fluent) library, and the ideas kept for `hearthpulse-design` (in Russian) |
 
 ## Elsewhere in the repository

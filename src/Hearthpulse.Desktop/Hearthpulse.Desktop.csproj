@@ -39,5 +39,6 @@
   </ItemGroup>
 
   <Import Project="..\ReplayPlayer.targets" />
+  <Import Project="..\UnusedRuntimeFiles.targets" />
 
 </Project>

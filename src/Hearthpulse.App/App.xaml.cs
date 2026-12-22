@@ -304,11 +304,7 @@ public partial class App : Application
         _services?.SourceCaptures.Dispose();
         _hotkeys?.Dispose();
 
-        if (_tray is not null)
-        {
-            _tray.Visible = false;
-            _tray.Dispose();
-        }
+        _tray?.Dispose();
 
         _memory?.Dispose();
         _replayPlayer?.Dispose();
@@ -517,11 +513,6 @@ public partial class App : Application
     private void OnSettingsChanged()
     {
         _settingsDebounce.Kick();
-        if (_trayOverlayItem is not null)
-        {
-            _trayOverlayItem.Checked = _settings.OverlayEnabled;
-        }
-
         _session.ApplySettings(_settings);
         _services.LoadCardPoolAsync().Forget("Card pool load");
         RefreshOverlay();
@@ -538,9 +529,8 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// The interface language changed (on the UI thread): the overlay rebuilds its texts from the last snapshot, and the
-    /// texts this host owns (the tray menu) are shown again in the new language; the busy line and update status follow
-    /// by themselves (MainViewModel).
+    /// The interface language changed (on the UI thread): the overlay rebuilds its texts from the last snapshot; the
+    /// busy line and update status follow by themselves (MainViewModel), the tray menu is built when it opens.
     /// </summary>
     private void OnLanguageChanged()
     {
@@ -551,8 +541,6 @@ public partial class App : Application
             LoadMetaAsync().Forget("Battlegrounds meta load");
             _constructedLoader.ReloadAllAsync().Forget("Constructed meta load");
         }
-
-        SetTrayTexts();
     }
 
     private void Quit(int exitCode = 0)

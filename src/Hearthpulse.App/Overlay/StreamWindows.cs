@@ -1,7 +1,7 @@
+using Hearthpulse.App.Infrastructure;
 using System.Windows;
 using Hearthpulse.App.Main;
 using Hearthpulse.Core;
-using Forms = System.Windows.Forms;
 
 namespace Hearthpulse.App.Overlay;
 
@@ -132,10 +132,11 @@ public sealed class StreamWindows
     /// </summary>
     private static List<StreamRect> WorkAreas()
     {
-        var primary = Forms.Screen.PrimaryScreen?.WorkingArea;
-        var scale = primary is { Width: > 0 } p ? SystemParameters.WorkArea.Width / p.Width : 1;
-        return Forms.Screen.AllScreens
-            .Select(s => new StreamRect(s.WorkingArea.Left * scale, s.WorkingArea.Top * scale, s.WorkingArea.Width * scale, s.WorkingArea.Height * scale))
+        var monitors = Monitors.All();
+        var primary = monitors.FirstOrDefault(m => m.Primary).WorkArea.Width;
+        var scale = primary > 0 ? SystemParameters.WorkArea.Width / primary : 1;
+        return monitors
+            .Select(m => new StreamRect(m.WorkArea.Left * scale, m.WorkArea.Top * scale, m.WorkArea.Width * scale, m.WorkArea.Height * scale))
             .ToList();
     }
 }

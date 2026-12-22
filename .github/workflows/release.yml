@@ -234,6 +234,42 @@ jobs:
             dist/*.json
             dist/work/delta-previous.txt
 
+  # The setup on a real Windows: over the latest published release, then a start, the tray icon and the removal
+  # (installer/windows/check_install.ps1). Trial runs only: a flaky desktop must not hold a release back.
+  windows-upgrade:
+    name: Upgrade from the previous release
+    needs: build
+    if: github.event_name != 'push' && !inputs.publish
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: windows-app
+          path: new
+      - name: Install, upgrade, start, uninstall
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R $env:GITHUB_REPOSITORY -p 'Hearthpulse-Setup-*-win-x64.exe' -D previous
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          installer/windows/check_install.ps1 -Previous (Get-Item previous/*.exe).FullName -Setup (Get-Item new/Hearthpulse-Setup-*.exe).FullName `
+            -Manifest (Get-Item new/Hearthpulse-Files-*-win-x64.json).FullName -Shots "$env:RUNNER_TEMP/shots"
+      - name: App log
+        if: always()
+        shell: pwsh
+        run: Get-Content "$env:APPDATA/Hearthpulse/hearthpulse.log" -Tail 60 -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: upgrade-shots
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+
   release:
     name: Publish the release
     needs: [tests, build]
@@ -299,6 +335,8 @@ jobs:
             done
             test -s "dist/Hearthpulse-Portable-$V-macOS-$arch.zip" || { echo "::error::macOS $arch portable zip was not built"; exit 1; }
           done
+      - name: Package sizes
+        run: python3 -B -I installer/check_size.py packages dist
       - name: Checksums
         run: |
           cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt

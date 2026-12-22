@@ -1,6 +1,5 @@
 using Hearthpulse.App.Overlay;
 using Hearthpulse.Core.Localization;
-using Forms = System.Windows.Forms;
 
 namespace Hearthpulse.App;
 
@@ -12,7 +11,6 @@ namespace Hearthpulse.App;
 public partial class App
 {
     private StreamWindows? _stream;
-    private Forms.ToolStripMenuItem? _trayStreamerItem;
 
     /// <summary>Builds the windows' owner and opens the windows left on (renders build their own, never shown).</summary>
     private void SetupStream()
@@ -45,30 +43,8 @@ public partial class App
         OnSettingsChanged();
     }
 
-    /// <summary>The tray's "Streamer mode" item, a check box like "Overlay" (its Tag retitles it after a language change).</summary>
-    private Forms.ToolStripMenuItem StreamerTrayItem()
-    {
-        _trayStreamerItem = new Forms.ToolStripMenuItem(Loc.T("Stream.Tray.Mode"), null, (_, _) => _mainViewModel.StreamerMode = !_mainViewModel.StreamerMode)
-        {
-            Checked = _settings.StreamerMode,
-            Tag = "Stream.Tray.Mode",
-        };
-        return _trayStreamerItem;
-    }
-
     /// <summary>The tray icon's tooltip says when streamer mode is on (the indicator for the streamer, never on stream).</summary>
     private string StreamerTrayTip() => _settings.StreamerMode ? Loc.T("Stream.Tray.Tip") : "Hearthpulse";
 
-    private void SyncStreamerTray()
-    {
-        if (_trayStreamerItem is not null)
-        {
-            _trayStreamerItem.Checked = _settings.StreamerMode;
-        }
-
-        if (_tray is not null)
-        {
-            _tray.Text = StreamerTrayTip();
-        }
-    }
+    private void SyncStreamerTray() => _tray?.SetTip(StreamerTrayTip());
 }

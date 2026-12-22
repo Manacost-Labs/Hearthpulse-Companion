@@ -41,6 +41,8 @@ InstallDir "$LOCALAPPDATA\Programs\Hearthpulse"
 InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+; NSIS takes 8 MB by default. The app is 130 MB of similar assemblies, and unpacking needs this much memory once.
+SetCompressorDictSize 64
 BrandingText "Hearthpulse ${VERSION}"
 ShowInstDetails show
 ShowUninstDetails show
@@ -385,6 +387,13 @@ Section "$(SecAppName)" SecApp
   SetOutPath "$INSTDIR"
   Call RecordPlayerFiles
   File /r "${SOURCE_DIR}\*.*"
+  ; Files of earlier versions this one no longer carries (retired_files.txt). Only in the folder Hearthpulse was installed
+  ; into: the names are ours there, as they are for File above. A busy one stays unused until the next setup or uninstall.
+  ReadRegStr $2 HKCU "${UNINSTALL_KEY}" "InstallLocation"
+  ${If} $2 == $INSTDIR
+    !include "${UNINSTALL_LIST}.retired"
+    ClearErrors
+  ${EndIf}
   ; Every file is this version's now: a backup or copy a failed delta update left next to the folder (DeltaUpdate.cs)
   ; is no longer needed.
   RMDir /r "$INSTDIR.update-old"

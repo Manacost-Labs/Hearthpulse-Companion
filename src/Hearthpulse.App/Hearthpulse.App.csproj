@@ -6,7 +6,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>Hearthpulse.App</RootNamespace>
     <AssemblyName>Hearthpulse</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -14,14 +13,7 @@
     <Version>0.16.0</Version>
     <HearthpulsePresentationFlavor>Wpf</HearthpulsePresentationFlavor>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- PerMonitorV2 is declared in app.manifest for WPF; the WinForms analyzer only covers the tray icon. -->
-    <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Using Remove="System.Windows.Forms" />
-    <Using Remove="System.Drawing" />
-  </ItemGroup>
 
   <ItemGroup>
     <!-- The GC compacts sooner instead of keeping freed heap committed: 10-20 MB less working set with every page
@@ -36,8 +28,8 @@
   <ItemGroup>
     <!-- The 3D replay's window (Main/Match/ReplayPlayerWindow, docs/replay-3d.md): the Edge WebView2 control. -->
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
-    <!-- Match Avalonia's Skia version for the WebP fallback on Windows without a WIC codec. -->
-    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <!-- WebP card art on Windows without a WIC codec (Infrastructure/CardArtBitmap.cs). -->
+    <PackageReference Include="Sdcb.SimdCodecs.Webp" Version="2.1.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -73,5 +65,6 @@
 
   <Import Project="..\Hearthpulse.Presentation\Hearthpulse.Presentation.projitems" />
   <Import Project="..\ReplayPlayer.targets" />
+  <Import Project="..\UnusedRuntimeFiles.targets" />
 
 </Project>

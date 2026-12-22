@@ -1,7 +1,7 @@
 # Home: the last game's table
 
 Direction A "Table" of the December 2026 design refresh. Home opens with the board the last game ended on, not with a
-banner; the other pages keep theirs. Both UIs draw the same tree: `Main/Pages/OverviewPage`, `Main/Home/BoardStage`,
+banner. History shows its games in the same rows ([replay-library.md](replay-library.md), "Screens"). Both UIs draw the same tree: `Main/Pages/OverviewPage`, `Main/Home/BoardStage`,
 `Main/Home/HomeRows`; the models are shared (`src/Hearthpulse.Presentation/Main/Home`, `MainViewModel.Home.cs`).
 
 | Block | Content |
@@ -46,6 +46,9 @@ beside it, Esc puts the card away, Enter or Space on a row's token opens the row
 
 A match opened on Home goes back to Home (`MainViewModel.LeaveMatch`; the Back button says so), to the row it was opened
 from, also when the games were read again meanwhile. A deck opened on Home still goes back to its Standard or Wild list.
+
+The token whose card is open, by the pointer or the keyboard, stands 4 px above its row (`HoverStrip.Lift.cs`,
+`Motion.Fast` up, `Motion.Settle` down); nothing moves with motion off, and no frame is asked for at rest.
 
 ## Cost
 

@@ -23,9 +23,9 @@ work folders a broken Power.log import left in `<data>/cache/import` after an ho
   name. A History game whose file the trim deleted opens from its Saved copy. Taking the star off deletes the copy;
   when it is the last copy of the replay the card asks first. Imported games can be starred too (the copy outlives the
   500 limit).
-- **Recent** cards are History's rows (the History filter applies); the final board, hero powers and trinkets
-  come from the file's header (`ReplayStore.ReadHeader`: the first two lines only, off the UI thread, kept per file). If
-  the file or its final board is missing, the 64 px tokens use the board stored in the History row. A game without
+- **Recent** cards are History's rows (the History filter applies); the final board
+  comes from the file's header (`ReplayStore.ReadHeader`: the first two lines only, off the UI thread, kept per file), or,
+  when the file or its final board is missing, from the History row. A game without
   a file shows the "no replay" mark instead of the star and Share.
 - **Imported** never goes into `history.db` or the stats, a Power.log's games included (the owner, 2026-11-01): the
   log may be somebody else's, and the player's own logs already reach History through the log import.
@@ -84,30 +84,51 @@ ranks, ratings or legend number, and no time of day. "Upload to the site" sends 
 
 ## Screens
 
-Tabs, the folder button (Saved, Imported) and Import on the first row; under it the search box (up to 420 wide) and
-the result filter "All / Wins / Losses" (plan R1); a status line under them (success, error, "Importing…"), gone at the
-next tab, filter, opened match or action; then the cards.
+The page opens with its filters, without a banner: the mode segments, "All / Wins / Losses", the search box. Then the
+tabs with their counts, "Select all" with the actions of a selection on Saved and Imported, the folder, the site
+upload and "Export to CSV" as icon buttons, and Import; a status line (success, error, "Importing…"), gone at the next
+tab, filter, opened match or action; then the games to the window's bottom edge.
 
-Search and the result filter (`ReplayLibraryViewModel.Search`, `ResultFilter`) apply to every tab together with the
-History mode filter in the page's header: a card shows when its hero or class (`Title`), caption (mode, format, deck),
+A game is Home's row ([home-table.md](home-table.md)): the place on a plate (a check or a cross without places), the hero
+with a Constructed opponent's portrait over its corner, the hero's or the deck's name, up to three lines of facts, and
+**the table it left**: the whole final board, or up to six different cards the player played with "+N". The table is
+made when its row is first shown. Over the first listed game of a day stands the day with how its listed games went.
+The time and the rating change stand at the right; while the row is pointed at, has the focus or is at work with the
+site, the game's buttons take their place: star, Share, "Open on the site" and the cloud
+([web-replays.md](web-replays.md)), delete (Imported), or the "no replay" mark. What a game already has stays in view as
+marks beside its name: saved, on the site, where it stands with the profile. Hero powers and trinkets are on the match
+page. Delete and the last copy's unstar ask inside the row.
+
+By the page's width (`PageWidth`): under 950 the time joins the facts and the buttons take the facts' place; under 720
+the table goes under the name.
+
+Search and the result filter (`ReplayLibraryViewModel.Search`, `ResultFilter`) apply to every tab together with the mode
+filter: a card shows when its hero or class (`Title`), caption (mode, format, deck),
 opponent, the opponent's archetype, result or date holds the text (substring, case ignored, spaces at the ends
 dropped) and its result passes ("Win" / "Loss"; Battlegrounds: places 1–4 win, Duos 1–2; ties, games without a result
 only under "All"). Nothing is read from the files. Ctrl+F on History focuses the box, Esc in it clears the text, the
 ✕ clears it too. When the tab and mode give games but the search lets none through, the empty state says so
 ("Nothing matches “…”", or that no game of the tab has the result) with "Clear search" (text and result); an empty
 tab or mode keeps its own text. A card chosen for the player (an import, a game sent from a deck page) clears a search
-that would hide it. The search and the result are not kept between runs. Avalonia compact: the box takes the whole
-width, the result filter goes under it. Battlegrounds card: hero, name and
-mode · turns · tier, hero powers and trinkets (up to 3, "+N"), the final board as minion tokens (MinionToken: frame,
-stats, golden, keyword marks; the minions that fit whole, "+N" naming the rest), place and rating change, when · how long, star, Share, delete
-(Imported). Constructed card: our hero with the opponent's portrait over its corner (a game recorded with only the
-classes, as Arena and Underground Arena games are, shows each class's default hero), deck (else class) and class ·
-mode · format (Ranked, Casual and Friendly only: the log calls an Arena game Wild) · rank · turns, "vs class" and the
-archetype, result, rating change, when · how long. The buttons: star, Share, "Open on the site" and the cloud
-(`docs/web-replays.md`), four for an uploaded game, so the column is 128 wide; the "no replay" mark takes a button's
-slot. Delete and the last copy's unstar ask inside the card. Avalonia compact hides the opponent column and the
-Battlegrounds chips and puts the result, then the buttons, under the name. Hover on a portrait shows the full card.
+that would hide it. The search and the result are not kept between runs.
 
+Keyboard: the list is one Tab stop. Up / Down between the games; Right goes from the game into its table, item by item,
+then along its buttons; Left comes back, Esc closes an open card and then returns to the game.
+
+## Speed
+
+`tools/Hearthpulse.Bench`, Release, `library` on 3036 games beside the page before it (25d72193), run in turns,
+2026-12-22, milliseconds. The scroll is 48 px a step to the end and back, each step with its rows' tables drawn.
+
+| | WPF before | WPF now | Avalonia before | Avalonia now |
+|---|---|---|---|---|
+| Page opened, filled (3 runs) | 237-247 | 214-271 | 537-579 | 355-375 |
+| Mode filter, filled (3 runs) | 133-463 | 73-117 | 391-549 | 192-322 |
+| Scroll, average / p95 of a step (1 run) | 3.9 / 8.3 | 2.9 / 6.4 | 38 / 83 | 28 / 70 |
+| Private memory after the scroll, MB (1 run) | 306 | 310 | 268 | 278 |
+
+The scroll is still to be measured in three runs on a quiet machine. Avalonia here draws without a GPU: 45 % of a frame
+was the window's backdrop, now kept as a picture (`MainView.axaml`, `ContentPlate`).
 ## Known limits
 
 - The Saved tab shows the History row of a starred game only while it is among the last 400 games read; older ones

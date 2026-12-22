@@ -142,7 +142,7 @@ Buttons are rounded rectangles (r8), never stretched ovals; icon buttons stay ci
 - `Scallop` - Material 3 "cookie" (`Fill`, `Lobes` 9 cookie/4 clover/12 sunny, `Depth`, `Angle`), behind icons and as
   decoration.
 - `Ornament` - section heading (`Text`, `Size`, `Centered`, `Icon`).
-- `PageBanner` - the first block of every main-window page (`Title`, `Subtitle`, `Actions`, `Glyph`, `Content`): a card
+- `PageBanner` - the first block of every main-window page but Home (its stage, `docs/home-table.md`) and History (its filters, `docs/replay-library.md`) (`Title`, `Subtitle`, `Actions`, `Glyph`, `Content`): a card
   with the title on the left and the page's hero in a box on the right that fades in from the left, the page colour
   rising from its bottom. The hero and its strength come from the attached `PageBanner.Hero` /
   `HeroStrength`, set once by the window on its content grid (`PageHero`, `BackgroundIntensity`), which each banner finds when loaded and follows (a shared source, not inheritance: an inherited value walked the whole tree on every slider step); each banner swaps its
@@ -184,11 +184,11 @@ Buttons are rounded rectangles (r8), never stretched ovals; icon buttons stay ci
 
 ## Page layout
 
-- WPF pages: `ScrollViewer x:Name="Page<Name>"` > `StackPanel Margin="40,0,40,120"`; History is a `Grid` with
-  `Margin="40,0,40,24"` (Avalonia `Grid.historyPage`, compact `16,0,16,16`): its list scrolls inside and fills the page. Avalonia: `ScrollViewer Classes="page"` (padding `40,0,40,120`; compact `16,0,16,120`).
+- WPF pages: `ScrollViewer x:Name="Page<Name>"` > `StackPanel Margin="40,0,40,120"`; History is a `Grid`
+  (`Grid.historyPage`), 40 / 24 / 16 at the sides by `PageWidth`, 0 at the bottom: its list scrolls inside to the window's edge. Avalonia: `ScrollViewer Classes="page"` (padding `40,0,40,120`; compact `16,0,16,120`).
 - No bottom bar: the game's status is a card under the logo, the overlay switch and panel buttons a card at the sidebar's foot.
 - Settings content: `MaxWidth="780"` `HorizontalAlignment="Left"`.
-- Header: a `PageBanner` first (title, subtitle, the mode switch in its `Actions`), the KPI row overlapping its bottom
+- Header (Home and History have their own): a `PageBanner` first (title, subtitle, the mode switch in its `Actions`), the KPI row overlapping its bottom
   in `BannerOverlap`, then the page's tabs and period filters under it. No hero art below the banner; one frame round
   the content plate.
 - Card spacing: `Margin="0,0,0,24"` between cards; Ornament section headings above groups.

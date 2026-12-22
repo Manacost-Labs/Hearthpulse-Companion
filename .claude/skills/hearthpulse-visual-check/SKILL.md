@@ -108,7 +108,7 @@ dialog on a stand-in sender, nothing is sent: `feedback-window`, `-sending`, `-f
 `main-sidebar-off` (overlay off, Hearthstone running and not connected), `-connected`, Avalonia also `-compact` (420 wide).
 `HEARTHPULSE_RENDER_ONLY=library` (`DevRender.Library.cs` / `OffscreenRenderer.Library.cs`; writes to the history, so only
 with `HEARTHPULSE_DATA`) adds the made-up Arena runs and the baseline games and renders the replay library:
-`main-library`, `-onsite` (the first card with a file shown as uploaded, a made-up link), `-scrolled`, `-end`, `-1040`
+`main-library`, `-states` (made-up: an upload under way, a delete question, the marks), `-onsite` (the first card with a file shown as uploaded, a made-up link), `-scrolled`, `-end`, `-1040`
 (Avalonia also `-compact`), then the match header of the newest Constructed game with a file, `main-match-browser` and
 `-browser-confirm` (the "View in browser" question; nothing is uploaded or opened), and `main-match-arena`.
 

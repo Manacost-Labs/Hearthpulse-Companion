@@ -214,51 +214,17 @@
         <Border Width="10" Height="10" CornerRadius="5" Margin="0,0,4,0" Background="{Binding Result, Converter={StaticResource KeyBrush}}" />
     </DataTemplate>
 
-    <!-- Hero pick: the large tier medal centred above each hero portrait (its slot, one hero step of the game, comes from
-         the row: PickRowLayout), the letter and the number only; the rest is its tooltip. Recommended is true only in
-         "Mark the best": the ribbon, gold edge and halo. -->
+    <!-- Hero pick: the grade medal above each hero portrait (its slot, one hero step of the game, comes from the row:
+         PickRowLayout), the letter and the number only; the rest is its tooltip. Filled for the advisor's pick of "Mark the best". -->
     <DataTemplate x:Key="HeroPickTemplate" x:DataType="o:HeroPickCard">
-        <o:TierMark Classes="pickCard" Size="Large" Letter="{Binding Tier}" Value="{Binding Place}" Best="{Binding Recommended}"
-                    HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0"
-                    ToolTip.Tip="{Binding TierTip}" ToolTip.ShowDelay="250" o:OverlayHit.Interactive="True" />
+        <o:GradeMedal Letter="{Binding Tier}" Value="{Binding Place}" Take="{Binding Recommended}" AutomationProperties.Name="{Binding AccessibleName}"
+                      HorizontalAlignment="Center" ToolTip.Tip="{Binding TierTip}" ToolTip.ShowDelay="250" o:OverlayHit.Interactive="True" />
     </DataTemplate>
 
-    <!-- Trinket pick: compact badge above each offered trinket (its slot, one trinket step of the game, comes from the row: PickRowLayout) -->
+    <!-- Trinket pick: the same medal above each offered trinket (its slot: one trinket step of the game) -->
     <DataTemplate x:Key="TrinketBadgeTemplate" x:DataType="o:TrinketBadge">
-        <Panel Classes="pick" Classes.best="{Binding Recommended}" Classes.noData="{Binding !HasMeta}">
-            <Border Classes="overlayCard solid pickCard" HorizontalAlignment="Center"
-                    Width="196" Padding="9,7" Margin="0,8,0,0">
-                <Grid ColumnDefinitions="Auto,*">
-                    <Panel Width="40" Height="40" VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding TierTip}" o:OverlayHit.Interactive="True">
-                        <c:Scallop Fill="{Binding Tier, Converter={StaticResource KeyBrush}}" Lobes="9" Depth="0.1" />
-                        <TextBlock Text="{Binding Tier}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Panel>
-                    <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Place}" Classes="number" FontSize="{StaticResource FontSizeTitle}" />
-                            <TextBlock Text="{i:Loc Overlay.Badge.AvgPlace}" FontSize="10.5" Foreground="{StaticResource Muted}" Margin="6,0,0,2" VerticalAlignment="Bottom" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding Note}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
-                                   IsVisible="{Binding Note, Converter={StaticResource Truthy}}" />
-                        <TextBlock Text="{Binding Updated}" FontSize="10.5" Foreground="{StaticResource Muted}"
-                                   IsVisible="{Binding Updated, Converter={StaticResource Truthy}}" />
-                        <!-- A late source: a warning mark and words on a line of their own that wraps, never cut at the badge's width -->
-                        <DockPanel Name="Delay" Margin="0,1,0,0" IsVisible="{Binding Delay, Converter={StaticResource Truthy}}">
-                            <TextBlock DockPanel.Dock="Left" Text="&#xF0026;" Classes="icon" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource InfoCaution}"
-                                       Margin="0,1,4,0" VerticalAlignment="Top" />
-                            <TextBlock Text="{Binding Delay}" FontSize="10.5" Foreground="{StaticResource Text}" TextWrapping="Wrap" />
-                        </DockPanel>
-                    </StackPanel>
-                </Grid>
-            </Border>
-            <Border Classes="bestTag" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="8,1">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xF0AE2;" Classes="icon" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource OnAccent}" Margin="0,0,4,0" />
-                    <TextBlock Text="{i:Loc Overlay.Badge.BestPick}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
-                </StackPanel>
-            </Border>
-        </Panel>
+        <o:GradeMedal Letter="{Binding Tier}" Value="{Binding Place}" Take="{Binding Recommended}" AutomationProperties.Name="{Binding AccessibleName}"
+                      HorizontalAlignment="Center" ToolTip.Tip="{Binding TierTip}" ToolTip.ShowDelay="250" o:OverlayHit.Interactive="True" />
     </DataTemplate>
 
     <!-- Tavern (design section 6): a capsule of marks over one minion, centred in its slot (one step of the row): the
@@ -332,39 +298,10 @@
         </Panel>
     </DataTemplate>
 
-    <!-- Discover-style choice (hero power, spell, triple reward, Dark Gift…): one badge above each option (slot = 340 units) -->
+    <!-- Discover-style choice (hero power, spell, triple reward, Dark Gift…): the same medal above each option. Takes no
+         mouse: the options under it are the game's. -->
     <DataTemplate x:Key="DiscoverBadgeTemplate" x:DataType="o:DiscoverBadge">
-        <Panel Width="340" Classes="pick discover" Classes.best="{Binding Best}">
-            <Border Classes="overlayCard solid pickCard" HorizontalAlignment="Center"
-                    MinWidth="150" MaxWidth="236" Padding="9,7,12,7" Margin="0,9,0,0">
-                <Grid ColumnDefinitions="Auto,*">
-                    <Panel VerticalAlignment="Center">
-                        <!-- "Mark the best": rank among the options (Rank is 0 otherwise) -->
-                        <Panel Width="32" Height="32" Margin="0,0,9,0" IsVisible="{Binding Rank, Converter={StaticResource Truthy}}">
-                            <c:Scallop Name="Cookie" Lobes="8" Depth="0.1" />
-                            <TextBlock Name="RankText" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"><Run Text="#" FontSize="{StaticResource FontSizeMicro}" /><Run Text="{Binding Rank, Mode=OneWay}" /></TextBlock>
-                        </Panel>
-                    </Panel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Placement}" Classes="number" FontSize="{StaticResource FontSizeTitle}" />
-                            <TextBlock Text="{Binding PlacementNote}" FontSize="10.5" Foreground="{StaticResource Muted}" Margin="5,0,0,2" VerticalAlignment="Bottom" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                   IsVisible="{Binding Label, Converter={StaticResource Truthy}}" />
-                        <TextBlock Text="{Binding Gift}" FontSize="10.5" Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis"
-                                   IsVisible="{Binding Gift, Converter={StaticResource Truthy}}" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-            <Border Classes="bestTag" HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource Accent}" CornerRadius="{StaticResource RadiusSmall}" Padding="8,1">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xF0AE2;" Classes="icon" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource OnAccent}" Margin="0,0,4,0" />
-                    <TextBlock Text="{i:Loc Overlay.Badge.BestPick}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource OnAccent}" />
-                </StackPanel>
-            </Border>
-        </Panel>
+        <o:GradeMedal Letter="{Binding Tier}" Value="{Binding Placement}" Take="{Binding Best}" HorizontalAlignment="Center" IsHitTestVisible="False" />
     </DataTemplate>
 
     <ItemsPanelTemplate x:Key="HRow">

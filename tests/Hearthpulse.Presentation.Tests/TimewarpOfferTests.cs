@@ -85,10 +85,10 @@ public sealed class TimewarpOfferTests
         Assert.Empty((IEnumerable<dynamic>)model.DiscoverBadges);
         Assert.False((bool)model.ShowDiscover);
 
-        // "Mark the best": the advisor's pick gets the ribbon; the choice row only names the source.
+        // "Mark the best": the advisor's pick gets the ribbon; the choice row stays away.
         model.Update(Offer(count, numbers), CardDb.Empty, new AppSettings { PickHints = PickHints.Highlight }, null);
         Assert.Equal(new[] { false, true }, ((IEnumerable<dynamic>)model.TimewarpMarks).Take(2).Select(m => (bool)m.Best));
-        Assert.Contains("Timewarped Tavern", (string)model.DiscoverTitle, StringComparison.Ordinal);
+        Assert.False((bool)model.ShowDiscover);
         Assert.Empty((IEnumerable<dynamic>)model.DiscoverBadges);
 
         // Closed: the medals go, the ordinary marks come back.

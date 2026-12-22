@@ -11,7 +11,7 @@ internal static partial class OffscreenRenderer
 {
     /// <summary>
     /// Renders <c>overlay-mulligan-deck.png</c> (the player's exact list) and <c>overlay-mulligan-deck-near.png</c> (a
-    /// list two cards away) from <see cref="MulliganReplay.DeckSample"/>: the source line under the summary.
+    /// list two cards away, after a click on the second card) from <see cref="MulliganReplay.DeckSample"/>.
     /// </summary>
     private static async Task RenderMulliganDeckAsync(AppHost host, AppSettings settings, OverlayView overlayView, Window overlay, string folder)
     {
@@ -29,6 +29,12 @@ internal static partial class OffscreenRenderer
 
                 var snapshot = LiveSnapshot.Empty with { Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_RANKED", Constructed = view };
                 host.Overlay.Update(snapshot, host.Cards, settings, null);
+                if (near && view.Mulligan is { Cards.Count: > 1 } hand)
+                {
+                    // The player clicked the second card: their own marks on every medal.
+                    host.Overlay.ToggleMulliganCard.Execute(hand.Cards[1].EntityId);
+                }
+
                 overlayView.Fit(1920, 1080);
                 await Save(overlay, Path.Combine(folder, name + ".png"));
             }

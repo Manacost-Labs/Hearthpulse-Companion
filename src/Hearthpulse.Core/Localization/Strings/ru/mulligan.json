@@ -21,6 +21,8 @@
   "Mulligan.Call.Keep": "Оставить",
   "Mulligan.Call.Replace": "Заменить",
   "Mulligan.Call.NoData": "Нет данных",
+  "Mulligan.Mark.Kept": "вы оставляете",
+  "Mulligan.Mark.Replaced": "вы меняете",
 
   "Mulligan.NoStats.NoDeck": "Нет статистики муллигана: Decks.log не назвал колоду этой игры",
   "Mulligan.NoStats.NotYet": "Статистики муллигана для этой колоды пока нет",

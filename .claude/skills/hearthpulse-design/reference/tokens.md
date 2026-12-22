@@ -53,6 +53,7 @@ Theme.xaml through `ThemePalette.Map` (see SKILL.md), so never copy these hex va
 | ManaGem | #3D7BE0 | flat mana blue (fixed); cost badges draw the `ManaCost` control (`Assets/mana-gem.png`), not this brush |
 | RarityCommon/Rare/Epic/Legendary | #D8CDB8 / #5B9BFF / #B98AF5 / #FFB547 | rarity (fixed) |
 | TierS/A/B/C/D | #FFC857 / #8CCF63 / #7CC0FF / Muted / Negative | tier letters (fixed) |
+| TierPlate / TierPlateText / TierFillText / TierTrack | see the themes | `GradeMedal` and `ValueToken` over the game: the dark plate, text on it, text on a tier's fill, the unfilled part of the arc (fixed: the game under them is not themed) |
 | TierTripleColor / TierTripleClearColor / TierTripleGlow | #FFC857 / #00FFC857 / ring | the triple glow over a shop minion (fixed): clear to 0.62 of the radius, the brightest at 0.78, 70 % |
 | KeywordShield(Color) | #FFE27A | Battlegrounds Divine Shield glyph (fixed, like every `Keyword*`: the game's colours in all presets) |
 | KeywordTaunt | #C9C7C2 | Taunt glyph |

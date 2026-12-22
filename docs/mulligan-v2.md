@@ -177,27 +177,27 @@ The per-class Arena card endpoint of hearthpulse.net (`/api/v1/arena/statistics/
 Code: `src/Hearthpulse.Core/Tracking/MulliganGuide.cs` (maths), `MulliganGuideSource.cs` (background loading; disk cache
 through `HearthpulseData`, 6 h), `Mulligan.cs` (entry point, Firestone fallback), `MulliganReplay.cs` (render checks).
 UI: `Overlay/MulliganPanel.xaml` (WPF) / `MulliganPanel.axaml` (Avalonia), view model `OverlayViewModel.Mulligan.cs`.
-Since 2026-10-25 a plate **over** each offered card (it replaced the badges under the cards). Since 2026-12-04 it is one
-line: Keep / Replace with its icon (check / swap) and meaning colour, and the edge in points in muted type ("+1.9",
-`MulliganCardStat.Edge`), what keeping is worth against replacing. The gauge, the keep tier letter (S-D) and the marks for
-a 2nd copy and every late card are gone: three signals competed with the call. Two small muted marks are left, only when
-they matter: a synergy, and a late card the player keeps (`MulliganPlate.LateKept`). Click = keep or replace (a replaced
-card's plate dims). The tooltip is short: the card, "Keeping instead of replacing: +1.9 pts of win rate", the win rate
+Since 2026-12-22 a medal **over** each offered card (`GradeMedal`; it replaced the Keep / Replace plates): a letter and
+the edge in points ("+1.9", `MulliganCardStat.Edge`), what keeping is worth against replacing. The letter follows the
+shown number: S from +8, A from +5, B from +1.5, C from −1.5, D below (`MulliganGuide.TierPoints`, `TierOf`); a second copy
+takes the first one's letter. A filled medal is a recommended keep, so several can be filled. Click = keep or replace: from
+the first click every medal carries the player's own mark, a tick or a cross, and the grade does not change. The tooltip
+is short: the card and the advice, "Keeping instead of replacing: +1.9 pts of win rate", the letters' scale, the win rate
 with the card in hand against the average, the keep rate, then only the notes that change the decision (late card,
 draft tier, 2nd copy, synergy) and "Click to mark it replaced". The coin and class shifts, kept / replaced and drawn
-deltas are no longer listed: they are already inside the numbers. Without numbers for the deck there are no bars, only the summary's "No mulligan stats for this deck yet"
-(`OverlayViewModel.ShowMulliganBars`). The summary line ("Your keeps: +2.1% win rate vs an
-average hand", source and slice in its tooltip; the same solid plate, radius and border as the card plates) is its own panel `mulligan-summary` under the cards (top at
+deltas are no longer listed: they are already inside the numbers. Without numbers for the deck there are no medals, only the summary's "No mulligan stats for this deck yet"
+(`OverlayViewModel.ShowMulliganBars`). The summary is the number alone ("+2.1%", `ValueToken`: green for the best keeps, red only when it is below an
+average hand and better keeps exist; "Your keeps: +2.1% win rate vs an average hand", source and slice in its tooltip), its own panel `mulligan-summary` under the cards (top at
 700 of 1080, above the Confirm button): over the cards it ran into the opponent's hand markers at a large overlay scale. Win rate,
-sample and curve notes are in the tooltips. The bars are a 1020-unit row
+sample and curve notes are in the tooltips. The medals are a 1020-unit row
 centred on the screen (3 card slots 340 apart, 4 slots 255 apart) whose **bottom** is at 300 of 1080, just over the
 card row of the mulligan screen, so the panel grows upwards with the overlay scale. These are units of the game's
-1080-high screen, not of the overlay: the player's overlay scale only sizes the bars (`MovablePanel.GameAnchored`,
+1080-high screen, not of the overlay: the player's overlay scale only sizes the medals, up to 125 % (`MovablePanel.GameAnchored`,
 `OverlayViewModel.MulliganRowWidth`). MovablePanel `mulligan-bars` (a new id, so an old placement of the strip does not apply; `AppSettings` drops the
 stale `mulligan-strip` entry, whose position would not fit and whose scale cannot move over alone) and `mulligan-summary`
 can be moved and scaled in layout mode. It shows while the local MULLIGAN_STATE is INPUT or DEALING and goes at
 WAITING, also without numbers (`MulliganView.NoStats`: guide still loading, deck unknown, no archetype); without
-numbers every card starts kept, so no bar reads as "replace".
+numbers every card starts kept.
 
 | Feature | Status | How |
 |---|---|---|

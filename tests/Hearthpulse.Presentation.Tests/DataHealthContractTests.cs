@@ -221,7 +221,7 @@ public sealed class DataHealthContractTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void A_trinket_badge_dates_only_external_numbers_that_are_late(bool wpf)
+    public void The_trinket_medals_get_a_date_only_for_external_numbers_that_are_late(bool wpf)
     {
         Loc.Instance.SetLanguage(Loc.English);
         dynamic overlay = wpf ? new WpfOverlay() : new AvaOverlay();
@@ -233,34 +233,22 @@ public sealed class DataHealthContractTests
         };
         var snapshot = Pick([], trinkets);
         var day = Collected.ToLocalTime().ToString("d MMM", Loc.DateCulture);
-        string[] Dates()
-        {
-            var dates = new List<string>();
-            foreach (var badge in overlay.TrinketPicks)
-            {
-                // The date and the delay are two lines of the badge: in one they were cut at its width.
-                dates.Add(((string)badge.Delay).Length == 0 ? (string)badge.Updated : $"{badge.Updated} · {badge.Delay}");
-            }
-
-            return [.. dates];
-        }
-
-        overlay.SetBgData((DateTime?)Late, true); // the meta's own date is not a second date on the badges
+        overlay.SetBgData((DateTime?)Late, true); // the meta's own date is not a second date under the trinkets
         overlay.SetDataHealth(Report());
         overlay.Update(snapshot, CardDb.Empty, new AppSettings(), null);
-        // Fresh numbers: no date on any badge (O-22); it is in the tier badge's tooltip with the source.
-        Assert.Equal([string.Empty, string.Empty, string.Empty], Dates());
+        // Fresh numbers: no date under the row (O-22); it is in the medal's tooltip with the source.
+        Assert.Equal(string.Empty, (string)overlay.BgTrinketDataNote);
         Assert.Contains("updated", (string)((IEnumerable<dynamic>)overlay.TrinketPicks).First().TierTip, StringComparison.Ordinal);
 
-        // The trinket slices' collector is late: the data API's badge says so, the pool's own numbers do not.
+        // The trinket slices' collector is late: one line under the row says so.
         overlay.SetDataHealth(Report(false, ("hsreplay_battlegrounds_trinkets_top_20_percent_last_7_days", DataFreshness.Stale)));
         overlay.Update(snapshot, CardDb.Empty, new AppSettings(), null);
-        Assert.Equal([$"data from {day} · update delayed", string.Empty, string.Empty], Dates());
+        Assert.Equal($"data from {day} · update delayed", (string)overlay.BgTrinketDataNote);
 
-        // Heroes late, trinkets fine: the badges are plain again.
+        // Heroes late, trinkets fine: the line goes.
         overlay.SetDataHealth(Report(false, ("hsreplay_battlegrounds_heroes", DataFreshness.Stale)));
         overlay.Update(snapshot, CardDb.Empty, new AppSettings(), null);
-        Assert.Equal([string.Empty, string.Empty, string.Empty], Dates());
+        Assert.Equal(string.Empty, (string)overlay.BgTrinketDataNote);
     }
 
     [Fact]
@@ -274,7 +262,7 @@ public sealed class DataHealthContractTests
 
             Assert.EndsWith("обновление задерживается.", model.BrawlDataDelay, StringComparison.Ordinal);
             Assert.Contains(model.DataHealthRows, r => r is { Name: "Потасовка", State: "Обновление задерживается", Attention: true });
-            Assert.StartsWith("данные от ", Loc.F("Source.Health.Overlay", Collected), StringComparison.Ordinal);
+            Assert.StartsWith("данные от ", Loc.F("Source.Health.OverlayDelayed", Collected), StringComparison.Ordinal);
             Assert.StartsWith("Данные Hearthpulse · обновлено ", Loc.F("Source.Health.Updated", Collected), StringComparison.Ordinal);
         }
         finally

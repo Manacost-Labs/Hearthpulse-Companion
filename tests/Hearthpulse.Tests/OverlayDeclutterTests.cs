@@ -98,14 +98,13 @@ public sealed class OverlayDeclutterTests : IDisposable
     }
 
     [Fact]
-    public void Discover_badges_have_a_caption_only_when_one_is_marked()
+    public void Discover_medals_are_filled_only_when_the_best_is_to_be_marked()
     {
         Loc.Instance.SetLanguage(Loc.English);
         var offer = new BattlegroundsView(6, 3, 6, "HERO_ME", 30, 0, 2, false, false, false, [], ["BEAST"], true, [], [], [], [], null, 0, [], [])
         {
             DiscoverOptions = [new BgDiscoverOption("A", "A", 3, null), new BgDiscoverOption("B", "B", 3, null)],
             DiscoverAdvice = [new ShopPick("A", "A", 3, 40, "Best stats available", Best: true, Slot: 0) { Placement = 3.9 }, new ShopPick("B", "B", 3, 10, string.Empty, Best: false, Slot: 1) { Placement = 4.4 }],
-            DiscoverSource = "Shiny Ring",
         };
         OverlayViewModel Model(PickHints hints)
         {
@@ -114,12 +113,12 @@ public sealed class OverlayDeclutterTests : IDisposable
             return model;
         }
 
-        // O-27: in "Stats only" no caption: it would name only the source, which the game shows itself.
+        // The letter and the place either way; the advice only in "Mark the best".
+        string Place(double value) => value.ToString("0.00", System.Globalization.CultureInfo.CurrentCulture);
         var stats = Model(PickHints.StatsOnly);
         Assert.True(stats.ShowDiscover);
-        Assert.Equal(string.Empty, stats.DiscoverTitle);
-        // "Mark the best" says whether one was marked.
-        Assert.Equal(Loc.F("Overlay.Discover.BestMarked", "Shiny Ring"), Model(PickHints.Highlight).DiscoverTitle);
+        Assert.Equal([new("A", Place(3.9), false), new("C", Place(4.4), false)], stats.DiscoverBadges);
+        Assert.Equal([new("A", Place(3.9), true), new("C", Place(4.4), false)], Model(PickHints.Highlight).DiscoverBadges);
     }
 
     [Theory]

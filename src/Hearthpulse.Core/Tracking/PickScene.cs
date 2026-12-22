@@ -57,4 +57,12 @@ public static class PickScene
                 new TrinketMeta(4.52 - (i * 0.1), 0.14 + (i * 0.06), 2528, i == 0 ? "C" : "B", External: true, GamesAreMinimum: true, Updated: Fetched), i == 0))],
         };
     }
+
+    /// <summary>A Discover of <paramref name="count"/> minions (up to 4) on turn 6, each with a tier and a place.</summary>
+    public static BattlegroundsView Choice(int count) =>
+        new(6, 3, 6, Heroes[0], 30, 0, OwnPlace, false, false, false, [], Lobby, true, [], [], [], [], null, 0, [], [])
+        {
+            DiscoverOptions = [.. Enumerable.Range(0, Math.Clamp(count, 1, 4)).Select(i => new BgDiscoverOption($"BG_CHOICE_{i}", $"Minion {i + 1}", 4, null))],
+            DiscoverAdvice = [.. Enumerable.Range(0, Math.Clamp(count, 1, 4)).Select(i => new ShopPick($"BG_CHOICE_{i}", $"Minion {i + 1}", 4, 90 - (i * 20), string.Empty, i == 0, i) { Placement = 3.41 + (i * 0.38) })],
+        };
 }

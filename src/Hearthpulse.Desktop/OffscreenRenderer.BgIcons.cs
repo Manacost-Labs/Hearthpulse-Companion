@@ -41,7 +41,7 @@ internal static partial class OffscreenRenderer
                 tier => IconColumn(string.Empty, [new BgIcon { Tier = int.Parse(tier, CultureInfo.InvariantCulture), Size = height }])));
         }
 
-        foreach (var size in new[] { TierMarkSize.Large, TierMarkSize.Medium, TierMarkSize.Small })
+        foreach (var size in new[] { TierMarkSize.Medium, TierMarkSize.Small })
         {
             var marks = new WrapPanel { MaxWidth = 880, Margin = new Thickness(0, 24, 0, 0) };
             foreach (var (letter, value, best) in BgMarkSamples())

@@ -110,7 +110,7 @@ public sealed class BgIconTests
         Assert.Equal(Loc.F("Overlay.BgIcon.Guessed", BgIconSet.Name("tribe", "DRAGON")), AutomationProperties.GetName(guessed));
         Assert.Equal(default, Laid(new TribeMedallion { Tribe = "TOTEM" }).DesiredSize);
 
-        foreach (var (size, width, height) in new[] { (TierMarkSize.Large, 156.0, 56.0), (TierMarkSize.Medium, 112.0, 40.0), (TierMarkSize.Small, 22.0, 22.0) })
+        foreach (var (size, width, height) in new[] { (TierMarkSize.Medium, 112.0, 40.0), (TierMarkSize.Small, 22.0, 22.0) })
         {
             var graded = Laid(new TierMark { Size = size, Letter = "S", Value = "3,62" });
             Assert.True(graded.DesiredSize.Width >= width, $"{size}: {graded.DesiredSize}");
@@ -126,7 +126,7 @@ public sealed class BgIconTests
             Assert.Equal(Loc.F("Overlay.BgIcon.MarkNoData", Loc.T("Overlay.Badge.NoDataYet")), AutomationProperties.GetName(ungraded));
         }
 
-        var best = Laid(new TierMark { Size = TierMarkSize.Large, Letter = "A", Value = "4,01", Best = true });
+        var best = Laid(new TierMark { Size = TierMarkSize.Medium, Letter = "A", Value = "4,01", Best = true });
         Assert.Contains(Descendants<Border>(best), b => ReferenceEquals(b.BorderBrush, app.FindResource("BestEdge")));
         Assert.Contains(Descendants<TextBlock>(best), t => t.Text == Loc.T("Overlay.Badge.BestPick"));
     });
@@ -228,7 +228,7 @@ public sealed class BgIconTests
             Loc.Instance.SetLanguage(Loc.Russian);
             var tribe = Laid(new BgIcon { Tribe = "BEAST" });
             var medallion = Laid(new TribeMedallion { Tribe = "DRAGON", Missing = true });
-            var best = Laid(new TierMark { Size = TierMarkSize.Large, Letter = "A", Value = "4,01", Best = true });
+            var best = Laid(new TierMark { Size = TierMarkSize.Medium, Letter = "A", Value = "4,01", Best = true });
             FrameworkElement[] icons = [tribe, medallion, best];
             string Ribbon() => Descendants<TextBlock>(Descendants<Border>(best).Single(b => ReferenceEquals(b.Background, app.FindResource("PrimaryFill")))).Last().Text;
             (string, string, string, string) Words() => (AutomationProperties.GetName(tribe), AutomationProperties.GetName(medallion), AutomationProperties.GetName(best), Ribbon());

@@ -296,7 +296,8 @@ public sealed partial class LocBindingTests
                 Assert.True(card.Left >= 0 && card.Right <= 1920, $"{tested}: badge {i} at {card.Left:0.#}..{card.Right:0.#}");
                 Assert.True(Math.Abs(card.Center.X - expected[i].Centre) <= 1.5, $"{tested}: badge {i} is centred at {card.Center.X:0.##}, its hero at {expected[i].Centre:0.##}");
                 Assert.InRange(card.Width - (expected[i].Right - expected[i].Left), -1.5, 1.5);
-                Assert.InRange(card.Top, 212, 212 + (10 * scale));
+                // Layout rounding moves the top by up to a pixel.
+                Assert.InRange(card.Top, 211, 212 + (10 * scale));
                 Assert.True(card.Bottom <= 212 + (PickRowLayout.Heroes.Height * PickRowLayout.Heroes.Zoom(scale) * scale) + 1, $"{tested}: badge {i} ends at {card.Bottom:0.#}");
             }
         }
@@ -335,19 +336,12 @@ public sealed partial class LocBindingTests
                 Assert.True(Math.Abs(card.Center.X - expected[i].Centre) <= 1.5, $"{tested}: badge {i} is centred at {card.Center.X:0.##}, its trinket at {expected[i].Centre:0.##}");
                 Assert.True(card.Bottom <= 226 + (PickRowLayout.Trinkets.Height * PickRowLayout.Trinkets.Zoom(scale) * scale) + 1, $"{tested}: badge {i} ends at {card.Bottom:0.#}");
                 Assert.All(labels, label => Assert.False(label.Intersects(card), $"{tested}: a label {label} lies on badge {i} {card}"));
-                // The place and, while late, the date: each line whole inside the badge. Fresh numbers carry no date.
-                var lines = cards[i].GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text is { Length: > 0 }).ToList();
-                Assert.Equal(late, lines.Any(t => t.Text!.StartsWith(language == Loc.Russian ? "данные от " : "data from ", StringComparison.Ordinal)));
-                // A late update is a line of its own with a warning mark, not the end of the date line the badge cut off.
-                Assert.Equal(late, lines.Any(t => t.Text == Loc.T("Source.Health.OverlayDelay")));
-                Assert.Equal(late, lines.Any(t => t.Text == "\U000F0026"));
-                Assert.All(lines, t =>
-                {
-                    var line = OnScreen(t, overlay);
-                    Assert.True(line.Left >= card.Left && line.Right <= card.Right + 0.5 && line.Bottom <= card.Bottom + 0.5, $"{tested}: \"{t.Text}\" {line} leaves the badge {card}");
-                });
             }
 
+            var note = Shown<Border>(overlay, "trinket-row").Where(b => b.Name == "BgTrinketDataNote").SelectMany(b => b.GetVisualDescendants().OfType<TextBlock>()).SingleOrDefault();
+            Assert.Equal(late, note?.Text?.StartsWith(language == Loc.Russian ? "данные от " : "data from ", StringComparison.Ordinal) == true);
+            // Above the medals: the trinkets lie right under them.
+            Assert.True(note is null || OnScreen(note, overlay).Bottom <= 226, $"{tested}: the date is on the medals");
             Assert.All(labels, label => Assert.True(label.Width <= (OverlayViewModel.BgBadgeLabelWidth * scale) + 1 && label.Height <= (OverlayViewModel.BgBadgeLabelHeight * scale) + 1, $"{tested}: a label is {label.Width:0.#} x {label.Height:0.#}"));
         }
         finally
@@ -361,7 +355,10 @@ public sealed partial class LocBindingTests
         PickOverlay(scale, view, 1920, 1080, health);
 
     /// <summary>The overlay view with this Battlegrounds view, fitted to a game <paramref name="width"/> x <paramref name="height"/> at the overlay scale.</summary>
-    private static (Window Window, OverlayView Overlay) PickOverlay(double scale, BattlegroundsView view, int width, int height, Core.Api.DataHealthReport? health = null)
+    private static (Window Window, OverlayView Overlay) PickOverlay(double scale, BattlegroundsView view, int width, int height, Core.Api.DataHealthReport? health = null) =>
+        SnapshotOverlay(scale, LiveSnapshot.Empty with { InGame = true, HearthstoneRunning = true, Battlegrounds = view }, width, height, health);
+
+    private static (Window Window, OverlayView Overlay) SnapshotOverlay(double scale, LiveSnapshot snapshot, int width = 1920, int height = 1080, Core.Api.DataHealthReport? health = null)
     {
         var settings = new AppSettings { OverlayScale = scale };
         var cards = CardDb.Parse("enUS", new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
@@ -379,7 +376,7 @@ public sealed partial class LocBindingTests
             model.SetDataHealth(health);
         }
 
-        model.Update(LiveSnapshot.Empty with { InGame = true, HearthstoneRunning = true, Battlegrounds = view }, cards, settings, null);
+        model.Update(snapshot, cards, settings, null);
         for (var pass = 0; pass < 2; pass++)
         {
             overlay.Fit(width, height);
@@ -394,7 +391,7 @@ public sealed partial class LocBindingTests
     /// <summary>The badge cards of a pick row, left to right.</summary>
     private static List<Control> PickCards(OverlayView overlay, string panel) =>
         [.. overlay.GetLogicalDescendants().OfType<MovablePanel>().Single(p => p.Id == panel)
-            .GetVisualDescendants().OfType<Control>().Where(b => b.Classes.Contains("pickCard") && b.IsEffectivelyVisible)
+            .GetVisualDescendants().OfType<GradeMedal>().Where(b => b.IsEffectivelyVisible)
             .OrderBy(b => OnScreen(b, overlay).Left)];
 
     /// <summary>A control's bounds in the overlay's own pixels (the surface's scale applied).</summary>

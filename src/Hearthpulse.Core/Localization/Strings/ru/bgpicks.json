@@ -8,7 +8,6 @@
   "Overlay.BgPicks.BestStatsTip": "Лучшие характеристики из того, что есть в таверне",
   "Overlay.BgPicks.BestTip": "Лучшая покупка",
   "Overlay.BgPicks.PlacementTip": "Купившие его в среднем занимали {0} место. Данные Hearthpulse",
-  "Overlay.BgPicks.TimewarpTavern": "Хрономальная таверна",
   "Overlay.BgPicks.TimewarpFew": "Мало данных: буква появится, когда карту возьмут хотя бы в 10 играх с 5 разных установок",
   "Overlay.BgPicks.TimewarpNoData": "Чисел по хрономальным картам нет"
 }

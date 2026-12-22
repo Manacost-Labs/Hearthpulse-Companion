@@ -27,12 +27,11 @@ public sealed record TribeEmblemShape(string? Picture, string Symbol, string Dis
 /// </summary>
 public sealed record EmblemMetrics(double Rim, double Radius, double SymbolSide);
 
-/// <summary>The tier medal's sizes (design section 1.3): Large on the hero row, Medium on the Timewarped tavern's offers, Small in list rows.</summary>
+/// <summary>The tier medal's sizes (design section 1.3): Medium on the Timewarped tavern's offers, Small in list rows.</summary>
 public enum TierMarkSize
 {
     Small,
     Medium,
-    Large,
 }
 
 /// <summary>
@@ -194,7 +193,6 @@ public static class BgIconSet
     /// <summary>The tier medal's metrics for <paramref name="size"/> (design section 1.3).</summary>
     public static TierMarkMetrics Mark(TierMarkSize size) => size switch
     {
-        TierMarkSize.Large => new(56, "FontSizeStat", 20, 136, 44, 40, 16, "FontSizeStat", "FontSizeBody"),
         TierMarkSize.Medium => new(40, "FontSizeSubhead", 16, 96, 32, 32, 12, "FontSizeSubhead", "FontSizeLabel"),
         _ => new(22, "FontSizeLabel", 0, 0, 0, 0, 0, "FontSizeLabel", "FontSizeLabel"),
     };

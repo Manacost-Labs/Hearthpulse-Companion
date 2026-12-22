@@ -27,17 +27,16 @@ namespace Hearthpulse.UI.Overlay;
 #endif
 
 /// <summary>
-/// The badge over one offered draft card (or hero): the tier letter and the score (or class win rate), nothing more (owner,
-/// 2026-12-22). The best option is marked by the star and the gold frame.
+/// The medal over one offered draft card (or hero): the tier letter and the score (or class win rate), nothing more (owner,
+/// 2026-12-22). The best option's medal is filled.
 /// </summary>
-/// <param name="Number">ArenaSmith score ("54") or class win rate ("55.4%"); "—" without numbers.</param>
-/// <param name="Tier">Tier letter for the colour, or empty.</param>
-/// <param name="Caption">"No score yet" for a card without a score, else empty.</param>
-public sealed record ArenaPickBadge(string CardId, string Number, string Tier, string Caption, bool IsBest) : IImmutableView
+/// <param name="Number">ArenaSmith score ("54") or class win rate ("55.4%"); empty without numbers.</param>
+/// <param name="Tier">Tier letter; empty for a card without a score, whose medal is a dash.</param>
+public sealed record ArenaPickBadge(string CardId, string Number, string Tier, bool IsBest) : IImmutableView
 {
     /// <summary>
-    /// Nothing to show (a hero without class numbers): the badge keeps its slot, so the others stay over their own
-    /// cards, and draws nothing - a blank seal and a dash read as a broken picture.
+    /// Nothing to show (a hero without class numbers): the medal keeps its slot, so the others stay over their own
+    /// heroes, and draws nothing.
     /// </summary>
     public bool Empty { get; init; }
 }
@@ -107,8 +106,8 @@ public sealed partial class OverlayViewModel
     public IReadOnlyList<ArenaPickBadge> ArenaPicks { get => _arenaPicks; private set => Set(ref _arenaPicks, value); }
 
     /// <summary>
-    /// The badge row in overlay units: the game's card row whatever the player's overlay scale (which only sizes the
-    /// badges), so each badge stays over its card. Wider for heroes.
+    /// The medals' row in its own units (inside <see cref="MedalZoom"/>): the game's card row whatever the player's overlay
+    /// scale (which only sizes the medals), so each medal stays over its card. Wider for heroes.
     /// </summary>
     public double ArenaPickRowWidth { get => _arenaPickRowWidth; private set => Set(ref _arenaPickRowWidth, value); }
 
@@ -178,7 +177,7 @@ public sealed partial class OverlayViewModel
             return;
         }
 
-        var scale = SurfaceScale(settings);
+        var scale = SurfaceScale(settings) * MedalZoom;
         ArenaPickRowWidth = (draft!.HeroPick ? ArenaHeroPitch : ArenaCardPitch) * Math.Max(draft.Options.Count, 1) / scale;
         ArenaPickDrop = draft.HeroPick ? ArenaHeroDrop / scale : 0;
 
@@ -264,12 +263,12 @@ public sealed partial class OverlayViewModel
     /// </summary>
     private static ArenaPickBadge HeroBadge(ArenaPickOption o, CultureInfo culture) =>
         o.WinRate is { } winRate
-            ? new ArenaPickBadge(o.CardId, winRate.ToString("P1", culture), o.Tier ?? string.Empty, string.Empty, o.IsBest)
-            : new ArenaPickBadge(o.CardId, "—", string.Empty, string.Empty, false) { Empty = true };
+            ? new ArenaPickBadge(o.CardId, winRate.ToString("P1", culture), o.Tier ?? string.Empty, o.IsBest)
+            : new ArenaPickBadge(o.CardId, string.Empty, string.Empty, false) { Empty = true };
 
-    /// <summary>A card: its score, a legendary's as the average of the package it brings. Only a card without one gets a caption.</summary>
+    /// <summary>A card: its score, a legendary's as the average of the package it brings.</summary>
     private static ArenaPickBadge CardBadge(ArenaPickOption o, CultureInfo culture) =>
-        new(o.CardId, o.Score?.ToString("0", culture) ?? "—", o.Tier ?? string.Empty, o.Score is null ? Loc.T("Arena.NoScore") : string.Empty, o.IsBest);
+        new(o.CardId, o.Score?.ToString("0", culture) ?? string.Empty, o.Tier ?? string.Empty, o.IsBest);
 
     /// <summary>"12 minions · 5 spells · 1 weapon": the types the deck has, empty before the first card.</summary>
     private static string TypesLine(ArenaDeckTypes types)

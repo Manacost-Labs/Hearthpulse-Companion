@@ -96,10 +96,13 @@
   "Overlay.Browser.TavernSpells": "Заклинания таверны",
 
   "Overlay.Badge.BestPick": "ЛУЧШИЙ",
-  "Overlay.Badge.AvgPlace": "ср. место",
   "Overlay.Badge.NoData": "нет данных",
   "Overlay.Badge.NoDataYet": "пока нет данных",
   "Overlay.Badge.PickRate": "выбор {0}",
+  "Overlay.Medal.Grade": "Оценка {0}: {1}",
+  "Overlay.Medal.Letter": "Оценка {0}",
+  "Overlay.Medal.NoData": "Мало данных для оценки",
+  "Overlay.Medal.Take": "{0}, рекомендуется",
   "Overlay.Hero.Personal": "Вы: {1:0.0} за {0} игру|Вы: {1:0.0} за {0} игры|Вы: {1:0.0} за {0} игр",
   "Overlay.Hero.CompsTitle": "Лучшие доступные сборки",
   "Overlay.Hero.CompTier": "тир {0}",
@@ -111,16 +114,9 @@
 
   "Overlay.Tag.Triple": "Тройка",
   "Overlay.Tag.Pair": "Пара",
-  "Overlay.Tag.Core": "Ключевая",
-  "Overlay.Tag.AddOn": "Доп.",
-  "Overlay.Tag.Cycle": "Проходная",
-  "Overlay.Tag.FitsTribe": "Под расу",
   "Overlay.Tag.BoardSynergy": "Синергия",
   "Overlay.Tag.BestStats": "Лучшая стат.",
 
-  "Overlay.Discover.Name": "Раскопка",
-  "Overlay.Discover.BestMarked": "{0}  ·  лучший выбор отмечен",
-  "Overlay.Discover.CloseCall": "{0}  ·  варианты близки, явно лучшего нет",
 
   "Overlay.Odds.Win": "Победа",
   "Overlay.Odds.Loss": "Поражение",
@@ -214,5 +210,6 @@
   "Overlay.Tier.ArenaCards": "Тиры карт: S от 53 · A от 45 · B от 35 · C от 24 · D от 10 · ниже E",
   "Overlay.Tier.ArenaClasses": "Тиры классов: S от 54% · A от 50% · B от 46% · C от 42% · D от 38% · ниже E",
   "Overlay.Tier.Heroes": "Тиры по среднему месту: S до 3,75 · A до 4,05 · B до 4,35 · C до 4,65 · ниже D",
+  "Overlay.Tier.Mulligan": "Буквы по пользе от карты, в пунктах винрейта: S от {0} · A от {1} · B от {2} · C от {3} · ниже D",
   "Overlay.Tier.Meta": "Тир — по нижней границе винрейта, как на сайте Hearthpulse: S от 53% · A от 51% · B от 49% · C от 47% · ниже D"
 }

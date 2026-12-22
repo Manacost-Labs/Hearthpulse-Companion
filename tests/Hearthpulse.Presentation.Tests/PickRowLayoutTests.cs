@@ -23,7 +23,7 @@ namespace Hearthpulse.Presentation.Tests;
 /// under a trinket badge, and the size slider reaching the scale the settings allow. The shared numbers in both
 /// compiled overlays, and the WPF overlay window laid out for real.
 /// </summary>
-public sealed class PickRowLayoutTests
+public sealed partial class PickRowLayoutTests
 {
     // Inclusive geometry limits cross several floating-point transforms; ignore only sub-millionth-pixel noise.
     private const double GeometryEpsilon = 0.000001;
@@ -58,10 +58,12 @@ public sealed class PickRowLayoutTests
 
         foreach (var (pitch, card, shift, slot, zoom, row, badges) in new[]
                  {
-                     (340.0, 156.0, 7.0, (double)model.HeroPickSlot, (double)model.HeroPickZoom, (double)model.HeroRowWidth,
+                     (340.0, 112.0, 7.0, (double)model.HeroPickSlot, (double)model.HeroPickZoom, (double)model.HeroRowWidth,
                          wpf ? WpfRow.Heroes.OnScreen(count, 1920, 1080, scale) : AvaRow.Heroes.OnScreen(count, 1920, 1080, scale)),
-                     (277.0, 196.0, 10.0, (double)model.TrinketPickSlot, (double)model.TrinketPickZoom, (double)model.TrinketRowWidth,
+                     (277.0, 112.0, 10.0, (double)model.TrinketPickSlot, (double)model.TrinketPickZoom, (double)model.TrinketRowWidth,
                          wpf ? WpfRow.Trinkets.OnScreen(count, 1920, 1080, scale) : AvaRow.Trinkets.OnScreen(count, 1920, 1080, scale)),
+                     (340.0, 112.0, 7.0, (double)model.ChoiceSlot, (double)model.ChoiceZoom, (double)model.ChoiceRowWidth,
+                         wpf ? WpfRow.Choices.OnScreen(count, 1920, 1080, scale) : AvaRow.Choices.OnScreen(count, 1920, 1080, scale)),
                  })
         {
             // A slot is one step of the game on screen, and the panel four of them, whatever the overlay scale.
@@ -75,8 +77,8 @@ public sealed class PickRowLayoutTests
                 Assert.Equal(960 + shift + ((i - ((count - 1) / 2.0)) * pitch), centre, 6);
                 Assert.Equal(centre, (left + right) / 2, 6);
                 Assert.True(left >= 0 && right <= 1920, $"scale {scale}, {count} badges: badge {i} at {left:0.#}..{right:0.#}");
-                // Never wider than its step, and as wide as the scale asks while that fits.
-                Assert.Equal(Math.Min(card * scale, pitch * card / (card + WpfRow.Gap)), right - left, 6);
+                // As wide as the scale asks up to the medals' largest size.
+                Assert.Equal(card * Math.Min(scale, MedalLayout.MaxScale), right - left, 6);
                 Assert.True(i == 0 || left - badges[i - 1].Right >= WpfRow.Gap * zoom * scale - 1e-6);
             }
         }
@@ -202,7 +204,7 @@ public sealed class PickRowLayoutTests
                     foreach (var count in new[] { 2, 4 })
                     {
                         var (root, _) = Overlay(scale, HeroPick(count));
-                        var cards = Named<TierMark>(Panel(root, "hero-row"), "Card").Select(c => Bounds(c, root)).OrderBy(b => b.Left).ToList();
+                        var cards = Named<GradeMedal>(Panel(root, "hero-row"), "Card").Select(c => Bounds(c, root)).OrderBy(b => b.Left).ToList();
                         var expected = WpfRow.Heroes.OnScreen(count, 1920, 1080, scale);
                         var tested = $"{language}, scale {scale}, {count} heroes";
                         Assert.Equal(count, cards.Count);
@@ -212,7 +214,8 @@ public sealed class PickRowLayoutTests
                             Assert.True(Math.Abs(((cards[i].Left + cards[i].Right) / 2) - expected[i].Centre) <= 1.5 + GeometryEpsilon, $"{tested}: badge {i} at {cards[i].Left:R}..{cards[i].Right:R} is centred at {(cards[i].Left + cards[i].Right) / 2:R}, its hero at {expected[i].Centre:R} ({expected[i].Left:R}..{expected[i].Right:R})");
                             Assert.InRange(cards[i].Width - (expected[i].Right - expected[i].Left), -1.5 - GeometryEpsilon, 1.5 + GeometryEpsilon);
                             // From the row's top (212 of 1080) down no further than the bound the labels' rule relies on.
-                            Assert.InRange(cards[i].Top, 212, 212 + (10 * scale));
+                            // Layout rounding moves the top by up to a pixel.
+                            Assert.InRange(cards[i].Top, 211, 212 + (10 * scale));
                             Assert.True(cards[i].Bottom <= 212 + (WpfRow.Heroes.Height * WpfRow.Heroes.Zoom(scale) * scale) + 1, $"{tested}: badge {i} ends at {cards[i].Bottom:0.#}");
                         }
                     }
@@ -227,9 +230,8 @@ public sealed class PickRowLayoutTests
 
     /// <summary>
     /// The WPF overlay window with a trinket choice and the leaderboard labels: as drawn, no label touches a badge, the
-    /// badges are whole on the screen over the trinkets' steps, every line of a badge is whole inside it (the date and a
-    /// warning line of its own only while the trinket numbers' update is delayed, O-22), and a label is no wider or
-    /// higher than the rule takes it to be.
+    /// badges are whole on the screen over the trinkets' steps, one line under them gives the date only while the trinket
+    /// numbers' update is delayed (O-22), and a label is no wider or higher than the rule takes it to be.
     /// </summary>
     [Fact]
     public void Wpf_trinket_badges_and_leaderboard_labels_do_not_meet() => WpfThread.RunThemed(() =>
@@ -245,7 +247,7 @@ public sealed class PickRowLayoutTests
                     {
                         var (root, surface) = Overlay(scale, Trinkets(count), late ? Hearthpulse.Core.Tracking.PickScene.TrinketsLate() : null);
                         var row = Panel(root, "trinket-row");
-                        var cards = Named<Border>(row, "Card").OrderBy(c => Bounds(c, root).Left).ToList();
+                        var cards = Named<GradeMedal>(row, "Card").OrderBy(c => Bounds(c, root).Left).ToList();
                         var labels = Named<Border>(root, "Label").Select(l => Bounds(l, root)).ToList();
                         var expected = WpfRow.Trinkets.OnScreen(count, 1920, 1080, scale);
                         var tested = $"{language}, DPI scale {VisualTreeHelper.GetDpi(surface).DpiScaleX:R}, overlay scale {scale}, {count} trinkets{(late ? ", update delayed" : string.Empty)}";
@@ -258,19 +260,12 @@ public sealed class PickRowLayoutTests
                             Assert.True(Math.Abs(((card.Left + card.Right) / 2) - expected[i].Centre) <= 1.5 + GeometryEpsilon, $"{tested}: badge {i} is centred at {(card.Left + card.Right) / 2:R}, its trinket at {expected[i].Centre:R}");
                             Assert.True(card.Bottom <= 226 + (WpfRow.Trinkets.Height * WpfRow.Trinkets.Zoom(scale) * scale) + 1, $"{tested}: badge {i} ends at {card.Bottom:0.#}");
                             Assert.All(labels, label => Assert.False(label.IntersectsWith(card), $"{tested}: a label {label} lies on badge {i} {card}"));
-                            // The place and, while late, the date: each line whole inside the badge. Fresh numbers carry no date.
-                            var lines = Descendants<TextBlock>(cards[i]).Where(t => Shown(t) && t.Text.Length > 0).ToList();
-                            Assert.Equal(late, lines.Any(t => t.Text.StartsWith(language == Loc.Russian ? "данные от " : "data from ", StringComparison.Ordinal)));
-                            // A late update: a line of its own with a warning mark, not the cut end of the date line.
-                            Assert.Equal(late, lines.Any(t => t.Text == Loc.T("Source.Health.OverlayDelay")));
-                            Assert.Equal(late, lines.Any(t => t.Text == "\U000F0026"));
-                            Assert.All(lines, t =>
-                            {
-                                var line = Bounds(t, root);
-                                Assert.True(line.Left >= card.Left && line.Right <= card.Right + 0.5 && line.Bottom <= card.Bottom + 0.5, $"{tested}: \"{t.Text}\" {line} leaves the badge {card}");
-                            });
                         }
 
+                        var note = Named<Border>(row, "BgTrinketDataNote").SelectMany(Descendants<TextBlock>).SingleOrDefault();
+                        Assert.Equal(late, note?.Text.StartsWith(language == Loc.Russian ? "данные от " : "data from ", StringComparison.Ordinal) == true);
+                        // Above the medals: the trinkets lie right under them.
+                        Assert.True(note is null || Bounds(note, root).Bottom <= 226, $"{tested}: the date is on the medals");
                         Assert.All(labels, label => Assert.True(label.Width <= (WpfOverlay.BgBadgeLabelWidth * scale) + 1 && label.Height <= (WpfOverlay.BgBadgeLabelHeight * scale) + 1, $"{tested}: a label is {label.Width:0.#} x {label.Height:0.#}"));
                         // UseLayoutRounding rounds the surface to device pixels (the CI runner is 96 DPI).
                         // Keep the bound to half a device pixel; badge centres and intersections above remain exact geometry checks.
@@ -414,9 +409,14 @@ public sealed class PickRowLayoutTests
     private static (FrameworkElement Root, FrameworkElement Surface) Overlay(double scale, BattlegroundsView view, Hearthpulse.Core.Api.DataHealthReport? health = null) =>
         Overlay(scale, view, 1920, 1080, health);
 
-    private static (FrameworkElement Root, FrameworkElement Surface) Overlay(double scale, BattlegroundsView view, int width, int height, Hearthpulse.Core.Api.DataHealthReport? health = null)
+    private static (FrameworkElement Root, FrameworkElement Surface) Overlay(double scale, BattlegroundsView view, int width, int height, Hearthpulse.Core.Api.DataHealthReport? health = null) =>
+        Overlay(new AppSettings { OverlayScale = scale }, Live(view), width, height, health);
+
+    private static (FrameworkElement Root, FrameworkElement Surface) Overlay(double scale, LiveSnapshot snapshot) =>
+        Overlay(new AppSettings { OverlayScale = scale }, snapshot, 1920, 1080);
+
+    private static (FrameworkElement Root, FrameworkElement Surface) Overlay(AppSettings settings, LiveSnapshot snapshot, int width, int height, Hearthpulse.Core.Api.DataHealthReport? health = null)
     {
-        var settings = new AppSettings { OverlayScale = scale };
         var model = new WpfOverlay();
         if (health is not null)
         {
@@ -427,8 +427,8 @@ public sealed class PickRowLayoutTests
         var root = (FrameworkElement)window.Content;
         // The window is never put on screen: it learns its panels when loaded, so it is told it was.
         window.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
-        model.Update(Live(view), Cards, settings, null);
-        Assert.Equal(scale * height / 1080, window.LayOutFor(width, height), 6);
+        model.Update(snapshot, Cards, settings, null);
+        Assert.Equal(settings.OverlayScale * height / 1080, window.LayOutFor(width, height), 6);
         for (var pass = 0; pass < 2; pass++)
         {
             root.Measure(new Size(width, height));

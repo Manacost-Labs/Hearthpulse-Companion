@@ -6,7 +6,7 @@ namespace Hearthpulse.App.Overlay;
 namespace Hearthpulse.UI.Overlay;
 #endif
 
-/// <summary>The hero and trinket badge rows kept on the game's own cards at any overlay scale (<see cref="PickRowLayout"/>).</summary>
+/// <summary>The hero, trinket and choice medals kept on the game's own cards at any overlay scale (<see cref="PickRowLayout"/>).</summary>
 public sealed partial class OverlayViewModel
 {
     private double _heroRowWidth = PickRowLayout.Heroes.RowWidth(1);
@@ -15,6 +15,9 @@ public sealed partial class OverlayViewModel
     private double _trinketRowWidth = PickRowLayout.Trinkets.RowWidth(1);
     private double _trinketPickSlot = PickRowLayout.Trinkets.Slot(1);
     private double _trinketPickZoom = 1;
+    private double _choiceRowWidth = PickRowLayout.Choices.RowWidth(1);
+    private double _choiceSlot = PickRowLayout.Choices.Slot(1);
+    private double _choiceZoom = 1;
 
     /// <summary>The least width of the hero row's panel, in surface units: four heroes of the game.</summary>
     public double HeroRowWidth { get => _heroRowWidth; private set => Set(ref _heroRowWidth, value); }
@@ -22,7 +25,7 @@ public sealed partial class OverlayViewModel
     /// <summary>The width of one hero badge's slot, in the row's own units.</summary>
     public double HeroPickSlot { get => _heroPickSlot; private set => Set(ref _heroPickSlot, value); }
 
-    /// <summary>What the hero badges are scaled by on top of the overlay scale (1, or less once a badge would pass its hero's step).</summary>
+    /// <summary>What the hero badges are scaled by on top of the overlay scale (1, or less past their largest size).</summary>
     public double HeroPickZoom { get => _heroPickZoom; private set => Set(ref _heroPickZoom, value); }
 
     /// <summary>The least width of the trinket row's panel, in surface units: four trinkets of the game.</summary>
@@ -34,6 +37,15 @@ public sealed partial class OverlayViewModel
     /// <summary>What the trinket badges are scaled by on top of the overlay scale.</summary>
     public double TrinketPickZoom { get => _trinketPickZoom; private set => Set(ref _trinketPickZoom, value); }
 
+    /// <summary>The least width of the choice row's panel, in surface units: four options of the game.</summary>
+    public double ChoiceRowWidth { get => _choiceRowWidth; private set => Set(ref _choiceRowWidth, value); }
+
+    /// <summary>The width of one option's slot, in the row's own units.</summary>
+    public double ChoiceSlot { get => _choiceSlot; private set => Set(ref _choiceSlot, value); }
+
+    /// <summary>What the options' medals are scaled by on top of the overlay scale.</summary>
+    public double ChoiceZoom { get => _choiceZoom; private set => Set(ref _choiceZoom, value); }
+
     private void UpdatePickRows(AppSettings settings)
     {
         var scale = SurfaceScale(settings);
@@ -43,6 +55,10 @@ public sealed partial class OverlayViewModel
         TrinketRowWidth = PickRowLayout.Trinkets.RowWidth(scale);
         TrinketPickSlot = PickRowLayout.Trinkets.Slot(scale);
         TrinketPickZoom = PickRowLayout.Trinkets.Zoom(scale);
+        ChoiceRowWidth = PickRowLayout.Choices.RowWidth(scale);
+        ChoiceSlot = PickRowLayout.Choices.Slot(scale);
+        ChoiceZoom = PickRowLayout.Choices.Zoom(scale);
+        MedalZoom = MedalLayout.Zoom(scale);
         UpdateTavernRow(settings);
     }
 }

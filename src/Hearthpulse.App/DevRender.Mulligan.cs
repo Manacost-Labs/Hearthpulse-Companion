@@ -8,7 +8,7 @@ public partial class App
 {
     /// <summary>
     /// Renders <c>overlay-mulligan-deck.png</c> (the player's exact list) and <c>overlay-mulligan-deck-near.png</c> (a
-    /// list two cards away) from <see cref="MulliganReplay.DeckSample"/>: the source line under the summary.
+    /// list two cards away, after a click on the second card) from <see cref="MulliganReplay.DeckSample"/>.
     /// </summary>
     private async Task RenderMulliganDeckAsync(string folder)
     {
@@ -26,6 +26,12 @@ public partial class App
 
                 var snapshot = LiveSnapshot.Empty with { Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_RANKED", Constructed = view };
                 _overlayViewModel.Update(snapshot, _cards, _settings, null);
+                if (near && view.Mulligan is { Cards.Count: > 1 } hand)
+                {
+                    // The player clicked the second card: their own marks on every medal.
+                    _overlayViewModel.ToggleMulliganCard.Execute(hand.Cards[1].EntityId);
+                }
+
                 await _overlay.RenderToFileAsync(Path.Combine(folder, name + ".png"), 1920, 1080, 0);
             }
         }

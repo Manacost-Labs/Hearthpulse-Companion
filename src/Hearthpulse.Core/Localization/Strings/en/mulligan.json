@@ -21,6 +21,8 @@
   "Mulligan.Call.Keep": "Keep",
   "Mulligan.Call.Replace": "Replace",
   "Mulligan.Call.NoData": "No data",
+  "Mulligan.Mark.Kept": "you keep it",
+  "Mulligan.Mark.Replaced": "you replace it",
 
   "Mulligan.NoStats.NoDeck": "No mulligan stats: Decks.log named no deck for this game",
   "Mulligan.NoStats.NotYet": "No mulligan stats for this deck yet",

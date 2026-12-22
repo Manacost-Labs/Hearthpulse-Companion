@@ -160,6 +160,9 @@ Buttons are rounded rectangles (r8), never stretched ovals; icon buttons stay ci
   files hold no flat gem (on cards it is a lit 3D mesh, `GenFX_Gem_Mana_D` is only its dark diffuse). Shipping
   Blizzard art is a Blocker in `reference/reviews/LEGAL-Hearthpulse-claude-mana-assets.md`; the owner accepted that risk
   on 2026-10-27. Do not put the gem behind the paywall.
+- `GradeMedal` / `ValueToken` (`Overlay/` of both UIs, shared numbers in `MedalLayout`) - every grade over the game's cards
+  (hero, trinket, Discover, Arena pick, mulligan): a letter over its number and nothing else; filled = take it, dark with an
+  arc = not the advice. Draw themselves, no per-panel badge markup; hang them on slots of `PickRowLayout`.
 - `Wave` - gold rule: diamond + fading hairline (`Stroke` defaults to `GoldTrim`), 9 px high; `Ornament` draws it
   only when centered (the share pictures).
 - `RatingChart` - rating curve (`Points`), solid grid lines on round values (1/2/5 x 10^n, 3-5 lines, `ChartGeometry.GridValues`), latest value tag.

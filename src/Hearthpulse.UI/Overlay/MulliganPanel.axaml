@@ -4,92 +4,22 @@
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.MulliganPanel"
              x:DataType="o:OverlayViewModel">
-    <!-- Mulligan plates: one plate over each offered card, lined up with the mulligan screen's cards - the call (Keep /
-         Replace) with its icon and colour, and what keeping is worth against replacing in points; a small mark only for a
-         synergy or a late card the player keeps; click = keep or replace. The rest is in the short tooltip.
-         DataContext: OverlayViewModel. Tokens only (hearthpulse-design). -->
+    <!-- Mulligan medals: one over each offered card, lined up with the mulligan screen's cards - the letter and what keeping
+         is worth against replacing, in points; filled when the guide says keep, so several can be. A click marks the card
+         kept or replaced (the player's own mark). The words are in the tooltip. DataContext: OverlayViewModel. -->
     <UserControl.Resources>
-        <i:Truthy x:Key="Truthy" />
+        <i:ZoomTransform x:Key="ZoomTransform" />
     </UserControl.Resources>
-
     <UserControl.Styles>
-        <Style Selector="Border.bar">
-            <Setter Property="Background" Value="{DynamicResource OverlayPanelSolid}" />
-            <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
-            <Setter Property="BorderThickness" Value="1.5" />
-            <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-            <Setter Property="Padding" Value="8,6" />
-            <!-- 156 wide: "Оставить" with a mark and "+10,4" fits in both UIs; four plates still fit the row at overlay scale 1.6 -->
-            <Setter Property="Width" Value="156" />
-        </Style>
-        <Style Selector="Border.barHover">
-            <Setter Property="Background" Value="{StaticResource Hover}" />
-            <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="Button.barButton:pointerover Border.barHover">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="Border.bar.keep">
-            <Setter Property="BorderBrush" Value="{StaticResource Positive}" />
-        </Style>
-        <Style Selector="Border.bar.toss">
-            <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
-        </Style>
-        <Style Selector="TextBlock.call">
-            <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
-            <Setter Property="Foreground" Value="{StaticResource Muted}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="TextBlock.callText">
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </Style>
-        <Style Selector="TextBlock.call.keep">
-            <Setter Property="Foreground" Value="{StaticResource Positive}" />
-        </Style>
-        <Style Selector="TextBlock.call.toss">
-            <Setter Property="Foreground" Value="{StaticResource Negative}" />
-        </Style>
-        <!-- Advice from the cards' general results (Arena): "keep" in the accent colour, "replace" muted -->
-        <Style Selector="Border.bar.keep.soft">
-            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
-        </Style>
-        <Style Selector="Border.bar.toss.soft">
-            <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
-        </Style>
-        <Style Selector="TextBlock.call.keep.soft">
-            <Setter Property="Foreground" Value="{StaticResource Accent}" />
-        </Style>
-        <Style Selector="TextBlock.call.toss.soft">
-            <Setter Property="Foreground" Value="{StaticResource Muted}" />
-        </Style>
-        <!-- The player replaces it (a click on the plate): dimmed until they keep it again -->
-        <Style Selector="Border.bar.replaced">
-            <Setter Property="Opacity" Value="0.55" />
-        </Style>
-        <Style Selector="Button.barButton:pointerover Border.bar">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="TextBlock.edge">
-            <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
-            <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource Muted}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="TextBlock.mark">
-            <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
-            <Setter Property="Foreground" Value="{StaticResource Muted}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="4,0,0,0" />
+        <Style Selector="Button.medal:pointerover o|GradeMedal">
+            <Setter Property="Lit" Value="True" />
         </Style>
     </UserControl.Styles>
 
-    <!-- One slot per offered card across the width of the mulligan card row, so each plate sits over its card (the summary
-         line is MulliganSummary, under the cards). The panel hangs from the top edge of the cards (OverlayView), so it grows upwards. -->
-    <StackPanel Width="{Binding MulliganRowWidth}">
-        <ItemsControl ItemsSource="{Binding MulliganCards}">
+    <!-- One slot per offered card across the width of the mulligan card row, so each medal sits over its card (the summary
+         is MulliganSummary, under the cards). The panel hangs from the top edge of the cards (OverlayView), so it grows upwards. -->
+    <LayoutTransformControl LayoutTransform="{Binding MedalZoom, Converter={StaticResource ZoomTransform}}" UseLayoutRounding="False">
+        <ItemsControl Width="{Binding MulliganRowWidth}" ItemsSource="{Binding MulliganCards}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <UniformGrid Rows="1" />
@@ -97,30 +27,12 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="o:MulliganPlate">
-                    <Button Classes="bare barButton" HorizontalAlignment="Center" VerticalAlignment="Bottom" Focusable="False" Cursor="Hand" ToolTip.Tip="{Binding Tooltip}" o:OverlayHit.Interactive="True" AutomationProperties.Name="{Binding AccessibleName}"
+                    <Button Classes="bare medal" Background="{x:Null}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Focusable="False" Cursor="Hand" ToolTip.Tip="{Binding Tooltip}" o:OverlayHit.Interactive="True" AutomationProperties.Name="{Binding AccessibleName}"
                             Command="{Binding $parent[o:MulliganPanel].((o:OverlayViewModel)DataContext).ToggleMulliganCard}" CommandParameter="{Binding EntityId}">
-                        <Panel>
-                            <Border Classes="bar" Classes.keep="{Binding KeepCall}" Classes.toss="{Binding MulliganCall}" Classes.soft="{Binding Soft}" Classes.replaced="{Binding !Kept}">
-                                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                                    <Panel VerticalAlignment="Center">
-                                        <TextBlock Text="&#xF05E0;" Classes="icon call keep" Classes.soft="{Binding Soft}" IsVisible="{Binding KeepCall}" />
-                                        <TextBlock Text="&#xF006A;" Classes="icon call toss" Classes.soft="{Binding Soft}" IsVisible="{Binding MulliganCall}" />
-                                        <TextBlock Text="&#xF0625;" Classes="icon call" IsVisible="{Binding NoCall}" />
-                                    </Panel>
-                                    <TextBlock Grid.Column="1" Text="{Binding Call}" Classes="call callText" Classes.keep="{Binding KeepCall}" Classes.toss="{Binding MulliganCall}" Classes.soft="{Binding Soft}" Margin="4,0,0,0" />
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="&#xF0339;" Classes="icon mark" IsVisible="{Binding Synergy}" />
-                                        <TextBlock Text="&#xF0150;" Classes="icon mark" IsVisible="{Binding LateKept}" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="3" Text="{Binding Number}" Classes="edge" Margin="8,0,0,0" IsVisible="{Binding Number, Converter={StaticResource Truthy}}" />
-                                </Grid>
-                            </Border>
-                            <!-- Hover wash over the solid plate, so the card art never shows through the text -->
-                            <Border Classes="barHover" IsHitTestVisible="False" />
-                        </Panel>
+                        <o:GradeMedal Letter="{Binding Letter}" Value="{Binding Number}" Take="{Binding Take}" Mark="{Binding Mark}" />
                     </Button>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-    </StackPanel>
+    </LayoutTransformControl>
 </UserControl>

@@ -218,7 +218,7 @@ public sealed partial class MainViewModel
                 var table = row is not null && read.Played.TryGetValue(row.Key, out var played) ? played : HomeTable.Empty with { Missing = Loc.T("Library.CardsInMatch") };
                 card.SetTable(() => table);
             }
-            else if (row is not { FinalBoard.Length: > 0 })
+            else if (row is not { FinalBoard.Length: > 0 } || HeaderBoardSaysMore(row, header?.Summary))
             {
                 SetBoard(card, header?.Summary);
             }

@@ -151,3 +151,26 @@ fail": the polling helpers and the `SpinUntil` waits still depend on the pool, w
   pool, each holding its element. The test waits for the loads' own end (`CardArt.LoadsInFlightAsync`) first.
 - `MultithreadedFiveThousandSimulationsTests` runs on threads of its own instead of `Parallel.For` (a commit of its
   own, the CI fix).
+
+## A run that never ended (2026-12-22)
+
+A shard of the presentation suite stood still for 27 minutes and was stopped; no dump was taken. The history files it
+left behind end between two cases of
+`GameMemoryContractTests.Both_apps_say_reading_is_off_where_a_value_from_the_client_is_missing`: the WPF one made its
+file, the Avalonia one, due 11 ms later, did not. No window, dispatcher or lock of the app is on that path. 84 repeats
+of the shard, 56 of them eight at a time, did not hang again.
+
+What fits that interval is a defect of xUnit 2.9.3. After a test that returns nothing the runner waits on
+`AsyncTestSyncContext`, whose `OperationStarted` raises a counter and then resets an event
+(`if (IsSet) completion = new ...`) with nothing holding the two together. Two callbacks posted at once both find the
+event set and both replace it; when the runner takes the first one in between, the end is signalled on the second and
+the wait never ends, with no work left. This test turns memory reading on, which starts two statistics builds whose
+continuations are posted together (25-100 us apart) around the end of the test. The defect is proven on the context
+itself, 11 to 74 attempts to the first loss with two spinning threads; on this very test it was not reproduced
+(240 000 warm runs, 150 cold ones), so it is the most likely cause of that hang, not a certain one. The app is not
+affected: it has one dispatcher context and no xUnit.
+
+Both suites therefore run such tests under `PostedWork` (`tests/Hearthpulse.Tests/PostedWork.cs`), where the count and
+the end change under one lock; `PostedWorkTests` fails under xUnit's own context. If a run still stops, take a dump
+before killing it: `dotnet test ... --blame-hang --blame-hang-timeout 3m --blame-hang-dump-type mini`. A dump holds the
+memory of the process: keep it out of the repository and delete it afterwards.

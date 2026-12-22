@@ -49,6 +49,9 @@ public sealed record ThemeChoice(string Key, string Name, Brush Background, Brus
     /// <summary>The accessible name of a gallery tile: the theme and whether it is on.</summary>
     public string Description => Selected ? Loc.F("Settings.Gallery.Current", Name) : Name;
 
+    /// <summary>The accessible name of the large preview while it shows this theme.</summary>
+    public string PreviewName => Loc.F("Settings.Gallery.Preview", Name);
+
     public static ThemeChoice From(ThemeSpec theme, bool selected) => new(
         theme.Name,
         Loc.Or("Main.Theme." + theme.Name, theme.Name),

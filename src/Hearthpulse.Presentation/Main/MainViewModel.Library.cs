@@ -329,8 +329,8 @@ public sealed partial class MainViewModel
                 var stats = $"{m.Attack}/{m.Health}";
                 var marks = Core.Battlegrounds.MinionFaces.MarksOf(m.Keywords);
                 var face = Core.Battlegrounds.MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, marks);
-                var tip = string.Join(" · ", new[] { cards.NameOf(m.CardId), stats }
-                    .Concat(m.Golden ? [Loc.T("Match.Round.Golden")] : [])
+                var name = cards.NameOf(m.CardId);
+                var tip = string.Join(" · ", new[] { m.Golden ? Loc.F("Match.Round.Golden", name) : name, stats }
                     .Concat(m.Keywords.Select(Keyword).Union(face.Decorations(), StringComparer.Ordinal)));
                 return new LibraryMinion(m.CardId, stats, m.Golden, marks.HasFlag(Core.Battlegrounds.FaceMarks.Taunt), marks.HasFlag(Core.Battlegrounds.FaceMarks.DivineShield), tip, m.Attack, m.Health)
                 {

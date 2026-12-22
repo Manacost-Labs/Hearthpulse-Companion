@@ -23,7 +23,7 @@
                 <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Size="13" />
                 <TextBlock Text="{i:Loc Settings.Gallery.Hint}" Style="{StaticResource CardNote}" />
                 <ContentControl x:Name="Preview" Content="{Binding PreviewTheme}" ContentTemplate="{StaticResource GalleryPreview}" Focusable="False" Margin="0,0,0,16"
-                                AutomationProperties.Name="{i:Loc Settings.Gallery.Preview}" />
+                                AutomationProperties.Name="{Binding PreviewTheme.PreviewName}" />
                 <ItemsControl x:Name="Gallery" ItemsSource="{Binding Themes}" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained" Focusable="False" Margin="0,0,-8,0" MouseLeave="OnGalleryLeave"
                               SizeChanged="OnGallerySizeChanged">
                     <!-- As many columns as keep a tile 172 wide, the tiles stretched over the row (ThemeChoice.GalleryColumns) -->

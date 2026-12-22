@@ -41,7 +41,12 @@
             <!-- The final board as its room shows it: whole minions, then "+N" naming the rest in its tooltip -->
             <DataTemplate x:Key="BoardRow" x:DataType="mt:LibraryBoardView">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <ItemsControl ItemsSource="{Binding Shown}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource RowPanel}" VerticalAlignment="Center" />
+                    <!-- Reuse the composed board while scrolling. Rebinding a row or receiving art invalidates its cache. -->
+                    <ItemsControl ItemsSource="{Binding Shown}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource RowPanel}" VerticalAlignment="Center">
+                        <ItemsControl.CacheMode>
+                            <BitmapCache />
+                        </ItemsControl.CacheMode>
+                    </ItemsControl>
                     <Border Classes="pill" Margin="4,0,0,0" VerticalAlignment="Center" ToolTip.Tip="{Binding MoreTip}" AutomationProperties.Name="{Binding MoreTip}"
                             IsVisible="{Binding More, Converter={StaticResource Truthy}}">
                         <TextBlock Text="{Binding More}" FontSize="{StaticResource FontSizeSmall}" />

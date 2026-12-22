@@ -7,7 +7,7 @@
              xmlns:r="using:Hearthpulse.Core.Replay"
              xmlns:m="using:Hearthpulse.UI.Main"
              xmlns:mt="using:Hearthpulse.UI.Main.Match"
-             Focusable="True" FocusAdorner="{x:Null}">
+             Focusable="True" IsTabStop="False" FocusAdorner="{x:Null}">
     <!-- The match page: one History game. DataContext is MainViewModel.MatchPage. Colours are theme tokens only.
          It takes the keyboard focus so the player's keys (code-behind) work on the Replay tab. -->
     <UserControl.Resources>
@@ -23,7 +23,7 @@
     </UserControl.Styles>
 
     <StackPanel>
-        <Button Classes="ghost" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip.Tip="{i:Loc Match.View.BackTip}" AutomationProperties.Name="{i:Loc Match.View.Back}">
+        <Button Name="BackButton" Classes="ghost" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip.Tip="{i:Loc Match.View.BackTip}" AutomationProperties.Name="{i:Loc Match.View.Back}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xF004D;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />
                 <TextBlock Text="{i:Loc Match.View.Back}" VerticalAlignment="Center" />

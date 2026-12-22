@@ -455,7 +455,7 @@ public partial class MatchView : UserControl
     private Control? FeedRow(int index) => Feed.ContainerFromIndex(index) is { IsVisible: true } row ? row : null;
 
     /// <summary>
-    /// The Replay tab on screen: the page takes the keyboard focus (unless a control in it already has it). On the 3D board
+    /// The Replay tab on screen: the page takes the keyboard focus (unless a control in it already has it, other than Back, where the opened page put it). On the 3D board
     /// the board's page takes it, so the arrows step the board at once.
     /// </summary>
     private void FocusPlayer()
@@ -464,7 +464,7 @@ public partial class MatchView : UserControl
         {
             Dispatcher.UIThread.Post(() => Inline3D.FocusPage(), DispatcherPriority.Input);
         }
-        else if (_model is { ShowReplay: true } && IsVisible && !IsKeyboardFocusWithin)
+        else if (_model is { ShowReplay: true } && IsVisible && (!IsKeyboardFocusWithin || BackButton.IsFocused))
         {
             Dispatcher.UIThread.Post(() => Focus(), DispatcherPriority.Input);
         }

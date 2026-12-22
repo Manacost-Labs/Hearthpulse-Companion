@@ -13,7 +13,7 @@
     </UserControl.Resources>
 
     <StackPanel>
-        <Button Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip="{i:Loc Match.View.BackTip}" AutomationProperties.Name="{i:Loc Match.View.Back}">
+        <Button x:Name="BackButton" Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip="{i:Loc Match.View.BackTip}" AutomationProperties.Name="{i:Loc Match.View.Back}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xF004D;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />
                 <TextBlock Text="{i:Loc Match.View.Back}" VerticalAlignment="Center" />

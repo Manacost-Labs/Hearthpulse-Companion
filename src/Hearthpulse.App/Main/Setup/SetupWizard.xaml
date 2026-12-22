@@ -160,7 +160,7 @@
                             <!-- A shorter gap under the text: two rows of tiles with their names fit, the rest scrolls -->
                             <TextBlock Grid.Row="1" Text="{i:Loc Setup.Look.Text}" Style="{StaticResource SetupStepText}" Margin="0,8,0,16" />
                             <ScrollViewer x:Name="LookGallery" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,0,0,8">
-                            <ItemsControl ItemsSource="{Binding Themes}" Focusable="False" Margin="0,0,-10,0">
+                            <ItemsControl ItemsSource="{Binding Themes}" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained" Focusable="False" Margin="0,0,-10,0">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <WrapPanel />

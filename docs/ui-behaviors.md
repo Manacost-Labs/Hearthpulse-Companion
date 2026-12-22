@@ -19,7 +19,7 @@ used.
 | Core (shared source) | `src/Hearthpulse.Presentation/Behaviors/` | The rules, compiled into both UI assemblies as `Hearthpulse.App.Behaviors` / `Hearthpulse.UI.Behaviors`; no WPF or Avalonia type |
 | WPF adapters | `src/Hearthpulse.App/Behaviors/` | `RovingFocus` (keys, focus, scroll, PositionInSet), `RadioKeys` (attached `b:RadioKeys.Arrows`), `PopupFocus` (a `Popup` made in code) |
 | Avalonia adapters | `src/Hearthpulse.UI/Behaviors/` | `RovingFocus`, `RadioKeys`, `PopupFocus` (attached property `b:PopupFocus.ReturnFocus` on a `Flyout`) |
-| Tests | `tests/Hearthpulse.Tests/UiBehaviorsTests.cs`, `UiBehaviorsHeadlessTests.cs`, `RadioKeysTests.cs`; Windows: `RadioKeysWpfTests`, `CardPageContractTests`, `CollectionPopupTests`, `MainNavigationContractTests` | Every core through its interface; the Avalonia adapters headless; the WPF adapters in the Windows suite |
+| Tests | `tests/Hearthpulse.Tests/UiBehaviorsTests.cs`, `UiBehaviorsHeadlessTests.cs`, `RadioKeysTests.cs`, `KeyboardOrderAvaloniaTests.cs`; Windows: `RadioKeysWpfTests`, `KeyboardOrderTests`, `CardPageContractTests`, `CollectionPopupTests`, `MainNavigationContractTests` | Every core through its interface; the Avalonia adapters headless; the WPF adapters in the Windows suite |
 
 The core sits in Presentation, not in Core: it is interface behavior (keys, focus, popups), not game or data logic, and
 Presentation already holds the other framework-neutral control logic (`Controls/ChartGeometry.cs`,
@@ -60,6 +60,7 @@ item ("3 of 30", ARIA's `aria-posinset` / `aria-setsize`). Names stay `Automatio
 | Card rows (deck page) | `ListNavigation` (Up/Down, focus stays at the ends, Home/End left to the page), `Typeahead` (type a card's first letters), PositionInSet/SizeOfSet | `Controls/CardLink.cs` | `Controls/CardLink.cs` |
 | Segments, tabs, sidebar pages, settings sections: one Tab stop each, set by their styles | `RadioStops`, `ListNavigation` | `Themes/Theme.xaml`, `Main/Meta/MetaResources.xaml`, `Main/SettingsTabs/SettingsLook.xaml` | `Themes/Theme.axaml`, `Main/SettingsTabs/SettingsStyles.axaml` |
 | Card page focus (back to the row it was opened from, else the same card's row, else the list's first row, else the sidebar button) | `FocusRecovery` | `Main/MainWindow.CardFocus.cs` | `Main/MainView.CardFocus.cs` |
+| Deck page, match page, setup wizard: the focus goes to Back (Skip) and returns to the row or button that opened it, else the sidebar button | `FocusRecovery` | `Main/MainWindow.PageFocus.cs` | `Main/MainView.PageFocus.cs` |
 | History (replay library) list: Up/Down between games, Right/Left along a game's buttons | `ListNavigation` | `Main/Match/ReplayLibraryView.xaml.cs` | `Main/Match/ReplayLibraryView.axaml.cs` |
 
 `SelectionModel` has no user yet: no list in either UI selects more than one item. It is ready, with tests, for the

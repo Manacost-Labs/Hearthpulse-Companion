@@ -458,7 +458,7 @@ public sealed partial class UxPolishContractTests
             Assert.Equal(new Thickness(0, 1, 0, 0), foot.BorderThickness);
             Assert.Null(foot.Background);
             var dot = Named<System.Windows.Shapes.Ellipse>(window, "StatusDot");
-            var row = Named<Grid>(window, "StatusRow");
+            var row = Named<UserControl>(window, "StatusRow");
             Assert.Equal(model.LiveTitle, System.Windows.Automation.AutomationProperties.GetName(row));
             Assert.True(row.Focusable);
             Assert.Same(window.FindResource("Faint"), dot.Fill);
@@ -517,7 +517,7 @@ public sealed partial class UxPolishContractTests
             Settle(root);
             var dot = Named<System.Windows.Shapes.Ellipse>(window, "StatusDot");
             var line = Named<TextBlock>(window, "LiveDetailLine");
-            var tip = Assert.IsType<StackPanel>(Named<Grid>(window, "StatusRow").ToolTip);
+            var tip = Assert.IsType<StackPanel>(Named<UserControl>(window, "StatusRow").ToolTip);
             Assert.Same(tip, line.Parent);
             // The tip takes the window's data when it opens; here it is given it.
             tip.DataContext = model;

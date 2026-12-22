@@ -312,6 +312,13 @@ public partial class MainView : UserControl
                 StatusDot.Fill = ThemeBrushes.Get(_viewModel.MemoryAttached ? "Positive" : _viewModel.HearthstoneRunning ? "InfoCaution" : "Faint");
                 break;
             case nameof(MainViewModel.DeckOpen):
+                var deckHadFocus = FocusIsOn(PageDeck);
+                var deckRing = RingAsNow;
+                if (_viewModel.DeckOpen)
+                {
+                    RememberOrigin(_deckOrigin);
+                }
+
                 // A deck opened from the Overview's deck banners goes to its format's page, where the deck page lives.
                 if (_viewModel.DeckOpen && !ConstructedShown)
                 {
@@ -320,6 +327,15 @@ public partial class MainView : UserControl
 
                 UpdatePages(_page);
                 PageDeck.Offset = default;
+                if (_viewModel.DeckOpen)
+                {
+                    FocusPageBack(() => _viewModel is { DeckOpen: true, CardOpen: false } ? DeckDetails.BackButton : null, deckRing);
+                }
+                else
+                {
+                    ReturnFocus(_deckOrigin, deckHadFocus && ConstructedShown, deckRing);
+                }
+
                 break;
             case nameof(MainViewModel.CardOpen):
                 if (_viewModel.CardOpen && !ConstructedShown)
@@ -328,7 +344,7 @@ public partial class MainView : UserControl
                 }
 
                 // Read before the page is hidden: a focus the player moved elsewhere (a sidebar button) is left alone.
-                var cardHadFocus = FocusIsOnCardPage();
+                var cardHadFocus = FocusIsOn(PageCard);
                 // Back from a card leaves the page under it where the player was reading.
                 UpdatePages(null);
                 if (_viewModel.CardOpen)
@@ -354,7 +370,20 @@ public partial class MainView : UserControl
                 }
 
                 break;
+            case nameof(MainViewModel.SetupOpen) when _viewModel.SetupOpen:
+                RememberOrigin(_setupOrigin);
+                break;
+            case nameof(MainViewModel.SetupOpen):
+                ReturnFocus(_setupOrigin, FocusIsOn(Setup), RingAsNow);
+                break;
             case nameof(MainViewModel.MatchOpen):
+                var matchHadFocus = FocusIsOn(PageMatch);
+                var matchRing = RingAsNow;
+                if (_viewModel.MatchOpen)
+                {
+                    RememberOrigin(_matchOrigin);
+                }
+
                 // A game opened from the Overview's recent games goes to History, where its page lives.
                 if (_viewModel.MatchOpen && NavHistory.IsChecked != true)
                 {
@@ -363,6 +392,15 @@ public partial class MainView : UserControl
 
                 UpdatePages(_page);
                 PageMatch.Offset = default;
+                if (_viewModel.MatchOpen)
+                {
+                    FocusPageBack(() => _viewModel.MatchOpen ? MatchDetails.BackButton : null, matchRing);
+                }
+                else
+                {
+                    ReturnFocus(_matchOrigin, matchHadFocus && NavHistory.IsChecked == true, matchRing);
+                }
+
                 break;
         }
     }

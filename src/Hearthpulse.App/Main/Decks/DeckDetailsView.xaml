@@ -229,7 +229,7 @@
     <StackPanel>
         <!-- Header: back, then the banner (the deck's name, its class and format; the art is the page's hero, so no portrait)
              with the rename pencil in its actions, and the deck's key numbers as KPI tiles rising onto its floor -->
-        <Button Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,8" AutomationProperties.Name="{i:Loc Deck.Back}"
+        <Button x:Name="BackButton" Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,8" AutomationProperties.Name="{i:Loc Deck.Back}"
                 ToolTip="{i:Loc Deck.BackTip}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xF004D;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,4,0" />
@@ -867,9 +867,11 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type d:DeckGameRow}">
                             <Border Style="{StaticResource StatsRow}">
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xF02DA;" Margin="8,0,0,0" ToolTip="{i:Loc Deck.Recent.ShowInHistory}" AutomationProperties.Name="{Binding ShowInHistoryName}"
-                                            Command="{Binding DataContext.OpenGame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
                                     <Button Style="{StaticResource BareRow}" HorizontalContentAlignment="Stretch" ToolTip="{i:Loc Match.View.OpenTip}" AutomationProperties.Name="{Binding AccessibleName}"
                                             Command="{Binding DataContext.OpenMatch, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}">
                                         <Grid Background="Transparent">
@@ -889,7 +891,9 @@
                                                        Foreground="{Binding Result, Converter={StaticResource KeyBrush}}" />
                                         </Grid>
                                     </Button>
-                                </DockPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xF02DA;" Margin="8,0,0,0" ToolTip="{i:Loc Deck.Recent.ShowInHistory}" AutomationProperties.Name="{Binding ShowInHistoryName}"
+                                            Command="{Binding DataContext.OpenGame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}" />
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

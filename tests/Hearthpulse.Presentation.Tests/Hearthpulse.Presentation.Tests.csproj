@@ -24,6 +24,7 @@
     <Using Include="Hearthpulse.Tests" />
     <Compile Include="..\Hearthpulse.Tests\TestDataFolder.cs" Link="Support\TestDataFolder.cs" />
     <Compile Include="..\Hearthpulse.Tests\TestHistory.cs" Link="Support\TestHistory.cs" />
+    <Compile Include="..\Hearthpulse.Tests\KeyboardWalk.cs" Link="Support\KeyboardWalk.cs" />
     <Compile Include="..\Hearthpulse.Tests\CollectionFixture.cs" Link="Support\CollectionFixture.cs" />
     <Compile Include="..\Hearthpulse.Tests\CollectionPageFixture.cs" Link="Support\CollectionPageFixture.cs" />
   </ItemGroup>

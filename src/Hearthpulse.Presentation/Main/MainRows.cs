@@ -83,6 +83,19 @@ internal static class RowText
     public static string Action(string key, string row) => $"{Loc.T(key)}: {row}";
 }
 
+/// <summary>What identifies a row that opens a page, across a rebuild of its list: the focus finds its row by it.</summary>
+internal static class RowKeys
+{
+    public static string? Of(object? row) => row switch
+    {
+        DeckRow deck => deck.Key,
+        GameRow game => game.Key,
+        Decks.DeckGameRow game => game.Key,
+        Match.LibraryCard card => card.HistoryKey ?? card.FileName,
+        _ => null,
+    };
+}
+
 /// <summary>A deck in "Your decks": a family of versions or a single one (<see cref="Key"/> is the family key).</summary>
 public sealed record DeckRow(
     string Key,

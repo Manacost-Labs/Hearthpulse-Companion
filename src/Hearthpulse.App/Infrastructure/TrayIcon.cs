@@ -137,10 +137,10 @@ internal sealed partial class TrayIcon : IDisposable
     {
         var menu = _menu();
         menu.Placement = PlacementMode.MousePoint;
+        // The icon's own window comes to the front first, so the arrow keys work in the menu and a click anywhere else
+        // closes it. Not the menu's window after opening: taking the front from the main window closes the menu at once.
+        SetForegroundWindow(_window.Handle);
         menu.IsOpen = true;
-        // The menu's own window comes to the front, so the arrow keys work in it and a click anywhere else closes it.
-        var popup = System.Windows.PresentationSource.FromVisual(menu) as HwndSource;
-        SetForegroundWindow(popup?.Handle ?? _window.Handle);
     }
 
     /// <summary>The exe's icon in the size of the notification area; Windows' plain app icon for an exe without one.</summary>

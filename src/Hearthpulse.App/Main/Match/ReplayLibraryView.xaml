@@ -140,7 +140,7 @@
             </DataTemplate>
 
             <DataTemplate x:Key="LibraryCard" DataType="{x:Type mt:LibraryCard}">
-                <Button Style="{StaticResource CardButton}" Command="{Binding DataContext.Open, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                <Button Style="{StaticResource CardButton}" Command="{Binding DataContext.Open, RelativeSource={RelativeSource AncestorType=UserControl}}" AutomationProperties.Name="{Binding AccessibleName}"
                         CommandParameter="{Binding}" ToolTip="{i:Loc Library.CardTip}">
                     <!-- Graphite: the shared table row (TableRow: 56 high, a 1 px line under it, the hover fill); the list
                          itself reaches 12 past the card's text, so the row keeps no margin of its own -->
@@ -243,7 +243,7 @@
                                         <Button Style="{StaticResource GhostButton}" Padding="12,4" Foreground="{StaticResource Negative}" IsTabStop="False"
                                                 Content="{Binding ConfirmLabel}"
                                                 Command="{Binding DataContext.Confirm, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                        <Button Style="{StaticResource GhostButton}" Padding="12,4" Margin="8,0,0,0" IsTabStop="False" Content="{i:Loc Library.ConfirmNo}"
+                                        <Button Style="{StaticResource GhostButton}" Padding="12,4" Margin="8,0,0,0" IsTabStop="False" Content="{i:Loc Library.ConfirmNo}" AutomationProperties.Name="{Binding CancelName}"
                                                 Command="{Binding DataContext.Cancel, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     </StackPanel>
                                     <TextBlock Text="&#xF05D6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" />
@@ -271,46 +271,27 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <DockPanel Margin="0,0,0,8">
-            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Height="32" Padding="6,0" IsEnabled="{Binding CanImport}" ToolTip="{i:Loc Library.ImportTip}"
-                    Command="{Binding Import}" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xF02FA;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
-                    <TextBlock Text="{i:Loc Library.Import}" Margin="4,0,0,0" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-            <Button x:Name="ExportButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Height="32" Padding="6,0" Margin="0,0,8,0" IsEnabled="{Binding CanExport}"
-                    ToolTip="{i:Loc Library.Export.Tip}" ToolTipService.ShowOnDisabled="True" Command="{Binding Export}" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xF0207;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
-                    <TextBlock Text="{i:Loc Library.Export.Button}" Margin="4,0,0,0" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="6,0" Height="32" Margin="0,0,8,0"
-                    Command="{Binding UploadAll}" Visibility="{Binding ShowBatchAction, Converter={StaticResource Vis}}"
-                    ToolTip="{i:Loc Library.Batch.Action}" AutomationProperties.Name="{i:Loc Library.Batch.Action}">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xF0167;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
-                    <TextBlock Text="{i:Loc Library.Batch.Button}" Margin="4,0,0,0" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xF0DCF;" Width="32" Height="32" Margin="0,0,8,0" ToolTip="{i:Loc Library.OpenFolder}"
-                    AutomationProperties.Name="{i:Loc Library.OpenFolder}" Command="{Binding OpenFolder}" Visibility="{Binding ShowFolder, Converter={StaticResource Vis}}" />
+        <!-- In reading order, as Tab goes: the tabs, then the folder, Upload, Export and Import on the right -->
+        <Grid Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Left">
                 <WrapPanel Orientation="Horizontal">
-                    <RadioButton Style="{StaticResource Tab}" GroupName="Library" IsChecked="{Binding IsRecent, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Recent">
+                    <RadioButton Style="{StaticResource Tab}" GroupName="Library" IsChecked="{Binding IsRecent, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Recent" AutomationProperties.Name="{i:Loc Library.Tab.Recent}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Recent}" />
                             <TextBlock Text="{Binding RecentCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
-                    <RadioButton Style="{StaticResource Tab}" GroupName="Library" IsChecked="{Binding IsSaved, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Saved">
+                    <RadioButton Style="{StaticResource Tab}" GroupName="Library" IsChecked="{Binding IsSaved, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Saved" AutomationProperties.Name="{i:Loc Library.Tab.Saved}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Saved}" />
                             <TextBlock Text="{Binding SavedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
-                    <RadioButton Style="{StaticResource Tab}" GroupName="Library" IsChecked="{Binding IsImported, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Imported">
+                    <RadioButton Style="{StaticResource Tab}" GroupName="Library" IsChecked="{Binding IsImported, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Imported" AutomationProperties.Name="{i:Loc Library.Tab.Imported}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Imported}" />
                             <TextBlock Text="{Binding ImportedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
@@ -318,7 +299,33 @@
                     </RadioButton>
                 </WrapPanel>
             </Border>
-        </DockPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource IconButton}" Content="&#xF0DCF;" Width="32" Height="32" Margin="0,0,8,0" ToolTip="{i:Loc Library.OpenFolder}"
+                        AutomationProperties.Name="{i:Loc Library.OpenFolder}" Command="{Binding OpenFolder}" Visibility="{Binding ShowFolder, Converter={StaticResource Vis}}" />
+                <Button Style="{StaticResource GhostButton}" Padding="6,0" Height="32" Margin="0,0,8,0"
+                        Command="{Binding UploadAll}" Visibility="{Binding ShowBatchAction, Converter={StaticResource Vis}}"
+                        ToolTip="{i:Loc Library.Batch.Action}" AutomationProperties.Name="{i:Loc Library.Batch.Action}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xF0167;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
+                        <TextBlock Text="{i:Loc Library.Batch.Button}" Margin="4,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ExportButton" Style="{StaticResource GhostButton}" Height="32" Padding="6,0" Margin="0,0,8,0" IsEnabled="{Binding CanExport}" AutomationProperties.Name="{i:Loc Library.Export.Button}"
+                        ToolTip="{i:Loc Library.Export.Tip}" ToolTipService.ShowOnDisabled="True" Command="{Binding Export}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xF0207;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
+                        <TextBlock Text="{i:Loc Library.Export.Button}" Margin="4,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource GhostButton}" Height="32" Padding="6,0" IsEnabled="{Binding CanImport}" ToolTip="{i:Loc Library.ImportTip}" AutomationProperties.Name="{i:Loc Library.Import}"
+                        Command="{Binding Import}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xF02FA;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
+                        <TextBlock Text="{i:Loc Library.Import}" Margin="4,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
 
         <!-- Search (up to 420 wide, on the left) and the result filter (on the right); both apply to every tab -->
         <Grid Grid.Row="1" Margin="0,0,0,8">
@@ -367,7 +374,7 @@
                            Foreground="{Binding StatusKey, Converter={StaticResource KeyBrush}}" />
                 <!-- A saved or exported file: its folder, with the file selected -->
                 <TextBlock DockPanel.Dock="Right" x:Name="StatusFolderLink" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center"
-                           Visibility="{Binding HasStatusFolder, Converter={StaticResource Vis}}"><Hyperlink Command="{Binding OpenStatusFolder}" Foreground="{StaticResource Accent}"><Run Text="{i:Loc Library.OpenFolder}" /></Hyperlink></TextBlock>
+                           Visibility="{Binding HasStatusFolder, Converter={StaticResource Vis}}"><Hyperlink AutomationProperties.Name="{i:Loc Library.OpenStatusFolder}" Command="{Binding OpenStatusFolder}" Foreground="{StaticResource Accent}"><Run Text="{i:Loc Library.OpenFolder}" /></Hyperlink></TextBlock>
                 <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Margin="4,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
             </DockPanel>
         </StackPanel>
@@ -404,7 +411,17 @@
                             <ColumnDefinition Width="128" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="1" Text="{i:Loc Library.Table.Game}" Style="{StaticResource TableHead}" />
-                        <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Opponent}" Style="{StaticResource TableHead}" />
+                        <TextBlock Grid.Column="2" Text="{i:Loc Library.Table.Opponent}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource TableHead}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=664}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                         <TextBlock Grid.Column="3" Text="{i:Loc Library.Table.Result}" Style="{StaticResource TableHead}" />
                     </Grid>
                 </Border>
@@ -420,7 +437,7 @@
                             Click="OnClearSearch" Visibility="{Binding IsSearchEmpty, Converter={StaticResource Vis}}" />
                 </StackPanel>
                 <ContentControl Grid.Row="1" Style="{StaticResource EmptyState}" Tag="&#xF051F;" Content="{i:Loc Library.Loading}" i:ContentMotion.Shown="{Binding IsLoadingEmpty}" />
-                <ListBox x:Name="List" Grid.Row="1" Margin="-12,0" ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource LibraryCard}" SelectedItem="{Binding SelectedCard, Mode=OneWay}"
+                <ListBox x:Name="List" Grid.Row="1" Margin="-12,0" ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource LibraryCard}" SelectedItem="{Binding SelectedCard, Mode=OneWay}" AutomationProperties.Name="{i:Loc Main.Nav.History}"
                          i:ContentMotion.Refresh="{Binding CardsTurn}"
                          SelectionChanged="OnSelectionChanged" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          VirtualizingPanel.CacheLength="0" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" HorizontalContentAlignment="Stretch">

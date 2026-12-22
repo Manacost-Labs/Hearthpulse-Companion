@@ -68,6 +68,7 @@
   "Settings.Replay3D.DownloadNow": "Скачать сейчас",
   "Settings.Replay3D.DownloadNowTip": "Скачать основу 3D-стола (около 75 МБ) с hearthpulse.net сейчас",
   "Settings.Replay3D.Advanced":"Для опытных: свой пакет ресурсов",
+  "Settings.Replay3D.BuildCommand": "Команда сборки пакета",
   "Settings.Replay3D.AdvancedCaption": "Пакет можно собрать из своих файлов Hearthstone, чтобы 3D-повтор работал без интернета. Свой пакет важнее сайта: выбранная папка, затем HP_ASSETS_DIR, затем replay-assets в папке данных. Закройте Hearthstone и Battle.net и выполните команду в папке Prometeusz:",
   "Settings.Replay3D.Site": "Пакет: с hearthpulse.net (кэш: {0})",
   "Settings.Replay3D.Choose": "Выбрать папку…",

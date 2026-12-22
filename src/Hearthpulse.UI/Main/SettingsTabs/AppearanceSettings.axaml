@@ -33,7 +33,7 @@
                 <TextBlock Text="{i:Loc Settings.Gallery.Hint}" Classes="caption cardNote" />
                 <ContentControl Name="Preview" Content="{Binding PreviewTheme}" ContentTemplate="{StaticResource GalleryPreview}" Focusable="False" Margin="0,0,0,16"
                                 Classes="wide" AutomationProperties.Name="{i:Loc Settings.Gallery.Preview}" />
-                <ItemsControl Name="Gallery" ItemsSource="{Binding Themes}" Margin="0,0,-8,0" PointerExited="OnGalleryLeave">
+                <ItemsControl Name="Gallery" ItemsSource="{Binding Themes}" KeyboardNavigation.TabNavigation="Once" XYFocus.NavigationModes="Keyboard" Margin="0,0,-8,0" PointerExited="OnGalleryLeave">
                     <!-- As many columns as keep a tile 172 wide, the tiles stretched over the row (GalleryPanel) -->
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -58,7 +58,7 @@
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.Accent.Title}" Size="13" />
                 <TextBlock Text="{i:Loc Settings.Accent.Note}" Classes="caption cardNote" />
-                <ItemsControl ItemsSource="{Binding AccentChoices}">
+                <ItemsControl ItemsSource="{Binding AccentChoices}" KeyboardNavigation.TabNavigation="Once" XYFocus.NavigationModes="Keyboard">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel />
@@ -160,7 +160,7 @@
                         </WrapPanel>
                     </Border>
                 </Grid>
-                <ItemsControl ItemsSource="{Binding BackgroundHeroes}" Margin="0,0,0,4" IsVisible="{Binding BackgroundChosen}">
+                <ItemsControl ItemsSource="{Binding BackgroundHeroes}" KeyboardNavigation.TabNavigation="Once" XYFocus.NavigationModes="Keyboard" Margin="0,0,0,4" IsVisible="{Binding BackgroundChosen}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel />

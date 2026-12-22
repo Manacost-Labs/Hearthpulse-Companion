@@ -148,7 +148,7 @@
                             Visibility="{Binding IsChecked, ElementName=Replay3DMoreToggle, Converter={StaticResource Vis}}">
                     <TextBlock x:Name="Replay3DAdvancedCaption" Text="{i:Loc Settings.Replay3D.AdvancedCaption}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                     <TextBox x:Name="Replay3DBuildCommand" Text="{Binding ReplayAssetsBuildCommand, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Margin="0,8,0,8" Padding="8,6"
-                             FontFamily="Consolas" AutomationProperties.LabeledBy="{Binding ElementName=Replay3DAdvancedCaption}" />
+                             FontFamily="Consolas" AutomationProperties.Name="{i:Loc Settings.Replay3D.BuildCommand}" />
                     <WrapPanel>
                         <Button x:Name="Replay3DChoose" Style="{StaticResource GhostButton}" Content="{i:Loc Settings.Replay3D.Choose}" Click="OnChooseReplayAssets" Margin="0,0,8,8"
                                 AutomationProperties.Name="{i:Loc Settings.Replay3D.Choose}" />

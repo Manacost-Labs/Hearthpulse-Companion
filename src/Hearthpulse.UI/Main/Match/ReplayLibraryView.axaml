@@ -105,7 +105,7 @@
             </DataTemplate>
 
             <DataTemplate x:Key="LibraryCard" x:DataType="mt:LibraryCard">
-                <Button Classes="bare libraryCard tableRing" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Library.CardTip}"
+                <Button Classes="bare libraryCard tableRing" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Library.CardTip}" AutomationProperties.Name="{Binding AccessibleName}"
                         Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Open}" CommandParameter="{Binding}">
                     <!-- Graphite: the shared table row (tableRow: 56 high, a 1 px line under it, the hover fill); the list
                          itself reaches 12 past the card's text, so the row keeps no margin of its own -->
@@ -199,7 +199,7 @@
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                         <Button Classes="ghost" Padding="12,4" Foreground="{StaticResource Negative}" Content="{Binding ConfirmLabel}"
                                                 Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Confirm}" CommandParameter="{Binding}" />
-                                        <Button Classes="ghost" Padding="12,4" Margin="8,0,0,0" Content="{i:Loc Library.ConfirmNo}"
+                                        <Button Classes="ghost" Padding="12,4" Margin="8,0,0,0" Content="{i:Loc Library.ConfirmNo}" AutomationProperties.Name="{Binding CancelName}"
                                                 Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Cancel}" CommandParameter="{Binding}" />
                                     </StackPanel>
                                     <TextBlock Text="&#xF05D6;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" />
@@ -341,19 +341,19 @@
         <c:TabRowPanel Name="LibraryHead" Margin="0,0,0,8">
             <Border Classes="segmentBar">
                 <WrapPanel Orientation="Horizontal">
-                    <RadioButton Classes="segment" GroupName="Library" IsChecked="{Binding IsRecent, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Recent">
+                    <RadioButton Classes="segment" GroupName="Library" IsChecked="{Binding IsRecent, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Recent" AutomationProperties.Name="{i:Loc Library.Tab.Recent}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Recent}" />
                             <TextBlock Text="{Binding RecentCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
-                    <RadioButton Classes="segment" GroupName="Library" IsChecked="{Binding IsSaved, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Saved">
+                    <RadioButton Classes="segment" GroupName="Library" IsChecked="{Binding IsSaved, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Saved" AutomationProperties.Name="{i:Loc Library.Tab.Saved}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Saved}" />
                             <TextBlock Text="{Binding SavedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
-                    <RadioButton Classes="segment" GroupName="Library" IsChecked="{Binding IsImported, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Imported">
+                    <RadioButton Classes="segment" GroupName="Library" IsChecked="{Binding IsImported, Mode=OneWay}" Command="{Binding SetTab}" CommandParameter="Imported" AutomationProperties.Name="{i:Loc Library.Tab.Imported}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Library.Tab.Imported}" />
                             <TextBlock Text="{Binding ImportedCount}" FontSize="{StaticResource FontSizeLabel}" Margin="4,0,0,0" VerticalAlignment="Center" />
@@ -379,7 +379,7 @@
                         <TextBlock Classes="exportLabel" Text="{i:Loc Library.Export.Button}" Margin="4,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Classes="ghost" Height="32" Padding="6,0" IsEnabled="{Binding CanImport}" ToolTip.Tip="{i:Loc Library.ImportTip}" Command="{Binding Import}">
+                <Button Classes="ghost" Height="32" Padding="6,0" IsEnabled="{Binding CanImport}" ToolTip.Tip="{i:Loc Library.ImportTip}" Command="{Binding Import}" AutomationProperties.Name="{i:Loc Library.Import}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xF02FA;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
                         <TextBlock Text="{i:Loc Library.Import}" Margin="4,0,0,0" VerticalAlignment="Center" />
@@ -433,7 +433,7 @@
             <DockPanel Margin="2,0,0,8" IsVisible="{Binding Status, Converter={StaticResource Truthy}}">
                 <TextBlock Text="{Binding StatusGlyph}" Classes="icon" FontSize="{StaticResource FontSizeLead}" VerticalAlignment="Center"
                            Foreground="{Binding StatusKey, Converter={StaticResource KeyBrush}}" />
-                <Button DockPanel.Dock="Right" Classes="bare" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding OpenStatusFolder}" IsVisible="{Binding HasStatusFolder}">
+                <Button DockPanel.Dock="Right" Classes="bare" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding OpenStatusFolder}" IsVisible="{Binding HasStatusFolder}" AutomationProperties.Name="{i:Loc Library.OpenStatusFolder}">
                     <TextBlock Text="{i:Loc Library.OpenFolder}" Classes="caption" Foreground="{StaticResource Accent}" TextDecorations="Underline" />
                 </Button>
                 <TextBlock Text="{Binding Status}" Classes="caption" Margin="4,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
@@ -473,7 +473,7 @@
                             Click="OnClearSearch" IsVisible="{Binding IsSearchEmpty}" />
                 </StackPanel>
                 <ContentControl Grid.Row="1" Classes="emptyState" Tag="&#xF051F;" Content="{i:Loc Library.Loading}" i:ContentMotion.Shown="{Binding IsLoadingEmpty}" />
-                <ListBox Name="List" Grid.Row="1" Margin="-12,0" Classes="plain history" ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource LibraryCard}" i:ContentMotion.Refresh="{Binding CardsTurn}"
+                <ListBox Name="List" Grid.Row="1" Margin="-12,0" Classes="plain history" ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource LibraryCard}" i:ContentMotion.Refresh="{Binding CardsTurn}" AutomationProperties.Name="{i:Loc Main.Nav.History}"
                          SelectedItem="{Binding SelectedCard, Mode=OneWay}" SelectionChanged="OnSelectionChanged"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
             </Grid>

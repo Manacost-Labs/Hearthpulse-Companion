@@ -163,7 +163,7 @@
                         </Grid>
                     </Button>
                     <Button Classes="icon hideCounter" Content="&#xF0156;" FontSize="{StaticResource FontSizeSmall}" Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Center"
-                            Focusable="False" ToolTip.Tip="{i:Loc Overlay.Counter.HideTip}" AutomationProperties.Name="{i:Loc Overlay.Counter.HideName}"
+                            Focusable="False" ToolTip.Tip="{i:Loc Overlay.Counter.HideTip}" AutomationProperties.Name="{Binding HideName}"
                             Command="{Binding $parent[UserControl].((o:OverlayViewModel)DataContext).HideCounter}" CommandParameter="{Binding Id}" />
                 </Panel>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CounterCardsTemplate}" Margin="27,0,0,6" IsVisible="{Binding Expanded}" />
@@ -204,7 +204,7 @@
                 </Button>
                 <Button Classes="icon hideCounter" Background="{StaticResource Surface3}" Content="&#xF0156;" FontSize="{StaticResource FontSizeMicro}" Width="18" Height="18"
                         Margin="0,-7,-7,0" HorizontalAlignment="Right" VerticalAlignment="Top"
-                        Focusable="False" ToolTip.Tip="{i:Loc Overlay.BgCounter.HideTip}" AutomationProperties.Name="{i:Loc Overlay.Counter.HideName}"
+                        Focusable="False" ToolTip.Tip="{i:Loc Overlay.BgCounter.HideTip}" AutomationProperties.Name="{Binding HideName}"
                         Command="{Binding $parent[UserControl].((o:OverlayViewModel)DataContext).HideBgCounter}" CommandParameter="{Binding Id}" />
             </Grid>
         </Border>

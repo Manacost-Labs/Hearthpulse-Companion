@@ -84,7 +84,7 @@
                                 ToolTip.Tip="{i:Loc Account.Center.CheckNowTip}" />
                         <TextBlock Text="{i:Loc Account.Center.Checking}" Classes="caption" VerticalAlignment="Center" IsVisible="{Binding AccountChecking}" />
                     </WrapPanel>
-                    <Button Classes="bare" Command="{Binding OpenAccountProfile}" HorizontalAlignment="Left" Margin="0,8,0,0">
+                    <Button Classes="bare" Command="{Binding OpenAccountProfile}" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.Name="{i:Loc Settings.Account.OpenProfile}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Settings.Account.OpenProfile}" Foreground="{StaticResource Accent}" TextDecorations="Underline" />
                             <TextBlock Text="&#xF03CC;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="4,0,0,0" VerticalAlignment="Center" />
@@ -133,13 +133,13 @@
                         <TextBlock Text="{Binding AccountWaitingHint}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,10" IsVisible="{Binding AccountCodeLive}" />
                     </StackPanel>
                     <WrapPanel Orientation="Horizontal">
-                        <Button Classes="ghost" Click="RaiseCopyAccountCodeClicked" Margin="0,0,8,8" IsVisible="{Binding AccountCodeLive}">
+                        <Button Classes="ghost" Click="RaiseCopyAccountCodeClicked" Margin="0,0,8,8" IsVisible="{Binding AccountCodeLive}" AutomationProperties.Name="{i:Loc Settings.Account.Copy}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xF018F;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                 <TextBlock Text="{i:Loc Settings.Account.Copy}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <Button Classes="ghost" Command="{Binding OpenSignInPage}" Margin="0,0,8,8" IsVisible="{Binding AccountCodeLive}">
+                        <Button Classes="ghost" Command="{Binding OpenSignInPage}" Margin="0,0,8,8" IsVisible="{Binding AccountCodeLive}" AutomationProperties.Name="{i:Loc Settings.Account.OpenAgain}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xF03CC;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                 <TextBlock Text="{i:Loc Settings.Account.OpenAgain}" VerticalAlignment="Center" />
@@ -225,7 +225,7 @@
                     <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Account.ReplaysNote}" />
                     <TextBlock Text="{Binding AccountReplaysText}" Classes="caption" TextWrapping="Wrap" />
                     <TextBlock Text="{i:Loc Account.Center.NotAvailable}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" IsVisible="{Binding AccountReplaysUnavailable}" />
-                    <Button Classes="bare" Command="{Binding OpenAccountReplays}" HorizontalAlignment="Left" Margin="0,4,0,0">
+                    <Button Classes="bare" Command="{Binding OpenAccountReplays}" HorizontalAlignment="Left" Margin="0,4,0,0" AutomationProperties.Name="{i:Loc Account.Center.ReplaysOpen}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Account.Center.ReplaysOpen}" Foreground="{StaticResource Accent}" TextDecorations="Underline" />
                             <TextBlock Text="&#xF03CC;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="4,0,0,0" VerticalAlignment="Center" />
@@ -243,7 +243,7 @@
                     <TextBlock Text="{i:Loc Account.Center.NotAvailable}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" IsVisible="{Binding AccountLimitsUnavailable}" />
                     <TextBlock Text="{Binding AccountSubscriptionChecked}" Classes="caption" Margin="0,2,0,0"
                                IsVisible="{Binding AccountSubscriptionChecked, Converter={StaticResource Truthy}}" />
-                    <Button Classes="bare" Command="{Binding OpenAccountSubscription}" HorizontalAlignment="Left" Margin="0,4,0,0">
+                    <Button Classes="bare" Command="{Binding OpenAccountSubscription}" HorizontalAlignment="Left" Margin="0,4,0,0" AutomationProperties.Name="{i:Loc Settings.Account.Subscription}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{i:Loc Settings.Account.Subscription}" Foreground="{StaticResource Accent}" TextDecorations="Underline" />
                             <TextBlock Text="&#xF03CC;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="4,0,0,0" VerticalAlignment="Center" />

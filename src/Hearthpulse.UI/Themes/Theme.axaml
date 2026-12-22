@@ -1,4 +1,5 @@
 <Styles xmlns="https://github.com/avaloniaui"
+        xmlns:b="using:Hearthpulse.UI.Behaviors"
         xmlns:c="using:Hearthpulse.UI.Controls"
         xmlns:i="using:Hearthpulse.UI.Infrastructure"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -800,7 +801,7 @@
                             </Transitions>
                         </Border.Transitions>
                     </Border>
-                    <ContentPresenter Name="Presenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                                       Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Panel>
             </ControlTemplate>
@@ -871,7 +872,7 @@
                             <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
                         </Transitions>
                     </Border.Transitions>
-                    <ContentPresenter Name="Presenter" Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
             </ControlTemplate>
         </Setter>
@@ -906,7 +907,7 @@
         </Setter>
         <Setter Property="Template">
             <ControlTemplate>
-                <ContentPresenter Name="Presenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                                   Background="{TemplateBinding Background}"
                                   HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                   VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
@@ -967,6 +968,7 @@
          look); plate, bar and lit glyph fade in, hover fades, a press gives a little. Plate and hover stand 12 in from the
          sidebar's sides, in line with the status and overlay cards. ===== -->
     <Style Selector="RadioButton.nav">
+        <Setter Property="b:RadioKeys.Arrows" Value="Walk" />
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
         <!-- A line icon's colours (the template draws no fill or edge with these): BorderBrush at rest, Background when lit -->
         <Setter Property="BorderBrush" Value="{StaticResource Muted}" />
@@ -1079,6 +1081,7 @@
          plate, no frame, line or check. Focus is a parchment ring, never gold, so it never reads as the choice. The
          plate's radius nests in the bar's: 8 = 5 + 2 padding + 1 edge. Same as the WPF Segment. ===== -->
     <Style Selector="RadioButton.segment">
+        <Setter Property="b:RadioKeys.Arrows" Value="Pick" />
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -1111,7 +1114,7 @@
                                 <BrushTransition Property="Background" Duration="{StaticResource MotionFast}" Easing="CubicEaseOut" />
                             </Transitions>
                         </Border.Transitions>
-                        <ContentPresenter Name="Presenter" Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </Panel>
             </ControlTemplate>

@@ -217,7 +217,7 @@
                     </Grid>
                     <Ellipse Width="20" Height="20" Stroke="{StaticResource OverlayBorder}" StrokeThickness="1" />
                     <Button x:Name="HideButton" Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xF0156;" FontSize="{StaticResource FontSizeSmall}" Width="20" Height="20"
-                            HorizontalAlignment="Right" Visibility="Hidden" ToolTip="{i:Loc Overlay.Counter.HideTip}" AutomationProperties.Name="{i:Loc Overlay.Counter.HideName}"
+                            HorizontalAlignment="Right" Visibility="Hidden" ToolTip="{i:Loc Overlay.Counter.HideTip}" AutomationProperties.Name="{Binding HideName}"
                             CommandParameter="{Binding Id}" Command="{Binding DataContext.HideCounter, RelativeSource={RelativeSource AncestorType=Window}}" />
                     <StackPanel Grid.Column="1" Margin="7,0,8,0" VerticalAlignment="Center">
                         <!-- A long name (Russian above all) takes a second line instead of an ellipsis; the tooltip repeats it. Two lines
@@ -319,7 +319,7 @@
                 </Button>
                 <Button x:Name="HideButton" Style="{StaticResource IconButton}" Background="{StaticResource Surface3}" Content="&#xF0156;"
                         FontSize="{StaticResource FontSizeMicro}" Width="18" Height="18" Margin="0,-7,-7,0" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Hidden"
-                        ToolTip="{i:Loc Overlay.BgCounter.HideTip}" AutomationProperties.Name="{i:Loc Overlay.Counter.HideName}"
+                        ToolTip="{i:Loc Overlay.BgCounter.HideTip}" AutomationProperties.Name="{Binding HideName}"
                         CommandParameter="{Binding Id}" Command="{Binding DataContext.HideBgCounter, RelativeSource={RelativeSource AncestorType=Window}}" />
             </Grid>
         </Border>

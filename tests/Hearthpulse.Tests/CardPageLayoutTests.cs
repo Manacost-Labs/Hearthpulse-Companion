@@ -342,7 +342,7 @@ public sealed class CardPageLayoutTests
             Assert.True(model.CardOpen);
             Assert.True(cardPage.IsVisible);
             Assert.False(deck.IsVisible);
-            var back = Named<Button>("BackButton");
+            var back = cardPage.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "BackButton");
             Assert.Same(back, Focused());
             Assert.Equal(Loc.T("Card.Back"), back.GetVisualDescendants().OfType<TextBlock>().Last().Text);
 

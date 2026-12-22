@@ -18,7 +18,7 @@
         </Style>
 
         <DataTemplate x:Key="BarTemplate" DataType="{x:Type o:MulliganPlate}">
-            <Button Command="{Binding DataContext.ToggleMulliganCard, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding EntityId}"
+            <Button Command="{Binding DataContext.ToggleMulliganCard, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding EntityId}" AutomationProperties.Name="{Binding AccessibleName}"
                     HorizontalAlignment="Center" VerticalAlignment="Bottom" Cursor="Hand" Focusable="False" ToolTip="{Binding Tooltip}" o:OverlayHit.Interactive="True"
                     ToolTipService.InitialShowDelay="200">
                 <Button.Template>

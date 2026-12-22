@@ -32,6 +32,46 @@ public sealed partial class AccessibleNameTests
             "Icon-only buttons without AutomationProperties.Name=\"{i:Loc Key}\" (the same key in both UIs):\n" + string.Join('\n', unnamed));
     }
 
+    /// <summary>A sighted player learns what an icon does from its tooltip; both words exist in both languages.</summary>
+    [Theory]
+    [InlineData("src/Hearthpulse.App")]
+    [InlineData("src/Hearthpulse.UI")]
+    public void Every_icon_only_button_has_a_tooltip_and_its_words_in_both_languages(string folder)
+    {
+        var root = Path.Combine(RepoFiles.Root, folder);
+        var tables = new[] { "en", "ru" }.Select(Hearthpulse.Core.Localization.Loc.Table).ToList();
+        var files = Directory.EnumerateFiles(root, "*.*xaml", SearchOption.AllDirectories)
+            .Where(f => !Path.GetRelativePath(root, f).Split(Path.DirectorySeparatorChar).Any(d => d is "bin" or "obj"))
+            .Select(f => (Path: f, Root: XDocument.Load(f, LoadOptions.SetLineInfo).Root!))
+            .ToList();
+        var tipStyles = files.SelectMany(f => f.Root.DescendantsAndSelf())
+            .Where(e => e.Name.LocalName == "Style" && e.Elements().Any(s => (string?)s.Attribute("Property") is "ToolTip" or "ToolTip.Tip"))
+            .Select(e => (string?)e.Attribute(XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml")))
+            .OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+        var findings = new List<string>();
+        foreach (var (path, view) in files)
+        {
+            foreach (var button in view.DescendantsAndSelf().Where(e => Buttons.Contains(e.Name.LocalName) && IconOnly(e)))
+            {
+                var where = $"{Path.GetRelativePath(root, path)}:{((System.Xml.IXmlLineInfo)button).LineNumber}";
+                var words = button.Attributes().Where(a => a.Name.LocalName is "ToolTip" or "ToolTip.Tip" or "AutomationProperties.Name").ToList();
+                if (words.TrueForAll(a => a.Name.LocalName == "AutomationProperties.Name")
+                    && !button.Elements().Any(e => e.Name.LocalName is "ToolTip.Tip" or "Button.ToolTip" or "ToggleButton.ToolTip")
+                    && !tipStyles.Any(s => ((string?)button.Attribute("Style"))?.Contains($" {s}}}", StringComparison.Ordinal) == true))
+                {
+                    findings.Add(where + " no tooltip");
+                }
+
+                findings.AddRange(words.Select(a => LocKey().Match(a.Value)).Where(m => m.Success).Select(m => m.Groups["key"].Value)
+                    .Where(key => tables.Exists(t => !t.TryGetValue(key, out var text) || string.IsNullOrWhiteSpace(text)))
+                    .Select(key => $"{where} {key} is not in both languages"));
+            }
+        }
+
+        Assert.True(findings.Count == 0, "Icon-only buttons without a tooltip, or without words in ru or en:\n" + string.Join('\n', findings));
+    }
+
     [Fact]
     public void The_scanner_tells_icon_only_buttons_from_buttons_with_text()
     {
@@ -137,6 +177,9 @@ public sealed partial class AccessibleNameTests
 
         return true;
     }
+
+    [GeneratedRegex(@"^\{i:Loc (?<key>[\w.]+)\}$")]
+    private static partial Regex LocKey();
 
     [GeneratedRegex(@"(^|\s)icon(\s|$)")]
     private static partial Regex IconClass();

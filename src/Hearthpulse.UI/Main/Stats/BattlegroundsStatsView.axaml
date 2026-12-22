@@ -115,7 +115,7 @@
                         </TextBlock>
                     </StackPanel>
                     <StackPanel Grid.Column="4" Margin="16,0,0,0" ToolTip.Tip="{i:Loc Stats.Bg.PlacementDistributionTip}">
-                        <TextBlock Text="{i:Loc Stats.Bg.PlacementDistribution}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
+                        <TextBlock Text="{i:Loc Stats.Bg.PlacementDistribution}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
                         <TextBlock Classes="caption" FontSize="{StaticResource FontSizeSmall}">
                             <Run Text="{i:Loc Stats.You}" Foreground="{StaticResource Accent}" /><Run Text="{i:Loc Stats.VsSeparator}" /><Run Text="{i:Loc Stats.Global}" />
                         </TextBlock>

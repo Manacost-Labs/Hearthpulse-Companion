@@ -299,13 +299,10 @@
                                     </Button.ContextMenu>
                                 </Button>
                             </Grid>
-                            <Grid x:Name="StatusRow" MinHeight="20" Background="Transparent" Focusable="True" FocusVisualStyle="{StaticResource FocusRingRow}"
-                                  AutomationProperties.Name="{Binding LiveTitle}" AutomationProperties.HelpText="{Binding LiveDetail}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="26" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Grid.ToolTip>
+                            <!-- A UserControl, not a Grid: a Grid has no automation peer in WPF, so its name was never read -->
+                            <UserControl x:Name="StatusRow" MinHeight="20" Background="Transparent" Focusable="True" IsTabStop="True" FocusVisualStyle="{StaticResource FocusRingRow}"
+                                         AutomationProperties.Name="{Binding LiveTitle}" AutomationProperties.HelpText="{Binding LiveDetail}">
+                                <UserControl.ToolTip>
                                     <StackPanel MaxWidth="360">
                                         <TextBlock Text="{Binding LiveTitle}" FontWeight="SemiBold" />
                                         <TextBlock x:Name="LiveDetailLine" Text="{Binding LiveDetail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
@@ -317,11 +314,17 @@
                                             <TextBlock Text="{Binding SessionDelta}" FontWeight="Bold" Margin="8,0,0,0" Foreground="{Binding SessionDeltaValue, Converter={StaticResource SignBrush}}" />
                                         </StackPanel>
                                     </StackPanel>
-                                </Grid.ToolTip>
-                                <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                <TextBlock x:Name="StatusLine" Grid.Column="1" Text="{Binding MemoryStatus}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"
-                                           TextTrimming="CharacterEllipsis" />
-                            </Grid>
+                                </UserControl.ToolTip>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="StatusLine" Grid.Column="1" Text="{Binding MemoryStatus}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </UserControl>
                         </StackPanel>
                     </Border>
                     <Button x:Name="FeedbackButton" Style="{StaticResource SideAction}" Content="{i:Loc Feedback.Open}" Tag="{x:Static c:NavIcons.Feedback}" Click="OnFeedback"
@@ -362,12 +365,6 @@
                             <TextBlock Text="&#xF04E6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent2}" Margin="0,0,8,0" />
                             <TextBlock Text="{Binding Busy}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
-                        <!-- The window controls in Windows' place and order: minimize, maximize, close at the top right edge -->
-                        <StackPanel x:Name="CaptionButtons" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="1">
-                            <Button Style="{StaticResource CaptionButton}" Content="&#xF0374;" Click="OnMinimize" ToolTip="{i:Loc Main.Window.Minimize}" AutomationProperties.Name="{i:Loc Main.Window.Minimize}" />
-                            <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xF05AF;" Click="OnMaximize" ToolTip="{i:Loc Main.Window.Maximize}" AutomationProperties.Name="{i:Loc Main.Window.Maximize}" />
-                            <Button Style="{StaticResource CloseCaptionButton}" Content="&#xF0156;" Click="OnClose" ToolTip="{i:Loc Main.Window.Close}" AutomationProperties.Name="{i:Loc Main.Window.CloseName}" />
-                        </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0">
                             <!-- A downloaded update: "What's new" opens its notes, one click installs now, otherwise it installs on the
                                  next close (Tab reaches it too); the cross hides the banner until a newer version -->
@@ -437,6 +434,12 @@
                                     </ControlTemplate>
                                 </Button.Template>
                             </Button>
+                        </StackPanel>
+                        <!-- The window controls in Windows' place and order: minimize, maximize, close at the top right edge -->
+                        <StackPanel x:Name="CaptionButtons" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Button Style="{StaticResource CaptionButton}" Content="&#xF0374;" Click="OnMinimize" ToolTip="{i:Loc Main.Window.Minimize}" AutomationProperties.Name="{i:Loc Main.Window.Minimize}" />
+                            <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xF05AF;" Click="OnMaximize" ToolTip="{i:Loc Main.Window.Maximize}" AutomationProperties.Name="{i:Loc Main.Window.Maximize}" />
+                            <Button Style="{StaticResource CloseCaptionButton}" Content="&#xF0156;" Click="OnClose" ToolTip="{i:Loc Main.Window.Close}" AutomationProperties.Name="{i:Loc Main.Window.CloseName}" />
                         </StackPanel>
                     </Grid>
 

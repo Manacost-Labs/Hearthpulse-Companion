@@ -133,10 +133,10 @@
                                                 <TextBlock Text="{Binding Detail}" Classes="caption" FontSize="11.5" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Classes="ghost primary" Content="{i:Loc Main.Ct.Merge}" Padding="12,5" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,6,0"
+                                                <Button Classes="ghost primary" Content="{i:Loc Main.Ct.Merge}" Padding="12,5" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,6,0" AutomationProperties.Name="{Binding MergeName}"
                                                         Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).MergeSuggested}" CommandParameter="{Binding}"
                                                         ToolTip.Tip="{i:Loc Main.Ct.MergeTip}" />
-                                                <Button Classes="ghost" Content="{i:Loc Main.Ct.NotSame}" Padding="10,5" FontSize="{StaticResource FontSizeLabel}"
+                                                <Button Classes="ghost" Content="{i:Loc Main.Ct.NotSame}" Padding="10,5" FontSize="{StaticResource FontSizeLabel}" AutomationProperties.Name="{Binding NotSameName}"
                                                         Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).DismissSuggested}" CommandParameter="{Binding}" />
                                             </StackPanel>
                                         </Grid>
@@ -147,7 +147,7 @@
                         <ItemsControl ItemsSource="{Binding Decks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:DeckRow">
-                                    <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                    <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding AccessibleName}"
                                             Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).OpenDeck}" CommandParameter="{Binding}">
                                         <Border Classes="row" Padding="12,8" Margin="-12,0">
                                             <DockPanel>

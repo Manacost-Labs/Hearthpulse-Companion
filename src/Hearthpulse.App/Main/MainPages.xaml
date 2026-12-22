@@ -144,7 +144,7 @@
         </Setter>
     </Style>
     <DataTemplate x:Key="OpenGameRow" DataType="{x:Type m:GameRow}">
-        <Button Style="{StaticResource BareRow}" FocusVisualStyle="{StaticResource FocusRingTable}" Command="{Binding DataContext.OpenMatch, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+        <Button Style="{StaticResource BareRow}" FocusVisualStyle="{StaticResource FocusRingTable}" Command="{Binding DataContext.OpenMatch, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleName}"
                 Content="{Binding}" ContentTemplate="{StaticResource GameRowTemplate}" ToolTip="{i:Loc Match.View.OpenTip}" />
     </DataTemplate>
 

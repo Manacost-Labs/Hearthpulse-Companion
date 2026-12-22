@@ -278,7 +278,8 @@ internal static partial class OffscreenRenderer
     private static void SaveCrop(Window window, Control control, string path)
     {
         const int pad = 12;
-        if (window.CaptureRenderedFrame() is not { } frame || control.TranslatePoint(default, window) is not { } origin)
+        using var frame = window.CaptureRenderedFrame();
+        if (frame is null || control.TranslatePoint(default, window) is not { } origin)
         {
             return;
         }
@@ -296,6 +297,16 @@ internal static partial class OffscreenRenderer
         Console.WriteLine("wrote " + path);
     }
 
+    /// <summary>
+    /// The window's last frame as a PNG. The frame is held until it is written: Skia encodes straight from its pixels, and
+    /// a frame nobody holds may be collected while it does (the render died with 0xC0000005 in sk_pngencoder_encode).
+    /// </summary>
+    private static void SaveFrame(TopLevel window, string path)
+    {
+        using var frame = window.CaptureRenderedFrame();
+        frame?.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+    }
+
     /// <summary>Lets layout settle and card art load, then writes the window's rendered frame.</summary>
     private static async Task Save(Window window, string path)
     {
@@ -310,7 +321,7 @@ internal static partial class OffscreenRenderer
         await Task.Delay(300);
         Dispatcher.UIThread.RunJobs();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        window.CaptureRenderedFrame()?.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+        SaveFrame(window, path);
         Console.WriteLine("wrote " + path);
     }
 }

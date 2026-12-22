@@ -104,10 +104,10 @@
                                                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Main.Ct.Merge}" Padding="12,5" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,6,0"
+                                                <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Main.Ct.Merge}" Padding="12,5" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,6,0" AutomationProperties.Name="{Binding MergeName}"
                                                         Command="{Binding DataContext.MergeSuggested, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                                                         ToolTip="{i:Loc Main.Ct.MergeTip}" />
-                                                <Button Style="{StaticResource GhostButton}" Content="{i:Loc Main.Ct.NotSame}" Padding="10,5" FontSize="{StaticResource FontSizeLabel}"
+                                                <Button Style="{StaticResource GhostButton}" Content="{i:Loc Main.Ct.NotSame}" Padding="10,5" FontSize="{StaticResource FontSizeLabel}" AutomationProperties.Name="{Binding NotSameName}"
                                                         Command="{Binding DataContext.DismissSuggested, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                                             </StackPanel>
                                         </Grid>
@@ -119,7 +119,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type m:DeckRow}">
                                     <Border BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
-                                    <Button Style="{StaticResource RowButton}" Margin="-12,0" Command="{Binding DataContext.OpenDeck, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    <Button Style="{StaticResource RowButton}" Margin="-12,0" Command="{Binding DataContext.OpenDeck, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="{Binding AccessibleName}"
                                             CommandParameter="{Binding}">
                                         <DockPanel>
                                         <!-- The class hero, a round thumb at the row's edge -->

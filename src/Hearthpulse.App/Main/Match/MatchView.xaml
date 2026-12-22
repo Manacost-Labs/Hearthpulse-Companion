@@ -13,7 +13,7 @@
     </UserControl.Resources>
 
     <StackPanel>
-        <Button Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip="{i:Loc Match.View.BackTip}">
+        <Button x:Name="BackButton" Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip="{i:Loc Match.View.BackTip}" AutomationProperties.Name="{i:Loc Match.View.Back}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xF004D;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />
                 <TextBlock Text="{i:Loc Match.View.Back}" VerticalAlignment="Center" />
@@ -32,7 +32,8 @@
                     <!-- The header's toolbar (owner, 2026-12-17): Screenshot, Deck, Favourite, Share, Board, Open, each an icon and a label on one
                          solid square strip, always in their places; one with nothing to act on is dimmed and its tooltip says why. -->
                     <Border x:Name="HeaderTools" Style="{StaticResource HeaderActions}">
-                        <StackPanel Orientation="Horizontal">
+                        <!-- The smallest window at 120 % has no room for all six in Russian: the last goes under -->
+                        <WrapPanel>
                             <!-- The tab on screen as a PNG in Pictures\Hearthpulse: the step's table on Replay, else the tab -->
                             <Button Style="{StaticResource HeaderToolFirst}" Click="OnExportStep" IsEnabled="{Binding CanScreenshot}"
                                     ToolTip="{Binding ScreenshotTip}" AutomationProperties.Name="{i:Loc Match.Tool.Screenshot}">
@@ -91,7 +92,7 @@
                                     <TextBlock Text="{Binding HeaderOpenLabel}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
-                        </StackPanel>
+                        </WrapPanel>
                     </Border>
                 </c:PageBanner.Actions>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
@@ -183,10 +184,10 @@
                                     </Border>
                                     <TextBlock Text="{Binding Header.Local.Hero}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 </WrapPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0" Visibility="{Binding Header.Local.Rank, Converter={StaticResource Vis}}">
+                                <DockPanel Margin="0,5,0,0" Visibility="{Binding Header.Local.Rank, Converter={StaticResource Vis}}">
                                     <TextBlock Text="&#xF04CE;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Header.Local.Rank}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" />
-                                </StackPanel>
+                                    <TextBlock Text="{Binding Header.Local.Rank}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </DockPanel>
                             </StackPanel>
                         </DockPanel>
                         <!-- The result: a plate in the result's colour (win / top half green, loss red, anything else neutral) -->
@@ -267,10 +268,10 @@
                                     <TextBlock Text="{Binding Header.Opponent.Hero}" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" FlowDirection="LeftToRight"
                                                TextTrimming="CharacterEllipsis" />
                                 </WrapPanel>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,5,0,0" Visibility="{Binding Header.Opponent.Rank, Converter={StaticResource Vis}}">
+                                <DockPanel HorizontalAlignment="Right" Margin="0,5,0,0" Visibility="{Binding Header.Opponent.Rank, Converter={StaticResource Vis}}">
                                     <TextBlock Text="&#xF04CE;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Header.Opponent.Rank}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" />
-                                </StackPanel>
+                                    <TextBlock Text="{Binding Header.Opponent.Rank}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </DockPanel>
                             </StackPanel>
                         </DockPanel>
                     </Grid>

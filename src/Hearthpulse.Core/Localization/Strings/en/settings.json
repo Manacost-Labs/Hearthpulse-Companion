@@ -254,6 +254,7 @@
   "Settings.Advanced": "Advanced",
   "Settings.Reset.Group": "Reset",
   "Settings.Reset.GroupTip": "Restore this section's defaults",
+  "Settings.Reset.LeaderboardTip": "Restore the leaderboard boxes' defaults",
   "Settings.Reset.All": "Reset all settings",
   "Settings.Reset.Ask": "Restore every setting to its default? Your game history, account and panel positions stay.",
   "Settings.Reset.Confirm": "Reset everything",

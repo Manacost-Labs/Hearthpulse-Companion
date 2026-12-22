@@ -158,6 +158,30 @@
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="MaxLines" Value="2" />
         </Style>
+        <Style Selector="Grid.browseGrid ItemsControl#Subcategories">
+            <Setter Property="Width" Value="200" />
+            <Setter Property="Margin" Value="0,0,16,0" />
+        </Style>
+        <Style Selector="Grid.browseGrid.tight ItemsControl#Subcategories">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Margin" Value="0,0,0,16" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <UniformGrid Classes="fixed" Columns="2" />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Grid.browseGrid > StackPanel.browseTable">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="Grid.browseGrid.tight > Panel.browseLeft">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid.browseGrid.tight > StackPanel.browseTable">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
         <Style Selector="Grid.achSection, Border.achRow">
             <Setter Property="Height" Value="72" />
         </Style>
@@ -196,7 +220,7 @@
         </Style>
         <Style Selector="StackPanel.browseReward">
             <Setter Property="Grid.Column" Value="6" />
-            <Setter Property="Width" Value="104" />
+            <Setter Property="Width" Value="116" />
         </Style>
         <Style Selector="m|MainView.compact Grid.browseRow > StackPanel.browseReward">
             <Setter Property="Width" Value="NaN" />
@@ -347,9 +371,10 @@
                                 </ItemsControl>
                             </Border>
                         </Panel>
-                        <Grid ColumnDefinitions="Auto,*">
-                            <Panel IsVisible="{Binding AchievementSubcategoriesShown}">
-                                <ItemsControl Name="Subcategories" Classes="wide" Width="200" Margin="0,0,16,0" ItemsSource="{Binding AchievementSubcategories}"
+                        <!-- The subcategories left of the table; over it in two columns where the table's names would have no room -->
+                        <Grid Classes="browseGrid" i:Tight.Below="700" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                            <Panel Classes="browseLeft" IsVisible="{Binding AchievementSubcategoriesShown}">
+                                <ItemsControl Name="Subcategories" Classes="wide" ItemsSource="{Binding AchievementSubcategories}"
                                               VerticalAlignment="Top" AutomationProperties.Name="{i:Loc Achievements.Browse.Subcategories}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="m:AchievementSubcategoryRow">
@@ -369,10 +394,10 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </Panel>
-                            <StackPanel Grid.Column="1">
+                            <StackPanel Classes="browseTable">
                                 <Panel IsVisible="{Binding !AchievementBrowseEmpty}">
                                     <Border Classes="tableHeadRow wide">
-                                        <Grid ColumnDefinitions="44,*,12,152,12,104">
+                                        <Grid ColumnDefinitions="44,*,12,152,12,116">
                                             <TextBlock Grid.Column="1" Text="{i:Loc Achievements.Table.Name}" Classes="tableHead" />
                                             <TextBlock Grid.Column="3" Text="{i:Loc Achievements.Table.Progress}" Classes="tableHead num" />
                                             <TextBlock Grid.Column="5" Text="{i:Loc Achievements.Table.Reward}" Classes="tableHead num" />

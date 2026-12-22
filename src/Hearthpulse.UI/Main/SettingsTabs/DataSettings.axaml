@@ -148,7 +148,7 @@
                 <StackPanel Margin="0,8,0,0" Tag="{Binding #Replay3DMoreToggle}" IsVisible="{Binding #Replay3DMoreToggle.IsChecked}" i:Motion.RevealOnShow="True">
                     <TextBlock Text="{i:Loc Settings.Replay3D.AdvancedCaption}" Classes="caption" TextWrapping="Wrap" />
                     <TextBox Name="Replay3DBuildCommand" Text="{Binding ReplayAssetsBuildCommand, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Margin="0,8,0,8"
-                             FontFamily="Consolas,Menlo,DejaVu Sans Mono,monospace" AutomationProperties.Name="{i:Loc Settings.Replay3D.Advanced}" />
+                             FontFamily="Consolas,Menlo,DejaVu Sans Mono,monospace" AutomationProperties.Name="{i:Loc Settings.Replay3D.BuildCommand}" />
                     <WrapPanel>
                         <Button Name="Replay3DChoose" Classes="ghost" Content="{i:Loc Settings.Replay3D.Choose}" Click="OnChooseReplayAssets" Margin="0,0,8,8"
                                 AutomationProperties.Name="{i:Loc Settings.Replay3D.Choose}" />

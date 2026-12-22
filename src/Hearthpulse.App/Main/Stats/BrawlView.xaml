@@ -184,7 +184,7 @@
             </StackPanel>
         </Border>
 
-        <Grid>
+        <Grid i:StackBelow.Width="760">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="24" />

@@ -37,7 +37,7 @@ internal static class ArtShrink
             return null;
         }
 
-        var height = Math.Max(1, (int)Math.Round((double)near.Height * width / near.Width));
+        var height = Math.Max(1, (int)Math.Round((double)codec.Info.Height * width / codec.Info.Width));
         using var small = full.Resize(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul),
             new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
         if (small is null)

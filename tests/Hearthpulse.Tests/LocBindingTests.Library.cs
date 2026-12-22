@@ -13,12 +13,7 @@ namespace Hearthpulse.Tests;
 /// <summary>The Avalonia History row: the Battlegrounds board fits its room with whole minions and "+N".</summary>
 public sealed partial class LocBindingTests
 {
-    /// <summary>
-    /// A board of seven in a card as wide as at the minimum window (1040: the window less nav 250, page margins 80 and the
-    /// list card's border and padding 34, about 676 px; the scroll bar overlays) shows one whole minion and "+6" naming
-    /// the rest; at the default window (1260: about 896) five and "+2"; all seven from a card of 910 (a window of about
-    /// 1275). The caption may wrap to two lines; both "+N" pills are named for screen readers.
-    /// </summary>
+    /// <summary>All seven tokens fit on their own row at the minimum, default and wide window sizes.</summary>
     [Fact]
     public void History_battlegrounds_row_shows_whole_minions_and_plus_n() => Headless.Run(() =>
     {
@@ -62,6 +57,7 @@ public sealed partial class LocBindingTests
                     Assert.Equal(minion.Tooltip, Avalonia.Automation.AutomationProperties.GetName(cell));
                     var token = Assert.Single(cell.GetVisualDescendants().OfType<MinionToken>());
                     Assert.Equal(minion.Face, token.Face);
+                    Assert.Equal(64, token.Bounds.Height, 3);
                 }
                 var pill = row.GetVisualDescendants().OfType<Border>().SingleOrDefault(b => b.DataContext is LibraryBoardView && b.Classes.Contains("pill"));
                 Assert.NotNull(pill);

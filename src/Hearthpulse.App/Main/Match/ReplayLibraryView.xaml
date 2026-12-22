@@ -46,12 +46,12 @@
                         BorderThickness="1" i:CardArt.Portrait="{Binding CardId}" c:CardPreview.CardId="{Binding CardId}" ToolTip="{Binding Tooltip}" />
             </DataTemplate>
 
-            <!-- A minion of the final board as a token, as on the game's board (MinionToken, 49.9 x 68 in a 52 x 68 cell,
+            <!-- A minion of the final board as a token, as on the game's board (MinionToken, 46.9 x 64 in a 52 x 64 cell,
                  1 apart: LibrarySummary.MinionRoom); the tooltip and accessible name have the exact stats and keywords. -->
             <DataTemplate x:Key="Minion" DataType="{x:Type mt:LibraryMinion}">
-                <Grid Width="52" Height="68" Margin="0,0,1,0" Background="Transparent" ToolTip="{Binding Tooltip}"
+                <Grid Width="52" Height="64" Margin="0,0,1,0" Background="Transparent" ToolTip="{Binding Tooltip}"
                       AutomationProperties.Name="{Binding Tooltip}" c:CardPreview.CardId="{Binding CardId}" c:CardPreview.Battlegrounds="True">
-                    <o:MinionToken Face="{Binding Face}" Height="68" HorizontalAlignment="Center" />
+                    <o:MinionToken Face="{Binding Face}" Height="64" HorizontalAlignment="Center" />
                 </Grid>
             </DataTemplate>
 

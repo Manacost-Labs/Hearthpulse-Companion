@@ -33,7 +33,7 @@ internal static class TickBench
         var (snapshot, all) = MidGame(cards, options);
         if (snapshot is null)
         {
-            Console.WriteLine("[tick] no mid-game Constructed snapshot in the kept logs");
+            Console.WriteLine("[tick] no mid-game snapshot in the kept logs");
             return;
         }
 
@@ -148,7 +148,7 @@ internal static class TickBench
         // place. The fullest snapshot is shown; no kept log knows the player's deck, so its panel is forced visible.
         typeof(OverlayViewModel).GetProperty(nameof(OverlayViewModel.ShowConstructed))!.SetValue(vm, true);
         window.UpdateLayout();
-        foreach (var name in new[] { "Hand", "HandMarks", "Played", "MyCounters", "OpponentCounters", "Deck" })
+        foreach (var name in snapshot.Constructed is null ? [] : new[] { "Hand", "HandMarks", "Played", "MyCounters", "OpponentCounters", "Deck" })
         {
             var property = typeof(OverlayViewModel).GetProperty(name)!;
             if (property.GetValue(vm) is not System.Collections.IEnumerable items)
@@ -193,7 +193,9 @@ internal static class TickBench
         var clickThrough = type.GetMethod("UpdateClickThrough", flags)!;
         var hover = type.GetMethod("UpdateLeaderboardHover", flags)!;
 
-        Console.WriteLine($"[tick] snapshot turn {snapshot.Constructed!.Turn}, deck known {snapshot.Constructed.DeckKnown}, deck {snapshot.Constructed.Deck.Count} rows, opponent hand {snapshot.Constructed.OpponentHand.Count}, played {snapshot.Constructed.OpponentPlayed.Count}; {CountVisuals(root):N0} visuals");
+        Console.WriteLine((snapshot.Constructed is { } match
+            ? $"[tick] snapshot turn {match.Turn}, deck known {match.DeckKnown}, deck {match.Deck.Count} rows, opponent hand {match.OpponentHand.Count}, played {match.OpponentPlayed.Count}"
+            : $"[tick] Battlegrounds snapshot turn {snapshot.Battlegrounds!.Turn}, board {snapshot.Battlegrounds.Board.Count}") + $"; {CountVisuals(root):N0} visuals");
         foreach (var (name, path) in Paths())
         {
             var points = path.Select(p =>
@@ -354,15 +356,15 @@ internal static class TickBench
 
     private static void Drive(List<object> points, MethodInfo clickThrough, MethodInfo hover, OverlayWindow window, object rect)
     {
-        // UpdateClickThrough takes the tick's time as well (the drag arm), UpdateLeaderboardHover only the cursor and rect.
+        // UpdateClickThrough takes whether Ctrl is held as well, UpdateLeaderboardHover only the cursor and rect.
         var args = new object?[2];
-        var timed = new object?[3];
-        args[1] = timed[1] = rect;
-        timed[2] = DateTime.UtcNow;
+        var withControl = new object?[3];
+        args[1] = withControl[1] = rect;
+        withControl[2] = false;
         foreach (var point in points)
         {
-            args[0] = timed[0] = point;
-            clickThrough.Invoke(window, clickThrough.GetParameters().Length == 3 ? timed : args);
+            args[0] = withControl[0] = point;
+            clickThrough.Invoke(window, clickThrough.GetParameters().Length == 3 ? withControl : args);
             hover.Invoke(window, args);
         }
     }
@@ -400,13 +402,15 @@ internal static class TickBench
 
     /// <summary>
     /// Every in-game snapshot of the kept logs, and the fullest Constructed one: most deck rows, opponent hand and
-    /// played cards.
+    /// played cards. Logs with Battlegrounds games only: the snapshot with the largest boards.
     /// </summary>
     internal static (LiveSnapshot? Best, List<LiveSnapshot> All) MidGame(CardDb cards, Options options)
     {
         LiveSnapshot? best = null;
+        LiveSnapshot? battlegrounds = null;
         var all = new List<LiveSnapshot>();
         var score = 0;
+        var minions = -1;
         foreach (var (dir, path, start) in LogReplay.Logs(options.Logs))
         {
             var (session, setClock, db) = LogReplay.NewSession(cards);
@@ -418,12 +422,17 @@ internal static class TickBench
                     score = c.Deck.Count + c.OpponentHand.Count + c.OpponentPlayed.Count + (c.DeckKnown ? 100 : 0);
                     best = s;
                 }
+                else if (s is { InGame: true, Battlegrounds: { } bg } && bg.Board.Count + bg.Combats.Count > minions)
+                {
+                    minions = bg.Board.Count + bg.Combats.Count;
+                    battlegrounds = s;
+                }
             };
             LogReplay.Run(session, setClock, dir, path, start);
             LogReplay.Delete(db);
         }
 
-        return (best, all);
+        return (best ?? battlegrounds, all);
     }
 
     private static void PollOverPanel(OverlayViewModel vm, LiveSnapshot snapshot, CardDb cards, Hearthpulse.Core.AppSettings settings, OverlayWindow window, DependencyObject root, BindingFlags flags)

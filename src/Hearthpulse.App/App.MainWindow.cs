@@ -123,6 +123,7 @@ public partial class App
         Diag.Info("Main window let go while hidden in the tray");
         SyncWindowInUse();
         _session.RequestMemoryTrimWhenWindowAway(windowLetGo: true);
+        ReleaseGraphicsAsync().Forget("Graphics release");
     }
 
     private void ShowMain()

@@ -40,6 +40,9 @@ public static class CardRender
     /// <summary>Loads still running (the off-screen renderer waits for them).</summary>
     public static int InFlight => Pending.Count(p => !p.Value.IsCompleted);
 
+    /// <summary>Forgets the decoded renders, as <see cref="CardArt.DropDecoded"/>.</summary>
+    internal static void DropDecoded() => Memory.Clear();
+
     // Property callbacks cannot await; a failed load is logged instead of reaching the app's crash handler.
     private static void Apply(DependencyObject target, string? cardId) => ApplyAsync(target, cardId).Forget("Card image");
 

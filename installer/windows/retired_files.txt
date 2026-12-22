@@ -13,6 +13,7 @@ PresentationFramework.Aero.dll
 PresentationFramework.Fluent.dll
 PresentationFramework.Luna.dll
 PresentationFramework.Royale.dll
+SkiaSharp.dll
 System.CodeDom.dll
 System.Design.dll
 System.Diagnostics.EventLog.Messages.dll
@@ -47,6 +48,7 @@ clretwrc.dll
 clrgc.dll
 clrgcexp.dll
 createdump.exe
+libSkiaSharp.dll
 mscordaccore.dll
 mscordaccore_amd64_amd64_10.0.1626.57010.dll
 mscordbi.dll

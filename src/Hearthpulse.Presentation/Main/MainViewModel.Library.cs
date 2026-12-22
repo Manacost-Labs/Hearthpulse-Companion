@@ -114,9 +114,10 @@ public sealed partial class MainViewModel
             var headers = cards.Select(c => c.FileName is { } name
                 ? files.Header(ReplayShelf.Recent, name) ?? (saved.Contains(name) ? files.Header(ReplayShelf.Saved, name) : null)
                 : null).ToList();
+            var fuller = cards.Select((c, i) => c is { IsBattlegrounds: true, Game: { } game } && HeaderBoardSaysMore(game, headers[i]?.Summary)).ToList();
             PruneBookmarks(files);
             uploads.All();
-            return (Saved: saved, Headers: headers, Imported: files.Imported.Names().Count);
+            return (Saved: saved, Headers: headers, Fuller: fuller, Imported: files.Imported.Names().Count);
         }).ConfigureAwait(true);
         if (load != _libraryLoad)
         {
@@ -130,7 +131,7 @@ public sealed partial class MainViewModel
             card.Starred = card.FileName is { } name && read.Saved.Contains(name);
             card.HasReplay = read.Headers[i] is not null;
             card.SiteUrl = SiteUrlOf(links, card);
-            if (card is { IsBattlegrounds: true, Game.FinalBoard: null or "" })
+            if (read.Fuller[i] || card is { IsBattlegrounds: true, Game.FinalBoard: null or "" })
             {
                 SetBoard(card, read.Headers[i]?.Summary);
             }
@@ -143,6 +144,10 @@ public sealed partial class MainViewModel
     /// <summary>The played cards of Constructed games by their keys: only what a row shows is kept.</summary>
     private Dictionary<string, HomeTable> PlayedTables(IReadOnlyList<GameRecord> games, Core.Cards.CardDb cards) =>
         _history.WithCards(games).ToDictionary(g => g.Key, g => HomeTable.Of(g, cards), StringComparer.Ordinal);
+
+    /// <summary>Rows of older games hold their minions without shields, taunts and the rest: the replay's header has them.</summary>
+    private static bool HeaderBoardSaysMore(GameRecord game, ReplaySummary? summary) =>
+        summary?.FinalBoard.Any(m => m.Keywords.Count > 0) == true && BattlegroundsStats.FinalBoard(game).All(m => m.Marks == 0);
 
     /// <summary>A board only the replay holds; without one the row says it was not saved.</summary>
     private void SetBoard(LibraryCard card, ReplaySummary? summary)

@@ -7,6 +7,7 @@ using Hearthpulse.Core.Replay;
 using Hearthpulse.UI.Main;
 using Hearthpulse.UI.Main.Home;
 using Hearthpulse.UI.Main.Match;
+using Hearthpulse.UI.Overlay;
 
 namespace Hearthpulse.Tests;
 
@@ -141,6 +142,30 @@ public sealed class LibraryViewModelTests : IDisposable
         // No place: a check, a cross or a dash on the plate instead.
         Assert.Equal((string.Empty, "\U000F012C"), (ranked.Place, ranked.ResultGlyph));
         Assert.Contains(ranked.Opponent, ranked.Caption.Replace('\u00A0', ' '), StringComparison.Ordinal);
+    }
+
+    /// <summary>A row of an older game holds its minions without their marks; the replay's header has them.</summary>
+    [Fact]
+    public async Task The_replays_board_brings_the_marks_an_older_row_does_not_hold()
+    {
+        var game = new DateTime(2026, 10, 28, 12, 30, 0);
+        _history.Add(new GameRecord
+        {
+            Key = "20261028123000|me#1|GT_BATTLEGROUNDS",
+            StartedAt = game,
+            EndedAt = game.AddMinutes(18),
+            Mode = "Battlegrounds",
+            PlayerName = "Me#1234",
+            HeroCardId = "TB_BaconShop_HERO_50",
+            Placement = 2,
+            Replay = _bgReplay,
+            FinalBoard = """[{"id":"BG21_001","atk":5,"hp":7,"gold":true}]""",
+        });
+
+        var vm = await Open();
+        var card = vm.Library.Cards.Single(c => c.HistoryKey == "20261028123000|me#1|GT_BATTLEGROUNDS");
+
+        Assert.Contains(TokenPart.ShieldBubble, TokenGeometry.PartsOf(Assert.Single(card.Table.Minions).Face));
     }
 
     /// <summary>

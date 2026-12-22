@@ -62,7 +62,8 @@ internal static partial class OffscreenRenderer
     private static void CropScaled(Window window, Control control, double surfaceScale, string path)
     {
         const int pad = 12;
-        if (window.CaptureRenderedFrame() is not { } frame || control.TranslatePoint(default, window) is not { } topLeft)
+        using var frame = window.CaptureRenderedFrame();
+        if (frame is null || control.TranslatePoint(default, window) is not { } topLeft)
         {
             return;
         }

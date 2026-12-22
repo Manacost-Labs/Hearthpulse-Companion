@@ -113,6 +113,9 @@ public static class CardRowLayout
     public static double WidthAt(double surfaceWidth, double overlayScale) =>
         Math.Floor(Math.Clamp((surfaceWidth / 2) - (ButtonRight / overlayScale), MinWidth, Width));
 
+    /// <summary>A list this wide has no room for the portrait, the name and the number in one header.</summary>
+    public static bool IsNarrow(double width) => width < 240;
+
     /// <summary>The strip End Turn takes from a panel at <paramref name="x"/>, <paramref name="width"/> wide; none beside the button.</summary>
     /// <param name="rowsTop">Where the rows begin on the surface.</param>
     /// <param name="panelScale">The panel's own scale: the strip is in the rows' units.</param>

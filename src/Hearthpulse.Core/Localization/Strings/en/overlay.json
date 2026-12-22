@@ -55,8 +55,8 @@
   "Overlay.Deck.Counts": "{0} in deck",
   "Overlay.Deck.ChanceTip": "Draw chance: {0}",
 
-  "Overlay.Opponent.Hand": "Hand",
-  "Overlay.Opponent.Deck": "Deck",
+  "Overlay.Opponent.Hand": "in hand",
+  "Overlay.Opponent.Deck": "in deck",
   "Overlay.Opponent.Played": "Played",
   "Overlay.Opponent.PlayedEarlier": "Played earlier: {0}",
   "Overlay.Turn.Short": "Turn {0}",

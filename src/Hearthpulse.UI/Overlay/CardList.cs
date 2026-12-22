@@ -24,12 +24,23 @@ public static class CardList
     public static readonly AttachedProperty<double> AcrossProperty =
         AvaloniaProperty.RegisterAttached<Control, double>("Across", typeof(CardList), CardRowLayout.Width, inherits: true);
 
+    /// <summary>The list is too narrow for a portrait beside its name (<see cref="CardRowLayout.IsNarrow"/>).</summary>
+    public static readonly AttachedProperty<bool> NarrowProperty = AvaloniaProperty.RegisterAttached<Control, bool>("Narrow", typeof(CardList), inherits: true);
+
     /// <summary>The strip End Turn takes from the rows under a <see cref="RowScroll"/>.</summary>
     internal static readonly AttachedProperty<RowHole> HoleProperty = AvaloniaProperty.RegisterAttached<Control, RowHole>("Hole", typeof(CardList), inherits: true);
 
     public static double GetAcross(Control c) => c.GetValue(AcrossProperty);
 
-    public static void SetAcross(Control c, double value) => c.SetValue(AcrossProperty, value);
+    public static void SetAcross(Control c, double value)
+    {
+        c.SetValue(AcrossProperty, value);
+        c.SetValue(NarrowProperty, CardRowLayout.IsNarrow(value));
+    }
+
+    public static bool GetNarrow(Control c) => c.GetValue(NarrowProperty);
+
+    public static void SetNarrow(Control c, bool value) => c.SetValue(NarrowProperty, value);
 
     public static DeckStyle GetLook(Control c) => c.GetValue(LookProperty);
 

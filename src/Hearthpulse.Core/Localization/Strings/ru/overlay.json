@@ -55,8 +55,8 @@
   "Overlay.Deck.Counts": "{0} в колоде",
   "Overlay.Deck.ChanceTip": "Шанс вытянуть: {0}",
 
-  "Overlay.Opponent.Hand": "Рука",
-  "Overlay.Opponent.Deck": "Колода",
+  "Overlay.Opponent.Hand": "в руке",
+  "Overlay.Opponent.Deck": "в колоде",
   "Overlay.Opponent.Played": "Сыграно",
   "Overlay.Opponent.PlayedEarlier": "Сыграны раньше: {0}",
   "Overlay.Turn.Short": "Ход {0}",

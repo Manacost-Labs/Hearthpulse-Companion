@@ -23,13 +23,25 @@ public static class CardList
     public static readonly DependencyProperty AcrossProperty = DependencyProperty.RegisterAttached("Across", typeof(double), typeof(CardList),
         new FrameworkPropertyMetadata(CardRowLayout.Width, FrameworkPropertyMetadataOptions.Inherits));
 
+    /// <summary>The list is too narrow for a portrait beside its name (<see cref="CardRowLayout.IsNarrow"/>).</summary>
+    public static readonly DependencyProperty NarrowProperty = DependencyProperty.RegisterAttached("Narrow", typeof(bool), typeof(CardList),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
     /// <summary>The strip End Turn takes from the rows under a <see cref="RowScroll"/>.</summary>
     internal static readonly DependencyProperty HoleProperty = DependencyProperty.RegisterAttached("Hole", typeof(RowHole), typeof(CardList),
         new FrameworkPropertyMetadata(default(RowHole), FrameworkPropertyMetadataOptions.Inherits));
 
     public static double GetAcross(DependencyObject d) => (double)d.GetValue(AcrossProperty);
 
-    public static void SetAcross(DependencyObject d, double value) => d.SetValue(AcrossProperty, value);
+    public static void SetAcross(DependencyObject d, double value)
+    {
+        d.SetValue(AcrossProperty, value);
+        d.SetValue(NarrowProperty, CardRowLayout.IsNarrow(value));
+    }
+
+    public static bool GetNarrow(DependencyObject d) => (bool)d.GetValue(NarrowProperty);
+
+    public static void SetNarrow(DependencyObject d, bool value) => d.SetValue(NarrowProperty, value);
 
     public static DeckStyle GetLook(DependencyObject d) => (DeckStyle)d.GetValue(LookProperty);
 

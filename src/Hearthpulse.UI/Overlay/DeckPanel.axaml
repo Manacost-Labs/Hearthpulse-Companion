@@ -35,13 +35,14 @@
             <!-- The tiles' header: the class portrait, the deck's name, and the cards left as the big number -->
             <Border DockPanel.Dock="Top" Background="{StaticResource Surface2}" Height="84" Padding="12,0,14,0" IsVisible="{Binding DeckAsTiles}">
                 <DockPanel>
-                    <Border DockPanel.Dock="Left" Width="60" Height="60" CornerRadius="30" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="2" Padding="1">
+                    <Border DockPanel.Dock="Left" Width="60" Height="60" CornerRadius="30" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="2" Padding="1" Margin="0,0,12,0"
+                            IsVisible="{Binding !$self.(o:CardList.Narrow)}">
                         <Border CornerRadius="28" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding PlayerHeroId}" />
                     </Border>
                     <TextBlock Name="DeckLeftNumber" DockPanel.Dock="Right" Text="{Binding DeckLeft}" FontFamily="{StaticResource DisplayFont}" FontSize="42" FontWeight="SemiBold" Foreground="{StaticResource Text}"
                                VerticalAlignment="Center" Margin="8,0,0,0" />
-                    <StackPanel VerticalAlignment="Center" Margin="12,0,0,0" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckTip}">
-                        <TextBlock Text="{Binding DeckName}" Classes="headerTitle" FontSize="18" FontWeight="Bold" />
+                    <StackPanel VerticalAlignment="Center" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckTip}">
+                        <TextBlock Text="{Binding DeckName}" Classes="headerTitle" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="42" />
                         <TextBlock Text="{i:Loc Overlay.Deck.Left}" Classes="headerNote" FontSize="{StaticResource FontSizeBody}" Margin="0,3,0,0" />
                     </StackPanel>
                 </DockPanel>

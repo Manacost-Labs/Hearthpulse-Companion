@@ -13,7 +13,7 @@
     </UserControl.Resources>
     <Border Style="{StaticResource CardListPlate}" Width="{Binding (o:CardList.Across), RelativeSource={RelativeSource Self}}">
         <StackPanel>
-            <Border Style="{StaticResource OverlayHeader}" Visibility="{Binding DeckOnPlate, Converter={StaticResource Vis}}">
+            <Border Style="{StaticResource OverlayHeader}" Visibility="{Binding DeckAsList, Converter={StaticResource Vis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -31,23 +31,27 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            <!-- The tiles' header: a large portrait, as over the player's own tiles -->
+            <Border Background="{StaticResource Surface2}" Height="84" Padding="12,0,14,0" Visibility="{Binding DeckAsTiles, Converter={StaticResource Vis}}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="60" Height="60" CornerRadius="30" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="2" Padding="1">
+                        <Border CornerRadius="28" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding OpponentHeroId}" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+                        <TextBlock Text="{Binding OpponentTitle}" Style="{StaticResource OverlayHeaderTitle}" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="{Binding OpponentSubtitle}" Style="{StaticResource OverlayHeaderNote}" FontSize="{StaticResource FontSizeBody}" Margin="0,3,0,0" Visibility="{Binding OpponentSubtitle, Converter={StaticResource Vis}}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
         <StackPanel>
-            <!-- Hand and deck: the numbers first, a stats strip right under the header (its line is the strip's top) -->
-            <Border Style="{StaticResource OverlayStatPlate}" BorderThickness="0,0,0,1" Visibility="{Binding DeckOnPlate, Converter={StaticResource Vis}}">
-                <UniformGrid Columns="2">
-                    <Border Style="{StaticResource OverlayStatCell}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding OpponentHand}" Style="{StaticResource OverlayStatValue}" FontSize="17" />
-                            <TextBlock Text="{i:Loc Overlay.Opponent.Hand}" Style="{StaticResource OverlayStatLabel}" />
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource OverlayStatCell}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding OpponentDeck}" Style="{StaticResource OverlayStatValue}" FontSize="17" />
-                            <TextBlock Text="{i:Loc Overlay.Opponent.Deck}" Style="{StaticResource OverlayStatLabel}" />
-                        </StackPanel>
-                    </Border>
-                </UniformGrid>
+            <!-- Hand and deck: the numbers first, right under the header -->
+            <Border Padding="14,8,14,4" Visibility="{Binding DeckOnPlate, Converter={StaticResource Vis}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding OpponentHand}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeStat}" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
+                    <TextBlock Text="{i:Loc Overlay.Opponent.Hand}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="6,0,18,5" />
+                    <TextBlock Text="{Binding OpponentDeck}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeStat}" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
+                    <TextBlock Text="{i:Loc Overlay.Opponent.Deck}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="6,0,0,5" />
+                </StackPanel>
             </Border>
 
             <!-- Played: its own 10 below, so a panel without it ends on the strip's line -->

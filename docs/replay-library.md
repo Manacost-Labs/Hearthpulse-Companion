@@ -24,8 +24,8 @@ work folders a broken Power.log import left in `<data>/cache/import` after an ho
   when it is the last copy of the replay the card asks first. Imported games can be starred too (the copy outlives the
   500 limit).
 - **Recent** cards are History's rows (the History filter applies); the final board
-  comes from the file's header (`ReplayStore.ReadHeader`: the first two lines only, off the UI thread, kept per file), or,
-  when the file or its final board is missing, from the History row. A game without
+  comes from the History row, or from the file's header (`ReplayStore.ReadHeader`: the first two lines only, off the UI
+  thread, kept per file) when the row has none or holds it without the minions' marks, as older games do. A game without
   a file shows the "no replay" mark instead of the star and Share.
 - **Imported** never goes into `history.db` or the stats, a Power.log's games included (the owner, 2026-11-01): the
   log may be somebody else's, and the player's own logs already reach History through the log import.

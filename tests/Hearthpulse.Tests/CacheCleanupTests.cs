@@ -7,7 +7,13 @@ public sealed class CacheCleanupTests : IDisposable
     private static readonly DateTime Now = new(2026, 10, 23, 20, 0, 0, DateTimeKind.Utc);
     private readonly string _cache = Path.Combine(Path.GetTempPath(), $"hp-cache-{Guid.NewGuid():N}");
 
-    public void Dispose() => Directory.Delete(_cache, recursive: true);
+    public void Dispose()
+    {
+        if (Directory.Exists(_cache))
+        {
+            Directory.Delete(_cache, recursive: true);
+        }
+    }
 
     private string Write(string relative, int bytes, DateTime written)
     {

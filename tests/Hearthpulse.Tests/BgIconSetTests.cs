@@ -48,11 +48,13 @@ public sealed class BgIconSetTests
         Assert.Contains("ABERRATION", BgIconSet.Tribes);
         Assert.Contains("NAGA", BgIconSet.Tribes);
 
-        // BgMinion.Keywords come from the tracker's keyword tags: each has its mark, and so has Mega-Windfury.
+        // BgMinion.Keywords come from the tracker's keyword tags: each has its mark, and so has Mega-Windfury. The last
+        // five are states the board's token draws itself (ice, the immune glow, silence): they have no mark.
         var tags = (Array)typeof(BattlegroundsTracker).GetField("KeywordTags", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
         var labels = tags.Cast<object>().Select(t => (string)t.GetType().GetField("Item2")!.GetValue(t)!).ToList();
         Assert.NotEmpty(labels);
-        Assert.All(labels, label => Assert.Contains(label, BgIconSet.Keywords));
+        Assert.Equal(["ELUSIVE", "FROZEN", "IMMUNE", "SILENCED", "TRIGGER_VISUAL"],
+            labels.Except(BgIconSet.Keywords).Order(StringComparer.Ordinal));
         Assert.Contains("MEGA_WINDFURY", BgIconSet.Keywords);
         Assert.Equal(8, BgIconSet.Keywords.Count);
     }

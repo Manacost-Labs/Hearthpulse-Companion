@@ -129,8 +129,8 @@ public partial class MainWindow : Window
         }
         else if (key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && CurrentPage == "History" && !_viewModel.MatchOpen)
         {
-            // Ctrl+F on History: the library's search box.
-            PageHistory.LibraryView.FocusSearch();
+            // Ctrl+F on History: its search box.
+            PageHistory.FocusSearch();
             e.Handled = true;
         }
     }

@@ -13,7 +13,7 @@ namespace Hearthpulse.UI.Controls;
 /// A row of equal items one control draws in one pass (<see cref="Hearthpulse.UI.Overlay.BoardStrip"/>,
 /// <see cref="CardStrip"/>), instead of a control with a tooltip and a preview for each: a list of games shows dozens.
 /// The item under the pointer opens its card beside it with <see cref="Caption"/> on the preview's plate. A row that does
-/// not fit is drawn smaller. The keyboard: HoverStrip.Keyboard.cs. Same as the WPF HoverStrip.
+/// not fit is drawn smaller. The keyboard: HoverStrip.Keyboard.cs, the lift: HoverStrip.Lift.cs. Same as the WPF HoverStrip.
 /// </summary>
 public abstract partial class HoverStrip : Control
 {
@@ -85,7 +85,7 @@ public abstract partial class HoverStrip : Control
         var scale = layout.ScaleIn(Bounds.Width);
         for (var i = 0; i < layout.Count; i++)
         {
-            Draw(context, i, layout.LeftOf(i, scale), (Bounds.Height - (ItemHeight * scale)) / 2, scale);
+            DrawLifted(context, i, layout.LeftOf(i, scale), (Bounds.Height - (ItemHeight * scale)) / 2, scale);
         }
     }
 
@@ -111,6 +111,7 @@ public abstract partial class HoverStrip : Control
         }
 
         _hovered = index;
+        Lift(index);
         if (CardPreviewHost.For(this) is not { } host)
         {
             return;

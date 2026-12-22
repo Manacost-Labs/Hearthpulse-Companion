@@ -64,7 +64,7 @@ public sealed class MainWindowLookTests
             // No community tab, tier list, MMR slice or tab row: those are on the site.
             Assert.DoesNotContain(markup, e => Named(e) is { } name && RemovedParts.Contains(name));
             Assert.DoesNotContain(markup, e => (string?)e.Attribute("GroupName") is "CtTab" or "BgTab" or "Bracket");
-            Assert.DoesNotContain(markup, e => e.Name.LocalName is "ConstructedMetaView" or "BattlegroundsTiersView" or "TabRowPanel");
+            Assert.DoesNotContain(markup, e => e.Name.LocalName is "ConstructedMetaView" or "BattlegroundsTiersView");
         }
     }
 

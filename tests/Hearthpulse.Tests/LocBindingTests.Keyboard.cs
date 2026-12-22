@@ -7,10 +7,12 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Accounts;
+using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
 using Hearthpulse.UI.Main;
+using Hearthpulse.UI.Main.Home;
 using Hearthpulse.UI.Main.Match;
 
 namespace Hearthpulse.Tests;
@@ -19,8 +21,8 @@ namespace Hearthpulse.Tests;
 public sealed partial class LocBindingTests
 {
     /// <summary>
-    /// The History list (R13, review m3): one Tab stop; Up and Down move from game to game, Right goes on to the game's own
-    /// buttons (star, Share, delete), Left goes back and Esc returns to the game; the focused game shows the theme's ring
+    /// The History list (R13, review m3): one Tab stop; Up and Down move from game to game, Right goes on along the game's
+    /// table and then to its own buttons (star, Share, delete), Left goes back and Esc returns to the game; the focused game shows the theme's ring
     /// rather than Fluent's; Delete asks before deleting.
     /// </summary>
     [Fact]
@@ -32,6 +34,7 @@ public sealed partial class LocBindingTests
         var cards = Enumerable.Range(1, 3)
             .Select(i => new LibraryCard(ReplayShelf.Imported, $"{i}.hpr", $"key{i}", battlegrounds: false) { Title = "Game " + i, Caption = "Caption", When = "Today" })
             .ToList();
+        cards[1].SetTable(() => new HomeTable([.. new[] { "Murloc", "Imp" }.Select(n => new StripMinion(new MinionFace("BG_" + n, 1, 1, false), n, n))], [], string.Empty, string.Empty));
         // The games themselves, without replay files on disk; the commands stay the view model's.
         view.FindControl<ListBox>("List")!.ItemsSource = cards;
         var window = new Window { Width = 1000, Height = 900, Content = view };
@@ -50,8 +53,8 @@ public sealed partial class LocBindingTests
             string Stop()
             {
                 var focused = Focused(window);
-                return focused is Button { DataContext: LibraryCard card } button
-                    ? $"{cards.IndexOf(card)}:{(button.Classes.Contains("libraryCard") ? "game" : Avalonia.Automation.AutomationProperties.GetName(button))}"
+                return focused is Control { DataContext: LibraryCard card } stop
+                    ? $"{cards.IndexOf(card)}:{(stop.Classes.Contains("libraryCard") ? "game" : Avalonia.Automation.AutomationProperties.GetName(stop))}"
                     : "out";
             }
 
@@ -69,6 +72,16 @@ public sealed partial class LocBindingTests
             Assert.Equal(share, Press(PhysicalKey.ArrowLeft));
             Assert.Equal("0:game", Press(PhysicalKey.Escape));
             Assert.Equal(["1:game", "2:game", "2:game", "1:game"], new[] { Press(PhysicalKey.ArrowDown), Press(PhysicalKey.ArrowDown), Press(PhysicalKey.ArrowDown), Press(PhysicalKey.ArrowUp) });
+
+            // The table comes between the game and its buttons; Esc puts the open card away, then returns to the game.
+            Assert.Equal(["1:Murloc", "1:Imp", "1:" + cards[1].StarTip, "1:Imp", "1:Murloc", "1:game"], new[]
+            {
+                Press(PhysicalKey.ArrowRight), Press(PhysicalKey.ArrowRight), Press(PhysicalKey.ArrowRight), Press(PhysicalKey.ArrowLeft), Press(PhysicalKey.ArrowLeft), Press(PhysicalKey.ArrowLeft),
+            });
+            Press(PhysicalKey.ArrowRight);
+            Assert.Equal(["1:Murloc", "1:game"], new[] { Press(PhysicalKey.Escape), Press(PhysicalKey.Escape) });
+            Press(PhysicalKey.ArrowRight);
+            Assert.Equal(["2:game", "1:game"], new[] { Press(PhysicalKey.ArrowDown), Press(PhysicalKey.ArrowUp) });
 
             // One Tab stop: Tab leaves the list from a game, Shift+Tab comes back to a game.
             Assert.Equal("out", Press(PhysicalKey.Tab));

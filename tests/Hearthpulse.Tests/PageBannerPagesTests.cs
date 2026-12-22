@@ -6,7 +6,7 @@ namespace Hearthpulse.Tests;
 
 /// <summary>
 /// The main window's pages open with their banner in both UIs (TASK-2026-12-05-main-window-banner, AC1, AC4, AC5), read
-/// from the markup: on each of the ten pages but Home, which opens with its stage (nine trees: Standard and Wild share one), one <c>PageBanner</c> comes
+/// from the markup: on every page but Home, which opens with its stage, and History, which opens with its filters (eight trees: Standard and Wild share one), one <c>PageBanner</c> comes
 /// first, with its subtitle in both languages, and the old title with its gold rule is gone; the headline tiles of
 /// Battlegrounds, Standard / Wild and Arena stand right under the banner in <c>BannerOverlap</c>, shown with My stats or
 /// with tiles to show. How the banner and the tiles lay out is checked headless in <see cref="MainCompactLayoutTests"/>.
@@ -23,8 +23,8 @@ public sealed class PageBannerPagesTests
     {
         var folder = wpf ? "src/Hearthpulse.App/Main/Pages" : "src/Hearthpulse.UI/Main/Pages";
         var controls = wpf
-            ? new[] { "BattlegroundsPage", "ConstructedPageView", "HistoryPage", "CollectionPage", "AchievementsPage", "WrappedPage", "SettingsPage" }
-            : ["BattlegroundsPage", "ConstructedPageView", "HistoryPage", "CollectionPage", "AchievementsPage", "WrappedPage"];
+            ? new[] { "BattlegroundsPage", "ConstructedPageView", "CollectionPage", "AchievementsPage", "WrappedPage", "SettingsPage" }
+            : ["BattlegroundsPage", "ConstructedPageView", "CollectionPage", "AchievementsPage", "WrappedPage"];
         foreach (var control in controls)
         {
             yield return (control, Load($"{folder}/{control}.{(wpf ? "xaml" : "axaml")}"));
@@ -45,7 +45,7 @@ public sealed class PageBannerPagesTests
     public void Every_page_opens_with_one_banner_and_no_old_title(bool wpf)
     {
         var pages = Pages(wpf).ToList();
-        Assert.Equal(9, pages.Count);
+        Assert.Equal(8, pages.Count);
         var subtitles = new[] { "en", "ru" }.Select(Strings).ToList();
         foreach (var (page, root) in pages)
         {

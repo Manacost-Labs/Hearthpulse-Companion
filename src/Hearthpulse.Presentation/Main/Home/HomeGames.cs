@@ -6,11 +6,6 @@ using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Memory;
 using Hearthpulse.Core.Stats;
-#if HEARTHPULSE_WPF
-using Hearthpulse.App.Overlay;
-#else
-using Hearthpulse.UI.Overlay;
-#endif
 
 #if HEARTHPULSE_WPF
 namespace Hearthpulse.App.Main.Home;
@@ -83,31 +78,31 @@ public sealed record HomeGames(HomeStage? Stage, IReadOnlyList<HomeDay> Days) : 
             return None;
         }
 
-        var days = recent.ToLookup(g => Local(g.StartedAt).Date);
+        var days = recent.ToLookup(g => GameWords.Local(g.StartedAt).Date);
         return new HomeGames(
             StageOf(shown[0], cards, today),
             shown.Skip(1)
-                .GroupBy(g => Local(g.StartedAt).Date)
-                .Select(day => new HomeDay(DayTitle(day.Key, today), DaySummary(days[day.Key].ToList()), day.Select(g => RowOf(g, cards)).ToList()))
+                .GroupBy(g => GameWords.Local(g.StartedAt).Date)
+                .Select(day => new HomeDay(GameWords.DayTitle(day.Key, today), GameWords.DaySummary(days[day.Key].ToList()), day.Select(g => RowOf(g, cards)).ToList()))
                 .ToList());
     }
 
     private static HomeStage StageOf(GameRecord game, CardDb cards, DateTime today)
     {
-        var at = Local(game.StartedAt);
+        var at = GameWords.Local(game.StartedAt);
         var time = at.ToString("HH:mm", CultureInfo.CurrentCulture);
         var when = at.Date == today ? Loc.F("Main.Home.Stage.Today", time)
             : at.Date == today.AddDays(-1) ? Loc.F("Main.Home.Stage.Yesterday", time)
             : Loc.F("Main.Home.Stage.Day", at.ToString("d MMMM", Loc.DateCulture), time);
-        var place = PlaceOf(game);
+        var place = GameWords.PlaceOf(game);
         return new HomeStage(
             game.Key,
             place > 0 ? MainViewModel.Ordinal(place) : MainViewModel.ResultText(game.Result),
             place > 0,
-            ResultKeyOf(game),
+            GameWords.ResultKeyOf(game),
             MainViewModel.HeroOf(game),
-            NameOf(game, cards),
-            Join([when, .. FactsOf(game, withRank: true)]),
+            GameWords.NameOf(game, cards),
+            GameWords.Join([when, .. GameWords.FactsOf(game, withRank: true)]),
             game.RatingAfter is > 0 and var rating ? Loc.F("Main.Home.Stage.Rating", rating) : string.Empty,
             MainViewModel.ChangeText(game.RatingDelta),
             game.RatingDelta ?? 0,
@@ -117,89 +112,21 @@ public sealed record HomeGames(HomeStage? Stage, IReadOnlyList<HomeDay> Days) : 
 
     private static HomeGameRow RowOf(GameRecord game, CardDb cards)
     {
-        var place = PlaceOf(game);
-        var time = Local(game.StartedAt).ToString("HH:mm", CultureInfo.CurrentCulture);
-        var facts = FactsOf(game, withRank: false).ToList();
-        var minutes = (int)Math.Round((game.EndedAt - game.StartedAt).TotalMinutes);
+        var place = GameWords.PlaceOf(game);
+        var time = GameWords.Local(game.StartedAt).ToString("HH:mm", CultureInfo.CurrentCulture);
+        var facts = GameWords.FactsOf(game, withRank: false).ToList();
         return new HomeGameRow(
             game.Key,
             place > 0 ? place.ToString(CultureInfo.CurrentCulture) : string.Empty,
             place > 0 ? MainViewModel.Ordinal(place) : MainViewModel.ResultText(game.Result),
-            ResultKeyOf(game),
+            GameWords.ResultKeyOf(game),
             MainViewModel.HeroOf(game),
-            NameOf(game, cards),
-            Join(minutes is > 0 and < 600 ? [.. facts, Loc.F("Library.Minutes", minutes)] : facts),
-            Join([.. facts, time]),
+            GameWords.NameOf(game, cards),
+            GameWords.Join([.. facts, .. GameWords.LengthOf(game)]),
+            GameWords.Join([.. facts, time]),
             time,
             MainViewModel.ChangeText(game.RatingDelta),
             game.RatingDelta ?? 0,
             HomeTable.Of(game, cards));
     }
-
-    /// <summary>A Battlegrounds game is its hero's; another one its deck's, else its class's. An Arena deck has no name of its own ("Deck").</summary>
-    private static string NameOf(GameRecord game, CardDb cards) =>
-        game.IsBattlegrounds ? cards.NameOf(MainViewModel.HeroOf(game))
-        : game.Mode != "Arena" && game.DeckName is { Length: > 0 } deck ? DeckName.Display(deck)
-        : game.PlayerClass.Length > 0 ? OverlayViewModel.ClassName(game.PlayerClass)
-        : MainViewModel.ModeOf(game);
-
-    /// <summary>The mode (not for solo Battlegrounds, which the board and the place already say), the opponent, the rank, the turns.</summary>
-    private static IEnumerable<string> FactsOf(GameRecord game, bool withRank)
-    {
-        if (game.Mode != "Battlegrounds")
-        {
-            yield return MainViewModel.ModeOf(game);
-        }
-
-        if (!game.IsBattlegrounds && game.OpponentClass.Length > 0)
-        {
-            yield return Loc.F("Main.Game.Vs", OverlayViewModel.ClassName(game.OpponentClass));
-        }
-
-        // An Arena record keeps the ladder rank of the day: not this game's.
-        if (withRank && game.Mode == "Ranked" && RankInfo.Localize(game.Rank) is { Length: > 0 } rank)
-        {
-            yield return rank;
-        }
-
-        if (game.Turns > 0)
-        {
-            yield return Loc.P("Main.Game.Turns", game.Turns);
-        }
-    }
-
-    /// <summary>Each fact stays on one line when the caption wraps.</summary>
-    private static string Join(IEnumerable<string> facts) => string.Join(", ", facts.Select(MainViewModel.Unbroken));
-
-    private static int PlaceOf(GameRecord game) => game is { IsBattlegrounds: true, IsAbandoned: false } ? Math.Max(0, game.Placement) : 0;
-
-    /// <summary>Win or Loss (a Battlegrounds place in the top half wins), else the record's own result.</summary>
-    private static string ResultKeyOf(GameRecord game) =>
-        PlaceOf(game) is > 0 and var place ? place <= (game.Mode == "Duos" ? 2 : 4) ? "Win" : "Loss" : game.Result;
-
-    private static string DayTitle(DateTime day, DateTime today) =>
-        day == today ? Loc.T("Main.Home.Day.Today")
-        : day == today.AddDays(-1) ? Loc.T("Main.Home.Day.Yesterday")
-        : day.ToString(Loc.T(day.Year == today.Year ? "Main.Home.Day.Format" : "Main.Home.Day.FormatYear"), Loc.DateCulture);
-
-    private static string DaySummary(List<GameRecord> games)
-    {
-        var parts = new List<string> { Loc.P("Stats.Games", games.Count) };
-        var wins = games.Count(g => !g.IsBattlegrounds && g.Result == "Win");
-        var losses = games.Count(g => !g.IsBattlegrounds && g.Result == "Loss");
-        if (wins + losses > 0)
-        {
-            parts.Add($"{wins}–{losses}");
-        }
-
-        var places = games.Select(PlaceOf).Where(p => p > 0).ToList();
-        if (places.Count > 0)
-        {
-            parts.Add(Loc.F("Main.Home.Day.AvgPlace", places.Average()));
-        }
-
-        return string.Join(", ", parts);
-    }
-
-    private static DateTime Local(DateTime at) => at.Kind == DateTimeKind.Utc ? at.ToLocalTime() : at;
 }

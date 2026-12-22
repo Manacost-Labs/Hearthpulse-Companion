@@ -67,9 +67,10 @@ path per stat to avoid rebuilding figures as the list recycles rows. Avalonia ke
 between scroll frames. A new board or arriving art invalidates it. Both lists are covered by `HistoryTokenScrollTests`.
 
 For a repeatable comparison, close the game, set `HEARTHPULSE_DATA` to a data copy without `account.dat`, and run
-`Hearthpulse.Bench.exe historywheel --games 300 --rounds 3` from the Release build. Check the same portrait count
-in each run (ideally 7/7). The benchmark scrolls down and back in 48 px steps after warming up. It reports timings,
-UI-thread allocations and peak container count for off-screen WPF and headless Avalonia with Skia.
+`Hearthpulse.Bench.exe library --rounds 3` from the Release build, once per UI (`HP_BENCH_UI=wpf`, `avalonia`). It opens
+History in the main window on the copy's own games: the cards built, the first opening, a mode filter, then the list
+scrolled down and back in 48 px steps (timings, UI-thread allocations, peak rows) and the memory after each. Run it once
+before measuring, so that the art is in the copy's cache.
 
 ## Assets
 

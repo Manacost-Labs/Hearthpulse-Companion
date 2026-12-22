@@ -1,19 +1,48 @@
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using Hearthpulse.App.Infrastructure;
 
 namespace Hearthpulse.App.Main.Pages;
 
 /// <summary>
-/// The history: the filter bar and the replay library (Recent, Saved, Imported) (its data: <see cref="MainViewModel"/>). The window keeps the state that
-/// outlives it (the tab shown) and reaches the named parts it switches through this control.
+/// The history: the mode filter, the search and the replay library (its data: <see cref="MainViewModel"/>). The window
+/// keeps the state that outlives it and reaches the named parts it switches through this control.
 /// </summary>
 public partial class HistoryPage : UserControl
 {
-    /// <summary>Lower than this the banner is only as tall as its text: the full one and the filters left about two games in view.</summary>
-    internal const double LowBannerBelow = 720;
-
     public HistoryPage()
     {
         InitializeComponent();
-        SizeChanged += (_, e) => Banner.IsLow = e.NewSize.Height < LowBannerBelow;
+        LibraryView.SearchCleared += () => SearchBox.Focus();
+        SizeChanged += (_, e) =>
+        {
+            var side = PageWidth.Fit(this, e.NewSize.Width);
+            Body.Margin = new Thickness(side, 0, side, 0);
+        };
+    }
+
+    /// <summary>Ctrl+F: the search box takes the focus with its text selected.</summary>
+    public void FocusSearch()
+    {
+        SearchBox.Focus();
+        SearchBox.SelectAll();
+    }
+
+    /// <summary>Esc in the search box clears its text (the result filter stays); an empty box lets Esc go on.</summary>
+    private void OnSearchKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && SearchBox.Text.Length > 0)
+        {
+            SearchBox.Text = string.Empty;
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>The box's ✕: the text goes, the focus stays in the box.</summary>
+    private void OnClearSearchText(object sender, RoutedEventArgs e)
+    {
+        SearchBox.Text = string.Empty;
+        SearchBox.Focus();
     }
 }

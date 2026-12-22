@@ -282,9 +282,9 @@ public sealed partial class ReplayUploadTests : IDisposable
 
     /// <summary>All four places with the question (the library card and the match header, in both UIs) show its label.</summary>
     [Theory]
-    [InlineData("src/Hearthpulse.App/Main/Match/ReplayLibraryView.xaml", "{Binding ConfirmLabel}")]
+    [InlineData("src/Hearthpulse.App/Main/Match/LibraryRows.xaml", "{Binding ConfirmLabel}")]
     [InlineData("src/Hearthpulse.App/Main/Match/MatchView.xaml", "{Binding HeaderCard.ConfirmLabel}")]
-    [InlineData("src/Hearthpulse.UI/Main/Match/ReplayLibraryView.axaml", "{Binding ConfirmLabel}")]
+    [InlineData("src/Hearthpulse.UI/Main/Match/LibraryRows.axaml", "{Binding ConfirmLabel}")]
     [InlineData("src/Hearthpulse.UI/Main/Match/MatchView.axaml", "{Binding HeaderCard.ConfirmLabel}")]
     public void Every_view_of_the_question_binds_its_confirm_label(string view, string binding)
     {

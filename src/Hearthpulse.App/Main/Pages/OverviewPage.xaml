@@ -65,7 +65,7 @@
                                         <Setter Property="Grid.Column" Value="1" />
                                         <Style.Triggers>
                                             <!-- Under the rating, from the page's edge -->
-                                            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+                                            <Trigger Property="i:PageWidth.IsSmall" Value="True">
                                                 <Setter Property="Grid.Column" Value="0" />
                                                 <Setter Property="Grid.Row" Value="1" />
                                                 <Setter Property="Grid.ColumnSpan" Value="2" />

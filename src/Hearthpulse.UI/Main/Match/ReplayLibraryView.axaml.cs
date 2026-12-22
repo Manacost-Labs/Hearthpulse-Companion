@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using Hearthpulse.UI.Behaviors;
+using Hearthpulse.UI.Controls;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Localization;
 
@@ -19,20 +20,21 @@ public partial class ReplayLibraryView : UserControl
 {
     private ReplayLibraryViewModel? _model;
 
+    /// <summary>The empty state's "Clear search": its button is gone, the page's search box takes the focus.</summary>
+    internal event Action? SearchCleared;
+
     public ReplayLibraryView()
     {
         InitializeComponent();
         DataContextChanged += (_, _) => Attach(DataContext as ReplayLibraryViewModel, this.IsAttachedToVisualTree());
         AttachedToVisualTree += (_, _) => Attach(DataContext as ReplayLibraryViewModel, listen: true);
         DetachedFromVisualTree += (_, _) => Attach(DataContext as ReplayLibraryViewModel, listen: false);
-        // Tunnel: Esc reaches the search box's handler before the box itself.
-        SearchBox.AddHandler(KeyDownEvent, OnSearchKey, RoutingStrategies.Tunnel);
         // Tunnel: before the list, whose items take no focus, so it would not move between them.
         List.AddHandler(KeyDownEvent, OnListKey, RoutingStrategies.Tunnel);
-        // Tab and Shift+Tab come into the list on a game, never on one of its small buttons.
+        // Tab and Shift+Tab come into the list on a game, never on its table or one of its small buttons.
         List.GotFocus += (_, e) =>
         {
-            if (e.NavigationMethod == NavigationMethod.Tab && e.Source is Button { DataContext: LibraryCard card } button && !button.Classes.Contains("libraryCard"))
+            if (e.NavigationMethod == NavigationMethod.Tab && e.Source is Control { DataContext: LibraryCard card } inside && !inside.Classes.Contains("libraryCard"))
             {
                 (List.ContainerFromItem(card)?.GetVisualDescendants().OfType<Button>().FirstOrDefault())?.Focus(NavigationMethod.Tab);
             }
@@ -41,23 +43,30 @@ public partial class ReplayLibraryView : UserControl
 
     /// <summary>
     /// The keyboard in the list (review m3). The list is one Tab stop and its items take no focus: Up and Down move from
-    /// game to game (the next one scrolled into view), Right goes on to the game's own buttons, Left goes back, Esc returns
-    /// to the game; Enter opens it. S, Shift+S, Delete and O act on the game (<see cref="ReplayLibraryViewModel.HandleCardKey"/>);
+    /// game to game (the next one scrolled into view), Right goes on along the game's table and then its own buttons, Left
+    /// goes back, Esc puts an open card away, then returns to the game; Enter opens it. S, Shift+S, Delete and O act on the game (<see cref="ReplayLibraryViewModel.HandleCardKey"/>);
     /// Delete's question takes the focus on "No", Esc cancels it, and an answer (Enter) brings the focus back to the game.
     /// </summary>
     private void OnListKey(object? sender, KeyEventArgs e)
     {
-        if (e.Source is not Button { DataContext: LibraryCard card } current || _model is not { } model
+        if (e.Source is not Control { DataContext: LibraryCard card } current || _model is not { } model
             || (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) != 0)
         {
             return;
         }
 
         var plain = e.KeyModifiers == KeyModifiers.None;
-        var buttons = List.ContainerFromItem(card) is { } item
-            ? item.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled).ToList()
-            : [];
-        var at = buttons.IndexOf(current);
+        var item = List.ContainerFromItem(card);
+        var buttons = item?.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled).ToList() ?? [];
+        var table = item?.GetVisualDescendants().OfType<HoverStrip>().FirstOrDefault(s => s.IsEffectivelyVisible);
+        var inTable = table is not null && current.GetVisualParent() == table;
+        if (inTable && table!.Keeps(e.Key))
+        {
+            // Another item of the table, the game's page (Enter), the open card (Esc): the table's own keys.
+            return;
+        }
+
+        var at = current is Button button ? buttons.IndexOf(button) : -1;
         // Up / Down between the games and Right / Left along a game's buttons: the shared list rule (docs/ui-behaviors.md).
         var nav = RovingFocus.ToNavKey(e.Key);
         var toButton = at >= 0 ? ListNavigation.Target(at, nav, buttons.Count, Along) : -1;
@@ -65,6 +74,18 @@ public partial class ReplayLibraryView : UserControl
         {
             case Key.Up or Key.Down when plain:
                 MoveToGame(card, nav);
+                break;
+            case Key.Right when plain && at == 0 && table?.ItemStop(last: false) is { } first:
+                first.Focus(NavigationMethod.Directional);
+                break;
+            case Key.Left when plain && at == 1 && table?.ItemStop(last: true) is { } last:
+                last.Focus(NavigationMethod.Directional);
+                break;
+            case Key.Right when plain && inTable && buttons.Count > 1:
+                buttons[1].Focus(NavigationMethod.Directional);
+                break;
+            case Key.Left or Key.Escape when plain && inTable:
+                buttons.FirstOrDefault()?.Focus(NavigationMethod.Directional);
                 break;
             case Key.Right when plain && toButton >= 0:
                 buttons[toButton].Focus(NavigationMethod.Directional);
@@ -79,10 +100,10 @@ public partial class ReplayLibraryView : UserControl
             case Key.Escape when plain && at > 0:
                 buttons[0].Focus(NavigationMethod.Directional);
                 break;
-            case Key.Enter or Key.Space when plain && card.Confirming && at >= buttons.Count - 2 && at > 0:
+            case Key.Enter or Key.Space when plain && card.Confirming && at >= buttons.Count - 2 && at > 0 && current is Button answer:
                 // "Yes" or "No" of the question: answered, the focus goes back to the game (or to the one now in its place).
                 var index = List.Items.IndexOf(card);
-                current.Command?.Execute(current.CommandParameter);
+                answer.Command?.Execute(answer.CommandParameter);
                 List.UpdateLayout();
                 FocusGameAt(List.Items.Contains(card) ? List.Items.IndexOf(card) : Math.Min(index, List.ItemCount - 1));
                 break;
@@ -134,39 +155,11 @@ public partial class ReplayLibraryView : UserControl
         (List.ContainerFromIndex(index)?.GetVisualDescendants().OfType<Button>().FirstOrDefault())?.Focus(NavigationMethod.Directional);
     }
 
-    /// <summary>Ctrl+F: the search box takes the focus with its text selected.</summary>
-    public void FocusSearch()
-    {
-        SearchBox.Focus();
-        SearchBox.SelectAll();
-    }
-
-    /// <summary>Esc in the search box clears its text (the result filter stays); an empty box lets Esc go on.</summary>
-    private void OnSearchKey(object? sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && _model is { Search.Length: > 0 } model)
-        {
-            model.Search = string.Empty;
-            e.Handled = true;
-        }
-    }
-
-    /// <summary>The box's ✕: the text goes, the focus stays in the box.</summary>
-    private void OnClearSearchText(object? sender, RoutedEventArgs e)
-    {
-        if (_model is { } model)
-        {
-            model.Search = string.Empty;
-        }
-
-        SearchBox.Focus();
-    }
-
-    /// <summary>"Clear search" of the empty state: the text and the result filter go, the focus goes to the box.</summary>
+    /// <summary>"Clear search" of the empty state: the text and the result filter go, the focus goes to the page's box.</summary>
     private void OnClearSearch(object? sender, RoutedEventArgs e)
     {
         _model?.ClearSearch.Execute(null);
-        SearchBox.Focus();
+        SearchCleared?.Invoke();
     }
 
     /// <summary>Imports the file on the clipboard, or the file whose path is there as text.</summary>

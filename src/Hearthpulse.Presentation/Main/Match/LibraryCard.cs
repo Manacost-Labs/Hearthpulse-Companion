@@ -1,14 +1,13 @@
 #if HEARTHPULSE_WPF
 using Hearthpulse.App.Infrastructure;
-using Hearthpulse.App.Overlay;
+using Hearthpulse.App.Main.Home;
 #else
 using Hearthpulse.UI.Infrastructure;
-using Hearthpulse.UI.Overlay;
+using Hearthpulse.UI.Main.Home;
 #endif
-using System.IO;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Accounts;
-using Hearthpulse.Core.Battlegrounds;
+using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
 
@@ -18,89 +17,8 @@ namespace Hearthpulse.App.Main.Match;
 namespace Hearthpulse.UI.Main.Match;
 #endif
 
-/// <summary>A hero power or trinket of a library card: the card (full card on hover) and its name.</summary>
-public sealed record LibraryChip(string CardId, string Tooltip) : IImmutableView;
-
-/// <summary>A minion of a Battlegrounds card's final board: drawn by <c>MinionToken</c> via <see cref="Face"/>, with stats and tooltip.</summary>
-public sealed record LibraryMinion(string CardId, string Stats, bool Golden, bool Taunt, bool DivineShield, string Tooltip, int AttackValue = 0, int HealthValue = 0) : IImmutableView
-{
-    /// <summary>The minion as the game's token draws it (frame, portrait, stats, keyword marks and printed Deathrattle).</summary>
-    public MinionFace Face { get; init; } = new(CardId, AttackValue, HealthValue, Golden)
-    {
-        Marks = (Taunt ? FaceMarks.Taunt : FaceMarks.None) | (DivineShield ? FaceMarks.DivineShield : FaceMarks.None),
-    };
-
-    /// <summary>The attack badge: the number, shortened from 1000 ("1,4k") so the board never cuts it.</summary>
-    public string Attack => Short(AttackValue);
-
-    /// <summary>The health badge, shortened like <see cref="Attack"/>.</summary>
-    public string Health => Short(HealthValue);
-
-    /// <summary>The token's rule (<see cref="StatNumber.Short"/>): up to 999 as it is, then "1,4k", "12k", "1,2M".</summary>
-    internal static string Short(int value) => StatNumber.Short(value);
-}
-
-/// <summary>
-/// The final board as one width shows it: the minions that fit whole and "+N" for the rest, its tooltip naming them.
-/// </summary>
-public sealed record LibraryBoardView(IReadOnlyList<LibraryMinion> Shown, string More, string MoreTip) : IImmutableView;
-
-/// <summary>
-/// The parts of a Battlegrounds card read from its replay's header: up to 3 chips (hero powers, trinkets) and "+N" with
-/// the rest in its tooltip, and the final board, which shows as many minions as its room fits (<see cref="BoardAt"/>).
-/// One object, so a card that gets its header tells the view once instead of once per part.
-/// </summary>
-public sealed record LibrarySummary(
-    IReadOnlyList<LibraryChip> Chips,
-    string ChipsMore,
-    string ChipsMoreTip,
-    IReadOnlyList<LibraryMinion> Board) : IImmutableView
-{
-    /// <summary>Chips shown before the rest goes into "+N".</summary>
-    public const int Shown = 3;
-
-    /// <summary>A minion of the board in the views: each 64-high token has a 52-wide cell and a gap of 1.</summary>
-    public const double MinionRoom = 53;
-
-    /// <summary>The board's "+N" pill ("+6" at 11 px with the pill's padding) and the gap before it.</summary>
-    public const double MoreRoom = 36;
-
-    public static LibrarySummary Empty { get; } = new([], string.Empty, string.Empty, []);
-
-    /// <summary>The board cut after each count of minions shown (0..all): one list per count, kept for every resize.</summary>
-    private IReadOnlyList<LibraryBoardView> Boards { get; init; } = [new([], string.Empty, string.Empty)];
-
-    public static LibrarySummary Of(IReadOnlyList<LibraryChip> chips, IReadOnlyList<LibraryMinion> board) => new(
-        chips.Take(Shown).ToList(),
-        More(chips.Count),
-        string.Join(", ", chips.Skip(Shown).Select(c => c.Tooltip)),
-        board)
-    {
-        Boards = Enumerable.Range(0, board.Count + 1).Select(shown => new LibraryBoardView(
-            board.Take(shown).ToList(),
-            shown < board.Count ? $"+{board.Count - shown}" : string.Empty,
-            string.Join('\n', board.Skip(shown).Select(m => m.Tooltip)))).ToList(),
-    };
-
-    /// <summary>
-    /// How many minions of <paramref name="count"/> fit whole in <paramref name="width"/>: all when they do, else as many
-    /// as leave room for the "+N" pill. Never a minion cut at the edge.
-    /// </summary>
-    public static int BoardFits(double width, int count)
-    {
-        if (count <= 0 || double.IsNaN(width) || count * MinionRoom <= width)
-        {
-            return Math.Max(0, count);
-        }
-
-        return Math.Clamp((int)Math.Floor((width - MoreRoom) / MinionRoom), 0, count);
-    }
-
-    /// <summary>The board as <paramref name="width"/> shows it; the same object for every width that fits as many.</summary>
-    public LibraryBoardView BoardAt(double width) => Boards[Math.Min(BoardFits(width, Board.Count), Boards.Count - 1)];
-
-    private static string More(int count) => count > Shown ? $"+{count - Shown}" : string.Empty;
-}
+/// <summary>The heading over a day's first game in the list: the day and how its listed games went.</summary>
+public sealed record LibraryDay(string Title, string Summary) : IImmutableView;
 
 /// <summary>The actions a key takes on a focused game card (<see cref="ReplayLibraryViewModel.CardKeyFor"/>).</summary>
 public enum CardKey
@@ -121,12 +39,13 @@ public enum SiteWork
 
 /// <summary>
 /// One game of the replay library (<c>docs/replay-library.md</c>): the History row (Recent) or the file's summary
-/// (Saved, Imported). The final board and the chips come from the replay's header and may arrive after the card is
-/// shown; the star and the confirmation change in place.
+/// (Saved, Imported). Its table may arrive after the card is shown; the star and the confirmation change in place.
 /// </summary>
 public sealed class LibraryCard : Observable
 {
-    private LibrarySummary _summary = LibrarySummary.Empty;
+    private Func<HomeTable>? _makeTable;
+    private HomeTable? _table;
+    private LibraryDay? _day;
     private bool _starred;
     private bool _hasReplay;
     private string _confirmText = string.Empty;
@@ -158,7 +77,10 @@ public sealed class LibraryCard : Observable
     /// <summary>BG: the hero; Constructed: the deck, else the class.</summary>
     public string Title { get; init; } = string.Empty;
 
+    /// <summary>The facts under the name ("Рейтинговая, Стандартный, против Друид, 12 ходов, 27 мин"); <see cref="CaptionNarrow"/> has the time in it.</summary>
     public string Caption { get; init; } = string.Empty;
+
+    public string CaptionNarrow => Time.Length == 0 ? Caption : Caption.Length == 0 ? Time : $"{Caption}, {Time}";
 
     /// <summary>The mode's name ("Battlegrounds"), which a plain Battlegrounds caption leaves out: the search still finds it.</summary>
     internal string ModeText { get; init; } = string.Empty;
@@ -171,35 +93,66 @@ public sealed class LibraryCard : Observable
 
     public string OpponentTip { get; init; } = string.Empty;
 
-    /// <summary>The opponent's class alone ("Druid"), the opponent column's name beside its class portrait (Graphite).</summary>
-    public string OpponentName { get; init; } = string.Empty;
-
     public string OpponentArchetype { get; init; } = string.Empty;
 
     public string Result { get; init; } = string.Empty;
 
     public string ResultKey { get; init; } = string.Empty;
 
+    /// <summary>The place as a number; empty for a game without places, which shows <see cref="ResultGlyph"/>.</summary>
+    public string Place { get; init; } = string.Empty;
+
+    /// <summary>A check for a win, a cross for a loss, a dash for anything else.</summary>
+    public string ResultGlyph => Place.Length > 0 ? string.Empty : ResultKey switch { "Win" => "\U000F012C", "Loss" => "\U000F0156", _ => "\U000F0374" };
+
+    public bool Won => ResultKey == "Win";
+
+    public bool Lost => ResultKey == "Loss";
+
     public string Rating { get; init; } = string.Empty;
 
     public int RatingValue { get; init; }
 
-    /// <summary>When it was played and for how long ("today 14:32 · 18 min").</summary>
+    /// <summary>The day and the time in words ("today 14:32"), for a screen reader and the search.</summary>
     public string When { get; init; } = string.Empty;
+
+    /// <summary>The time alone: the day is over the row.</summary>
+    public string Time { get; init; } = string.Empty;
+
+    /// <summary>The game's local day; null when the file does not say.</summary>
+    internal DateTime? Date { get; init; }
+
+    /// <summary>The game as a record, a file's included (<see cref="Game"/> is a History row only).</summary>
+    internal GameRecord? Record { get; init; }
+
+    /// <summary>The day's heading, on the first of its games in the list as shown; null on the others.</summary>
+    public LibraryDay? Day
+    {
+        get => _day;
+        internal set
+        {
+            if (Set(ref _day, value))
+            {
+                Raise(nameof(HasDay));
+            }
+        }
+    }
+
+    public bool HasDay => _day is not null;
 
     public bool CanDelete => Shelf == ReplayShelf.Imported;
 
     /// <summary>Newest first: the start time (yyyyMMddHHmmss), else the file name.</summary>
     internal string SortKey { get; init; } = string.Empty;
 
-    /// <summary>The views bind its parts (<c>Summary.Board</c>, ...): one notification when the header arrives.</summary>
-    public LibrarySummary Summary { get => _summary; private set => Set(ref _summary, value); }
+    /// <summary>
+    /// The board or the cards the game left. Made when a row first asks for it: a list of hundreds shows a dozen. Empty,
+    /// without the "not saved" line, while it is still being read.
+    /// </summary>
+    public HomeTable Table => _table ??= _makeTable?.Invoke() ?? HomeTable.Empty;
 
-    public IReadOnlyList<LibraryChip> Chips => _summary.Chips;
-
-    public string ChipsMore => _summary.ChipsMore;
-
-    public IReadOnlyList<LibraryMinion> Board => _summary.Board;
+    /// <summary>What the table is to a screen reader; the time tells two games of one hero apart.</summary>
+    public string TableTitle => Table.TitleOf(RowText.Join(Title, Result, When));
 
     /// <summary>A replay file is there (or its starred copy): star and Share show, else the "no replay" mark.</summary>
     public bool HasReplay
@@ -276,9 +229,13 @@ public sealed class LibraryCard : Observable
             {
                 Raise(nameof(SiteGlyph));
                 Raise(nameof(SiteTip));
+                Raise(nameof(IsSiteBusy));
             }
         }
     }
+
+    /// <summary>The row keeps its buttons in view meanwhile: one of them stops the upload.</summary>
+    public bool IsSiteBusy => _siteWork != SiteWork.None;
 
     /// <summary>Cancels the upload under way (null when none).</summary>
     internal CancellationTokenSource? SiteCancel { get; set; }
@@ -313,8 +270,8 @@ public sealed class LibraryCard : Observable
 
     public bool Confirming => _confirmText.Length > 0;
 
-    /// <summary>The card to a screen reader and an agent: "Shudderwock, Win, yesterday 21:40, Battlegrounds".</summary>
-    public string AccessibleName => RowText.Join(Title, Result, When, Caption, OpponentName, Rating);
+    /// <summary>The card to a screen reader and an agent: "Shudderwock, 2nd, yesterday 21:40, 14 turns, 25 min, +38".</summary>
+    public string AccessibleName => RowText.Join(Title, Result, When, Caption, Rating);
 
     public string CancelName => RowText.Action("Library.ConfirmNo", Title);
 
@@ -361,7 +318,19 @@ public sealed class LibraryCard : Observable
 
     public bool HasProfile => _profile is not null;
 
-    /// <summary>Sets the parts read from the replay's header: chips (up to 3, then "+N") and the final board.</summary>
-    internal void SetSummary(IReadOnlyList<LibraryChip> chips, IReadOnlyList<LibraryMinion> board) =>
-        Summary = LibrarySummary.Of(chips, board);
+    /// <summary>The table, made when it is first shown.</summary>
+    internal void SetTable(Func<HomeTable> make)
+    {
+        _makeTable = make;
+        _table = null;
+        Raise(nameof(Table));
+        Raise(nameof(TableTitle));
+    }
+
+    private string? _searchText;
+
+    /// <summary>What the search looks in: everything the row says, the day and the mode it leaves out.</summary>
+    internal string SearchText => _searchText ??= string.Join('\n',
+        Title, Caption.Replace('\u00A0', ' '), ModeText, Opponent, OpponentArchetype, Result, When,
+        Date is { } day ? GameWords.DayTitle(day, DateTime.Today) : string.Empty);
 }

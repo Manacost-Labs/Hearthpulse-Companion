@@ -2,29 +2,32 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:m="clr-namespace:Hearthpulse.App.Main"
                     xmlns:hm="clr-namespace:Hearthpulse.App.Main.Home"
-                    xmlns:pg="clr-namespace:Hearthpulse.App.Main.Pages"
                     xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
                     xmlns:c="clr-namespace:Hearthpulse.App.Controls"
                     xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
-    <!-- Home's rows: a game with its table, a day of games, a deck with its cards, a figure of the band. The columns are the
+    <!-- The rows of Home, and of History (Match/LibraryRows.xaml): a game with its table, a day of games, a deck with its cards, a figure of the band. The columns are the
          same for games and decks, so the tables stand in one line down the page. Same as the Avalonia HomeRows.axaml. -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <Style x:Key="HomeRow" TargetType="Border">
+    <Style x:Key="GameRowSize" TargetType="Border">
         <Setter Property="Height" Value="100" />
         <Setter Property="Padding" Value="16,0" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
-        <Setter Property="Background" Value="Transparent" />
         <Style.Triggers>
-            <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
+            <Trigger Property="i:PageWidth.IsNarrow" Value="True">
                 <Setter Property="Height" Value="88" />
             </Trigger>
-            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+            <Trigger Property="i:PageWidth.IsSmall" Value="True">
                 <Setter Property="Height" Value="NaN" />
                 <Setter Property="Padding" Value="16,12" />
             </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="HomeRow" TargetType="Border" BasedOn="{StaticResource GameRowSize}">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Style.Triggers>
             <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
                 <Setter Property="Background" Value="{StaticResource Surface}" />
             </DataTrigger>
@@ -38,7 +41,7 @@
         <Setter Property="Background" Value="{StaticResource Surface4}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Style.Triggers>
-            <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
+            <Trigger Property="i:PageWidth.IsNarrow" Value="True">
                 <Setter Property="Width" Value="44" />
                 <Setter Property="Height" Value="44" />
                 <Setter Property="CornerRadius" Value="22" />
@@ -52,7 +55,7 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         <Style.Triggers>
             <!-- Two lines -->
-            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+            <Trigger Property="i:PageWidth.IsSmall" Value="True">
                 <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="MaxHeight" Value="40" />
             </Trigger>
@@ -63,10 +66,10 @@
         <Setter Property="Width" Value="460" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Style.Triggers>
-            <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
+            <Trigger Property="i:PageWidth.IsNarrow" Value="True">
                 <Setter Property="Width" Value="370" />
             </Trigger>
-            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+            <Trigger Property="i:PageWidth.IsSmall" Value="True">
                 <Setter Property="Grid.Column" Value="0" />
                 <Setter Property="Grid.Row" Value="1" />
                 <Setter Property="Grid.ColumnSpan" Value="5" />
@@ -78,10 +81,10 @@
     <!-- With the win rate beside it (64), a deck's cards start where the games' boards do -->
     <Style x:Key="HomeDeckTable" TargetType="Grid" BasedOn="{StaticResource HomeRowTable}">
         <Style.Triggers>
-            <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
+            <Trigger Property="i:PageWidth.IsNarrow" Value="True">
                 <Setter Property="Width" Value="306" />
             </Trigger>
-            <Trigger Property="pg:OverviewPage.IsSmall" Value="True">
+            <Trigger Property="i:PageWidth.IsSmall" Value="True">
                 <Setter Property="Width" Value="NaN" />
             </Trigger>
         </Style.Triggers>
@@ -91,7 +94,7 @@
         <Setter Property="Gap" Value="14" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Style.Triggers>
-            <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
+            <Trigger Property="i:PageWidth.IsNarrow" Value="True">
                 <Setter Property="ItemHeight" Value="68" />
                 <Setter Property="Gap" Value="8" />
             </Trigger>
@@ -102,10 +105,28 @@
         <Setter Property="Gap" Value="-2" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Style.Triggers>
-            <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
+            <Trigger Property="i:PageWidth.IsNarrow" Value="True">
                 <Setter Property="ItemHeight" Value="80" />
                 <Setter Property="Gap" Value="-7" />
             </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The place on a plate: dark on Positive for a win, Negative on Surface2 for a loss; a glyph without a place -->
+    <Style x:Key="GamePlate" TargetType="Border">
+        <Setter Property="Height" Value="24" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{StaticResource Surface2}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Muted}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding ResultKey}" Value="Win">
+                <Setter Property="Background" Value="{StaticResource Positive}" />
+                <Setter Property="TextElement.Foreground" Value="{StaticResource Bg}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding ResultKey}" Value="Loss">
+                <Setter Property="TextElement.Foreground" Value="{StaticResource Negative}" />
+            </DataTrigger>
         </Style.Triggers>
     </Style>
 
@@ -125,23 +146,7 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <!-- The place on a plate: dark on Positive for a win, Negative on Surface2 for a loss; a glyph without a place -->
-                    <Border Height="24" CornerRadius="{StaticResource RadiusSmall}" VerticalAlignment="Center" ToolTip="{Binding Result}">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="Background" Value="{StaticResource Surface2}" />
-                                <Setter Property="TextElement.Foreground" Value="{StaticResource Muted}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ResultKey}" Value="Win">
-                                        <Setter Property="Background" Value="{StaticResource Positive}" />
-                                        <Setter Property="TextElement.Foreground" Value="{StaticResource Bg}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding ResultKey}" Value="Loss">
-                                        <Setter Property="TextElement.Foreground" Value="{StaticResource Negative}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
+                    <Border Style="{StaticResource GamePlate}" ToolTip="{Binding Result}">
                         <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" />
                             <TextBlock Text="{Binding ResultGlyph}" FontFamily="{StaticResource IconFont}" FontSize="{StaticResource FontSizeTitle}" />
@@ -155,7 +160,7 @@
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
                                     <Setter Property="Text" Value="{Binding Caption}" />
                                     <Style.Triggers>
-                                        <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
+                                        <Trigger Property="i:PageWidth.IsNarrow" Value="True">
                                             <Setter Property="Text" Value="{Binding CaptionNarrow}" />
                                         </Trigger>
                                     </Style.Triggers>
@@ -177,7 +182,7 @@
                             <Style TargetType="StackPanel">
                                 <Style.Triggers>
                                     <!-- Narrow: the time is in the caption, the rating's change on the match page -->
-                                    <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
+                                    <Trigger Property="i:PageWidth.IsNarrow" Value="True">
                                         <Setter Property="Visibility" Value="Collapsed" />
                                     </Trigger>
                                 </Style.Triggers>
@@ -237,7 +242,7 @@
                                     <DataTrigger Binding="{Binding Few}" Value="True">
                                         <Setter Property="Foreground" Value="{StaticResource Muted}" />
                                     </DataTrigger>
-                                    <Trigger Property="pg:OverviewPage.IsNarrow" Value="True">
+                                    <Trigger Property="i:PageWidth.IsNarrow" Value="True">
                                         <Setter Property="MinWidth" Value="64" />
                                     </Trigger>
                                 </Style.Triggers>

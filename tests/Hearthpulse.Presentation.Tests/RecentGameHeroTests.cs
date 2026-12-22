@@ -103,7 +103,8 @@ public sealed class RecentGameHeroTests
         Assert.Equal(["HERO_09", "HERO_03b"], cards.Select(c => (string)c.OpponentHeroCardId));
         var wild = Hearthpulse.Core.Localization.Loc.T("Match.Format.FT_WILD");
         Assert.DoesNotContain(wild, (string)cards[0].Caption, StringComparison.Ordinal);
-        Assert.Contains(Hearthpulse.Core.Localization.Loc.T("Main.Mode.Underground"), (string)cards[0].Caption, StringComparison.Ordinal);
+        // A fact keeps to one line: its spaces do not break.
+        Assert.Contains(Hearthpulse.Core.Localization.Loc.T("Main.Mode.Underground").Replace(' ', '\u00A0'), (string)cards[0].Caption, StringComparison.Ordinal);
         Assert.Contains(wild, (string)cards[1].Caption, StringComparison.Ordinal);
     }
 }

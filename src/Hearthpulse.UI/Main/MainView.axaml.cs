@@ -184,8 +184,8 @@ public partial class MainView : UserControl
         }
         else if (e.Key == Key.F && command && CurrentPage == "History" && !_viewModel.MatchOpen)
         {
-            // Ctrl+F on History: the library's search box.
-            PageHistory.LibraryView.FocusSearch();
+            // Ctrl+F on History: its search box.
+            PageHistory.FocusSearch();
             e.Handled = true;
         }
     }

@@ -294,10 +294,6 @@
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="Margin" Value="0,14,0,0" />
         </Style>
-        <!-- History's list fills the page and scrolls inside: bottom 24, as the WPF HistoryPage. -->
-        <Style Selector="Grid.historyPage">
-            <Setter Property="Margin" Value="40,0,40,24" />
-        </Style>
         <!-- A card's title row with buttons (Home, recent games): the buttons sit right of the title; narrow, under it. -->
         <Style Selector="Grid.cardHead > :is(Control).headActions">
             <Setter Property="Grid.Column" Value="1" />
@@ -309,9 +305,6 @@
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="Margin" Value="0,8,0,0" />
-        </Style>
-        <Style Selector="m|MainView.compact Grid.historyPage">
-            <Setter Property="Margin" Value="16,0,16,16" />
         </Style>
 
         <!-- My Stats (Main/Stats): filters drop under the title, side-by-side cards stack, the hero table loses its charts. -->
@@ -472,7 +465,15 @@
 
         <!-- ================= Content ================= -->
         <!-- The content plate: lamplight, a wash of the second accent and the theme's motif (same as the WPF window) -->
-        <Border Grid.Column="1" Background="{StaticResource ContentFill}" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1,0,0,0" CornerRadius="{StaticResource RadiusLarge}"
+        <!-- Kept as a picture: a scrolling page drew the gradients and the motif under it again every frame, 45 % of the frame without a GPU.
+             The cache is on a holder: on the element that draws, Avalonia 12.1.4 never makes it again (ContentPlateTests). -->
+        <Panel Grid.Column="1" Margin="-1,0,0,0">
+            <Panel.CacheMode>
+                <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+            </Panel.CacheMode>
+            <Border Name="ContentPlate" Background="{StaticResource ContentFill}" CornerRadius="{StaticResource RadiusLarge}" />
+        </Panel>
+        <Border Grid.Column="1" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1,0,0,0" CornerRadius="{StaticResource RadiusLarge}"
                 Margin="-1,0,0,0" ClipToBounds="True">
             <!-- The page's hero (MainViewModel.PageHero) and its strength reach every page's PageBanner from here: each
                  banner finds this grid when attached and follows it (not inherited: AC13). Same as the WPF MainWindow. -->

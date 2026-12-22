@@ -78,6 +78,29 @@ public sealed class MainWindowLifetimeTests
         GC.KeepAlive(model);
     });
 
+    /// <summary>
+    /// The host lets the overlay window go when the game window has been missing for a minute: said once, after the whole
+    /// minute, and counted again from the start for a game closed later.
+    /// </summary>
+    [Fact]
+    public void The_overlay_says_the_game_is_gone_after_a_minute_without_its_window() => WpfThread.RunFresh(() =>
+    {
+        var window = new OverlayWindow(new OverlayViewModel(), new AppSettings());
+        var gone = 0;
+        window.GameGone += () => gone++;
+        var closed = new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc);
+        window.NoteGameGone(closed);
+        window.NoteGameGone(closed + MemoryTrimmer.HiddenWindowRelease - TimeSpan.FromMilliseconds(1));
+        Assert.Equal(0, gone);
+
+        window.NoteGameGone(closed + MemoryTrimmer.HiddenWindowRelease);
+        Assert.Equal(1, gone);
+
+        window.NoteGameGone(closed + MemoryTrimmer.HiddenWindowRelease + TimeSpan.FromSeconds(1));
+        Assert.Equal(1, gone);
+        window.Close();
+    });
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference BuildAndCloseOverlay(OverlayViewModel model)
     {

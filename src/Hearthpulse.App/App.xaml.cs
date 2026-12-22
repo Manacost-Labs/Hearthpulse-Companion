@@ -50,7 +50,7 @@ public partial class App : Application
     private MulliganGuideSource _mulliganGuide = null!;
     private LogWatcher? _watcher;
     private MainViewModel _mainViewModel = null!;
-    // On a normal start the overlay waits for the game window. Renders and a minimized start build it at once.
+    // The overlay waits for the game window and goes a minute after it (App.IdleMemory.cs). Renders build it at once.
     private OverlayWindow _overlay = null!;
     private readonly DispatcherTimer _waitForGame = new() { Interval = TimeSpan.FromSeconds(1.5) };
     private OverlayViewModel _overlayViewModel = null!;
@@ -217,7 +217,7 @@ public partial class App : Application
             _mainLife.Open(CreateMainWindow);
         }
 
-        if (_renderDir is not null || _settings.StartMinimized)
+        if (_renderDir is not null)
         {
             _overlay = CreateOverlay();
         }
@@ -227,13 +227,13 @@ public partial class App : Application
         {
             PrepareOffscreenRender();
         }
-        else if (_settings.StartMinimized)
-        {
-            _overlay.Show();
-        }
         else
         {
-            _main.Show();
+            if (!_settings.StartMinimized)
+            {
+                _main.Show();
+            }
+
             // Until the overlay takes over, use its own window lookup cadence even if the log watcher has not started.
             _waitForGame.Tick += (_, _) => CheckGameWindow();
             _waitForGame.Start();
@@ -511,6 +511,8 @@ public partial class App : Application
         overlay.LayoutChanged += OnSettingsChanged;
         overlay.PanelLockChanged += () => _main?.SyncOverlaySwitch();
         overlay.HoveredHero = _session.HoveredLeaderboardHero;
+        overlay.Suppressed = _overlaySuppressed;
+        overlay.GameGone += () => ReleaseOverlay(overlay);
         return overlay;
     }
 

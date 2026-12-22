@@ -45,6 +45,9 @@ public partial class OverlayWindow : Window
     private IntPtr _hwnd;
     private IntPtr _hearthstone;
     private DateTime _nextWindowLookup;
+
+    /// <summary>When the game window was first found missing; null while there is one.</summary>
+    private DateTime? _gameGoneAt;
     private DateTime _nextTopmost;
     private Native.RECT _lastRect;
     private bool _clickThrough = true;
@@ -98,6 +101,12 @@ public partial class OverlayWindow : Window
 
     /// <summary>Raised when the player locked or unlocked the panels on the overlay, so Settings shows it too.</summary>
     public event Action? PanelLockChanged;
+
+    /// <summary>
+    /// Raised once the game window has been missing for <see cref="MemoryTrimmer.HiddenWindowRelease"/>: nothing is left to
+    /// draw over, the host may let this window go. A minimized game still has its window.
+    /// </summary>
+    public event Action? GameGone;
 
     /// <summary>Temporarily hides the overlay (hotkey) without changing settings.</summary>
     public bool Suppressed { get; set; }
@@ -193,9 +202,11 @@ public partial class OverlayWindow : Window
             ReleaseSurface();
             // Ctrl held in another window is not meant for the game: no card pool read for it.
             ViewModel.UpdateCardPoolKeys(false, now);
+            NoteGameGone(now);
             return;
         }
 
+        _gameGoneAt = null;
         var r = rect!.Value;
         if (!_shown)
         {
@@ -250,6 +261,19 @@ public partial class OverlayWindow : Window
         UpdateLeaderboardHover(cursor, r);
         UpdateGuides(r);
         ViewModel.ArrangeLeaderboard(Surface.Width, Surface.Height, _settings);
+    }
+
+    internal void NoteGameGone(DateTime now)
+    {
+        if (_hearthstone != IntPtr.Zero)
+        {
+            _gameGoneAt = null;
+        }
+        else if (now - (_gameGoneAt ??= now) >= MemoryTrimmer.HiddenWindowRelease)
+        {
+            _gameGoneAt = null;
+            GameGone?.Invoke();
+        }
     }
 
     /// <summary>

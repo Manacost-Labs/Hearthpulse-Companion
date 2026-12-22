@@ -69,6 +69,7 @@ public partial class App
 
         Diag.Info($"Hard refresh ({reason})");
         _watcher.RequestResync(replayCurrentGame: true);
+        _overlaySuppressed = false;
         _overlay?.Suppressed = false;
         _overlay?.ReassertTopmost();
         _pipelineWatchdog.Reset();

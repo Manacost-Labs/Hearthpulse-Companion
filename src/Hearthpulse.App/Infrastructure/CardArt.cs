@@ -206,6 +206,13 @@ public static partial class CardArt
     internal static bool Moves(FrameworkElement element) =>
         Animate() && element.IsVisible && Window.GetWindow(element) is { AllowsTransparency: false };
 
+    /// <summary>Forgets the decoded art, for an app with no window left to show it; the files stay on disk.</summary>
+    internal static void DropDecoded()
+    {
+        Memory.Clear();
+        Zooms.Clear();
+    }
+
     /// <summary>The art the memory cache holds for the card, if it does (shown at once by the attached properties).</summary>
     internal static bool TryGetCached(ArtKind kind, string cardId, [NotNullWhen(true)] out ImageSource? image) =>
         CacheOf(kind).TryGetValue(Key(kind, cardId), out image);

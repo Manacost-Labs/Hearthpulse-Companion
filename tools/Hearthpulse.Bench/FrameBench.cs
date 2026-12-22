@@ -42,9 +42,12 @@ internal static class FrameBench
         var (snapshot, all) = TickBench.MidGame(cards, options);
         if (snapshot is null)
         {
-            Console.WriteLine("[frames] no mid-game Constructed snapshot in the kept logs");
+            Console.WriteLine("[frames] no mid-game snapshot in the kept logs");
             return;
         }
+
+        // Replayed Battlegrounds fights leave their background simulation running: not the overlay's cost.
+        WindowBench.Quiet();
 
         // A stretch of the replay with the overlay in game: the snapshots a match would show at 10/s.
         var game = all.Where(s => s is { InGame: true }).ToList();

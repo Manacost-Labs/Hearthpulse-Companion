@@ -9,7 +9,7 @@ namespace Hearthpulse.App.Main.Home;
 /// <summary>Home's stage (<c>docs/home-table.md</c>): the last game's table, place, hero and buttons. Its data: <see cref="MainViewModel"/>.</summary>
 public partial class BoardStage : UserControl
 {
-    /// <summary>The page is narrow (<see cref="Pages.OverviewPage.NarrowWidth"/>): smaller tokens, hero and place.</summary>
+    /// <summary>The page is narrow (<see cref="Infrastructure.PageWidth.Narrow"/>): smaller tokens, hero and place.</summary>
     public static readonly DependencyProperty IsNarrowProperty = DependencyProperty.Register(
         nameof(IsNarrow), typeof(bool), typeof(BoardStage), new PropertyMetadata(false));
 

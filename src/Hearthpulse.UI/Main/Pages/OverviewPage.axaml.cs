@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Hearthpulse.UI.Infrastructure;
 
 namespace Hearthpulse.UI.Main.Pages;
 
@@ -11,12 +12,6 @@ namespace Hearthpulse.UI.Main.Pages;
 /// </summary>
 public partial class OverviewPage : UserControl
 {
-    /// <summary>The page is narrow under this width: smaller tables and tokens, the time in a row's caption.</summary>
-    public const double NarrowWidth = 950;
-
-    /// <summary>Under this a row's table and the stage's buttons take lines of their own (the compact window).</summary>
-    public const double SmallWidth = 720;
-
     /// <summary>The top bar's part of the page, which only the stage's light fills; the first row of the page's grid.</summary>
     private const double TopBar = 52;
 
@@ -49,10 +44,8 @@ public partial class OverviewPage : UserControl
 
     private void Fit(double width)
     {
-        var (narrow, small) = (width < NarrowWidth, width < SmallWidth);
-        Home.Classes.Set("homeNarrow", narrow);
-        Home.Classes.Set("homeSmall", small);
-        Stage.Fit(narrow, small);
+        PageWidth.Fit(Home, width);
+        Stage.Fit(width < PageWidth.Narrow, width < PageWidth.Small);
     }
 
     private void OnStageSized(object? sender, SizeChangedEventArgs e) => StageLight.Height = TopBar + e.NewSize.Height;

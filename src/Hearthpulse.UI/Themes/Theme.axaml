@@ -1088,6 +1088,7 @@
          plate, no frame, line or check. Focus is a parchment ring, never gold, so it never reads as the choice. The
          plate's radius nests in the bar's: 8 = 5 + 2 padding + 1 edge. Same as the WPF Segment. ===== -->
     <Style Selector="RadioButton.segment">
+        <Setter Property="Background" Value="{StaticResource PrimaryFill}" />
         <Setter Property="b:RadioKeys.Arrows" Value="Pick" />
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
@@ -1112,7 +1113,7 @@
                                 <DoubleTransition Property="Opacity" Duration="{StaticResource MotionSettle}" Easing="CubicEaseOut" />
                             </Transitions>
                         </Panel.Transitions>
-                        <Border CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource PrimaryFill}" />
+                        <Border CornerRadius="{StaticResource RadiusSmall}" Background="{TemplateBinding Background}" />
                     </Panel>
                     <!-- 12,4 (Graphite, review 6): a segment bar is 32 high, the height of the search box and buttons beside it -->
                     <Border Name="Bd" CornerRadius="{StaticResource RadiusSmall}" Padding="12,4" Background="Transparent">
@@ -1142,6 +1143,21 @@
     <!-- Graphite: the chosen segment is filled with the accent, its text dark (OnAccent), hovered or not -->
     <Style Selector="RadioButton.segment:checked, RadioButton.segment:checked:pointerover">
         <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
+    </Style>
+    <!-- The filters over a page of tables (docs/home-table.md): plain words with no groove, the chosen one on a raised plate.
+         The accent stays with what the page is about. Same as the WPF QuietSegment. -->
+    <Style Selector="Border.segmentBar.quiet">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Border.segmentBar.quiet RadioButton.segment">
+        <Setter Property="Background" Value="{StaticResource Surface3}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="Border.segmentBar.quiet RadioButton.segment:checked, Border.segmentBar.quiet RadioButton.segment:checked:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
     </Style>
 
     <!-- ===== Switch (the track stays rounded: it is a toggle). Graphite (owner, round 10; review 11 took the settings pass's

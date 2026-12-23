@@ -61,7 +61,7 @@ item ("3 of 30", ARIA's `aria-posinset` / `aria-setsize`). Names stay `Automatio
 | Segments, tabs, sidebar pages, settings sections: one Tab stop each, set by their styles | `RadioStops`, `ListNavigation` | `Themes/Theme.xaml`, `Main/Meta/MetaResources.xaml`, `Main/SettingsTabs/SettingsLook.xaml` | `Themes/Theme.axaml`, `Main/SettingsTabs/SettingsStyles.axaml` |
 | Card page focus (back to the row it was opened from, else the same card's row, else the list's first row, else the sidebar button) | `FocusRecovery` | `Main/MainWindow.CardFocus.cs` | `Main/MainView.CardFocus.cs` |
 | Deck page, match page, setup wizard: the focus goes to Back (Skip) and returns to the row or button that opened it, else the sidebar button | `FocusRecovery` | `Main/MainWindow.PageFocus.cs` | `Main/MainView.PageFocus.cs` |
-| History (replay library) list: Up/Down between games, Right/Left along a game's buttons | `ListNavigation` | `Main/Match/ReplayLibraryView.xaml.cs` | `Main/Match/ReplayLibraryView.axaml.cs` |
+| History (replay library) list: Up/Down between games, Right/Left along a game's table and its buttons | `ListNavigation` | `Main/Match/ReplayLibraryView.xaml.cs` | `Main/Match/ReplayLibraryView.axaml.cs` |
 
 `SelectionModel` has no user yet: no list in either UI selects more than one item. It is ready, with tests, for the
 first multi-select list. `PopupState` + `Dismissal` and the adapters `Behaviors/PopupFocus` have had no user since the

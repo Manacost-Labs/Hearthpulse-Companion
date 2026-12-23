@@ -4,7 +4,7 @@
         xmlns:c="using:Hearthpulse.UI.Controls">
     <!-- Home's sizes by its own width (OverviewPage.Fit): wide, narrow (under 950: smaller tokens and heroes, the time in a
          row's caption) and small (under 720, the compact window: a row's table and the stage's buttons on lines of their
-         own). The wide and narrow ones are the WPF triggers of BoardStage.xaml and HomeRows.xaml. -->
+         own). The wide and narrow ones are the WPF triggers of BoardStage.xaml. The rows: GameRowStyles.axaml. -->
 
     <!-- The stage -->
     <Style Selector="Border.stagePortrait">
@@ -134,122 +134,5 @@
     </Style>
     <Style Selector="Grid.home.homeSmall ItemsControl.bandFigures ContentControl.bandFigure">
         <Setter Property="Margin" Value="0,0,24,0" />
-    </Style>
-
-    <!-- A row: the place, the hero, the name, the table, the time -->
-    <Style Selector="Border.homeRow">
-        <Setter Property="Height" Value="100" />
-        <Setter Property="Padding" Value="16,0" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
-        <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.bare:pointerover Border.homeRow">
-        <Setter Property="Background" Value="{StaticResource Surface}" />
-    </Style>
-    <Style Selector="Grid.home.homeNarrow Border.homeRow">
-        <Setter Property="Height" Value="88" />
-    </Style>
-    <Style Selector="Grid.home.homeSmall Border.homeRow">
-        <Setter Property="Height" Value="NaN" />
-        <Setter Property="Padding" Value="16,12" />
-    </Style>
-    <Style Selector="Border.homePortrait">
-        <Setter Property="Width" Value="56" />
-        <Setter Property="Height" Value="56" />
-        <Setter Property="CornerRadius" Value="28" />
-        <Setter Property="Margin" Value="16,0" />
-        <Setter Property="Background" Value="{StaticResource Surface4}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="ClipToBounds" Value="True" />
-    </Style>
-    <Style Selector="Grid.home.homeNarrow Border.homePortrait">
-        <Setter Property="Width" Value="44" />
-        <Setter Property="Height" Value="44" />
-        <Setter Property="CornerRadius" Value="22" />
-        <Setter Property="Margin" Value="12,0" />
-    </Style>
-    <Style Selector="Panel.homeTable">
-        <Setter Property="Grid.Column" Value="3" />
-        <Setter Property="Width" Value="460" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Grid.home.homeNarrow Panel.homeTable">
-        <Setter Property="Width" Value="370" />
-    </Style>
-    <!-- With the win rate beside it (64), a deck's cards start where the games' boards do -->
-    <Style Selector="Grid.home.homeNarrow Panel.homeTable.deckTable">
-        <Setter Property="Width" Value="306" />
-    </Style>
-    <Style Selector="Grid.home.homeSmall Panel.homeTable, Grid.home.homeSmall Panel.homeTable.deckTable">
-        <Setter Property="Grid.Column" Value="0" />
-        <Setter Property="Grid.Row" Value="1" />
-        <Setter Property="Grid.ColumnSpan" Value="5" />
-        <Setter Property="Width" Value="NaN" />
-        <Setter Property="Margin" Value="0,8,0,0" />
-    </Style>
-    <Style Selector="c|CardStrip.homeCards">
-        <Setter Property="ItemHeight" Value="76" />
-        <Setter Property="Gap" Value="14" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-    </Style>
-    <Style Selector="Grid.home.homeNarrow c|CardStrip.homeCards">
-        <Setter Property="ItemHeight" Value="68" />
-        <Setter Property="Gap" Value="8" />
-    </Style>
-    <Style Selector="o|BoardStrip.homeBoard">
-        <Setter Property="ItemHeight" Value="92" />
-        <Setter Property="Gap" Value="-2" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-    </Style>
-    <Style Selector="Grid.home.homeNarrow o|BoardStrip.homeBoard">
-        <Setter Property="ItemHeight" Value="80" />
-        <Setter Property="Gap" Value="-7" />
-    </Style>
-    <Style Selector="TextBlock.homeName">
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
-        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-    </Style>
-    <Style Selector="Grid.home.homeSmall TextBlock.homeName">
-        <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="MaxLines" Value="2" />
-    </Style>
-    <Style Selector="TextBlock.whenNarrow">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="Grid.home.homeNarrow TextBlock.whenNarrow">
-        <Setter Property="IsVisible" Value="True" />
-    </Style>
-    <Style Selector="Grid.home.homeNarrow :is(Control).whenWide">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="TextBlock.homeWinRate">
-        <Setter Property="MinWidth" Value="92" />
-        <Setter Property="TextAlignment" Value="Right" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeSubhead}" />
-    </Style>
-    <Style Selector="Grid.home.homeNarrow TextBlock.homeWinRate">
-        <Setter Property="MinWidth" Value="64" />
-    </Style>
-    <Style Selector="TextBlock.homeWinRate.few">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
-    </Style>
-    <!-- The place on a plate: dark on Positive for a win, Negative on Surface2 for a loss -->
-    <Style Selector="Border.homePlate">
-        <Setter Property="Height" Value="24" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Background" Value="{StaticResource Surface2}" />
-        <Setter Property="TextElement.Foreground" Value="{StaticResource Muted}" />
-    </Style>
-    <Style Selector="Border.homePlate.win">
-        <Setter Property="Background" Value="{StaticResource Positive}" />
-        <Setter Property="TextElement.Foreground" Value="{StaticResource Bg}" />
-    </Style>
-    <Style Selector="Border.homePlate.loss">
-        <Setter Property="TextElement.Foreground" Value="{StaticResource Negative}" />
     </Style>
 </Styles>

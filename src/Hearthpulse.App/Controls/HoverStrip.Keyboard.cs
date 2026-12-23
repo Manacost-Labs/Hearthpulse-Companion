@@ -12,7 +12,8 @@ namespace Hearthpulse.App.Controls;
 /// The strip on the keyboard: one Tab stop over the current item, Left / Right / Home / End between the items. An item is
 /// drawn, not an element, so a <see cref="Stop"/> stands in for it: it carries the focus ring, the item's name and its
 /// place in the row, and opens the item's card as the pointer does (Esc puts it away). In a row that opens a page Enter
-/// and Space open it, as a click on the item does.
+/// and Space open it, as a click on the item does. In a list the page sets <c>TabNavigation="None"</c> and brings the focus by
+/// its own arrows (<see cref="ItemStop"/>).
 /// </summary>
 public abstract partial class HoverStrip
 {
@@ -34,6 +35,7 @@ public abstract partial class HoverStrip
     {
         var strip = (HoverStrip)d;
         strip._current = 0;
+        strip.Settle();
         if (strip.ItemCount > 0)
         {
             strip._stop ??= strip.NewStop();
@@ -100,7 +102,31 @@ public abstract partial class HoverStrip
         }
     }
 
-    private void Go(int index)
+    /// <summary>
+    /// The first or the last item, made the current one, for a list that keeps one Tab stop (History): its own arrows bring the
+    /// focus here. Null: nothing drawn.
+    /// </summary>
+    internal FrameworkElement? ItemStop(bool last)
+    {
+        if (ItemCount == 0)
+        {
+            return null;
+        }
+
+        Go(last ? ItemCount - 1 : 0, focus: false);
+        return _stop;
+    }
+
+    /// <summary>In that list: whether <paramref name="key"/> stays with the strip; at its ends the arrows go on past it.</summary>
+    internal bool Keeps(Key key) => key switch
+    {
+        Key.Left => _current > 0,
+        Key.Right => _current < ItemCount - 1,
+        Key.Escape => _hovered >= 0,
+        _ => key is Key.Enter or Key.Space or Key.Home or Key.End,
+    };
+
+    private void Go(int index, bool focus = true)
     {
         if (index == _current || _stop is not { } left)
         {
@@ -113,7 +139,11 @@ public abstract partial class HoverStrip
         SetWords(_stop);
         _stop.Visibility = Visibility.Visible;
         PlaceStop(ActualWidth);
-        _stop.Focus();
+        if (focus)
+        {
+            _stop.Focus();
+        }
+
         left.Visibility = Visibility.Collapsed;
     }
 

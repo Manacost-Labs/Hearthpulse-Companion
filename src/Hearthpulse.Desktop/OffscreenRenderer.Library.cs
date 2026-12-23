@@ -45,6 +45,21 @@ internal static partial class OffscreenRenderer
             uploaded.SiteUrl = string.Empty;
         }
 
+        if (host.Main.Library.Cards.Take(3).ToList() is [{ FileName: { } } sending, { FileName: { } asked } question, var saved])
+        {
+            // An upload under way (the row keeps its buttons in view), the question in a row, a saved game on the profile.
+            sending.SiteWork = SiteWork.Uploading;
+            host.Main.AskSiteUpload(question, asked);
+            var (starred, profile) = (saved.Starred, saved.Profile);
+            saved.Starred = true;
+            saved.SiteUrl = RenderSiteUrl;
+            saved.Profile = new ProfileMarker("\U000F0BE2", ProfileTone.Ok, "hearthpulse.net");
+            await Save(main, Path.Combine(folder, "main-library-states.png"));
+            sending.SiteWork = SiteWork.None;
+            host.Main.Library.Cancel.Execute(question);
+            (saved.Starred, saved.SiteUrl, saved.Profile) = (starred, string.Empty, profile);
+        }
+
         if (view.GetVisualDescendants().OfType<ReplayLibraryView>().FirstOrDefault()?.GetVisualDescendants().OfType<ListBox>()
                 .FirstOrDefault(l => l.Name == "List")?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is { } scroll)
         {

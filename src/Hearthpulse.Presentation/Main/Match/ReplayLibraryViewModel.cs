@@ -1,12 +1,15 @@
 #if HEARTHPULSE_WPF
 using Hearthpulse.App.Infrastructure;
+using Hearthpulse.App.Main.Home;
 #else
 using Hearthpulse.UI.Infrastructure;
+using Hearthpulse.UI.Main.Home;
 #endif
 using System.IO;
 using System.Globalization;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Accounts;
+using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
 
@@ -187,6 +190,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
         get => _cards;
         private set
         {
+            NameDays(value);
             if (Set(ref _cards, value))
             {
                 DismissBatchQuestion();
@@ -216,7 +220,7 @@ public sealed partial class ReplayLibraryViewModel : Observable
 
     /// <summary>
     /// The search box (docs/replay-library.md): cards whose hero or class, opponent, its archetype, caption (mode, format,
-    /// deck) or result hold the text, case ignored; empty shows all. Applies to every tab.
+    /// deck), result or day hold the text, case ignored; empty shows all. Applies to every tab.
     /// </summary>
     public string Search
     {
@@ -485,8 +489,27 @@ public sealed partial class ReplayLibraryViewModel : Observable
         }
 
         var text = search.Trim();
-        return text.Length == 0 || new[] { card.Title, card.Caption, card.ModeText, card.Opponent, card.OpponentArchetype, card.Result, card.When }
-            .Any(field => field.Contains(text, StringComparison.CurrentCultureIgnoreCase));
+        return text.Length == 0 || card.SearchText.Contains(text, StringComparison.CurrentCultureIgnoreCase);
+    }
+
+    /// <summary>The first of each day's games in the list carries the day's heading, over the games listed and no others.</summary>
+    private static void NameDays(IReadOnlyList<LibraryCard> cards)
+    {
+        var days = cards.ToLookup(c => c.Date);
+        for (var i = 0; i < cards.Count; i++)
+        {
+            var date = cards[i].Date;
+            if (i > 0 && cards[i - 1].Date == date)
+            {
+                cards[i].Day = null;
+                continue;
+            }
+
+            var games = days[date].Select(c => c.Record).OfType<GameRecord>().ToList();
+            cards[i].Day = new LibraryDay(
+                date is { } day ? GameWords.DayTitle(day, DateTime.Today) : Loc.T("Library.Day.Unknown"),
+                games.Count > 0 ? GameWords.DaySummary(games) : string.Empty);
+        }
     }
 
     private IReadOnlyList<LibraryCard> Filtered() =>

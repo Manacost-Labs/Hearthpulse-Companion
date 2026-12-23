@@ -88,12 +88,12 @@ public sealed partial class LocBindingTests
             window.Content = view;
             Dispatcher.UIThread.RunJobs();
 
-            // Each page but Home, which opens with its stage, opens with its banner and its look (Theme.axaml): six pages, and the three library pages after
-            // History (Collection, Achievements, Recap). The deck, card and match pages have their own.
+            // Each page but Home, which opens with its stage, and History, which opens with its filters, opens with its banner and its look (Theme.axaml).
+            // The deck, card and match pages have their own.
             var banners = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>()
                 .Where(b => b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Decks.DeckDetailsView>() is null
                     && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Cards.CardPageView>() is null).ToList();
-            Assert.Equal(9, banners.Count);
+            Assert.Equal(8, banners.Count);
             Assert.All(banners, b => Assert.Equal(136, b.MinHeight)); // Graphite's shorter banner (was 200)
             Assert.DoesNotContain(view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.Wave>(), w => w.Classes.Contains("pageRule")
                 && w.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null);

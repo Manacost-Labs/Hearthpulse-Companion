@@ -1,46 +1,69 @@
 <UserControl x:Class="Hearthpulse.App.Main.Pages.HistoryPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:m="clr-namespace:Hearthpulse.App.Main"
-             xmlns:c="clr-namespace:Hearthpulse.App.Controls"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
-             xmlns:s="clr-namespace:Hearthpulse.App.Main.Stats"
-             xmlns:dk="clr-namespace:Hearthpulse.App.Main.Decks"
-             xmlns:mt="clr-namespace:Hearthpulse.App.Main.Match"
-             xmlns:mg="clr-namespace:Hearthpulse.App.Main.Migration"
-             xmlns:cs="clr-namespace:Hearthpulse.Core.Stats;assembly=Hearthpulse.Core">
-    <!-- History: the filter bar and the replay library (Recent, Saved, Imported). Same tree as the Avalonia HistoryPage.axaml. -->
+             xmlns:mt="clr-namespace:Hearthpulse.App.Main.Match">
+    <!-- History (docs/replay-library.md): the mode filter with the search beside it, then the replay library: every game as a
+         row with its table, by day. The list fills the page and scrolls inside. Same tree as the Avalonia HistoryPage.axaml. -->
     <UserControl.Resources>
         <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
     </UserControl.Resources>
-    <!-- Bottom 24: the list fills the page and scrolls inside; no bar lies under the page since 5159f021. -->
-    <Grid Margin="40,0,40,24">
+    <Grid x:Name="Body" Margin="40,0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <Grid>
+        <Grid Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <c:PageBanner x:Name="Banner" Title="{i:Loc Main.Nav.History}" Subtitle="{i:Loc Banner.History.Subtitle}" Margin="0,0,0,24" />
-            <WrapPanel Grid.Row="1" Margin="0,0,0,8">
-            <Border Style="{StaticResource SegmentBar}" ToolTip="{i:Loc Main.History.FilterTip}">
-                <WrapPanel>
-                    <RadioButton x:Name="HistoryAll" Style="{StaticResource Segment}" Content="{i:Loc Main.History.All}" GroupName="Hist" IsChecked="True" Command="{Binding SetHistoryFilter}" CommandParameter="All" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Main.Mode.Battlegrounds}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Battlegrounds" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Main.Mode.Duos}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Duos" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Main.Mode.Ranked}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Ranked" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Main.Mode.Arena}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Arena" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Main.History.Underground}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Underground"
-                                 ToolTip="{i:Loc Main.History.UndergroundTip}" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Main.History.Other}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Other" />
-                </WrapPanel>
-            </Border>
+            <!-- The first choice's text stands on the page's column, its plate 12 outside -->
+            <WrapPanel Margin="-12,0,8,0" VerticalAlignment="Top" Background="Transparent" ToolTip="{i:Loc Main.History.FilterTip}">
+                <RadioButton x:Name="HistoryAll" Style="{StaticResource QuietSegment}" Content="{i:Loc Main.History.All}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="All" IsChecked="True" />
+                <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Main.Mode.Battlegrounds}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Battlegrounds" />
+                <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Main.Mode.Duos}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Duos" />
+                <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Main.Mode.Ranked}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Ranked" />
+                <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Main.Mode.Arena}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Arena" />
+                <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Main.History.Underground}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Underground"
+                             ToolTip="{i:Loc Main.History.UndergroundTip}" />
+                <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Main.History.Other}" GroupName="Hist" Command="{Binding SetHistoryFilter}" CommandParameter="Other" />
             </WrapPanel>
+            <!-- Over every tab of the library -->
+            <Grid DataContext="{Binding Library}">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Grid.Column" Value="1" />
+                        <Setter Property="Width" Value="240" />
+                        <Setter Property="VerticalAlignment" Value="Top" />
+                        <Style.Triggers>
+                            <Trigger Property="i:PageWidth.IsNarrow" Value="True">
+                                <Setter Property="Width" Value="160" />
+                            </Trigger>
+                            <Trigger Property="i:PageWidth.IsSmall" Value="True">
+                                <Setter Property="Grid.Column" Value="0" />
+                                <Setter Property="Grid.ColumnSpan" Value="2" />
+                                <Setter Property="Grid.Row" Value="1" />
+                                <Setter Property="Width" Value="NaN" />
+                                <Setter Property="Margin" Value="0,8,0,4" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Height="32" VerticalContentAlignment="Center" Padding="32,0,32,0" Tag="{i:Loc Library.Search.Placeholder}" ToolTip="{i:Loc Library.Search.Tip}"
+                         AutomationProperties.Name="{i:Loc Library.Search.Name}" PreviewKeyDown="OnSearchKey" />
+                <TextBlock Text="&#xF0349;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Margin="12,0,0,0"
+                           HorizontalAlignment="Left" IsHitTestVisible="False" />
+                <Button Style="{StaticResource IconButton}" Content="&#xF0156;" Width="26" Height="26" FontSize="{StaticResource FontSizeLead}" Focusable="False" HorizontalAlignment="Right"
+                        Margin="0,0,4,0" Click="OnClearSearchText" ToolTip="{i:Loc Library.Search.ClearTip}"
+                        AutomationProperties.Name="{i:Loc Library.Search.ClearTip}" Visibility="{Binding Search, Converter={StaticResource Vis}}" />
+            </Grid>
         </Grid>
-        <!-- Tabs Recent / Saved / Imported, status, game cards (Main/Match/ReplayLibraryView) -->
+        <!-- Tabs Recent / Saved / Imported, the result filter, status, the games (Main/Match/ReplayLibraryView) -->
         <mt:ReplayLibraryView x:Name="LibraryView" Grid.Row="1" DataContext="{Binding Library}" />
     </Grid>
 </UserControl>

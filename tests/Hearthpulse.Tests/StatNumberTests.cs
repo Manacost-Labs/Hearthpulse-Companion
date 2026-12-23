@@ -54,18 +54,6 @@ public sealed class StatNumberTests
         Assert.Equal("Brann, 1234567/2147483647", In(Loc.English, "en-US", () => token.Spoken));
     }
 
-    /// <summary>The replay library's final board writes its badges by the same rule.</summary>
-    [Theory]
-    [InlineData(1_383, "1.4k", "1,4к")]
-    [InlineData(1_950, "2k", "2к")]
-    [InlineData(int.MaxValue, "2.1B", "2,1Б")]
-    public void The_library_board_uses_the_same_rule(int value, string english, string russian)
-    {
-        var minion = new Hearthpulse.UI.Main.Match.LibraryMinion("m", "s", false, false, false, "tip", value, 1);
-        Assert.Equal(english, In(Loc.English, "en-US", () => minion.Attack));
-        Assert.Equal(russian, In(Loc.Russian, "ru-RU", () => minion.Attack));
-    }
-
     private static T In<T>(string language, string culture, Func<T> read)
     {
         var (before, beforeCulture) = (Loc.Instance.Language, CultureInfo.CurrentCulture);

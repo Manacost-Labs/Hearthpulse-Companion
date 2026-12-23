@@ -163,7 +163,7 @@ public sealed class MainNavigationContractTests
 
             Assert.NotNull(((Style)window.FindResource("BareRow")).Setters.OfType<Setter>().Single(s => s.Property == FrameworkElement.FocusVisualStyleProperty).Value);
             var library = window.PageHistory.LibraryView;
-            Assert.NotNull(((Style)library.Resources["CardButton"]).Setters.OfType<Setter>().Single(s => s.Property == FrameworkElement.FocusVisualStyleProperty).Value);
+            Assert.NotNull(((Style)library.FindResource("CardButton")).Setters.OfType<Setter>().Single(s => s.Property == FrameworkElement.FocusVisualStyleProperty).Value);
         }
         finally
         {
@@ -234,7 +234,7 @@ public sealed class MainNavigationContractTests
     });
 
     /// <summary>
-    /// Review m3: History is one Tab stop; Up and Down move from game to game, Right goes on to the game's own buttons,
+    /// Review m3: History is one Tab stop; Up and Down move from game to game, Right goes on along its table and its buttons,
     /// Left goes back and Esc returns to the game; Delete asks first. The Avalonia twin is in LocBindingTests.Keyboard.
     /// </summary>
     [Fact]
@@ -251,6 +251,8 @@ public sealed class MainNavigationContractTests
             var cards = Enumerable.Range(1, 3)
                 .Select(i => new Hearthpulse.App.Main.Match.LibraryCard(Core.Replay.ReplayShelf.Imported, $"{i}.hpr", $"key{i}", battlegrounds: false) { Title = "Game " + i })
                 .ToList();
+            cards[1].SetTable(() => new Hearthpulse.App.Main.Home.HomeTable([.. new[] { "Murloc", "Imp" }.Select(n =>
+                new Hearthpulse.App.Main.Home.StripMinion(new Core.Battlegrounds.MinionFace("BG_" + n, 1, 1, false), n, n))], [], string.Empty, string.Empty));
             var list = (System.Windows.Controls.ListBox)library.FindName("List");
             list.ItemsSource = cards;
             Pump();
@@ -264,7 +266,7 @@ public sealed class MainNavigationContractTests
             string Stop()
             {
                 var focused = Focused() as FrameworkElement;
-                return focused?.DataContext is Hearthpulse.App.Main.Match.LibraryCard card && focused is System.Windows.Controls.Button
+                return focused?.DataContext is Hearthpulse.App.Main.Match.LibraryCard card
                     ? $"{cards.IndexOf(card)}:{(games.Contains(focused) ? "game" : System.Windows.Automation.AutomationProperties.GetName(focused))}"
                     : "out";
             }
@@ -287,10 +289,24 @@ public sealed class MainNavigationContractTests
             Assert.Equal(["1:game", "2:game", "2:game", "1:game"],
                 new[] { Key(System.Windows.Input.Key.Down), Key(System.Windows.Input.Key.Down), Key(System.Windows.Input.Key.Down), Key(System.Windows.Input.Key.Up) });
 
+            // The table comes between the game and its buttons. Inside it the arrows are its own (HomeKeyboardTests walks them).
+            Assert.Equal("1:Murloc", Key(System.Windows.Input.Key.Right));
+            Assert.False(library.ListKey((FrameworkElement)Focused(), System.Windows.Input.Key.Right, System.Windows.Input.ModifierKeys.None));
+            Assert.Equal("1:game", Key(System.Windows.Input.Key.Left));
+            FocusOn((UIElement)Descendants((DependencyObject)list.ItemContainerGenerator.ContainerFromItem(cards[1])).OfType<System.Windows.Controls.Button>().ElementAt(1));
+            Assert.Equal(["1:Imp", "1:" + cards[1].StarTip, "1:Imp"],
+                new[] { Key(System.Windows.Input.Key.Left), Key(System.Windows.Input.Key.Right), Key(System.Windows.Input.Key.Left) });
+            // The token's card is open only where the window really has the keyboard, and then takes the first Esc.
+            if (Key(System.Windows.Input.Key.Escape) != "1:game")
+            {
+                Assert.Equal("1:game", Key(System.Windows.Input.Key.Escape));
+            }
+
             // One Tab stop: Tab leaves the list after its first stop, and in a game only the game itself is a stop.
             Assert.Equal(System.Windows.Input.KeyboardNavigationMode.Once, System.Windows.Input.KeyboardNavigation.GetTabNavigation(list));
             Assert.All(cards, c => Assert.Equal([GameOf(list, c)],
                 Descendants((DependencyObject)list.ItemContainerGenerator.ContainerFromItem(c)).OfType<System.Windows.Controls.Button>().Where(b => b.IsTabStop)));
+            Assert.All(Descendants(list).OfType<Hearthpulse.App.Controls.HoverStrip>(), s => Assert.Equal(System.Windows.Input.KeyboardNavigationMode.None, System.Windows.Input.KeyboardNavigation.GetTabNavigation(s)));
 
             // Delete asks first with the focus on "No"; Esc takes the question back.
             FocusOn(games[2]);
@@ -360,10 +376,16 @@ public sealed class MainNavigationContractTests
 
     private static void Press(UIElement target, System.Windows.Input.Key key)
     {
-        target.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(target), 0, key)
+        foreach (var step in new[] { System.Windows.Input.Keyboard.PreviewKeyDownEvent, System.Windows.Input.Keyboard.KeyDownEvent })
         {
-            RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent,
-        });
+            var press = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(target), 0, key) { RoutedEvent = step };
+            target.RaiseEvent(press);
+            if (press.Handled)
+            {
+                break;
+            }
+        }
+
         Pump();
     }
 

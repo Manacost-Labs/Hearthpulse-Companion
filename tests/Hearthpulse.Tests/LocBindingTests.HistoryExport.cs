@@ -37,12 +37,12 @@ public sealed partial class LocBindingTests
             Assert.True(button.IsEffectivelyEnabled);
             Assert.True(ToolTip.GetShowOnDisabled(button));
             Assert.Equal(Loc.T("Library.Export.Tip"), ToolTip.GetTip(button));
-            Assert.Contains(button.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Export to CSV");
+            Assert.Equal("Export to CSV", Avalonia.Automation.AutomationProperties.GetName(button));
 
             Loc.Instance.SetLanguage(Loc.Russian);
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            Assert.Contains(button.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Экспорт в CSV");
+            Assert.Equal("Экспорт в CSV", Avalonia.Automation.AutomationProperties.GetName(button));
             Assert.Equal("Сохранить все игры выбранного режима таблицей для Excel или Google Таблиц. Имён игроков в файле нет.", ToolTip.GetTip(button));
             var end = button.TranslatePoint(new Point(button.Bounds.Width, 0), view)!.Value.X;
             var start = button.TranslatePoint(new Point(0, 0), view)!.Value.X;
@@ -50,21 +50,21 @@ public sealed partial class LocBindingTests
 
             // d2: the folder, Export and Import stand at the right of the tabs, as in WPF; the last one ends at the
             // row's right edge. Too narrow for both, they take a line of their own under the tabs; wide, the tabs' line.
-            var head = view.GetVisualDescendants().OfType<TabRowPanel>().Single();
-            var tabs = head.Children[0];
+            var head = view.GetVisualDescendants().OfType<Grid>().Single(g => g.Classes.Contains("libraryHead"));
+            var tabs = head.Children.OfType<WrapPanel>().Single();
             var import = head.GetVisualDescendants().OfType<Button>().Single(b => ReferenceEquals(b.Command, model.Library.Import));
-            foreach (var width in new[] { 676.0, 1100.0 })
+            foreach (var width in new[] { 420.0, 1100.0 })
             {
                 window.Width = width;
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
                 var exportBox = new Rect(button.TranslatePoint(default, head)!.Value, button.Bounds.Size);
                 Assert.Equal(head.Bounds.Width, import.TranslatePoint(new Point(import.Bounds.Width, 0), head)!.Value.X, 1.0);
-                Assert.True(head.Wrapped ? exportBox.Y >= tabs.Bounds.Bottom : exportBox.X >= tabs.Bounds.Right + head.Gap - 0.5,
-                    $"At {width}: Export at {exportBox}, the tabs end at {tabs.Bounds.Right:0} (wrapped: {head.Wrapped})");
+                Assert.True(width < 520 ? exportBox.Y >= tabs.Bounds.Bottom : exportBox.X >= tabs.Bounds.Right && exportBox.Y < tabs.Bounds.Bottom,
+                    $"At {width}: Export at {exportBox}, the tabs are {tabs.Bounds}");
             }
-
-            Assert.False(head.Wrapped);
         }
         finally
         {

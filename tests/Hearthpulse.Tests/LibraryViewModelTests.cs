@@ -5,7 +5,9 @@ using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
 using Hearthpulse.UI.Main;
+using Hearthpulse.UI.Main.Home;
 using Hearthpulse.UI.Main.Match;
+using Hearthpulse.UI.Overlay;
 
 namespace Hearthpulse.Tests;
 
@@ -90,26 +92,6 @@ public sealed class LibraryViewModelTests : IDisposable
         return path;
     }
 
-    [Theory]
-    [InlineData(34, "34")]
-    [InlineData(999, "999")]
-    [InlineData(1373, "1.4k")]
-    [InlineData(12345, "12k")]
-    [InlineData(12500, "13k")]
-    public void A_board_stat_badge_shortens_from_a_thousand_and_never_cuts(int value, string shown)
-    {
-        var culture = System.Globalization.CultureInfo.CurrentCulture;
-        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
-        try
-        {
-            Assert.Equal(shown, new LibraryMinion("m", $"{value}/1", false, false, false, "tip", value, 1).Attack);
-        }
-        finally
-        {
-            System.Globalization.CultureInfo.CurrentCulture = culture;
-        }
-    }
-
     [Fact]
     public async Task History_keeps_the_saved_board_when_the_replay_is_gone()
     {
@@ -119,13 +101,13 @@ public sealed class LibraryViewModelTests : IDisposable
         var card = Assert.Single(vm.Library.Cards, c => c.HistoryKey == game.Key);
 
         Assert.True(card.NoReplay);
-        Assert.Equal(7, card.Board.Count);
-        var first = card.Board[0];
+        Assert.Equal(7, card.Table.Minions.Count);
+        var first = card.Table.Minions[0];
         Assert.Equal((46, 52), (first.Face.Attack, first.Face.Health));
         Assert.True(first.Face.Has(FaceMarks.Taunt | FaceMarks.DivineShield));
-        Assert.Contains("46/52", first.Tooltip, StringComparison.Ordinal);
-        Assert.True(card.Board[5].Face.Golden);
-        Assert.True(card.Board[5].Face.Has(FaceMarks.Venomous));
+        Assert.Contains("46/52", first.Tip, StringComparison.Ordinal);
+        Assert.True(card.Table.Minions[5].Face.Golden);
+        Assert.True(card.Table.Minions[5].Face.Has(FaceMarks.Venomous));
     }
 
     [Fact]
@@ -139,16 +121,14 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.Equal("20261028090000|me#1|GT_BATTLEGROUNDS", bg.HistoryKey);
         Assert.True(bg.HasReplay);
         Assert.False(bg.Starred);
-        Assert.Equal(3, bg.Chips.Count);
-        Assert.Equal("+1", bg.ChipsMore);
-        var minion = Assert.Single(bg.Board);
-        Assert.Equal("5/7", minion.Stats);
-        Assert.True(minion.Golden && minion.Taunt && minion.DivineShield);
+        var minion = Assert.Single(bg.Table.Minions);
+        Assert.Equal((5, 7, true), (minion.Face.Attack, minion.Face.Health, minion.Face.Golden));
         Assert.Equal(
             FaceMarks.Taunt | FaceMarks.DivineShield | FaceMarks.Reborn | FaceMarks.Windfury | FaceMarks.Poisonous | FaceMarks.Stealth,
             minion.Face.Marks);
         Assert.Equal("+32", bg.Rating);
-        Assert.Contains(Loc.F("Library.Minutes", 18), bg.When, StringComparison.Ordinal);
+        Assert.Equal(("2", string.Empty, true), (bg.Place, bg.ResultGlyph, bg.Won));
+        Assert.Equal($"{bg.Caption}, {bg.Time}", bg.CaptionNarrow);
 
         // A game without a replay file: the card opens, but there is nothing to star or share.
         var ranked = vm.Library.Cards.Single(c => !c.IsBattlegrounds);
@@ -159,13 +139,45 @@ public sealed class LibraryViewModelTests : IDisposable
         Assert.DoesNotContain("#4321", ranked.OpponentTip, StringComparison.Ordinal);
         Assert.DoesNotContain("Rival", ranked.Opponent + ranked.Caption + ranked.Title, StringComparison.Ordinal);
         Assert.Equal(Loc.F("Main.Game.Vs", Hearthpulse.UI.Overlay.OverlayViewModel.ClassName("WARRIOR")), ranked.Opponent);
-        // Graphite's opponent column: the class alone beside its portrait, the "vs" text stays for the tooltip and the search
-        Assert.Equal(Hearthpulse.UI.Overlay.OverlayViewModel.ClassName("WARRIOR"), ranked.OpponentName);
+        // No place: a check, a cross or a dash on the plate instead.
+        Assert.Equal((string.Empty, "\U000F012C"), (ranked.Place, ranked.ResultGlyph));
+        Assert.Contains(ranked.Opponent, ranked.Caption.Replace('\u00A0', ' '), StringComparison.Ordinal);
+    }
+
+    /// <summary>A row of an older game holds its minions without their marks; the replay's header has them.</summary>
+    [Fact]
+    public async Task The_replays_board_brings_the_marks_an_older_row_does_not_hold()
+    {
+        var game = new DateTime(2026, 10, 28, 12, 30, 0);
+        _history.Add(new GameRecord
+        {
+            Key = "20261028123000|me#1|GT_BATTLEGROUNDS",
+            StartedAt = game,
+            EndedAt = game.AddMinutes(18),
+            Mode = "Battlegrounds",
+            PlayerName = "Me#1234",
+            HeroCardId = "TB_BaconShop_HERO_50",
+            Placement = 2,
+            Replay = _bgReplay,
+            FinalBoard = """[{"id":"BG21_001","atk":5,"hp":7,"gold":true}]""",
+        });
+
+        var vm = await Open();
+        var card = vm.Library.Cards.Single(c => c.HistoryKey == "20261028123000|me#1|GT_BATTLEGROUNDS");
+
+        Assert.Contains(TokenPart.ShieldBubble, TokenGeometry.PartsOf(Assert.Single(card.Table.Minions).Face));
+
+        vm.Library.ToggleStar.Execute(card);
+        vm.Library.SetTab.Execute("Saved");
+        await vm.LibraryIdleAsync();
+        var saved = Assert.Single(vm.Library.Cards);
+        Assert.Equal(card.HistoryKey, saved.HistoryKey);
+        Assert.Contains(TokenPart.ShieldBubble, TokenGeometry.PartsOf(Assert.Single(saved.Table.Minions).Face));
     }
 
     /// <summary>
-    /// A plain Battlegrounds card's caption is the tier and the turns (the mode word went: it cut the turns off), and
-    /// the search still finds the card by its mode.
+    /// A plain Battlegrounds card's caption is the turns, the tier and the length (the board and the place say the mode),
+    /// and the search still finds the card by its mode.
     /// </summary>
     [Fact]
     public async Task A_battlegrounds_caption_leaves_out_the_mode_and_the_search_still_finds_it()
@@ -173,14 +185,14 @@ public sealed class LibraryViewModelTests : IDisposable
         var vm = await Open();
         var bg = vm.Library.Cards.Single(c => c.IsBattlegrounds);
 
-        Assert.Equal(Loc.P("Main.Game.BgDetail", 14, 6), bg.Caption);
+        Assert.Equal(string.Join(", ", Loc.P("Main.Game.Turns", 14), Loc.F("Match.Bg.Card.Tier", 6), Loc.F("Library.Minutes", 18)).Replace('\u00A0', ' '), bg.Caption.Replace('\u00A0', ' '));
         vm.Library.Search = Loc.T("Main.Mode.Battlegrounds");
         Assert.Same(bg, Assert.Single(vm.Library.Cards));
     }
 
     /// <summary>
-    /// A Constructed caption ends with the rank, so a narrow row trims the rank before the turns; the search still finds
-    /// the card by its rank.
+    /// A Constructed caption ends with the rank, so a caption too long for its row loses the rank before the turns; the
+    /// search still finds the card by its rank.
     /// </summary>
     [Fact]
     public async Task A_constructed_caption_puts_the_turns_before_the_rank()
@@ -204,7 +216,9 @@ public sealed class LibraryViewModelTests : IDisposable
 
         var turns = Loc.P("Main.Game.Turns", 12);
         var rank = Hearthpulse.Core.Memory.RankInfo.Localize("Platinum 4")!;
-        Assert.EndsWith($"{turns} · {rank}", card.Caption, StringComparison.Ordinal);
+        var caption = card.Caption.Replace('\u00A0', ' ');
+        Assert.EndsWith(", " + rank, caption, StringComparison.Ordinal);
+        Assert.True(caption.IndexOf(turns, StringComparison.Ordinal) is > 0 and var at && at < caption.Length - rank.Length, caption);
         vm.Library.Search = rank;
         Assert.Same(card, Assert.Single(vm.Library.Cards));
     }
@@ -228,69 +242,83 @@ public sealed class LibraryViewModelTests : IDisposable
         var vm = await Open();
 
         var named = vm.Library.Cards.Single(c => c.HistoryKey == "20261028160000|me#1|GT_RANKED");
-        Assert.DoesNotContain(Class("PRIEST"), named.Caption.Split(" · "));
+        Assert.DoesNotContain(Class("PRIEST"), named.Caption.Split(", "));
         var other = vm.Library.Cards.Single(c => c.HistoryKey == "20261028170000|me#1|GT_RANKED");
-        Assert.StartsWith(Class("ROGUE") + " · ", other.Caption, StringComparison.Ordinal);
+        Assert.StartsWith(Class("ROGUE") + ", ", other.Caption, StringComparison.Ordinal);
     }
 
-    /// <summary>
-    /// The header's parts reach the view in one notification (the summary), not one per part; chips past 3 go into "+N"
-    /// with the rest in its tooltip.
-    /// </summary>
+    /// <summary>A list of hundreds shows a dozen: a row's table is made when the row first asks for it, once.</summary>
     [Fact]
-    public void A_card_gets_its_summary_in_one_notification()
+    public void A_table_is_made_when_its_row_is_shown()
     {
-        var card = new LibraryCard(ReplayShelf.Recent, "a.hpr", "key", battlegrounds: true);
+        var card = new LibraryCard(ReplayShelf.Recent, "a.hpr", "key", battlegrounds: true) { Title = "Hero" };
+        Assert.Same(HomeTable.Empty, card.Table);
         var raised = new List<string?>();
         card.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
-        LibraryChip Chip(string id) => new(id, "Name " + id);
+        var made = 0;
 
-        card.SetSummary([Chip("a"), Chip("b"), Chip("c"), Chip("d"), Chip("e")], [new LibraryMinion("m", "136/63", false, false, false, "tip")]);
+        card.SetTable(() =>
+        {
+            made++;
+            return new HomeTable([], [], string.Empty, "Not saved");
+        });
 
-        Assert.Equal([nameof(LibraryCard.Summary)], raised);
-        Assert.Equal(3, card.Summary.Chips.Count);
-        Assert.Equal(("+2", "Name d, Name e"), (card.Summary.ChipsMore, card.Summary.ChipsMoreTip));
-        Assert.Equal("136/63", Assert.Single(card.Board).Stats);
+        Assert.Equal((0, true), (made, raised.Contains(nameof(LibraryCard.Table))));
+        Assert.Equal("Not saved", card.Table.Missing);
+        Assert.Same(card.Table, card.Table);
+        Assert.Equal(1, made);
     }
 
     /// <summary>
-    /// The final board never cuts a minion at the edge. In the views it has a line of its own (about 488 px at the minimum
-    /// window, all seven take 371), so "+N" only guards a narrower room: four whole minions and "+3" in about 289, only
-    /// "+7" whose tooltip names them, one per line, in about 69.
+    /// The list's columns leave the played cards out: they are read after the rows are up, six of them in the order they
+    /// were first played. A game that kept none says so.
     /// </summary>
     [Fact]
-    public void A_board_that_does_not_fit_shows_whole_minions_and_plus_n_for_the_rest()
+    public async Task A_constructed_row_shows_the_cards_the_player_played()
     {
-        var board = Enumerable.Range(1, 7).Select(i => new LibraryMinion("m" + i, $"{i}/{i}", false, false, false, $"Minion {i} · {i}/{i}")).ToList();
-        var summary = LibrarySummary.Of([], board);
-
-        var wide = summary.BoardAt(371);
-        Assert.Equal(7, wide.Shown.Count);
-        Assert.Equal((string.Empty, string.Empty), (wide.More, wide.MoreTip));
-
-        foreach (var room in new[] { 289.0, 299 })
+        var start = new DateTime(2026, 10, 28, 15, 0, 0);
+        _history.Add(new GameRecord
         {
-            var fitted = summary.BoardAt(room);
-            Assert.Equal(4, fitted.Shown.Count);
-            Assert.Equal("+3", fitted.More);
-        }
+            Key = "20261028150000|me#1|GT_RANKED", StartedAt = start, EndedAt = start.AddMinutes(9), Mode = "Ranked", PlayerName = "Me#1234", PlayerClass = "MAGE",
+            Result = "Win", Turns = 9, CardsPlayed = GameCards.TurnsJson([.. Enumerable.Range(1, 8).Select(i => new CardTurn($"T{i}", i))]),
+        });
+        var cards = Core.Cards.CardDb.Parse("enUS", new MemoryStream(System.Text.Encoding.UTF8.GetBytes("[" + string.Join(',', Enumerable.Range(1, 8).Select(i => $$"""{"id":"T{{i}}","dbfId":{{i}},"name":"Card {{i}}","cost":{{i}},"type":"SPELL","set":"CORE","collectible":true}""")) + "]")));
+        var vm = new MainViewModel(_history, new AppSettings(), TestDataFolder.App) { LibraryFiles = _files };
+        vm.SetCards(cards);
+        await vm.RefreshAsync();
+        await vm.LibraryIdleAsync();
 
-        var narrow = summary.BoardAt(69);
-        Assert.Empty(narrow.Shown);
-        Assert.Equal("+7", narrow.More);
-        Assert.Equal(string.Join("\n", board.Select(m => m.Tooltip)), narrow.MoreTip);
-        Assert.Same(narrow, summary.BoardAt(79));
-        // Whole minions and the pill always fit the room they were given.
-        foreach (var width in new[] { 0.0, 20, 60, 135, 200, 314, 315, 400 })
+        var table = vm.Library.Cards.Single(c => c.HistoryKey == "20261028150000|me#1|GT_RANKED").Table;
+        Assert.Equal(["Card 1", "Card 2", "Card 3", "Card 4", "Card 5", "Card 6"], table.Cards.Select(c => c.Name));
+        Assert.Equal("+2", table.More);
+        var without = vm.Library.Cards.Single(c => c.HistoryKey == "20261028100000|me#1|GT_RANKED").Table;
+        Assert.Equal((false, Loc.T("Main.Home.NoCards")), (without.HasCards, without.Missing));
+    }
+
+    /// <summary>The first listed game of a day carries its heading, which counts the games the list shows, not the day's all.</summary>
+    [Fact]
+    public async Task A_days_heading_stands_on_its_first_listed_game()
+    {
+        var earlier = new DateTime(2026, 10, 27, 20, 0, 0);
+        _history.Add(new GameRecord
         {
-            var shown = LibrarySummary.BoardFits(width, board.Count);
-            var used = (shown * LibrarySummary.MinionRoom) + (shown < board.Count ? LibrarySummary.MoreRoom : 0);
-            Assert.True(shown == 0 || used <= width, $"{width}: {shown} shown take {used}");
-        }
+            Key = "20261027200000|me#1|GT_RANKED", StartedAt = earlier, EndedAt = earlier.AddMinutes(9), Mode = "Ranked", PlayerName = "Me#1234", PlayerClass = "MAGE", Result = "Loss", Turns = 9,
+        });
+        var vm = await Open();
 
-        // A resize that fits as many minions keeps the same object: the view does not rebuild the board.
-        Assert.Same(narrow, summary.BoardAt(88));
-        Assert.Empty(LibrarySummary.Empty.BoardAt(300).Shown);
+        Assert.Equal([true, false, true], vm.Library.Cards.Select(c => c.HasDay));
+        var day = vm.Library.Cards[0].Day!;
+        Assert.Equal(GameWords.DayTitle(new DateTime(2026, 10, 28), DateTime.Today), day.Title);
+        Assert.Equal(string.Join(", ", Loc.P("Stats.Games", 2), "1–0", Loc.F("Main.Home.Day.AvgPlace", 2.0)), day.Summary);
+
+        // Only the older game of the day passes: the heading comes down to it, about it alone.
+        vm.Library.Search = Loc.T("Main.Mode.Battlegrounds");
+        var bg = Assert.Single(vm.Library.Cards);
+        Assert.Equal((day.Title, string.Join(", ", Loc.P("Stats.Games", 1), Loc.F("Main.Home.Day.AvgPlace", 2.0))), (bg.Day!.Title, bg.Day.Summary));
+
+        // The search looks in the heading too.
+        vm.Library.Search = GameWords.DayTitle(earlier.Date, DateTime.Today);
+        Assert.Equal("20261027200000|me#1|GT_RANKED", Assert.Single(vm.Library.Cards).HistoryKey);
     }
 
     [Fact]

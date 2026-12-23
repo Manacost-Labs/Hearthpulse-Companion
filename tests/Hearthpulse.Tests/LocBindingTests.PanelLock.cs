@@ -89,7 +89,7 @@ public sealed partial class LocBindingTests
             Assert.True(Part<TextBlock>(timer, "UnlockLabel").IsEffectivelyVisible);
             Assert.Equal("Unlock panels", Part<TextBlock>(timer, "UnlockLabel").Text);
             var lockSpot = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), view)!.Value;
-            var lockCorner = button.TranslatePoint(default, view)!.Value;
+            var lockCorner = Corner(button);
             Assert.True(view.IsInteractiveAt(lockSpot));
             Assert.True(view.UpdateDragArm(lockSpot, controlDown: true));
             Assert.True(timer.OffersLock);
@@ -119,7 +119,7 @@ public sealed partial class LocBindingTests
             Assert.False(Part<TextBlock>(timer, "UnlockLabel").IsEffectivelyVisible);
             Assert.Equal("Lock panels", Part<TextBlock>(timer, "LockLabel").Text);
             // The button stays where it was pressed: the tag and tools appear beside it, so a second click is not a drag.
-            var moved = button.TranslatePoint(default, view)!.Value - lockCorner;
+            var moved = Corner(button) - lockCorner;
             Assert.True(Math.Abs(moved.X) < 0.5 && Math.Abs(moved.Y) < 0.5, moved.ToString());
 
             // The Discover row stays the game's however long the pointer rests on it; Ctrl still moves it.
@@ -157,6 +157,10 @@ public sealed partial class LocBindingTests
             Settle();
             Assert.False(timer.OffersLock);
             Assert.False(button.IsEffectivelyVisible);
+
+            // Where the layout puts it: the press shrinks the button to 98 % about its centre for a moment, and a slow run caught
+            // it on the way back.
+            Point Corner(Button lockButton) => lockButton.GetVisualParent()!.TranslatePoint(lockButton.Bounds.Position, view)!.Value;
 
             Point Inside(MovablePanel panel) => panel.TranslatePoint(new Point(10, 10), view)!.Value;
         }

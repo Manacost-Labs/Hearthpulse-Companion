@@ -69,7 +69,7 @@ Two things for players who stream (plan 3.3, `TASK-2026-11-02-streamers`), in Se
 - **Linux:** X11 — *Window Capture (Xcomposite)*, by title as on Windows. Wayland — the window is picked in the
   desktop portal's dialog each time OBS starts (an OBS / portal limit).
 - **macOS:** *macOS Screen Capture* → *Window*; *Always on top* works.
-- **Scaling:** windows are in DIP and OBS captures pixels: at 150 % the 276-DIP deck window is a 402-px source.
+- **Scaling:** windows are in DIP and OBS captures pixels: at 150 % the 276-DIP deck window is a 414-px source.
 
 ## Twitch extension
 

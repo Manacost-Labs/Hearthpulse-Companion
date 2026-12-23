@@ -153,7 +153,7 @@ Buttons are rounded rectangles (r8), never stretched ovals; icon buttons stay ci
 - `ManaCost` - every card cost badge: Hearthstone's mana gem `Assets/mana-gem.png` (`Resource` in App,
   `AvaloniaResource` in UI) with `Text` as a white digit in a thick dark outline, as in the game; empty `Text` = the gem alone (Match page
   mana pill). Set only `Width`/`Height` (gem fills the smaller side, digit scales with it); no Border, CornerRadius or
-  FontSize around it. Overlay deck rows style it with `CostChip` (WPF) / `c|ManaCost.cost` (Avalonia). The chart axis
+  FontSize around it. The overlay's `CardRow` draws it itself; other overlay rows size it with `c|ManaCost.cost` (Avalonia). The chart axis
   tokens in `CardPoolPanel` (cost/attack/health in the stat's colour) are chart markers, not cost badges, and stay
   `Path`s. The PNG is Blizzard's gem, cut from the HearthstoneJSON render of Wisp (cost 0) by
   `tools/mana/extract_mana_gem.py` (colour mask + convex hull, the "0" inpainted; it writes both copies). The game

@@ -75,6 +75,11 @@ Partial current output is kept for diagnosis.
 `HEARTHPULSE_RENDER_ONLY=sourcecapture` renders `main-source-data` (Settings Data, the sending status under the game
 records switch). Use a scratch profile with a synthetic HTTPS PoolEndpoint. Render mode never starts the source
 delivery loop.
+`HEARTHPULSE_RENDER_ONLY=decklooks` (`DevRender.DeckLooks.cs` / `OffscreenRenderer.DeckLooks.cs`, `DeckLooksScene`) renders
+the card lists in each look: `deck-<list|tiles|capsules>`, `-4x3`, `-4x3-s14` (the longest names, overlay 1.4), `-hover`,
+`-arena`, and `deck-capsules-secret`. `HEARTHPULSE_RENDER_BOARD=<picture>` lays every overlay frame on that picture of the
+game instead of the plain stand-in: use a light board for anything without a panel behind it. Such a picture is client
+art: it and the frames stay in the task folder.
 `HEARTHPULSE_RENDER_ONLY=mystats` checks the full-length statistics scenes separately.
 `HEARTHPULSE_RENDER_ONLY=decks` renders `main-standard-full` (the Standard page whole, its "Your decks" rows) and the
 deck page scenes (`main-deck`, `-full`, `-versions*`, `-hover`, `-filtered`; Avalonia also `-compact`), WPF at

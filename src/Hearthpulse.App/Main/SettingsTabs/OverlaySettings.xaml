@@ -142,7 +142,7 @@
                         <!-- The board under the panel: a card's art, so the panel's opacity shows; the panel at the overlay's size
                              with 10 around it at 100 %, cut at the box's edge like a panel at the screen's edge when larger. The
                              tall host measures the panel whole, so its list is never squeezed into a half row. -->
-                        <Border x:Name="OverlayPreviewBox" Height="264" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Background="{StaticResource Surface4}"
+                        <Border x:Name="OverlayPreviewBox" Height="328" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Background="{StaticResource Surface4}"
                                 i:CardArt.Splash="CS2_032" AutomationProperties.Name="{i:Loc Settings.Overlay.Preview}">
                             <Grid Height="1000" VerticalAlignment="Top">
                                 <o:DeckPanel x:Name="OverlayPreviewPanel" DataContext="{Binding DataContext.OverlayPreviewModel, RelativeSource={RelativeSource AncestorType=UserControl}}"

@@ -87,6 +87,21 @@ public sealed class CardRowLayoutTests
         }
     }
 
+    [Theory]
+    [InlineData(DeckStyle.List, 34)]
+    [InlineData(DeckStyle.Tiles, 34)]
+    [InlineData(DeckStyle.Capsules, 40)]
+    [InlineData(DeckStyle.Tiles, 20)]
+    public void The_rows_own_number_keeps_off_the_name_and_the_copies(DeckStyle look, double height)
+    {
+        const double Note = 30;
+        var plan = CardRowLayout.Plan(look, true, 218, height, 10, Note, look == DeckStyle.Tiles);
+        var pad = look == DeckStyle.List ? 0 : CardRowLayout.NotePad;
+
+        Assert.True(plan.NoteRight + pad <= plan.Count.X, $"{plan}");
+        Assert.True(plan.NameX + plan.NameWidth <= plan.NoteRight - Note - pad, $"{plan}");
+    }
+
     [Fact]
     public void The_list_is_the_look_until_the_player_picks_another()
     {

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Threading;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Arena;
 using Hearthpulse.Core.Tracking;
@@ -67,7 +68,10 @@ internal static partial class OffscreenRenderer
             host.Overlay.Update(game, host.Cards, settings, null);
             overlay.Width = 1920;
             overlayView.Fit(1920, 1080);
-            overlayView.UpdateLayout();
+
+            // Coming from 4:3 the rows leave the place of End Turn a pass later: the card opens beside the row where it comes to rest
+            await Task.Delay(250);
+            Dispatcher.UIThread.RunJobs();
             CardRow? row = null;
             if (overlayView.ShowPreviewFor(e => under(e) && ((row = e as CardRow) is null || (row.Lit = true))))
             {

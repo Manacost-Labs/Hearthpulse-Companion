@@ -172,6 +172,13 @@ public sealed class CardRow : FrameworkElement
         if (row.Note.Length > 0)
         {
             var note = MedalPainter.Text(this, row.Note, 12, MedalPainter.Brush(this, row.NoteKey));
+            if (look != DeckStyle.List)
+            {
+                var high = Math.Max(note.Height, plan.Count.Height);
+                var plate = new Rect(plan.NoteRight - note.Width - CardRowLayout.NotePad, (ActualHeight - high) / 2, note.Width + (2 * CardRowLayout.NotePad), high);
+                dc.DrawRoundedRectangle(MedalPainter.Brush(this, MedalLayout.PlateKey), null, plate, 4, 4);
+            }
+
             dc.DrawText(note, new Point(plan.NoteRight - note.Width, (ActualHeight - note.Height) / 2));
         }
 

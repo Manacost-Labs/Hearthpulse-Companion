@@ -99,6 +99,9 @@ public static class CardRowLayout
     /// <summary>The least height round End Turn: forty different cards still stand without a scroll, which would carry them under the button.</summary>
     public const double MinHeightAround = 18;
 
+    /// <summary>The plate under the row's own number, wider than the number by this at each end; in the list the number stands beside the art, without a plate.</summary>
+    public const double NotePad = 5;
+
     /// <summary>The rarity edge round a capsule.</summary>
     public const double CapsuleEdge = 2;
 
@@ -261,10 +264,11 @@ public static class CardRowLayout
             edge -= box;
         }
 
-        var noteRight = edge - (gap / 2);
+        var notePad = style == DeckStyle.List ? 0 : NotePad;
+        var noteRight = edge - (gap / 2) - notePad;
         if (noteWidth > 0)
         {
-            edge = noteRight - noteWidth;
+            edge = noteRight - noteWidth - notePad;
             artRight = style == DeckStyle.List ? Math.Min(artRight, edge - (gap / 2)) : artRight;
         }
 

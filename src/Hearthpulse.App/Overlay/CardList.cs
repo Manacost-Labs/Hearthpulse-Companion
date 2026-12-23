@@ -31,6 +31,10 @@ public static class CardList
     internal static readonly DependencyProperty HoleProperty = DependencyProperty.RegisterAttached("Hole", typeof(RowHole), typeof(CardList),
         new FrameworkPropertyMetadata(default(RowHole), FrameworkPropertyMetadataOptions.Inherits));
 
+    /// <summary>How far the rows under a <see cref="RowScroll"/> are scrolled.</summary>
+    internal static readonly DependencyProperty OffsetProperty = DependencyProperty.RegisterAttached("Offset", typeof(double), typeof(CardList),
+        new FrameworkPropertyMetadata(0d, FrameworkPropertyMetadataOptions.Inherits));
+
     public static double GetAcross(DependencyObject d) => (double)d.GetValue(AcrossProperty);
 
     public static void SetAcross(DependencyObject d, double value)
@@ -52,7 +56,10 @@ public static class CardList
     public static void SetLeft(DependencyObject d, bool value) => d.SetValue(LeftProperty, value);
 }
 
-/// <summary>The scroll box of a card list: tells the rows how much height they have before they ask for more. Same as the Avalonia RowScroll.</summary>
+/// <summary>
+/// The scroll box of a card list: tells the rows how much height they have before they ask for more, and how far the
+/// player scrolled. Same as the Avalonia RowScroll.
+/// </summary>
 public sealed class RowScroll : ScrollViewer
 {
     protected override Size MeasureOverride(Size constraint)
@@ -60,19 +67,24 @@ public sealed class RowScroll : ScrollViewer
         SetValue(CardList.RoomProperty, constraint.Height);
         return base.MeasureOverride(constraint);
     }
+
+    protected override void OnScrollChanged(ScrollChangedEventArgs e)
+    {
+        base.OnScrollChanged(e);
+        SetValue(CardList.OffsetProperty, VerticalOffset);
+    }
 }
 
 /// <summary>
-/// The rows of a card list one under another, all of one height: the look's own, or less when a long deck would not fit
-/// (<see cref="CardRowLayout.Fit"/>). Same as the Avalonia RowStack.
+/// The rows of a card list one under another, all of one height: the look's own, or less when a long deck would not fit,
+/// and round End Turn when it is in the way (<see cref="CardRowLayout.Around"/>). Same as the Avalonia RowStack.
 /// </summary>
 public sealed class RowStack : Panel
 {
-    private double _row;
-    private int _above;
+    private RowSpread _spread;
 
     /// <summary>The height of the rows as last laid out.</summary>
-    internal double RowHeight => _row;
+    internal double RowHeight => _spread.Row;
 
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
@@ -81,32 +93,33 @@ public sealed class RowStack : Panel
         {
             InvalidateMeasure();
         }
+        else if (e.Property == CardList.OffsetProperty && _spread.Places < _spread.Count)
+        {
+            InvalidateArrange();
+        }
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var look = CardList.GetLook(this);
-        (_row, _above, var total) = CardRowLayout.Around(look, MovablePanel.GetCompact(this), InternalChildren.Count,
-            (double)GetValue(CardList.RoomProperty), (RowHole)GetValue(CardList.HoleProperty));
+        _spread = CardRowLayout.Around(CardList.GetLook(this), MovablePanel.GetCompact(this), InternalChildren.Count, (double)GetValue(CardList.RoomProperty),
+            (RowHole)GetValue(CardList.HoleProperty));
         var width = 0d;
         foreach (UIElement child in InternalChildren)
         {
-            child.Measure(new Size(availableSize.Width, _row));
+            child.Measure(new Size(availableSize.Width, _spread.Row));
             width = Math.Max(width, child.DesiredSize.Width);
         }
 
-        return new Size(double.IsInfinity(availableSize.Width) ? width : availableSize.Width, total);
+        return new Size(double.IsInfinity(availableSize.Width) ? width : availableSize.Width, _spread.Total);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var step = _row + CardRowLayout.Gap(CardList.GetLook(this));
-        var y = 0d;
+        var offset = (double)GetValue(CardList.OffsetProperty);
         for (var i = 0; i < InternalChildren.Count; i++)
         {
-            y = i == _above ? ((RowHole)GetValue(CardList.HoleProperty)).Bottom : y;
-            InternalChildren[i].Arrange(new Rect(0, y, finalSize.Width, _row));
-            y += step;
+            var top = _spread.Top(i, offset);
+            InternalChildren[i].Arrange(new Rect(0, top ?? 0, finalSize.Width, top is null ? 0 : _spread.Row));
         }
 
         return finalSize;

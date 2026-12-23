@@ -40,7 +40,7 @@
                 </StackPanel>
             </Border>
             <!-- The tiles' header: the class portrait, the deck's name, and the cards left as the big number -->
-            <Border DockPanel.Dock="Top" Background="{StaticResource Surface2}" Height="84" Padding="12,0,14,0" Visibility="{Binding DeckAsTiles, Converter={StaticResource Vis}}">
+            <Border DockPanel.Dock="Top" Height="84" Padding="12,0,14,0" Visibility="{Binding DeckAsTiles, Converter={StaticResource Vis}}">
                 <DockPanel>
                     <Border DockPanel.Dock="Left" Width="60" Height="60" CornerRadius="30" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="2" Padding="1" Margin="0,0,12,0">
                         <!-- A narrow list (4:3) keeps the room for the name -->
@@ -55,11 +55,11 @@
                         </Border.Style>
                         <Border CornerRadius="28" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding PlayerHeroId}" />
                     </Border>
-                    <TextBlock x:Name="DeckLeftNumber" DockPanel.Dock="Right" Text="{Binding DeckLeft}" FontFamily="{StaticResource DisplayFont}" FontSize="42" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                               VerticalAlignment="Center" Margin="8,0,0,0" />
-                    <StackPanel VerticalAlignment="Center" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckTip}">
-                        <TextBlock Text="{Binding DeckName}" Style="{StaticResource OverlayHeaderTitle}" FontSize="{StaticResource FontSizeTitle}" FontWeight="Bold" TextWrapping="Wrap" LineHeight="20" LineStackingStrategy="BlockLineHeight" MaxHeight="40" />
-                        <TextBlock Text="{i:Loc Overlay.Deck.Left}" Style="{StaticResource OverlayHeaderNote}" FontSize="{StaticResource FontSizeBody}" Margin="0,3,0,0" />
+                    <o:OutlinedText x:Name="DeckLeftNumber" DockPanel.Dock="Right" Text="{Binding DeckLeft}" Display="True" Size="42" Ink="{StaticResource Text}"
+                                    VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <StackPanel VerticalAlignment="Center" Background="{StaticResource UnderMouse}" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckTip}">
+                        <o:OutlinedText x:Name="DeckTileTitle" Text="{Binding DeckName}" Size="{StaticResource FontSizeTitle}" Lines="2" Ink="{StaticResource Text}" />
+                        <o:OutlinedText Text="{i:Loc Overlay.Deck.Left}" Size="{StaticResource FontSizeBody}" Ink="{StaticResource Text}" Margin="0,2,0,0" />
                     </StackPanel>
                 </DockPanel>
             </Border>

@@ -30,6 +30,9 @@ public static class CardList
     /// <summary>The strip End Turn takes from the rows under a <see cref="RowScroll"/>.</summary>
     internal static readonly AttachedProperty<RowHole> HoleProperty = AvaloniaProperty.RegisterAttached<Control, RowHole>("Hole", typeof(CardList), inherits: true);
 
+    /// <summary>How far the rows under a <see cref="RowScroll"/> are scrolled.</summary>
+    internal static readonly AttachedProperty<double> OffsetProperty = AvaloniaProperty.RegisterAttached<Control, double>("Offset", typeof(CardList), inherits: true);
+
     public static double GetAcross(Control c) => c.GetValue(AcrossProperty);
 
     public static void SetAcross(Control c, double value)
@@ -55,9 +58,14 @@ public static class CardList
     public static void SetLeft(Control c, bool value) => c.SetValue(LeftProperty, value);
 }
 
-/// <summary>The scroll box of a card list: tells the rows how much height they have before they ask for more. Same as the WPF RowScroll.</summary>
+/// <summary>
+/// The scroll box of a card list: tells the rows how much height they have before they ask for more, and how far the
+/// player scrolled. Same as the WPF RowScroll.
+/// </summary>
 public sealed class RowScroll : ScrollViewer
 {
+    static RowScroll() => OffsetProperty.Changed.AddClassHandler<RowScroll>((scroll, _) => scroll.SetValue(CardList.OffsetProperty, scroll.Offset.Y));
+
     protected override Type StyleKeyOverride => typeof(ScrollViewer);
 
     protected override Size MeasureOverride(Size availableSize)
@@ -68,42 +76,43 @@ public sealed class RowScroll : ScrollViewer
 }
 
 /// <summary>
-/// The rows of a card list one under another, all of one height: the look's own, or less when a long deck would not fit
-/// (<see cref="CardRowLayout.Fit"/>). Same as the WPF RowStack.
+/// The rows of a card list one under another, all of one height: the look's own, or less when a long deck would not fit,
+/// and round End Turn when it is in the way (<see cref="CardRowLayout.Around"/>). Same as the WPF RowStack.
 /// </summary>
 public sealed class RowStack : Panel
 {
-    private int _above;
+    private RowSpread _spread;
 
-    static RowStack() => AffectsMeasure<RowStack>(CardList.LookProperty, CardList.CompactProperty, CardList.RoomProperty, CardList.HoleProperty);
+    static RowStack()
+    {
+        AffectsMeasure<RowStack>(CardList.LookProperty, CardList.CompactProperty, CardList.RoomProperty, CardList.HoleProperty);
+        AffectsArrange<RowStack>(CardList.OffsetProperty);
+    }
 
     /// <summary>The height of the rows as last laid out.</summary>
-    internal double RowHeight { get; private set; }
+    internal double RowHeight => _spread.Row;
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var look = CardList.GetLook(this);
-        (RowHeight, _above, var total) = CardRowLayout.Around(look, CardList.GetCompact(this), Children.Count, GetValue(CardList.RoomProperty),
+        _spread = CardRowLayout.Around(CardList.GetLook(this), CardList.GetCompact(this), Children.Count, GetValue(CardList.RoomProperty),
             GetValue(CardList.HoleProperty));
         var width = 0d;
         foreach (var child in Children)
         {
-            child.Measure(new Size(availableSize.Width, RowHeight));
+            child.Measure(new Size(availableSize.Width, _spread.Row));
             width = Math.Max(width, child.DesiredSize.Width);
         }
 
-        return new Size(double.IsInfinity(availableSize.Width) ? width : availableSize.Width, total);
+        return new Size(double.IsInfinity(availableSize.Width) ? width : availableSize.Width, _spread.Total);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var step = RowHeight + CardRowLayout.Gap(CardList.GetLook(this));
-        var y = 0d;
+        var offset = GetValue(CardList.OffsetProperty);
         for (var i = 0; i < Children.Count; i++)
         {
-            y = i == _above ? GetValue(CardList.HoleProperty).Bottom : y;
-            Children[i].Arrange(new Rect(0, y, finalSize.Width, RowHeight));
-            y += step;
+            var top = _spread.Top(i, offset);
+            Children[i].Arrange(new Rect(0, top ?? 0, finalSize.Width, top is null ? 0 : _spread.Row));
         }
 
         return finalSize;

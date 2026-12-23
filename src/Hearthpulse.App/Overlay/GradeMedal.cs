@@ -160,6 +160,17 @@ internal static class MedalPainter
         dc.DrawText(laid, new Point(centre.X - (laid.WidthIncludingTrailingWhitespace / 2), centre.Y + (size * MedalLayout.HalfCapital) - laid.Baseline));
     }
 
+    /// <summary>Letters with a dark line round them, for text with nothing of ours behind it.</summary>
+    public static void DrawOutlined(FrameworkElement owner, DrawingContext dc, FormattedText text, Brush ink, Point at)
+    {
+        var letters = text.BuildGeometry(at);
+        letters.Freeze();
+        var pen = new Pen(Brush(owner, "TileNameShadow"), CardRowLayout.Outline) { LineJoin = PenLineJoin.Round };
+        pen.Freeze();
+        dc.DrawGeometry(null, pen, letters);
+        dc.DrawGeometry(ink, null, letters);
+    }
+
     /// <summary>The number's capsule at the foot of a medal, with a dark edge of its own when it is <paramref name="edged"/>.</summary>
     public static void DrawCapsule(FrameworkElement owner, DrawingContext dc, string value, double size, Brush fill, Brush ink, bool edged)
     {

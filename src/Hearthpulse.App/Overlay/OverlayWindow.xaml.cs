@@ -509,8 +509,11 @@ public partial class OverlayWindow : Window
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
-            dc.DrawRectangle(new RadialGradientBrush(Color.FromRgb(0x4A, 0x33, 0x1E), Color.FromRgb(0x14, 0x0D, 0x08)) { RadiusX = 0.8, RadiusY = 0.8 },
-                null, new Rect(0, 0, width, height));
+            // HEARTHPULSE_RENDER_BOARD: a picture of the game to lay the overlay on, instead of the plain stand-in
+            Brush board = Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_BOARD") is { Length: > 0 } picture
+                ? new ImageBrush(new System.Windows.Media.Imaging.BitmapImage(new Uri(picture))) { Stretch = Stretch.UniformToFill }
+                : new RadialGradientBrush(Color.FromRgb(0x4A, 0x33, 0x1E), Color.FromRgb(0x14, 0x0D, 0x08)) { RadiusX = 0.8, RadiusY = 0.8 };
+            dc.DrawRectangle(board, null, new Rect(0, 0, width, height));
             dc.DrawRectangle(new VisualBrush(Root) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top },
                 null, new Rect(0, 0, width, height));
         }

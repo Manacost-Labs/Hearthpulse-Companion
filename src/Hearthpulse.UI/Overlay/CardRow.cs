@@ -31,7 +31,8 @@ public sealed class CardRow : Control
 
     static CardRow()
     {
-        AffectsRender<CardRow>(RowProperty, CardList.LookProperty, CardList.LeftProperty, CardList.CompactProperty, IsPointerOverProperty);
+        AffectsRender<CardRow>(RowProperty, CardList.LookProperty, CardList.LeftProperty, CardList.CompactProperty);
+        IsPointerOverProperty.Changed.AddClassHandler<CardRow>((row, _) => row.Lit = row.IsPointerOver);
         RowProperty.Changed.AddClassHandler<CardRow>((row, _) => row.OnRow(row.Row));
     }
 
@@ -44,6 +45,17 @@ public sealed class CardRow : Control
     }
 
     public ICardRow? Row { get => GetValue(RowProperty); set => SetValue(RowProperty, value); }
+
+    /// <summary>The row is under the mouse: it gets an edge.</summary>
+    internal bool Lit
+    {
+        get;
+        set
+        {
+            field = value;
+            InvalidateVisual();
+        }
+    }
 
     /// <summary>The name as last drawn: its lines and size.</summary>
     internal (string First, string Second, double Size) DrawnName { get; private set; }
@@ -118,25 +130,51 @@ public sealed class CardRow : Control
         var look = CardList.GetLook(this);
         var left = CardList.GetLeft(this);
         var countText = CardRowLayout.CountText(row, look);
-        var ink = MedalPainter.Brush(this, CardRowLayout.InkKey(row));
+        var ink = MedalPainter.Brush(this, CardRowLayout.InkKey(row, look));
         var plan = CardRowLayout.Plan(look, left, Bounds.Width, Bounds.Height, TextWidth(countText, 15), TextWidth(row.Note, 12), CardRowLayout.HasGem(row, look));
         var bounds = new Rect(0, 0, Bounds.Width, Bounds.Height);
 
         var capsule = look == DeckStyle.Capsules;
         var shape = capsule ? Capsule(bounds, left) : bounds;
         var radius = capsule ? shape.Height / 2 : 0;
-        using (dc.PushClip(new RoundedRect(shape, radius)))
+        var bare = look == DeckStyle.Tiles;
+        if (bare)
         {
-            dc.DrawRectangle(MedalPainter.Brush(this, "Row"), null, bounds);
-            DrawArt(dc, row, plan);
+            // Nothing behind a tile but the game; a wash no eye sees keeps its whole width under the mouse
+            using (dc.PushOpacity(0.01))
+            {
+                dc.DrawRectangle(MedalPainter.Brush(this, MedalLayout.PlateKey), null, bounds);
+            }
         }
+
+        using (dc.PushOpacity(bare && row.Gone ? CardRowLayout.GoneTile : 1))
+        {
+            using (dc.PushClip(new RoundedRect(shape, radius)))
+            {
+                if (!bare)
+                {
+                    dc.DrawRectangle(MedalPainter.Brush(this, "Row"), null, bounds);
+                }
+
+                DrawArt(dc, row, plan, bare);
+            }
+
+            DrawParts(dc, row, look, plan, ink, countText);
+        }
+
+        DrawEdge(dc, row, look, shape, radius);
+    }
+
+    private void DrawParts(DrawingContext dc, ICardRow row, DeckStyle look, in CardRowPlan plan, IBrush ink, string countText)
+    {
+        var bare = look == DeckStyle.Tiles;
 
         if (look == DeckStyle.List)
         {
             dc.DrawRectangle(MedalPainter.Brush(this, "Surface3"), null, new Rect(plan.Count.X, plan.Count.Y, plan.Count.Width, plan.Count.Height));
         }
 
-        using (dc.PushOpacity(row.Gone ? 0.4 : 1))
+        using (dc.PushOpacity(row.Gone && !bare ? 0.4 : 1))
         {
             if (plan.Bar > 0)
             {
@@ -147,7 +185,7 @@ public sealed class CardRow : Control
             DrawGem(dc, row, plan);
         }
 
-        DrawName(dc, row, plan, ink);
+        DrawName(dc, row, plan, ink, bare);
         if (countText.Length > 0)
         {
             var box = new Rect(plan.Count.X, plan.Count.Y, plan.Count.Width, plan.Count.Height);
@@ -164,8 +202,6 @@ public sealed class CardRow : Control
             var note = MedalPainter.Text(this, row.Note, 12, MedalPainter.Brush(this, row.NoteKey));
             dc.DrawText(note, new Point(plan.NoteRight - note.Width, (Bounds.Height - note.Height) / 2));
         }
-
-        DrawEdge(dc, row, look, shape, radius);
     }
 
     /// <summary>The capsule runs off the screen's edge: only its inner end is round.</summary>
@@ -178,7 +214,7 @@ public sealed class CardRow : Control
     private double TextWidth(string text, double size) =>
         text.Length == 0 ? 0 : MedalPainter.Text(this, text, size, Brushes.Transparent).WidthIncludingTrailingWhitespace;
 
-    private void DrawArt(DrawingContext dc, ICardRow row, in CardRowPlan plan)
+    private void DrawArt(DrawingContext dc, ICardRow row, in CardRowPlan plan, bool bare)
     {
         if (CardList.GetCompact(this) || plan.ArtWidth <= 0 || _art.Of(row.CardId) is not { } art)
         {
@@ -189,14 +225,33 @@ public sealed class CardRow : Control
         // The middle of the art, as much of it as the box has the shape for
         var share = Math.Min(1, box.Width / box.Height * art.Size.Height / art.Size.Width);
         var tall = Math.Min(1, box.Height / box.Width * art.Size.Width / art.Size.Height);
+        var part = new Rect(art.Size.Width * (1 - share) / 2, art.Size.Height * (1 - tall) / 2, art.Size.Width * share, art.Size.Height * tall);
+        if (bare)
+        {
+            using (dc.PushOpacity(row.Gone ? 0.5 : 1))
+            using (dc.PushOpacityMask(ArtMask, box))
+            {
+                dc.DrawImage(art, part, box);
+            }
+
+            return;
+        }
+
         using (dc.PushOpacity(row.Gone ? 0.22 : 1))
         {
-            dc.DrawImage(art, new Rect(art.Size.Width * (1 - share) / 2, art.Size.Height * (1 - tall) / 2, art.Size.Width * share, art.Size.Height * tall), box);
+            dc.DrawImage(art, part, box);
         }
 
         // A hair wider than the art, so no line of it shows at its left edge
         dc.DrawRectangle(MedalPainter.Brush(this, "TileArtFade"), null, new Rect(box.X - 1, 0, box.Width + 1, box.Height));
     }
+
+    /// <summary>A tile's art comes out of nothing at its left edge.</summary>
+    private static readonly IBrush ArtMask = new LinearGradientBrush
+    {
+        EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+        GradientStops = { new GradientStop(Colors.Transparent, 0), new GradientStop(Colors.Black, 0.55), new GradientStop(Colors.Black, 1) },
+    }.ToImmutable();
 
     private void DrawGem(DrawingContext dc, ICardRow row, in CardRowPlan plan)
     {
@@ -211,7 +266,7 @@ public sealed class CardRow : Control
         dc.DrawRectangle(MedalPainter.Brush(this, CardRowLayout.RarityKey(row)), null, new Rect(plan.GemX - (side / 2), (Bounds.Height - side) / 2, side, side));
     }
 
-    private void DrawName(DrawingContext dc, ICardRow row, in CardRowPlan plan, IBrush ink)
+    private void DrawName(DrawingContext dc, ICardRow row, in CardRowPlan plan, IBrush ink, bool bare)
     {
         var size = plan.NameSize;
         var start = plan.NameX + (row.Created ? CreatedMark : 0);
@@ -237,6 +292,12 @@ public sealed class CardRow : Control
         {
             var laid = NameText(text, set, ink);
             var at = new Point(start, centre - (laid.Height / 2));
+            if (bare)
+            {
+                MedalPainter.DrawOutlined(this, dc, laid, ink, at);
+                return;
+            }
+
             if (!row.Gone)
             {
                 var shade = NameText(text, set, MedalPainter.Brush(this, "TileNameShadow"));
@@ -259,7 +320,7 @@ public sealed class CardRow : Control
     {
         if (look != DeckStyle.Capsules)
         {
-            if (IsPointerOver)
+            if (Lit)
             {
                 dc.DrawRectangle(null, Line("Accent", 2), shape.Deflate(1));
             }
@@ -267,7 +328,7 @@ public sealed class CardRow : Control
             return;
         }
 
-        var key = IsPointerOver ? "Text" : !row.Gone && row.Rarity is ("RARE" or "EPIC" or "LEGENDARY") ? CardRowLayout.RarityKey(row) : MedalLayout.PlateKey;
+        var key = Lit ? "Text" : !row.Gone && row.Rarity is ("RARE" or "EPIC" or "LEGENDARY") ? CardRowLayout.RarityKey(row) : MedalLayout.PlateKey;
         var around = shape.Inflate(CardRowLayout.CapsuleEdge / 2);
         dc.DrawRectangle(null, Line(key, CardRowLayout.CapsuleEdge), around, radius + 1, radius + 1);
     }

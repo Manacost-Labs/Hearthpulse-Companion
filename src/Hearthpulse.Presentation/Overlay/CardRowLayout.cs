@@ -53,6 +53,24 @@ public readonly record struct RowHole(double Top, double Bottom, double Tail)
     public bool IsNone => Bottom <= Top;
 }
 
+/// <summary>The rows of a list and the places they stand at (<see cref="CardRowLayout.Around"/>).</summary>
+/// <param name="Row">The height of every row.</param>
+/// <param name="Step">From the top of a row to the top of the next.</param>
+/// <param name="Above">How many places are above End Turn.</param>
+/// <param name="Places">How many rows are in sight at once; fewer than <paramref name="Count"/> only when the list goes round the button and scrolls.</param>
+/// <param name="Below">Where the first place under the button begins.</param>
+/// <param name="Total">The height of the list to scroll through.</param>
+public readonly record struct RowSpread(double Row, double Step, int Count, int Above, int Places, double Below, double Total)
+{
+    /// <summary>The top of a row at a scroll position, or null for a row with no place now.</summary>
+    public double? Top(int index, double offset)
+    {
+        var scrolls = Places < Count;
+        var place = index - (scrolls ? (int)Math.Clamp(Math.Round(offset / Step), 0, Count - Places) : 0);
+        return place < 0 || place >= Places ? null : (scrolls ? offset : 0) + (place < Above ? place * Step : Below + ((place - Above) * Step));
+    }
+}
+
 /// <summary>Where the parts of a card row stand, in units of the row.</summary>
 /// <param name="Bar">The width of the rarity bar at the left end.</param>
 /// <param name="NoteRight">The right edge of the row's own number.</param>
@@ -132,27 +150,30 @@ public static class CardRowLayout
     }
 
     /// <summary>
-    /// The rows above and below End Turn: the height of a row, how many stand above the button, and the height of them all
-    /// with the strip. Without a strip in the way every row stands above.
+    /// The rows above and below End Turn, all of one height. Without the button in the way every row stands above. A list
+    /// longer than both parts scrolls a row at a time from the lower part into the upper one, never under the button.
     /// </summary>
-    public static (double Row, int Above, double Total) Around(DeckStyle style, bool compact, int count, double room, RowHole hole)
+    public static RowSpread Around(DeckStyle style, bool compact, int count, double room, RowHole hole)
     {
         var (row, gap) = (Fit(style, compact, count, room), Gap(style));
         if (hole.IsNone || double.IsInfinity(room) || (count * (row + gap)) + hole.Tail <= hole.Top)
         {
-            return (row, count, count * (row + gap));
+            return new RowSpread(row, row + gap, count, count, count, 0, count * (row + gap));
         }
 
         var least = Math.Min(MinHeightAround, row);
-        while (row > least && Above(row) + Math.Floor((room - hole.Bottom) / (row + gap)) < count)
+        while (row > least && Above(row) + Below(row) < count)
         {
             row = Math.Max(least, row - 0.5);
         }
 
-        var above = Above(row);
-        return (row, above, hole.Bottom + ((count - above) * (row + gap)));
+        var (step, above) = (row + gap, Above(row));
+        var places = Math.Min(count, above + Below(row));
+        var end = hole.Bottom + ((places - above) * step);
+        return new RowSpread(row, step, count, above, places, hole.Bottom, places == count ? end : room + ((count - places) * step));
 
         int Above(double height) => Math.Min(count, (int)(hole.Top / (height + gap)));
+        int Below(double height) => Math.Max(0, (int)((room - hole.Bottom) / (height + gap)));
     }
 
     /// <summary>The text of the copies box: the list always says how many, the other looks only when there is more than one.</summary>
@@ -172,11 +193,11 @@ public static class CardRowLayout
         return row is { Rarity: "LEGENDARY", Copies: 1 } ? "★" : row.Copies.ToString(CultureInfo.CurrentCulture);
     }
 
-    /// <summary>The theme brush of the name and the copies: a card that is out is faint, even a legendary.</summary>
-    public static string InkKey(ICardRow row)
+    /// <summary>The theme brush of the name and the copies: a card that is out is faint, even a legendary; a tile has nothing behind it, so it goes out less.</summary>
+    public static string InkKey(ICardRow row, DeckStyle style = DeckStyle.List)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return row.Gone ? "Faint" : row.Rarity == "LEGENDARY" ? "RarityLegendary" : "Text";
+        return row.Gone ? style == DeckStyle.Tiles ? "Muted" : "Faint" : row.Rarity == "LEGENDARY" ? "RarityLegendary" : "Text";
     }
 
     /// <summary>The theme brush of the rarity: the bar, the gem, the capsule's edge.</summary>
@@ -279,6 +300,12 @@ public static class CardRowLayout
         var two = Math.Min(Math.Min(size * 0.9, size * width / longest), (height - 2) / (2 * LineHeight));
         return second.Length > 0 && two > one ? (first, second, two) : (name, string.Empty, one);
     }
+
+    /// <summary>The dark line round letters that lie on the game's own board.</summary>
+    public const double Outline = 3.5;
+
+    /// <summary>How strong a tile is drawn once its card is out.</summary>
+    public const double GoneTile = 0.62;
 
     /// <summary>The distance between a name's two lines, in shares of its size.</summary>
     public const double LineHeight = 1.1;

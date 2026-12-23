@@ -31,7 +31,9 @@ public sealed class CardRowLayoutTests
     [Fact]
     public void A_card_that_is_out_is_faint_even_when_legendary()
     {
-        Assert.Equal(["RarityLegendary", "Faint", "Text"], new[] { Row(1, "LEGENDARY"), Row(0, "LEGENDARY"), Row(2) }.Select(CardRowLayout.InkKey));
+        Assert.Equal(["RarityLegendary", "Faint", "Text"], new[] { Row(1, "LEGENDARY"), Row(0, "LEGENDARY"), Row(2) }.Select(row => CardRowLayout.InkKey(row)));
+        // A tile lies on the board by itself: faint letters would not read there
+        Assert.Equal("Muted", CardRowLayout.InkKey(Row(0), DeckStyle.Tiles));
         Assert.Equal(["RarityCommon", "RarityRare", "RarityEpic", "RarityLegendary"], new[] { "FREE", "RARE", "EPIC", "LEGENDARY" }.Select(r => CardRowLayout.RarityKey(Row(1, r))));
         Assert.True(CardRowLayout.HasGem(Row(1, "EPIC"), DeckStyle.Tiles));
         Assert.False(CardRowLayout.HasGem(Row(1), DeckStyle.Tiles));
@@ -106,13 +108,13 @@ public sealed class CardRowLayoutTests
         var settings = new AppSettings();
         var overlay = new OverlayViewModel();
         overlay.FollowDeckStyle(settings);
-        Assert.Equal((true, false, false, true), (overlay.DeckAsList, overlay.DeckAsTiles, overlay.DeckAsCapsules, overlay.DeckOnPlate));
+        Assert.Equal((true, false, false, true), (overlay.DeckAsList, overlay.DeckAsTiles, overlay.DeckAsCapsules, overlay.SecretsOnPlate));
 
         var raised = new List<string?>();
         overlay.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
         settings.DeckStyle = DeckStyle.Capsules;
         overlay.FollowDeckStyle(settings);
-        Assert.Equal((false, false, true, false), (overlay.DeckAsList, overlay.DeckAsTiles, overlay.DeckAsCapsules, overlay.DeckOnPlate));
+        Assert.Equal((false, false, true, false), (overlay.DeckAsList, overlay.DeckAsTiles, overlay.DeckAsCapsules, overlay.SecretsOnPlate));
         Assert.Contains(nameof(OverlayViewModel.DeckAsCapsules), raised);
         overlay.FollowDeckStyle(settings);
         Assert.Equal(raised.Count, raised.Distinct(StringComparer.Ordinal).Count());
@@ -145,8 +147,10 @@ public sealed class CardRowLayoutTests
     {
         var hole = new RowHole(330, 427, 45);
 
-        var (row, above, total) = CardRowLayout.Around(style, compact: false, count, room: 910, hole);
+        var spread = CardRowLayout.Around(style, compact: false, count, room: 910, hole);
+        var (row, above, total) = (spread.Row, spread.Above, spread.Total);
 
+        Assert.Equal(count, spread.Places);
         Assert.InRange(row, CardRowLayout.MinHeightAround, CardRowLayout.Height(style, compact: false));
         Assert.True(above * (row + CardRowLayout.Gap(style)) <= hole.Top);
         Assert.InRange(above, 1, count - 1);
@@ -158,7 +162,38 @@ public sealed class CardRowLayoutTests
     {
         var hole = new RowHole(330, 427, 45);
 
-        Assert.Equal((34d, 5, 175d), CardRowLayout.Around(DeckStyle.List, compact: false, 5, 910, hole));
-        Assert.Equal((34d, 9, 427d), CardRowLayout.Around(DeckStyle.List, compact: false, 9, 910, hole));
+        Assert.Equal((34d, 5, 175d), Of(5));
+        Assert.Equal((34d, 9, 427d), Of(9));
+
+        (double, int, double) Of(int count) =>
+            CardRowLayout.Around(DeckStyle.List, compact: false, count, 910, hole) is var spread ? (spread.Row, spread.Above, spread.Total) : default;
+    }
+
+    [Fact]
+    public void A_list_too_long_for_both_sides_of_end_turn_scrolls_past_it_and_no_row_goes_under()
+    {
+        // A 4:3 screen, the overlay at 1.4, 32 different cards
+        var hole = new RowHole(180, 250, 45);
+        const double room = 590;
+
+        var spread = CardRowLayout.Around(DeckStyle.List, compact: false, 32, room, hole);
+
+        Assert.True(spread.Places < 32);
+        var seen = new HashSet<int>();
+        for (var offset = 0d; offset <= spread.Total - room; offset += 7)
+        {
+            for (var i = 0; i < 32; i++)
+            {
+                if (spread.Top(i, offset) is { } top)
+                {
+                    seen.Add(i);
+                    var y = top - offset;
+                    Assert.True(y >= 0 && y + spread.Row <= room && (y + spread.Row <= hole.Top || y >= hole.Bottom), $"row {i} at {y}, scrolled {offset}");
+                }
+            }
+        }
+
+        Assert.NotNull(spread.Top(31, spread.Total - room));
+        Assert.Equal(32, seen.Count);
     }
 }

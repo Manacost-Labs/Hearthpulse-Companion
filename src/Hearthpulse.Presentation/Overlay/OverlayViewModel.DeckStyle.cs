@@ -26,7 +26,7 @@ public sealed partial class OverlayViewModel
                 Raise(nameof(DeckAsList));
                 Raise(nameof(DeckAsTiles));
                 Raise(nameof(DeckAsCapsules));
-                Raise(nameof(DeckOnPlate));
+                Raise(nameof(SecretsOnPlate));
             }
         }
     }
@@ -37,8 +37,8 @@ public sealed partial class OverlayViewModel
 
     public bool DeckAsCapsules => DeckStyle == DeckStyle.Capsules;
 
-    /// <summary>The list has a panel behind it; the capsules lie on the game's board by themselves.</summary>
-    public bool DeckOnPlate => !DeckAsCapsules;
+    /// <summary>The opponent's Secrets stand on a panel; beside the capsules they are rings on the board.</summary>
+    public bool SecretsOnPlate => !DeckAsCapsules;
 
     /// <summary>The number of the player's deck on its stack: the capsules have no header or footer to say it.</summary>
     public bool ShowDeckCount { get => _showDeckCount; private set => Set(ref _showDeckCount, value); }

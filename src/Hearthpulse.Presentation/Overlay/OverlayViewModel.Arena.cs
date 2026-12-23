@@ -15,6 +15,11 @@
 // COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+#if HEARTHPULSE_WPF
+using Hearthpulse.App.Infrastructure;
+#else
+using Hearthpulse.UI.Infrastructure;
+#endif
 using System.Globalization;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Arena;
@@ -46,7 +51,12 @@ public sealed record ArenaPickBadge(string CardId, string Number, string Tier, b
 public sealed record ArenaCurveBar(string Label, int Count, double Height, bool Offered = false) : IImmutableView;
 
 /// <summary>One distinct card of the deck so far.</summary>
-public sealed record ArenaDeckRow(string CardId, string Cost, string Name, string Copies, string Score, string Tier) : IImmutableView;
+public sealed record ArenaDeckRow(string CardId, int Cost, string Name, int Copies, string Rarity, string Score, string Tier) : ICardRow
+{
+    public string Note => Tier.Length > 0 ? $"{Score} {Tier}" : Score;
+
+    public string NoteKey => Tier.Length > 0 ? DisplayRules.BrushKey(Tier) : "Muted";
+}
 
 /// <summary>One figure of the run's class under the panel title: "55.2%" over "win rate".</summary>
 /// <param name="Tier">Tier letter for the value's colour, or empty for plain text.</param>
@@ -230,9 +240,10 @@ public sealed partial class OverlayViewModel
         ArenaTypes = TypesLine(draft.Types ?? ArenaDeckTypes.Empty);
         ArenaDeck = draft.Deck.Select(c => new ArenaDeckRow(
                 c.CardId,
-                c.Cost.ToString(culture),
+                c.Cost,
                 c.Name,
-                c.Count > 1 ? "×" + c.Count.ToString(culture) : string.Empty,
+                c.Count,
+                c.Rarity,
                 c.Score?.ToString("0", culture) ?? "—",
                 c.Tier ?? string.Empty))
             .ToList();

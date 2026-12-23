@@ -32,12 +32,12 @@ public sealed class ArtMotionTests
         try
         {
             var id = Card();
+            var art = new HeldArt(ArtKind.Card, id);
             var late = Add(panel, new Image());
             CardArt.SetCard(late, id);
             Assert.Null(late.Source);
-            Arrive(ArtKind.Card, id, () => late.Source is not null);
+            Assert.True(FadesIn(late, id, art.Come));
             Assert.NotNull(late.Source);
-            Assert.True(late.HasAnimatedProperties);
             Until(() => !late.HasAnimatedProperties && late.Opacity == 1);
             Assert.False(late.HasAnimatedProperties);
             Assert.Equal(1, late.Opacity);
@@ -87,41 +87,9 @@ public sealed class ArtMotionTests
             Assert.Same(shown, row.Source);
             Assert.False(row.HasAnimatedProperties);
 
-            // Mid-fade, the element is given a card in memory: the fade stops, the card is whole at once. The fade runs on
-            // the render clock and could end under load before a wait saw it; the art and its fade start in one job, so
-            // the card is given in the job right after the art is set (Send outranks every frame).
+            // Mid-fade, the element is given a card in memory: the fade stops, the card is whole at once.
             var next = Card();
-            CardArt.SetCard(row, next);
-            bool? fadingWhenGiven = null;
-            var source = DependencyPropertyDescriptor.FromProperty(Image.SourceProperty, typeof(Image));
-            void Give(object? sender, EventArgs e)
-            {
-                if (row.Source is null)
-                {
-                    return;
-                }
-
-                source.RemoveValueChanged(row, Give);
-                _ = row.Dispatcher.BeginInvoke(
-                    DispatcherPriority.Send,
-                    () =>
-                    {
-                        fadingWhenGiven = row.HasAnimatedProperties;
-                        CardArt.SetCard(row, current);
-                    });
-            }
-
-            source.AddValueChanged(row, Give);
-            try
-            {
-                Arrive(ArtKind.Card, next, () => fadingWhenGiven is not null);
-            }
-            finally
-            {
-                source.RemoveValueChanged(row, Give);
-            }
-
-            Assert.True(fadingWhenGiven);
+            Assert.True(FadesIn(row, next, () => CardArt.SetCard(row, next), () => CardArt.SetCard(row, current)));
             Assert.Same(shown, row.Source);
             Assert.False(row.HasAnimatedProperties);
             Assert.Equal(1, row.Opacity);
@@ -200,9 +168,11 @@ public sealed class ArtMotionTests
 
             // Art not in memory: the preview stays as it was while it waits, then shows the card.
             shown = host.CardShown;
+            var art = new HeldArt(ArtKind.Card, late);
             host.Show(rows[2]);
             Assert.True(host.Waiting);
             Assert.Same(shown, host.CardShown);
+            art.Come();
             Arrive(ArtKind.Card, late, () => !host.Waiting && Shows(host, late));
             Assert.False(host.Waiting);
             CardArt.TryGetCached(ArtKind.Card, late, out var lateArt);
@@ -371,6 +341,46 @@ public sealed class ArtMotionTests
         }
     }
 
+    /// <summary>
+    /// Whether the card's art fades in on <paramref name="image"/> once <paramref name="start"/> lets it come. The fade
+    /// runs on the render clock and may be over before a wait for the art returns, so it is read in the job right after
+    /// the one that draws the art and starts it (Send outranks every frame); <paramref name="midFade"/> runs in that job.
+    /// </summary>
+    private static bool FadesIn(Image image, string cardId, Action start, Action? midFade = null)
+    {
+        bool? fades = null;
+        var source = DependencyPropertyDescriptor.FromProperty(Image.SourceProperty, typeof(Image));
+        void Drawn(object? sender, EventArgs e)
+        {
+            if (image.Source is null)
+            {
+                return;
+            }
+
+            source.RemoveValueChanged(image, Drawn);
+            _ = image.Dispatcher.BeginInvoke(
+                DispatcherPriority.Send,
+                () =>
+                {
+                    fades = image.HasAnimatedProperties;
+                    midFade?.Invoke();
+                });
+        }
+
+        source.AddValueChanged(image, Drawn);
+        try
+        {
+            start();
+            Arrive(ArtKind.Card, cardId, () => fades is not null);
+        }
+        finally
+        {
+            source.RemoveValueChanged(image, Drawn);
+        }
+
+        return fades is true;
+    }
+
     private static T Add<T>(Panel panel, T element)
         where T : FrameworkElement
     {
@@ -492,6 +502,24 @@ public sealed class ArtMotionTests
         var frame = new DispatcherFrame();
         _ = Dispatcher.CurrentDispatcher.BeginInvoke(priority, new Action(() => frame.Continue = false));
         Dispatcher.PushFrame(frame);
+    }
+
+    /// <summary>
+    /// The card's art on its way until <see cref="Come"/>: everyone who asks for it shares this load. Without the hold a
+    /// load that ends on its pool thread before the call that asked for it returns is drawn on that call.
+    /// </summary>
+    private sealed class HeldArt
+    {
+        private readonly ManualResetEventSlim _come = new();
+
+        public HeldArt(ArtKind kind, string cardId) =>
+            CardArt.GetAsync(kind, cardId, file =>
+            {
+                _come.Wait();
+                return File.Exists(file);
+            }).Forget("Held art");
+
+        public void Come() => _come.Set();
     }
 
     /// <summary>Card art motion switched on or off for the test, whatever the machine's animation setting.</summary>

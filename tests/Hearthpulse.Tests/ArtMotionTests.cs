@@ -32,12 +32,12 @@ public sealed class ArtMotionTests
         try
         {
             var id = Card();
+            var art = new HeldArt(ArtKind.Card, id);
             var late = Add(panel, new Image());
             CardArt.SetCard(late, id);
             Assert.Null(late.Source);
-            Arrive(ArtKind.Card, id, () => late.Source is not null, late);
+            Assert.True(FadesIn(late, id, art.Come));
             Assert.NotNull(late.Source);
-            Assert.True(CardArt.Fading(late));
             Until(() => !CardArt.Fading(late) && late.Opacity == 1, late);
             Assert.False(CardArt.Fading(late));
             Assert.Equal(1, late.Opacity);
@@ -52,10 +52,8 @@ public sealed class ArtMotionTests
             // A border's art: the art brush fades in, the border itself stays as it is.
             var other = Card();
             var border = Add(panel, new Border { Background = Brushes.Gray });
-            CardArt.SetCard(border, other);
-            Arrive(ArtKind.Card, other, () => border.Background is ImageBrush, border);
+            Assert.True(FadesIn(border, other, () => CardArt.SetCard(border, other)));
             var brush = Assert.IsType<ImageBrush>(border.Background);
-            Assert.True(CardArt.Fading(border));
             Assert.Equal(1, border.Opacity);
             Until(() => !CardArt.Fading(border) && brush.Opacity == 1, border, brush);
             Assert.False(CardArt.Fading(border));
@@ -88,40 +86,9 @@ public sealed class ArtMotionTests
             Assert.Same(shown, row.Source);
             Assert.False(CardArt.Fading(row));
 
-            // Mid-fade, the control is given a card in memory: the fade stops, the card is whole at once. The fade runs on
-            // the wall clock and could end under load before a wait saw it, so the card is given in the job right after the
-            // fade starts (Send outranks every animation frame).
+            // Mid-fade, the control is given a card in memory: the fade stops, the card is whole at once.
             var next = Card();
-            CardArt.SetCard(row, next);
-            bool? fadingWhenGiven = null;
-            void Give(object? sender, AvaloniaPropertyChangedEventArgs e)
-            {
-                if (!CardArt.Fading(row))
-                {
-                    return;
-                }
-
-                row.PropertyChanged -= Give;
-                Dispatcher.UIThread.Post(
-                    () =>
-                    {
-                        fadingWhenGiven = CardArt.Fading(row);
-                        CardArt.SetCard(row, current);
-                    },
-                    DispatcherPriority.Send);
-            }
-
-            row.PropertyChanged += Give;
-            try
-            {
-                Arrive(ArtKind.Card, next, () => fadingWhenGiven is not null, row);
-            }
-            finally
-            {
-                row.PropertyChanged -= Give;
-            }
-
-            Assert.True(fadingWhenGiven);
+            Assert.True(FadesIn(row, next, () => CardArt.SetCard(row, next), () => CardArt.SetCard(row, current)));
             Assert.Same(shown, row.Source);
             Assert.False(CardArt.Fading(row));
             Assert.Equal(1, row.Opacity);
@@ -199,9 +166,11 @@ public sealed class ArtMotionTests
 
             // Art not in memory: the preview stays as it was while it waits, then shows the card.
             shown = host.CardShown;
+            var art = new HeldArt(ArtKind.Card, late);
             host.Show(rows[2]);
             Assert.True(host.Waiting);
             Assert.Same(shown, host.CardShown);
+            art.Come();
             Arrive(ArtKind.Card, late, () => !host.Waiting && Shows(host, late), [host, .. host.GetVisualDescendants()]);
             Assert.False(host.Waiting);
             CardArt.TryGetCached(ArtKind.Card, late, out var lateArt);
@@ -326,6 +295,46 @@ public sealed class ArtMotionTests
         }
     }
 
+    /// <summary>
+    /// Whether the card's art fades in on <paramref name="target"/> once <paramref name="start"/> lets it come. The fade
+    /// runs on the wall clock and may be over before a wait for the art returns, so it is read in the job right after the
+    /// one that draws the art and starts it (Send outranks every animation frame); <paramref name="midFade"/> runs in
+    /// that job.
+    /// </summary>
+    private static bool FadesIn(Control target, string cardId, Action start, Action? midFade = null)
+    {
+        bool? fades = null;
+        void Drawn(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (target is not (Image { Source: not null } or Border { Background: ImageBrush }))
+            {
+                return;
+            }
+
+            target.PropertyChanged -= Drawn;
+            Dispatcher.UIThread.Post(
+                () =>
+                {
+                    fades = CardArt.Fading(target);
+                    midFade?.Invoke();
+                },
+                DispatcherPriority.Send);
+        }
+
+        target.PropertyChanged += Drawn;
+        try
+        {
+            start();
+            Arrive(ArtKind.Card, cardId, () => fades is not null, target);
+        }
+        finally
+        {
+            target.PropertyChanged -= Drawn;
+        }
+
+        return fades is true;
+    }
+
     private static T Add<T>(StackPanel panel, T control)
         where T : Control
     {
@@ -429,6 +438,24 @@ public sealed class ArtMotionTests
         {
             frame.PropertyChanged -= Changed;
         }
+    }
+
+    /// <summary>
+    /// The card's art on its way until <see cref="Come"/>: everyone who asks for it shares this load. Without the hold a
+    /// load that ends on its pool thread before the call that asked for it returns is drawn on that call.
+    /// </summary>
+    private sealed class HeldArt
+    {
+        private readonly ManualResetEventSlim _come = new();
+
+        public HeldArt(ArtKind kind, string cardId) =>
+            CardArt.GetAsync(kind, cardId, file =>
+            {
+                _come.Wait();
+                return File.Exists(file);
+            }).Forget("Held art");
+
+        public void Come() => _come.Set();
     }
 
     /// <summary>Card art motion switched on or off for the test, whatever the platform's animation setting.</summary>

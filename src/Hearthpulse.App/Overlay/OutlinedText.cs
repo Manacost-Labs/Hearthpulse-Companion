@@ -48,7 +48,7 @@ public sealed class OutlinedText : FrameworkElement
         }
 
         var laid = Laid(availableSize.Width);
-        return new(Math.Min(availableSize.Width, laid.WidthIncludingTrailingWhitespace + CardRowLayout.Outline), laid.Height);
+        return new(Math.Min(availableSize.Width, Math.Ceiling(laid.WidthIncludingTrailingWhitespace + CardRowLayout.Outline) + 1), laid.Height);
     }
 
     protected override void OnRender(DrawingContext drawingContext)

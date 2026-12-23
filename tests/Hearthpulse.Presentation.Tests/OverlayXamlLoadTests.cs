@@ -103,7 +103,7 @@ public sealed class OverlayXamlLoadTests
         // A deck row with no copies left whose count just moved: it draws, dimmed and lit.
         var row = new System.Windows.Controls.ContentPresenter
         {
-            Content = new DeckTile("CS2_029", "Fireball", 4, "0", true, true, "COMMON", string.Empty, false, Changed: true),
+            Content = new DeckTile("CS2_029", "Fireball", 4, true, "COMMON", string.Empty, false, Changed: true),
             ContentTemplate = (DataTemplate)new Hearthpulse.App.Overlay.DeckPanel().FindResource("CardRowTemplate"),
         };
         ((System.Windows.Controls.Panel)root).Children.Add(row);

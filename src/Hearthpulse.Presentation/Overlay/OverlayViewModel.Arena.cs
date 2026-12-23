@@ -15,19 +15,16 @@
 // COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-#if HEARTHPULSE_WPF
-using Hearthpulse.App.Infrastructure;
-#else
-using Hearthpulse.UI.Infrastructure;
-#endif
 using System.Globalization;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Arena;
 using Hearthpulse.Core.Localization;
 
 #if HEARTHPULSE_WPF
+using Hearthpulse.App.Infrastructure;
 namespace Hearthpulse.App.Overlay;
 #else
+using Hearthpulse.UI.Infrastructure;
 namespace Hearthpulse.UI.Overlay;
 #endif
 

@@ -24,7 +24,7 @@
         </Style.Triggers>
     </Style>
     <!-- Under text with nothing behind it: no eye sees it, the mouse finds it between the letters too -->
-    <SolidColorBrush x:Key="UnderMouse" Color="{StaticResource BgColor}" Opacity="0.01" />
+    <SolidColorBrush x:Key="UnderMouse" Color="{StaticResource BgColor}" Opacity="0.015" />
     <!-- Parts of a list's panel that only some looks have -->
     <Style x:Key="ListRows" TargetType="FrameworkElement">
         <Setter Property="Margin" Value="8,0" />
@@ -155,16 +155,6 @@
         <Setter Property="Padding" Value="5,0" />
         <Setter Property="Margin" Value="4,0,0,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-    <!-- Gold wash over a card row whose count just moved; the row template fades it out once (1.4 s), nothing loops -->
-    <Style x:Key="OverlayRowFlash" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
-        <Setter Property="Opacity" Value="0" />
-        <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
     <!-- The tier letter at the end of a list row (S to E, coloured by the row's tier through KeyBrush) -->

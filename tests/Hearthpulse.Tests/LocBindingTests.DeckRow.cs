@@ -15,7 +15,7 @@ public sealed partial class LocBindingTests
     private const string LongName = "Исследовательница Света и Тьмы";
 
     private static DeckTile Tile(string name, int copies = 1, string rarity = "COMMON", string chance = "") =>
-        new("CS2_029", name, 4, copies.ToString(System.Globalization.CultureInfo.InvariantCulture), true, copies == 0, rarity, chance, false) { Copies = copies };
+        new("CS2_029", name, 4, copies == 0, rarity, chance, false) { Copies = copies };
 
     /// <summary>
     /// The rows have no draw-chance column by default (the names keep the width): the hover card's caption carries the chance,

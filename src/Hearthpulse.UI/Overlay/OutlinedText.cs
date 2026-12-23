@@ -50,7 +50,7 @@ public sealed class OutlinedText : Control
             return default;
         }
 
-        return new(Math.Min(availableSize.Width, laid.WidthIncludingTrailingWhitespace + CardRowLayout.Outline), laid.Height);
+        return new(Math.Min(availableSize.Width, Math.Ceiling(laid.WidthIncludingTrailingWhitespace + CardRowLayout.Outline) + 1), laid.Height);
     }
 
     public override void Render(DrawingContext context)

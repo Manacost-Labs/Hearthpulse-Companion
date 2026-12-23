@@ -117,11 +117,14 @@ public static class CardRowLayout
     /// <summary>The line between two rows; the capsules carry their own edge.</summary>
     public static double Gap(DeckStyle style) => style == DeckStyle.List ? 1 : 0;
 
-    /// <summary>The height every row takes when <paramref name="count"/> of them have <paramref name="room"/> to stand in.</summary>
+    /// <summary>
+    /// The height every row takes when <paramref name="count"/> of them have <paramref name="room"/> to stand in; a hair
+    /// under the exact share, so rounding never leaves a scroll bar beside rows that all fit.
+    /// </summary>
     public static double Fit(DeckStyle style, bool compact, int count, double room)
     {
         var nominal = Height(style, compact);
-        return count <= 0 || double.IsInfinity(room) ? nominal : Math.Clamp((room / count) - Gap(style), Math.Min(MinHeight, nominal), nominal);
+        return count <= 0 || double.IsInfinity(room) ? nominal : Math.Clamp(Math.Floor(((room / count) - Gap(style)) * 20) / 20, Math.Min(MinHeight, nominal), nominal);
     }
 
     /// <summary>End Turn on the game's screen: from the screen's centre, and down, in units of a 1080-high screen.</summary>
@@ -305,7 +308,7 @@ public static class CardRowLayout
     public const double Outline = 3.5;
 
     /// <summary>How strong a tile is drawn once its card is out.</summary>
-    public const double GoneTile = 0.62;
+    public const double GoneTile = 0.72;
 
     /// <summary>The distance between a name's two lines, in shares of its size.</summary>
     public const double LineHeight = 1.1;

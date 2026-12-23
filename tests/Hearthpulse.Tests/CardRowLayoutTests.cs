@@ -7,7 +7,7 @@ namespace Hearthpulse.Tests;
 public sealed class CardRowLayoutTests
 {
     private static DeckTile Row(int copies, string rarity = "COMMON") =>
-        new("X", "X", 1, string.Empty, true, copies == 0, rarity, string.Empty, false) { Copies = copies };
+        new("X", "X", 1, copies == 0, rarity, string.Empty, false) { Copies = copies };
 
     /// <summary>Seven units a letter at the size asked: enough to tell one line from two.</summary>
     private static double Measure(string text) => text.Length * 7;

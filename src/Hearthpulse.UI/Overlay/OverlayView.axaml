@@ -36,7 +36,7 @@
                 </o:MovablePanel>
 
                 <!-- ============ Constructed: opponent (left) ============ -->
-                <o:MovablePanel Id="opponent" Title="{i:Loc Overlay.Common.Opponent}" CanCompact="True" Shown="{Binding ShowOpponent}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,76,0,0">
+                <o:MovablePanel Id="opponent" Title="{i:Loc Overlay.Common.Opponent}" CanCompact="True" FitsHeight="True" Shown="{Binding ShowOpponent}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,76,0,0">
                     <o:OpponentPanel />
                 </o:MovablePanel>
 

@@ -440,8 +440,6 @@ public sealed partial class OverlayViewModel : Observable
                 r.CardId,
                 r.Name,
                 r.Cost,
-                r.Rarity == "LEGENDARY" && r.Total == 1 ? "★" : r.Remaining.ToString(CultureInfo.InvariantCulture),
-                r.Total > 1 || r.Rarity == "LEGENDARY" || r.IsAdded,
                 r.Remaining == 0,
                 r.Rarity,
                 r.Remaining > 0 && view.DeckCount > 0 ? OverlayFormat.Percent(r.DrawChance) : string.Empty,
@@ -462,7 +460,7 @@ public sealed partial class OverlayViewModel : Observable
         PlayedEarlier = folded.Count > 0 ? Loc.F("Overlay.Opponent.PlayedEarlier", folded.Sum(p => p.Count)) : string.Empty;
         PlayedEarlierTip = string.Join('\n', folded.Select(p => p.Count > 1 ? $"{p.Name} ×{p.Count}" : p.Name));
         Replace(nameof(Played), listed, p => $"{p.CardId}{p.Count}", () => Sync(ref _played, nameof(Played), listed
-            .Select(p => new PlayedTile(p.CardId, p.Name, p.Cost, p.Count > 1 ? $"×{p.Count}" : string.Empty, Loc.F("Overlay.Turn.Short", p.FirstTurn), p.IsCreated)
+            .Select(p => new PlayedTile(p.CardId, p.Name, p.Cost, Loc.F("Overlay.Turn.Short", p.FirstTurn), p.IsCreated)
             {
                 Copies = p.Count,
                 Rarity = _cards.Get(p.CardId)?.Rarity ?? string.Empty,

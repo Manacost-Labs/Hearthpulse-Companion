@@ -182,7 +182,7 @@
                         <!-- The art a little taller than the step on both ends, so the splash's light edges fall outside the clip -->
                         <Border Grid.Column="1" Classes="artPanel" AutomationProperties.Name="{i:Loc Settings.Overlay.Preview}">
                             <Border Height="400" Margin="0,-40,0,0" VerticalAlignment="Top" Background="{StaticResource Surface4}" i:CardArt.Splash="CS2_032">
-                                <Border Classes.compactRows="{Binding PreviewCompact}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,52,0,0" IsHitTestVisible="False">
+                                <Border o:CardList.Compact="{Binding PreviewCompact}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,52,0,0" IsHitTestVisible="False">
                                     <o:DeckPanel DataContext="{Binding OverlayPreviewModel}" Focusable="False" />
                                 </Border>
                             </Border>

@@ -7,7 +7,7 @@
         <o:CardRow Row="{Binding}" />
     </DataTemplate>
     <!-- Under text with nothing behind it: no eye sees it, the mouse finds it between the letters too -->
-    <SolidColorBrush x:Key="UnderMouse" Color="{StaticResource BgColor}" Opacity="0.01" />
+    <SolidColorBrush x:Key="UnderMouse" Color="{StaticResource BgColor}" Opacity="0.015" />
     <ItemsPanelTemplate x:Key="CardRows">
         <o:RowStack />
     </ItemsPanelTemplate>

@@ -43,13 +43,6 @@
         <Setter Property="FontSize" Value="15" />
     </Style>
 
-    <!-- Mana gem cost badge for card rows -->
-    <Style x:Key="CostChip" TargetType="c:ManaCost">
-        <Setter Property="Width" Value="22" />
-        <Setter Property="Height" Value="22" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
     <!-- Counter tooltip strip: card art behind the name, count on the right; a part of a goal gets a done mark -->
     <DataTemplate x:Key="CounterCardTemplate" DataType="{x:Type o:CounterTipCard}">
         <Grid x:Name="RowRoot" Height="26" Margin="0,0,0,1">

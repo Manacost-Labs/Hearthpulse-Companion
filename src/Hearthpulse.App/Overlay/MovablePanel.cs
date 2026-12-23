@@ -440,7 +440,7 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
     /// <summary>Holds a <see cref="FitsHeight"/> panel's content to its room; the overlay calls it after each layout pass.</summary>
     public void FitHeight(IEnumerable<MovablePanel> panels)
     {
-        if (!FitsHeight || Content is not FrameworkElement content || Surface is not { ActualHeight: > 0 } surface || !IsVisible || ActualHeight <= 0)
+        if (!FitsHeight || Content is not FrameworkElement content || Surface is not { ActualHeight: > 0 } surface || Visibility != Visibility.Visible || ActualHeight <= 0)
         {
             return;
         }

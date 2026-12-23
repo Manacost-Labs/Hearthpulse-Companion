@@ -140,8 +140,8 @@ public sealed class CardRow : Control
         var bare = look == DeckStyle.Tiles;
         if (bare)
         {
-            // Nothing behind a tile but the game; a wash no eye sees keeps its whole width under the mouse
-            using (dc.PushOpacity(0.01))
+            // Nothing behind a tile but the game; a wash no eye sees keeps its whole width under the mouse, at the overlay's least opacity too
+            using (dc.PushOpacity(0.015))
             {
                 dc.DrawRectangle(MedalPainter.Brush(this, MedalLayout.PlateKey), null, bounds);
             }
@@ -285,7 +285,15 @@ public sealed class CardRow : Control
             var mark = new FormattedText("\U000F0674", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                 new Typeface(this.TryFindResource("IconFont", ActualThemeVariant, out var icons) && icons is FontFamily font ? font : TextElement.GetFontFamily(this)), 11,
                 MedalPainter.Brush(this, "Accent"));
-            dc.DrawText(mark, new Point(plan.NameX, middle - (mark.Height / 2)));
+            var at = new Point(plan.NameX, middle - (mark.Height / 2));
+            if (bare)
+            {
+                MedalPainter.DrawOutlined(this, dc, mark, MedalPainter.Brush(this, "Accent"), at);
+            }
+            else
+            {
+                dc.DrawText(mark, at);
+            }
         }
 
         void Line(string text, double centre)

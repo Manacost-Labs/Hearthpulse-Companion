@@ -26,7 +26,17 @@ public sealed partial class MainViewModel
     public MatchViewModel MatchPage => _matchPage ??= new MatchViewModel(this);
 
     /// <summary>True while the match page replaces the History list.</summary>
-    public bool MatchOpen { get => _matchOpen; private set => Set(ref _matchOpen, value); }
+    public bool MatchOpen
+    {
+        get => _matchOpen;
+        private set
+        {
+            if (Set(ref _matchOpen, value))
+            {
+                RaiseBusyPlace();
+            }
+        }
+    }
 
     /// <summary>Opens the match page of a <see cref="GameRow"/> (or a game key).</summary>
     public RelayCommand OpenMatch => _openMatch ??= new RelayCommand(p =>
@@ -152,7 +162,7 @@ public sealed partial class MainViewModel
 
         if (!MatchOpen)
         {
-            MatchPage.FromHome = _shownPage == NavPages[0];
+            MatchPage.OpenedOn = _shownPage;
         }
 
         MatchOpen = true;
@@ -261,15 +271,15 @@ public sealed partial class MainViewModel
             : (replay, LibraryCardOf(game, Core.Replay.ReplayShelf.Recent, replay, key), true);
     }
 
-    /// <summary>True while Back closes a game opened on Home: the window returns there, not to History.</summary>
-    public bool LeavingMatchForHome { get; private set; }
+    /// <summary>While Back closes a game opened on another page than History: that page, where the window returns.</summary>
+    public string? LeavingMatchFor { get; private set; }
 
     /// <summary>The match page's Back: to the page the game was opened on.</summary>
     internal void LeaveMatch()
     {
-        LeavingMatchForHome = MatchPage.FromHome;
+        LeavingMatchFor = MatchPage.OpenedOn is "Overview" or "Battlegrounds" ? MatchPage.OpenedOn : null;
         CloseMatch();
-        LeavingMatchForHome = false;
+        LeavingMatchFor = null;
     }
 
     internal void CloseMatch()

@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:hm="clr-namespace:Hearthpulse.App.Main.Home"
+                    xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
+    <!-- A figure over a page's band (Home, Battlegrounds): the number and two short lines of what it counts. Same as the Avalonia HomeFigure.axaml. -->
+    <i:VisibleWhen x:Key="Vis" />
+    <DataTemplate x:Key="HomeFigureTemplate" DataType="{x:Type hm:HomeFigure}">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding Value}" Style="{StaticResource Stat}" VerticalAlignment="Center" />
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Line1}" Style="{StaticResource Caption}" />
+                <TextBlock Text="{Binding Line2}" Style="{StaticResource Caption}" Visibility="{Binding Line2, Converter={StaticResource Vis}}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

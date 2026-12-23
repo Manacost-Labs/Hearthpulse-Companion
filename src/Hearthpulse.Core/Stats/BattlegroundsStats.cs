@@ -144,6 +144,17 @@ public static class BattlegroundsStats
         }
     }
 
+    /// <summary>
+    /// The game that ended on the strongest board: the most attack and health together, the later game of two equal ones.
+    /// Null when none of them kept its board.
+    /// </summary>
+    public static GameRecord? StrongestBoard(IEnumerable<(GameRecord Game, IReadOnlyList<BgBoardMinion> Board)> games) =>
+        games.Where(g => g.Board.Count > 0)
+            .OrderByDescending(g => g.Board.Sum(m => (long)m.Attack + m.Health))
+            .ThenByDescending(g => g.Game.StartedAt)
+            .Select(g => g.Game)
+            .FirstOrDefault();
+
     public static IReadOnlyList<BgCombatResult> Combats(GameRecord game)
     {
         if (string.IsNullOrEmpty(game.CombatResults))

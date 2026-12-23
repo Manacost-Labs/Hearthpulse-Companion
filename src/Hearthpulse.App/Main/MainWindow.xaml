@@ -450,7 +450,7 @@
 
                     <!-- ===== Battlegrounds ===== -->
                     <!-- Built on the first visit (MainWindow.PageBattlegrounds), so the start-up window builds only the page it shows. -->
-                    <ContentControl x:Name="SlotBattlegrounds" Grid.Row="1" Focusable="False" IsTabStop="False" />
+                    <ContentControl x:Name="SlotBattlegrounds" Grid.RowSpan="2" Focusable="False" IsTabStop="False" />
 
                     <!-- ===== Constructed ===== -->
                     <ContentControl x:Name="SlotConstructed" Grid.Row="1" Focusable="False" IsTabStop="False" />

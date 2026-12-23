@@ -1,63 +1,48 @@
-<UserControl
-             xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:m="using:Hearthpulse.UI.Main"
-             xmlns:c="using:Hearthpulse.UI.Controls"
+             xmlns:hm="using:Hearthpulse.UI.Main.Home"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
-             xmlns:core="using:Hearthpulse.Core"
              xmlns:s="using:Hearthpulse.UI.Main.Stats"
-             xmlns:dk="using:Hearthpulse.UI.Main.Decks"
-             xmlns:mt="using:Hearthpulse.UI.Main.Match"
-             xmlns:mg="using:Hearthpulse.UI.Main.Migration"
-             xmlns:cs="using:Hearthpulse.Core.Stats"
              x:Class="Hearthpulse.UI.Main.Pages.BattlegroundsPage"
              x:DataType="m:MainViewModel">
-    <!-- Battlegrounds: the player's own stats (the community tier lists are on the site). Same tree as the WPF BattlegroundsPage.xaml. -->
-    <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://Hearthpulse.UI/Main/MainPages.axaml" />
-                <!-- The headline tiles under the banner -->
-                <ResourceInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsResources.axaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </UserControl.Resources>
+    <!-- Battlegrounds (docs/home-table.md): the player's own games of a mode and a period: the strongest board on its stage,
+         the rating, where they finish and with which heroes. The community's tier lists are on the site. Same tree as the WPF
+         BattlegroundsPage.xaml. -->
     <UserControl.Styles>
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/HomeStyles.axaml" />
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsStyles.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/BattlegroundsStyles.axaml" />
     </UserControl.Styles>
-    <ScrollViewer Classes="page" VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-            <!-- The banner, then the headline tiles of My stats rising onto its floor -->
-            <Grid Name="BannerHead" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
-                <c:PageBanner Name="Banner" Title="{i:Loc Main.Mode.Battlegrounds}" Subtitle="{i:Loc Banner.Battlegrounds.Subtitle}">
-                    <c:PageBanner.Actions>
-                        <Border Classes="segmentBar banner" ToolTip.Tip="{i:Loc Main.Bg.ModeTip}">
+    <!-- The page lies under the view's top bar like Home: the stage's light reaches the top edge and scrolls away with it. -->
+    <Grid Name="Table" Classes="home" RowDefinitions="52,*" ClipToBounds="True">
+        <Border Name="StageLight" Grid.RowSpan="2" VerticalAlignment="Top" Background="{StaticResource StageFill}" IsHitTestVisible="False" />
+        <ScrollViewer Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrolled">
+            <StackPanel>
+                <StackPanel SizeChanged="OnHeadSized">
+                    <!-- The first choice's text stands on the page's column, its plate 12 outside -->
+                    <WrapPanel Name="Choices" Classes="bgChoices">
+                        <Border Classes="segmentBar quiet" Margin="0,0,20,4" ToolTip.Tip="{i:Loc Main.Bg.ModeTip}">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton Classes="segment" Content="{i:Loc Main.Bg.Solo}" GroupName="BgMode" IsChecked="True" Command="{Binding SetBgMode}" CommandParameter="Battlegrounds" />
                                 <RadioButton Classes="segment" Content="{i:Loc Main.Mode.Duos}" GroupName="BgMode" Command="{Binding SetBgMode}" CommandParameter="Duos" />
                             </StackPanel>
                         </Border>
-                    </c:PageBanner.Actions>
-                </c:PageBanner>
-                <!-- Highest MMR, average placement, games, time played -->
-                <Border Name="TilesOverlap" Grid.Row="1" Classes="bannerOverlap">
-                    <ItemsControl Name="BgStatTiles" ItemsSource="{Binding BgStatTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,1" />
-                </Border>
-            </Grid>
-
-            <!-- The period of My stats, on the right of its own row -->
-            <Border Name="BgPeriodBar" Classes="segmentBar statsBar" HorizontalAlignment="Right" Margin="0,0,0,14" ToolTip.Tip="{i:Loc Stats.Period.Tip}">
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.All}" GroupName="BgPeriod" IsChecked="True" Command="{Binding SetBgPeriod}" CommandParameter="All" />
-                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Week}" GroupName="BgPeriod" Command="{Binding SetBgPeriod}" CommandParameter="Week" />
-                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Month}" GroupName="BgPeriod" Command="{Binding SetBgPeriod}" CommandParameter="Month" />
-                    <RadioButton Classes="segment" Content="{i:Loc Stats.Period.ThisMonth}" GroupName="BgPeriod" Command="{Binding SetBgPeriod}" CommandParameter="Season"
-                                 ToolTip.Tip="{i:Loc Stats.Period.ThisMonthBgTip}" />
+                        <Border Name="BgPeriodBar" Classes="segmentBar quiet" Margin="0,0,20,4" ToolTip.Tip="{i:Loc Stats.Period.Tip}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Classes="segment" Content="{i:Loc Stats.Period.All}" GroupName="BgPeriod" IsChecked="True" Command="{Binding SetBgPeriod}" CommandParameter="All" />
+                                <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Week}" GroupName="BgPeriod" Command="{Binding SetBgPeriod}" CommandParameter="Week" />
+                                <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Month}" GroupName="BgPeriod" Command="{Binding SetBgPeriod}" CommandParameter="Month" />
+                                <RadioButton Classes="segment" Content="{i:Loc Stats.Period.ThisMonth}" GroupName="BgPeriod" Command="{Binding SetBgPeriod}" CommandParameter="Season"
+                                             ToolTip.Tip="{i:Loc Stats.Period.ThisMonthBgTip}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Name="BgPlayed" Text="{Binding BgOverview.Played}" Classes="caption" FontSize="{StaticResource FontSizeBody}" ToolTip.Tip="{Binding BgOverview.PlayedTip}" Margin="12,0,0,4" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <hm:BoardStage Name="Stage" DataContext="{Binding BgBoard}" />
                 </StackPanel>
-            </Border>
-
-            <!-- My stats (Main/Stats): header numbers, MMR over time, hero performance -->
-            <s:BattlegroundsStatsView Name="BgStats" />
-        </StackPanel>
-    </ScrollViewer>
+                <s:BattlegroundsStatsView Name="BgStats" Classes="bgStats" ClipToBounds="False" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

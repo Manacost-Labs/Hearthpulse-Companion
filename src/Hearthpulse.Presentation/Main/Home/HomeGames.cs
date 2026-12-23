@@ -87,12 +87,17 @@ public sealed record HomeGames(HomeStage? Stage, IReadOnlyList<HomeDay> Days) : 
                 .ToList());
     }
 
-    private static HomeStage StageOf(GameRecord game, CardDb cards, DateTime today)
+    /// <param name="game">The game on the stage.</param>
+    /// <param name="cards">The card data.</param>
+    /// <param name="today">The local day it is, for "Today at 14:05"; null writes the date.</param>
+    /// <param name="title">What the board is known for; the hero's name then goes into the caption.</param>
+    internal static HomeStage StageOf(GameRecord game, CardDb cards, DateTime? today, string? title = null)
     {
         var at = GameWords.Local(game.StartedAt);
         var time = at.ToString("HH:mm", CultureInfo.CurrentCulture);
+        var name = GameWords.NameOf(game, cards);
         var when = at.Date == today ? Loc.F("Main.Home.Stage.Today", time)
-            : at.Date == today.AddDays(-1) ? Loc.F("Main.Home.Stage.Yesterday", time)
+            : at.Date == today?.AddDays(-1) ? Loc.F("Main.Home.Stage.Yesterday", time)
             : Loc.F("Main.Home.Stage.Day", at.ToString("d MMMM", Loc.DateCulture), time);
         var place = GameWords.PlaceOf(game);
         return new HomeStage(
@@ -101,8 +106,8 @@ public sealed record HomeGames(HomeStage? Stage, IReadOnlyList<HomeDay> Days) : 
             place > 0,
             GameWords.ResultKeyOf(game),
             MainViewModel.HeroOf(game),
-            GameWords.NameOf(game, cards),
-            GameWords.Join([when, .. GameWords.FactsOf(game, withRank: true)]),
+            title ?? name,
+            GameWords.Join([.. title is null ? Array.Empty<string>() : [name], when, .. GameWords.FactsOf(game, withRank: true)]),
             game.RatingAfter is > 0 and var rating ? Loc.F("Main.Home.Stage.Rating", rating) : string.Empty,
             MainViewModel.ChangeText(game.RatingDelta),
             game.RatingDelta ?? 0,

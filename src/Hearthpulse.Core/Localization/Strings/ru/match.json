@@ -267,6 +267,8 @@
   "Match.View.BackTip": "Назад к истории (Esc)",
   "Match.View.BackHome": "Главная",
   "Match.View.BackHomeTip": "Назад на главную (Esc)",
+  "Match.View.BackBattlegrounds": "Поля сражений",
+  "Match.View.BackBattlegroundsTip": "Назад на Поля сражений (Esc)",
   "Match.View.Older": "Раньше",
   "Match.View.Newer": "Позже",
   "Match.View.OlderTip": "Предыдущая игра: {0}",

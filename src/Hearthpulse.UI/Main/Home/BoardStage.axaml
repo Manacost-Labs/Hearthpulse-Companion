@@ -1,15 +1,15 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:m="using:Hearthpulse.UI.Main"
              xmlns:hm="using:Hearthpulse.UI.Main.Home"
              xmlns:o="using:Hearthpulse.UI.Overlay"
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Main.Home.BoardStage"
-             x:DataType="m:MainViewModel">
-    <!-- Home's stage: the last game's table, under it the place, the hero and one main button. Without a table a line says
-         so and the stage is lower; before the first game seven empty frames. The background is the page's (StageFill), so it
-         reaches the window's top; the sizes are the page's too (HomeStyles.axaml). Same tree as the WPF BoardStage.xaml. -->
+             x:DataType="hm:StageViewModel">
+    <!-- A stage (Home: the last game, Battlegrounds: the strongest board): a game's table, under it the place, the hero and
+         one main button. Without a table a line says so and the stage is lower; without a game seven empty frames and why. The
+         background is the page's (StageFill), so it reaches the window's top; the sizes are the page's too (HomeStyles.axaml).
+         DataContext: StageViewModel. Same tree as the WPF BoardStage.xaml. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -23,58 +23,58 @@
             <Setter Property="MinHeight" Value="308" />
         </Style>
     </UserControl.Styles>
-    <Grid RowDefinitions="Auto,Auto" Margin="0,0,0,28" Classes.stageLoading="{Binding !HomeStage}">
+    <Grid RowDefinitions="Auto,Auto" Margin="0,0,0,28" Classes.stageLoading="{Binding !Game}">
         <Panel HorizontalAlignment="Center" Margin="16,0">
-            <o:BoardStrip Name="StageBoard" Classes="stageBoard" Minions="{Binding HomeStage.Table.Minions}" Margin="0,0,0,8" AutomationProperties.Name="{Binding HomeStage.TableTitle}" AutomationProperties.HelpText="{Binding HomeStage.Table.Spoken}"
-                          IsVisible="{Binding HomeStage.Table.HasMinions, FallbackValue=False}" />
-            <DockPanel Margin="0,8,0,24" IsVisible="{Binding HomeStage.Table.HasCards, FallbackValue=False}">
-                <TextBlock DockPanel.Dock="Right" Text="{Binding HomeStage.Table.More}" Classes="h2" Foreground="{StaticResource Muted}" Margin="16,0,0,0" VerticalAlignment="Center" />
-                <c:CardStrip Classes="stageCards" Cards="{Binding HomeStage.Table.Cards}" AutomationProperties.Name="{Binding HomeStage.TableTitle}" AutomationProperties.HelpText="{Binding HomeStage.Table.Spoken}" />
+            <o:BoardStrip Name="StageBoard" Classes="stageBoard" Minions="{Binding Game.Table.Minions}" Margin="0,0,0,8" AutomationProperties.Name="{Binding Game.TableTitle}" AutomationProperties.HelpText="{Binding Game.Table.Spoken}"
+                          IsVisible="{Binding Game.Table.HasMinions, FallbackValue=False}" />
+            <DockPanel Margin="0,8,0,24" IsVisible="{Binding Game.Table.HasCards, FallbackValue=False}">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Game.Table.More}" Classes="h2" Foreground="{StaticResource Muted}" Margin="16,0,0,0" VerticalAlignment="Center" />
+                <c:CardStrip Classes="stageCards" Cards="{Binding Game.Table.Cards}" AutomationProperties.Name="{Binding Game.TableTitle}" AutomationProperties.HelpText="{Binding Game.Table.Spoken}" />
             </DockPanel>
-            <TextBlock Name="StageNoTable" Text="{Binding HomeStage.Table.Missing}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,16,0,32"
-                       IsVisible="{Binding HomeStage.Table.Missing, Converter={StaticResource Truthy}, FallbackValue=False}" />
-            <o:BoardStrip Classes="stageEmpty" EmptySlots="7" Opacity="0.55" Margin="0,12,0,24" AutomationProperties.Name="{i:Loc Main.Home.Empty.Title}"
-                          IsVisible="{Binding HomeStageEmpty}" />
+            <TextBlock Name="StageNoTable" Text="{Binding Game.Table.Missing}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,16,0,32"
+                       IsVisible="{Binding Game.Table.Missing, Converter={StaticResource Truthy}, FallbackValue=False}" />
+            <o:BoardStrip Classes="stageEmpty" EmptySlots="7" Opacity="0.55" Margin="0,12,0,24" AutomationProperties.Name="{Binding EmptyTitle}"
+                          IsVisible="{Binding Empty}" />
         </Panel>
 
-        <Grid Name="StageGame" Grid.Row="1" Classes="stageInfo" ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding HomeStage, Converter={StaticResource Truthy}}">
+        <Grid Name="StageGame" Grid.Row="1" Classes="stageInfo" ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding Game, Converter={StaticResource Truthy}}">
             <DockPanel VerticalAlignment="Center">
-                <TextBlock Name="StagePlace" DockPanel.Dock="Left" Classes="stagePlace" Classes.word="{Binding !HomeStage.IsPlace, FallbackValue=False}" Text="{Binding HomeStage.Place}" VerticalAlignment="Center" Margin="0,0,16,0"
-                           Foreground="{Binding HomeStage.ResultKey, Converter={StaticResource KeyBrush}}" />
+                <TextBlock Name="StagePlace" DockPanel.Dock="Left" Classes="stagePlace" Classes.word="{Binding !Game.IsPlace, FallbackValue=False}" Text="{Binding Game.Place}" VerticalAlignment="Center" Margin="0,0,16,0"
+                           Foreground="{Binding Game.ResultKey, Converter={StaticResource KeyBrush}}" />
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Name="StageName" Classes="stageName" Text="{Binding HomeStage.Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding HomeStage.Name}" />
-                    <TextBlock Name="StageCaption" Text="{Binding HomeStage.Caption}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
-                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0" IsVisible="{Binding HomeStage.Rating, Converter={StaticResource Truthy}, FallbackValue=False}">
-                        <TextBlock Text="{Binding HomeStage.Rating}" Classes="caption" />
-                        <TextBlock Text="{Binding HomeStage.RatingChange}" Classes="caption" FontWeight="SemiBold" Margin="8,0,0,0" ToolTip.Tip="{i:Loc Main.Game.RatingChange}"
-                                   Foreground="{Binding HomeStage.RatingValue, Converter={StaticResource SignBrush}}" />
+                    <TextBlock Name="StageName" Classes="stageName" Text="{Binding Game.Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Game.Name}" />
+                    <TextBlock Name="StageCaption" Text="{Binding Game.Caption}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0" IsVisible="{Binding Game.Rating, Converter={StaticResource Truthy}, FallbackValue=False}">
+                        <TextBlock Text="{Binding Game.Rating}" Classes="caption" />
+                        <TextBlock Text="{Binding Game.RatingChange}" Classes="caption" FontWeight="SemiBold" Margin="8,0,0,0" ToolTip.Tip="{i:Loc Main.Game.RatingChange}"
+                                   Foreground="{Binding Game.RatingValue, Converter={StaticResource SignBrush}}" />
                     </StackPanel>
                 </StackPanel>
             </DockPanel>
-            <Border Name="StageHero" Grid.Column="1" Classes="stagePortrait" i:CardArt.Portrait="{Binding HomeStage.HeroCardId}" />
+            <Border Name="StageHero" Grid.Column="1" Classes="stagePortrait" i:CardArt.Portrait="{Binding Game.HeroCardId}" />
             <WrapPanel Classes="stageActions" ItemSpacing="8" LineSpacing="8">
                 <Button Name="StageShare" Classes="icon" Content="&#xF0497;" Click="OnShare" ToolTip.Tip="{i:Loc Main.Home.Stage.Share}" AutomationProperties.Name="{i:Loc Main.Home.Stage.Share}"
-                        IsVisible="{Binding HomeStage.CanShare, FallbackValue=False}" />
-                <Button Name="StageOpen" Classes="ghost" Content="{i:Loc Main.Home.Stage.Open}" Command="{Binding OpenMatch}" CommandParameter="{Binding HomeStage.Key}"
-                        ToolTip.Tip="{i:Loc Main.Home.Stage.OpenTip}" IsVisible="{Binding HomeWatchShown}" />
-                <Button Name="StageWatch" Classes="ghost primary" Click="OnWatch" ToolTip.Tip="{Binding HomeWatchTip}" AutomationProperties.Name="{Binding HomeWatchText}" IsVisible="{Binding HomeWatchShown}">
+                        IsVisible="{Binding Game.CanShare, FallbackValue=False}" />
+                <Button Name="StageOpen" Classes="ghost" Content="{i:Loc Main.Home.Stage.Open}" Command="{Binding OpenMatch}" CommandParameter="{Binding Game.Key}"
+                        ToolTip.Tip="{i:Loc Main.Home.Stage.OpenTip}" IsVisible="{Binding WatchShown}" />
+                <Button Name="StageWatch" Classes="ghost primary" Click="OnWatch" ToolTip.Tip="{Binding WatchTip}" AutomationProperties.Name="{Binding WatchText}" IsVisible="{Binding WatchShown}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xF01A6;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnAccent}" Margin="0,0,8,0" />
-                        <TextBlock Text="{Binding HomeWatchText}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding WatchText}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <!-- No 3D replay of this game: the match page is the one main action -->
-                <Button Name="StageOpenMain" Classes="ghost primary" Content="{i:Loc Main.Home.Stage.Open}" Command="{Binding OpenMatch}" CommandParameter="{Binding HomeStage.Key}"
-                        ToolTip.Tip="{i:Loc Main.Home.Stage.OpenTip}" IsVisible="{Binding !HomeWatchShown}" />
+                <Button Name="StageOpenMain" Classes="ghost primary" Content="{i:Loc Main.Home.Stage.Open}" Command="{Binding OpenMatch}" CommandParameter="{Binding Game.Key}"
+                        ToolTip.Tip="{i:Loc Main.Home.Stage.OpenTip}" IsVisible="{Binding !WatchShown}" />
             </WrapPanel>
         </Grid>
 
-        <Grid Name="StageWelcome" Grid.Row="1" Classes="stageInfo" ColumnDefinitions="*,Auto,*" IsVisible="{Binding HomeStageEmpty}">
+        <Grid Name="StageWelcome" Grid.Row="1" Classes="stageInfo" ColumnDefinitions="*,Auto,*" IsVisible="{Binding Empty}">
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{i:Loc Main.Home.Empty.Title}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}" TextWrapping="Wrap" />
-                <TextBlock Text="{i:Loc Main.Home.Empty.Text}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding EmptyTitle}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding EmptyText}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxWidth="320" HorizontalAlignment="Left" Margin="0,4,0,0" />
             </StackPanel>
-            <Border Grid.Column="1" Classes="stagePortrait" i:CardArt.Portrait="{Binding HomeStageHost}" />
+            <Border Grid.Column="1" Classes="stagePortrait" i:CardArt.Portrait="{Binding Host}" />
         </Grid>
     </Grid>
 </UserControl>

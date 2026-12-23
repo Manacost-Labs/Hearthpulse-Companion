@@ -9,6 +9,7 @@
          same for games and decks, so the tables stand in one line down the page. Same as the Avalonia HomeRows.axaml. -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/Hearthpulse;component/Main/MainPages.xaml" />
+        <ResourceDictionary Source="/Hearthpulse;component/Main/Home/HomeFigure.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="GameRowSize" TargetType="Border">
@@ -252,15 +253,5 @@
                 </Grid>
             </Border>
         </Button>
-    </DataTemplate>
-
-    <DataTemplate x:Key="HomeFigureTemplate" DataType="{x:Type hm:HomeFigure}">
-        <StackPanel Orientation="Horizontal">
-            <TextBlock Text="{Binding Value}" Style="{StaticResource Stat}" VerticalAlignment="Center" />
-            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Line1}" Style="{StaticResource Caption}" />
-                <TextBlock Text="{Binding Line2}" Style="{StaticResource Caption}" Visibility="{Binding Line2, Converter={StaticResource Vis}}" />
-            </StackPanel>
-        </StackPanel>
     </DataTemplate>
 </ResourceDictionary>

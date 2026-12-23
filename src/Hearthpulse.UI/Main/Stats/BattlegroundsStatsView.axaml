@@ -5,215 +5,162 @@
              xmlns:m="using:Hearthpulse.UI.Main"
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure">
-    <!-- Battlegrounds "My stats": header numbers, rating over time with a hover card, hero performance -->
+    <!-- Under the Battlegrounds stage: the rating over time with a hover card, where the games ended, the heroes. Its sizes by
+         the page's width: BattlegroundsStyles.axaml. Same tree as the WPF BattlegroundsStatsView.xaml. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsResources.axaml" />
+                <ResourceInclude Source="avares://Hearthpulse.UI/Main/Home/HomeFigure.axaml" />
+                <ResourceInclude Source="avares://Hearthpulse.UI/Main/Stats/BattlegroundsRows.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsStyles.axaml" />
-        <!-- Without the rating card the places card takes the whole row (it is then neither statsRight nor beside a chart) -->
-        <Style Selector="Border.statsAll">
-            <Setter Property="Grid.ColumnSpan" Value="3" />
-        </Style>
-        <!-- Too few rated games for a line: the rating card is only as tall as its one line -->
-        <Style Selector="Border.statsShort">
-            <Setter Property="VerticalAlignment" Value="Top" />
-        </Style>
-    </UserControl.Styles>
     <StackPanel>
-        <!-- The period bar sits in the page's tab row, the headline numbers (BgStatTiles) over the banner (BattlegroundsPage) -->
-
-        <!-- Rating over time beside where you finish; without a rating the places card takes the row, unless reading the game
-             client is off: then the rating card stays with its reason line (BgRatingShown) -->
-        <Grid Classes="statsPair" i:Tight.Below="760" Margin="0,0,0,24" RowDefinitions="Auto,Auto">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="24" />
-                <ColumnDefinition Width="*" MinWidth="250" />
-            </Grid.ColumnDefinitions>
-            <Border Name="BgRatingCard" Classes="card statsLeft" Classes.statsShort="{Binding !BgRatingLine}" IsVisible="{Binding BgRatingShown}">
-                <DockPanel>
-                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <c:Ornament Text="{i:Loc Stats.Bg.RatingTitle}" Icon="&#xF012A;" Size="13" HorizontalAlignment="Left" />
-                    </Grid>
-                    <!-- Reading the game client is off: the earlier games' rating stays under the one reason line, new games add none -->
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding RatingOffReason}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
-                               IsVisible="{Binding BgRatingOffShown}" />
-                    <!-- No games in the period: one line instead of a tall empty chart, so the tier lists stay in view; the card
-                         then ends under it (statsShort) instead of stretching to the places card's height around nothing -->
-                    <ContentControl DockPanel.Dock="Top" Classes="emptyState" Tag="&#xF012A;" Content="{Binding BgRatingNote}"
-                                    IsVisible="{Binding !BgRatingLine}" />
-                    <c:StatsLineChart x:Name="RatingChart" Height="250" Axis="Number" Points="{Binding BgRatingChart}" HoverTemplate="{StaticResource BgHoverCard}"
-                                      EmptyText="{Binding BgRatingEmpty}" IsVisible="{Binding BgRatingLine}" />
-                </DockPanel>
-            </Border>
-            <Border Classes="card" Classes.statsRight="{Binding BgRatingShown}" Classes.statsAll="{Binding !BgRatingShown}">
-                <StackPanel ToolTip.Tip="{i:Loc Stats.Bg.PlacementsTip}">
-                    <c:Ornament Text="{i:Loc Stats.Bg.PlacesTitle}" Icon="&#xF0128;" Size="13" Margin="0,0,0,12" />
-                    <ItemsControl ItemsSource="{Binding BgPlaces}" ItemTemplate="{StaticResource BgPlaceRowTemplate}" />
-                    <ContentControl Classes="emptyState" Tag="&#xF0128;" Content="{i:Loc Stats.Bg.PlacesEmpty}"
-                                    IsVisible="{Binding BgPlaces, Converter={StaticResource Truthy}, ConverterParameter=!}" />
-                </StackPanel>
-            </Border>
+        <!-- Two equal columns, one under the other on a small page. Without a rating the places take the row, unless reading the
+             game client is off: then the rating's column stays with its reason line (BgRatingShown). -->
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+            <StackPanel Name="BgRatingBlock" Classes="bgRating" IsVisible="{Binding BgRatingShown}">
+                <ContentControl Name="BgRating" Content="{Binding BgOverview.Rating}" ContentTemplate="{StaticResource HomeFigureTemplate}" MinHeight="40" Margin="0,0,0,12"
+                                IsVisible="{Binding BgOverview.Rating, Converter={StaticResource Truthy}}" />
+                <!-- Reading the game client is off: the earlier games' rating stays under the one reason line, new games add none -->
+                <TextBlock Text="{Binding RatingOffReason}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding BgRatingOffShown}" />
+                <!-- Too few rated games for a line: one line of text instead of a tall empty chart -->
+                <TextBlock Name="BgRatingNote" Text="{Binding BgRatingNote}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !BgRatingLine}" />
+                <c:StatsLineChart x:Name="RatingChart" Height="264" Axis="Number" Points="{Binding BgRatingChart}" HoverTemplate="{StaticResource BgHoverCard}"
+                                  EmptyText="{Binding BgRatingEmpty}" IsVisible="{Binding BgRatingLine}" />
+            </StackPanel>
+            <StackPanel Name="BgPlacesBlock" Classes="bgPlaces" Classes.alone="{Binding !BgRatingShown}" IsVisible="{Binding BgOverview.Place, Converter={StaticResource Truthy}}">
+                <ContentControl Name="BgPlace" Content="{Binding BgOverview.Place}" ContentTemplate="{StaticResource HomeFigureTemplate}" MinHeight="40" Margin="0,0,0,12" />
+                <ItemsControl Name="BgPlaceLanes" ItemsSource="{Binding BgPlaces}" ItemTemplate="{StaticResource BgPlaceRowTemplate}" />
+            </StackPanel>
         </Grid>
 
-        <Border Classes="card" Margin="0,0,0,24">
-            <StackPanel>
-                <!-- The essential columns; the switch adds the combat win rate and the pick rate. The title and the switch
-                     share a row (cardHead, MainView); compact, the switch drops under the title instead of covering it
-                     (bug-hunt #6). -->
-                <Grid Classes="cardHead" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                    <c:Ornament Name="BgHeroPerfTitle" Text="{i:Loc Stats.Bg.HeroPerf}" Icon="&#xF01A5;" Size="13" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                    <CheckBox Name="BgHeroAllColumnsSwitch" Classes="switch headActions" Content="{i:Loc Deck.AllColumns}" IsChecked="{Binding BgHeroAllColumns}"
-                              FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" />
-                </Grid>
-                <Grid Margin="0,8,0,12">
-                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                        <TextBlock Text="{i:Loc Stats.Bg.MinGames}" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <Border Classes="segmentBar statsBar" Margin="0,0,16,0">
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton Classes="segment" Content="1" GroupName="BgMin" IsChecked="True" Command="{Binding SetBgMinGames}" CommandParameter="1" />
-                                <RadioButton Classes="segment" Content="3" GroupName="BgMin" Command="{Binding SetBgMinGames}" CommandParameter="3" />
-                                <RadioButton Classes="segment" Content="5" GroupName="BgMin" Command="{Binding SetBgMinGames}" CommandParameter="5" />
-                                <RadioButton Classes="segment" Content="10" GroupName="BgMin" Command="{Binding SetBgMinGames}" CommandParameter="10" />
-                            </StackPanel>
-                        </Border>
-                        <TextBlock Text="{i:Loc Stats.Bg.SortBy}" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <Border Name="BgSortBar" Classes="segmentBar statsBar sortBar">
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton Classes="segment" Content="{i:Loc Stats.Bg.SortGames}" GroupName="BgSort" IsChecked="True" Command="{Binding SetBgSort}" CommandParameter="Games" />
-                                <RadioButton Classes="segment" Content="{i:Loc Stats.Bg.SortAvgPlace}" GroupName="BgSort" Command="{Binding SetBgSort}" CommandParameter="AveragePlacement" />
-                                <RadioButton Classes="segment" Content="{i:Loc Stats.Bg.NetMmr}" GroupName="BgSort" Command="{Binding SetBgSort}" CommandParameter="NetRating" />
-                                <RadioButton Classes="segment" Content="{i:Loc Stats.Bg.PickRate}" GroupName="BgSort" Command="{Binding SetBgSort}" CommandParameter="PickRate" />
-                            </StackPanel>
-                        </Border>
+        <StackPanel Name="BgHeroes" Margin="0,32,0,0" IsVisible="{Binding BgOverview.Place, Converter={StaticResource Truthy}}">
+            <DockPanel>
+                <!-- The table needs more room than the compact window has -->
+                <CheckBox Name="BgHeroAllColumnsSwitch" DockPanel.Dock="Right" Classes="switch wide" Content="{i:Loc Deck.AllColumns}" IsChecked="{Binding BgHeroAllColumns}" Height="32" Margin="16,0,0,0"
+                          FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" />
+                <TextBlock Name="BgHeroPerfTitle" Text="{i:Loc Stats.Bg.HeroPerf}" Classes="h2" VerticalAlignment="Center" />
+            </DockPanel>
+            <WrapPanel Margin="-12,4,0,8">
+                <Border Name="BgSortBar" Classes="segmentBar quiet" Margin="0,0,16,0" ToolTip.Tip="{i:Loc Stats.Bg.SortBy}">
+                    <WrapPanel>
+                        <RadioButton Classes="segment" Content="{i:Loc Stats.Bg.SortGames}" GroupName="BgSort" IsChecked="True" Command="{Binding SetBgSort}" CommandParameter="Games" />
+                        <RadioButton Classes="segment" Content="{i:Loc Stats.Bg.SortAvgPlace}" GroupName="BgSort" Command="{Binding SetBgSort}" CommandParameter="AveragePlacement" />
+                        <RadioButton Classes="segment" Content="{i:Loc Stats.Bg.NetMmr}" GroupName="BgSort" Command="{Binding SetBgSort}" CommandParameter="NetRating" />
+                        <RadioButton Classes="segment" Content="{i:Loc Stats.Bg.PickRate}" GroupName="BgSort" Command="{Binding SetBgSort}" CommandParameter="PickRate" />
                     </WrapPanel>
-                </Grid>
+                </Border>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{i:Loc Stats.Bg.MinGames}" Classes="caption" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center" Margin="12,0,4,0" />
+                    <Border Classes="segmentBar quiet">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Classes="segment" Content="1" GroupName="BgMin" IsChecked="True" Command="{Binding SetBgMinGames}" CommandParameter="1" />
+                            <RadioButton Classes="segment" Content="3" GroupName="BgMin" Command="{Binding SetBgMinGames}" CommandParameter="3" />
+                            <RadioButton Classes="segment" Content="5" GroupName="BgMin" Command="{Binding SetBgMinGames}" CommandParameter="5" />
+                            <RadioButton Classes="segment" Content="10" GroupName="BgMin" Command="{Binding SetBgMinGames}" CommandParameter="10" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </WrapPanel>
 
-                <!-- Column heads only over rows: an empty period shows the one line below instead -->
-                <Panel IsVisible="{Binding BgHeroPerf, Converter={StaticResource Truthy}}">
-                <Grid Classes="wide" Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="54" />
-                        <ColumnDefinition Width="*" MinWidth="100" />
-                        <ColumnDefinition Width="70" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" MinWidth="72" MaxWidth="160" />
-                        <ColumnDefinition Width="120" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="1" Text="{i:Loc Stats.Bg.Hero}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{i:Loc Stats.Bg.NetMmr}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" HorizontalAlignment="Right" ToolTip.Tip="{i:Loc Stats.Bg.NetMmrTip}" />
-                    <StackPanel Grid.Column="3" Margin="16,0,0,0" Width="128" IsVisible="{Binding BgHeroAllColumns}" ToolTip.Tip="{i:Loc Stats.Bg.CombatTip}">
-                        <TextBlock Text="{i:Loc Stats.Bg.CombatWinrate}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
-                        <TextBlock Classes="caption" FontSize="{StaticResource FontSizeSmall}">
-                            <Run Text="{i:Loc Stats.You}" Foreground="{StaticResource Accent}" /><Run Text="{i:Loc Stats.VsSeparator}" /><Run Text="{i:Loc Stats.Global}" />
-                        </TextBlock>
+            <!-- The heroes as cells, or with every column as a table; the one not shown is not built -->
+            <Panel IsVisible="{Binding BgHeroPerf, Converter={StaticResource Truthy}}">
+                <ItemsControl Name="BgHeroCells" Classes="bgHeroCells" Classes.table="{Binding BgHeroAllColumns}" ItemsSource="{Binding BgHeroPerf}" ItemTemplate="{StaticResource BgHeroCell}" Margin="0,0,-40,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Classes="bgHeroGrid" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <Panel IsVisible="{Binding BgHeroAllColumns}">
+                    <StackPanel Name="BgHeroTable" Classes="wide">
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="54" />
+                            <ColumnDefinition Width="*" MinWidth="100" />
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" MinWidth="72" MaxWidth="160" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="1" Text="{i:Loc Stats.Bg.Hero}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{i:Loc Stats.Bg.NetMmr}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" HorizontalAlignment="Right" ToolTip.Tip="{i:Loc Stats.Bg.NetMmrTip}" />
+                        <StackPanel Grid.Column="3" Classes="bgFights" Margin="16,0,0,0" Width="128" ToolTip.Tip="{i:Loc Stats.Bg.CombatTip}">
+                            <TextBlock Text="{i:Loc Stats.Bg.CombatWinrate}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
+                            <TextBlock Classes="caption" FontSize="{StaticResource FontSizeSmall}">
+                                <Run Text="{i:Loc Stats.You}" Foreground="{StaticResource Accent}" /><Run Text="{i:Loc Stats.VsSeparator}" /><Run Text="{i:Loc Stats.Global}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4" Margin="16,0,0,0" ToolTip.Tip="{i:Loc Stats.Bg.PlacementDistributionTip}">
+                            <TextBlock Text="{i:Loc Stats.Bg.PlacementDistribution}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Classes="caption" FontSize="{StaticResource FontSizeSmall}">
+                                <Run Text="{i:Loc Stats.You}" Foreground="{StaticResource Accent}" /><Run Text="{i:Loc Stats.VsSeparator}" /><Run Text="{i:Loc Stats.Global}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <TextBlock Grid.Column="5" Text="{i:Loc Stats.Bg.AvgPlacement}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="6" Width="110" TextAlignment="Right" Text="{i:Loc Stats.Bg.PickRate}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                   ToolTip.Tip="{i:Loc Stats.Bg.PickRateTip}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding BgHeroPerf}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:BgHeroPerfRow">
+                                <Border Classes="row" Padding="8,8" Margin="-8,0,-8,2">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="54" />
+                                            <ColumnDefinition Width="*" MinWidth="100" />
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" MinWidth="72" MaxWidth="160" />
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="42" Height="42" CornerRadius="21" Background="{StaticResource Surface4}" ClipToBounds="True" VerticalAlignment="Center" HorizontalAlignment="Left" i:CardArt.Portrait="{Binding CardId}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding Name}" />
+                                            <TextBlock Text="{Binding Games}" Classes="caption" FontSize="{StaticResource FontSizeLabel}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Net}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="Bold"
+                                                   Foreground="{Binding NetValue, Converter={StaticResource SignBrush}}" />
+                                        <c:Sparkline Grid.Column="3" Height="32" Classes="bgFights" Margin="16,0,0,0" Width="128" Values="{Binding CombatYou}" Compare="{Binding CombatGlobal}" />
+                                        <c:MiniBars Grid.Column="4" Height="32" Margin="16,0,0,0" Values="{Binding PlacesYou}" Compare="{Binding PlacesGlobal}" />
+                                        <StackPanel Grid.Column="5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Border Width="56" Height="6" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                    <Border HorizontalAlignment="Left" Background="{StaticResource Accent}"
+                                                            Width="{Binding AverageFraction, Converter={StaticResource Fraction}, ConverterParameter=56}" />
+                                                </Border>
+                                                <TextBlock Text="{Binding AveragePlace}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}" />
+                                            </StackPanel>
+                                            <ContentControl Content="{Binding AverageVs}" ContentTemplate="{StaticResource BgVs}" HorizontalAlignment="Right" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6" Width="110" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Border Width="48" Height="6" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                    <Border HorizontalAlignment="Left" Background="{StaticResource Accent}"
+                                                            Width="{Binding PickFraction, Converter={StaticResource Fraction}, ConverterParameter=48}" />
+                                                </Border>
+                                                <TextBlock Text="{Binding PickRate}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}" />
+                                            </StackPanel>
+                                            <ContentControl Content="{Binding PickVs}" ContentTemplate="{StaticResource BgVs}" HorizontalAlignment="Right" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     </StackPanel>
-                    <StackPanel Grid.Column="4" Margin="16,0,0,0" ToolTip.Tip="{i:Loc Stats.Bg.PlacementDistributionTip}">
-                        <TextBlock Text="{i:Loc Stats.Bg.PlacementDistribution}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                        <TextBlock Classes="caption" FontSize="{StaticResource FontSizeSmall}">
-                            <Run Text="{i:Loc Stats.You}" Foreground="{StaticResource Accent}" /><Run Text="{i:Loc Stats.VsSeparator}" /><Run Text="{i:Loc Stats.Global}" />
-                        </TextBlock>
-                    </StackPanel>
-                    <TextBlock Grid.Column="5" Text="{i:Loc Stats.Bg.AvgPlacement}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                    <TextBlock Grid.Column="6" Width="110" TextAlignment="Right" IsVisible="{Binding BgHeroAllColumns}" Text="{i:Loc Stats.Bg.PickRate}" Classes="label" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" HorizontalAlignment="Right"
-                               ToolTip.Tip="{i:Loc Stats.Bg.PickRateTip}" />
-                </Grid>
                 </Panel>
-                <ItemsControl Classes="wide" ItemsSource="{Binding BgHeroPerf}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="m:BgHeroPerfRow">
-                            <Border Classes="row" Padding="8,8" Margin="-8,0,-8,2">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="54" />
-                                        <ColumnDefinition Width="*" MinWidth="100" />
-                                        <ColumnDefinition Width="70" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" MinWidth="72" MaxWidth="160" />
-                                        <ColumnDefinition Width="120" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="42" Height="42" CornerRadius="21" Background="{StaticResource Surface4}" ClipToBounds="True" VerticalAlignment="Center" HorizontalAlignment="Left" i:CardArt.Portrait="{Binding CardId}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLead}" TextTrimming="CharacterEllipsis"
-                                                   ToolTip.Tip="{Binding Name}" />
-                                        <TextBlock Text="{Binding Games}" Classes="caption" FontSize="{StaticResource FontSizeLabel}" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="{Binding Net}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="Bold"
-                                               Foreground="{Binding NetValue, Converter={StaticResource SignBrush}}" />
-                                    <c:Sparkline Grid.Column="3" Height="32" Margin="16,0,0,0" Width="128" IsVisible="{Binding $parent[UserControl].((m:MainViewModel)DataContext).BgHeroAllColumns}" Values="{Binding CombatYou}" Compare="{Binding CombatGlobal}" />
-                                    <c:MiniBars Grid.Column="4" Height="32" Margin="16,0,0,0" Values="{Binding PlacesYou}" Compare="{Binding PlacesGlobal}" />
-                                    <StackPanel Grid.Column="5" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Border Width="56" Height="6" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                <Border HorizontalAlignment="Left" Background="{StaticResource Accent}"
-                                                        Width="{Binding AverageFraction, Converter={StaticResource Fraction}, ConverterParameter=56}" />
-                                            </Border>
-                                            <TextBlock Text="{Binding AveragePlace}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}" />
-                                        </StackPanel>
-                                        <ContentControl Content="{Binding AverageVs}" ContentTemplate="{StaticResource VsGlobalTemplate}" HorizontalAlignment="Right" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="6" Width="110" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding $parent[UserControl].((m:MainViewModel)DataContext).BgHeroAllColumns}">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Border Width="48" Height="6" Background="{StaticResource AccentContainer}" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                <Border HorizontalAlignment="Left" Background="{StaticResource Accent}"
-                                                        Width="{Binding PickFraction, Converter={StaticResource Fraction}, ConverterParameter=48}" />
-                                            </Border>
-                                            <TextBlock Text="{Binding PickRate}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}" />
-                                        </StackPanel>
-                                        <ContentControl Content="{Binding PickVs}" ContentTemplate="{StaticResource VsGlobalTemplate}" HorizontalAlignment="Right" />
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <!-- Narrow windows: hero, games and net MMR, average placement. The difference drops its " vs average"
-                     words (its tip says them): at 420 they left the name and the MMR line a few letters. -->
-                <ItemsControl Classes="narrow" ItemsSource="{Binding BgHeroPerf}">
-                    <ItemsControl.Styles>
-                        <Style Selector="TextBlock.vsSuffix">
-                            <Setter Property="IsVisible" Value="False" />
-                        </Style>
-                    </ItemsControl.Styles>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="m:BgHeroPerfRow">
-                            <Border Classes="row" Padding="8,8" Margin="-8,0,-8,2">
-                                <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <Border Width="38" Height="38" CornerRadius="19" Margin="0,0,8,0" Background="{StaticResource Surface4}" ClipToBounds="True"
-                                            VerticalAlignment="Center" i:CardArt.Portrait="{Binding CardId}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <!-- A long hero name ends in an ellipsis here; the tip has it whole (pixel-hunt #13) -->
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
-                                        <TextBlock Classes="caption" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis">
-                                            <Run Text="{Binding Games, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Net, Mode=OneWay}"
-                                                Foreground="{Binding NetValue, Converter={StaticResource SignBrush}}" /><Run Text=" MMR" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2" Margin="8,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding AveragePlace}" FontWeight="Bold" FontSize="{StaticResource FontSizeLead}" HorizontalAlignment="Right" />
-                                        <ContentControl Content="{Binding AverageVs}" ContentTemplate="{StaticResource VsGlobalTemplate}" HorizontalAlignment="Right" />
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <ContentControl Classes="emptyState" Tag="&#xF01A5;" Content="{i:Loc Stats.Bg.NoHeroes}"
-                                IsVisible="{Binding BgHeroPerf, Converter={StaticResource Truthy}, ConverterParameter=!}" />
-                <TextBlock Text="{Binding BgStatsNote}" Classes="caption" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" Margin="0,8,0,0"
-                           TextWrapping="Wrap" IsVisible="{Binding BgStatsNote, Converter={StaticResource Truthy}}" />
-            </StackPanel>
-        </Border>
-
-        <!-- How often the fight forecast was right in the period's games (local; the match page's Rounds tab shows each fight) -->
-        <TextBlock Name="BgSimAccuracy" Text="{Binding BgSimAccuracy}" ToolTip.Tip="{Binding BgSimAccuracyTip}" Classes="caption" Cursor="Help"
-                   TextWrapping="Wrap" Margin="0,-12,0,24" HorizontalAlignment="Left" IsVisible="{Binding BgSimAccuracy, Converter={StaticResource Truthy}}" />
+            </Panel>
+            <TextBlock Name="BgNoHeroes" Text="{i:Loc Stats.Bg.NoHeroes}" Classes="caption" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding BgHeroPerf, Converter={StaticResource Truthy}, ConverterParameter=!}" />
+            <TextBlock Text="{Binding BgStatsNote}" Classes="caption" Margin="0,16,0,0" TextWrapping="Wrap" IsVisible="{Binding BgStatsNote, Converter={StaticResource Truthy}}" />
+            <!-- How often the fight forecast was right in the period's games (local; the match page's Rounds tab shows each fight) -->
+            <TextBlock Name="BgSimAccuracy" Text="{Binding BgSimAccuracy}" ToolTip.Tip="{Binding BgSimAccuracyTip}" Classes="caption" Cursor="Help"
+                       TextWrapping="Wrap" Margin="0,8,0,0" HorizontalAlignment="Left" IsVisible="{Binding BgSimAccuracy, Converter={StaticResource Truthy}}" />
+        </StackPanel>
     </StackPanel>
 </UserControl>

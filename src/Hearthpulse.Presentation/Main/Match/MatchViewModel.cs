@@ -101,12 +101,12 @@ public sealed partial class MatchViewModel : Observable
 
     public RelayCommand Back { get; }
 
-    /// <summary>The game was opened on Home, so Back returns there and not to History. <see cref="SetNeighbours"/> raises its texts.</summary>
-    internal bool FromHome { get; set; }
+    /// <summary>The page the game was opened on (<see cref="MainViewModel.NavPages"/>): Back returns there. <see cref="SetNeighbours"/> raises its texts.</summary>
+    internal string OpenedOn { get; set; } = "History";
 
-    public string BackText => Loc.T(FromHome ? "Match.View.BackHome" : "Match.View.Back");
+    public string BackText => Loc.T(OpenedOn switch { "Overview" => "Match.View.BackHome", "Battlegrounds" => "Match.View.BackBattlegrounds", _ => "Match.View.Back" });
 
-    public string BackTip => Loc.T(FromHome ? "Match.View.BackHomeTip" : "Match.View.BackTip");
+    public string BackTip => Loc.T(OpenedOn switch { "Overview" => "Match.View.BackHomeTip", "Battlegrounds" => "Match.View.BackBattlegroundsTip", _ => "Match.View.BackTip" });
 
     /// <summary>Opens the game played before this one (History's order), on the tab on screen when it has it.</summary>
     public RelayCommand OlderGame { get; }

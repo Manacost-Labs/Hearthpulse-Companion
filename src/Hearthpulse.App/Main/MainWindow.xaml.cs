@@ -260,9 +260,9 @@ public partial class MainWindow : Window
                 {
                     NavHistory.IsChecked = true;
                 }
-                else if (_viewModel.LeavingMatchForHome)
+                else if (_viewModel.LeavingMatchFor is { } page)
                 {
-                    NavOverview.IsChecked = true;
+                    PageButtons[MainViewModel.NavIndex(MainViewModel.NavPages, page)].IsChecked = true;
                 }
                 else if (NavHistory.IsChecked == true)
                 {
@@ -275,7 +275,7 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    ReturnFocus(_matchOrigin, matchHadFocus && (_viewModel.LeavingMatchForHome || NavHistory.IsChecked == true));
+                    ReturnFocus(_matchOrigin, matchHadFocus && (_viewModel.LeavingMatchFor is not null || NavHistory.IsChecked == true));
                 }
 
                 break;

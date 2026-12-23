@@ -267,6 +267,8 @@
   "Match.View.BackTip": "Back to History (Esc)",
   "Match.View.BackHome": "Home",
   "Match.View.BackHomeTip": "Back to Home (Esc)",
+  "Match.View.BackBattlegrounds": "Battlegrounds",
+  "Match.View.BackBattlegroundsTip": "Back to Battlegrounds (Esc)",
   "Match.View.Older": "Older",
   "Match.View.Newer": "Newer",
   "Match.View.OlderTip": "Previous game: {0}",

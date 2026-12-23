@@ -532,7 +532,7 @@
                 <pg:OverviewPage Name="PageOverview" Grid.RowSpan="2" OverlayOn="{Binding #OverlaySwitch.IsChecked, Mode=OneWay, TargetNullValue=False}" />
 
                 <!-- ===== Battlegrounds ===== -->
-                <pg:BattlegroundsPage Name="PageBattlegrounds" Grid.Row="1" IsVisible="False" />
+                <pg:BattlegroundsPage Name="PageBattlegrounds" Grid.RowSpan="2" IsVisible="False" />
 
                 <!-- ===== Constructed ===== -->
                 <pg:ConstructedPageView Name="PageConstructed" Grid.Row="1" IsVisible="False" />

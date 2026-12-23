@@ -58,6 +58,10 @@ public abstract partial class HoverStrip
             e.Handled = _hovered >= 0;
             Hover(-1);
         }
+        else if (e.Key is Key.Enter or Key.Space && Open(_current))
+        {
+            e.Handled = true;
+        }
         else if (e.Key is Key.Enter or Key.Space && this.FindAncestorOfType<Button>() is { } row)
         {
             e.Handled = true;

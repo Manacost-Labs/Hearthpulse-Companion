@@ -31,18 +31,19 @@ public abstract partial class HoverStrip
     protected abstract string Spoken(int index);
 
     /// <summary>The items changed: the stop goes back to the first of them.</summary>
-    protected static void OnItemsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    protected static void OnItemsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((HoverStrip)d).OnItemsChanged();
+
+    protected void OnItemsChanged()
     {
-        var strip = (HoverStrip)d;
-        strip._current = 0;
-        strip.Settle();
-        if (strip.ItemCount > 0)
+        _current = 0;
+        Settle();
+        if (ItemCount > 0)
         {
-            strip._stop ??= strip.NewStop();
-            strip.SetWords(strip._stop);
+            _stop ??= NewStop();
+            SetWords(_stop);
         }
 
-        strip._stop?.Visibility = strip.ItemCount > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _stop?.Visibility = ItemCount > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -58,6 +59,10 @@ public abstract partial class HoverStrip
             // With no card open Esc stays the page's.
             e.Handled = _hovered >= 0;
             Hover(-1);
+        }
+        else if (e.Key is Key.Enter or Key.Space && Open(_current))
+        {
+            e.Handled = true;
         }
         else if (e.Key is Key.Enter or Key.Space && Row is { } row)
         {

@@ -51,6 +51,7 @@ public sealed partial class MainViewModel
         ClearLanguagePlatformCache();
         RefreshPanelToggles();
         ReshowBusy();
+        RaiseStageWatch();
         Raise(string.Empty);
     }
 

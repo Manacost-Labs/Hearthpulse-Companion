@@ -1,13 +1,9 @@
 #if HEARTHPULSE_WPF
 using Hearthpulse.App.Infrastructure;
 using Hearthpulse.App.Main.Home;
-using Hearthpulse.App.Main.Match;
-using Hearthpulse.App.Main.Share;
 #else
 using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Main.Home;
-using Hearthpulse.UI.Main.Match;
-using Hearthpulse.UI.Main.Share;
 #endif
 using Hearthpulse.Core;
 using Hearthpulse.Core.Data;
@@ -33,18 +29,7 @@ public sealed partial class MainViewModel
     /// True once the history was read and holds no games: Home shows the empty stage and the first steps. False before the
     /// first read, so they do not flash for a player who has games.
     /// </summary>
-    public bool ShowGettingStarted
-    {
-        get => _showGettingStarted;
-        private set
-        {
-            if (Set(ref _showGettingStarted, value))
-            {
-                Raise(nameof(HomeStageEmpty));
-                Raise(nameof(HomeStageHost));
-            }
-        }
-    }
+    public bool ShowGettingStarted { get => _showGettingStarted; private set => Set(ref _showGettingStarted, value); }
 
     private bool _logsReady;
 
@@ -65,7 +50,6 @@ public sealed partial class MainViewModel
             {
                 Raise(nameof(HomeStage));
                 Raise(nameof(HomeDays));
-                RaiseHomeWatch();
             }
         }
     }
@@ -75,11 +59,32 @@ public sealed partial class MainViewModel
 
     public IReadOnlyList<HomeDay> HomeDays => _homeGames.Days;
 
-    /// <summary>The empty stage: seven frames waiting for the first board.</summary>
-    public bool HomeStageEmpty => ShowGettingStarted;
+    private StageViewModel? _homeBoard;
+    private StageViewModel? _bgBoard;
 
-    /// <summary>Bob on the empty stage; null for a player with games, or the hidden picture loads the image catalogue before the first frame.</summary>
-    public string? HomeStageHost => ShowGettingStarted ? "TB_BaconShopBob" : null;
+    /// <summary>Home's stage: the last game's table, seven empty frames before the first game.</summary>
+    public StageViewModel HomeBoard => _homeBoard ??= new StageViewModel(this);
+
+    /// <summary>The Battlegrounds page's stage: the strongest board of the chosen mode and period.</summary>
+    public StageViewModel BgBoard => _bgBoard ??= new StageViewModel(this);
+
+    private void ShowHomeStage()
+    {
+        if (ShowGettingStarted)
+        {
+            HomeBoard.ShowEmpty(Loc.T("Main.Home.Empty.Title"), Loc.T("Main.Home.Empty.Text"));
+        }
+        else
+        {
+            HomeBoard.Show(HomeStage, _recentGames?.FirstOrDefault(g => g.Key == HomeStage?.Key));
+        }
+    }
+
+    private void RaiseStageWatch()
+    {
+        HomeBoard.RaiseWatch();
+        BgBoard.RaiseWatch();
+    }
 
     private HomeBand? _homeBand;
 
@@ -102,70 +107,4 @@ public sealed partial class MainViewModel
         var now = duos ? DuosRating : SoloRating;
         HomeBand = HomeBand.Of(recent, _homeRating.Points, duos, now == "—" ? string.Empty : now, RatingOffReason, DateTime.Today);
     }
-
-    /// <summary>
-    /// The stage's 3D button shows for a game whose replay file the player can play, as on the match page
-    /// (<see cref="MatchViewModel.ShowReplay3D"/>). Without it "Open the game" is the stage's main button.
-    /// </summary>
-    public bool HomeWatchShown => _replayPlayer is not null && ReplayPlayerServer.Serves(ReplayShelf.Recent, HomeStage?.Replay);
-
-    /// <summary>The board can be drawn: a pack of the player's own, or the site's downloaded.</summary>
-    public bool HomeWatchReady => !ShowReplayPack || _packStatus.State == ReplayPackState.Ready;
-
-    public string HomeWatchText => HomeWatchReady ? Loc.T("Main.Home.Watch")
-        : ReplayPackBusy ? Loc.F("Main.Home.Watch.Preparing", _packStatus.Percent)
-        : Loc.T("Main.Home.Watch.Prepare");
-
-    public string HomeWatchTip => Loc.T(HomeWatchReady ? "Main.Home.Watch.Tip" : "Main.Home.Watch.PrepareTip");
-
-    private void RaiseHomeWatch()
-    {
-        Raise(nameof(HomeWatchShown));
-        Raise(nameof(HomeWatchReady));
-        Raise(nameof(HomeWatchText));
-        Raise(nameof(HomeWatchTip));
-    }
-
-    /// <summary>
-    /// The button while the board is not ready: the download starts (unless it is on), and the view opens Settings → Data at
-    /// the 3D replay's card, which shows how it goes and why it cannot.
-    /// </summary>
-    public void PrepareHomeReplay3D()
-    {
-        if (CanDownloadReplayPack)
-        {
-            DownloadReplayPack.Execute(null);
-        }
-    }
-
-    /// <summary>The stage's game for the 3D window, from its first step; null when its file is gone.</summary>
-    public async Task<Replay3DViewModel?> HomeReplay3DAsync()
-    {
-        if (_replayPlayer is not { } server || HomeStage is not { Replay: { } name } stage)
-        {
-            return null;
-        }
-
-        var language = Loc.Instance.Language;
-        var (state, url) = await Background.RunAsync(() =>
-        {
-            var now = server.State;
-            return server.Locate(ReplayShelf.Recent, name) is { } found ? (now, server.UrlFor(found, name, language, 0)) : (now, (Uri?)null);
-        }).ConfigureAwait(true);
-        if (url is null)
-        {
-            Diag.Info($"3D replay from Home: {name} is gone");
-            return null;
-        }
-
-        if (state == ReplayPlayerState.NoAssets && await server.SiteReachableAsync(fresh: false).ConfigureAwait(true))
-        {
-            state = ReplayPlayerState.Ready;
-        }
-
-        return new Replay3DViewModel(server, name, $"{stage.Name}, {stage.Place}", url, state, Settings.HearthstonePath) { Background = Background };
-    }
-
-    /// <summary>The share window of the stage's board; null when the game kept none.</summary>
-    public ShareViewModel? HomeBoardShare() => BoardShare(_recentGames?.FirstOrDefault(g => g.Key == HomeStage?.Key));
 }

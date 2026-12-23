@@ -52,6 +52,8 @@ public sealed partial class MainViewModel
     };
 
     /// <summary>The download is on (or waits for a game to end): its bar shows.</summary>
+    internal bool ReplayPackReady => _packStatus.State == ReplayPackState.Ready;
+
     public bool ReplayPackBusy => _packStatus.State is ReplayPackState.Downloading or ReplayPackState.Paused;
 
     /// <summary>"Download now" shows while no download is on and the base is not there yet.</summary>
@@ -204,6 +206,6 @@ public sealed partial class MainViewModel
         Raise(nameof(CanDownloadReplayPack));
         Raise(nameof(ReplayPackProgress));
         Raise(nameof(ReplayPackSize));
-        RaiseHomeWatch();
+        RaiseStageWatch();
     }
 }

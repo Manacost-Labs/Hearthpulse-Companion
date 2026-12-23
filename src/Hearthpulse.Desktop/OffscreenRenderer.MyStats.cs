@@ -23,7 +23,7 @@ internal static partial class OffscreenRenderer
             await host.Main.RefreshAsync();
         }
 
-        // A tall window shows a page's whole stats; the Battlegrounds page goes on into its tier lists below them. The
+        // A tall window shows a page's whole stats. The
         // Arena page is shot whole, as WPF shoots it: the window grows to its content (1300 cut its last class row).
         foreach (var (page, height) in new[] { ("Battlegrounds", 1900), ("Constructed", 2000), ("Arena", 1300) })
         {
@@ -87,6 +87,32 @@ internal static partial class OffscreenRenderer
 
         main.Width = 1260;
         main.Height = 840;
+    }
+
+    /// <summary>
+    /// The Battlegrounds page at HEARTHPULSE_RENDER_WIDTH: the window, the whole page, the heroes with every column, the hover
+    /// plate of a game on its lane.
+    /// </summary>
+    private static async Task RenderBattlegroundsAsync(Window main, MainView view, AppHost host, string folder)
+    {
+        main.Width = RenderWidth ?? main.Width;
+        view.ShowPage("Battlegrounds");
+        await Save(main, Path.Combine(folder, "main-battlegrounds.png"));
+        var height = main.Height;
+        main.Height = 2400;
+        await Save(main, Path.Combine(folder, "main-battlegrounds-full.png"));
+        host.Main.BgHeroAllColumns = true;
+        await Save(main, Path.Combine(folder, "main-battlegrounds-columns.png"));
+        host.Main.BgHeroAllColumns = false;
+        main.Height = height;
+        if (view.GetVisualDescendants().OfType<PlaceLane>().FirstOrDefault(l => l is { IsEffectivelyVisible: true, Place.Empty: false }) is { } lane)
+        {
+            lane.BringIntoView();
+            await Task.Delay(500);
+            lane.Hover(0);
+            await Save(main, Path.Combine(folder, "main-battlegrounds-lane.png"));
+            lane.Hover(-1);
+        }
     }
 
     /// <summary>Makes the window tall enough that the shown page's scroller has nothing left below its viewport.</summary>

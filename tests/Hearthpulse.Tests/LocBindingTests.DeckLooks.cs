@@ -80,6 +80,33 @@ public sealed partial class LocBindingTests
         Assert.All(panel.GetVisualDescendants().OfType<CardRow>(), row => Assert.True(row.Bounds.Height >= CardRowLayout.MinHeight));
     }));
 
+    /// <summary>The numbers over the opponent's list keep their room when they grow, also while the list is fitted to a smaller screen.</summary>
+    [Theory]
+    [InlineData(1.0, 1920)]
+    [InlineData(1.4, 1920)]
+    [InlineData(1.4, 1440)]
+    public void The_opponents_numbers_are_whole_after_they_grow(double scale, int width) => Headless.Run(() => WithDeck(DeckStyle.List, 1920, 1, (window, panels) =>
+    {
+        var view = window.GetVisualDescendants().OfType<OverlayView>().Single();
+        var model = (OverlayViewModel)view.DataContext!;
+        view.Settings.OverlayScale = scale;
+        model.Update(LiveSnapshot.Empty with
+        {
+            Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_RANKED", Constructed = Deck() with { OpponentHandCount = 10, OpponentDeckCount = 9 },
+        }, CardDb.Empty, view.Settings, null);
+        window.Width = width;
+        view.Fit(width, 1080);
+        for (var tick = 0; tick < 5; tick++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+
+        var numbers = panels["opponent"].GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text is "10" or "9").ToList();
+        Assert.Equal(2, numbers.Count);
+        Assert.All(numbers, n => Assert.True(Math.Abs(n.Bounds.Width - n.TextLayout.Width) < 1.5, $"{n.Text}: {n.Bounds.Width} for {n.TextLayout.Width}, wants {n.DesiredSize.Width}"));
+    }));
+
     [Fact]
     public void A_long_deck_name_is_cut_in_the_header_and_whole_in_its_tip() => Headless.Run(() =>
     {
@@ -128,13 +155,7 @@ public sealed partial class LocBindingTests
             var settings = new AppSettings { OverlayScale = scale, DeckStyle = look };
             var model = new OverlayViewModel();
             var view = new OverlayView { DataContext = model, Settings = settings };
-            var cards = Enumerable.Range(0, 32).Select(i => new DeckCardRow($"X_{i}", $"{LongName} {i}", i / 3, i % 3, 2, "RARE", 0.1, false)).ToList();
-            var game = new ConstructedView(5, LongDeck, true, "HERO_09", "PRIEST", "HERO_08", "MAGE", null, cards, 18, 4,
-                [.. Enumerable.Range(0, 21).Select(i => new PlayedCard($"P_{i}", $"Ледяная стрела {i}", i / 3, 1, 1 + i, false))], [], 14, 3, 1, null, null)
-            {
-                Secrets = new SecretsView([new SecretSlot(70, "MAGE", 3, 3, null, null, 1)], [new SecretRow("EX1_287", "EX1_287", "Антимагия", 3, "MAGE", 1, false, false)]),
-            };
-            model.Update(LiveSnapshot.Empty with { Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_RANKED", Constructed = game }, CardDb.Empty, settings, null);
+            model.Update(LiveSnapshot.Empty with { Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_RANKED", Constructed = Deck() }, CardDb.Empty, settings, null);
             window.Content = view;
             window.Show();
             view.Fit(width, 1080);
@@ -147,6 +168,16 @@ public sealed partial class LocBindingTests
             Application.Current!.Styles.Remove(theme);
             Dispatcher.UIThread.RunJobs();
         }
+    }
+
+    private static ConstructedView Deck()
+    {
+        var cards = Enumerable.Range(0, 32).Select(i => new DeckCardRow($"X_{i}", $"{LongName} {i}", i / 3, i % 3, 2, "RARE", 0.1, false)).ToList();
+        return new ConstructedView(5, LongDeck, true, "HERO_09", "PRIEST", "HERO_08", "MAGE", null, cards, 18, 4,
+            [.. Enumerable.Range(0, 21).Select(i => new PlayedCard($"P_{i}", $"Ледяная стрела {i}", i / 3, 1, 1 + i, false))], [], 14, 3, 1, null, null)
+        {
+            Secrets = new SecretsView([new SecretSlot(70, "MAGE", 3, 3, null, null, 1)], [new SecretRow("EX1_287", "EX1_287", "Антимагия", 3, "MAGE", 1, false, false)]),
+        };
     }
 
     /// <summary>The panels take their height and go round the button after a layout pass, so there are a few.</summary>

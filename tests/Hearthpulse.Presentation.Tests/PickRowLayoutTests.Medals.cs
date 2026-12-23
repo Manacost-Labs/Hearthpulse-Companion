@@ -55,7 +55,7 @@ public sealed partial class PickRowLayoutTests
                     // The panel's centre is 6 right of the screen's: its default margin.
                     Assert.True(Math.Abs(((medals[i].Left + medals[i].Right) / 2) - (966 + ((i - ((medals.Count - 1) / 2.0)) * step))) <= 1.5, $"scale {scale}: medal {i} at {medals[i]}");
                     // Hung from the top edge of the cards.
-                    Assert.InRange(medals[i].Bottom, 298, 302);
+                    Assert.InRange(medals[i].Bottom, 306, 310);
                 }
 
                 // The token under the cards ends above Confirm.

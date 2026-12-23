@@ -62,29 +62,27 @@ public sealed class StatsTemplatesTests
     }
 
     [Theory]
-    [InlineData("src/Hearthpulse.App/Main/Stats/BattlegroundsStatsView.xaml", "BgStatTiles")]
-    [InlineData("src/Hearthpulse.UI/Main/Stats/BattlegroundsStatsView.axaml", "BgStatTiles")]
     [InlineData("src/Hearthpulse.App/Main/Stats/ArenaStatsView.xaml", "ArenaStatTiles")]
     [InlineData("src/Hearthpulse.UI/Main/Stats/ArenaStatsView.axaml", "ArenaStatTiles")]
     public void The_headline_tiles_are_not_in_the_stats_views(string file, string tiles) =>
         Assert.DoesNotContain(Load(file).Descendants(), e => (string?)e.Attribute("ItemsSource") == $"{{Binding {tiles}}}");
 
     [Theory]
-    [InlineData(WpfResources)]
-    [InlineData(AvaloniaResources)]
-    public void An_empty_place_keeps_its_track_and_says_a_muted_dash(string file)
+    [InlineData("src/Hearthpulse.App/Main/Stats/BattlegroundsRows.xaml")]
+    [InlineData("src/Hearthpulse.UI/Main/Stats/BattlegroundsRows.axaml")]
+    public void An_empty_place_keeps_its_lane_and_says_a_muted_dash(string file)
     {
         var row = Keyed(Load(file), "BgPlaceRowTemplate");
         var grid = row.Elements().Single(e => e.Name.LocalName == "Grid");
 
-        // The row no longer sinks back: no opacity on it, the tip stays.
+        // The row no longer sinks back; the lane is always there and says the place in words.
         Assert.Null(grid.Attribute("Opacity"));
-        Assert.Contains(grid.Attributes(), a => a.Name.LocalName is "ToolTip" or "ToolTip.Tip" && a.Value == "{Binding Tip}");
+        var lane = grid.Elements().Single(e => e.Name.LocalName == "PlaceLane");
+        Assert.Null(lane.Attribute("Visibility"));
+        Assert.Null(lane.Attribute("IsVisible"));
+        Assert.Contains(lane.Attributes(), a => a.Name.LocalName == "AutomationProperties.Name" && a.Value == "{Binding Tip}");
 
-        // The bar (its track) is always there; the share and the dash take turns in the last column, the dash in Muted.
-        var bar = grid.Elements().Single(e => e.Name.LocalName == "ProgressBar");
-        Assert.Null(bar.Attribute("Visibility"));
-        Assert.Null(bar.Attribute("IsVisible"));
+        // The share and the dash take turns in the last column, the dash in Muted.
         var dash = grid.Elements().Single(e => (string?)e.Attribute("Text") == "—");
         Assert.Equal("{StaticResource Muted}", (string?)dash.Attribute("Foreground"));
         Assert.Contains(dash.Attributes(), a => a.Value is "{Binding Empty, Converter={StaticResource Vis}}" or "{Binding Empty}");
@@ -102,9 +100,9 @@ public sealed class StatsTemplatesTests
         Assert.Equal("{StaticResource Surface4}", Setter(style, "Background"));
     }
 
-    /// <summary>Avalonia, built headless with the theme: an empty place shows its track, a Muted place and dash, no share.</summary>
+    /// <summary>Avalonia, built headless with the theme: an empty place shows its empty lane, a Muted place and dash, no share.</summary>
     [Fact]
-    public void Avalonia_empty_place_renders_its_track_and_a_muted_dash() => LocBindingTests.Headless.Run(() =>
+    public void Avalonia_empty_place_renders_an_empty_lane_and_a_muted_dash() => LocBindingTests.Headless.Run(() =>
     {
         var theme = PageRowsPanelAvaloniaTests.Theme();
         var view = new BattlegroundsStatsView();
@@ -114,6 +112,7 @@ public sealed class StatsTemplatesTests
         ((Panel)view.Content!).Children.Insert(0, list);
         var window = new Window { Width = 600, Height = 400, Content = view };
         window.Resources["UiFont"] = FontFamily.Default;
+        window.Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(new Uri("avares://Hearthpulse.UI/")) { Source = new Uri("avares://Hearthpulse.UI/Main/Stats/BattlegroundsStyles.axaml") });
         window.Show();
         try
         {
@@ -123,12 +122,10 @@ public sealed class StatsTemplatesTests
             Assert.Equal(2, grids.Count);
             var empty = grids.Single(g => ((BgPlaceRow)g.DataContext!).Empty);
             Assert.Equal(1, empty.Opacity);
-            Assert.Equal("tip five", ToolTip.GetTip(empty));
 
-            var bar = empty.GetVisualDescendants().OfType<ProgressBar>().Single();
-            Assert.True(bar.IsEffectivelyVisible);
-            Assert.True(bar.Bounds.Width > 100, $"track {bar.Bounds.Width}");
-            Assert.Equal(((ISolidColorBrush)ThemeBrushes.Get("Surface4")).Color, ((ISolidColorBrush)bar.Background!).Color);
+            var lane = empty.GetVisualDescendants().OfType<PlaceLane>().Single();
+            Assert.Equal((0, "tip five"), (lane.Length, Avalonia.Automation.AutomationProperties.GetName(lane)));
+            Assert.True(lane.Bounds.Width > 100, $"lane {lane.Bounds.Width}");
 
             var muted = ((ISolidColorBrush)ThemeBrushes.Get("Muted")).Color;
             var shown = empty.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).ToList();

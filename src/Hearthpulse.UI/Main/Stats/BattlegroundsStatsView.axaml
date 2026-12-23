@@ -70,7 +70,7 @@
                 <ItemsControl Name="BgHeroCells" Classes="bgHeroCells" Classes.table="{Binding BgHeroAllColumns}" ItemsSource="{Binding BgHeroPerf}" ItemTemplate="{StaticResource BgHeroCell}" Margin="0,0,-40,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Classes="bgHeroGrid" />
+                            <UniformGrid Classes="fixed bgHeroGrid" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>

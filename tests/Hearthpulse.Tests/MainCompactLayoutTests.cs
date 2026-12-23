@@ -26,8 +26,8 @@ namespace Hearthpulse.Tests;
 /// goes by its own width (i:Tight), not the window's, and gives it back when it widens: a deck row narrower than 560 puts
 /// its record and win rate under a wrapped name and meta line; two cards side by side stack below 760; a group row
 /// narrower than 400 drops its record and bar and wraps its name and games line, a wider one
-/// keeps its bar. The rating title is whole, the KPI captions wrap, the "all columns" switch never covers its title, the
-/// sort bar stays inside its card and a hero's name has its tip. Home: <c>MainCompactLayoutTests.Home.cs</c>.
+/// keeps its bar. The KPI captions wrap. Home: <c>MainCompactLayoutTests.Home.cs</c>, Battlegrounds:
+/// <c>MainCompactLayoutTests.Battlegrounds.cs</c>.
 /// </summary>
 [Collection(nameof(GlobalLanguage))]
 public sealed partial class MainCompactLayoutTests
@@ -123,100 +123,7 @@ public sealed partial class MainCompactLayoutTests
         TitleFits(compact ? plain : mine);
     });
 
-    [Theory]
-    [MemberData(nameof(Widths))]
-    public void Battlegrounds_head_sort_bar_and_hero_names_keep_their_room(double width, string language) => OnPage(width, language, "Battlegrounds", (view, model, compact) =>
-    {
-        // My stats is the page's first tab. The "all columns" switch beside the title or under it, never over it.
-        var heroTitle = Named<Ornament>(view, "BgHeroPerfTitle");
-        var allColumns = Named<CheckBox>(view, "BgHeroAllColumnsSwitch");
-        var head = (Control)heroTitle.GetVisualParent()!;
-        Assert.False(Box(heroTitle, head).Intersects(Box(allColumns, head)), $"title {Box(heroTitle, head)} and switch {Box(allColumns, head)}");
-        Assert.Equal(compact, allColumns.Bounds.Top >= heroTitle.Bounds.Bottom - 0.5);
-        TitleFits(heroTitle);
-
-        // Rating over time beside where you finish, or one under the other on a narrow page.
-        PairsStackWhenNarrow(view);
-        TitleFits(view.GetVisualDescendants().OfType<Ornament>().Single(o => o.Text == Loc.T("Stats.Bg.PlacesTitle") && o.IsEffectivelyVisible));
-        Assert.All(Shown<TextBlock>(view, "tileDetail"), Whole);
-
-        // The sort bar inside its card.
-        var bar = Named<Border>(view, "BgSortBar");
-        var card = bar.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
-        Assert.True(Right(bar, card) <= card.Bounds.Width - card.Padding.Right + 0.5, $"sort bar ends at {Right(bar, card)} in {card.Bounds.Width - card.Padding.Right}");
-
-        // A hero's name: cut with its tip in both the wide table and the compact one (pixel-hunt #13).
-        Assert.NotEmpty(model.BgHeroPerf);
-        var names = view.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text) && model.BgHeroPerf.Any(h => h.Name == t.Text)).ToList();
-        Assert.NotEmpty(names);
-        Assert.All(names, n => Assert.Equal(n.Text, ToolTip.GetTip(n)));
-    });
-
-    /// <summary>
-    /// My stats without a rating has three tiles: in compact two, then the third across its line, no hole beside it (m3
-    /// of the release cleanup review); on a wide page all three share one line.
-    /// </summary>
-    [Theory]
-    [InlineData(420)]
-    [InlineData(1040)]
-    public void Battlegrounds_tiles_without_a_rating_leave_no_hole(double width) => OnPage(width, "ru", "Battlegrounds", (view, model, compact) =>
-    {
-        Assert.Equal(3, model.BgStatTiles.Count);
-        // The headline row under the page's banner
-        var panel = Named<ItemsControl>(view, "BgStatTiles").GetVisualDescendants().OfType<TilesPanel>().Single();
-        var tiles = panel.Children.Where(c => c.IsVisible).Select(c => c.Bounds).ToList();
-        Assert.Equal(3, tiles.Count);
-
-        static void Near(double expected, double actual, string what) => Assert.True(Math.Abs(expected - actual) < 1, $"{what}: {actual}, not {expected}");
-        if (compact)
-        {
-            Near(tiles[0].Top, tiles[1].Top, "the second tile's top");
-            Assert.True(tiles[2].Top >= tiles[0].Bottom - 0.5, $"the third tile at {tiles[2].Top}, the first ends at {tiles[0].Bottom}");
-            Near(0, tiles[2].Left, "the third tile's left");
-            Near(panel.Bounds.Width, tiles[2].Width, "the third tile's width");
-        }
-        else
-        {
-            Assert.All(tiles, t => Near(tiles[0].Top, t.Top, "a tile's top"));
-            Assert.All(tiles, t => Near(panel.Bounds.Width / 3, t.Width, "a tile's width"));
-        }
-    }, rated: false);
-
-    /// <summary>
-    /// The Battlegrounds banner (TASK-2026-12-05-main-window-banner, AC4, AC5, AC12): its title and subtitle whole and
-    /// clear of the art box, Solo / Duos inside it; the headline tiles in one line on a wide page and two columns in
-    /// compact, read by UI Automation. Graphite (the mockup's KPI strip): the tiles no longer rise 48 onto the banner's floor;
-    /// they are a flat strip flush under it, sharing its bottom line (1 up), so the text only has to stay inside the banner.
-    /// </summary>
-    [Theory]
-    [MemberData(nameof(Widths))]
-    public void Battlegrounds_banner_holds_its_text_and_its_tiles(double width, string language) => OnPage(width, language, "Battlegrounds", (view, model, compact) =>
-    {
-        var page = view.GetVisualDescendants().OfType<Hearthpulse.UI.Main.Pages.BattlegroundsPage>().Single();
-        var banner = Named<PageBanner>(page, "Banner");
-        var overlap = Named<Border>(page, "TilesOverlap");
-        Assert.Equal(4, model.BgStatTiles.Count);
-
-        var title = Named<TextBlock>(banner, "PART_Title");
-        var subtitle = Named<TextBlock>(banner, "PART_Subtitle");
-        Whole(title);
-        Whole(subtitle);
-        var text = Named<StackPanel>(banner, "PART_Text");
-        Assert.True(Box(text, banner).Right <= Box(Named<Panel>(banner, "PART_ArtBox"), banner).Left + 0.5, $"the text column ends at {Box(text, banner).Right}");
-        var mode = Named<Control>(banner, "PART_Actions");
-        Assert.True(Box(mode, banner).Right <= banner.Bounds.Width - banner.Padding.Right + 0.5, $"Solo / Duos ends at {Box(mode, banner).Right} in {banner.Bounds.Width}");
-        var floor = banner.Bounds.Height - banner.Padding.Bottom;
-        Assert.True(Box(text, banner).Bottom <= floor + 0.5 && Box(mode, banner).Bottom <= floor + 0.5, $"the text reaches {Box(text, banner).Bottom}, the tiles start at {floor}");
-
-        Assert.Equal(banner.Bounds.Bottom - 1, overlap.Bounds.Top, 1);
-        var tiles = overlap.GetVisualDescendants().OfType<TilesPanel>().Single().Children.Select(c => c.Bounds).ToList();
-        Assert.Equal(4, tiles.Count);
-        Assert.Equal(compact ? 2 : 4, tiles.Count(t => Math.Abs(t.Top - tiles[0].Top) < 1));
-
-        Assert.Contains(model.BgStatTiles[0].Label, PeerNames(page));
-    });
-
-    /// <summary>The same for Standard: the tiles flush under the banner (Graphite), read by UI Automation (QA Q3 of P2).</summary>
+    /// <summary>The headline tiles flush under Standard's banner (Graphite), read by UI Automation (QA Q3 of P2).</summary>
     [Theory]
     [InlineData(1280)]
     [InlineData(420)]

@@ -15,7 +15,7 @@ namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
 /// The page banners in the real WPF main window (TASK-2026-12-05-main-window-banner): every page's banner follows the
-/// window's page hero and its brightness through the content grid (review m2 of P2), and on Battlegrounds the headline
+/// window's page hero and its brightness through the content grid (review m2 of P2), and on Standard the headline
 /// tiles sit flush under the banner as a flat strip (Graphite; they used to rise 48 onto its floor) at every width and
 /// read to UI Automation (AC5).
 /// </summary>
@@ -51,18 +51,17 @@ public sealed class PageBannerWindowTests
     });
 
     [Fact]
-    public void Battlegrounds_tiles_rise_onto_the_banner_floor() => WpfThread.RunFresh(() =>
+    public void Standard_tiles_sit_flush_under_the_banner() => WpfThread.RunFresh(() =>
     {
         var history = HistoryStore.InMemory();
-        int[] places = [1, 3, 4, 2, 6, 8, 1, 5];
-        for (var i = 0; i < places.Length; i++)
+        for (var i = 0; i < 4; i++)
         {
             Assert.True(history.Add(new GameRecord
             {
-                Key = "banner-bg-" + i,
+                Key = "banner-ct-" + i,
                 StartedAt = DateTime.Now.AddMinutes(-90 + (i * 10)),
                 EndedAt = DateTime.Now.AddMinutes(-82 + (i * 10)),
-                Mode = "Battlegrounds", GameType = "GT_BATTLEGROUNDS", Placement = places[i], RatingAfter = 6000 + (i * 20),
+                Mode = "Ranked", GameType = "GT_RANKED", Format = "FT_STANDARD", PlayerClass = "MAGE", OpponentClass = "PRIEST", Result = i == 0 ? "Loss" : "Win", Turns = 8,
             }));
         }
 
@@ -71,12 +70,12 @@ public sealed class PageBannerWindowTests
         var window = Open(model, 1280);
         try
         {
-            window.ShowPage("Battlegrounds");
+            window.ShowPage("Standard");
             Idle();
-            var page = window.PageBattlegrounds;
+            var page = window.PageConstructed;
             var (banner, overlap) = (page.Banner, page.TilesOverlap);
-            Assert.NotEmpty(model.BgStatTiles);
-            var label = model.BgStatTiles[0].Label;
+            Assert.NotEmpty(model.CtStatTiles);
+            var label = model.CtStatTiles[0].Label;
             Assert.Equal(Top(banner, page) + banner.ActualHeight - 1, Top(overlap, page), 1);
             Assert.True(overlap.IsHitTestVisible);
             Assert.Contains(label, PeerNames(page));

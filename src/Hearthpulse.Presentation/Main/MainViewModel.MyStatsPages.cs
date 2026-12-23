@@ -46,7 +46,9 @@ public sealed partial class MainViewModel
         var strongest = BattlegroundsStats.StrongestBoard(games.Select(g => (g, boards[g])));
         var stage = strongest is null ? null : Home.HomeGames.StageOf(strongest, cards, today: null, Loc.T("Stats.Bg.Strongest"));
         // Why the stage is empty: no games yet, none in the period, or none that kept its board.
-        var empty = games.Count > 0 ? "Stats.Bg.NoBoards" : played.Count > 0 ? "Stats.Bg.NoneInPeriod" : "Stats.Bg.NoneYet";
+        var (emptyTitle, emptyText) = games.Count > 0 ? ("Stats.Bg.NoBoards", "Stats.Bg.NoBoardsText")
+            : played.Count > 0 ? ("Stats.Bg.NoneInPeriod", "Stats.Bg.NoneInPeriodText")
+            : ("Stats.Bg.NoneYet", "Stats.Bg.NoneYetText");
         var timeline = BattlegroundsStats.RatingTimeline(games);
         var overview = BgOverview.Of(summary, games, timeline.Count > 0 ? timeline[^1].Rating : null, duos, period);
         var total = Math.Max(1, summary.PlacementCounts.Sum());
@@ -130,7 +132,7 @@ public sealed partial class MainViewModel
             BgOverview = overview;
             if (stage is null)
             {
-                BgBoard.ShowEmpty(Loc.T(empty), Loc.T(empty + "Text"));
+                BgBoard.ShowEmpty(Loc.T(emptyTitle), Loc.T(emptyText));
             }
             else
             {

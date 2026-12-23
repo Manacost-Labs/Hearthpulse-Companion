@@ -272,9 +272,9 @@ public sealed class Replay3DPageTests : IDisposable
         Assert.True(main.CanDownloadReplayPack);
         Assert.False(main.ReplayPackBusy);
         // Home's button asks for the board first, and its click starts the download.
-        Assert.Equal((!noPack, Loc.T(noPack ? "Main.Home.Watch.Prepare" : "Main.Home.Watch")), (main.HomeWatchReady, main.HomeWatchText));
+        Assert.Equal((!noPack, Loc.T(noPack ? "Main.Home.Watch.Prepare" : "Main.Home.Watch")), (main.HomeBoard.WatchReady, main.HomeBoard.WatchText));
 
-        main.PrepareHomeReplay3D();
+        main.HomeBoard.PrepareReplay3D();
         var waited = DateTime.UtcNow;
         while (main.ReplayPackStateText != Loc.T("Settings.Replay3D.PackReady") && DateTime.UtcNow - waited < TimeSpan.FromSeconds(10))
         {
@@ -282,7 +282,7 @@ public sealed class Replay3DPageTests : IDisposable
         }
 
         Assert.Equal(Loc.T("Settings.Replay3D.PackReady"), main.ReplayPackStateText);
-        Assert.Equal((true, Loc.T("Main.Home.Watch")), (main.HomeWatchReady, main.HomeWatchText));
+        Assert.Equal((true, Loc.T("Main.Home.Watch")), (main.HomeBoard.WatchReady, main.HomeBoard.WatchText));
         Assert.False(main.CanDownloadReplayPack);
         Assert.Equal(100, main.ReplayPackProgress);
         Assert.True(File.Exists(Path.Combine(pack.Root, Build, "scene", "board.glb")));

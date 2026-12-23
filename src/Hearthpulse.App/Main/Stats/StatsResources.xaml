@@ -212,6 +212,27 @@
         </Setter>
     </Style>
 
+    <!-- A share as a flat rounded bar (0..1) on a track that shows on a card (Surface4); Foreground is the bar. Track and bar are capsules at any
+         height (3..10): a fixed CornerRadius 5 drew blunt elliptic ends on the thinner bars in WPF -->
+    <Style x:Key="ShareBar" TargetType="ProgressBar">
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="1" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="Background" Value="{StaticResource Surface4}" />
+        <Setter Property="Foreground" Value="{StaticResource Positive}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" c:RoundClip.Pill="True" />
+                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" c:RoundClip.Pill="True" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- "vs Global": arrow and difference, green when it favours you -->
     <DataTemplate x:Key="VsGlobalTemplate" DataType="{x:Type m:VsGlobal}">
         <StackPanel Orientation="Horizontal" Visibility="{Binding Shown, Converter={StaticResource Vis}}" ToolTip="{i:Loc Stats.VsGlobalTip}">

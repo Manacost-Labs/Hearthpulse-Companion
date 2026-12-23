@@ -12,12 +12,12 @@ namespace Hearthpulse.Presentation.Tests;
 /// <summary>
 /// The WPF twins of the headless cases in StatsTemplatesTests (TASK-2026-12-05-main-window-banner, P3), built with the
 /// theme: a KPI tile is the KpiTile plate with no 2-px gold rule under its label, and a place nobody finished on shows
-/// its empty track, its place and a "—" in Muted, whole and with its tip.
+/// an empty lane, its place and a "—" in Muted.
 /// </summary>
 public sealed class StatsTemplatesWpfTests
 {
     [Fact]
-    public void Wpf_kpi_tile_has_no_rule_and_an_empty_place_keeps_its_track() => WpfThread.RunThemed(() =>
+    public void Wpf_kpi_tile_has_no_rule_and_an_empty_place_keeps_its_lane() => WpfThread.RunThemed(() =>
     {
         var view = new BattlegroundsStatsView();
         var tiles = new ItemsControl
@@ -46,11 +46,9 @@ public sealed class StatsTemplatesWpfTests
         Assert.Equal(2, rows.Count);
         var empty = rows.Single(g => ((BgPlaceRow)g.DataContext).Empty);
         Assert.Equal(1, empty.Opacity);
-        Assert.Equal("tip five", empty.ToolTip);
-        var bar = Descendants<ProgressBar>(empty).Single();
-        Assert.Equal(Visibility.Visible, bar.Visibility);
-        Assert.True(bar.ActualWidth > 100, $"track {bar.ActualWidth}");
-        Assert.Equal(Color(Application.Current.FindResource("Surface4")), Color(bar.Background));
+        var lane = Descendants<PlaceLane>(empty).Single();
+        Assert.Equal((0, "tip five"), (lane.Length, System.Windows.Automation.AutomationProperties.GetName(lane)));
+        Assert.True(lane.ActualWidth > 100, $"lane {lane.ActualWidth}");
 
         var shown = Descendants<TextBlock>(empty).Where(t => t.Visibility == Visibility.Visible).ToList();
         Assert.Equal(["5th", "—"], shown.Select(t => t.Text));

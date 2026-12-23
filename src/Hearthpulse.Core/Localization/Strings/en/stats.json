@@ -33,7 +33,6 @@
   "Stats.Table.Worst": "Worst in the column (among rows with enough games)",
   "Stats.OpponentClasses": "Opponent classes",
   "Stats.WinRate": "Win rate",
-  "Stats.TotalGames": "Total games",
   "Stats.TimePlayed": "Time played",
   "Stats.Games": "{0:N0} game|{0:N0} games",
   "Stats.Turns": "{0} turn|{0} turns",

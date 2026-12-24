@@ -6,7 +6,7 @@ using Hearthpulse.Core.Localization;
 namespace Hearthpulse.Core.Constructed;
 
 /// <summary>
-/// Russian archetype names from Hearthpulse's archetype dictionary <c>api.blizzcore.ru/archetypes</c> (our service, next
+/// Russian archetype names from Hearthpulse's archetype dictionary <c>api.decks.hs-manacost.ru/archetypes</c> (our service, next
 /// to the data API): <c>{count, items: [{id, name_en, name_ru, ...}]}</c>, matched to the API's archetype names by
 /// <c>name_en</c> (case and apostrophe style ignored). Cached on disk for <see cref="MaxAge"/>; offline the last list is
 /// used, and a failed fetch is not retried for a while (<see cref="RetryAfter"/>). The labels the site itself shows come
@@ -19,7 +19,7 @@ public sealed class ArchetypeTranslations
     /// The endpoint answers 200 items unless asked for more (<c>count</c> is the size of the answer, not the total, and
     /// <c>offset</c>/<c>page</c> are ignored), so one request asks for <see cref="Limit"/>.
     /// </summary>
-    public const string Endpoint = "https://api.blizzcore.ru/archetypes?limit=1000";
+    public const string Endpoint = "https://api.decks.hs-manacost.ru/archetypes?limit=1000";
 
     /// <summary>The <c>limit</c> of <see cref="Endpoint"/>: an answer this long may be cut, which the log notes.</summary>
     public const int Limit = 1000;

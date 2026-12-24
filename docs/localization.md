@@ -22,7 +22,7 @@ set `AppSettings.ClientLocale` from `HearthstoneInstall.DetectLocale` once they 
 
 So an existing install keeps its cards after the update, and picking a language by hand brings that language's cards
 (after a restart). `LocalizationTests` covers the table. Russian archetype names come from Hearthpulse's archetype
-dictionary `api.blizzcore.ru` (see `hearthpulse-data-sources`) and are used whenever the interface is Russian.
+dictionary `api.decks.hs-manacost.ru` (see `hearthpulse-data-sources`) and are used whenever the interface is Russian.
 
 Dates written out by the interface use the interface language's month names (`Loc.DateCulture`, also inside
 `Loc.F`/`Loc.P`); numbers keep the system's format like the rest of the UI.

@@ -206,7 +206,7 @@ Ctrl+Shift+L — настроить расположение панелей ов
 
 • Источники статистики — Hearthpulse (api.kolodahearthstone.com) и пул
   Hearthpulse (api.kolodahearthstone.com/stats). Русские названия архетипов
-  взяты из словаря Hearthpulse (api.blizzcore.ru). Рейтинги соперников от
+  взяты из словаря Hearthpulse (api.decks.hs-manacost.ru). Рейтинги соперников от
   8000 берутся через Hearthpulse из публичного рейтинга Полей сражений Blizzard.
 • Статистика героев, составов, аксессуаров и карт на Полях сражений поступает
   из открытого сервиса bg.hs-manacost.ru, указанного как «Данные Hearthpulse».

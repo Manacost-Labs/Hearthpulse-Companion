@@ -68,7 +68,7 @@
                     </Button.Flyout>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xF0497;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
-                        <TextBlock Classes="shareWord" Text="{i:Loc Match.Tool.Share}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                        <TextBlock Classes="shareWord wide" Text="{i:Loc Match.Tool.Share}" VerticalAlignment="Center" Margin="8,0,0,0" />
                     </StackPanel>
                 </Button>
                 <Button Name="HeadWatch" Classes="ghost primary" Command="{Binding Watch3D}" ToolTip.Tip="{i:Loc Replay3D.ViewTip}" AutomationProperties.Name="{i:Loc Main.Home.Watch}" IsVisible="{Binding ShowWatch3D}">

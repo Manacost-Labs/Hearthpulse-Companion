@@ -326,7 +326,7 @@
                                 <TextBlock Text="{Binding SpeedText}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
                             </Button>
                             <TextBlock Text="{Binding Position}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0" />
-                            <ComboBox x:Name="TurnBox" Width="140" MinHeight="32" Padding="10,5,32,5" VerticalAlignment="Center" ItemsSource="{Binding Jumps}"
+                            <ComboBox x:Name="TurnBox" Width="172" MinHeight="32" Padding="10,5,32,5" VerticalAlignment="Center" ItemsSource="{Binding Jumps}"
                                       SelectedIndex="{Binding JumpIndex, Mode=TwoWay}" IsDropDownOpen="{Binding TurnsOpen, Mode=TwoWay}" ItemTemplate="{StaticResource JumpItem}"
                                       ToolTip="{i:Loc Match.Player.TurnTip}" AutomationProperties.Name="{i:Loc Match.Player.Turn}" DropDownClosed="OnTurnsClosed" />
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="{Binding CanBookmark, Converter={StaticResource Vis}}">

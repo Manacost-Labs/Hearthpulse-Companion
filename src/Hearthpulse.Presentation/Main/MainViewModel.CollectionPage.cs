@@ -462,8 +462,7 @@ public sealed partial class MainViewModel
             new(Loc.T("CollectionPage.Sum.Playable"), Percent(sum.PlayableOwned, sum.PlayableTotal),
                 Loc.P("CollectionPage.Sum.PlayableDetail", sum.PlayableTotal, sum.PlayableOwned))
             { Tip = Loc.T("CollectionPage.Sum.PlayableTip") },
-            new(Loc.T("CollectionPage.Sum.Unique"), Loc.F("CollectionPage.OfTotal", sum.UniqueOwned, sum.UniqueTotal), string.Empty)
-            { Tip = Loc.T("CollectionPage.Sum.UniqueTip") },
+            new(Loc.T("CollectionPage.Sum.Unique"), Loc.F("CollectionPage.OfTotal", sum.UniqueOwned, sum.UniqueTotal), string.Empty) { Tip = Loc.T("CollectionPage.Sum.UniqueTip") },
             new(Loc.T("CollectionPage.Sum.Dust"),
                 sum.PlayableOwned >= sum.PlayableTotal ? Loc.T("CollectionPage.Sum.Done") : sum.DustToComplete.ToString("N0", CultureInfo.CurrentCulture),
                 SumDustDetail(sum))

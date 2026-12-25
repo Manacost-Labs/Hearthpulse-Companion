@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using Hearthpulse.App.Infrastructure;
+using Hearthpulse.App.Main.Home;
 
 namespace Hearthpulse.App.Main.Pages;
 
@@ -10,13 +11,10 @@ namespace Hearthpulse.App.Main.Pages;
 /// </summary>
 public partial class ConstructedPageView : UserControl
 {
-    /// <summary>The top bar's part of the page, which only the stage's light fills; the first row of the page's grid.</summary>
-    private const double TopBar = 52;
-
     public ConstructedPageView() => InitializeComponent();
 
     /// <summary>The page's whole height, for a render that shows all of it.</summary>
-    internal double FullHeight => TopBar + Scroller.ExtentHeight;
+    internal double FullHeight => StageLighting.TopBar + Scroller.ExtentHeight;
 
     /// <summary>The page fits its width before it is measured: SizeChanged would lay it out twice, first in the old look.</summary>
     protected override Size MeasureOverride(Size constraint)
@@ -26,7 +24,8 @@ public partial class ConstructedPageView : UserControl
             Fit(constraint.Width);
         }
 
-        return base.MeasureOverride(constraint);
+        var size = base.MeasureOverride(constraint);
+        return StageLighting.Reach(StageLight, Head) ? base.MeasureOverride(constraint) : size;
     }
 
     private void Fit(double width)
@@ -37,7 +36,8 @@ public partial class ConstructedPageView : UserControl
         Body.Margin = new Thickness(side, 0, side, 64);
     }
 
-    private void OnHeadSized(object sender, SizeChangedEventArgs e) => StageLight.Height = TopBar + e.NewSize.Height;
+    /// <summary>The stage grew or shrank at the same width: another game on it, no games.</summary>
+    private void OnHeadSized(object sender, SizeChangedEventArgs e) => StageLighting.Reach(StageLight, Head);
 
     /// <summary>The light goes up with the stage it lies under.</summary>
     private void OnScrolled(object sender, ScrollChangedEventArgs e) => StageShift.Y = -e.VerticalOffset;

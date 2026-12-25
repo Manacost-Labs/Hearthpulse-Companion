@@ -20,7 +20,7 @@
         </Border>
         <ScrollViewer x:Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" ScrollChanged="OnScrolled">
             <StackPanel>
-                <StackPanel SizeChanged="OnHeadSized">
+                <StackPanel x:Name="Head" SizeChanged="OnHeadSized">
                     <!-- The first choice's text stands on the page's column, its plate 12 outside -->
                     <WrapPanel x:Name="Choices">
                         <StackPanel Orientation="Horizontal" Margin="0,0,20,4" Background="Transparent" ToolTip="{i:Loc Main.Bg.ModeTip}">

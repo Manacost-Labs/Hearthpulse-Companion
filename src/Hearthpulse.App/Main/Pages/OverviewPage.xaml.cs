@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using Hearthpulse.App.Infrastructure;
+using Hearthpulse.App.Main.Home;
 
 namespace Hearthpulse.App.Main.Pages;
 
@@ -10,9 +11,6 @@ namespace Hearthpulse.App.Main.Pages;
 /// </summary>
 public partial class OverviewPage : UserControl
 {
-    /// <summary>The top bar's part of the page, which only the stage's light fills; the first row of the page's grid.</summary>
-    private const double TopBar = 52;
-
     /// <summary>The overlay is on: bound by the window to its switch.</summary>
     public static readonly DependencyProperty OverlayOnProperty = DependencyProperty.Register(
         nameof(OverlayOn), typeof(bool), typeof(OverviewPage), new PropertyMetadata(true));
@@ -38,7 +36,7 @@ public partial class OverviewPage : UserControl
     public event Action? Replay3DSetupRequested;
 
     /// <summary>The page's whole height, for a render that shows all of it.</summary>
-    internal double FullHeight => TopBar + Scroller.ExtentHeight;
+    internal double FullHeight => StageLighting.TopBar + Scroller.ExtentHeight;
 
     /// <summary>The page fits its width before it is measured: SizeChanged would lay it out twice, first in the old look.</summary>
     protected override Size MeasureOverride(Size constraint)
@@ -48,7 +46,8 @@ public partial class OverviewPage : UserControl
             Fit(constraint.Width);
         }
 
-        return base.MeasureOverride(constraint);
+        var size = base.MeasureOverride(constraint);
+        return StageLighting.Reach(StageLight, Stage) ? base.MeasureOverride(constraint) : size;
     }
 
     private void Fit(double width)
@@ -58,7 +57,8 @@ public partial class OverviewPage : UserControl
         Body.Margin = new Thickness(side, 0, side, Body.Margin.Bottom);
     }
 
-    private void OnStageSized(object sender, SizeChangedEventArgs e) => StageLight.Height = TopBar + e.NewSize.Height;
+    /// <summary>The stage grew or shrank at the same width: another game on it, no games.</summary>
+    private void OnStageSized(object sender, SizeChangedEventArgs e) => StageLighting.Reach(StageLight, Stage);
 
     /// <summary>The light goes up with the stage it lies under.</summary>
     private void OnScrolled(object sender, ScrollChangedEventArgs e) => StageShift.Y = -e.VerticalOffset;

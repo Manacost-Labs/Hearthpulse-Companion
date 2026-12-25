@@ -5,13 +5,13 @@
     <!-- A figure over a page's band (Home, Battlegrounds): the number and two short lines of what it counts. Same as the Avalonia HomeFigure.axaml. -->
     <i:VisibleWhen x:Key="Vis" />
     <DataTemplate x:Key="HomeFigureTemplate" DataType="{x:Type hm:HomeFigure}">
-        <StackPanel Orientation="Horizontal">
-            <TextBlock Text="{Binding Value}" Style="{StaticResource Stat}" VerticalAlignment="Center" />
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Left" Text="{Binding Value}" Style="{StaticResource Stat}" VerticalAlignment="Center" />
             <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Line1}" Style="{StaticResource Caption}" />
-                <TextBlock Text="{Binding Line2}" Style="{StaticResource Caption}" Visibility="{Binding Line2, Converter={StaticResource Vis}}" />
+                <TextBlock Text="{Binding Line1}" TextWrapping="Wrap" Style="{StaticResource Caption}" />
+                <TextBlock Text="{Binding Line2}" TextWrapping="Wrap" Style="{StaticResource Caption}" Visibility="{Binding Line2, Converter={StaticResource Vis}}" />
             </StackPanel>
-        </StackPanel>
+        </DockPanel>
     </DataTemplate>
     <!-- Figures in a row (Standard, Wild, Arena), on a line of their own where they do not fit -->
     <DataTemplate x:Key="FigureItem" DataType="{x:Type hm:HomeFigure}">

@@ -21,7 +21,7 @@ namespace Hearthpulse.Bench;
 /// time, a mode filter there and back, the list scrolled to its end and back by 48 px, and the memory after each. One UI
 /// a process (HP_BENCH_UI=wpf, the default, or avalonia), as in <see cref="HomeBench"/>. HP_BENCH_PAGE=battlegrounds
 /// measures Battlegrounds instead: Duos for the filter, the whole page scrolled. HP_BENCH_PAGE=match: a game's page
-/// (<c>LibraryBench.Match.cs</c>).
+/// (<c>LibraryBench.Match.cs</c>); Standard, Wild, Arena or Brawl: that page (<c>LibraryBench.SidePage.cs</c>).
 /// </summary>
 internal static partial class LibraryBench
 {
@@ -29,6 +29,9 @@ internal static partial class LibraryBench
     /// (a row draws its table there the first time), <c>Idle</c> empties the queue.</summary>
     private sealed record Page(Func<Task> Refresh, Func<Task> LibraryIdle, Func<string, Task> Filter, Action Open, Action Turn, Action Rest, Action Idle,
         Func<(double Offset, double End, int Rows)> List, Action<double> ScrollTo);
+
+    /// <summary>A sidebar page of <c>LibraryBench.SidePage.cs</c>; null without one.</summary>
+    private static string? SidePage => Environment.GetEnvironmentVariable("HP_BENCH_PAGE") is "Standard" or "Wild" or "Arena" or "Brawl" ? Environment.GetEnvironmentVariable("HP_BENCH_PAGE") : null;
 
     private static bool Battlegrounds => Environment.GetEnvironmentVariable("HP_BENCH_PAGE") == "battlegrounds";
 
@@ -60,6 +63,14 @@ internal static partial class LibraryBench
         // The first frame makes WPF open the display device, 0.4 s in which everything that draws waits.
         WindowBench.Run(TimeSpan.FromSeconds(2));
         vm.SetCards(cards);
+        if (SidePage is { } side)
+        {
+            WpfSidePage(main, vm, side, rounds);
+            WpfBench.Close(main, settings);
+            GC.KeepAlive(app);
+            return;
+        }
+
         if (Battlegrounds)
         {
             ScrollViewer? page = null;
@@ -130,6 +141,13 @@ internal static partial class LibraryBench
         window.Show();
         Frame(AvaloniaPriority.SystemIdle);
         vm.SetCards(cards);
+        if (SidePage is { } side)
+        {
+            AvaloniaSidePage(view, vm, side, rounds);
+            window.Close();
+            return;
+        }
+
         if (Battlegrounds)
         {
             global::Avalonia.Controls.ScrollViewer? page = null;

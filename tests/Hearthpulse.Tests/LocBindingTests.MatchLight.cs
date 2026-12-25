@@ -134,19 +134,22 @@ public sealed partial class LocBindingTests
     public void Match_feed_scrolls_itself_and_never_the_page() => Headless.Run(() =>
     {
         var folder = Path.Combine(Path.GetTempPath(), $"hp-match-light-{Guid.NewGuid():N}");
-        // 640 high: at the top of the page the feed is wholly under the window's edge, scrolled 180 its top is inside. Graphite's
-        // shorter banner (136, was 200) lifted the feed 64, so at 700 its top sat 5 above the edge, the first row just under it.
+        // At the top of the page the feed is wholly under the window's edge; then scrolled until its first rows are inside.
         var (view, model, window, theme) = OpenLongMatch(folder, height: 640);
         try
         {
             window.Content = null;
             var page = new ScrollViewer { Content = view };
             window.Content = page;
+            // The page's width in a window of 1260: the feed is under the player, not beside the table.
+            window.Width = 1010;
             Settle(window);
             Assert.True(page.Extent.Height > page.Viewport.Height + 100, "the page does not scroll");
             var feed = view.FindControl<ItemsControl>("Feed")!;
             var scroll = view.FindControl<ScrollViewer>("FeedScroll")!;
-            foreach (var offset in new[] { 0.0, 180.0 })
+            var under = scroll.TranslatePoint(default, page)!.Value.Y - page.Viewport.Height;
+            Assert.True(under > 0, "the feed starts inside the window");
+            foreach (var offset in new[] { 0.0, under + 90 })
             {
                 page.Offset = new Vector(0, offset);
                 Settle(window);
@@ -177,6 +180,34 @@ public sealed partial class LocBindingTests
                 Assert.True(first is { IsVisible: true } && InFeedView(first, scroll),
                     $"the feed did not come back to row {model.FeedCurrentIndex}: its offset is {scroll.Offset.Y:0}, the feed's top is at {scroll.TranslatePoint(default, page)?.Y:0} of {page.Viewport.Height:0}");
             }
+        }
+        finally
+        {
+            CloseMatch(model, window, theme, folder);
+        }
+    });
+
+    /// <summary>The page takes the focus for the player's keys (a press anywhere on it): it stays where the player scrolled it.</summary>
+    [Fact]
+    public void Match_page_with_the_focus_does_not_scroll_itself_into_view() => Headless.Run(() =>
+    {
+        var folder = Path.Combine(Path.GetTempPath(), $"hp-match-light-{Guid.NewGuid():N}");
+        var (view, model, window, theme) = OpenLongMatch(folder, height: 640);
+        try
+        {
+            window.Content = null;
+            var page = new ScrollViewer { Content = view };
+            window.Content = page;
+            Settle(window);
+            page.Offset = new Vector(0, 100);
+            Settle(window);
+            view.Head.FindControl<Button>("BackButton")!.Focus();
+            Settle(window);
+            page.Offset = new Vector(0, 100);
+            view.Focus();
+            Settle(window);
+            Assert.True(view.IsFocused);
+            Assert.Equal(100, page.Offset.Y);
         }
         finally
         {

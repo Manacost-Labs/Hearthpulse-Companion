@@ -41,8 +41,8 @@ public sealed partial class AgentReadyNameTests(ITestOutputHelper output)
     private static readonly string[] ItemsControls = ["ItemsControl", "ListBox", "ComboBox", "ItemsRepeater"];
 
     [Theory]
-    [InlineData("src/Hearthpulse.App/Main/Match/MatchView.xaml")]
-    [InlineData("src/Hearthpulse.UI/Main/Match/MatchView.axaml")]
+    [InlineData("src/Hearthpulse.App/Main/Match/MatchTabs.xaml")]
+    [InlineData("src/Hearthpulse.UI/Main/Match/MatchTabs.axaml")]
     public void Both_round_templates_bind_the_accessible_name_to_their_turn(string path)
     {
         var buttons = XDocument.Load(Path.Combine(RepoFiles.Root, path)).Descendants()

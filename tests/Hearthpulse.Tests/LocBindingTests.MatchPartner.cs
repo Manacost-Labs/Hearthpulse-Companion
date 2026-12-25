@@ -55,9 +55,10 @@ public sealed partial class LocBindingTests
         {
             var table = view.FindControl<Grid>("BattlegroundsTable")!;
             Assert.True(model.ShowBattlegroundsTable && table.IsVisible);
-            // "Screenshot" (plan R4; the header's toolbar): enabled with the table, and draws its card.
-            var export = Assert.Single(view.GetVisualDescendants().OfType<Button>(), b => Avalonia.Automation.AutomationProperties.GetName(b) == Loc.T("Match.Tool.Screenshot"));
-            Assert.True(export.IsEffectivelyVisible && export.IsEffectivelyEnabled);
+            // "Screenshot" of the head's "Share" (plan R4): there with the table, and draws its card.
+            var share = Assert.Single(view.GetVisualDescendants().OfType<Button>(), b => Avalonia.Automation.AutomationProperties.GetName(b) == Loc.T("Match.Tool.Share"));
+            Assert.True(share.IsEffectivelyVisible && share.IsEffectivelyEnabled && model.CanScreenshot);
+            Assert.Contains(Assert.IsType<MenuFlyout>(share.Flyout).Items.OfType<MenuItem>(), i => i.Name == "ShareScreenshotItem");
             Assert.Same(view.FindControl<Border>("BattlegroundsCard"), view.ExportCard(model));
             Assert.True(view.FindControl<Border>("BattlegroundsCard")!.IsEffectivelyVisible);
             var partnerPanel = view.FindControl<StackPanel>("BattlegroundsPartner")!;

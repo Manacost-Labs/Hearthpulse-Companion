@@ -144,7 +144,7 @@ public sealed class CollectionPageContractTests
             var cards = (FrameworkElement)page.FindName("CardsView");
             Assert.Equal(Visibility.Visible, cards.Visibility);
             Assert.Equal(model.CollectionCardItems.Select(c => c.A11y),
-                Descendants<StackPanel>(cards).Where(p => p.DataContext is Hearthpulse.App.Main.CollectionCardView && p.Width == 148).Select(AutomationProperties.GetName));
+                Descendants<StackPanel>(cards).Where(p => p.DataContext is Hearthpulse.App.Main.CollectionCardView && p.Width == 172).Select(AutomationProperties.GetName));
 
             // One tile per set of the filter, named for a screen reader.
             ((RadioButton)page.FindName("TabSets")).IsChecked = true;
@@ -162,13 +162,13 @@ public sealed class CollectionPageContractTests
             Assert.Equal(Visibility.Collapsed, sets.Visibility);
             var skins = (FrameworkElement)page.FindName("SkinsView");
             Assert.Equal(Visibility.Visible, skins.Visibility);
-            Assert.Equal(model.CollectionSkins.Count, Descendants<StackPanel>(skins).Count(p => p.DataContext is Hearthpulse.App.Main.CollectionItemView && p.Width == 112));
+            Assert.Equal(model.CollectionSkins.Count, Descendants<StackPanel>(skins).Count(p => p.DataContext is Hearthpulse.App.Main.CollectionItemView && p.Width == 140));
 
             // The card backs: tiles carry their name and state for a screen reader.
             ((RadioButton)page.FindName("TabBacks")).IsChecked = true;
             Pump();
             var backs = (FrameworkElement)page.FindName("BacksView");
-            Assert.Equal(model.CollectionBacks.Select(b => b.A11y), Descendants<StackPanel>(backs).Where(p => p.DataContext is Hearthpulse.App.Main.CardBackView && p.Width == 112).Select(AutomationProperties.GetName));
+            Assert.Equal(model.CollectionBacks.Select(b => b.A11y), Descendants<StackPanel>(backs).Where(p => p.DataContext is Hearthpulse.App.Main.CardBackView && p.Width == 140).Select(AutomationProperties.GetName));
         }
         finally
         {

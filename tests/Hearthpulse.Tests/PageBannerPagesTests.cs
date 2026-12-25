@@ -22,8 +22,8 @@ public sealed class PageBannerPagesTests
     {
         var folder = wpf ? "src/Hearthpulse.App/Main/Pages" : "src/Hearthpulse.UI/Main/Pages";
         var controls = wpf
-            ? new[] { "CollectionPage", "AchievementsPage", "SettingsPage" }
-            : ["CollectionPage", "AchievementsPage"];
+            ? new[] { "AchievementsPage", "SettingsPage" }
+            : ["AchievementsPage"];
         foreach (var control in controls)
         {
             yield return (control, Load($"{folder}/{control}.{(wpf ? "xaml" : "axaml")}"));
@@ -42,7 +42,7 @@ public sealed class PageBannerPagesTests
     public void Every_page_opens_with_one_banner_and_no_old_title(bool wpf)
     {
         var pages = Pages(wpf).ToList();
-        Assert.Equal(3, pages.Count);
+        Assert.Equal(2, pages.Count);
         var subtitles = new[] { "en", "ru" }.Select(Strings).ToList();
         foreach (var (page, root) in pages)
         {
@@ -89,11 +89,10 @@ public sealed class PageBannerPagesTests
                 || ((string?)e.Attribute("Classes"))?.Split(' ').Contains("bannerOverlap") == true);
         }
 
-        // Home's and Collection's tiles have the KPI tile's plate and no gold line under their label
+        // A page's stat tiles have the KPI tile's plate and no gold line under their label
         foreach (var (file, key, plate) in new[]
         {
             ("src/Hearthpulse.App/Main/MainPages.xaml", "StatTileTemplate", "{StaticResource KpiTile}"), ("src/Hearthpulse.UI/Main/MainPages.axaml", "StatTileTemplate", "kpiTile"),
-            ("src/Hearthpulse.App/Main/Pages/CollectionPage.xaml", "CollectionSumTile", "{StaticResource KpiTile}"), ("src/Hearthpulse.UI/Main/Pages/CollectionPage.axaml", "CollectionSumTile", "kpiTile"),
         })
         {
             var template = Load(file).Descendants().Single(e => (string?)e.Attribute(X + "Key") == key);

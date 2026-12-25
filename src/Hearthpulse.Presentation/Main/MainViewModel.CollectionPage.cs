@@ -54,7 +54,7 @@ public sealed partial class MainViewModel
     private LibraryStatus? _collectionPageStatus;
     private string _collectionPageEmpty = string.Empty;
     private string _collectionPageEmptyGlyph = string.Empty;
-    private IReadOnlyList<CollectionSumTile> _collectionSum = [];
+    private IReadOnlyList<StatTile> _collectionSum = [];
     private double _collectionSumFraction;
     private readonly SyncList<CollectionSetView> _collectionSets = [];
     private IReadOnlyList<MetaChoice> _skinClasses = [];
@@ -116,7 +116,7 @@ public sealed partial class MainViewModel
     public double CollectionArtOpacity { get => _collectionArtOpacity; private set => Set(ref _collectionArtOpacity, value); }
 
     /// <summary>The sum of the filter's sets: playable, unique, dust to complete (golden once verified).</summary>
-    public IReadOnlyList<CollectionSumTile> CollectionSum { get => _collectionSum; private set => Set(ref _collectionSum, value); }
+    public IReadOnlyList<StatTile> CollectionSum { get => _collectionSum; private set => Set(ref _collectionSum, value); }
 
     /// <summary>The playable copies of the filter's sets owned, 0..1: the wide bar under the sum.</summary>
     public double CollectionSumFraction { get => _collectionSumFraction; private set => Set(ref _collectionSumFraction, value); }
@@ -457,19 +457,21 @@ public sealed partial class MainViewModel
         }
 
         var sum = ExpansionCompletion.Sum(sets);
-        var tiles = new List<CollectionSumTile>
+        var tiles = new List<StatTile>
         {
             new(Loc.T("CollectionPage.Sum.Playable"), Percent(sum.PlayableOwned, sum.PlayableTotal),
-                Loc.P("CollectionPage.Sum.PlayableDetail", sum.PlayableTotal, sum.PlayableOwned), Loc.T("CollectionPage.Sum.PlayableTip")),
-            new(Loc.T("CollectionPage.Sum.Unique"), Loc.F("CollectionPage.OfTotal", sum.UniqueOwned, sum.UniqueTotal), string.Empty, Loc.T("CollectionPage.Sum.UniqueTip")),
+                Loc.P("CollectionPage.Sum.PlayableDetail", sum.PlayableTotal, sum.PlayableOwned))
+            { Tip = Loc.T("CollectionPage.Sum.PlayableTip") },
+            new(Loc.T("CollectionPage.Sum.Unique"), Loc.F("CollectionPage.OfTotal", sum.UniqueOwned, sum.UniqueTotal), string.Empty) { Tip = Loc.T("CollectionPage.Sum.UniqueTip") },
             new(Loc.T("CollectionPage.Sum.Dust"),
                 sum.PlayableOwned >= sum.PlayableTotal ? Loc.T("CollectionPage.Sum.Done") : sum.DustToComplete.ToString("N0", CultureInfo.CurrentCulture),
-                SumDustDetail(sum), Loc.T("CollectionPage.Sum.DustTip")),
+                SumDustDetail(sum))
+            { Tip = Loc.T("CollectionPage.Sum.DustTip") },
         };
         if (_collectionGoldenShown)
         {
-            tiles.Add(new(Loc.T("CollectionPage.Sum.Golden"), Loc.F("CollectionPage.OfTotal", sum.GoldenOwned, sum.PlayableTotal), string.Empty,
-                Loc.T("CollectionPage.Sum.GoldenTip")));
+            tiles.Add(new(Loc.T("CollectionPage.Sum.Golden"), Loc.F("CollectionPage.OfTotal", sum.GoldenOwned, sum.PlayableTotal), string.Empty)
+            { Tip = Loc.T("CollectionPage.Sum.GoldenTip") });
         }
 
         CollectionSum = tiles;

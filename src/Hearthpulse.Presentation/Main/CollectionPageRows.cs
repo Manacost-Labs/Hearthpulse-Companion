@@ -9,9 +9,6 @@ namespace Hearthpulse.UI.Main;
 // What both UIs show on the Collection page (docs/collection-page.md): ready texts, fractions and flags made by
 // MainViewModel.CollectionPage.cs from the collection, the card data and the cosmetics. A view decides nothing itself.
 
-/// <summary>A sum tile above the sets: label, the big value, a caption under it and the tile's tip.</summary>
-public sealed record CollectionSumTile(string Label, string Value, string Detail, string Tip) : IImmutableView;
-
 /// <summary>One rarity cell of a set tile: its name (with its colour, never the colour alone), the bar and "40/40".</summary>
 /// <param name="Rarity">The card data's rarity ("COMMON"): the views take its colour through <c>KeyBrush</c>.</param>
 public sealed record CollectionRarityView(string Rarity, string Name, double Fraction, string Count, string Tip, double ArtOpacity) : IImmutableView;

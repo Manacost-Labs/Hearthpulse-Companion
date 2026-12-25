@@ -33,7 +33,7 @@ public sealed partial class MainViewModel
     private string _cardRarity = string.Empty;
     private string _cardSearch = string.Empty;
     private IReadOnlyList<CollectionCardView> _cardItems = [];
-    private IReadOnlyList<CollectionSumTile> _cardSum = [];
+    private IReadOnlyList<StatTile> _cardSum = [];
     private double _cardSumFraction;
     private string _cardCount = string.Empty;
     private string _cardsNone = string.Empty;
@@ -142,7 +142,7 @@ public sealed partial class MainViewModel
     public IReadOnlyList<CollectionCardView> CollectionCardItems { get => _cardItems; private set => Set(ref _cardItems, value); }
 
     /// <summary>The selection's sum (the ownership filter aside): cards owned, dust for the missing copies.</summary>
-    public IReadOnlyList<CollectionSumTile> CollectionCardSum { get => _cardSum; private set => Set(ref _cardSum, value); }
+    public IReadOnlyList<StatTile> CollectionCardSum { get => _cardSum; private set => Set(ref _cardSum, value); }
 
     /// <summary>The selection's cards owned, 0..1: the bar under the sum.</summary>
     public double CollectionCardSumFraction { get => _cardSumFraction; private set => Set(ref _cardSumFraction, value); }
@@ -329,11 +329,12 @@ public sealed partial class MainViewModel
         CollectionCardSum = sum.Cards == 0 ? [] :
         [
             new(Loc.T("CollectionPage.Cards.Sum.Owned"), Loc.F("CollectionPage.OfTotal", sum.CardsOwned, sum.Cards),
-                sum.CardsOwned >= sum.Cards ? Loc.T("CollectionPage.Sum.Done") : Loc.P("CollectionPage.Cards.Sum.Missing", sum.Cards - sum.CardsOwned),
-                Loc.T("CollectionPage.Cards.Sum.OwnedTip")),
+                sum.CardsOwned >= sum.Cards ? Loc.T("CollectionPage.Sum.Done") : Loc.P("CollectionPage.Cards.Sum.Missing", sum.Cards - sum.CardsOwned))
+            { Tip = Loc.T("CollectionPage.Cards.Sum.OwnedTip") },
             new(Loc.T("CollectionPage.Cards.Sum.Dust"),
                 sum.DustToComplete == 0 && sum.UncraftableMissing == 0 ? Loc.T("CollectionPage.Sum.Done") : sum.DustToComplete.ToString("N0", CultureInfo.CurrentCulture),
-                CardDustDetail(sum), Loc.T("CollectionPage.Cards.Sum.DustTip")),
+                CardDustDetail(sum))
+            { Tip = Loc.T("CollectionPage.Cards.Sum.DustTip") },
         ];
         CollectionCardSumFraction = Fraction(sum.CardsOwned, sum.Cards);
         CollectionCardCount = items.Count == 0 ? string.Empty : Loc.P("CollectionPage.Cards.Count", items.Count);

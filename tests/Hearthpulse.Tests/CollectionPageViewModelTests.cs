@@ -75,7 +75,7 @@ public sealed class CollectionPageViewModelTests
         Assert.True(vm.CollectionSets.All(s => s.HasGolden));
         Assert.Equal(4, vm.CollectionSum.Count);
         // Every sum tile has a tip: the golden one too, never an empty frame.
-        Assert.All(vm.CollectionSum, t => Assert.NotEmpty(t.Tip));
+        Assert.All(vm.CollectionSum, t => Assert.False(string.IsNullOrEmpty(t.Tip)));
         Assert.Equal(Loc.T("CollectionPage.Sum.GoldenTip"), vm.CollectionSum[3].Tip);
     });
 

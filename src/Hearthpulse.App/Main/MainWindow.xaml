@@ -448,7 +448,7 @@
                     <ContentControl x:Name="SlotHistory" Grid.Row="1" Focusable="False" IsTabStop="False" />
 
                     <!-- ===== Library: Collection, Achievements, Recap (built on the first visit, MainWindow.Pages) ===== -->
-                    <ContentControl x:Name="SlotCollection" Grid.Row="1" Focusable="False" IsTabStop="False" />
+                    <ContentControl x:Name="SlotCollection" Grid.RowSpan="2" Focusable="False" IsTabStop="False" />
                     <ContentControl x:Name="SlotAchievements" Grid.Row="1" Focusable="False" IsTabStop="False" />
                     <ContentControl x:Name="SlotWrapped" Grid.RowSpan="2" Focusable="False" IsTabStop="False" />
 

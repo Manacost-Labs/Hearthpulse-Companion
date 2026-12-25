@@ -58,7 +58,7 @@ public sealed class CollectionPageLayoutTests
             // The cards, the first tab: a tile per card of the filter, named for a screen reader, and their count.
             var cards = Named<StackPanel>("CardsView");
             Assert.True(cards.IsEffectivelyVisible);
-            var cardTiles = cards.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is CollectionCardView && p.Width == 148).ToList();
+            var cardTiles = cards.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is CollectionCardView && p.Width == (width < 900 ? 148 : 172)).ToList();
             Assert.Equal(model.CollectionCardItems.Select(c => c.A11y), cardTiles.Select(AutomationProperties.GetName));
             Assert.Equal(model.CollectionCardCount, Named<TextBlock>("CardCount").Text);
 
@@ -80,7 +80,7 @@ public sealed class CollectionPageLayoutTests
             var skins = Named<StackPanel>("SkinsView");
             Assert.True(skins.IsEffectivelyVisible);
             Assert.False(sets.IsEffectivelyVisible);
-            var skinTiles = skins.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is CollectionItemView && p.Width == 112).ToList();
+            var skinTiles = skins.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is CollectionItemView && p.Width == 140).ToList();
             Assert.Equal(model.CollectionSkins.Count, skinTiles.Count);
             Assert.Equal(model.CollectionSkins.Select(s => s.A11y), skinTiles.Select(AutomationProperties.GetName));
 
@@ -96,14 +96,14 @@ public sealed class CollectionPageLayoutTests
             var coins = Named<StackPanel>("CoinsView");
             Assert.True(coins.IsEffectivelyVisible);
             Assert.Equal(model.CollectionCoins.Select(c => c.A11y),
-                coins.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is CollectionItemView && p.Width == 112).Select(AutomationProperties.GetName));
+                coins.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is CollectionItemView && p.Width == 140).Select(AutomationProperties.GetName));
 
             // Card backs: one group's tiles, each with its medallion and its name for a screen reader.
             Named<RadioButton>("TabBacks").IsChecked = true;
             PageRowsPanelAvaloniaTests.Settle(window);
             var backs = Named<StackPanel>("BacksView");
             Assert.True(backs.IsEffectivelyVisible);
-            var backTiles = backs.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is CardBackView && p.Width == 112).ToList();
+            var backTiles = backs.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is CardBackView && p.Width == 140).ToList();
             Assert.Equal(model.CollectionBacks.Select(b => b.A11y), backTiles.Select(AutomationProperties.GetName));
             // The medallion and its gold edge of the same shape; the badge is not under the dimmed frame.
             Assert.All(backTiles, t => Assert.Equal(2, t.GetVisualDescendants().OfType<Hearthpulse.UI.Controls.Scallop>().Count()));

@@ -71,12 +71,7 @@ THEMES = {
     "Shadow": ["main-overview", "main-settings", "overlay-counters-16x9"],
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
-PENDING: dict[str, str] = {
-    "overlay-counters-16x9": "overlay as tokens: round art and a number, the odds on a token plate (docs/ui-decisions.md)",
-    "overlay-counters-16x10": "overlay as tokens: round art and a number, the odds on a token plate (docs/ui-decisions.md)",
-    "overlay-counters-4x3": "overlay as tokens: round art and a number, the odds on a token plate (docs/ui-decisions.md)",
-    "overlay-odds-16x9": "overlay as tokens: round art and a number, the odds on a token plate (docs/ui-decisions.md)",
-}
+PENDING: dict[str, str] = {}
 # Areas left out of the comparison (left, top, right, bottom), by scene prefix: the app version under the sidebar
 # changes with every release.
 MASKS = {

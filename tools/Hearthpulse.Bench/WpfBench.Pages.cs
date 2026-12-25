@@ -323,7 +323,7 @@ internal static partial class WpfBench
             Time($"deck page ({vm.Decks.Count} decks)", () =>
             {
                 // The deck's statistics are built on a pool thread: wait for its card rows before the page counts as open.
-                vm.OpenDeck.Execute(deck);
+                vm.OpenDeck.Execute(deck.Key);
                 var wait = Stopwatch.StartNew();
                 while (vm.DeckPage.CardRows.Count == 0 && wait.ElapsedMilliseconds < 5000)
                 {

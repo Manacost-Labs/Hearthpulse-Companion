@@ -135,7 +135,6 @@ public sealed partial class MainViewModel : Observable
     private IReadOnlyList<RatingPoint> _ratingPoints = Array.Empty<RatingPoint>();
     private bool _hasBgGames;
     private IReadOnlyList<HeroRow> _myHeroes = Array.Empty<HeroRow>();
-    private IReadOnlyList<DeckRow> _decks = Array.Empty<DeckRow>();
     private string _bgMode = "Battlegrounds";
     private string _historyFilter = "All";
     private int _historyCount;
@@ -189,7 +188,6 @@ public sealed partial class MainViewModel : Observable
     public bool HasBgGames { get => _hasBgGames; private set => Set(ref _hasBgGames, value); }
 
     public IReadOnlyList<HeroRow> MyHeroes { get => _myHeroes; private set => Set(ref _myHeroes, value); }
-    public IReadOnlyList<DeckRow> Decks { get => _decks; private set => Set(ref _decks, value); }
     public string BgMode { get => _bgMode; private set => Set(ref _bgMode, value); }
     public string HistoryFilter { get => _historyFilter; private set => Set(ref _historyFilter, value); }
     public int HistoryCount { get => _historyCount; private set => Set(ref _historyCount, value); }

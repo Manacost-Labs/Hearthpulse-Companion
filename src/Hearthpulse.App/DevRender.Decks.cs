@@ -27,10 +27,8 @@ public partial class App
         _main.ShowPage("Standard");
         await Task.Delay(2500);
         _main.UpdateLayout();
-        if (_main.PageConstructed is UserControl { Content: ScrollViewer { Content: FrameworkElement content } })
-        {
-            SaveFull(content, Path.Combine(folder, "main-standard-full.png"));
-        }
+        Save(_main, Path.Combine(folder, "main-standard.png"));
+        SaveConstructed(folder, "main-standard-full.png");
 
         await RenderDeckPageAsync(folder);
     }

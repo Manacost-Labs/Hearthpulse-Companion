@@ -41,7 +41,7 @@
             <TextBlock Name="StageNoTable" Text="{Binding Game.Table.Missing}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,16,0,32"
                        IsVisible="{Binding Game.Table.Missing, Converter={StaticResource Truthy}, FallbackValue=False}" />
             <o:BoardStrip Classes="stageEmpty" EmptySlots="7" Opacity="0.55" Margin="0,12,0,24" AutomationProperties.Name="{Binding EmptyTitle}"
-                          IsVisible="{Binding Empty}" />
+                          IsVisible="{Binding EmptyFrames}" />
         </Panel>
 
         <Grid Name="StageGame" Grid.Row="1" Classes="stageInfo" ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding Game, Converter={StaticResource Truthy}}">
@@ -51,19 +51,19 @@
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Name="StageName" Classes="stageName" Text="{Binding Game.Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Game.Name}" />
                     <TextBlock Name="StageCaption" Text="{Binding Game.Caption}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
-                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0" IsVisible="{Binding Game.Rating, Converter={StaticResource Truthy}, FallbackValue=False}">
-                        <TextBlock Text="{Binding Game.Rating}" Classes="caption" />
+                    <WrapPanel Margin="0,2,0,0" IsVisible="{Binding Game.Rating, Converter={StaticResource Truthy}, FallbackValue=False}">
+                        <TextBlock Text="{Binding Game.Rating}" TextWrapping="Wrap" Classes="caption" />
                         <TextBlock Text="{Binding Game.RatingChange}" Classes="caption" FontWeight="SemiBold" Margin="8,0,0,0" ToolTip.Tip="{i:Loc Main.Game.RatingChange}"
                                    Foreground="{Binding Game.RatingValue, Converter={StaticResource SignBrush}}" />
-                    </StackPanel>
+                    </WrapPanel>
                 </StackPanel>
             </DockPanel>
             <Border Name="StageHero" Grid.Column="1" Classes="stagePortrait" i:CardArt.Portrait="{Binding Game.HeroCardId}" />
             <WrapPanel Classes="stageActions" ItemSpacing="8" LineSpacing="8">
                 <Button Name="StageShare" Classes="icon" Content="&#xF0497;" Click="OnShare" ToolTip.Tip="{i:Loc Main.Home.Stage.Share}" AutomationProperties.Name="{i:Loc Main.Home.Stage.Share}"
                         IsVisible="{Binding Game.CanShare, FallbackValue=False}" />
-                <Button Name="StageOpen" Classes="ghost" Content="{i:Loc Main.Home.Stage.Open}" Command="{Binding OpenMatch}" CommandParameter="{Binding Game.Key}"
-                        ToolTip.Tip="{i:Loc Main.Home.Stage.OpenTip}" IsVisible="{Binding WatchShown}" />
+                <Button Name="StageOpen" Classes="ghost" Content="{Binding OpenText}" Command="{Binding Open}" CommandParameter="{Binding Game.Key}"
+                        ToolTip.Tip="{Binding OpenTip}" IsVisible="{Binding WatchShown}" />
                 <Button Name="StageWatch" Classes="ghost primary" Click="OnWatch" ToolTip.Tip="{Binding WatchTip}" AutomationProperties.Name="{Binding WatchText}" IsVisible="{Binding WatchShown}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xF01A6;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnAccent}" Margin="0,0,8,0" />
@@ -71,8 +71,8 @@
                     </StackPanel>
                 </Button>
                 <!-- No 3D replay of this game: the match page is the one main action -->
-                <Button Name="StageOpenMain" Classes="ghost primary" Content="{i:Loc Main.Home.Stage.Open}" Command="{Binding OpenMatch}" CommandParameter="{Binding Game.Key}"
-                        ToolTip.Tip="{i:Loc Main.Home.Stage.OpenTip}" IsVisible="{Binding !WatchShown}" />
+                <Button Name="StageOpenMain" Classes="ghost primary" Content="{Binding OpenText}" Command="{Binding Open}" CommandParameter="{Binding Game.Key}"
+                        ToolTip.Tip="{Binding OpenTip}" IsVisible="{Binding !WatchShown}" />
             </WrapPanel>
         </Grid>
 

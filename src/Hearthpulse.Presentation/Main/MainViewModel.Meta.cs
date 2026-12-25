@@ -66,8 +66,6 @@ public sealed partial class MainViewModel
 
     private static string ConstructedNote(ConstructedMeta? meta) => meta is null ? Loc.T("Stats.Ct.NoteNoMeta") : string.Empty;
 
-    partial void OnConstructedFormatChanged() => Raise(nameof(ConstructedWild));
-
     // The deck page, the card page and My stats follow the page's format; the overlay keeps the game's.
     partial void OnConstructedFormatShown() => RequestPageMeta();
 

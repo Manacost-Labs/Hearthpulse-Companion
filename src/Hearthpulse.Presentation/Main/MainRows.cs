@@ -88,7 +88,6 @@ internal static class RowKeys
 {
     public static string? Of(object? row) => row switch
     {
-        DeckRow deck => deck.Key,
         GameRow game => game.Key,
         Decks.DeckGameRow game => game.Key,
         Home.HomeGameRow game => game.Key,
@@ -96,56 +95,6 @@ internal static class RowKeys
         Match.LibraryCard card => card.HistoryKey ?? card.FileName,
         _ => null,
     };
-}
-
-/// <summary>A deck in "Your decks": a family of versions or a single one (<see cref="Key"/> is the family key).</summary>
-public sealed record DeckRow(
-    string Key,
-    string Name,
-    string Class,
-    int Games,
-    string Record,
-    string WinRate,
-    double WinFraction,
-    string LastPlayed,
-    string? DeckCode,
-    string Versions = "",
-    string HeroCardId = "") : IImmutableView
-{
-    /// <summary>Too few games to tell: the win bar is faded.</summary>
-    public bool Few => Games < Hearthpulse.Core.Stats.DeckDetails.SmallSample;
-
-    /// <summary>
-    /// The win rate's colour, the one rule of every win rate in the app (<see cref="Hearthpulse.Core.Constructed.MetaTiers.WinRateSign"/>):
-    /// green from 53 %, red up to 47 %, plain text between; 0 with too few games, where the rate is dimmed (<see cref="Few"/>).
-    /// </summary>
-    public int WinSign => Games == 0 || Few ? 0 : Hearthpulse.Core.Constructed.MetaTiers.WinRateSign(WinFraction);
-
-    /// <summary>The win rate's tip: what it is, and with too few games that it says little yet.</summary>
-    public string WinTip => Few ? Hearthpulse.Core.Stats.DeckVersionsText.FewGamesTip : Loc.T("Main.Table.WinRate");
-
-    /// <summary>The win rate's colour key (<see cref="DisplayRules.WinKey"/>): Win, Loss, Even, or Few (dimmed).</summary>
-    public string WinKey => Few ? "Few" : WinSign switch { > 0 => "Win", < 0 => "Loss", _ => "Even" };
-
-    public bool HasHero => HeroCardId.Length > 0;
-
-    /// <summary>"Warrior · 10 Nov" under the name; the date alone when the name already says the class.</summary>
-    public string Caption => Class.Length == 0 || RowText.NameHasClass(Name, Class) ? LastPlayed : $"{Class} · {LastPlayed}";
-
-    public string AccessibleName => RowText.Join(Name, Versions, Caption, Record, WinRate);
-}
-
-/// <summary>
-/// The deck a Standard or Wild banner names (Graphite headers): the one played most in the format, whose class hero is
-/// the banner's art. <see cref="Archetype"/> is empty when the format's meta cannot place it (or is not loaded).
-/// </summary>
-public sealed record CtSpotlightDeck(string Key, string Name, string Class, string Archetype, int Games, string Record, string WinRate, string WinKey, string WinTip)
-    : IImmutableView
-{
-    public bool HasArchetype => Archetype.Length > 0;
-
-    /// <summary>"Warrior · 24 games · 14–10" beside the win rate.</summary>
-    public string Caption => string.Join(" · ", new[] { Class, Loc.P("Main.Ct.SpotlightGames", Games), Record }.Where(s => s.Length > 0));
 }
 
 public sealed record StatTile(string Label, string Value, string Detail, int Sign = 0, int DetailSign = 0, bool Missing = false) : IImmutableView;

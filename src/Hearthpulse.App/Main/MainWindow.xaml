@@ -453,7 +453,7 @@
                     <ContentControl x:Name="SlotBattlegrounds" Grid.RowSpan="2" Focusable="False" IsTabStop="False" />
 
                     <!-- ===== Constructed ===== -->
-                    <ContentControl x:Name="SlotConstructed" Grid.Row="1" Focusable="False" IsTabStop="False" />
+                    <ContentControl x:Name="SlotConstructed" Grid.RowSpan="2" Focusable="False" IsTabStop="False" />
 
                     <!-- ===== Deck page (Main/Decks): replaces the Constructed page while a deck is open ===== -->
                     <!-- Its DeckDetailsView is built on the first open (MainWindow.DeckDetailsPage). -->

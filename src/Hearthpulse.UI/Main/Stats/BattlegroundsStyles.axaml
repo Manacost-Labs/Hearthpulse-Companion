@@ -4,15 +4,6 @@
         xmlns:s="using:Hearthpulse.UI.Main.Stats">
     <!-- The Battlegrounds page's sizes by its own width (PageWidth), as Home's (HomeStyles.axaml). In WPF triggers in
          BattlegroundsStatsView.xaml. -->
-    <Style Selector="WrapPanel.bgChoices">
-        <Setter Property="Margin" Value="28,0,40,8" />
-    </Style>
-    <Style Selector="Grid.home.homeNarrow WrapPanel.bgChoices">
-        <Setter Property="Margin" Value="12,0,24,8" />
-    </Style>
-    <Style Selector="Grid.home.homeSmall WrapPanel.bgChoices">
-        <Setter Property="Margin" Value="4,0,16,8" />
-    </Style>
     <Style Selector="s|BattlegroundsStatsView.bgStats">
         <Setter Property="Margin" Value="40,0,40,64" />
     </Style>

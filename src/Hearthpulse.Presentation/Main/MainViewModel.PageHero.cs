@@ -93,36 +93,4 @@ public sealed partial class MainViewModel
 
     /// <summary>The games, decks, open match or page behind <see cref="PageHero"/> changed.</summary>
     private void RaisePageHero() => Raise(nameof(PageHero));
-
-    private CtSpotlightDeck? _ctSpotlight;
-
-    /// <summary>
-    /// The deck the Standard or Wild banner names (<see cref="PageHeroes.SpotlightDeck"/>: the same deck whose class hero is
-    /// the art), with its archetype when the format's meta places it; null with no deck played in the format.
-    /// </summary>
-    public CtSpotlightDeck? CtSpotlight { get => _ctSpotlight; private set => Set(ref _ctSpotlight, value); }
-
-    /// <summary>Picks <see cref="CtSpotlight"/> again from the deck families of the format on screen.</summary>
-    private void RefreshCtSpotlight()
-    {
-        if (PageHeroes.SpotlightDeck(_deckFamilies, _ctFormat) is not { } deck)
-        {
-            CtSpotlight = null;
-            return;
-        }
-
-        var record = deck.Record;
-        var few = record.Games < DeckDetails.SmallSample;
-        var archetype = ConstructedStats.ArchetypeOf(deck.Main.DeckCode, deck.PlayerClass, ConstructedMetaFor(_ctFormat), _cards)?.Name ?? string.Empty;
-        CtSpotlight = new CtSpotlightDeck(
-            deck.Key,
-            deck.Name,
-            OverlayViewModel.ClassName(deck.PlayerClass),
-            archetype,
-            record.Games,
-            $"{record.Wins}–{record.Losses}",
-            (record.WinRate ?? 0).ToString("P0", System.Globalization.CultureInfo.CurrentCulture),
-            DisplayRules.WinKey(record.WinRate, few),
-            few ? DeckVersionsText.FewGamesTip : Loc.T("Main.Table.WinRate"));
-    }
 }

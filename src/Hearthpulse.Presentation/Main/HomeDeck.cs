@@ -61,8 +61,13 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
     /// <summary>How many banners a list <paramref name="width"/> wide (gaps included) shows in a row: each keeps <see cref="BannerMinWidth"/>, three at most.</summary>
     public static int ColumnsFor(double width) => Math.Clamp((int)(width / (BannerMinWidth + BannerGap)), 1, 3);
 
-    /// <summary>The <paramref name="count"/> decks played last, of any format, with games recorded.</summary>
-    public static IReadOnlyList<HomeDeck> Latest(IEnumerable<DeckFamily> families, Func<string, string> classHero, CardDb cards, int count = 3)
+    /// <summary>The <paramref name="count"/> decks played last of <paramref name="families"/>, with games recorded.</summary>
+    /// <param name="families">The decks to choose from.</param>
+    /// <param name="classHero">A class's default hero.</param>
+    /// <param name="cards">The card data.</param>
+    /// <param name="count">How many of them.</param>
+    /// <param name="versions">The record names how many versions a merged deck has.</param>
+    public static IReadOnlyList<HomeDeck> Latest(IEnumerable<DeckFamily> families, Func<string, string> classHero, CardDb cards, int count = 3, bool versions = false)
     {
         var shown = new HashSet<string>(StringComparer.Ordinal);
         return families.Where(f => f.Record.Games > 0)
@@ -97,11 +102,33 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
                         .Take(HomeTable.CardsShown)
                         .OrderBy(c => c.Cost).ThenBy(c => c.Name, StringComparer.Ordinal)
                         .Select(HomeTable.CardOf).ToList(),
-                    Record = $"{f.Record.Wins}–{f.Record.Losses}, {f.LastPlayed.ToString("d MMMM", Loc.DateCulture)}",
+                    Record = $"{f.Record.Wins}–{f.Record.Losses}, {f.LastPlayed.ToString("d MMMM", Loc.DateCulture)}"
+                        + (versions && f.IsMerged ? $", {Loc.P("Deck.VersionCount", f.Versions.Count)}" : string.Empty),
                 };
             })
             .ToList();
     }
+
+    /// <summary>
+    /// The deck played most on the stage of Standard and Wild: its win rate where a game has its place, its record, its
+    /// archetype when the format's meta places it, and the cards it is known by.
+    /// </summary>
+    internal static HomeStage StageOf(DeckFamily family, HomeDeck deck, string archetype) => new(
+        deck.Key,
+        deck.WinRate,
+        IsPlace: true,
+        deck.WinKey,
+        deck.HeroCardId,
+        deck.Name,
+        Loc.T("Stats.Ct.TopDeck"),
+        string.Join(", ", new[] { Loc.P("Stats.Games", family.Record.Games), $"{family.Record.Wins}–{family.Record.Losses}", archetype }.Where(s => s.Length > 0)),
+        string.Empty,
+        0,
+        new HomeTable([], deck.Cards, string.Empty, deck.Cards.Count > 0 ? string.Empty : Loc.T("Stats.Ct.NoCardList")),
+        Replay: null)
+    {
+        IsDeck = true,
+    };
 
     /// <summary>Cards per cost, 0 to 7+, as bar heights: the fullest cost is <see cref="CurveHeight"/>, an empty one a 2 px stub.</summary>
     internal static IReadOnlyList<HomeDeckBar> CurveOf(IEnumerable<(int Cost, int Copies)> cards)

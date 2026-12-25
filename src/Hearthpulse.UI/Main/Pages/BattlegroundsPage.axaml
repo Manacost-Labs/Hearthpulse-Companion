@@ -28,7 +28,7 @@
             <StackPanel>
                 <StackPanel SizeChanged="OnHeadSized">
                     <!-- The first choice's text stands on the page's column, its plate 12 outside -->
-                    <WrapPanel Name="Choices" Classes="bgChoices">
+                    <WrapPanel Name="Choices" Classes="stageChoices">
                         <Border Classes="segmentBar quiet" Margin="0,0,20,4" ToolTip.Tip="{i:Loc Main.Bg.ModeTip}">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton Classes="segment" Content="{i:Loc Main.Bg.Solo}" GroupName="BgMode" IsChecked="True" Command="{Binding SetBgMode}" CommandParameter="Battlegrounds" />

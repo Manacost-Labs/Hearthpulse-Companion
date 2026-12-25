@@ -24,13 +24,16 @@ namespace Hearthpulse.UI.Main.Home;
 public sealed record HomeStage(string Key, string Place, bool IsPlace, string ResultKey, string HeroCardId, string Name, string Caption,
     string Rating, string RatingChange, int RatingValue, HomeTable Table, string? Replay) : IImmutableView
 {
+    /// <summary>A deck and not a game: its win rate, its record and the cards it is known by.</summary>
+    public bool IsDeck { get; init; }
+
     /// <summary>Only a saved board makes a picture to share.</summary>
     public bool CanShare => Table.HasMinions;
 
     /// <summary>The words of a stage read from left to right, for a screen reader.</summary>
     public string Spoken => string.Join(", ", new[] { Place, Name, Caption, Rating, RatingChange }.Where(s => s.Length > 0));
 
-    public string TableTitle => Table.TitleOf($"{Name}, {Place}");
+    public string TableTitle => IsDeck ? Loc.F("Main.Home.Deck.Spoken", Name) : Table.TitleOf($"{Name}, {Place}");
 }
 
 /// <summary>A game of Home's list: its place, its hero and its table in one row.</summary>

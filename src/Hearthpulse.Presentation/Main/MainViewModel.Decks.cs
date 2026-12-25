@@ -69,11 +69,61 @@ public sealed partial class MainViewModel
     /// <summary>The home page's deck banners: the three decks played last, of any format.</summary>
     public IReadOnlyList<HomeDeck> HomeDecks { get => _homeDecks; private set => Set(ref _homeDecks, value); }
 
-    /// <summary>Opens the deck page of a <see cref="DeckRow"/> (or a family key).</summary>
+    /// <summary>The rows Standard and Wild show before the player asks for every deck.</summary>
+    internal const int DecksAtFirst = 5;
+
+    private IReadOnlyList<HomeDeck> _decks = [];
+    private bool _allDecks;
+    private RelayCommand? _toggleAllDecks;
+
+    /// <summary>The decks of the page's format and period, the last played first.</summary>
+    public IReadOnlyList<HomeDeck> Decks
+    {
+        get => _decks;
+        private set
+        {
+            if (Set(ref _decks, value))
+            {
+                Raise(nameof(DecksShown));
+                Raise(nameof(DecksMore));
+            }
+        }
+    }
+
+    /// <summary>The rows on the page: the first <see cref="DecksAtFirst"/>, or every deck.</summary>
+    public IReadOnlyList<HomeDeck> DecksShown => _allDecks || _decks.Count <= DecksAtFirst ? _decks : [.. _decks.Take(DecksAtFirst)];
+
+    /// <summary>"All decks: 17" on the button under the rows, "Show less" once they are all there; empty when they fit.</summary>
+    public string DecksMore => _decks.Count <= DecksAtFirst ? string.Empty : _allDecks ? Loc.T("Stats.Less") : Loc.F("Main.Ct.AllDecks", _decks.Count);
+
+    /// <summary>Lists every deck or the first rows again: kept while the app runs, as the period is.</summary>
+    public RelayCommand ToggleAllDecks => _toggleAllDecks ??= new RelayCommand(() =>
+    {
+        _allDecks = !_allDecks;
+        Raise(nameof(DecksShown));
+        Raise(nameof(DecksMore));
+    });
+
+    /// <summary>Puts the period's most played deck on the stage, or says why there is none.</summary>
+    /// <param name="deck">The deck; null without one.</param>
+    /// <param name="format">The page's format.</param>
+    /// <param name="any">There are decks of the format, only not in the period.</param>
+    private void ShowCtStage(DeckFamily? deck, string format, bool any)
+    {
+        if (deck is null)
+        {
+            CtBoard.ShowEmpty(Loc.T(any ? "Stats.Ct.NoDecksInPeriod" : "Stats.Ct.NoDecksYet"), Loc.T(any ? "Stats.Ct.NoDecksInPeriodText" : "Stats.Ct.NoDecksYetText"));
+            return;
+        }
+
+        var archetype = ConstructedStats.ArchetypeOf(deck.Main.DeckCode, deck.PlayerClass, ConstructedMetaFor(format), _cards)?.Name ?? string.Empty;
+        CtBoard.Show(HomeDeck.StageOf(deck, _decks.First(d => d.Key == deck.Key), archetype), record: null);
+    }
+
+    /// <summary>Opens the deck page of a family key.</summary>
     public RelayCommand OpenDeck => _openDeck ??= new RelayCommand(p =>
     {
-        var key = p is DeckRow row ? row.Key : p as string;
-        if (key is not null)
+        if (p is string key)
         {
             OpenDeckPage(key);
         }
@@ -316,7 +366,7 @@ public sealed partial class MainViewModel
 
         var build = ++_decksBuild;
         _decksStale = true;
-        var (games, cards, format) = (_allGames, _cards, _ctFormat);
+        var (games, cards, format, period) = (_allGames, _cards, _ctFormat, _ctPeriod);
         try
         {
             var data = await Task.Run(() =>
@@ -325,9 +375,11 @@ public sealed partial class MainViewModel
                 var families = DeckFamilies.Build(versions, _history.DeckFamilies());
                 var suggestions = DeckFamilies.Suggest(families, _history.DismissedDeckPairs());
 
-                // The Standard and Wild pages list only their format's decks; the deck page still sees every family.
-                var shown = ConstructedPage.Decks(families, format);
-                return (Families: families, Suggestions: suggestions, Shown: shown, ShownSuggestions: ConstructedPage.Suggestions(suggestions, format));
+                // The Standard and Wild pages list only their format's decks of the period, with its games; the deck page
+                // still sees every family whole.
+                var all = ConstructedPage.Decks(families, format);
+                var played = new HashSet<GameRecord>(StatsFilter.Apply(games, period, DateTime.Now), ReferenceEqualityComparer.Instance);
+                return (Families: families, Suggestions: suggestions, Shown: DeckFamilies.In(all, played), ShownSuggestions: ConstructedPage.Suggestions(suggestions, format), Any: all.Count > 0);
             }).ConfigureAwait(true);
             if (build != _decksBuild)
             {
@@ -336,22 +388,10 @@ public sealed partial class MainViewModel
 
             _deckFamilies = data.Families;
             RaisePageHero();
-            RefreshCtSpotlight();
             _mergeSuggestions = data.Suggestions;
             _decksStale = false;
-            Decks = data.Shown.Select(f => new DeckRow(
-                    f.Key,
-                    f.Name,
-                    OverlayViewModel.ClassName(f.PlayerClass),
-                    f.Record.Games,
-                    $"{f.Record.Wins}–{f.Record.Losses}",
-                    (f.Record.WinRate ?? 0).ToString("P0", CultureInfo.CurrentCulture),
-                    f.Record.WinRate ?? 0,
-                    When(f.LastPlayed),
-                    f.Main.DeckCode,
-                    f.Versions.Count > 1 ? Loc.P("Deck.VersionCount", f.Versions.Count) : string.Empty,
-                    ClassHero(f.PlayerClass)))
-                .ToList();
+            Decks = HomeDeck.Latest(data.Shown, ClassHero, _cards, int.MaxValue, versions: true);
+            ShowCtStage(PageHeroes.SpotlightDeck(data.Shown, format), format, data.Any);
             HomeDecks = HomeDeck.Latest(data.Families, ClassHero, _cards);
             DeckSuggestions = data.ShownSuggestions.Select(s => new DeckSuggestionRow(
                     s.First.Key,

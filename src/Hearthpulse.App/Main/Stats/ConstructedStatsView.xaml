@@ -5,52 +5,45 @@
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
     <!-- Constructed "My stats" per format below the decks: rank over time, then «Подробнее» (first/coin, classes, matchups, archetypes, game length) -->
     <UserControl.Resources>
-        <ResourceDictionary Source="StatsResources.xaml" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="StatsResources.xaml" />
+                <ResourceDictionary Source="/Hearthpulse;component/Main/Home/HomeFigure.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </UserControl.Resources>
     <StackPanel>
-        <!-- The period bar and the headline tiles sit in the page (ConstructedPageView), above the decks -->
-        <Border Style="{StaticResource Card}" Margin="0,0,0,24">
-            <DockPanel>
-                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <c:Ornament Text="{i:Loc Stats.Ct.RankTitle}" Icon="&#xF012A;" Size="13" HorizontalAlignment="Left" ToolTip="{i:Loc Stats.Ct.RankHint}" />
-                </Grid>
-                <!-- Reading the game client is off: the earlier games' rank stays under the one reason line, new games add none -->
-                <TextBlock DockPanel.Dock="Top" Text="{Binding RankOffReason}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
-                           Visibility="{Binding CtRankOffShown, Converter={StaticResource Vis}}" />
-                <!-- No ranked games of this format yet (or no rank read, with reading off): one line, as the Decks card above, instead of a blank 210 px chart -->
-                <ContentControl DockPanel.Dock="Top" Style="{DynamicResource EmptyState}" Tag="&#xF012A;" Content="{Binding CtRankNote}"
-                                Visibility="{Binding CtRankLine, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                <c:StatsLineChart x:Name="RankChart" Height="210" Points="{Binding CtRankChart}" HoverTemplate="{StaticResource CtHoverCard}"
-                                  EmptyText="{Binding CtRankEmpty}" Visibility="{Binding CtRankLine, Converter={StaticResource Vis}}" />
-            </DockPanel>
-        </Border>
+        <TextBlock Text="{i:Loc Stats.Ct.RankTitle}" Style="{StaticResource H2}" HorizontalAlignment="Left" ToolTip="{i:Loc Stats.Ct.RankHint}" Margin="0,32,0,8" />
+        <!-- Reading the game client is off: the earlier games' rank stays under the one reason line, new games add none -->
+        <TextBlock Text="{Binding RankOffReason}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
+                   Visibility="{Binding CtRankOffShown, Converter={StaticResource Vis}}" />
+        <!-- No ranked games of this format yet (or no rank read, with reading off): one line instead of a blank 210 px chart -->
+        <TextBlock x:Name="CtRankNote" Text="{Binding CtRankNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="{Binding CtRankLine, Converter={StaticResource Vis}, ConverterParameter=!}" />
+        <c:StatsLineChart x:Name="RankChart" Height="210" Points="{Binding CtRankChart}" HoverTemplate="{StaticResource CtHoverCard}"
+                      EmptyText="{Binding CtRankEmpty}" Visibility="{Binding CtRankLine, Converter={StaticResource Vis}}" />
 
         <!-- The rest of My stats, closed until asked for: going first / on the coin, classes, opponents, archetypes, length -->
-        <ToggleButton x:Name="CtMore" Style="{StaticResource MoreToggle}" IsChecked="{Binding CtMoreOpen}" AutomationProperties.Name="{i:Loc Stats.More}" />
+        <ToggleButton x:Name="CtMore" Style="{StaticResource MoreToggle}" IsChecked="{Binding CtMoreOpen}" AutomationProperties.Name="{i:Loc Stats.More}" Margin="0,24,0,16" />
         <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding IsChecked, ElementName=CtMore, Converter={StaticResource Vis}}">
-            <ItemsControl ItemsSource="{Binding CtMoreTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" />
+            <ItemsControl ItemsSource="{Binding CtOverview.Turns}" ItemTemplate="{StaticResource FigureItem}" ItemsPanel="{StaticResource FiguresPanel}" Focusable="False" Margin="0,0,0,16" />
             <Grid Margin="0,0,0,24">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="24" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource Card}" VerticalAlignment="Top">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Stats.Ct.YourClasses}" Icon="&#xF0004;" Size="13" Margin="0,0,0,8" />
-                        <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Class}" Tag="{Binding CtClassesSort}" Visibility="{Binding CtClasses, Converter={StaticResource Vis}}" />
-                        <ItemsControl ItemsSource="{Binding CtClasses}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
-                        <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF0004;" Content="{i:Loc Stats.Chart.NoGames}" Visibility="{Binding CtClasses, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Stats.OpponentClasses}" Icon="&#xF04E5;" Size="13" Margin="0,0,0,8" />
-                        <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Opponent}" Tag="{Binding CtOpponentsSort}" Visibility="{Binding CtOpponents, Converter={StaticResource Vis}}" />
-                        <ItemsControl ItemsSource="{Binding CtOpponents}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
-                        <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF04E5;" Content="{i:Loc Stats.NoMatchups}" Visibility="{Binding CtOpponents, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                    </StackPanel>
-                </Border>
+                <StackPanel VerticalAlignment="Top">
+                    <TextBlock Text="{i:Loc Stats.Ct.YourClasses}" Style="{StaticResource H2}" Margin="0,0,0,8" />
+                    <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Class}" Tag="{Binding CtClassesSort}" Visibility="{Binding CtClasses, Converter={StaticResource Vis}}" />
+                    <ItemsControl ItemsSource="{Binding CtClasses}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
+                    <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF0004;" Content="{i:Loc Stats.Chart.NoGames}" Visibility="{Binding CtClasses, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Top">
+                    <TextBlock Text="{i:Loc Stats.OpponentClasses}" Style="{StaticResource H2}" Margin="0,0,0,8" />
+                    <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Opponent}" Tag="{Binding CtOpponentsSort}" Visibility="{Binding CtOpponents, Converter={StaticResource Vis}}" />
+                    <ItemsControl ItemsSource="{Binding CtOpponents}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
+                    <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF04E5;" Content="{i:Loc Stats.NoMatchups}" Visibility="{Binding CtOpponents, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                </StackPanel>
             </Grid>
 
             <Grid Margin="0,0,0,24">
@@ -59,23 +52,19 @@
                     <ColumnDefinition Width="24" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource Card}" VerticalAlignment="Top">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Stats.Ct.Archetypes}" Icon="&#xF0639;" Size="13" Margin="0,0,0,8" />
-                        <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Archetype}" Tag="{Binding CtArchetypesSort}" Visibility="{Binding CtArchetypes, Converter={StaticResource Vis}}" />
-                        <ItemsControl ItemsSource="{Binding CtArchetypes}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
-                        <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF0639;" Content="{i:Loc Stats.Ct.ArchetypesEmpty}"
-                                        Visibility="{Binding CtArchetypes, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Stats.Ct.GameLength}" Icon="&#xF02DA;" Size="13" Margin="0,0,0,8" />
-                        <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Length}" Visibility="{Binding CtLengths, Converter={StaticResource Vis}}" />
-                        <ItemsControl ItemsSource="{Binding CtLengths}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
-                        <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF0128;" Content="{i:Loc Stats.Chart.NoGames}" Visibility="{Binding CtLengths, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                    </StackPanel>
-                </Border>
+                <StackPanel VerticalAlignment="Top">
+                    <TextBlock Text="{i:Loc Stats.Ct.Archetypes}" Style="{StaticResource H2}" Margin="0,0,0,8" />
+                    <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Archetype}" Tag="{Binding CtArchetypesSort}" Visibility="{Binding CtArchetypes, Converter={StaticResource Vis}}" />
+                    <ItemsControl ItemsSource="{Binding CtArchetypes}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
+                    <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF0639;" Content="{i:Loc Stats.Ct.ArchetypesEmpty}"
+                                    Visibility="{Binding CtArchetypes, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Top">
+                    <TextBlock Text="{i:Loc Stats.Ct.GameLength}" Style="{StaticResource H2}" Margin="0,0,0,8" />
+                    <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Length}" Visibility="{Binding CtLengths, Converter={StaticResource Vis}}" />
+                    <ItemsControl ItemsSource="{Binding CtLengths}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
+                    <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF0128;" Content="{i:Loc Stats.Chart.NoGames}" Visibility="{Binding CtLengths, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                </StackPanel>
             </Grid>
             <TextBlock Text="{Binding CtStatsNote}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" Margin="2,-12,0,16" TextWrapping="Wrap"
                        Visibility="{Binding CtStatsNote, Converter={StaticResource Vis}}" />

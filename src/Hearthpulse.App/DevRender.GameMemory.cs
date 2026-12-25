@@ -38,10 +38,7 @@ public partial class App
             _main.ShowPage("Standard");
             await Task.Delay(2500);
             _main.UpdateLayout();
-            if (_main.PageConstructed.Content is ScrollViewer { Content: FrameworkElement constructed })
-            {
-                SaveFull(constructed, Path.Combine(folder, "main-nomemory-standard-full.png"));
-            }
+            SaveConstructed(folder, "main-nomemory-standard-full.png");
 
             _main.ShowPage("Settings");
             _main.ShowSettingsTab("Data");

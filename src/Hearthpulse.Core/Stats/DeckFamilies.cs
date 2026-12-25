@@ -124,6 +124,22 @@ public static class DeckFamilies
         return families.OrderByDescending(f => f.LastPlayed).ToList();
     }
 
+    /// <summary>
+    /// The decks played in <paramref name="games"/> (a period's), each with those games, their record and the last of them.
+    /// Its key, its name and its versions stay those of all games.
+    /// </summary>
+    public static IReadOnlyList<DeckFamily> In(IEnumerable<DeckFamily> families, IReadOnlySet<GameRecord> games)
+    {
+        ArgumentNullException.ThrowIfNull(families);
+        ArgumentNullException.ThrowIfNull(games);
+        return families
+            .Select(f => (Family: f, Games: f.Games.Where(games.Contains).ToList()))
+            .Where(f => f.Games.Count > 0)
+            .Select(f => f.Games.Count == f.Family.Games.Count ? f.Family : f.Family with { Games = f.Games, Record = WinLoss.Of(f.Games), LastPlayed = f.Games[^1].StartedAt })
+            .OrderByDescending(f => f.LastPlayed)
+            .ToList();
+    }
+
     private static DeckFamily Family(string key, long? id, string? name, string? mainKey, List<DeckVersion> members)
     {
         var main = members.FirstOrDefault(v => v.Key == mainKey) ?? members.MaxBy(v => v.LastPlayed)!;

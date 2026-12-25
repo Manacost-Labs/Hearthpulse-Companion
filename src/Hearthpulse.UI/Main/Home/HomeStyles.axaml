@@ -110,6 +110,17 @@
         <Setter Property="Margin" Value="0,16,0,0" />
     </Style>
 
+    <!-- What a page's stage is chosen by, over it: the first choice's text on the page's column, its plate 12 outside -->
+    <Style Selector="WrapPanel.stageChoices">
+        <Setter Property="Margin" Value="28,0,40,8" />
+    </Style>
+    <Style Selector="Grid.home.homeNarrow WrapPanel.stageChoices">
+        <Setter Property="Margin" Value="12,0,24,8" />
+    </Style>
+    <Style Selector="Grid.home.homeSmall WrapPanel.stageChoices">
+        <Setter Property="Margin" Value="4,0,16,8" />
+    </Style>
+
     <!-- The page under it -->
     <Style Selector="StackPanel.homeBody">
         <Setter Property="Margin" Value="40,0,40,64" />

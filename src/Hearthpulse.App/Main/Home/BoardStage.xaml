@@ -5,7 +5,7 @@
              xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
              xmlns:c="clr-namespace:Hearthpulse.App.Controls"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
-    <!-- A stage (Home: the last game, Battlegrounds: the strongest board): a game's table, under it the place, the hero and
+    <!-- A stage (Home: the last game, Battlegrounds: the strongest board, Standard and Wild: the deck played most): a game's table, under it the place, the hero and
          one main button. Without a table a line says so and the stage is lower; without a game seven empty frames and why. The
          background is the page's (StageFill), so it reaches the window's top.
          DataContext: StageViewModel. Same tree as the Avalonia BoardStage.axaml. -->
@@ -99,7 +99,7 @@
             <TextBlock x:Name="StageNoTable" Text="{Binding Game.Table.Missing}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,16,0,32"
                        Visibility="{Binding Game.Table.Missing, Converter={StaticResource Vis}, FallbackValue=Collapsed}" />
             <o:BoardStrip EmptySlots="7" Opacity="0.55" Margin="0,12,0,24" AutomationProperties.Name="{Binding EmptyTitle}"
-                          Visibility="{Binding Empty, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                          Visibility="{Binding EmptyFrames, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
                 <o:BoardStrip.Style>
                     <Style TargetType="o:BoardStrip">
                         <Setter Property="ItemHeight" Value="148" />
@@ -165,11 +165,11 @@
                         </TextBlock.Style>
                     </TextBlock>
                     <TextBlock x:Name="StageCaption" Text="{Binding Game.Caption}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0" Visibility="{Binding Game.Rating, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
-                        <TextBlock Text="{Binding Game.Rating}" Style="{StaticResource Caption}" />
+                    <WrapPanel Margin="0,2,0,0" Visibility="{Binding Game.Rating, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                        <TextBlock Text="{Binding Game.Rating}" TextWrapping="Wrap" Style="{StaticResource Caption}" />
                         <TextBlock Text="{Binding Game.RatingChange}" Style="{StaticResource Caption}" FontWeight="SemiBold" Margin="8,0,0,0" ToolTip="{i:Loc Main.Game.RatingChange}"
                                    Foreground="{Binding Game.RatingValue, Converter={StaticResource SignBrush}}" />
-                    </StackPanel>
+                    </WrapPanel>
                 </StackPanel>
             </DockPanel>
             <Border x:Name="StageHero" Grid.Column="1" Style="{StaticResource StagePortrait}" i:CardArt.Portrait="{Binding Game.HeroCardId}" />
@@ -192,8 +192,8 @@
                 </StackPanel.Style>
                 <Button x:Name="StageShare" Style="{StaticResource IconButton}" Content="&#xF0497;" Margin="0,0,8,0" Click="OnShare" ToolTip="{i:Loc Main.Home.Stage.Share}"
                         AutomationProperties.Name="{i:Loc Main.Home.Stage.Share}" Visibility="{Binding Game.CanShare, Converter={StaticResource Vis}, FallbackValue=Collapsed}" />
-                <Button x:Name="StageOpen" Style="{StaticResource GhostButton}" Content="{i:Loc Main.Home.Stage.Open}" Margin="0,0,8,0" Command="{Binding OpenMatch}" CommandParameter="{Binding Game.Key}"
-                        ToolTip="{i:Loc Main.Home.Stage.OpenTip}" Visibility="{Binding WatchShown, Converter={StaticResource Vis}}" />
+                <Button x:Name="StageOpen" Style="{StaticResource GhostButton}" Content="{Binding OpenText}" Margin="0,0,8,0" Command="{Binding Open}" CommandParameter="{Binding Game.Key}"
+                        ToolTip="{Binding OpenTip}" Visibility="{Binding WatchShown, Converter={StaticResource Vis}}" />
                 <Button x:Name="StageWatch" Style="{StaticResource PrimaryButton}" Click="OnWatch" ToolTip="{Binding WatchTip}" AutomationProperties.Name="{Binding WatchText}"
                         Visibility="{Binding WatchShown, Converter={StaticResource Vis}}">
                     <StackPanel Orientation="Horizontal">
@@ -202,8 +202,8 @@
                     </StackPanel>
                 </Button>
                 <!-- No 3D replay of this game: the match page is the one main action -->
-                <Button x:Name="StageOpenMain" Style="{StaticResource PrimaryButton}" Content="{i:Loc Main.Home.Stage.Open}" Command="{Binding OpenMatch}" CommandParameter="{Binding Game.Key}"
-                        ToolTip="{i:Loc Main.Home.Stage.OpenTip}" Visibility="{Binding WatchShown, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                <Button x:Name="StageOpenMain" Style="{StaticResource PrimaryButton}" Content="{Binding OpenText}" Command="{Binding Open}" CommandParameter="{Binding Game.Key}"
+                        ToolTip="{Binding OpenTip}" Visibility="{Binding WatchShown, Converter={StaticResource Vis}, ConverterParameter=!}" />
             </StackPanel>
         </Grid>
 

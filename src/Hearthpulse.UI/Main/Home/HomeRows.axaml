@@ -63,7 +63,7 @@
 
     <DataTemplate x:Key="HomeDeckTemplate" x:DataType="m:HomeDeck">
         <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Main.Home.OpenDeckTip}" AutomationProperties.Name="{Binding Spoken}"
-                Command="{Binding $parent[pg:OverviewPage].((m:MainViewModel)DataContext).OpenDeck}" CommandParameter="{Binding Key}">
+                Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).OpenDeck}" CommandParameter="{Binding Key}">
             <Border Classes="homeRow">
                 <Grid ColumnDefinitions="32,Auto,*,Auto,Auto" RowDefinitions="*,Auto">
                     <Border Grid.Column="1" Classes="homePortrait" i:CardArt.Portrait="{Binding HeroCardId}" />

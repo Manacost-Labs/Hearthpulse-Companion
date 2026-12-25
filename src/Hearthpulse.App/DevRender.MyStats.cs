@@ -31,9 +31,11 @@ public partial class App
             {
                 SaveBattlegrounds(folder, "main-battlegrounds-full.png");
             }
-            // A page control (Main/Pages) holds its ScrollViewer; the Arena page is still one itself.
-            else if ((page == "Constructed" ? _main.PageConstructed : _main.FindName("Page" + page)) is { } found
-                     && (found as ScrollViewer ?? (found as UserControl)?.Content as ScrollViewer) is { Content: FrameworkElement content })
+            else if (page == "Constructed")
+            {
+                SaveConstructed(folder, "main-constructed-full.png");
+            }
+            else if (_main.FindName("Page" + page) is ScrollViewer { Content: FrameworkElement content })
             {
                 SaveFull(content, Path.Combine(folder, $"main-{page.ToLowerInvariant()}-full.png"));
             }
@@ -128,13 +130,17 @@ public partial class App
     }
 
     /// <summary>The page as high as all of it, so its stage, light and rows are in one frame; its own content escapes the window's clip.</summary>
-    private void SaveBattlegrounds(string folder, string name)
+    private void SaveBattlegrounds(string folder, string name) => SavePage(_main.PageBattlegrounds, () => _main.PageBattlegrounds.FullHeight, Path.Combine(folder, name));
+
+    /// <inheritdoc cref="SaveBattlegrounds"/>
+    private void SaveConstructed(string folder, string name) => SavePage(_main.PageConstructed, () => _main.PageConstructed.FullHeight, Path.Combine(folder, name));
+
+    private void SavePage(UserControl page, Func<double> fullHeight, string path)
     {
-        var page = _main.PageBattlegrounds;
         _main.UpdateLayout();
-        page.Height = page.FullHeight;
+        page.Height = fullHeight();
         _main.UpdateLayout();
-        SaveFull((FrameworkElement)page.Content, Path.Combine(folder, name));
+        SaveFull((FrameworkElement)page.Content, path);
         page.Height = double.NaN;
     }
 

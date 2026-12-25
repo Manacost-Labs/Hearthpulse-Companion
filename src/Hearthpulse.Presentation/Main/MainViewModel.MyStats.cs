@@ -243,8 +243,7 @@ public sealed partial class MainViewModel
 
     private string _ctFormat = "FT_STANDARD";
     private StatsPeriod _ctPeriod = StatsPeriod.All;
-    private IReadOnlyList<StatTile> _ctStatTiles = [];
-    private IReadOnlyList<StatTile> _ctMoreTiles = [];
+    private CtOverview _ctOverview = CtOverview.None;
     private bool _bgHeroAllColumns;
     private IReadOnlyList<IChartValue> _ctRankChart = [];
     private IReadOnlyList<StatGroupRow> _ctClasses = [];
@@ -288,12 +287,6 @@ public sealed partial class MainViewModel
     /// <summary>The FormatType the Standard or Wild page shows: "FT_STANDARD" or "FT_WILD".</summary>
     public string ConstructedFormat => _ctFormat;
 
-    /// <summary>The Constructed page shows Wild: its title takes the Wild glyph.</summary>
-    public bool ConstructedWild => _ctFormat == "FT_WILD";
-
-    /// <summary>The page title: Standard or Wild.</summary>
-    public string ConstructedTitle => Loc.T(_ctFormat == "FT_WILD" ? "Main.Nav.Wild" : "Main.Nav.Standard");
-
     /// <summary>
     /// Shows the Constructed page for one FormatType (the Standard and Wild nav items). My stats and your decks follow
     /// it. An open deck of the other format closes.
@@ -311,11 +304,8 @@ public sealed partial class MainViewModel
             }
 
             Raise(nameof(ConstructedFormat));
-            Raise(nameof(ConstructedTitle));
-            OnConstructedTitleChanged();
             RebuildConstructedStats();
             RebuildDecks();
-            OnConstructedFormatChanged();
             // An open card stays open and shows the other format's numbers.
             RebuildCard(fresh: true);
         }
@@ -362,6 +352,7 @@ public sealed partial class MainViewModel
         }
 
         RebuildConstructedStats();
+        RebuildDecks();
     }
 
     private bool _ctMoreOpen;
@@ -413,11 +404,8 @@ public sealed partial class MainViewModel
 
     public string BgSimAccuracyTip { get => _bgSimAccuracyTip; private set => Set(ref _bgSimAccuracyTip, value); }
 
-    /// <summary>The page's headline numbers: win rate, games, rank, time played (at most four at the top of a page).</summary>
-    public IReadOnlyList<StatTile> CtStatTiles { get => _ctStatTiles; private set => Set(ref _ctStatTiles, value); }
-
-    /// <summary>The rest, under «Подробнее»: going first and on the coin.</summary>
-    public IReadOnlyList<StatTile> CtMoreTiles { get => _ctMoreTiles; private set => Set(ref _ctMoreTiles, value); }
+    /// <summary>The figures of Standard and Wild over the chosen period.</summary>
+    public CtOverview CtOverview { get => _ctOverview; private set => Set(ref _ctOverview, value); }
 
     public IReadOnlyList<IChartValue> CtRankChart
     {
@@ -581,10 +569,6 @@ public sealed partial class MainViewModel
         : Loc.F("Stats.Minutes", (int)time.TotalMinutes);
 
     partial void OnShowingConstructedFormat(string formatType);
-
-    partial void OnConstructedTitleChanged();
-
-    partial void OnConstructedFormatChanged();
 
     partial void OnConstructedFormatShown();
 }

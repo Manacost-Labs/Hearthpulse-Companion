@@ -61,12 +61,16 @@ public sealed partial class MainViewModel
 
     private StageViewModel? _homeBoard;
     private StageViewModel? _bgBoard;
+    private StageViewModel? _ctBoard;
 
     /// <summary>Home's stage: the last game's table, seven empty frames before the first game.</summary>
     public StageViewModel HomeBoard => _homeBoard ??= new StageViewModel(this);
 
     /// <summary>The Battlegrounds page's stage: the strongest board of the chosen mode and period.</summary>
     public StageViewModel BgBoard => _bgBoard ??= new StageViewModel(this);
+
+    /// <summary>The Standard and Wild pages' stage: the deck played most in the chosen period.</summary>
+    public StageViewModel CtBoard => _ctBoard ??= new StageViewModel(this, PageHeroes.Innkeeper);
 
     private void ShowHomeStage()
     {

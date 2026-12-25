@@ -13,4 +13,11 @@
             </StackPanel>
         </StackPanel>
     </DataTemplate>
+    <!-- Figures in a row (Standard, Wild, Arena), on a line of their own where they do not fit -->
+    <DataTemplate x:Key="FigureItem" x:DataType="hm:HomeFigure">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HomeFigureTemplate}" Margin="0,0,40,8" />
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="FiguresPanel">
+        <WrapPanel />
+    </ItemsPanelTemplate>
 </ResourceDictionary>

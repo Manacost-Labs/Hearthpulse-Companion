@@ -21,18 +21,25 @@ namespace Hearthpulse.UI.Main.Home;
 
 /// <summary>
 /// A stage (<c>BoardStage</c>): one game's table with its buttons, or the empty frames and why. Home shows the last game on
-/// one, Battlegrounds the strongest board of the chosen games.
+/// one, Battlegrounds the strongest board of the chosen games, Standard and Wild the deck played most.
 /// </summary>
 public sealed class StageViewModel : Observable
 {
     private readonly MainViewModel _main;
+    private readonly string _host;
     private GameRecord? _record;
     private HomeStage? _game;
     private bool _empty;
     private string _emptyTitle = string.Empty;
     private string _emptyText = string.Empty;
 
-    internal StageViewModel(MainViewModel main) => _main = main;
+    /// <param name="main">The page's model.</param>
+    /// <param name="host">Who stands on the empty stage: Bob with his seven frames, or another with none.</param>
+    internal StageViewModel(MainViewModel main, string host = PageHeroes.Bob)
+    {
+        _main = main;
+        _host = host;
+    }
 
     /// <summary>Null before the history is read and on an empty stage.</summary>
     public HomeStage? Game
@@ -43,11 +50,14 @@ public sealed class StageViewModel : Observable
             if (Set(ref _game, value))
             {
                 RaiseWatch();
+                Raise(nameof(Open));
+                Raise(nameof(OpenText));
+                Raise(nameof(OpenTip));
             }
         }
     }
 
-    /// <summary>Seven frames waiting for a board.</summary>
+    /// <summary>No game to show: why, and who waits for one.</summary>
     public bool Empty
     {
         get => _empty;
@@ -56,6 +66,7 @@ public sealed class StageViewModel : Observable
             if (Set(ref _empty, value))
             {
                 Raise(nameof(Host));
+                Raise(nameof(EmptyFrames));
             }
         }
     }
@@ -64,10 +75,18 @@ public sealed class StageViewModel : Observable
 
     public string EmptyText { get => _emptyText; private set => Set(ref _emptyText, value); }
 
-    /// <summary>Bob on the empty stage; null for a player with games, or the hidden picture loads the image catalogue before the first frame.</summary>
-    public string? Host => Empty ? "TB_BaconShopBob" : null;
+    /// <summary>Seven frames waiting for a board.</summary>
+    public bool EmptyFrames => Empty && _host == PageHeroes.Bob;
 
-    public RelayCommand OpenMatch => _main.OpenMatch;
+    /// <summary>Who stands on the empty stage; null for a player with games, or the hidden picture loads the image catalogue before the first frame.</summary>
+    public string? Host => Empty ? _host : null;
+
+    /// <summary>Opens what the stage shows: the game's page, or the deck's.</summary>
+    public RelayCommand Open => Game is { IsDeck: true } ? _main.OpenDeck : _main.OpenMatch;
+
+    public string OpenText => Loc.T(Game is { IsDeck: true } ? "Main.Ct.OpenDeck" : "Main.Home.Stage.Open");
+
+    public string OpenTip => Loc.T(Game is { IsDeck: true } ? "Main.Home.OpenDeckTip" : "Main.Home.Stage.OpenTip");
 
     /// <summary>
     /// The 3D button shows for a game whose replay file the player can play, as on the match page

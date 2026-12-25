@@ -4,14 +4,85 @@
              xmlns:m="clr-namespace:Hearthpulse.App.Main"
              xmlns:c="clr-namespace:Hearthpulse.App.Controls"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
-    <!-- Arena "My stats": header numbers, runs (with their deck score), classes and opponent classes, then the latest run's
-         deck score and the community class win rates (docs/arena-draft.md) -->
+    <!-- The Arena page under its stage: the figures, the runs with their rewards, the latest run's deck score, everyone's win
+         rates by class, then «Подробнее» (your classes, the opponents'). docs/arena-draft.md -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="StatsResources.xaml" />
-                <ResourceDictionary Source="/Hearthpulse;component/Main/Pages/GraphitePages.xaml" />
+                <ResourceDictionary Source="/Hearthpulse;component/Main/Home/HomeRows.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- A run's row is Home's deck row that may grow: its rewards editor opens in it -->
+            <Style x:Key="ArenaRow" TargetType="Border">
+                <Setter Property="MinHeight" Value="100" />
+                <Setter Property="Padding" Value="16,8" />
+                <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+                <Style.Triggers>
+                    <Trigger Property="i:PageWidth.IsNarrow" Value="True">
+                        <Setter Property="MinHeight" Value="88" />
+                    </Trigger>
+                    <DataTrigger Binding="{Binding Editing}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource Surface}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- The trophy's place, kept empty in the other rows; on a small page only a trophy takes it -->
+            <Style x:Key="ArenaTrophy" TargetType="Border">
+                <Setter Property="MinWidth" Value="32" />
+                <Style.Triggers>
+                    <Trigger Property="i:PageWidth.IsSmall" Value="True">
+                        <Setter Property="MinWidth" Value="0" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- A part of the deck score: thirds of the row; on a small page the score takes a row of its own -->
+            <Style x:Key="ArenaDeckScore" TargetType="StackPanel">
+                <Style.Triggers>
+                    <Trigger Property="i:PageWidth.IsSmall" Value="True">
+                        <Setter Property="Grid.ColumnSpan" Value="5" />
+                        <Setter Property="Margin" Value="0,0,0,24" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="ArenaDeckBest" TargetType="StackPanel">
+                <Setter Property="Grid.Column" Value="2" />
+                <Style.Triggers>
+                    <Trigger Property="i:PageWidth.IsSmall" Value="True">
+                        <Setter Property="Grid.Column" Value="0" />
+                        <Setter Property="Grid.Row" Value="1" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="ArenaDeckWeakest" TargetType="StackPanel">
+                <Setter Property="Grid.Column" Value="4" />
+                <Style.Triggers>
+                    <Trigger Property="i:PageWidth.IsSmall" Value="True">
+                        <Setter Property="Grid.Column" Value="2" />
+                        <Setter Property="Grid.Row" Value="1" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- A class with everyone's win rate -->
+            <DataTemplate x:Key="ArenaClassCell" DataType="{x:Type m:StatGroupRow}">
+                <Grid Height="64" Margin="0,0,40,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="44" Height="44" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding CardId}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}" />
+                        <TextBlock Text="{Binding Games}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding WinRate}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeIcon}" Margin="12,0,0,0" VerticalAlignment="Center"
+                               ToolTip="{Binding WinTip}" />
+                </Grid>
+            </DataTemplate>
+
             <!-- The rewards chip of a run: its rewards above 0 and a pencil, or "+ Add rewards" (a copy of the deck page's DiffToggle) -->
             <Style x:Key="RewardsChip" TargetType="Button">
                 <Setter Property="Foreground" Value="{StaticResource Muted}" />
@@ -141,228 +212,222 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <StackPanel>
-        <!-- The two Arenas apart (owner, 2026-11-07): everything below follows the tab -->
-        <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Left" Margin="0,0,0,16" AutomationProperties.Name="{i:Loc Arena.Page.Tabs}">
-            <StackPanel Orientation="Horizontal">
-                <RadioButton x:Name="ArenaTabRegular" Style="{StaticResource Tab}" GroupName="ArenaKind" Content="{i:Loc Arena.Page.TabArena}" IsChecked="{Binding ArenaTabRegular}"
-                             ToolTip="{i:Loc Arena.Page.TabArenaTip}" AutomationProperties.Name="{i:Loc Arena.Page.TabArena}" />
-                <RadioButton x:Name="ArenaTabUnderground" Style="{StaticResource Tab}" GroupName="ArenaKind" Content="{i:Loc Arena.Page.TabUnderground}" IsChecked="{Binding ArenaTabUnderground}"
-                             ToolTip="{i:Loc Arena.Page.TabUndergroundTip}" AutomationProperties.Name="{i:Loc Arena.Page.TabUnderground}" />
-            </StackPanel>
-        </Border>
-        <Grid Margin="0,0,0,12">
-            <c:Ornament Text="{i:Loc Stats.Title}" Icon="&#xF0128;" Size="15" HorizontalAlignment="Left" VerticalAlignment="Center" />
-            <Border HorizontalAlignment="Right" Style="{StaticResource SegmentBar}" ToolTip="{i:Loc Stats.Period.Tip}">
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.All}" GroupName="ArenaPeriod" IsChecked="True" Command="{Binding SetArenaPeriod}" CommandParameter="All" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.Week}" GroupName="ArenaPeriod" Command="{Binding SetArenaPeriod}" CommandParameter="Week" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.Month}" GroupName="ArenaPeriod" Command="{Binding SetArenaPeriod}" CommandParameter="Month" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Stats.Period.Season}" GroupName="ArenaPeriod" Command="{Binding SetArenaPeriod}" CommandParameter="Season"
-                                 ToolTip="{i:Loc Stats.Period.SinceFirstTip}" />
-                </StackPanel>
-            </Border>
-        </Grid>
+        <ItemsControl x:Name="ArenaFigures" ItemsSource="{Binding ArenaOverview.Figures}" ItemTemplate="{StaticResource FigureItem}" ItemsPanel="{StaticResource FiguresPanel}" Focusable="False" Margin="0,24,0,0"
+                      Visibility="{Binding ArenaOverview.Figures, Converter={StaticResource Vis}}" />
 
-        <!-- The four headline numbers (ArenaStatTiles) sit over the page's banner (ArenaPageContent, MainWindow); time played and
-             the rewards' total wait under «Подробнее» -->
-
-        <!-- One full-width stack: the runs first, then the latest run's deck score, the community class win rates and
-             «Подробнее»; two half-width columns left the runs card long and the right column short -->
-        <StackPanel Margin="0,0,0,24">
-            <Border Style="{StaticResource Card}" Margin="0,0,0,24">
-                <StackPanel>
-                    <!-- The arena's own icon leads the runs header -->
-                    <DockPanel Margin="0,0,0,8">
-                        <Image DockPanel.Dock="Left" Source="/Hearthpulse;component/Assets/ModeIcons/mode-arena.png" Style="{StaticResource ModeArt}" Width="24" Height="24"
-                               VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <c:Ornament Text="{i:Loc Stats.Arena.Runs}" Size="13" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <ItemsControl ItemsSource="{Binding ArenaRuns}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type m:ArenaRunRow}">
-                                <Border>
-                                    <!-- The row being edited keeps the Row fill (no hover change) -->
-                                    <Border.Style>
-                                        <Style TargetType="Border" BasedOn="{StaticResource StatsRow}">
+        <StackPanel x:Name="ArenaRunsPanel" Margin="0,32,0,0" Visibility="{Binding ArenaRuns, Converter={StaticResource Vis}}">
+            <TextBlock Text="{i:Loc Stats.Arena.Runs}" Style="{StaticResource H2}" Margin="0,0,0,8" />
+            <ItemsControl x:Name="ArenaRows" ItemsSource="{Binding ArenaRunsShown}" Margin="-16,0" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type m:ArenaRunRow}">
+                        <Border Style="{StaticResource ArenaRow}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <!-- Twelve wins: the trophy where a game has its place -->
+                                <Border Style="{StaticResource ArenaTrophy}">
+                                    <Image Source="/Hearthpulse;component/Assets/ModeIcons/mode-arena-trophy.png" Style="{StaticResource ModeArt}" Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                           Visibility="{Binding Perfect, Converter={StaticResource Vis}}" />
+                                </Border>
+                                <Border Grid.Column="1" Style="{StaticResource HomeRowPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                                    <TextBlock Text="{Binding ClassName}" Style="{StaticResource HomeRowName}" />
+                                    <TextBlock Text="{Binding Caption}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    <TextBlock Text="{Binding DeckScore}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{Binding DeckTier, Converter={StaticResource KeyBrush}}" Margin="0,2,0,0"
+                                               Visibility="{Binding DeckScore, Converter={StaticResource Vis}}" />
+                                    <!-- The run's rewards (entered by the player), or "+ Add rewards"; hidden while its editor is open -->
+                                    <Button Margin="0,8,0,0" Style="{StaticResource RewardsChip}"
+                                            Command="{Binding EditRewards}" CommandParameter="{Binding Key}" ToolTip="{Binding RewardsTip}" Loaded="ChipLoaded"
+                                            AutomationProperties.Name="{Binding RewardsTip}" Visibility="{Binding Editing, Converter={StaticResource Vis}, ConverterParameter=!}">
+                                        <WrapPanel>
+                                            <ItemsControl ItemsSource="{Binding RewardParts}" Focusable="False">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="{x:Type m:ArenaRewardPart}">
+                                                        <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
+                                                            <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center"
+                                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                            <TextBlock Text="{Binding Amount}" Margin="2,0,0,0" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Text="&#xF03EB;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                       Visibility="{Binding HasRewards, Converter={StaticResource Vis}}" />
+                                            <StackPanel Orientation="Horizontal" Visibility="{Binding HasRewards, Converter={StaticResource Vis}, ConverterParameter=!}">
+                                                <TextBlock Text="&#xF0415;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center" Margin="0,0,4,0"
+                                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                <TextBlock Text="{i:Loc Stats.Arena.Rewards.Add}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </WrapPanel>
+                                    </Button>
+                                </StackPanel>
+                                <Grid Style="{StaticResource HomeDeckTable}">
+                                    <c:CardStrip Style="{StaticResource HomeRowCards}" Cards="{Binding Table.Cards}" AutomationProperties.Name="{Binding CardsTitle}" AutomationProperties.HelpText="{Binding Table.Spoken}"
+                                                 Visibility="{Binding Table.HasCards, Converter={StaticResource Vis}}" />
+                                    <TextBlock Text="{Binding Table.Missing}" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="{Binding Table.Missing, Converter={StaticResource Vis}}" />
+                                </Grid>
+                                <!-- 7 wins and more in gold, 2 and fewer dimmed -->
+                                <TextBlock Grid.Column="4" Text="{Binding Record}" TextAlignment="Right" VerticalAlignment="Center" ToolTip="{i:Loc Stats.Arena.RecordTip}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"
+                                           FontSize="{StaticResource FontSizeSubhead}" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="MinWidth" Value="92" />
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Editing}" Value="True">
-                                                    <Setter Property="Background" Value="{StaticResource Row}" />
-                                                </DataTrigger>
+                                                <Trigger Property="i:PageWidth.IsNarrow" Value="True">
+                                                    <Setter Property="MinWidth" Value="64" />
+                                                </Trigger>
                                             </Style.Triggers>
                                         </Style>
-                                    </Border.Style>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-                                        <Border Width="36" Height="36" Margin="0,0,12,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding ClassName}" FontWeight="SemiBold" />
-                                            <TextBlock Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}">
-                                                <Run Text="{Binding When, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Status, Mode=OneWay}" />
-                                            </TextBlock>
-                                            <TextBlock Text="{Binding DeckScore}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{Binding DeckTier, Converter={StaticResource KeyBrush}}"
-                                                       Visibility="{Binding DeckScore, Converter={StaticResource Vis}}" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{i:Loc Stats.Arena.RecordTip}">
-                                            <!-- Graphite: a flat square bar, then the record as a pill in its result's colour (12 wins in gold, with the trophy) -->
-                                            <ProgressBar Style="{StaticResource FlatBar}" Width="90" Value="{Binding WinFraction, Mode=OneWay}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                            <Image Source="/Hearthpulse;component/Assets/ModeIcons/mode-arena-trophy.png" Style="{StaticResource ModeArt}" Width="24" Height="24" Margin="0,0,4,0"
-                                                   Visibility="{Binding Perfect, Converter={StaticResource Vis}}" />
-                                            <Border Style="{StaticResource ResultPill}" MinWidth="56" Background="{Binding ResultKey, Converter={StaticResource KeyBrush}, ConverterParameter=soft}">
-                                                <TextBlock Text="{Binding Record}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" TextAlignment="Center"
-                                                           Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
-                                            </Border>
-                                        </StackPanel>
-                                        <!-- The run's rewards (entered by the player), or "+ Add rewards"; hidden while its editor is open -->
-                                        <Button Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,0,0" Style="{StaticResource RewardsChip}"
-                                                Command="{Binding EditRewards}" CommandParameter="{Binding Key}" ToolTip="{Binding RewardsTip}" Loaded="ChipLoaded"
-                                                AutomationProperties.Name="{Binding RewardsTip}" Visibility="{Binding Editing, Converter={StaticResource Vis}, ConverterParameter=!}">
-                                            <WrapPanel>
-                                                <ItemsControl ItemsSource="{Binding RewardParts}" Focusable="False">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <WrapPanel />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate DataType="{x:Type m:ArenaRewardPart}">
-                                                            <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
-                                                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center"
-                                                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                                                <TextBlock Text="{Binding Amount}" Margin="2,0,0,0" VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                <TextBlock Text="&#xF03EB;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center"
-                                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                           Visibility="{Binding HasRewards, Converter={StaticResource Vis}}" />
-                                                <StackPanel Orientation="Horizontal" Visibility="{Binding HasRewards, Converter={StaticResource Vis}, ConverterParameter=!}">
-                                                    <TextBlock Text="&#xF0415;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" VerticalAlignment="Center" Margin="0,0,4,0"
-                                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                                    <TextBlock Text="{i:Loc Stats.Arena.Rewards.Add}" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </WrapPanel>
-                                        </Button>
-                                        <ContentControl Grid.Row="2" Grid.ColumnSpan="3" Content="{Binding Edit}" ContentTemplate="{StaticResource ArenaRewardsEditor}" Focusable="False"
-                                                        Visibility="{Binding Editing, Converter={StaticResource Vis}}" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <DockPanel Visibility="{Binding ArenaRuns, Converter={StaticResource Vis}, ConverterParameter=!}">
-                        <Image DockPanel.Dock="Left" Source="/Hearthpulse;component/Assets/ModeIcons/mode-arena.png" Style="{StaticResource ModeArt}" Margin="0,0,12,0" />
-                        <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF0538;" Content="{i:Loc Stats.Arena.RunsEmpty}" />
-                    </DockPanel>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,0,24" Visibility="{Binding ArenaDeckCardShown, Converter={StaticResource Vis}}">
-                <StackPanel>
-                    <c:Ornament Text="{i:Loc Arena.Page.DeckTitle}" Icon="&#xF0D8F;" Size="13" Margin="0,0,0,8" />
-                    <StackPanel Visibility="{Binding HasArenaDeck, Converter={StaticResource Vis}}">
-                        <TextBlock Text="{Binding ArenaDeckTitle}" FontWeight="SemiBold" />
-                        <StackPanel Margin="0,8,0,0">
-                            <StackPanel Orientation="Horizontal">
-                                <!-- Graphite: the tier as a flat square badge in its colour -->
-                                <Grid Width="48" Height="48" VerticalAlignment="Center" Background="{Binding ArenaDeckTier, Converter={StaticResource KeyBrush}}">
-                                    <TextBlock Text="{Binding ArenaDeckTier}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" Foreground="{StaticResource Bg}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Grid>
-                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding ArenaDeckAverage}" Style="{StaticResource Stat}" Foreground="{Binding ArenaDeckTier, Converter={StaticResource KeyBrush}}" />
-                                    <TextBlock Text="{Binding ArenaDeckNote}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" />
-                                </StackPanel>
-                            </StackPanel>
-                            <ItemsControl ItemsSource="{Binding ArenaDeckCurve}" Margin="0,12,0,0" Width="280" HorizontalAlignment="Left">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Rows="1" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type m:ArenaCurveColumn}">
-                                        <StackPanel Margin="2,0" VerticalAlignment="Bottom" ToolTip="{Binding Count}">
-                                            <TextBlock Text="{Binding Count}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" />
-                                            <Grid Height="46">
-                                                <Border Height="{Binding Height}" VerticalAlignment="Bottom" Background="{StaticResource Accent}" />
-                                            </Grid>
-                                            <Border Height="1" Background="{StaticResource Outline}" Margin="-2,0" />
-                                            <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                        <Grid Margin="0,16,0,0">
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <ContentControl Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Content="{Binding Edit}" ContentTemplate="{StaticResource ArenaRewardsEditor}" Focusable="False" MaxWidth="480"
+                                                HorizontalAlignment="Left" Visibility="{Binding Editing, Converter={StaticResource Vis}}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button x:Name="ArenaRunsMoreButton" Style="{StaticResource GhostButton}" Content="{Binding ArenaRunsMore}" Command="{Binding ToggleAllArenaRuns}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                    Visibility="{Binding ArenaRunsMore, Converter={StaticResource Vis}}" />
+        </StackPanel>
+
+        <StackPanel x:Name="ArenaDeck" Margin="0,32,0,0" Visibility="{Binding ArenaDeckCardShown, Converter={StaticResource Vis}}">
+            <TextBlock Text="{i:Loc Arena.Page.DeckTitle}" Style="{StaticResource H2}" />
+            <StackPanel Visibility="{Binding HasArenaDeck, Converter={StaticResource Vis}}">
+                <TextBlock Text="{Binding ArenaDeckTitle}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,16" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Style="{StaticResource ArenaDeckScore}">
+                        <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc Arena.Page.Best}" Style="{StaticResource StatsHead}" />
-                                <ItemsControl ItemsSource="{Binding ArenaDeckBest}" ItemTemplate="{StaticResource ArenaCardLineTemplate}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="{i:Loc Arena.Page.Weakest}" Style="{StaticResource StatsHead}" />
-                                <ItemsControl ItemsSource="{Binding ArenaDeckWeakest}" ItemTemplate="{StaticResource ArenaCardLineTemplate}" />
+                            <!-- The tier as a flat square badge in its colour -->
+                            <Grid Width="48" Height="48" VerticalAlignment="Center" Background="{Binding ArenaDeckTier, Converter={StaticResource KeyBrush}}">
+                                <TextBlock Text="{Binding ArenaDeckTier}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" Foreground="{StaticResource Bg}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ArenaDeckAverage}" Style="{StaticResource Stat}" Foreground="{Binding ArenaDeckTier, Converter={StaticResource KeyBrush}}" />
+                                <TextBlock Text="{Binding ArenaDeckNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
+                        <ItemsControl ItemsSource="{Binding ArenaDeckCurve}" Margin="0,16,0,0" Width="224" HorizontalAlignment="Left">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type m:ArenaCurveColumn}">
+                                    <StackPanel Margin="2,0" VerticalAlignment="Bottom" ToolTip="{Binding Count}">
+                                        <TextBlock Text="{Binding Count}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,2" />
+                                        <Grid Height="46">
+                                            <Border Height="{Binding Height}" VerticalAlignment="Bottom" Background="{StaticResource Accent}" />
+                                        </Grid>
+                                        <Border Height="1" Background="{StaticResource Outline}" Margin="-2,0" />
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
-                    <TextBlock Text="{Binding ArenaDeckEmptyText}" Style="{StaticResource Caption}" TextWrapping="Wrap"
-                               Visibility="{Binding HasArenaDeck, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,0,24">
-                <StackPanel>
-                    <c:Ornament Text="{i:Loc Arena.Page.Community}" Icon="&#xF0127;" Size="13" Margin="0,0,0,8" />
-                    <ContentControl Style="{StaticResource StatsRatesHead}" Content="{i:Loc Stats.Table.Class}" Visibility="{Binding ArenaCommunity, Converter={StaticResource Vis}}" />
-                    <ItemsControl ItemsSource="{Binding ArenaCommunity}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
-                    <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF051F;" Content="{i:Loc Arena.Page.CommunityLoading}"
-                                    Visibility="{Binding ArenaCommunityLoading, Converter={StaticResource Vis}}" />
-                    <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF002A;" Content="{i:Loc Arena.Page.CommunityEmpty}"
-                                    Visibility="{Binding ArenaCommunityUnavailable, Converter={StaticResource Vis}}" />
-                    <ContentControl x:Name="ArenaCommunityNoSplit" Style="{DynamicResource EmptyState}" Tag="&#xF002A;" Content="{i:Loc Arena.Page.CommunityNoSplit}"
-                                    Visibility="{Binding ArenaCommunityNoSplit, Converter={StaticResource Vis}}" />
-                    <!-- When the class numbers were collected, and the delay line while their collection is late -->
-                    <StackPanel x:Name="ArenaDataLines" Margin="0,8,0,0" Visibility="{Binding ArenaCommunity, Converter={StaticResource Vis}}">
-                        <TextBlock Text="{Binding ArenaDataDate}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" TextWrapping="Wrap"
-                                   Visibility="{Binding ArenaDataDate, Converter={StaticResource Vis}}" />
-                        <TextBlock Text="{Binding ArenaDataDelay}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" TextWrapping="Wrap"
-                                   Visibility="{Binding ArenaDataDelay, Converter={StaticResource Vis}}" />
+                    <StackPanel Style="{StaticResource ArenaDeckBest}">
+                        <TextBlock Text="{i:Loc Arena.Page.Best}" Style="{StaticResource StatsHead}" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding ArenaDeckBest}" ItemTemplate="{StaticResource ArenaCardLineTemplate}" Focusable="False" />
                     </StackPanel>
-                </StackPanel>
-            </Border>
-            <!-- The rest, closed until asked for: time played, rewards, your classes and the opponents' -->
-            <ToggleButton x:Name="ArenaMore" Style="{StaticResource MoreToggle}" AutomationProperties.Name="{i:Loc Stats.More}" />
-            <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding IsChecked, ElementName=ArenaMore, Converter={StaticResource Vis}}">
-                <ItemsControl ItemsSource="{Binding ArenaMoreTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" />
-                <Border Style="{StaticResource Card}" Margin="0,0,0,24">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Stats.Arena.Classes}" Icon="&#xF0004;" Size="13" Margin="0,0,0,8" />
-                        <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Class}" Tag="{Binding ArenaClassesSort}" Visibility="{Binding ArenaClasses, Converter={StaticResource Vis}}" />
-                        <ItemsControl ItemsSource="{Binding ArenaClasses}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
-                        <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF0004;" Content="{i:Loc Stats.Arena.NoRuns}" Visibility="{Binding ArenaClasses, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                    <StackPanel Style="{StaticResource ArenaDeckWeakest}">
+                        <TextBlock Text="{i:Loc Arena.Page.Weakest}" Style="{StaticResource StatsHead}" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding ArenaDeckWeakest}" ItemTemplate="{StaticResource ArenaCardLineTemplate}" Focusable="False" />
                     </StackPanel>
-                </Border>
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Stats.OpponentClasses}" Icon="&#xF04E5;" Size="13" Margin="0,0,0,8" />
-                        <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Opponent}" Tag="{Binding ArenaOpponentsSort}" Visibility="{Binding ArenaOpponents, Converter={StaticResource Vis}}" />
-                        <ItemsControl ItemsSource="{Binding ArenaOpponents}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
-                        <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF04E5;" Content="{i:Loc Stats.NoMatchups}" Visibility="{Binding ArenaOpponents, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                    </StackPanel>
-                </Border>
+                </Grid>
+            </StackPanel>
+            <TextBlock Text="{Binding ArenaDeckEmptyText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Visibility="{Binding HasArenaDeck, Converter={StaticResource Vis}, ConverterParameter=!}" />
+        </StackPanel>
+
+        <StackPanel x:Name="ArenaCommunityPanel" Margin="0,32,0,0">
+            <TextBlock Text="{i:Loc Arena.Page.Community}" Style="{StaticResource H2}" Margin="0,0,0,8" />
+            <ItemsControl ItemsSource="{Binding ArenaCommunity}" ItemTemplate="{StaticResource ArenaClassCell}" Focusable="False" Margin="0,0,-40,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid>
+                            <UniformGrid.Style>
+                                <Style TargetType="UniformGrid">
+                                    <Setter Property="Columns" Value="3" />
+                                    <Style.Triggers>
+                                        <Trigger Property="i:PageWidth.IsNarrow" Value="True">
+                                            <Setter Property="Columns" Value="2" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </UniformGrid.Style>
+                        </UniformGrid>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF051F;" Content="{i:Loc Arena.Page.CommunityLoading}"
+                            Visibility="{Binding ArenaCommunityLoading, Converter={StaticResource Vis}}" />
+            <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF002A;" Content="{i:Loc Arena.Page.CommunityEmpty}"
+                            Visibility="{Binding ArenaCommunityUnavailable, Converter={StaticResource Vis}}" />
+            <ContentControl x:Name="ArenaCommunityNoSplit" Style="{DynamicResource EmptyState}" Tag="&#xF002A;" Content="{i:Loc Arena.Page.CommunityNoSplit}"
+                            Visibility="{Binding ArenaCommunityNoSplit, Converter={StaticResource Vis}}" />
+            <!-- When the class numbers were collected, and the delay line while their collection is late -->
+            <StackPanel x:Name="ArenaDataLines" Margin="0,8,0,0" Visibility="{Binding ArenaCommunity, Converter={StaticResource Vis}}">
+                <TextBlock Text="{Binding ArenaDataDate}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" TextWrapping="Wrap"
+                           Visibility="{Binding ArenaDataDate, Converter={StaticResource Vis}}" />
+                <TextBlock Text="{Binding ArenaDataDelay}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" TextWrapping="Wrap"
+                           Visibility="{Binding ArenaDataDelay, Converter={StaticResource Vis}}" />
             </StackPanel>
         </StackPanel>
+
+        <!-- The rest, closed until asked for: your classes and the opponents' -->
+        <ToggleButton x:Name="ArenaMore" Style="{StaticResource MoreToggle}" AutomationProperties.Name="{i:Loc Stats.More}" Margin="0,24,0,16" />
+        <Grid i:Motion.RevealOnShow="True" Visibility="{Binding IsChecked, ElementName=ArenaMore, Converter={StaticResource Vis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Top">
+                <TextBlock Text="{i:Loc Stats.Arena.Classes}" Style="{StaticResource H2}" Margin="0,0,0,8" />
+                <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Class}" Tag="{Binding ArenaClassesSort}" Visibility="{Binding ArenaClasses, Converter={StaticResource Vis}}" />
+                <ItemsControl ItemsSource="{Binding ArenaClasses}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
+                <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF0004;" Content="{i:Loc Stats.Arena.NoRuns}" Visibility="{Binding ArenaClasses, Converter={StaticResource Vis}, ConverterParameter=!}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" VerticalAlignment="Top">
+                <TextBlock Text="{i:Loc Stats.OpponentClasses}" Style="{StaticResource H2}" Margin="0,0,0,8" />
+                <ContentControl Style="{StaticResource StatsTableHead}" Content="{i:Loc Stats.Table.Opponent}" Tag="{Binding ArenaOpponentsSort}" Visibility="{Binding ArenaOpponents, Converter={StaticResource Vis}}" />
+                <ItemsControl ItemsSource="{Binding ArenaOpponents}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
+                <ContentControl Style="{DynamicResource EmptyState}" Tag="&#xF04E5;" Content="{i:Loc Stats.NoMatchups}" Visibility="{Binding ArenaOpponents, Converter={StaticResource Vis}, ConverterParameter=!}" />
+            </StackPanel>
+        </Grid>
     </StackPanel>
 </UserControl>

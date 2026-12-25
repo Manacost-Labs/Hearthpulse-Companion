@@ -76,8 +76,7 @@ public sealed partial class LocBindingTests
 
         void AssertOne(string key)
         {
-            // The community card: the one under the "Class numbers" heading.
-            var card = (Panel)view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.Ornament>().Single(o => o.Text == Loc.T("Arena.Page.Community")).Parent!;
+            var card = view.FindControl<Panel>("ArenaCommunityPanel")!;
             var shown = card.Children.OfType<ContentControl>().Where(c => c.Classes.Contains("emptyState") && c.IsVisible).ToList();
             Assert.Equal(Loc.T(key), Assert.Single(shown).Content);
         }

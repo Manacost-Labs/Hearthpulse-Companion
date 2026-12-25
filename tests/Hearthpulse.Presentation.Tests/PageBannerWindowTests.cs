@@ -36,7 +36,7 @@ public sealed class PageBannerWindowTests
             // Every banner of the window, drawn or not: the match, deck and card pages stand in collapsed pages, out of
             // the visual tree until shown but in the logical one, and joined to the content grid all the same
             var banners = Tree(window).OfType<PageBanner>().ToList();
-            Assert.True(banners.Count >= 6, $"{banners.Count} banners");
+            Assert.True(banners.Count >= 5, $"{banners.Count} banners");
             model.BackgroundIntensity = 0.4;
             Assert.All(banners, b => Assert.Equal(model.BackgroundIntensity, PageBanner.GetHeroStrength(b)));
             Assert.All(banners, b => Assert.Equal(model.PageHero, PageBanner.GetHero(b)));

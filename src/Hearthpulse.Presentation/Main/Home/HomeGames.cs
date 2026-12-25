@@ -27,6 +27,9 @@ public sealed record HomeStage(string Key, string Place, bool IsPlace, string Re
     /// <summary>A deck and not a game: its win rate, its record and the cards it is known by.</summary>
     public bool IsDeck { get; init; }
 
+    /// <summary>There is a page behind the stage; an Arena run has none.</summary>
+    public bool CanOpen { get; init; } = true;
+
     /// <summary>Only a saved board makes a picture to share.</summary>
     public bool CanShare => Table.HasMinions;
 

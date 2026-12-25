@@ -25,7 +25,8 @@ public sealed class MainWindowLazyPagesTests
         var window = new WpfWindow(model);
         ScrollViewer Page(string name) => (ScrollViewer)window.FindName(name);
 
-        Assert.Null(Page("PageArena").Content);
+        var arena = (ContentControl)window.FindName("SlotArena");
+        Assert.Null(arena.Content);
         Assert.Null(Page("PageBrawl").Content);
         Assert.Null(Page("PageSettings").Content);
         Assert.Null(window.FindName("SettingsGeneral"));
@@ -34,7 +35,7 @@ public sealed class MainWindowLazyPagesTests
         Assert.Null(Page("PageSettings").Content);
 
         window.ShowPage("Arena");
-        Assert.Single(((StackPanel)Page("PageArena").Content).Children.OfType<Hearthpulse.App.Main.Stats.ArenaStatsView>());
+        Assert.Same(window.PageArena, arena.Content);
         Assert.Null(Page("PageBrawl").Content);
 
         window.ShowPage("Brawl");

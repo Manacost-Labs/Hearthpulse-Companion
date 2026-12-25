@@ -28,27 +28,7 @@
         </ResourceDictionary.MergedDictionaries>
         <i:WidthBelow x:Key="WidthBelow" />
 
-        <!-- The Arena and Tavern Brawl pages' content, built on their first visit (MainWindow.Pages.cs) -->
-        <DataTemplate x:Key="ArenaPageContent">
-            <StackPanel Margin="40,0,40,120">
-                <StackPanel.Resources>
-                    <!-- The headline tiles under the banner -->
-                    <ResourceDictionary Source="/Hearthpulse;component/Main/Stats/StatsResources.xaml" />
-                </StackPanel.Resources>
-                <!-- The banner, then the four headline numbers rising onto its floor (none without runs) -->
-                <Grid x:Name="ArenaBannerHead" Margin="0,0,0,24">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <c:PageBanner Title="{i:Loc Main.Mode.Arena}" Subtitle="{i:Loc Banner.Arena.Subtitle}" />
-                    <Border Grid.Row="1" Style="{StaticResource BannerOverlap}" Visibility="{Binding ArenaStatTiles, Converter={StaticResource Vis}}">
-                        <ItemsControl x:Name="ArenaStatTiles" ItemsSource="{Binding ArenaStatTiles}" Style="{StaticResource StatsTiles}" ItemsPanel="{StaticResource StatsTilesPanel}" Margin="0,0,1,1" />
-                    </Border>
-                </Grid>
-                <s:ArenaStatsView />
-            </StackPanel>
-        </DataTemplate>
+        <!-- The Tavern Brawl page's content, built on its first visit (MainWindow.Pages.cs) -->
         <DataTemplate x:Key="BrawlPageContent">
             <StackPanel Margin="40,0,40,120">
                 <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24" />
@@ -464,8 +444,7 @@
                     <ScrollViewer x:Name="PageCard" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" />
 
                     <!-- ===== Arena ===== -->
-                    <!-- Its content (ArenaPageContent) is built on the first visit (MainWindow.Pages.cs). -->
-                    <ScrollViewer x:Name="PageArena" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" />
+                    <ContentControl x:Name="SlotArena" Grid.RowSpan="2" Focusable="False" IsTabStop="False" />
 
                     <!-- ===== Tavern Brawl ===== -->
                     <!-- Its content (BrawlPageContent) is built on the first visit. -->

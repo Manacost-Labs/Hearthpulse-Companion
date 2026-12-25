@@ -201,9 +201,9 @@
                         <TextBlock Text="{Binding WatchText}" Foreground="{StaticResource OnAccent}" FontWeight="Bold" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <!-- No 3D replay of this game: the match page is the one main action -->
+                <!-- No 3D replay of this game: its page is the one main action -->
                 <Button x:Name="StageOpenMain" Style="{StaticResource PrimaryButton}" Content="{Binding OpenText}" Command="{Binding Open}" CommandParameter="{Binding Game.Key}"
-                        ToolTip="{Binding OpenTip}" Visibility="{Binding WatchShown, Converter={StaticResource Vis}, ConverterParameter=!}" />
+                        ToolTip="{Binding OpenTip}" Visibility="{Binding OpenShown, Converter={StaticResource Vis}}" />
             </StackPanel>
         </Grid>
 

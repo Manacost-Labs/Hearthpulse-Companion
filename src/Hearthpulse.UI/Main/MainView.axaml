@@ -548,29 +548,7 @@
                 </ScrollViewer>
 
                 <!-- ===== Arena ===== -->
-                <ScrollViewer Name="PageArena" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
-                    <StackPanel>
-                        <StackPanel.Resources>
-                            <ResourceDictionary>
-                                <ResourceDictionary.MergedDictionaries>
-                                    <!-- The headline tiles under the banner -->
-                                    <ResourceInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsResources.axaml" />
-                                </ResourceDictionary.MergedDictionaries>
-                            </ResourceDictionary>
-                        </StackPanel.Resources>
-                        <StackPanel.Styles>
-                            <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsStyles.axaml" />
-                        </StackPanel.Styles>
-                        <!-- The banner, then the four headline numbers rising onto its floor (none without runs) -->
-                        <Grid Name="ArenaBannerHead" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
-                            <c:PageBanner Title="{i:Loc Main.Mode.Arena}" Subtitle="{i:Loc Banner.Arena.Subtitle}" />
-                            <Border Grid.Row="1" Classes="bannerOverlap" IsVisible="{Binding ArenaStatTiles, Converter={StaticResource Truthy}}">
-                                <ItemsControl Name="ArenaStatTiles" ItemsSource="{Binding ArenaStatTiles}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,1" ClipToBounds="False" />
-                            </Border>
-                        </Grid>
-                        <s:ArenaStatsView Name="ArenaStats" />
-                    </StackPanel>
-                </ScrollViewer>
+                <pg:ArenaPageView Name="PageArena" Grid.RowSpan="2" IsVisible="False" />
 
                 <!-- ===== Tavern Brawl ===== -->
                 <ScrollViewer Name="PageBrawl" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">

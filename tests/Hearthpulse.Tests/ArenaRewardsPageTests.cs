@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.ComponentModel;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Arena;
@@ -45,9 +46,8 @@ public sealed class ArenaRewardsPageTests : IDisposable
     {
         var vm = new MainViewModel(_history, new AppSettings(), TestDataFolder.App) { Background = BackgroundWork.Inline };
         await Runs(vm, () => vm.RefreshAsync(), rows => rows.Count == 2);
-        // Four numbers at the top of the page; time played and the rewards wait under «Подробнее».
-        Assert.Equal(MainViewModel.HeadlineTiles, vm.ArenaStatTiles.Count);
-        Assert.Equal(2, vm.ArenaMoreTiles.Count);
+        // The runs, their wins and the win rate; the rewards join them once a run has some.
+        Assert.Equal(["2", 7.0.ToString("0.0", CultureInfo.CurrentCulture), 0.69.ToString("P0", CultureInfo.CurrentCulture)], vm.ArenaOverview.Figures.Select(f => f.Value));
 
         vm.EditArenaRewards.Execute(ArenaRunsScene.FinishedKey);
         var edit = Row(vm).Edit!;
@@ -89,7 +89,7 @@ public sealed class ArenaRewardsPageTests : IDisposable
         Assert.Null(Row(vm).Edit);
         Assert.True(vm.TakeArenaRewardsFocus(ArenaRunsScene.FinishedKey));
         Assert.False(vm.TakeArenaRewardsFocus(ArenaRunsScene.FinishedKey));
-        Assert.Equal("150", vm.ArenaMoreTiles[^1].Value);
+        Assert.Equal("150", vm.ArenaOverview.Figures[^1].Value);
 
         // Cancel gives the focus back at once.
         vm.EditArenaRewards.Execute(ArenaRunsScene.FinishedKey);

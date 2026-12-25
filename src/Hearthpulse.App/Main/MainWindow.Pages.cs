@@ -8,11 +8,12 @@ using St = Hearthpulse.App.Main.SettingsTabs;
 
 namespace Hearthpulse.App.Main;
 
-/// <summary>The pages built on first use (Battlegrounds, Standard/Wild, History, the library pages, a deck) and the tabs inside them.</summary>
+/// <summary>The pages built on first use (Battlegrounds, Standard/Wild, Arena, History, the library pages, a deck) and the tabs inside them.</summary>
 public partial class MainWindow
 {
     private Pages.BattlegroundsPage? _battlegrounds;
     private Pages.ConstructedPageView? _constructed;
+    private Pages.ArenaPageView? _arena;
     private Pages.HistoryPage? _history;
     private Pages.CollectionPage? _collectionPage;
     private Pages.AchievementsPage? _achievementsPage;
@@ -30,6 +31,9 @@ public partial class MainWindow
 
     /// <summary>The Standard/Wild page, built on first use.</summary>
     public Pages.ConstructedPageView PageConstructed => _constructed ??= Build(SlotConstructed, new Pages.ConstructedPageView { Name = nameof(PageConstructed) });
+
+    /// <summary>The Arena page, built on first use.</summary>
+    public Pages.ArenaPageView PageArena => _arena ??= Build(SlotArena, new Pages.ArenaPageView { Name = nameof(PageArena) });
 
     /// <summary>The History page, built on first use.</summary>
     public Pages.HistoryPage PageHistory => _history ??= Build(SlotHistory, new Pages.HistoryPage { Name = nameof(PageHistory) });
@@ -51,7 +55,7 @@ public partial class MainWindow
         return page;
     }
 
-    /// <summary>A scrolling page of the window (Arena, Tavern Brawl) with its content made from <paramref name="template"/> on the first visit.</summary>
+    /// <summary>A scrolling page of the window (Tavern Brawl) with its content made from <paramref name="template"/> on the first visit.</summary>
     private ScrollViewer Filled(ScrollViewer page, string template)
     {
         if (page.Content is null)

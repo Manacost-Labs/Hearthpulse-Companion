@@ -38,7 +38,7 @@ public sealed partial class MainViewModel
     /// </summary>
     private bool PageHasBanner => _shownPage switch
     {
-        "Overview" or "Battlegrounds" or "History" => false,
+        "Overview" or "Battlegrounds" or "History" or "Arena" => false,
         ConstructedPage.Standard or ConstructedPage.Wild => DeckOpen || CardOpen,
         _ => NavPages.Contains(_shownPage),
     };

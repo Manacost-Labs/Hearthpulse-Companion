@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:Hearthpulse.UI.Main"
+             xmlns:hm="using:Hearthpulse.UI.Main.Home"
+             xmlns:i="using:Hearthpulse.UI.Infrastructure"
+             xmlns:s="using:Hearthpulse.UI.Main.Stats"
+             x:Class="Hearthpulse.UI.Main.Pages.ArenaPageView"
+             x:DataType="m:MainViewModel">
+    <!-- Arena (docs/home-table.md): the period's best run on its stage, then the runs and the rest (ArenaStatsView). Same tree
+         as the WPF ArenaPageView.xaml. -->
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/HomeStyles.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/GameRowStyles.axaml" />
+    </UserControl.Styles>
+    <!-- The page lies under the view's top bar like Home: the stage's light reaches the top edge and scrolls away with it. -->
+    <Grid Name="Table" Classes="home" RowDefinitions="52,*" ClipToBounds="True">
+        <!-- Kept as a picture; the shift is on the holder (BattlegroundsPage.axaml says why) -->
+        <Panel Name="StageLightPicture" Grid.RowSpan="2" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Panel.CacheMode>
+                <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+            </Panel.CacheMode>
+            <Border Name="StageLight" Background="{StaticResource StageFill}" />
+        </Panel>
+        <ScrollViewer Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrolled">
+            <StackPanel>
+                <StackPanel SizeChanged="OnHeadSized">
+                    <!-- The first choice's text stands on the page's column, its plate 12 outside. The two Arenas apart (owner, 2026-11-07): everything below follows the choice -->
+                    <WrapPanel Name="Choices" Classes="stageChoices">
+                        <Border Name="ArenaKindBar" Classes="segmentBar quiet" Margin="0,0,20,4" AutomationProperties.Name="{i:Loc Arena.Page.Tabs}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Name="ArenaTabRegular" Classes="segment" GroupName="ArenaKind" Content="{i:Loc Arena.Page.TabArena}" IsChecked="{Binding ArenaTabRegular}"
+                                             ToolTip.Tip="{i:Loc Arena.Page.TabArenaTip}" AutomationProperties.Name="{i:Loc Arena.Page.TabArena}" />
+                                <RadioButton Name="ArenaTabUnderground" Classes="segment" GroupName="ArenaKind" Content="{i:Loc Arena.Page.TabUnderground}" IsChecked="{Binding ArenaTabUnderground}"
+                                             ToolTip.Tip="{i:Loc Arena.Page.TabUndergroundTip}" AutomationProperties.Name="{i:Loc Arena.Page.TabUnderground}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Name="ArenaPeriodBar" Classes="segmentBar quiet" Margin="0,0,20,4" ToolTip.Tip="{i:Loc Stats.Period.Tip}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Classes="segment" Content="{i:Loc Stats.Period.All}" GroupName="ArenaPeriod" IsChecked="True" Command="{Binding SetArenaPeriod}" CommandParameter="All" />
+                                <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Week}" GroupName="ArenaPeriod" Command="{Binding SetArenaPeriod}" CommandParameter="Week" />
+                                <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Month}" GroupName="ArenaPeriod" Command="{Binding SetArenaPeriod}" CommandParameter="Month" />
+                                <RadioButton Classes="segment" Content="{i:Loc Stats.Period.Season}" GroupName="ArenaPeriod" Command="{Binding SetArenaPeriod}" CommandParameter="Season"
+                                             ToolTip.Tip="{i:Loc Stats.Period.SinceFirstTip}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Name="ArenaPlayed" Text="{Binding ArenaOverview.Played}" Classes="caption" FontSize="{StaticResource FontSizeBody}" Margin="12,0,0,4" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <hm:BoardStage Name="Stage" DataContext="{Binding ArenaBoard}" />
+                </StackPanel>
+                <StackPanel Name="Body" Classes="homeBody">
+                    <!-- Unclipped: the runs' plates reach 16 past the column -->
+                    <s:ArenaStatsView Name="ArenaStats" ClipToBounds="False" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

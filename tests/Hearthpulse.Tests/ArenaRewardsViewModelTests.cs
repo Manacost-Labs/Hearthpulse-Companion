@@ -71,7 +71,7 @@ public sealed class ArenaRewardsViewModelTests
     }
 
     [Fact]
-    public void The_tile_sums_the_periods_runs_and_says_when_none_has_rewards()
+    public void The_figure_sums_the_periods_runs_and_is_not_there_when_none_has_rewards()
     {
         var start = new DateTime(2026, 11, 1, 20, 0, 0, DateTimeKind.Utc);
         ArenaRun Run(long id) => new("HUNTER", id, start, start, 3, 3, true, []);
@@ -82,14 +82,12 @@ public sealed class ArenaRewardsViewModelTests
             ["deck:9"] = new(9999, 0, 0, 0, 0),
         };
 
-        var tile = MainViewModel.RewardsTile([Run(1), Run(2), Run(3)], rewards);
-        Assert.Equal(Loc.T("Stats.Arena.Rewards.Tile"), tile.Label);
-        Assert.Equal(1250.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), tile.Value);
-        Assert.Equal("gold · 340 dust · 6 packs · 1 ticket", tile.Detail);
+        var gold = ArenaOverview.RewardsOf([Run(1), Run(2), Run(3)], rewards);
+        Assert.NotNull(gold);
+        Assert.Equal(1250.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), gold.Value);
+        Assert.Equal((Loc.T("Stats.Arena.FigureGold"), "340 dust, 6 packs, 1 ticket"), (gold.Line1, gold.Line2));
 
-        var none = MainViewModel.RewardsTile([Run(3)], rewards);
-        Assert.Equal("—", none.Value);
-        Assert.Equal(Loc.T("Stats.Arena.Rewards.TileEmpty"), none.Detail);
+        Assert.Null(ArenaOverview.RewardsOf([Run(3)], rewards));
     }
 
     [Fact]

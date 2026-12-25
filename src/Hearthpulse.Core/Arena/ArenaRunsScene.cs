@@ -13,6 +13,11 @@ public static class ArenaRunsScene
 
     public const long OngoingDeckId = 990_002;
 
+    /// <summary>The finished run's and the Underground one's decks, of cards the Arena score knew then; the Mage run has none, as one played without Decks.log.</summary>
+    private const string HunterDeck = "AAEBAR8UmfYFyPYFyoMG0IMGzI4Gzo4Gkb8G2cAGt8EG4MEGrpIHm6cHy7YH1+kHgPYHnfYHzP0Hp4gI0YgI84kIBd+OBvGcBoa/BvqyB9HDBwA=";
+
+    private const string WarriorDeck = "AAEBAQcUn58EhqAEj9QEpfYFkPsFpPsFwpEGi5QGzpgG6JgG8ZwGhr8G4MEGy7YH0cMH1+kHm/cHp4gI84kItYsIBcqDBtCDBpKOBpG/BrzhBgA=";
+
     /// <summary>The finished run's rewards: 150 gold, 40 dust, a pack.</summary>
     public static ArenaRewards FinishedRewards { get; } = new(150, 40, 1, 0, 0);
 
@@ -40,7 +45,7 @@ public static class ArenaRunsScene
         var start = new DateTime(2026, 10, 1, 18, 0, 0, DateTimeKind.Local);
         string[] hunter = ["Win", "Win", "Loss", "Win", "Win", "Win", "Loss", "Win", "Win", "Loss"];
         string[] mage = ["Win", "Loss", "Win"];
-        return hunter.Select((r, i) => Game(r, "HUNTER", FinishedDeckId, start.AddMinutes(12 * i)))
+        return hunter.Select((r, i) => Game(r, "HUNTER", FinishedDeckId, start.AddMinutes(12 * i), HunterDeck))
             .Concat(mage.Select((r, i) => Game(r, "MAGE", OngoingDeckId, start.AddDays(1).AddMinutes(12 * i))))
             .ToList();
     }
@@ -50,12 +55,12 @@ public static class ArenaRunsScene
     {
         var start = new DateTime(2026, 10, 3, 18, 0, 0, DateTimeKind.Local);
         string[] warrior = ["Win", "Loss", "Win", "Win", "Loss"];
-        return warrior.Select((r, i) => Game(r, "WARRIOR", UndergroundDeckId, start.AddMinutes(12 * i)) with { GameType = "GT_UNDERGROUND_ARENA", OpponentClass = "PRIEST" }).ToList();
+        return warrior.Select((r, i) => Game(r, "WARRIOR", UndergroundDeckId, start.AddMinutes(12 * i), WarriorDeck) with { GameType = "GT_UNDERGROUND_ARENA", OpponentClass = "PRIEST" }).ToList();
     }
 
     private const long UndergroundDeckId = 3_300_003;
 
-    private static GameRecord Game(string result, string playerClass, long deckId, DateTime started) => new()
+    private static GameRecord Game(string result, string playerClass, long deckId, DateTime started, string? deckCode = null) => new()
     {
         Key = $"render-arena-{deckId}-{started.Ticks}",
         StartedAt = started,
@@ -68,5 +73,6 @@ public static class ArenaRunsScene
         PlayerClass = playerClass,
         OpponentClass = "WARRIOR",
         DeckId = deckId,
+        DeckCode = deckCode,
     };
 }

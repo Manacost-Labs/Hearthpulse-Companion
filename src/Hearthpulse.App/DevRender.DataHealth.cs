@@ -1,6 +1,5 @@
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
 using Hearthpulse.Core.Api;
 
 namespace Hearthpulse.App;
@@ -36,10 +35,7 @@ public partial class App
         _main.ShowPage("Arena");
         await Task.Delay(2500);
         _main.UpdateLayout();
-        if (_main.FindName("PageArena") is ScrollViewer { Content: FrameworkElement content })
-        {
-            SaveFull(content, Path.Combine(folder, "main-datahealth-arena.png"));
-        }
+        SaveArena(folder, "main-datahealth-arena.png");
 
         _main.ShowSettingsTab("General");
     }

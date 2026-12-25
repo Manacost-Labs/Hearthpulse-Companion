@@ -121,8 +121,7 @@ public sealed partial class UxPolishContractTests
 
         void AssertOne(string key)
         {
-            // The community card: the one under the "Class numbers" heading.
-            var card = (Panel)Logical<Hearthpulse.App.Controls.Ornament>(view).Single(o => o.Text == Loc.T("Arena.Page.Community")).Parent;
+            var card = (Panel)view.FindName("ArenaCommunityPanel");
             var shown = card.Children.OfType<ContentControl>().Where(c => ReferenceEquals(c.Style, empty) && c.Visibility == Visibility.Visible).ToList();
             Assert.Equal(Loc.T(key), Assert.Single(shown).Content);
         }

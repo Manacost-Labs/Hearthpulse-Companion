@@ -74,6 +74,13 @@ public sealed record HomeTable(IReadOnlyList<StripMinion> Minions, IReadOnlyList
         return new HomeTable(minions, [], string.Empty, minions.Count > 0 ? string.Empty : Loc.T("Stats.Bg.NoBoard"));
     }
 
+    /// <summary>The cards a deck is known by: its legendaries, then its priciest cards, by cost.</summary>
+    public static IReadOnlyList<StripCard> KnownBy(IEnumerable<Card> deck) =>
+        deck.OrderByDescending(c => c.IsLegendary).ThenByDescending(c => c.Cost).ThenBy(c => c.Name, StringComparer.Ordinal)
+            .Take(CardsShown)
+            .OrderBy(c => c.Cost).ThenBy(c => c.Name, StringComparer.Ordinal)
+            .Select(CardOf).ToList();
+
     public static StripCard CardOf(Card card)
     {
         ArgumentNullException.ThrowIfNull(card);

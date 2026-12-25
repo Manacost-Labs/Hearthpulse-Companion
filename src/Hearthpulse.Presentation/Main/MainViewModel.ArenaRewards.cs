@@ -242,19 +242,4 @@ public sealed partial class MainViewModel
             rewards.Tickets > 0 ? Loc.P("Stats.Arena.Rewards.TicketsPart", rewards.Tickets) : null,
             rewards.Cards > 0 ? Loc.P("Stats.Arena.Rewards.CardsPart", rewards.Cards) : null,
         }.OfType<string>());
-
-    /// <summary>The "Rewards" tile: the period's gold, the rest under it; "—" while no run of the period has rewards.</summary>
-    internal static StatTile RewardsTile(IEnumerable<ArenaRun> runs, IReadOnlyDictionary<string, ArenaRewards> rewards)
-    {
-        var entered = runs.Select(r => rewards.GetValueOrDefault(r.Key)).OfType<ArenaRewards>().ToList();
-        if (entered.Count == 0)
-        {
-            return new StatTile(Loc.T("Stats.Arena.Rewards.Tile"), "—", Loc.T("Stats.Arena.Rewards.TileEmpty"));
-        }
-
-        var sum = ArenaRewards.Sum(entered);
-        var rest = RewardsText(sum, " · ", withGold: false);
-        return new StatTile(Loc.T("Stats.Arena.Rewards.Tile"), sum.Gold.ToString("N0", CultureInfo.CurrentCulture),
-            rest.Length > 0 ? $"{Loc.T("Stats.Arena.Rewards.TileGold")} · {rest}" : Loc.T("Stats.Arena.Rewards.TileGold"));
-    }
 }

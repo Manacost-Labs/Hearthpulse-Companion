@@ -62,12 +62,6 @@ public sealed class StatsTemplatesTests
     }
 
     [Theory]
-    [InlineData("src/Hearthpulse.App/Main/Stats/ArenaStatsView.xaml", "ArenaStatTiles")]
-    [InlineData("src/Hearthpulse.UI/Main/Stats/ArenaStatsView.axaml", "ArenaStatTiles")]
-    public void The_headline_tiles_are_not_in_the_stats_views(string file, string tiles) =>
-        Assert.DoesNotContain(Load(file).Descendants(), e => (string?)e.Attribute("ItemsSource") == $"{{Binding {tiles}}}");
-
-    [Theory]
     [InlineData("src/Hearthpulse.App/Main/Stats/BattlegroundsRows.xaml")]
     [InlineData("src/Hearthpulse.UI/Main/Stats/BattlegroundsRows.axaml")]
     public void An_empty_place_keeps_its_lane_and_says_a_muted_dash(string file)

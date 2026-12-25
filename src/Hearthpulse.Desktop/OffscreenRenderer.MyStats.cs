@@ -123,7 +123,7 @@ internal static partial class OffscreenRenderer
             await Task.Delay(500);
             Dispatcher.UIThread.RunJobs();
             var page = view.GetVisualDescendants().OfType<ScrollViewer>()
-                .Where(s => s.Classes.Contains("page") && s.IsEffectivelyVisible && s.Viewport.Height > 0)
+                .Where(s => (s.Classes.Contains("page") || s.Name == "Scroller") && s.IsEffectivelyVisible && s.Viewport.Height > 0)
                 .OrderByDescending(s => s.Extent.Height)
                 .FirstOrDefault();
             var missing = page is null ? 0 : page.Extent.Height - page.Viewport.Height;

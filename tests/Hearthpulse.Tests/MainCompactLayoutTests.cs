@@ -60,15 +60,8 @@ public sealed partial class MainCompactLayoutTests
         Open(view, "ArenaMore");
         Assert.NotEmpty(model.ArenaClasses);
         Assert.NotEmpty(model.ArenaOpponents);
-        // Graphite: one full-width stack (runs, deck score, community, «Подробнее»), at every width: no pair, every card as
-        // wide as the page's stack.
-        var arena = view.GetVisualDescendants().OfType<Hearthpulse.UI.Main.Stats.ArenaStatsView>().Single(v => v.IsEffectivelyVisible);
-        Assert.DoesNotContain(arena.GetVisualDescendants().OfType<Grid>(), g => g.IsEffectivelyVisible && g.Classes.Contains("statsPair"));
-        var cards = arena.GetVisualDescendants().OfType<Border>().Where(b => b.IsEffectivelyVisible && b.Classes.Contains("card")).ToList();
-        Assert.True(cards.Count >= 3, $"{cards.Count} cards");
-        Assert.All(cards, card => Assert.Equal(cards[0].Bounds.Width, card.Bounds.Width, 1));
+        PairsStackWhenNarrow(view);
         GroupRowsKeepTheirText(view, model.ArenaClasses.Count + model.ArenaOpponents.Count);
-        Assert.All(Shown<TextBlock>(view, "tileDetail"), Whole);
 
         // The Brawl tables are built off the UI thread (no BackgroundWork seam): their change is the signal.
         view.ShowPage("Brawl");

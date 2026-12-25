@@ -227,35 +227,26 @@ public sealed partial class MainViewModel
         // Runs from every Arena game, then the ones with a game in the period: a run across the period's start stays
         // whole, so its key (by its first game when it has no deck id) and its rewards are the same in every period.
         var start = StatsFilter.Start(period, now);
-        var runs = ArenaStats.Runs(StatsFilter.Apply(all.Where(g => ArenaStats.Is(g, kind)), StatsPeriod.All, now))
-            .Where(r => start is null || r.Ended >= start)
-            .ToList();
-        var summary = ArenaStats.Summary(runs);
+        var allRuns = ArenaStats.Runs(StatsFilter.Apply(all.Where(g => ArenaStats.Is(g, kind)), StatsPeriod.All, now));
+        var runs = allRuns.Where(r => start is null || r.Ended >= start).ToList();
         var rewards = _history.ArenaRewards();
-        IReadOnlyList<StatTile> tiles =
-        [
-            new StatTile(Loc.T("Stats.Arena.Runs"), summary.Runs.ToString("N0", CultureInfo.CurrentCulture), Loc.F("Stats.Arena.Finished", runs.Count(r => r.Finished))),
-            new StatTile(Loc.T("Stats.Arena.AvgWins"), summary.AverageWins is { } avg ? avg.ToString("0.0", CultureInfo.CurrentCulture) : "—", Loc.T("Stats.Arena.PerFinishedRun")),
-            new StatTile(Loc.T("Stats.Arena.BestRun"), runs.Count > 0 ? Loc.P("Stats.Arena.Wins", summary.BestWins) : "—", string.Empty),
-            new StatTile(Loc.T("Stats.WinRate"), Percent(summary.Record.WinRate), $"{summary.Record.Wins}–{summary.Record.Losses}"),
-            new StatTile(Loc.T("Stats.TimePlayed"), Hours(summary.TimePlayed), Loc.P("Stats.Games", summary.Record.Games)),
-            RewardsTile(runs, rewards),
-        ];
+        var overview = ArenaOverview.Of(runs, rewards);
         var runRows = runs.AsEnumerable().Reverse().Select(r =>
             {
-                var (deckScore, deckTier) = RunDeckScore(r, cards, arena);
+                var (deckAverage, deckTier) = RunDeckScore(r, cards, arena);
                 return new ArenaRunRow(
                     OverlayViewModel.ClassName(r.PlayerClass),
                     ClassHero(r.PlayerClass),
                     $"{r.Wins}–{r.Losses}",
-                    r.Wins / (double)ArenaStats.MaxWins,
+                    r.Wins,
                     When(r.Started),
                     r.Finished ? Loc.P("Stats.Games", r.Games.Count) : Loc.F("Stats.Arena.InProgress", Loc.P("Stats.Games", r.Games.Count)),
                     r.Finished,
-                    deckScore,
+                    deckAverage,
                     deckTier)
                 {
                     Key = r.Key,
+                    Table = ArenaTableOf(r, cards),
                     Rewards = rewards.GetValueOrDefault(r.Key),
                     RewardParts = RewardParts(rewards.GetValueOrDefault(r.Key)),
                     RewardsTip = rewards.GetValueOrDefault(r.Key) is { } given
@@ -265,6 +256,7 @@ public sealed partial class MainViewModel
                 };
             })
             .ToList();
+        var best = BestArenaRun(runs) is { } run ? ArenaStageOf(run, runRows.First(r => r.Key == run.Key)) : null;
         var applyDeck = BuildArenaDeck(runs, cards, arena);
         var classes = ArenaStats.ByClass(runs)
             .Select(c => new StatGroupRow(
@@ -280,8 +272,8 @@ public sealed partial class MainViewModel
         var opponents = ConstructedStats.ByOpponentClass(games).Select(g => Group(g, ClassHero(g.Key), OverlayViewModel.ClassName(g.Key))).ToList();
         return () =>
         {
-            ArenaStatTiles = [.. tiles.Take(HeadlineTiles)];
-            ArenaMoreTiles = [.. tiles.Skip(HeadlineTiles)];
+            ArenaOverview = overview;
+            ShowArenaStage(best, allRuns.Count > 0);
             ArenaRuns = RebuiltArenaRuns(runRows);
             ArenaClasses = ArenaClassesSort.Apply(StatGroupRow.Marked(classes), (r, c) => r.SortValue(c));
             ArenaOpponents = ArenaOpponentsSort.Apply(StatGroupRow.Marked(opponents), (r, c) => r.SortValue(c));

@@ -97,11 +97,7 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
                     few ? 0 : Hearthpulse.Core.Constructed.MetaTiers.WinRateSign(rate),
                     few)
                 {
-                    Cards = deck.Select(c => c.Card!)
-                        .OrderByDescending(c => c.IsLegendary).ThenByDescending(c => c.Cost).ThenBy(c => c.Name, StringComparer.Ordinal)
-                        .Take(HomeTable.CardsShown)
-                        .OrderBy(c => c.Cost).ThenBy(c => c.Name, StringComparer.Ordinal)
-                        .Select(HomeTable.CardOf).ToList(),
+                    Cards = HomeTable.KnownBy(deck.Select(c => c.Card!)),
                     Record = $"{f.Record.Wins}–{f.Record.Losses}, {f.LastPlayed.ToString("d MMMM", Loc.DateCulture)}"
                         + (versions && f.IsMerged ? $", {Loc.P("Deck.VersionCount", f.Versions.Count)}" : string.Empty),
                 };

@@ -55,7 +55,7 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>"Warlock · 7–3 · 2 days ago".</summary>
+    /// <summary>"Warlock, 7–3, 28 Oct 00:33".</summary>
     public string ArenaDeckTitle { get => _arenaDeckTitle; private set => Set(ref _arenaDeckTitle, value); }
 
     public string ArenaDeckAverage { get => _arenaDeckAverage; private set => Set(ref _arenaDeckAverage, value); }
@@ -114,10 +114,10 @@ public sealed partial class MainViewModel
         Raise(nameof(ArenaCommunityUnavailable));
     }
 
-    /// <summary>"Deck score 41" for a run's row, with its tier; empty without a scored deck.</summary>
-    private static (string Text, string Tier) RunDeckScore(ArenaRun run, CardDb cards, ArenaMeta? meta) =>
+    /// <summary>"41", the average score of a run's deck, with its tier; empty without a scored deck.</summary>
+    private static (string Average, string Tier) RunDeckScore(ArenaRun run, CardDb cards, ArenaMeta? meta) =>
         meta is { HasCards: true } && ArenaRunDeck.ScoreOf(run, meta, cards) is { Average: { } average } score
-            ? (Loc.F("Arena.Page.RunDeck", average.ToString("0", CultureInfo.CurrentCulture)), score.Tier ?? string.Empty)
+            ? (average.ToString("0", CultureInfo.CurrentCulture), score.Tier ?? string.Empty)
             : (string.Empty, string.Empty);
 
     /// <summary>Runs on the stats thread with the rest of My Stats Arena; the returned action applies the result.</summary>
@@ -130,7 +130,7 @@ public sealed partial class MainViewModel
         var community = (meta?.Classes ?? []).Select(c => new StatGroupRow(
                 OverlayViewModel.ClassName(c.PlayerClass),
                 ClassHero(c.PlayerClass),
-                Loc.P("Arena.Page.Drafts", c.Drafts) + (c.SevenPlus is { } seven ? " · " + Loc.F("Arena.SevenPlus", seven.ToString("P0", culture)) : string.Empty),
+                Loc.P("Arena.Page.Drafts", c.Drafts) + (c.SevenPlus is { } seven ? "\n" + Loc.F("Arena.SevenPlus", seven.ToString("P0", culture)) : string.Empty),
                 string.Empty,
                 c.WinRate.ToString("P1", culture),
                 c.WinRate,
@@ -146,7 +146,7 @@ public sealed partial class MainViewModel
         }
 
         var run = latest.Run;
-        var title = $"{OverlayViewModel.ClassName(run.PlayerClass)} · {run.Wins}–{run.Losses} · {When(run.Started)}";
+        var title = $"{OverlayViewModel.ClassName(run.PlayerClass)}, {run.Wins}–{run.Losses}, {When(run.Started)}";
         var most = Math.Max(1, report.Score.Curve.Max());
         var curve = report.Score.Curve.Select((count, cost) => new ArenaCurveColumn(
                 cost == ArenaDraft.CurveBuckets - 1 ? $"{cost}+" : cost.ToString(culture),

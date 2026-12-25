@@ -1,6 +1,5 @@
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Arena;
 using Hearthpulse.Core.Tracking;
@@ -67,12 +66,7 @@ public partial class App
         _main.ShowPage("Arena");
         await Task.Delay(2500);
         _main.UpdateLayout();
-        if (_main.FindName("PageArena") is not ScrollViewer { Content: FrameworkElement content })
-        {
-            return;
-        }
-
-        SaveFull(content, Path.Combine(folder, "main-arena-deck.png"));
+        SaveArena(folder, "main-arena-deck.png");
         if (!sample)
         {
             return;
@@ -82,14 +76,14 @@ public partial class App
         _mainViewModel.EditArenaRewards.Execute(ArenaRunsScene.FinishedKey);
         await Task.Delay(500);
         _main.UpdateLayout();
-        SaveFull(content, Path.Combine(folder, "main-arena-rewards.png"));
+        SaveArena(folder, "main-arena-rewards.png");
         _mainViewModel.ArenaRuns.FirstOrDefault(r => r.Edit is not null)?.Edit?.Cancel.Execute(null);
 
         // The Underground tab: its own run, no community class numbers.
         _mainViewModel.ArenaTabUnderground = true;
         await Task.Delay(1500);
         _main.UpdateLayout();
-        SaveFull(content, Path.Combine(folder, "main-arena-underground.png"));
+        SaveArena(folder, "main-arena-underground.png");
         _mainViewModel.ArenaTabRegular = true;
     }
 }

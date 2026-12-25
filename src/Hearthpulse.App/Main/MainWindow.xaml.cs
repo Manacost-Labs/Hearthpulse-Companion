@@ -315,7 +315,7 @@ public partial class MainWindow : Window
         var wasShown = ReferenceEquals(page, _pages.Current);
         // The old page fades out under the new one, which comes in once it has been laid out (PageSwitch); the pill
         // glides with it, so a page that lays out long the first time eats neither motion.
-        _pages.Show(page, new FrameworkElement?[] { PageOverview, _battlegrounds, _constructed, PageDeck, PageCard, PageArena, PageBrawl, _history, PageMatch, _collectionPage, _achievementsPage, _wrappedPage, PageSettings }
+        _pages.Show(page, new FrameworkElement?[] { PageOverview, _battlegrounds, _constructed, PageDeck, PageCard, _arena, PageBrawl, _history, PageMatch, _collectionPage, _achievementsPage, _wrappedPage, PageSettings }
             .OfType<FrameworkElement>(), () => PlacePill(animate: true));
         if (page == PageDeck && !_cardClosing)
         {
@@ -336,7 +336,7 @@ public partial class MainWindow : Window
         NavBattlegrounds.IsChecked == true ? PageBattlegrounds
         : cardOpen ? PageCard
         : ConstructedShown ? _viewModel.DeckOpen ? PageDeck : PageConstructed
-        : NavArena.IsChecked == true ? Filled(PageArena, "ArenaPageContent")
+        : NavArena.IsChecked == true ? PageArena
         : NavBrawl.IsChecked == true ? Filled(PageBrawl, "BrawlPageContent")
         // The match page stands in for the History list while a game is open.
         : NavHistory.IsChecked == true ? _viewModel.MatchOpen ? PageMatch : PageHistory

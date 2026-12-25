@@ -35,9 +35,9 @@ public partial class App
             {
                 SaveConstructed(folder, "main-constructed-full.png");
             }
-            else if (_main.FindName("Page" + page) is ScrollViewer { Content: FrameworkElement content })
+            else
             {
-                SaveFull(content, Path.Combine(folder, $"main-{page.ToLowerInvariant()}-full.png"));
+                SaveArena(folder, "main-arena-full.png");
             }
         }
 
@@ -134,6 +134,8 @@ public partial class App
 
     /// <inheritdoc cref="SaveBattlegrounds"/>
     private void SaveConstructed(string folder, string name) => SavePage(_main.PageConstructed, () => _main.PageConstructed.FullHeight, Path.Combine(folder, name));
+
+    private void SaveArena(string folder, string name) => SavePage(_main.PageArena, () => _main.PageArena.FullHeight, Path.Combine(folder, name));
 
     private void SavePage(UserControl page, Func<double> fullHeight, string path)
     {

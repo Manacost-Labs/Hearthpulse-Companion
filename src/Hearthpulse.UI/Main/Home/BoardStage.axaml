@@ -70,9 +70,9 @@
                         <TextBlock Text="{Binding WatchText}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <!-- No 3D replay of this game: the match page is the one main action -->
+                <!-- No 3D replay of this game: its page is the one main action -->
                 <Button Name="StageOpenMain" Classes="ghost primary" Content="{Binding OpenText}" Command="{Binding Open}" CommandParameter="{Binding Game.Key}"
-                        ToolTip.Tip="{Binding OpenTip}" IsVisible="{Binding !WatchShown}" />
+                        ToolTip.Tip="{Binding OpenTip}" IsVisible="{Binding OpenShown}" />
             </WrapPanel>
         </Grid>
 

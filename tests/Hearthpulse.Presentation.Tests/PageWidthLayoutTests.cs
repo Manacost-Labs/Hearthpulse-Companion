@@ -48,12 +48,12 @@ public sealed class PageWidthLayoutTests
         var model = new MainViewModel(HistoryStore.InMemory(), new AppSettings(), TestApp.Data) { Background = BackgroundWork.Inline };
         var shown = new HomeStage("k", "2", IsPlace: true, "Win", "HERO_01", "Garrosh", "caption", string.Empty, string.Empty, 0,
             new HomeTable([], [new StripCard("CS2_231", "0", "Wisp")], string.Empty, string.Empty), Replay: null);
-        foreach (var stage in new[] { model.HomeBoard, model.BgBoard, model.CtBoard })
+        foreach (var stage in new[] { model.HomeBoard, model.BgBoard, model.CtBoard, model.ArenaBoard })
         {
             stage.Show(shown, record: null);
         }
 
-        foreach (var page in new UserControl[] { new OverviewPage(), new BattlegroundsPage(), new ConstructedPageView() })
+        foreach (var page in new UserControl[] { new OverviewPage(), new BattlegroundsPage(), new ConstructedPageView(), new ArenaPageView() })
         {
             page.DataContext = model;
             using var source = window ? new HwndSource(new HwndSourceParameters("light") { WindowStyle = 0 }) { RootVisual = page } : null;

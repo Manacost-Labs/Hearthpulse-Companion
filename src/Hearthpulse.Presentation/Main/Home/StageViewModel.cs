@@ -21,7 +21,7 @@ namespace Hearthpulse.UI.Main.Home;
 
 /// <summary>
 /// A stage (<c>BoardStage</c>): one game's table with its buttons, or the empty frames and why. Home shows the last game on
-/// one, Battlegrounds the strongest board of the chosen games, Standard and Wild the deck played most.
+/// one, Battlegrounds the strongest board of the chosen games, Standard and Wild the deck played most, Arena the best run.
 /// </summary>
 public sealed class StageViewModel : Observable
 {
@@ -94,6 +94,9 @@ public sealed class StageViewModel : Observable
     /// </summary>
     public bool WatchShown => _main.ReplayPlayer is not null && ReplayPlayerServer.Serves(ReplayShelf.Recent, Game?.Replay);
 
+    /// <summary>"Open the game" as the stage's main button.</summary>
+    public bool OpenShown => Game is { CanOpen: true } && !WatchShown;
+
     /// <summary>The 3D board can be drawn: a pack of the player's own, or the site's downloaded.</summary>
     public bool WatchReady => !_main.ShowReplayPack || _main.ReplayPackReady;
 
@@ -124,6 +127,7 @@ public sealed class StageViewModel : Observable
     internal void RaiseWatch()
     {
         Raise(nameof(WatchShown));
+        Raise(nameof(OpenShown));
         Raise(nameof(WatchReady));
         Raise(nameof(WatchText));
         Raise(nameof(WatchTip));

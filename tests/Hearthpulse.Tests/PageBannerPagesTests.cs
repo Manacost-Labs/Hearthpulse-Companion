@@ -6,9 +6,9 @@ namespace Hearthpulse.Tests;
 
 /// <summary>
 /// The main window's pages open with their banner in both UIs (TASK-2026-12-05-main-window-banner, AC1, AC4, AC5), read
-/// from the markup: on every page but Home, Battlegrounds, Standard, Wild and History, which open with their stage or
-/// filters, one <c>PageBanner</c> comes first, with its subtitle in both languages, and the old title with its gold rule
-/// is gone; Arena's headline tiles stand right under the banner in <c>BannerOverlap</c>, shown when there are any. How the banner and the tiles lay out is checked headless in <see cref="MainCompactLayoutTests"/>.
+/// from the markup: on every page but Home, Battlegrounds, Standard, Wild, Arena and History, which open with their stage
+/// or filters, one <c>PageBanner</c> comes first, with its subtitle in both languages, and the old title with its gold rule
+/// is gone. How the banner lays out is checked headless in <see cref="MainCompactLayoutTests"/>.
 /// </summary>
 public sealed class PageBannerPagesTests
 {
@@ -29,9 +29,9 @@ public sealed class PageBannerPagesTests
             yield return (control, Load($"{folder}/{control}.{(wpf ? "xaml" : "axaml")}"));
         }
 
-        // WPF fills Arena and Brawl from the window's templates on their first visit; Avalonia writes them (and Settings) inline.
+        // WPF fills Brawl from the window's template on its first visit; Avalonia writes it (and Settings) inline.
         var window = Load(wpf ? "src/Hearthpulse.App/Main/MainWindow.xaml" : "src/Hearthpulse.UI/Main/MainView.axaml");
-        var inline = wpf ? new[] { "ArenaPageContent", "BrawlPageContent" } : ["PageArena", "PageBrawl", "PageSettings"];
+        var inline = wpf ? new[] { "BrawlPageContent" } : ["PageBrawl", "PageSettings"];
         foreach (var name in inline)
         {
             yield return (name, window.Descendants().Single(e => (string?)e.Attribute(X + "Key") == name || Named(e) == name));
@@ -44,7 +44,7 @@ public sealed class PageBannerPagesTests
     public void Every_page_opens_with_one_banner_and_no_old_title(bool wpf)
     {
         var pages = Pages(wpf).ToList();
-        Assert.Equal(6, pages.Count);
+        Assert.Equal(5, pages.Count);
         var subtitles = new[] { "en", "ru" }.Select(Strings).ToList();
         foreach (var (page, root) in pages)
         {
@@ -83,33 +83,6 @@ public sealed class PageBannerPagesTests
         Assert.DoesNotContain(banner.Ancestors().TakeWhile(a => a != settings), a => a.Attribute("MaxWidth") is not null);
         var tabs = settings.Descendants().Single(e => Named(e) == "SettingsTabsArea");
         Assert.Contains(tabs.Ancestors(), a => (string?)a.Attribute("MaxWidth") == "780");
-    }
-
-    /// <summary>
-    /// The headline tiles: in a grid of two Auto rows the banner first, then the tiles in BannerOverlap (row 1). On
-    /// Standard and Wild (own stats only) they are always there; on Arena when there are tiles.
-    /// </summary>
-    [Theory]
-    [InlineData(true, "ArenaPageContent", "ArenaStatTiles", "{Binding ArenaStatTiles, Converter={StaticResource Vis}}")]
-    [InlineData(false, "PageArena", "ArenaStatTiles", "{Binding ArenaStatTiles, Converter={StaticResource Truthy}}")]
-    public void Headline_tiles_rise_onto_the_banner_right_under_it(bool wpf, string page, string tiles, string? shown)
-    {
-        var root = Pages(wpf).Single(p => p.Page == page).Root;
-        var banner = root.Descendants().Single(e => e.Name.LocalName == "PageBanner");
-        var head = banner.Parent!;
-        Assert.Equal("Grid", head.Name.LocalName);
-        var rows = (string?)head.Attribute("RowDefinitions")
-            ?? string.Join(",", head.Elements().Single(e => e.Name.LocalName == "Grid.RowDefinitions").Elements().Select(r => (string?)r.Attribute("Height")));
-        Assert.Equal("Auto,Auto", rows);
-        Assert.Null(banner.Attribute("Grid.Row"));
-
-        var overlap = banner.ElementsAfterSelf().First();
-        Assert.Equal(("Border", "1"), (overlap.Name.LocalName, (string?)overlap.Attribute("Grid.Row")));
-        Assert.Equal(wpf ? "{StaticResource BannerOverlap}" : "bannerOverlap", wpf ? (string?)overlap.Attribute("Style") : (string?)overlap.Attribute("Classes"));
-        var list = Assert.Single(overlap.Elements());
-        Assert.Equal(("ItemsControl", "{Binding " + tiles + "}"), (list.Name.LocalName, (string?)list.Attribute("ItemsSource")));
-
-        Assert.Equal(shown, overlap.Attribute(wpf ? "Visibility" : "IsVisible")?.Value);
     }
 
     /// <summary>The overlap belongs to the pages: the My stats views keep their other tile rows flat (AC4, AC7).</summary>

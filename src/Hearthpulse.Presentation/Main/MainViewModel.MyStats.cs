@@ -1,10 +1,12 @@
 #if HEARTHPULSE_WPF
 using Hearthpulse.App.Controls;
 using Hearthpulse.App.Infrastructure;
+using Hearthpulse.App.Main.Home;
 using Hearthpulse.App.Overlay;
 #else
 using Hearthpulse.UI.Controls;
 using Hearthpulse.UI.Infrastructure;
+using Hearthpulse.UI.Main.Home;
 using Hearthpulse.UI.Overlay;
 #endif
 using System.Globalization;
@@ -192,9 +194,20 @@ public sealed record BgPlaceRow(string Place, string Share, double Fraction, boo
 }
 
 /// <summary>One Arena run.</summary>
-/// <param name="DeckScore">"Deck score 41" (ArenaSmith average of the run's deck), or empty.</param>
-public sealed record ArenaRunRow(string ClassName, string HeroCardId, string Record, double WinFraction, string When, string Status, bool Finished, string DeckScore = "", string DeckTier = "") : IImmutableView
+/// <param name="DeckAverage">"41" (ArenaSmith average of the run's deck), or empty.</param>
+public sealed record ArenaRunRow(string ClassName, string HeroCardId, string Record, int Wins, string When, string Status, bool Finished, string DeckAverage = "", string DeckTier = "") : IImmutableView
 {
+    /// <summary>"Deck score: 41"; empty without a scored deck.</summary>
+    public string DeckScore => DeckAverage.Length > 0 ? Loc.F("Arena.Page.RunDeck", DeckAverage) : string.Empty;
+
+    /// <summary>"28 October 00:33, 10 games".</summary>
+    public string Caption => $"{When}, {Status}";
+
+    /// <summary>The cards the run's deck is known by, or that its deck was not saved.</summary>
+    public HomeTable Table { get; init; } = HomeTable.Empty;
+
+    public string CardsTitle => Loc.F("Main.Home.Deck.Spoken", $"{ClassName}, {Record}");
+
     /// <summary>The run's key (<see cref="ArenaRun.Key"/>): its rewards are kept under it.</summary>
     public string Key { get; init; } = string.Empty;
 
@@ -218,13 +231,13 @@ public sealed record ArenaRunRow(string ClassName, string HeroCardId, string Rec
     public bool Editing => Edit is not null;
 
     /// <summary>A run that reached the most wins (12): its record is drawn in gold with the trophy.</summary>
-    public bool Perfect => WinFraction >= 1;
+    public bool Perfect => Wins >= ArenaStats.MaxWins;
 
     /// <summary>
     /// The record's colour key for the KeyBrush converter (display only), by its wins: 7 or more "LEGENDARY" (gold),
     /// 3 to 6 "Even" (plain text), 2 or fewer muted.
     /// </summary>
-    public string ResultKey => Math.Round(WinFraction * ArenaStats.MaxWins) switch { >= 7 => "LEGENDARY", >= 3 => "Even", _ => "Few" };
+    public string ResultKey => Wins switch { >= 7 => "LEGENDARY", >= 3 => "Even", _ => "Few" };
 }
 
 public sealed partial class MainViewModel
@@ -253,9 +266,6 @@ public sealed partial class MainViewModel
     private string _ctStatsNote = string.Empty;
 
     private StatsPeriod _arenaPeriod = StatsPeriod.All;
-    private IReadOnlyList<StatTile> _arenaStatTiles = [];
-    private IReadOnlyList<StatTile> _arenaMoreTiles = [];
-    private IReadOnlyList<ArenaRunRow> _arenaRuns = [];
     private IReadOnlyList<StatGroupRow> _arenaClasses = [];
     private IReadOnlyList<StatGroupRow> _arenaOpponents = [];
 
@@ -432,9 +442,6 @@ public sealed partial class MainViewModel
 
     public TableSort ArenaOpponentsSort => _arenaOpponentsSort ??= GroupSort(() => ArenaOpponents = ArenaOpponentsSort.Apply(ArenaOpponents, (r, c) => r.SortValue(c)));
 
-    /// <summary>How many summary numbers a page shows at its top; the rest wait under «Подробнее».</summary>
-    internal const int HeadlineTiles = 4;
-
     private static TableSort GroupSort(Action changed) => new("Games", changed, "Name");
 
     public IReadOnlyList<StatGroupRow> CtClasses { get => _ctClasses; private set => Set(ref _ctClasses, value); }
@@ -446,14 +453,6 @@ public sealed partial class MainViewModel
     public IReadOnlyList<StatGroupRow> CtLengths { get => _ctLengths; private set => Set(ref _ctLengths, value); }
 
     public string CtStatsNote { get => _ctStatsNote; private set => Set(ref _ctStatsNote, value); }
-
-    /// <summary>The page's headline numbers: runs, average wins, best run, win rate.</summary>
-    public IReadOnlyList<StatTile> ArenaStatTiles { get => _arenaStatTiles; private set => Set(ref _arenaStatTiles, value); }
-
-    /// <summary>The rest, under «Подробнее»: time played and the rewards' total.</summary>
-    public IReadOnlyList<StatTile> ArenaMoreTiles { get => _arenaMoreTiles; private set => Set(ref _arenaMoreTiles, value); }
-
-    public IReadOnlyList<ArenaRunRow> ArenaRuns { get => _arenaRuns; private set => Set(ref _arenaRuns, value); }
 
     public IReadOnlyList<StatGroupRow> ArenaClasses { get => _arenaClasses; private set => Set(ref _arenaClasses, value); }
 

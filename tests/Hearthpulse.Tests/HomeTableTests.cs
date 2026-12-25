@@ -137,6 +137,11 @@ public sealed class HomeTableTests
         // The places of this week's solo games alone: 2 and 5.
         Assert.Equal([3.5.ToString("0.0", CultureInfo.CurrentCulture), 0.5.ToString("P0", CultureInfo.CurrentCulture)], band.Figures.Select(f => f.Value));
 
+        // The first game counts too: the change is from the rating before it.
+        var read = Ratings(3);
+        read[0] = read[0] with { Before = 5950 };
+        Assert.Equal(Loc.F("Main.Home.Band.AllTime", 70), HomeBand.Of(games, read, duos: false, now: "", note: "", Today).Main!.Line2);
+
         // The live rating wins over the history's; a line of the most games it reads names them.
         band = HomeBand.Of(games, Ratings(HomeBand.RatingGames), duos: false, now: "7,000", note: "off", Today);
         Assert.Equal(("7,000", Loc.F("Main.Home.Band.LastGames", (HomeBand.RatingGames - 1) * 10, HomeBand.RatingGames), "off"), (band.Main!.Value, band.Main.Line2, band.Note));

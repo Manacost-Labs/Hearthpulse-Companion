@@ -65,7 +65,7 @@ public sealed partial class HistoryStore
                 p.AddWithValue("$limit", limit);
             })
             .OrderBy(g => g.StartedAt)
-            .Select(g => new RatingPoint(g.EndedAt, g.RatingAfter!.Value))
+            .Select(g => new RatingPoint(g.EndedAt, g.RatingAfter!.Value, g.RatingBefore))
             .ToList();
 
     public int[] PlacementDistribution(string mode = "Battlegrounds")

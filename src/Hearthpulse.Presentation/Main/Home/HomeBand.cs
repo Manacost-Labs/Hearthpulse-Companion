@@ -45,7 +45,8 @@ public sealed record HomeBand(HomeFigure? Main, string Note, IReadOnlyList<doubl
         var value = now.Length > 0 ? now : rating.Count > 0 ? rating[^1].Rating.ToString("N0", CultureInfo.CurrentCulture) : string.Empty;
         if (value.Length > 0)
         {
-            var change = rating.Count >= 2 ? rating[^1].Rating - rating[0].Rating : 0;
+            // From the rating before the first game, as the Battlegrounds page counts it (BgSummary.NetRating)
+            var change = rating.Count >= 2 ? rating[^1].Rating - (rating[0].Before is > 0 and var before ? before : rating[0].Rating) : 0;
             return new HomeBand(
                 new HomeFigure(value, Loc.T(duos ? "Main.Home.Band.Duos" : "Main.Home.Band.Solo"),
                     rating.Count < 2 ? string.Empty

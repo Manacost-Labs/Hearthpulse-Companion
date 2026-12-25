@@ -67,7 +67,8 @@ public sealed partial class OverlayViewModel
                 rope,
                 TurnClockView.Format(view.Elapsed(now)),
                 rope ? Loc.F("Widgets.Turn.Rope", TurnClockView.Format(view.Remaining(now))) : Loc.F("Widgets.Turn.Of", TurnClockView.Format(TimeSpan.FromSeconds(view.LimitSeconds))),
-                averageText);
+                averageText,
+                rope ? TurnClockView.Format(view.Remaining(now)) : string.Empty);
         }
 
         var last = mine ? view.LocalLast : view.OpponentLast;

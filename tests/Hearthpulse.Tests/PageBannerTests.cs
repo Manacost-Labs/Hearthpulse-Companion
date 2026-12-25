@@ -495,7 +495,8 @@ public sealed class PageBannerTests
             Assert.Contains("PopupEdge", text, StringComparison.Ordinal);
         }
 
-        Assert.Contains("FindResource(\"PopupEdge\")", Read("src/Hearthpulse.App/DevRender.cs"), StringComparison.Ordinal);
+        // The counters' tooltip is a token plate without an edge; its render is dressed the same.
+        Assert.Contains("FindResource(\"TierPlate\")", Read("src/Hearthpulse.App/DevRender.cs"), StringComparison.Ordinal);
     }
 
     /// <summary>The right edge of the text column and the left edge of the art box, in the banner's coordinates.</summary>

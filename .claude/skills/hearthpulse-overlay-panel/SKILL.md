@@ -6,10 +6,10 @@ description: Use when adding or changing an in-game overlay panel in Hearthpulse
 # Adding or changing an overlay panel
 
 The overlay is a transparent, click-through window over the game. Every panel is a `MovablePanel` the player can
-drag, resize and reset in layout mode. Both UIs have the same panels with the same Ids. There are 32:
+drag, resize and reset in layout mode. Both UIs have the same panels with the same Ids. There are 34:
 `deck`, `opponent`, `opponent-archetype`, `ladder-session`, `turn-timer-opponent`, `turn-timer`, `opponent-hand-fan`,
-`deck-count`, `opponent-deck-count`, `opponent-hand-count`, `secrets`, `graveyard`, `opponent-deck`, `counters`, `bg-counters`, `card-pool`, `card-pool-browser`, `mulligan-bars`,
-`mulligan-summary`, `bg-hub`, `bg-lobby`, `hero-row`, `trinket-row`, `tavern-row`, `odds`, `choice-row`, `lobby-popup`,
+`deck-count`, `opponent-deck-count`, `opponent-hand-count`, `secrets`, `graveyard`, `opponent-deck`, `counters`, `counters-opponent`, `bg-counters`, `card-pool`, `card-pool-browser`, `mulligan-bars`,
+`mulligan-summary`, `bg-hub`, `bg-turn`, `bg-lobby`, `hero-row`, `trinket-row`, `tavern-row`, `odds`, `choice-row`, `lobby-popup`,
 `arena-picks`, `arena-draft`, `session`, `lobby`, `toast`. The two surface files are authoritative; compare their
 `MovablePanel` Id sets after a change.
 Arena draft panels show in the `DRAFT` scene, outside games (`docs/arena-draft.md`).
@@ -93,9 +93,18 @@ while the cross-platform test project continues to reference Avalonia UI.
   just the XAML `HorizontalAlignment` / `VerticalAlignment` / `Margin` in those units - anchor to the edge you mean
   (`Right` + `Bottom` for things near End Turn) so wide and narrow screens work.
 - Keep game UI clear: the hero portraits, hand, End Turn button, Discover cards and the BG tavern row. Panels of
-  different modes may share a spot, panels of the same mode may not. Battlegrounds: the tab strip `bg-hub` is flush
-  with the top edge at the right (its panels drop under it), the lobby panel `bg-lobby` sits left of the leaderboard
-  (`LeaderboardGeometry.Left`, a `GameSpot`, folded by default where there is no room: `LobbyFoldsByDefault`).
+  different modes may share a spot, panels of the same mode may not. Battlegrounds: the buttons `bg-hub`
+  stand at the top right, the open tab's panel under them (the Library's size: `LibraryLayout`, beside the table or, on 4:3,
+  down to End Turn); the turn and the tribes `bg-turn` at the table's top left corner, its token opens the lobby's details
+  `bg-lobby` at the left edge.
+- A default spot that belongs to the game's table, not to the screen's edge: `GameSpot="True"` (keeps its place at any
+  overlay scale) with `OnTable="True"` (the left margin on 16:9 follows the table to other screens, `PanelLayout.TableLeft`)
+  or `TableCorner="True"` (the counters, `PanelLayout.CornerLeft`). `EndsAbove="<Id>"` ends a `FitsHeight` panel above
+  another one; `PlaceholderMargin` moves only the layout-mode placeholder off its neighbours.
+- A token (a 52 circle with a 36 capsule on `TierPlate`, number 22 in `TierPlateText`): `CounterTokens`, `BgTurnPanel`,
+  `SessionPanel`; scale its root by `MedalZoom`.
+- A card preview opens beside the whole panel; where only a part of it is open (the Library under its buttons) mark that
+  part `c:CardPreview.Anchor="True"`.
 - The player's moves are saved in `AppSettings.Panels` (`Dictionary<string, PanelPlacement>`: `X`, `Y` as fractions
   of the surface, `Scale` 0.6-1.6) keyed by `Id`. **Never rename an Id** - there is no migration; saved placements
   would be lost.
@@ -131,6 +140,16 @@ while the cross-platform test project continues to reference Avalonia UI.
   `AppSettings.OverlayMoveTipShown`), hidden by the toast timer.
 - `MovablePanel.KeepOnScreen` pulls a saved panel back onto the surface using its measured content size; a panel
   that grows while shown (lists, tooltips) should be checked at the bottom/right edge in layout mode.
+
+## Tokens and sheets (`OverlayLook.xaml` / `OverlayLook.axaml`, `docs/ui-decisions.md`)
+
+A panel that states one number is a token: a 52 ring with a glyph and a 36 capsule (WPF `OverlayTokenButton`, or
+`OverlayToken` on a `ContentControl`; glyph in `Tag`, `TokenNumber` / `TokenNote`; Avalonia the classes of the same roles), scaled by
+`MedalZoom`. Its details open under it on a click: `Command="{Binding ToggleDetails}"` with the panel's Id, an `XOpen`
+property in `OverlayViewModel.Details.cs`, the choice kept in `AppSettings.OpenDetails` (closed by default). The sheet is
+`OverlaySheet` / `overlayCard sheet` with an opaque `Surface` background, since it opens over other panels. What the token
+leaves out goes to its tooltip and `AutomationProperties.Name`. A new glyph needs `python -B tools/fonts/subset_icons.py`,
+or the ring stays empty. `PlaceholderMargin` is added to `Margin`: it moves only the layout-mode label.
 
 ## Click-through
 

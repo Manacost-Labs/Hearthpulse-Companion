@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
-    <!-- "bg-lobby" (task 2026-12-04, after HSReplay): left of the game's leaderboard, its title is the fold button over
+    <!-- "bg-lobby": the lobby's details, opened from the turn's token ("bg-turn") and closed there or by the title, over
          four title bands; the body scrolls where the overlay holds the panel to the screen (FitsHeight). Same tree as the
          Avalonia BgLobbyPanel.axaml. -->
     <UserControl.Resources>
@@ -26,16 +26,16 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border x:Name="LobbyCard" Style="{StaticResource OverlayCardSolid}" Width="220" o:OverlayHit.Interactive="True">
+    <Border x:Name="LobbyCard" Style="{StaticResource OverlaySheet}" Width="220" o:OverlayHit.Interactive="True">
         <DockPanel>
-            <!-- The title is the fold button: the chevron says which way it goes -->
+            <!-- The title is the close button -->
             <Button x:Name="LobbyToggle" DockPanel.Dock="Top" Command="{Binding ToggleLobby}" Cursor="Hand" Focusable="False"
                     ToolTip="{Binding LobbyToggleTip}" AutomationProperties.Name="{Binding LobbyToggleTip}">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Head" Height="32" Padding="12,0,8,0" Background="Transparent">
                             <DockPanel>
-                                <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Text="{Binding LobbyToggleGlyph}" Style="{StaticResource Icon}"
+                                <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Text="&#xF0156;" Style="{StaticResource Icon}"
                                            FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
                                 <TextBlock Text="{i:Loc Overlay.BgLobby.Title}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold" Foreground="{StaticResource Text}"
                                            VerticalAlignment="Center" />
@@ -50,7 +50,7 @@
                 </Button.Template>
             </Button>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding LobbyCollapsed, Converter={StaticResource Vis}, ConverterParameter=!}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="0,0,0,8">
                     <!-- Only with the opponents' MMR setting on (docs/bg-opponent-mmr.md); the source in the band's tooltip -->
                     <StackPanel Margin="0,0,0,8" Visibility="{Binding ShowLobbyRatings, Converter={StaticResource Vis}}">

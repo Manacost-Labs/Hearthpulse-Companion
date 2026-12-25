@@ -129,6 +129,14 @@ public sealed partial class OverlayViewModel
 
     public string ArenaAverage { get => _arenaAverage; private set => Set(ref _arenaAverage, value); }
 
+    /// <summary>The token's number: the deck's average score, or "0/30" before the first card.</summary>
+    public string ArenaNumber => ArenaHasPicks ? ArenaAverage : ArenaDraftPicks;
+
+    /// <summary>"Mage · 12/30 · average deck score 32.4": the token in words.</summary>
+    public string ArenaSpoken => ArenaHasPicks
+        ? $"{ArenaDraftTitle} · {ArenaDraftPicks} · {Loc.T("Arena.Panel.Average")} {ArenaAverage}"
+        : $"{ArenaDraftTitle} · {ArenaDraftPicks}";
+
     /// <summary>At least one card is picked: the average and the curve are shown.</summary>
     public bool ArenaHasPicks { get => _arenaHasPicks; private set => Set(ref _arenaHasPicks, value); }
 
@@ -224,6 +232,8 @@ public sealed partial class OverlayViewModel
         ArenaAverage = draft.Score.Average?.ToString("0.0", culture) ?? "—";
         ArenaHasPicks = draft.Picks > 0;
         ArenaAverageTier = draft.Score.Tier ?? string.Empty;
+        Raise(nameof(ArenaNumber));
+        Raise(nameof(ArenaSpoken));
         var most = Math.Max(1, draft.Score.Curve.Max());
         var offeredCosts = draft.Phase == ArenaDraftPhase.Cards
             ? draft.Options.Where(o => o.Cost is not null).Select(o => ArenaDraft.Bucket(o.Cost!.Value)).ToHashSet()

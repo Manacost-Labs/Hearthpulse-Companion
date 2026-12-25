@@ -97,8 +97,8 @@ public sealed class OverlayMoveResizeTests
         var frame = (Border)VisualTreeHelper.GetParent(VisualTreeHelper.GetParent(chip));
         Assert.Equal("Chip", frame.Name);
         Assert.Equal(new Thickness(0), frame.Padding);
-        Assert.Equal(frame.ActualWidth - 2, chip.ActualWidth, 1);
-        Assert.Equal(frame.ActualHeight - 2, chip.ActualHeight, 1);
+        Assert.Equal(frame.ActualWidth, chip.ActualWidth, 1);
+        Assert.Equal(frame.ActualHeight, chip.ActualHeight, 1);
         var tip = (ToolTip)frame.ToolTip;
         var tipTexts = LogicalTreeHelper.GetChildren(tip.ContentTemplate.LoadContent()).OfType<TextBlock>();
         Assert.Equal(["Title", "Description"], tipTexts.Select(t => BindingOperations.GetBinding(t, TextBlock.TextProperty)?.Path.Path));

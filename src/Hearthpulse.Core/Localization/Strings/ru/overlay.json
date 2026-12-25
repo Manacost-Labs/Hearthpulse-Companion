@@ -8,6 +8,7 @@
   "Overlay.Panel.Deck": "Ваша колода",
   "Overlay.Panel.OpponentHand": "Рука соперника",
   "Overlay.Panel.Counters": "Счётчики",
+  "Overlay.Panel.OpponentCounters": "Счётчики соперника",
   "Overlay.Panel.BgCounters": "Счётчики Полей сражений",
   "Overlay.Panel.CardPool": "Пул карт",
   "Overlay.Panel.CardPoolBrowser": "Пул карт: все варианты",
@@ -74,13 +75,11 @@
   "Overlay.Class.Warrior": "Воин",
   "Overlay.Class.Neutral": "Нейтральный",
 
-  "Overlay.Counters.You": "Вы",
   "Overlay.Counter.Goal": "Цель",
   "Overlay.Counter.Counted": "Учтено",
   "Overlay.Counter.NeededFor": "Нужно для",
   "Overlay.Counter.More": "и ещё {0}",
   "Overlay.Counter.HideTip": "Скрыть счётчик (вернуть: Настройки → Счётчики)",
-  "Overlay.BgCounter.HideTip": "Скрыть счётчик (вернуть: Настройки → Счётчики)",
   "Overlay.Counter.HideName": "Скрыть счётчик",
 
   "Overlay.Bar.ReadingLobby": "Лобби считывается…",
@@ -199,9 +198,12 @@
   "Overlay.Lobby.Next": "Следующий",
   "Overlay.Lobby.Out": "Выбыл",
 
+  "Overlay.Details.Open": "Щёлкните, чтобы открыть подробности",
+  "Overlay.Details.Close": "Щёлкните, чтобы закрыть подробности",
   "Overlay.BgLobby.Title": "Лобби",
-  "Overlay.BgLobby.Collapse": "Свернуть лобби",
-  "Overlay.BgLobby.Expand": "Развернуть лобби",
+  "Overlay.BgLobby.Collapse": "Закрыть сведения о лобби",
+  "Overlay.BgLobby.Expand": "Показать рейтинги, расы и последние игры",
+  "Overlay.Panel.BgTurn": "Ход и расы лобби",
 
   "Overlay.Toast.Place": "{0} место",
   "Overlay.Toast.Victory": "Победа",

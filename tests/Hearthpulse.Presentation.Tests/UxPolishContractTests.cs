@@ -109,17 +109,15 @@ public sealed partial class UxPolishContractTests
     });
 
     [Fact]
-    public void Counter_cross_has_its_own_column_and_leaves_the_art_to_open_the_cards() => Sta(() =>
+    public void Counter_cross_sits_on_the_capsules_corner_and_leaves_the_art_to_open_the_card() => Sta(() =>
     {
         var window = OpenOverlay(new WpfOverlay());
-        var row = (FrameworkElement)((DataTemplate)window.FindResource("CounterTemplate")).LoadContent();
-        var grid = Logical<Grid>(row).First(g => g.ColumnDefinitions.Count > 0);
-        var hide = Logical<Button>(grid).Single(b => b.Name == "HideButton");
-        Assert.Equal(3, Grid.GetColumn(hide));
-        Assert.True(grid.ColumnDefinitions[3].Width.Value >= 20);
-        // The art stays alone in the first column: a click there opens the counter's cards.
-        Assert.Equal(20, grid.ColumnDefinitions[0].Width.Value);
-        Assert.All(grid.Children.OfType<FrameworkElement>().Where(c => Grid.GetColumn(c) == 0), c => Assert.IsNotType<Button>(c));
+        var tokens = (Hearthpulse.App.Overlay.CounterTokens)window.FindName("CountersCard");
+        var token = (FrameworkElement)((DataTemplate)tokens.FindResource("CounterTokenTemplate")).LoadContent();
+        var hide = Logical<Button>(token).Single(b => b.Name == "HideButton");
+        Assert.Equal((HorizontalAlignment.Right, VerticalAlignment.Top), (hide.HorizontalAlignment, hide.VerticalAlignment));
+        // The narrowest token (one digit) is over 80 wide: the cross on its right corner stays clear of the art, 52 wide.
+        Assert.Equal(18, hide.Width);
         window.Close();
     });
 

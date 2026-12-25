@@ -53,7 +53,7 @@ public sealed partial class LocBindingTests
                 .Where(c => c.Classes.Contains("sectionBand") && c.IsEffectivelyVisible).Select(c => (string)c.Content!).ToList();
             Assert.Equal(["Leaderboard ratings", "Minion types", "MMR", "Latest games"], Bands());
             var toggle = panel.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "LobbyToggle");
-            Assert.Equal("Fold the lobby", Avalonia.Automation.AutomationProperties.GetName(toggle));
+            Assert.Equal("Close the lobby details", Avalonia.Automation.AutomationProperties.GetName(toggle));
             // Two tribes seen in the tavern (dashed rims), none ruled out yet, and the note that says so.
             Assert.Equal(2, panel.GetVisualDescendants().OfType<TribeMedallion>().Count(m => m.IsEffectivelyVisible));
             var texts = panel.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToList();
@@ -69,10 +69,9 @@ public sealed partial class LocBindingTests
             Assert.Contains(Loc.T("Overlay.BgHub.RatingsOff"), panel.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text));
             Assert.True(panel.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "TurnOnRatings").IsEffectivelyVisible);
 
-            model.ToggleLobby.Execute(null);
+            toggle.Command!.Execute(null);
             Dispatcher.UIThread.RunJobs();
-            Assert.Empty(Bands());
-            Assert.Equal("Open the lobby", Avalonia.Automation.AutomationProperties.GetName(toggle));
+            Assert.False(model.ShowBgLobby);
         }
         finally
         {

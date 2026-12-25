@@ -21,7 +21,7 @@
                         <Image i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
                         <Rectangle Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
                         <Border Classes="countBadge" Grid.Column="1" Margin="4,0,4,0" IsVisible="{Binding CountText, Converter={StaticResource Truthy}}">
-                            <TextBlock Text="{Binding CountText}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                            <TextBlock Text="{Binding CountText}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource TierPlateText}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <DockPanel Margin="1,0,4,0">
@@ -60,10 +60,10 @@
 
     <!-- Not interactive but for its "All cards" button: clicks reach the board and the Discover options under it; the host
          passes the pointer. Its opacity (set in code) carries the short fade-in when it first appears. -->
-    <Border x:Name="Card" Classes="overlayCard solid" Width="300">
+    <Border x:Name="Card" Classes="overlayCard solid sheet" Width="300">
         <StackPanel>
             <!-- ===== Header: the card's name, then the pool's size and classes (or the Excavate tier) ===== -->
-            <Border Classes="overlayHeader">
+            <Border Classes="overlayHeader sheetHeader">
                 <StackPanel>
                     <TextBlock Text="{Binding CardPoolTitle}" Classes="headerTitle" TextWrapping="Wrap" MaxLines="2" />
                     <TextBlock Text="{Binding CardPoolNote}" Classes="headerNote" TextWrapping="Wrap" MaxLines="2"
@@ -104,7 +104,7 @@
                                     <Border Height="6" CornerRadius="3" Background="{StaticResource Hover}" VerticalAlignment="Center">
                                         <Border Width="{Binding FillWidth}" HorizontalAlignment="Left" CornerRadius="3" Background="{StaticResource PoolMechanicFill}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="{Binding PickText}" FontFamily="{StaticResource DisplayFont}" FontSize="10.5" FontWeight="SemiBold"
+                                    <TextBlock Grid.Column="1" Text="{Binding PickText}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
                                                HorizontalAlignment="Right" VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="2" Text="{Binding WinText}" FontSize="9.5" Foreground="{StaticResource Muted}"
                                                HorizontalAlignment="Right" VerticalAlignment="Center" />

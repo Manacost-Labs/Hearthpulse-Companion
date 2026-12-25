@@ -13,14 +13,12 @@ namespace Hearthpulse.App.Overlay;
 namespace Hearthpulse.UI.Overlay;
 #endif
 
-/// <summary>Battlegrounds counters: a compact row of chips (Blood Gem, Tavern spells, Eternal Knight...).</summary>
+/// <summary>Battlegrounds counters: tokens in the table's bottom left corner (Blood Gem, Tavern spells, Eternal Knight...).</summary>
 public sealed partial class OverlayViewModel
 {
     private bool _showBgCounters;
     private IReadOnlyList<CounterChip> _bgCounters = [];
     private string? _expandedBgCounter;
-    private string _bgCounterDetailTitle = string.Empty;
-    private IReadOnlyList<string> _bgCounterDetails = [];
     private CounterChip? _bgCounterOpen;
     private RelayCommand? _toggleBgCounter;
     private RelayCommand? _hideBgCounter;
@@ -31,23 +29,17 @@ public sealed partial class OverlayViewModel
 
     public IReadOnlyList<CounterChip> BgCounters { get => _bgCounters; private set => Set(ref _bgCounters, value); }
 
-    /// <summary>Title of the chip the player clicked, shown above its details under the row.</summary>
-    public string BgCounterDetailTitle { get => _bgCounterDetailTitle; private set => Set(ref _bgCounterDetailTitle, value); }
-
-    /// <summary>What the clicked chip counted (empty when no chip is open).</summary>
-    public IReadOnlyList<string> BgCounterDetails { get => _bgCounterDetails; private set => Set(ref _bgCounterDetails, value); }
-
-    /// <summary>The chip opened by a click, for its cards under the row; null when none is open.</summary>
+    /// <summary>The counter opened by a click, for the card over the tokens; null when none is open.</summary>
     public CounterChip? BgCounterOpen { get => _bgCounterOpen; private set => Set(ref _bgCounterOpen, value); }
 
-    /// <summary>Click a chip: show or hide its details under the row.</summary>
+    /// <summary>Click a counter: show or hide what it counted on the card over the tokens.</summary>
     public RelayCommand ToggleBgCounter => _toggleBgCounter ??= new RelayCommand(p =>
     {
         _expandedBgCounter = p is string id && id != _expandedBgCounter ? id : null;
         RebuildBgCounters();
     });
 
-    /// <summary>The cross on a chip: its mode becomes Off (Settings, Counters and mulligan brings it back).</summary>
+    /// <summary>The cross on a counter: its mode becomes Off (Settings, Counters and mulligan brings it back).</summary>
     public RelayCommand HideBgCounter => _hideBgCounter ??= new RelayCommand(p =>
     {
         if (p is string id)
@@ -80,11 +72,8 @@ public sealed partial class OverlayViewModel
             _ => false,
         }).ToList();
 
-        var open = shown.FirstOrDefault(c => c.Id == _expandedBgCounter);
-        BgCounters = CounterChip.WithTitles(shown.Select(c => CounterChip.From(c, c == open)).ToList());
+        BgCounters = CounterChip.WithTitles(shown.Select(c => CounterChip.From(c, c.Id == _expandedBgCounter)).ToList());
         BgCounterOpen = BgCounters.FirstOrDefault(c => c.Expanded);
-        BgCounterDetailTitle = open?.Title ?? string.Empty;
-        BgCounterDetails = open is null ? [] : [open.Description, .. open.Details];
         ShowBgCounters = BgCounters.Count > 0;
     }
 }

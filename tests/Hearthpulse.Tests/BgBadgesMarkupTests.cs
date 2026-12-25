@@ -46,7 +46,7 @@ public sealed class BgBadgesMarkupTests
         var elements = XDocument.Load(Path.Combine(RepoFiles.Root, file)).Root!.Descendants().ToList();
         var shield = Assert.Single(elements, e => e.Name.LocalName == "BgIcon");
         Assert.Equal("{Binding Tier}", (string?)shield.Attribute("Tier"));
-        Assert.Equal("31", (string?)shield.Attribute("Size"));
+        Assert.Equal("33", (string?)shield.Attribute("Size"));
         var medallion = Assert.Single(elements, e => e.Name.LocalName == "TribeMedallion");
         Assert.Equal("{Binding TribeKey}", (string?)medallion.Attribute("Tribe"));
         Assert.Equal("28", (string?)medallion.Attribute("Size"));

@@ -97,15 +97,15 @@
         </Style>
     </UserControl.Styles>
 
-    <Border x:Name="OddsCard" Classes="overlayCard solid" Classes.lethal="{Binding LethalDanger}" Padding="12,8" MinWidth="320" MaxWidth="420" HorizontalAlignment="Left">
+    <Border x:Name="OddsCard" Background="{StaticResource TierPlate}" CornerRadius="16" Padding="14,9" MinWidth="320" MaxWidth="420" HorizontalAlignment="Left">
         <StackPanel>
-            <!-- While the fight can kill the player: a 2 px red bar along the top (the card keeps its quiet line; the result's colour
-                 stays on the numbers). Its margins cancel its own height, so the card is no taller. -->
-            <Border x:Name="LethalBar" Height="2" Margin="-12,-8,-12,6" Background="{StaticResource Negative}" IsVisible="{Binding LethalDanger}" />
+            <!-- While the fight can kill the player: a 2 px red bar along the top, between the plate's round corners (the result's
+                 colour stays on the numbers). Its margins cancel its own height, so the plate is no taller. -->
+            <Border x:Name="LethalBar" Height="2" Margin="2,-9,2,7" Background="{StaticResource Negative}" IsVisible="{Binding LethalDanger}" />
             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                 <TextBlock x:Name="WinPct" Text="{Binding OddsWin}" Classes="pct" Foreground="{StaticResource Positive}" />
-                <!-- The share bar (Graphite: 8 high, square ends): win, tie, loss, a gap between shares that are there -->
-                <Border Grid.Column="1" Height="8" ClipToBounds="True" Margin="12,0" VerticalAlignment="Center" Background="{StaticResource Surface3}">
+                <!-- The share bar (8 high, round ends): win, tie, loss, a gap between shares that are there -->
+                <Border Grid.Column="1" Height="8" CornerRadius="4" ClipToBounds="True" Margin="12,0" VerticalAlignment="Center" Background="{StaticResource Surface3}">
                     <Panel>
                         <Grid x:Name="Shares" RenderTransformOrigin="0%,50%" o:OddsPanel.Fight="{Binding OddsFight}">
                             <Grid.RenderTransform>

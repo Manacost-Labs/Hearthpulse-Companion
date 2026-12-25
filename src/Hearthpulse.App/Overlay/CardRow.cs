@@ -213,7 +213,7 @@ public sealed class CardRow : FrameworkElement
         fill.Freeze();
         if (bare)
         {
-            dc.PushOpacity(row.Gone ? 0.5 : 1);
+            dc.PushOpacity(row.Gone ? 0.5 : row.Guess ? CardRowLayout.GuessArt : 1);
             dc.PushOpacityMask(ArtMask);
             dc.DrawRectangle(fill, null, box);
             dc.Pop();
@@ -221,7 +221,7 @@ public sealed class CardRow : FrameworkElement
             return;
         }
 
-        dc.PushOpacity(row.Gone ? 0.22 : 1);
+        dc.PushOpacity(row.Gone ? 0.22 : row.Guess ? CardRowLayout.GuessArt : 1);
         dc.DrawRectangle(fill, null, box);
         dc.Pop();
         // A hair wider than the art, so no line of it shows at its left edge

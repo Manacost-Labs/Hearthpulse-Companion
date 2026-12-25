@@ -16,33 +16,19 @@ namespace Hearthpulse.UI.Overlay;
 #endif
 
 /// <summary>
-/// The Battlegrounds lobby panel left of the game's leaderboard ("bg-lobby", task 2026-12-04 after HSReplay): leaderboard
-/// ratings under the opponents' MMR setting, the lobby's tribes and the season's missing ones, the session's MMR and the
-/// latest games, each under a title band. It folds to its title, by default where the screen has no room left of the
-/// leaderboard; the player's choice is kept in <see cref="AppSettings.BgLobbyCollapsed"/>. Everything is rebuilt only
-/// when its inputs change.
+/// The Battlegrounds turn and the lobby's tribes at the table's top left corner ("bg-turn"), and the lobby's details, which
+/// a click on the turn's token opens ("bg-lobby"): leaderboard ratings under the opponents' MMR setting, the tribes with
+/// the season's missing ones, the session's MMR and the latest games, each under a title band. The details are closed until
+/// the player opens them (<see cref="AppSettings.BgLobbyCollapsed"/>). Everything is rebuilt only when its inputs change.
 /// </summary>
 public sealed partial class OverlayViewModel
 {
     /// <summary>How many of the latest games the panel lists.</summary>
     internal const int LobbyGameCount = 5;
 
-    /// <summary>The panel's default left and top margins in the overlay files, in units of a 1080-high screen (it is a GameSpot).</summary>
-    public const double LobbySpotLeft = 8;
-    public const double LobbySpotTop = 24;
-
-    /// <summary>The panel's width in the panel files, in overlay units.</summary>
-    public const double LobbyWidth = 220;
-
-    /// <summary>
-    /// The open panel's height with every block full (eight ratings, two rows of tribes, MMR, five games) and the room
-    /// the counters' row keeps under the leaderboard, in overlay units: the open panel should end above it.
-    /// </summary>
-    public const double LobbyOpenHeight = 620;
-    public const double LobbyBottomRoom = 100;
-
+    private bool _showBgTurn;
     private bool _showBgLobby;
-    private bool _lobbyCollapsed;
+    private bool _lobbyCollapsed = true;
     private string _lobbyToggleTip = string.Empty;
     private string _lobbyWaitText = string.Empty;
     private AppSettings? _lobbySettings;
@@ -65,13 +51,13 @@ public sealed partial class OverlayViewModel
     private IReadOnlyList<LobbyGame> _lobbyGames = [];
     private RelayCommand? _toggleLobby;
 
-    /// <summary>The panel shows: a Battlegrounds game past the hero pick, with its setting on.</summary>
+    /// <summary>The turn and the tribes show: a Battlegrounds game past the hero pick, with the lobby panel's setting on.</summary>
+    public bool ShowBgTurn { get => _showBgTurn; private set => Set(ref _showBgTurn, value); }
+
+    /// <summary>The lobby's details show: the turn's token does, and the player opened them.</summary>
     public bool ShowBgLobby { get => _showBgLobby; private set => Set(ref _showBgLobby, value); }
 
-    /// <summary>
-    /// Only the title shows: the player's last choice (<see cref="AppSettings.BgLobbyCollapsed"/>), else folded where the
-    /// open panel would lie on the leaderboard (<see cref="LobbyFoldsByDefault"/>).
-    /// </summary>
+    /// <summary>The details are closed: the player's last choice (<see cref="AppSettings.BgLobbyCollapsed"/>), closed until there is one.</summary>
     public bool LobbyCollapsed
     {
         get => _lobbyCollapsed;
@@ -79,19 +65,16 @@ public sealed partial class OverlayViewModel
         {
             if (Set(ref _lobbyCollapsed, value))
             {
-                Raise(nameof(LobbyToggleGlyph));
+                ShowBgLobby = ShowBgTurn && !value;
                 LobbyToggleTip = Loc.T(value ? "Overlay.BgLobby.Expand" : "Overlay.BgLobby.Collapse");
             }
         }
     }
 
-    /// <summary>The chevron: down to open the folded panel, up to fold it.</summary>
-    public string LobbyToggleGlyph => LobbyCollapsed ? "\U000F0140" : "\U000F0143";
-
-    /// <summary>The chevron's tip and name in the current language.</summary>
+    /// <summary>What a click on the turn's token or the details' cross does, in the current language.</summary>
     public string LobbyToggleTip { get => _lobbyToggleTip; private set => Set(ref _lobbyToggleTip, value); }
 
-    /// <summary>Folds the panel to its title, or opens it again; the choice is kept in the settings.</summary>
+    /// <summary>Opens the lobby's details or closes them; the choice is kept in the settings.</summary>
     public RelayCommand ToggleLobby => _toggleLobby ??= new RelayCommand(_ =>
     {
         LobbyCollapsed = !LobbyCollapsed;
@@ -169,16 +152,6 @@ public sealed partial class OverlayViewModel
     public IReadOnlyList<LobbyGame> LobbyGames { get => _lobbyGames; private set => Set(ref _lobbyGames, value); }
 
     /// <summary>
-    /// The open panel would lie on the leaderboard (left of it are (width - 4/3 height) / 2 units: none on 4:3, too few on
-    /// 16:10) or reach the counters under it (an overlay scale above about 1.47). The surface is in overlay units, 1080 /
-    /// overlay scale high; unknown (0), the panel stays open.
-    /// </summary>
-    public static bool LobbyFoldsByDefault(double surfaceWidth, double surfaceHeight) =>
-        surfaceWidth > 0 && surfaceHeight > 0
-        && (LeaderboardGeometry.Left(surfaceWidth, surfaceHeight) < (LobbySpotLeft * surfaceHeight / 1080) + LobbyWidth
-            || surfaceHeight < (LobbySpotTop * surfaceHeight / 1080) + LobbyOpenHeight + LobbyBottomRoom);
-
-    /// <summary>
     /// The player's latest Battlegrounds games from the history, newest first: the hosts read them off the UI thread at
     /// start and after the history changes. Only <see cref="GameRecord.Mode"/>, hero, place and ratings are used.
     /// </summary>
@@ -189,13 +162,14 @@ public sealed partial class OverlayViewModel
         RebuildLobbyGames(_bg?.IsDuos ?? false);
     }
 
-    /// <summary>Every snapshot: whether the panel shows, its fold, and its four blocks.</summary>
+    /// <summary>Every snapshot: whether the turn's token and the details show, and the details' four blocks.</summary>
     private void UpdateBgLobby(BattlegroundsView? view, LiveSnapshot snapshot, AppSettings settings)
     {
         _lobbySettings = settings;
-        FoldLobbyByDefault();
+        LobbyCollapsed = settings.BgLobbyCollapsed ?? true;
         LobbyToggleTip = Loc.T(LobbyCollapsed ? "Overlay.BgLobby.Expand" : "Overlay.BgLobby.Collapse");
-        ShowBgLobby = PastHeroPick(view) && settings.ShowBgLobbyPanel;
+        ShowBgTurn = PastHeroPick(view) && settings.ShowBgLobbyPanel;
+        ShowBgLobby = ShowBgTurn && !LobbyCollapsed;
         LobbyWaitText = Loc.T(!GameMemorySupported ? "Overlay.Bar.LobbyUnsupported" : settings.ReadGameMemory ? "Overlay.Bar.ReadingLobby" : "Overlay.Bar.LobbyReadingOff");
         if (view is null)
         {
@@ -206,15 +180,6 @@ public sealed partial class OverlayViewModel
         UpdateLobbyTribes(view);
         UpdateLobbyMmr(view, snapshot);
         RebuildLobbyGames(view.IsDuos);
-    }
-
-    /// <summary>Without the player's choice the panel folds where it would lie on the leaderboard; on each update and resize.</summary>
-    private void FoldLobbyByDefault()
-    {
-        if (_lobbySettings is { } settings)
-        {
-            LobbyCollapsed = settings.BgLobbyCollapsed ?? LobbyFoldsByDefault(_surfaceWidth, _surfaceHeight);
-        }
     }
 
     /// <summary>

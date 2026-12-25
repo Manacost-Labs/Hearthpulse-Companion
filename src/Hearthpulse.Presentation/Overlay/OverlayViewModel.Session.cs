@@ -20,6 +20,8 @@ public sealed partial class OverlayViewModel
     private int _sessionDeltaValue;
     private bool _sessionRated;
     private string _sessionOffReason = string.Empty;
+    private string _sessionNow = "—";
+    private string _sessionTip = string.Empty;
 
     /// <summary>
     /// Whether this system can read the game client at all (Windows and Linux, <see cref="HearthstoneMemory.IsSupported"/>): without
@@ -40,6 +42,12 @@ public sealed partial class OverlayViewModel
     /// </summary>
     public string SessionOffReason { get => _sessionOffReason; private set => Set(ref _sessionOffReason, value); }
 
+    /// <summary>The rating now, alone, on the token; <see cref="SessionRating"/> has the session's start before it.</summary>
+    public string SessionNow { get => _sessionNow; private set => Set(ref _sessionNow, value); }
+
+    /// <summary>The token's words: "MMR 6,751 → 6,779", or why there is no rating.</summary>
+    public string SessionTip { get => _sessionTip; private set => Set(ref _sessionTip, value); }
+
     private void UpdateSession(BattlegroundsView view, LiveSnapshot snapshot)
     {
         var session = snapshot.Session;
@@ -52,11 +60,8 @@ public sealed partial class OverlayViewModel
         var start = view.IsDuos ? null : session.StartRating;
         var delta = start is { } s && now > 0 ? now - s : 0;
         _sessionRated = now > 0;
-        SessionRating = now <= 0
-            ? "—"
-            : delta != 0
-                ? $"{start!.Value.ToString("N0", CultureInfo.CurrentCulture)} → {now.ToString("N0", CultureInfo.CurrentCulture)}"
-                : now.ToString("N0", CultureInfo.CurrentCulture);
+        SessionNow = now <= 0 ? "—" : now.ToString("N0", CultureInfo.CurrentCulture);
+        SessionRating = delta != 0 ? $"{start!.Value.ToString("N0", CultureInfo.CurrentCulture)} → {SessionNow}" : SessionNow;
         SessionDeltaValue = delta;
         SessionDelta = delta > 0 ? $"+{delta}" : delta < 0 ? $"−{-delta}" : string.Empty;
 

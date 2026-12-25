@@ -10,15 +10,16 @@ namespace Hearthpulse.App.Overlay;
 namespace Hearthpulse.UI.Overlay;
 #endif
 
-/// <summary>One row of the "Likely deck" panel: "2", "1/2", "★" or nothing; <see cref="Done"/> dims it (all played).</summary>
-public sealed record LikelyDeckTile(string CardId, string Name, int Cost, string Rarity, string Mark, bool Done) : ICardRow
+/// <summary>One row of the "Likely deck" panel: "2", "1/2", "★" or nothing.</summary>
+/// <param name="Seen">The opponent showed a copy; a card it has not shown is only likely there.</param>
+public sealed record LikelyDeckTile(string CardId, string Name, int Cost, string Rarity, string Mark, bool Seen) : ICardRow
 {
     // The star of a legendary and the 2 of an untouched pair are the row's own to draw: each look writes them its way.
     int ICardRow.Copies => int.TryParse(Mark.TrimStart('×'), NumberStyles.None, CultureInfo.CurrentCulture, out var copies) ? copies : 1;
 
     string ICardRow.Mark => Mark.Contains('/', StringComparison.Ordinal) ? Mark : string.Empty;
 
-    bool ICardRow.Gone => Done;
+    bool ICardRow.Guess => !Seen;
 }
 
 /// <summary>
@@ -30,11 +31,11 @@ public sealed partial class OverlayViewModel
     /// <summary>The most rows "Not in the list" shows; the rest is "+N more".</summary>
     internal const int LikelyOffListRows = 4;
 
-    /// <summary>The panel's height at overlay scale 1 (its default spot starts at 76 and ends above End Turn).</summary>
-    internal const double LikelyDeckHeight = 384;
+    /// <summary>The panel's height at overlay scale 1 (its default spot starts at 76 and ends above the turn timer).</summary>
+    internal const double LikelyDeckHeight = 332;
 
-    /// <summary>End Turn's top in 1080 screen units, and the default spot's top margin in overlay units.</summary>
-    private const double EndTurnTop = 466;
+    /// <summary>The top of the opponent's turn timer over End Turn in 1080 screen units, and the default spot's top margin in overlay units.</summary>
+    private const double EndTurnTop = 414;
 
     private const double LikelyDeckTop = 76;
 
@@ -72,6 +73,12 @@ public sealed partial class OverlayViewModel
     /// <summary>"Hearthpulse data · Legend · 7 days": the meta page's rank and period.</summary>
     public string LikelyDeckSource { get => _likelyDeckSource; private set => Set(ref _likelyDeckSource, value); }
 
+    /// <summary>The chance's whole tooltip: <see cref="LikelyDeckNote"/>, <see cref="LikelyDeckSource"/> and why the rows are core cards.</summary>
+    public string LikelyDeckTip => string.Join(Environment.NewLine, new[] { LikelyDeckNote, LikelyDeckSource, LikelyDeckCoreNote }.Where(line => line.Length > 0));
+
+    /// <summary>The core cards' note has a panel to stand on in the list; the tiles and the capsules keep it in the tooltip.</summary>
+    public bool ShowLikelyDeckCoreNote => DeckAsList && LikelyDeckCoreNote.Length > 0;
+
     /// <summary>Set when the archetype has no lists and the rows are its core cards; else empty.</summary>
     public string LikelyDeckCoreNote { get => _likelyDeckCoreNote; private set => Set(ref _likelyDeckCoreNote, value); }
 
@@ -105,10 +112,12 @@ public sealed partial class OverlayViewModel
         LikelyDeckSource = deck is null ? string.Empty
             : Loc.F("OpponentDeck.Source", ConstructedMeta.Label(ConstructedMeta.Ranks, deck.Rank), ConstructedMeta.Label(ConstructedMeta.Periods, deck.Period));
         LikelyDeckCoreNote = deck is { CoreOnly: true } ? Loc.T("OpponentDeck.CoreOnly") : string.Empty;
-        LikelyDeckRows = deck?.Rows.Select(r => new LikelyDeckTile(r.CardId, r.Name, r.Cost, r.Rarity, Mark(r), r.AllPlayed)).ToList() ?? [];
+        Raise(nameof(LikelyDeckTip));
+        Raise(nameof(ShowLikelyDeckCoreNote));
+        LikelyDeckRows = deck?.Rows.Select(r => new LikelyDeckTile(r.CardId, r.Name, r.Cost, r.Rarity, Mark(r), r.Played > 0)).ToList() ?? [];
         LikelyDeckOffTitle = deck is { OffList.Count: > 0 } ? Loc.F("OpponentDeck.OffList", deck.OffList.Count.ToString(CultureInfo.CurrentCulture)) : string.Empty;
         LikelyDeckOffList = deck?.OffList.Take(LikelyOffListRows)
-            .Select(r => new LikelyDeckTile(r.CardId, r.Name, r.Cost, r.Rarity, r.Played > 1 ? "×" + r.Played.ToString(CultureInfo.CurrentCulture) : string.Empty, false))
+            .Select(r => new LikelyDeckTile(r.CardId, r.Name, r.Cost, r.Rarity, r.Played > 1 ? "×" + r.Played.ToString(CultureInfo.CurrentCulture) : string.Empty, true))
             .ToList() ?? [];
         LikelyDeckOffMore = deck is { OffList.Count: > LikelyOffListRows } ? Loc.F("OpponentDeck.More", deck.OffList.Count - LikelyOffListRows) : string.Empty;
 

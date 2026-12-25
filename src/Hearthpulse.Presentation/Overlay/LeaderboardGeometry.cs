@@ -14,7 +14,7 @@ namespace Hearthpulse.UI.Overlay;
 public static class LeaderboardGeometry
 {
     /// <summary>Gap between a tile's right edge and what the overlay draws beside it, in surface heights.</summary>
-    public const double Gap = 0.012;
+    public const double Gap = 0.004;
 
     /// <summary>
     /// Left edge of the leaderboard. Hearthstone draws it at the edge of the centred 4:3 area, so on wide screens it

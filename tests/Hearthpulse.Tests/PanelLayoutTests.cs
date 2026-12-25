@@ -24,27 +24,63 @@ public sealed class PanelLayoutTests
     public void A_fitted_panel_at_a_top_spot_runs_down_to_the_bottom_edge_less_the_gap()
     {
         // The deck at overlay scale 1.6: the surface is 675 high and the panel starts at 76.
-        Assert.Equal(675 - 76 - PanelLayout.FitGap, PanelLayout.Room(76, 900, 1650, 252, 675, placed: false, growsUp: false, above: null));
+        Assert.Equal(675 - 76 - PanelLayout.FitGap, PanelLayout.Room(76, 900, 1650, 252, 675, placed: false, growsUp: false, below: null));
     }
 
     [Fact]
-    public void Counters_at_the_bottom_grow_up_to_the_opponent_panel_and_no_further()
+    public void The_opponents_list_ends_above_the_counters_under_it_and_the_counters_grow_up_to_the_top()
     {
-        // Overlay scale 1.2 (900 high): counters at the bottom edge, a full opponent panel from 76 to 686 above them.
-        var room = PanelLayout.Room(700, 188, 12, 232, 900, placed: false, growsUp: true, above: (12, 226, 686));
-        Assert.Equal(888 - 686 - PanelLayout.FitGap, room);
-        // An opponent panel off to the side, or none: the whole column up to the top gap.
-        Assert.Equal(888 - PanelLayout.FitGap, PanelLayout.Room(700, 188, 12, 232, 900, placed: false, growsUp: true, above: (400, 600, 686)));
-        Assert.Equal(888 - PanelLayout.FitGap, PanelLayout.Room(700, 188, 12, 232, 900, placed: false, growsUp: true, above: null));
+        // 4:3: the list from 76 down, the counters' tokens at the screen's edge from 976.
+        Assert.Equal(976 - 76 - PanelLayout.FitGap, PanelLayout.Room(76, 1000, 0, 252, 1080, placed: false, growsUp: false, below: (8, 270, 976)));
+        // Counters off to the side (16:9), or none: down to the screen's edge.
+        Assert.Equal(1080 - 76 - PanelLayout.FitGap, PanelLayout.Room(76, 1000, 0, 252, 1080, placed: false, growsUp: false, below: (312, 574, 976)));
+        Assert.Equal(1080 - 76 - PanelLayout.FitGap, PanelLayout.Room(76, 1000, 0, 252, 1080, placed: false, growsUp: false, below: null));
+        // An opened counter at the bottom grows up to the screen's top.
+        Assert.Equal(1028 - PanelLayout.FitGap, PanelLayout.Room(700, 328, 312, 262, 1080, placed: false, growsUp: true, below: null));
+    }
+
+    /// <summary>
+    /// The counters' corner: 312 on 16:9 as in the approved picture, with the table on a wide screen, at the screen's edge
+    /// on 4:3 and never past it, on the same spot of the screen at any overlay scale.
+    /// </summary>
+    [Theory]
+    [InlineData(1920, 312)]
+    [InlineData(2520, 612)]
+    [InlineData(1728, 216)]
+    [InlineData(1440, 8)]
+    [InlineData(1350, 8)]
+    public void The_counters_corner_follows_the_table_and_keeps_its_spot_at_any_overlay_scale(double screenWidth, double left)
+    {
+        foreach (var scale in new[] { 0.7, 1.0, 1.6 })
+        {
+            Assert.Equal(left, PanelLayout.CornerLeft(312, screenWidth / scale, scale) * scale, 6);
+        }
+    }
+
+    [Fact]
+    public void Counters_fill_rows_from_the_bottom_and_the_opponents_stand_in_a_column_by_their_right_ends()
+    {
+        (double, double)[] sizes = [(100, 52), (120, 52), (90, 52)];
+        var (mine, width, height) = CounterFlow.Place(sizes, rival: false);
+        Assert.Equal([(0, 60), (110, 60), (0, 0)], mine);
+        Assert.Equal((230.0, 112.0), (width, height));
+
+        var (theirs, column, tall) = CounterFlow.Place(sizes, rival: true);
+        Assert.Equal([(20, 0), (0, 60), (30, 120)], theirs);
+        Assert.Equal((120.0, 172.0), (column, tall));
+
+        Assert.Empty(CounterFlow.Place([], rival: false).Spots);
+        // One wider than the row still stands, alone on its line.
+        Assert.Equal((0, 0), CounterFlow.Place([(400, 52)], rival: false).Spots[0]);
     }
 
     [Fact]
     public void A_fitted_panel_keeps_a_readable_floor_and_a_placed_one_only_the_screen_height()
     {
-        Assert.Equal(PanelLayout.FitFloor, PanelLayout.Room(840, 40, 12, 232, 900, placed: false, growsUp: true, above: (12, 226, 860)));
-        Assert.Equal(PanelLayout.FitFloor, PanelLayout.Room(860, 40, 12, 232, 900, placed: false, growsUp: false, above: null));
+        Assert.Equal(PanelLayout.FitFloor, PanelLayout.Room(76, 700, 12, 232, 900, placed: false, growsUp: false, below: (12, 226, 160)));
+        Assert.Equal(PanelLayout.FitFloor, PanelLayout.Room(860, 40, 12, 232, 900, placed: false, growsUp: false, below: null));
         // A panel the player placed low is moved up by KeepInside, never shortened to the room under it.
-        Assert.Equal(900 - (2 * PanelLayout.FitGap), PanelLayout.Room(800, 40, 12, 232, 900, placed: true, growsUp: false, above: (12, 226, 860)));
+        Assert.Equal(900 - (2 * PanelLayout.FitGap), PanelLayout.Room(800, 40, 12, 232, 900, placed: true, growsUp: false, below: (12, 226, 860)));
     }
 
     [Theory]

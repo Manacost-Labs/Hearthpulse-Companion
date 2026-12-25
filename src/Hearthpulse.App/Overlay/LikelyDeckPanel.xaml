@@ -6,8 +6,8 @@
              xmlns:c="clr-namespace:Hearthpulse.App.Controls"
              o:CardList.Look="{Binding DeckStyle}">
     <!-- The "Likely deck" panel (MovablePanel "opponent-deck", docs/opponent-deck.md): the opponent's likely meta list,
-         the copies it played face up from its starting deck marked, the played cards off the list apart. Only the rows,
-         the chance (tooltip) and the scrolling list take the pointer. DataContext is the OverlayViewModel. -->
+         in the look the player chose for the card lists: the cards it showed whole, the ones only likely there with their art
+         seen through, the played cards off the list apart. Only the rows, the chance (tooltip) and the scrolling list take the pointer. DataContext is the OverlayViewModel. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -15,6 +15,17 @@
             </ResourceDictionary.MergedDictionaries>
             <i:VisibleWhen x:Key="Vis" />
 
+            <!-- The archetype's chance; how many cards it rests on and the list's rank and period in the tooltip -->
+            <Style x:Key="ChancePlate" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource TierPlate}" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="Height" Value="28" />
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="Margin" Value="8,0,0,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="o:OverlayHit.Interactive" Value="True" />
+                <Setter Property="ToolTip" Value="{Binding LikelyDeckTip}" />
+            </Style>
             <Style x:Key="SideNote" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="10.5" />
                 <Setter Property="Foreground" Value="{StaticResource Muted}" />
@@ -22,30 +33,40 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Style="{StaticResource OverlayCard}" Width="260" MaxHeight="{Binding LikelyDeckMaxHeight}">
+    <Border Style="{StaticResource CardListPlate}" Width="{Binding (o:CardList.Across), RelativeSource={RelativeSource Self}}" MaxHeight="{Binding LikelyDeckMaxHeight}">
         <DockPanel>
-            <Border DockPanel.Dock="Top" Style="{StaticResource OverlayHeader}">
-                <StackPanel>
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding LikelyDeckChance}" Style="{StaticResource OverlayHeaderNote}" Foreground="{StaticResource Accent}" FontWeight="SemiBold"
-                                   VerticalAlignment="Center" Margin="8,0,0,0" Background="Transparent" ToolTip="{Binding LikelyDeckNote}" o:OverlayHit.Interactive="True" />
-                        <TextBlock Text="{i:Loc OpponentDeck.Title}" Style="{StaticResource OverlayHeaderNote}" Margin="0" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <TextBlock Text="{Binding LikelyDeckName}" Style="{StaticResource OverlayHeaderTitle}" Margin="0,2,0,0" />
-                </StackPanel>
+            <!-- The chance is a token's number; how many cards it rests on and where the list comes from are in its tooltip -->
+            <Border DockPanel.Dock="Top" Style="{StaticResource OverlayHeader}" Visibility="{Binding DeckAsList, Converter={StaticResource Vis}}">
+                <DockPanel>
+                    <Border x:Name="Chance" DockPanel.Dock="Right" Style="{StaticResource ChancePlate}">
+                        <TextBlock Text="{Binding LikelyDeckChance}" Style="{StaticResource TokenNumber}" FontSize="{StaticResource FontSizeTitle}" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{i:Loc OpponentDeck.Title}" Style="{StaticResource OverlayHeaderNote}" Margin="0" />
+                        <TextBlock Text="{Binding LikelyDeckName}" Style="{StaticResource OverlayHeaderTitle}" />
+                    </StackPanel>
+                </DockPanel>
             </Border>
-            <TextBlock DockPanel.Dock="Top" Text="{Binding LikelyDeckSource}" Style="{StaticResource SideNote}" TextTrimming="CharacterEllipsis" Margin="12,7,12,0" />
-            <TextBlock DockPanel.Dock="Top" Text="{Binding LikelyDeckCoreNote}" Style="{StaticResource SideNote}" TextWrapping="Wrap" Margin="12,2,12,0"
-                       Visibility="{Binding LikelyDeckCoreNote, Converter={StaticResource Vis}}" />
+            <Border DockPanel.Dock="Top" Padding="12,0,14,8" Visibility="{Binding DeckAsList, Converter={StaticResource Vis}, ConverterParameter=!}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Right" Style="{StaticResource ChancePlate}">
+                        <TextBlock Text="{Binding LikelyDeckChance}" Style="{StaticResource TokenNumber}" FontSize="{StaticResource FontSizeTitle}" />
+                    </Border>
+                    <o:OutlinedText Text="{Binding LikelyDeckName}" Size="{StaticResource FontSizeTitle}" Lines="2" Ink="{StaticResource Text}" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <TextBlock DockPanel.Dock="Top" Text="{Binding LikelyDeckCoreNote}" Style="{StaticResource SideNote}" TextWrapping="Wrap" Margin="12,6,12,0"
+                       Visibility="{Binding ShowLikelyDeckCoreNote, Converter={StaticResource Vis}}" />
             <!-- Cards the opponent played that the list does not hold: always in sight under the list -->
-            <StackPanel DockPanel.Dock="Bottom" Margin="12,0,12,10">
-                <ContentControl Style="{StaticResource OverlaySection}" Content="{Binding LikelyDeckOffTitle}" Margin="0,10,0,6" Visibility="{Binding LikelyDeckOffTitle, Converter={StaticResource Vis}}" />
+            <StackPanel DockPanel.Dock="Bottom" Style="{StaticResource ListRows}" Visibility="{Binding LikelyDeckOffTitle, Converter={StaticResource Vis}}">
+                <ContentControl Style="{StaticResource OverlaySection}" Content="{Binding LikelyDeckOffTitle}" Margin="6,10,0,6" Visibility="{Binding DeckAsList, Converter={StaticResource Vis}}" />
+                <o:OutlinedText Text="{Binding LikelyDeckOffTitle}" Size="{StaticResource FontSizeLabel}" Ink="{StaticResource Text}" Margin="12,8,0,4" Visibility="{Binding DeckAsList, Converter={StaticResource Vis}, ConverterParameter=!}" />
                 <ItemsControl ItemsSource="{Binding LikelyDeckOffList}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" Focusable="False" />
-                <TextBlock Text="{Binding LikelyDeckOffMore}" Style="{StaticResource SideNote}" Margin="0,1,0,0" Visibility="{Binding LikelyDeckOffMore, Converter={StaticResource Vis}}" />
+                <o:OutlinedText Text="{Binding LikelyDeckOffMore}" Size="{StaticResource FontSizeLabel}" Ink="{StaticResource Text}" Margin="6,3,0,0" Visibility="{Binding LikelyDeckOffMore, Converter={StaticResource Vis}}" />
+                <Border Height="10" />
             </StackPanel>
-            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="0,0,6,0" Margin="12,6,6,0"
-                          o:OverlayHit.Interactive="True">
-                <ItemsControl ItemsSource="{Binding LikelyDeckRows}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" Focusable="False" />
+            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" o:OverlayHit.Interactive="True">
+                <ItemsControl Style="{StaticResource ListRows}" ItemsSource="{Binding LikelyDeckRows}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" Focusable="False" />
             </o:RowScroll>
         </DockPanel>
     </Border>

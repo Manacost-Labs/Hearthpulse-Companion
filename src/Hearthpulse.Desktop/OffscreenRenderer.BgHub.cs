@@ -10,13 +10,13 @@ using Hearthpulse.UI.Overlay;
 namespace Hearthpulse.Desktop;
 
 /// <summary>
-/// Render-check scenes of the Battlegrounds tab strip ("bg-hub") and the lobby panel ("bg-lobby", task 2026-12-04) on
+/// Render-check scenes of the Battlegrounds buttons ("bg-hub"), the turn ("bg-turn") and the lobby's details ("bg-lobby") on
 /// the made-up lobby of <see cref="BgHubScenes"/> (render group <c>bghub</c>), whole 1920 x 1080 frames at overlay
-/// scales 0.7, 1 and 1.6 (<c>-s07</c>, <c>-s10</c>, <c>-s16</c>): <c>overlay-bghub-folded</c> (every tab folded, the
-/// lobby as the screen has it), <c>-library</c> (tier 3) and <c>-lobby-mmr</c> (ratings on) at every scale; at 1 also
+/// scales 0.7, 1 and 1.6 (<c>-s07</c>, <c>-s10</c>, <c>-s16</c>): <c>overlay-bghub-folded</c> (every panel
+/// closed), <c>-library</c> (tier 3) and <c>-lobby-mmr</c> (ratings on) at every scale; at 1 also
 /// <c>-library-current</c> (on the player's tier), <c>-library-tribe</c> (one tribe chosen), <c>-library-multi</c> (tiers
 /// 2-4, demons and murlocs; crop <c>overlay-bghub-library-multi-panel</c>), <c>-strategies</c>,
-/// <c>-timewarp</c>, <c>-lobby-empty</c> (no games, tribes only seen in the tavern), <c>-lobby-folded</c> and <c>-off</c>
+/// <c>-timewarp</c>, <c>-lobby-empty</c> (no games, tribes only seen in the tavern) and <c>-off</c>
 /// (both settings off), with crops <c>overlay-bghub-strip</c>, <c>-library-panel</c> and <c>-lobby-panel</c>. The theme
 /// is the run's (<c>HEARTHPULSE_THEME</c>); the settings are put back.
 /// </summary>
@@ -73,8 +73,6 @@ internal static partial class OffscreenRenderer
                 hub.SetRecentBattlegrounds([]);
                 await HubFrame("lobby-empty" + tag, string.Empty, tier: 0, ratings: false, confirmed: false);
                 hub.SetRecentBattlegrounds(BgHubScenes.Games());
-                settings.BgLobbyCollapsed = true;
-                await HubFrame("lobby-folded" + tag, string.Empty, tier: 0, ratings: false);
                 (settings.ShowBgHub, settings.ShowBgLobbyPanel) = (false, false);
                 await HubFrame("off" + tag, string.Empty, tier: 0, ratings: false);
                 (settings.ShowBgHub, settings.ShowBgLobbyPanel) = (true, true);
@@ -114,7 +112,7 @@ internal static partial class OffscreenRenderer
         }
     }
 
-    /// <summary>A crop of the strip's card ("HubCard") or the lobby panel's ("LobbyCard").</summary>
+    /// <summary>A crop of the buttons with the open panel ("HubCard") or the lobby panel's ("LobbyCard").</summary>
     private static void SaveHubPart(Window overlay, OverlayView overlayView, string part, string path)
     {
         UserControl? host = part == "HubCard"

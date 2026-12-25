@@ -402,6 +402,8 @@ public sealed partial class LobbyPopupTests
         model.Update(snapshot, Cards, settings, null);
         Assert.True((bool)model.ShowSession);
         Assert.Equal($"{6751:N0} → {6779:N0}", (string)model.SessionRating);
+        // The token shows the rating now; the start is in its tooltip.
+        Assert.Equal(($"{6779:N0}", $"MMR {6751:N0} → {6779:N0}"), ((string)model.SessionNow, (string)model.SessionTip));
         Assert.Equal(("+28", 28), ((string)model.SessionDelta, (int)model.SessionDeltaValue));
         Assert.Equal([true, true, false], ((IEnumerable<dynamic>)model.SessionPlaces).Select(p => (bool)p.Top));
 

@@ -39,8 +39,13 @@ public sealed partial class LocBindingTests
         Assert.Equal(Loc.F("OpponentDeck.Source", ConstructedMeta.Label(ConstructedMeta.Ranks, "legend"), ConstructedMeta.Label(ConstructedMeta.Periods, "past_week")), model.LikelyDeckSource);
         Assert.Contains("Legend", model.LikelyDeckSource, StringComparison.Ordinal);
         Assert.Empty(model.LikelyDeckCoreNote);
-        Assert.Equal([("A", "2", false), ("B", "1/2", false), ("C", "2/2", true), ("D", "", false), ("L", "★", true)],
-            model.LikelyDeckRows.Select(r => (r.CardId, r.Mark, r.Done)));
+        // A card it showed is certain; the others are only likely there, so their art is seen through.
+        Assert.Equal([("A", "2", false), ("B", "1/2", true), ("C", "2/2", true), ("D", "", false), ("L", "★", true)],
+            model.LikelyDeckRows.Select(r => (r.CardId, r.Mark, r.Seen)));
+        Assert.All(model.LikelyDeckRows, r => Assert.Equal((!r.Seen, false), (((ICardRow)r).Guess, ((ICardRow)r).Gone)));
+        Assert.All(model.LikelyDeckOffList, r => Assert.False(((ICardRow)r).Guess));
+        Assert.Contains(model.LikelyDeckNote, model.LikelyDeckTip, StringComparison.Ordinal);
+        Assert.Contains(model.LikelyDeckSource, model.LikelyDeckTip, StringComparison.Ordinal);
         Assert.Equal(Loc.F("OpponentDeck.OffList", "5"), model.LikelyDeckOffTitle);
         Assert.Equal(["×2", "", "", ""], model.LikelyDeckOffList.Select(r => r.Mark));
         Assert.Equal(Loc.F("OpponentDeck.More", 1), model.LikelyDeckOffMore);
@@ -59,17 +64,19 @@ public sealed partial class LocBindingTests
         // Only core cards known: the note says so; no off-list cards: no section.
         model.Update(LiveSnapshot.Empty with { Constructed = View(deck with { Games = 0, OffList = [] }), InGame = true, HearthstoneRunning = true }, CardDb.Empty, settings, null);
         Assert.Equal(Loc.T("OpponentDeck.CoreOnly"), model.LikelyDeckCoreNote);
+        Assert.Equal(model.DeckAsList, model.ShowLikelyDeckCoreNote);
+        Assert.Contains(model.LikelyDeckCoreNote, model.LikelyDeckTip, StringComparison.Ordinal);
         Assert.Empty(model.LikelyDeckOffTitle);
         Assert.Empty(model.LikelyDeckOffList);
 
-        // m6: at a larger overlay scale the panel is shorter, so it still ends above End Turn (466 in 1080 screen units).
+        // m6: at a larger overlay scale the panel is shorter, so it still ends above the turn timer over End Turn (414 in 1080 screen units).
         Assert.Equal(OverlayViewModel.LikelyDeckHeight, model.LikelyDeckMaxHeight);
         foreach (var scale in new[] { 1.25, 1.6 })
         {
             settings.OverlayScale = scale;
             model.Update(LiveSnapshot.Empty with { Constructed = View(deck), InGame = true, HearthstoneRunning = true }, CardDb.Empty, settings, null);
             Assert.True(model.LikelyDeckMaxHeight < OverlayViewModel.LikelyDeckHeight);
-            Assert.True((76 + model.LikelyDeckMaxHeight) * scale <= 466, $"scale {scale}: {model.LikelyDeckMaxHeight}");
+            Assert.True((76 + model.LikelyDeckMaxHeight) * scale <= 414, $"scale {scale}: {model.LikelyDeckMaxHeight}");
         }
 
         model.Update(LiveSnapshot.Empty with { Constructed = View(null), InGame = true, HearthstoneRunning = true }, CardDb.Empty, settings, null);

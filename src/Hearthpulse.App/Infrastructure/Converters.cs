@@ -2,7 +2,9 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Hearthpulse.App.Main.Match;
+using Hearthpulse.App.Overlay;
 
 namespace Hearthpulse.App.Infrastructure;
 
@@ -86,6 +88,23 @@ public sealed class ZoomTransform : IValueConverter
 public sealed class FractionWidth : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => DisplayRules.FractionWidth(value, parameter);
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>A card picture to the margins that leave its card alone in a 225 x 315 box (<see cref="LibraryLayout.CardMargin"/>).</summary>
+public sealed class CardCrop : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not BitmapSource { PixelWidth: > 0 } picture)
+        {
+            return default(Thickness);
+        }
+
+        var (left, top, right, bottom) = LibraryLayout.CardMargin(picture.PixelWidth, picture.PixelHeight);
+        return new Thickness(-left, -top, -right, -bottom);
+    }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }

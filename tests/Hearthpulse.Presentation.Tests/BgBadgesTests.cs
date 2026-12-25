@@ -356,7 +356,7 @@ public sealed class BgBadgesTests
 
         var slot = 0.69 / 8 * 1080;
         var badges = ((IEnumerable<dynamic>)model.BgBadges).ToList();
-        Assert.All(badges, b => Assert.Equal(leaderboardLeft + ((0.10 + 0.012) * 1080), (double)b.Left, 6));
+        Assert.All(badges, b => Assert.Equal(leaderboardLeft + ((0.10 + 0.004) * 1080), (double)b.Left, 6));
         Assert.All(badges, b => Assert.Equal(slot, (double)b.Height, 6));
         Assert.Equal(new[] { 162, 162 + slot, 162 + (2 * slot) }, badges.Select(b => (double)b.Top), new ToleranceComparer());
 
@@ -366,7 +366,7 @@ public sealed class BgBadgesTests
         model.ArrangeLeaderboard(width, 1080.0, settings);
         badges = ((IEnumerable<dynamic>)model.BgBadges).ToList();
         Assert.Equal(216, (double)badges[0].Top, 6);
-        Assert.Equal(leaderboardLeft + ((0.12 + 0.012) * 1080), (double)badges[0].Left, 6);
+        Assert.Equal(leaderboardLeft + ((0.12 + 0.004) * 1080), (double)badges[0].Left, 6);
 
         // A bigger overlay scale shrinks the surface in overlay units: the badges follow it.
         model.ArrangeLeaderboard(width / 1.2, 1080.0 / 1.2, settings);
@@ -400,7 +400,7 @@ public sealed class BgBadgesTests
             var left = Math.Max(0, (width - (height * 4.0 / 3.0)) / 2);
             Assert.Equal(left, WpfGeometry.Left(width, height));
             Assert.Equal(left, AvaGeometry.Left(width, height));
-            Assert.Equal(left + ((settings.LeaderboardWidth + 0.012) * height), WpfGeometry.Beside(width, height, settings));
+            Assert.Equal(left + ((settings.LeaderboardWidth + 0.004) * height), WpfGeometry.Beside(width, height, settings));
             Assert.Equal(WpfGeometry.Beside(width, height, settings), AvaGeometry.Beside(width, height, settings));
         }
 
@@ -443,14 +443,14 @@ public sealed class BgBadgesTests
             Assert.False(layer.IsHitTestVisible);
             var items = Descendants<ContentPresenter>(layer).Where(p => p.Content is Hearthpulse.App.Overlay.BgBadge).ToList();
             Assert.Equal([1, 2, 4], items.Select(i => ((Hearthpulse.App.Overlay.BgBadge)i.Content).Place));
-            Assert.All(items, i => Assert.Equal(240 + (0.112 * 1080), Canvas.GetLeft(i), 6));
+            Assert.All(items, i => Assert.Equal(240 + (0.104 * 1080), Canvas.GetLeft(i), 6));
             foreach (var item in items)
             {
                 var badge = (Hearthpulse.App.Overlay.BgBadge)item.Content;
                 var (top, height) = WpfGeometry.Tile(badge.Place - 1, 1080, settings, duos);
                 var centre = top + (height / 2);
                 var shield = Descendants<Hearthpulse.App.Overlay.BgIcon>(item).Single(i => i.Name == "Tier");
-                Assert.Equal((badge.Tier, Hearthpulse.App.Overlay.BgIconSet.TierWidth(31), 31.0), (shield.Tier, shield.ActualWidth, shield.ActualHeight));
+                Assert.Equal((badge.Tier, Hearthpulse.App.Overlay.BgIconSet.TierWidth(33), 33.0), (shield.Tier, shield.ActualWidth, shield.ActualHeight));
                 Assert.Equal(badge.Tier, Assert.IsType<Hearthpulse.App.Overlay.TavernTierShield>(shield.Child).Tier);
                 Assert.InRange(Middle(shield, layer), centre - 2, centre + 2);
                 Assert.Equal(Loc.F("Overlay.BgIcon.Tier", badge.Tier), System.Windows.Automation.AutomationProperties.GetName(shield));

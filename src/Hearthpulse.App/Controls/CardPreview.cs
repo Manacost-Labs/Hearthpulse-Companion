@@ -48,8 +48,16 @@ public static class CardPreview
     public static readonly DependencyProperty RiseProperty = DependencyProperty.RegisterAttached(
         "Rise", typeof(bool), typeof(CardPreview), new PropertyMetadata(false));
 
+    /// <summary>The part of a panel a <see cref="CardPreviewPlacement.Beside"/> preview opens beside, narrower than the whole (the Library).</summary>
+    public static readonly DependencyProperty AnchorProperty = DependencyProperty.RegisterAttached(
+        "Anchor", typeof(bool), typeof(CardPreview), new PropertyMetadata(false));
+
     /// <summary>Related cards of a previewed card id; set once by the host, null = no related block.</summary>
     public static Func<string, IReadOnlyList<MatchListRow>>? Related { get; set; }
+
+    public static bool GetAnchor(DependencyObject d) => (bool)d.GetValue(AnchorProperty);
+
+    public static void SetAnchor(DependencyObject d, bool value) => d.SetValue(AnchorProperty, value);
 
     public static bool GetRise(DependencyObject d) => (bool)d.GetValue(RiseProperty);
 
@@ -549,7 +557,7 @@ public sealed partial class CardPreviewHost : Canvas
     {
         var surface = VisualParent;
         DependencyObject node = element;
-        while (VisualTreeHelper.GetParent(node) is { } parent && !ReferenceEquals(parent, surface))
+        while (!CardPreview.GetAnchor(node) && VisualTreeHelper.GetParent(node) is { } parent && !ReferenceEquals(parent, surface))
         {
             node = parent;
         }

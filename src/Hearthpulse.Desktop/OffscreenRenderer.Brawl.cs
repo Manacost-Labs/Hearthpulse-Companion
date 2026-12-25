@@ -101,6 +101,11 @@ internal static partial class OffscreenRenderer
             await RenderDeckLooksAsync(host, host.Settings, folder);
         }
 
+        if (RenderOnly("tokens"))
+        {
+            await RenderTokensAsync(host, host.Settings, folder);
+        }
+
         if (RenderOnly("arenapage"))
         {
             await RenderArenaPageAsync(main, view, host, folder);

@@ -26,12 +26,12 @@
         </ItemsControl.ItemContainerStyle>
         <ItemsControl.ItemTemplate>
             <DataTemplate DataType="{x:Type o:BgBadge}">
-                <!-- The tier shield 26 x 31, then 4 apart the tribe medallion 28 once a fight showed a tribe: 58 x 31 -->
+                <!-- The tier shield 30 x 33, then 4 apart the tribe medallion 28 once a fight showed a tribe: 62 x 33 -->
                 <Grid x:Name="Badge" VerticalAlignment="Center" HorizontalAlignment="Left">
                     <Border x:Name="Label" MaxWidth="{x:Static o:OverlayViewModel.BgBadgeLabelWidth}" MaxHeight="{x:Static o:OverlayViewModel.BgBadgeLabelHeight}"
                             VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <o:BgIcon x:Name="Tier" Tier="{Binding Tier}" Size="31" VerticalAlignment="Center" />
+                            <o:BgIcon x:Name="Tier" Tier="{Binding Tier}" Size="33" VerticalAlignment="Center" />
                             <o:TribeMedallion x:Name="Medallion" Tribe="{Binding TribeKey}" Size="28" Margin="4,0,0,0" VerticalAlignment="Center"
                                               AutomationProperties.Name="{Binding Tribe}" Visibility="{Binding HasTribe, Converter={StaticResource Vis}}" />
                         </StackPanel>

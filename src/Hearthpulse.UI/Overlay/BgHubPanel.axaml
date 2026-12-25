@@ -5,64 +5,57 @@
              xmlns:c="using:Hearthpulse.UI.Controls"
              x:Class="Hearthpulse.UI.Overlay.BgHubPanel"
              x:DataType="o:OverlayViewModel">
-    <!-- "bg-hub" (task 2026-12-04, after HSReplay; 272 x 600 since 2026-12-05): a strip flush with the screen's top edge, the
-         turn and the tabs' buttons; a button drops its panel under the strip and folds it again. The card is 272 wide folded and open and
-         at most 600 high, the open tab scrolls inside. The whole card takes the mouse. Same tree as the WPF BgHubPanel.xaml. -->
+    <!-- "bg-hub": the Battlegrounds buttons at the top right corner, each opens its panel under the row and folds it again. The
+         Library stands in the field right of the table and shows the minions as whole cards, two in a line; its size is the
+         view model's (LibraryLayout). Same tree as the WPF BgHubPanel.xaml. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Hearthpulse.UI/Overlay/OverlayPanels.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- A tavern tier: a toggle whose state is the view model's (ChoiceToggle). Its shield faded, bright with an accent
-                 line under it while listed (any number are); "yours" under the player's own tier in plain text; a tier the
-                 lobby does not reach (7) fainter still, its minions browsable -->
+            <i:CardCrop x:Key="CardCrop" />
+
+            <!-- A tavern tier: a toggle whose state is the view model's (ChoiceToggle). Its shield, on an accent plate while
+                 listed (any number are); a thin frame round the player's own tier; a tier the lobby does not reach (7) faint,
+                 its minions browsable -->
             <DataTemplate x:Key="HubTierTemplate" x:DataType="o:TierButton">
                 <o:ChoiceToggle Classes="hubChoice hubTier" Classes.current="{Binding IsCurrent}" Classes.locked="{Binding Locked}" IsChecked="{Binding IsSelected, Mode=OneWay}"
                                 Command="{Binding $parent[UserControl].((o:OverlayViewModel)DataContext).ShowHubTier}" CommandParameter="{Binding Tier}"
                                 HorizontalAlignment="Stretch" Focusable="False" Cursor="Hand" AutomationProperties.Name="{Binding Name}"
                                 ToolTip.Tip="{Binding Tip}" ToolTip.ServiceEnabled="{Binding Tip, Converter={StaticResource Truthy}}">
-                    <StackPanel Background="Transparent" Margin="0,0,0,2">
-                        <o:BgIcon Name="Shield" Tier="{Binding Tier}" Size="28" HorizontalAlignment="Center" />
-                        <Border Name="Underline" Width="24" Height="3" CornerRadius="1.5" Margin="0,4,0,0" />
-                        <TextBlock Name="Now" Text="{i:Loc Overlay.BgHub.TierNow}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
-                                   HorizontalAlignment="Center" Margin="0,2,0,0" />
-                    </StackPanel>
-                </o:ChoiceToggle>
-            </DataTemplate>
-
-            <!-- A tribe of the filter as its emblem alone ("All" in words), named in its tooltip; a toggle lit while the list
-                 shows the tribe, any number of them -->
-            <DataTemplate x:Key="HubTribeChipTemplate" x:DataType="o:TribeChip">
-                <o:ChoiceToggle Classes="hubChoice hubTribe" IsChecked="{Binding Selected, Mode=OneWay}" Margin="2,0" HorizontalAlignment="Stretch" Focusable="False" Cursor="Hand"
-                                Command="{Binding $parent[UserControl].((o:OverlayViewModel)DataContext).SelectTribe}" CommandParameter="{Binding Key}"
-                                ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
-                    <Border Name="Chip" Height="32" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1">
-                        <Panel>
-                            <o:BgIcon Tribe="{Binding Key}" Size="24" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Key, Converter={StaticResource Truthy}}" />
-                            <TextBlock Name="All" Text="{i:Loc Overlay.BgHub.AllTribes}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Key, Converter={StaticResource Truthy}, ConverterParameter=!}" />
-                        </Panel>
+                    <Border Name="Plate" Height="38" Margin="1,0" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1">
+                        <o:BgIcon Name="Shield" Tier="{Binding Tier}" Size="{Binding $parent[UserControl].((o:OverlayViewModel)DataContext).LibraryShield}"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </o:ChoiceToggle>
             </DataTemplate>
 
-            <!-- A minion: round portrait and name, the whole card on hover; its tier's shield in the pinned group and while
-                 several tiers are listed; the pin (outlined and faint, filled in the strategies' pin colour once pinned) -->
-            <DataTemplate x:Key="HubMinionTemplate" x:DataType="o:BrowserCard">
-                <Grid Height="32" ColumnDefinitions="*,Auto,Auto" Background="Transparent">
-                    <Grid ColumnDefinitions="Auto,*" Background="Transparent" AutomationProperties.Name="{Binding Name}"
-                          c:CardPreview.CardId="{Binding CardId}" c:CardPreview.Battlegrounds="True" c:CardPreview.Placement="Adjacent">
-                        <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource Surface3}" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="1"
-                                i:CardArt.Portrait="{Binding CardId}" />
-                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="8,0" />
-                    </Grid>
-                    <o:BgIcon Grid.Column="1" Tier="{Binding Tier}" Size="20" Margin="0,0,4,0" VerticalAlignment="Center" IsVisible="{Binding ShowsTier}" />
-                    <Button Grid.Column="2" Classes="icon hubPin" Classes.pinned="{Binding Pinned}" Width="28" Height="28" Content="{Binding PinGlyph}" VerticalAlignment="Center"
+            <!-- A minion or tavern spell as its whole card, without the picture's empty margins (LibraryLayout.CardMargin); larger beside
+                 the panel under the mouse. Until the picture is there, and for good without one, its name and tier. The pin shows
+                 under the mouse and stays on a pinned card -->
+            <DataTemplate x:Key="HubCardTemplate" x:DataType="o:BrowserCard">
+                <Panel Classes="hubCard" Classes.pinned="{Binding Pinned}" Background="Transparent">
+                    <Panel Background="Transparent" AutomationProperties.Name="{Binding Name}"
+                           c:CardPreview.CardId="{Binding CardId}" c:CardPreview.Battlegrounds="True" c:CardPreview.Placement="Beside">
+                        <Border Background="{StaticResource Surface3}" CornerRadius="{StaticResource RadiusMedium}" IsVisible="{Binding #Art.Source, Converter={x:Static ObjectConverters.IsNull}}">
+                            <Panel>
+                                <o:BgIcon Tier="{Binding Tier}" Size="24" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4" />
+                                <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextWrapping="Wrap"
+                                           TextAlignment="Center" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,32,4,4" />
+                            </Panel>
+                        </Border>
+                        <Viewbox Stretch="Uniform">
+                            <Panel Width="225" Height="315" ClipToBounds="True">
+                                <Image Name="Art" Stretch="Fill" Margin="{Binding $self.Source, Converter={StaticResource CardCrop}}" i:CardArt.BattlegroundsCard="{Binding CardId}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                            </Panel>
+                        </Viewbox>
+                    </Panel>
+                    <Border Name="Frame" BorderThickness="3" CornerRadius="{StaticResource RadiusMedium}" IsHitTestVisible="False" />
+                    <Button Classes="icon hubPin" Width="28" Height="28" Margin="4" HorizontalAlignment="Right" VerticalAlignment="Top" Content="{Binding PinGlyph}" Focusable="False"
                             Command="{Binding $parent[UserControl].((o:OverlayViewModel)DataContext).ToggleMinionPin}" CommandParameter="{Binding CardId}"
-                            ToolTip.Tip="{Binding PinTip}" AutomationProperties.Name="{Binding PinTip}" Focusable="False" IsVisible="{Binding CanPin}" />
-                </Grid>
+                            ToolTip.Tip="{Binding PinTip}" AutomationProperties.Name="{Binding PinTip}" IsVisible="{Binding CanPin}" />
+                </Panel>
             </DataTemplate>
 
             <ItemsPanelTemplate x:Key="OneRow">
@@ -72,60 +65,51 @@
     </UserControl.Resources>
 
     <UserControl.Styles>
-        <!-- A tab of the strip as a button (owner, 2026-12-22): a bordered plate, its glyph (Tag) over its name. Lit under the
-             mouse, framed in the accent while pressed, in its container while the panel is open. The whole height of the
-             strip takes the click, up to the screen's edge. Wider while there are only two -->
+        <!-- A button of the row: its glyph (Tag) and name on the tokens' dark plate, in the accent while its panel is open -->
         <Style Selector="ToggleButton.hubTab">
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Focusable" Value="False" />
-            <Setter Property="MinWidth" Value="54" />
-            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Margin" Value="8,0,0,0" />
             <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="o:OverlayHit.Interactive" Value="True" />
             <Setter Property="Template">
                 <ControlTemplate>
                     <Panel Background="Transparent">
-                        <Border Name="Plate" Margin="2,4" CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}"
-                                BorderBrush="{StaticResource Outline}" BorderThickness="1" />
-                        <Border Name="State" Margin="2,4" CornerRadius="{StaticResource RadiusSmall}" />
-                        <StackPanel VerticalAlignment="Center" Margin="8,0">
-                            <TextBlock Name="Glyph" Text="{TemplateBinding Tag}" Classes="icon" FontSize="{StaticResource FontSizeIcon}"
-                                       HorizontalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
-                            <TextBlock Name="Label" Text="{TemplateBinding Content}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
-                                       Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" />
+                        <Border Name="Plate" CornerRadius="22" Background="{StaticResource TierPlate}" BorderBrush="{StaticResource Outline}" BorderThickness="2" />
+                        <Border Name="State" CornerRadius="22" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,16,0">
+                            <TextBlock Name="Glyph" Text="{TemplateBinding Tag}" Classes="icon" FontSize="{StaticResource FontSizeSubhead}"
+                                       VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock Name="Label" Text="{TemplateBinding Content}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold"
+                                       Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Panel>
                 </ControlTemplate>
             </Setter>
         </Style>
-        <Style Selector="ToggleButton.hubTab.wide">
-            <Setter Property="MinWidth" Value="104" />
-        </Style>
         <Style Selector="ToggleButton.hubTab:pointerover /template/ Border#Plate">
-            <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-            <Setter Property="Background" Value="{StaticResource Surface4}" />
+            <Setter Property="Background" Value="{StaticResource Surface3}" />
         </Style>
         <Style Selector="ToggleButton.hubTab:checked">
-            <Setter Property="Foreground" Value="{StaticResource OnAccentContainer}" />
+            <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
         </Style>
         <!-- The icon class sets its own colour, over the template's -->
         <Style Selector="ToggleButton.hubTab /template/ TextBlock#Glyph">
             <Setter Property="Foreground" Value="{StaticResource Text}" />
         </Style>
         <Style Selector="ToggleButton.hubTab:checked /template/ TextBlock#Glyph">
-            <Setter Property="Foreground" Value="{StaticResource OnAccentContainer}" />
+            <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
         </Style>
         <Style Selector="ToggleButton.hubTab:checked /template/ Border#Plate">
-            <Setter Property="Background" Value="{StaticResource AccentContainer}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
-        </Style>
-        <Style Selector="ToggleButton.hubTab:pressed /template/ Border#Plate">
+            <Setter Property="Background" Value="{StaticResource Accent}" />
             <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
         </Style>
         <Style Selector="ToggleButton.hubTab:pressed /template/ Border#State">
             <Setter Property="Background" Value="{StaticResource Pressed}" />
         </Style>
 
-        <!-- The shields and chips draw only their content: their state is the view model's, read from :checked -->
+        <!-- The shields and heads draw only their content: their state is the view model's, read from :checked -->
         <Style Selector="o|ChoiceToggle.hubChoice">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Padding" Value="0" />
@@ -137,153 +121,148 @@
             </Setter>
         </Style>
 
-        <Style Selector="o|ChoiceToggle.hubTier o|BgIcon#Shield">
-            <Setter Property="Opacity" Value="0.55" />
+        <Style Selector="o|ChoiceToggle.hubTier Border#Plate">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
-        <Style Selector="o|ChoiceToggle.hubTier:pointerover o|BgIcon#Shield">
-            <Setter Property="Opacity" Value="0.85" />
+        <Style Selector="o|ChoiceToggle.hubTier.current Border#Plate">
+            <Setter Property="BorderBrush" Value="{StaticResource Muted}" />
         </Style>
-        <Style Selector="o|ChoiceToggle.hubTier TextBlock#Now">
-            <Setter Property="Opacity" Value="0" />
-            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Style Selector="o|ChoiceToggle.hubTier:pointerover Border#Plate">
+            <Setter Property="Background" Value="{StaticResource Surface4}" />
         </Style>
-        <Style Selector="o|ChoiceToggle.hubTier.current TextBlock#Now">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="o|ChoiceToggle.hubTier.locked o|BgIcon#Shield">
-            <Setter Property="Opacity" Value="0.25" />
-        </Style>
-        <Style Selector="o|ChoiceToggle.hubTier.locked:pointerover o|BgIcon#Shield">
-            <Setter Property="Opacity" Value="0.5" />
-        </Style>
-        <Style Selector="o|ChoiceToggle.hubTier:checked o|BgIcon#Shield">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="o|ChoiceToggle.hubTier:checked Border#Underline">
+        <Style Selector="o|ChoiceToggle.hubTier:checked Border#Plate">
             <Setter Property="Background" Value="{StaticResource Accent}" />
         </Style>
-        <Style Selector="o|ChoiceToggle.hubTier:checked TextBlock#Now">
-            <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Style Selector="o|ChoiceToggle.hubTier.locked o|BgIcon#Shield">
+            <Setter Property="Opacity" Value="0.4" />
         </Style>
-        <Style Selector="Button.icon.hubPin">
-            <Setter Property="Foreground" Value="{StaticResource Faint}" />
-        </Style>
-        <Style Selector="Button.icon.hubPin:pointerover">
-            <Setter Property="Foreground" Value="{StaticResource Text}" />
-        </Style>
-        <Style Selector="Button.icon.hubPin.pinned, Button.icon.hubPin.pinned:pointerover">
-            <Setter Property="Foreground" Value="{StaticResource Info}" />
+        <Style Selector="o|ChoiceToggle.hubTier.locked:pointerover o|BgIcon#Shield, o|ChoiceToggle.hubTier.locked:checked o|BgIcon#Shield">
+            <Setter Property="Opacity" Value="1" />
         </Style>
 
-        <!-- A group's head band: 8 above it, none above the first -->
-        <Style Selector="Border.groupHead">
-            <Setter Property="Margin" Value="0,8,0,4" />
+        <Style Selector="Panel.hubCard Border#Frame">
+            <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
-        <Style Selector="Border.groupHead.first">
-            <Setter Property="Margin" Value="0,0,0,4" />
-        </Style>
-
-        <Style Selector="o|ChoiceToggle.hubTribe Border#Chip">
-            <Setter Property="Background" Value="{StaticResource Surface2}" />
-            <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
-        </Style>
-        <Style Selector="o|ChoiceToggle.hubTribe TextBlock#All">
-            <Setter Property="Foreground" Value="{StaticResource Text}" />
-        </Style>
-        <Style Selector="o|ChoiceToggle.hubTribe:pointerover Border#Chip">
-            <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-        </Style>
-        <Style Selector="o|ChoiceToggle.hubTribe:checked Border#Chip">
-            <Setter Property="Background" Value="{StaticResource AccentContainer}" />
+        <Style Selector="Panel.hubCard.pinned Border#Frame">
             <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
         </Style>
-        <Style Selector="o|ChoiceToggle.hubTribe:checked TextBlock#All">
-            <Setter Property="Foreground" Value="{StaticResource OnAccentContainer}" />
+        <Style Selector="Panel.hubCard:pointerover Border#Frame">
+            <Setter Property="BorderBrush" Value="{StaticResource Text}" />
+        </Style>
+        <Style Selector="Button.icon.hubPin">
+            <Setter Property="Background" Value="{StaticResource TierPlate}" />
+            <Setter Property="Foreground" Value="{StaticResource TierPlateText}" />
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Panel.hubCard.pinned Button.icon.hubPin">
+            <Setter Property="Foreground" Value="{StaticResource Info}" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Panel.hubCard:pointerover Button.icon.hubPin">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <!-- A group's head: a tribe of the lobby is a toggle, the tribes the filter leaves out keep theirs faint -->
+        <Style Selector="o|ChoiceToggle.hubHead DockPanel#Row">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="o|ChoiceToggle.hubHead.folded DockPanel#Row">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+        <Style Selector="o|ChoiceToggle.hubHead:pointerover DockPanel#Row">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="o|ChoiceToggle.hubHead:pointerover Border#Head">
+            <Setter Property="Background" Value="{StaticResource Surface3}" />
+        </Style>
+
+        <Style Selector="DockPanel.library">
+            <Setter Property="Margin" Value="10,10,4,0" />
+        </Style>
+        <Style Selector="DockPanel.library.narrow">
+            <Setter Property="Margin" Value="6,6,2,0" />
         </Style>
     </UserControl.Styles>
 
-    <Border Name="HubCard" Classes="overlayCard solid" Width="272" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1,0,1,1" HorizontalAlignment="Right"
-            o:OverlayHit.Interactive="True">
-        <DockPanel>
-            <!-- The strip: the turn as a plain readout, its glyph over the number, then the tabs' buttons at the right edge -->
-            <DockPanel Name="Strip" DockPanel.Dock="Top" Height="52">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,2,0">
-                    <ToggleButton Name="LibraryTab" Classes="hubTab" Classes.wide="{Binding !ShowTimewarpPool}" Tag="&#xF05DA;" Content="{i:Loc Overlay.BgHub.Tab.Library}"
-                                  IsChecked="{Binding HubOnLibrary, Mode=TwoWay}" AutomationProperties.Name="{i:Loc Overlay.BgHub.Tab.Library}" />
-                    <ToggleButton Name="StrategiesTab" Classes="hubTab" Classes.wide="{Binding !ShowTimewarpPool}" Tag="&#xF0858;" Content="{i:Loc Overlay.BgHub.Tab.Strategies}"
-                                  IsChecked="{Binding HubOnStrategies, Mode=TwoWay}" AutomationProperties.Name="{i:Loc Overlay.BgHub.Tab.Strategies}" />
-                    <!-- "Хроно" in Russian, where the full name does not fit 272; the full name in the tooltip and to UI Automation -->
-                    <ToggleButton Name="TimewarpTab" Classes="hubTab" Tag="&#xF02DA;" Content="{i:Loc Overlay.BgHub.Tab.TimewarpShort}" IsChecked="{Binding HubOnTimewarp, Mode=TwoWay}"
-                                  ToolTip.Tip="{i:Loc Overlay.BgHub.Tab.Timewarp}" AutomationProperties.Name="{i:Loc Overlay.BgHub.Tab.Timewarp}" IsVisible="{Binding ShowTimewarpPool}" />
-                </StackPanel>
-                <StackPanel Name="TurnBlock" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,2,0" Background="Transparent"
-                            ToolTip.Tip="{Binding HubTurnTip}" AutomationProperties.Name="{Binding HubTurnTip}">
-                    <TextBlock Text="&#xF051F;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"
-                               AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock Classes="tnum" Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold"
-                               Foreground="{StaticResource Text}" HorizontalAlignment="Center" />
-                </StackPanel>
-            </DockPanel>
+    <DockPanel Name="HubCard">
+        <!-- No plate behind the row: between the buttons a click is the game's -->
+        <StackPanel Name="Strip" DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right">
+            <ToggleButton Name="LibraryTab" Classes="hubTab" Tag="&#xF05DA;" Content="{i:Loc Overlay.BgHub.Tab.Library}"
+                          IsChecked="{Binding HubOnLibrary, Mode=TwoWay}" AutomationProperties.Name="{i:Loc Overlay.BgHub.Tab.Library}" />
+            <ToggleButton Name="StrategiesTab" Classes="hubTab" Tag="&#xF0858;" Content="{i:Loc Overlay.BgHub.Tab.Strategies}"
+                          IsChecked="{Binding HubOnStrategies, Mode=TwoWay}" AutomationProperties.Name="{i:Loc Overlay.BgHub.Tab.Strategies}" />
+            <!-- "Хроно" in Russian, to keep the row short; the full name in the tooltip and to UI Automation -->
+            <ToggleButton Name="TimewarpTab" Classes="hubTab" Tag="&#xF02DA;" Content="{i:Loc Overlay.BgHub.Tab.TimewarpShort}" IsChecked="{Binding HubOnTimewarp, Mode=TwoWay}"
+                          ToolTip.Tip="{i:Loc Overlay.BgHub.Tab.Timewarp}" AutomationProperties.Name="{i:Loc Overlay.BgHub.Tab.Timewarp}" IsVisible="{Binding ShowTimewarpPool}" />
+        </StackPanel>
 
-            <!-- The open tab's panel, under a hairline -->
-            <Border Name="OpenPanel" MaxHeight="547" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="0,1,0,0" IsVisible="{Binding HubOpen}">
-                <Panel>
-                    <!-- Library: the tier shields, the tribe filter, the lobby's minions of the tiers on show by tribe; the list
-                         is the last child and takes what height is left, so a note above it shortens the list, not the card -->
-                    <DockPanel Margin="12" IsVisible="{Binding HubOnLibrary}">
-                        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Tiers}" ItemTemplate="{StaticResource HubTierTemplate}" ItemsPanel="{StaticResource OneRow}"
-                                      Margin="0,0,0,8" />
-                        <Panel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <ItemsControl ItemsSource="{Binding TribeChips}" ItemTemplate="{StaticResource HubTribeChipTemplate}" ItemsPanel="{StaticResource OneRow}"
-                                          IsVisible="{Binding TribeChips, Converter={StaticResource Truthy}}" />
-                            <TextBlock Text="{Binding LobbyWaitText}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
-                                       IsVisible="{Binding TribeChips, Converter={StaticResource Truthy}, ConverterParameter=!}" />
-                        </Panel>
-                        <TextBlock DockPanel.Dock="Top" Text="{Binding HubTierHint}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
-                                   Margin="0,0,0,8" IsVisible="{Binding HubTierHint, Converter={StaticResource Truthy}}" />
-                        <TextBlock Name="PoolEmpty" DockPanel.Dock="Top" Text="{Binding PoolEmptyText}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}"
-                                   TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding PoolEmptyText, Converter={StaticResource Truthy}}" />
-                        <!-- One flat list of group heads and lines, virtualized: all seven tiers are some 230 lines -->
-                        <ScrollViewer Name="LibraryList" VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding BrowserLines}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <VirtualizingStackPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.DataTemplates>
-                                    <DataTemplate x:DataType="o:BrowserHead">
-                                        <Border Classes="groupHead" Classes.first="{Binding First}" Background="{StaticResource Surface2}" CornerRadius="{StaticResource RadiusSmall}" Padding="8,4">
-                                            <DockPanel>
-                                                <TextBlock DockPanel.Dock="Right" Classes="tnum" Text="{Binding Count}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}"
-                                                           VerticalAlignment="Center" Margin="8,0,0,0" />
-                                                <TextBlock Text="&#xF0403;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Info}"
-                                                           Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding Pinned}" />
-                                                <o:BgIcon Tribe="{Binding Tribe}" Size="20" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding HasTribe}" />
-                                                <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold" Foreground="{StaticResource Text}"
+        <Border Name="OpenPanel" Classes="overlayCard solid" Width="{Binding HubWidth}" MaxHeight="{Binding HubHeight}" Margin="0,10,0,0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                CornerRadius="16" BorderBrush="{StaticResource TierPlate}" BorderThickness="2" o:OverlayHit.Interactive="True" c:CardPreview.Anchor="True" IsVisible="{Binding HubOpen}">
+            <Panel>
+                <!-- Library: the tier shields, then the lobby's minions of the tiers on show by tribe; the list is the last child
+                     and takes what height is left, so a note above it shortens the list, not the panel -->
+                <DockPanel Classes="library" Classes.narrow="{Binding LibraryNarrow}" IsVisible="{Binding HubOnLibrary}">
+                    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Tiers}" ItemTemplate="{StaticResource HubTierTemplate}" ItemsPanel="{StaticResource OneRow}"
+                                  Margin="0,0,6,6" />
+                    <TextBlock Name="PoolWait" DockPanel.Dock="Top" Text="{Binding PoolWaitText}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+                               Margin="0,0,6,8" IsVisible="{Binding PoolWaitText, Converter={StaticResource Truthy}}" />
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding HubTierHint}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+                               Margin="0,0,6,8" IsVisible="{Binding HubTierHint, Converter={StaticResource Truthy}}" />
+                    <TextBlock Name="PoolEmpty" DockPanel.Dock="Top" Text="{Binding PoolEmptyText}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}"
+                               TextWrapping="Wrap" Margin="0,0,6,8" IsVisible="{Binding PoolEmptyText, Converter={StaticResource Truthy}}" />
+                    <!-- One flat list of heads and lines of two cards, virtualized: all seven tiers are some 230 cards. The padding is
+                         the bar's, so the cards keep their size -->
+                    <ScrollViewer Name="LibraryList" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                        <ItemsControl ItemsSource="{Binding BrowserLines}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.DataTemplates>
+                                <!-- The emblem or the pin, title and number of cards. The list shows the chosen tribes only -->
+                                <DataTemplate x:DataType="o:BrowserHead">
+                                    <o:ChoiceToggle Classes="hubChoice hubHead" Classes.folded="{Binding Folded}" IsChecked="{Binding Chosen, Mode=OneWay}" IsEnabled="{Binding CanFilter}"
+                                                    Command="{Binding $parent[UserControl].((o:OverlayViewModel)DataContext).SelectTribe}" CommandParameter="{Binding Tribe}"
+                                                    HorizontalAlignment="Stretch" Focusable="False" Cursor="Hand" AutomationProperties.Name="{Binding Title}"
+                                                    ToolTip.Tip="{Binding Tip}" ToolTip.ServiceEnabled="{Binding CanFilter}">
+                                        <Border Name="Head" Height="34" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="0,1,0,0">
+                                            <DockPanel Name="Row">
+                                                <TextBlock DockPanel.Dock="Right" Classes="tnum" Text="{Binding Count}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,4,0" />
+                                                <TextBlock DockPanel.Dock="Right" Text="&#xF0232;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent}"
+                                                           VerticalAlignment="Center" Margin="8,0,0,0" IsVisible="{Binding Chosen}" AutomationProperties.AccessibilityView="Raw" />
+                                                <TextBlock Text="&#xF0403;" Classes="icon" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Info}"
+                                                           Margin="4,0,8,0" VerticalAlignment="Center" IsVisible="{Binding Pinned}" AutomationProperties.AccessibilityView="Raw" />
+                                                <o:BgIcon Tribe="{Binding Tribe}" Size="24" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding HasTribe}" />
+                                                <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
                                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                             </DockPanel>
                                         </Border>
-                                    </DataTemplate>
-                                    <DataTemplate x:DataType="o:BrowserLine">
-                                        <ContentControl Content="{Binding Card}" ContentTemplate="{StaticResource HubMinionTemplate}" Focusable="False" />
-                                    </DataTemplate>
-                                </ItemsControl.DataTemplates>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </DockPanel>
+                                    </o:ChoiceToggle>
+                                </DataTemplate>
+                                <DataTemplate x:DataType="o:BrowserPair">
+                                    <Grid ColumnDefinitions="*,6,*" Margin="0,0,0,6">
+                                        <ContentControl Content="{Binding Left}" ContentTemplate="{StaticResource HubCardTemplate}" Focusable="False" />
+                                        <ContentControl Grid.Column="2" Content="{Binding Right}" ContentTemplate="{StaticResource HubCardTemplate}" Focusable="False" IsVisible="{Binding HasRight}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.DataTemplates>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
 
-                    <!-- Strategies: BgStrategiesPanel takes this slot's content -->
-                    <ContentControl Name="StrategiesHost" Margin="12,10,12,12" IsVisible="{Binding HubOnStrategies}">
-                        <o:BgStrategiesPanel />
-                    </ContentControl>
+                <!-- Strategies: BgStrategiesPanel takes this slot's content -->
+                <ContentControl Name="StrategiesHost" Margin="12,10,12,12" IsVisible="{Binding HubOnStrategies}">
+                    <o:BgStrategiesPanel />
+                </ContentControl>
 
-                    <!-- Timewarped cards: BgTimewarpPanel, header-less tab content -->
-                    <ContentControl Name="TimewarpHost" HorizontalContentAlignment="Stretch" IsVisible="{Binding HubOnTimewarp}">
-                        <o:BgTimewarpPanel />
-                    </ContentControl>
-                </Panel>
-            </Border>
-        </DockPanel>
-    </Border>
+                <!-- Timewarped cards: BgTimewarpPanel, header-less tab content -->
+                <ContentControl Name="TimewarpHost" HorizontalContentAlignment="Stretch" IsVisible="{Binding HubOnTimewarp}">
+                    <o:BgTimewarpPanel />
+                </ContentControl>
+            </Panel>
+        </Border>
+    </DockPanel>
 </UserControl>

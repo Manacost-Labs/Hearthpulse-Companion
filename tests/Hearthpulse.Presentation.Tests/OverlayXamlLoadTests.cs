@@ -93,12 +93,21 @@ public sealed class OverlayXamlLoadTests
         Assert.True(arena.DesiredSize.Height > 0);
 
         // Panels that merge OverlayLook for their headers, built on their own (outside the window's resources).
-        foreach (var panel in new FrameworkElement[] { new SecretsPanel(), new OpponentArchetypePanel(), new LadderSessionPanel(), new CardPoolPanel(), new CardPoolBrowser() })
+        foreach (var panel in new FrameworkElement[] { new SecretsPanel(), new OpponentArchetypePanel(), new CardPoolPanel(), new CardPoolBrowser() })
         {
             panel.DataContext = model;
             panel.Measure(new Size(400, 1080));
             Assert.True(panel.DesiredSize.Height > 0, panel.GetType().Name);
         }
+
+        // The ladder session is nothing but its tokens: it has a size only with a format played.
+        var line = new Hearthpulse.Core.Stats.LadderSessionLine("Standard", "Diamond 5 → Diamond 2", "+3", 3, "7 games", "5–2", "71%", "3 wins", 3);
+        var ladder = new LadderSessionPanel { DataContext = new { LadderLines = new[] { line, line with { Wild = true } }, MedalZoom = 1.0 } };
+        ((System.Windows.Controls.Panel)root).Children.Add(ladder);
+        Dispatcher.CurrentDispatcher.Invoke(static () => { }, DispatcherPriority.Loaded);
+        ladder.InvalidateMeasure();
+        ladder.Measure(new Size(400, 1080));
+        Assert.True(ladder.DesiredSize.Height > 100, ladder.DesiredSize.ToString());
 
         // A deck row with no copies left whose count just moved: it draws, dimmed and lit.
         var row = new System.Windows.Controls.ContentPresenter

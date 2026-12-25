@@ -119,8 +119,8 @@ public sealed class BgOddsTests : IDisposable
         var pick = View(["BEAST"]) with { IsHeroSelection = true, HeroCardId = null, Turn = 0 };
         Assert.False((bool)Model(wpf, pick).ShowBattlegrounds);
         Assert.False((bool)Model(wpf, pick).ShowBgHub);
-        Assert.False((bool)Model(wpf, pick).ShowBgLobby);
+        Assert.False((bool)Model(wpf, pick).ShowBgTurn);
         var game = Model(wpf, View(["BEAST"]));
-        Assert.True((bool)game.ShowBattlegrounds && (bool)game.ShowBgHub && (bool)game.ShowBgLobby);
+        Assert.True((bool)game.ShowBattlegrounds && (bool)game.ShowBgHub && (bool)game.ShowBgTurn);
     }
 }

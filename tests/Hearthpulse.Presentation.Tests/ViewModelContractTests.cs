@@ -413,7 +413,7 @@ public sealed class ViewModelContractTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Tavern_tribe_chips_filter_the_tier_list_and_the_leaderboard_popup_sums_up_the_opponent(bool wpf)
+    public void Tavern_tribes_filter_the_tier_list_and_the_leaderboard_popup_sums_up_the_opponent(bool wpf)
     {
         Loc.Instance.SetLanguage(Loc.English);
         dynamic model = wpf ? new WpfOverlay() : new AvaOverlay();
@@ -427,15 +427,13 @@ public sealed class ViewModelContractTests
         };
         model.Update(LiveSnapshot.Empty with { Battlegrounds = view, InGame = true }, CardDb.Empty, new AppSettings(), null);
 
-        // A tribe chip opens the list at the player's tier with that tribe only; the same chip again shows every tribe
-        // ("All tribes", the first chip, lit again).
-        Assert.Equal(new[] { string.Empty, "BEAST", "DRAGON" }, ((IEnumerable<dynamic>)model.TribeChips).Select(c => (string)c.Key));
+        // A tribe opens the list at the player's tier with that tribe only; the same tribe again shows them all.
         model.SelectTribe.Execute("BEAST");
-        Assert.Equal("BEAST", ((IEnumerable<dynamic>)model.TribeChips).Single(c => (bool)c.Selected).Key);
+        Assert.Equal(["BEAST"], (IEnumerable<string>)model.SelectedTribes);
         Assert.Equal([4], (IEnumerable<int>)model.SelectedTiers);
         Assert.Equal(new[] { 4 }, ((IEnumerable<dynamic>)model.Tiers).Where(t => (bool)t.IsSelected).Select(t => (int)t.Tier));
         model.SelectTribe.Execute("BEAST");
-        Assert.Equal(string.Empty, ((IEnumerable<dynamic>)model.TribeChips).Single(c => (bool)c.Selected).Key);
+        Assert.Empty((IEnumerable<string>)model.SelectedTribes);
         model.CloseBrowser.Execute(null);
         Assert.Empty((IEnumerable<int>)model.SelectedTiers);
 

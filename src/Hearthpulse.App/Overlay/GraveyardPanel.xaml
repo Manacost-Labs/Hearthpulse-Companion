@@ -4,8 +4,9 @@
              xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
              xmlns:c="clr-namespace:Hearthpulse.App.Controls">
-    <!-- The Graveyard panel (MovablePanel "graveyard", docs/graveyard.md): the minions that died this game, the opponent's
-         above yours as on the board, as tracker rows; the full card on hover. DataContext is the OverlayViewModel. -->
+    <!-- The Graveyard (MovablePanel "graveyard", docs/graveyard.md): a token with how many of your minions died this game and,
+         smaller, the opponent's; a click opens the list under it, the opponent's above yours as on the board, as tracker
+         rows; the full card on hover. DataContext is the OverlayViewModel. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -27,7 +28,7 @@
                             <Image x:Name="Art" i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
                             <Rectangle x:Name="Fade" Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
                             <Border Grid.Column="1" Style="{StaticResource OverlayCountBadge}" Height="16" Margin="4,0,4,0" Visibility="{Binding CountText, Converter={StaticResource Vis}}">
-                                <TextBlock Text="{Binding CountText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                                <TextBlock Text="{Binding CountText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TierPlateText}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <DockPanel Margin="1,0,4,0">
@@ -63,23 +64,49 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Style="{StaticResource OverlayCard}" Width="214">
-        <StackPanel>
-            <Border Style="{StaticResource OverlayHeader}">
-                <DockPanel>
-                    <TextBlock Text="&#xF068C;" Style="{StaticResource OverlayHeaderIcon}" />
-                    <TextBlock Text="{i:Loc Related.Graveyard.Title}" Style="{StaticResource OverlayHeaderTitle}" />
-                </DockPanel>
-            </Border>
-            <StackPanel Margin="12,0,12,10">
-                <ContentControl Style="{StaticResource OverlaySection}" Content="{Binding GraveyardOpponentTitle}" Margin="0,10,0,6" />
-                <ItemsControl ItemsSource="{Binding GraveyardOpponent}" ItemTemplate="{StaticResource DeadRow}" Focusable="False" />
-                <TextBlock Text="{Binding GraveyardOpponentMore}" Style="{StaticResource SideNote}" Visibility="{Binding GraveyardOpponentMore, Converter={StaticResource Vis}}" />
-
-                <ContentControl Style="{StaticResource OverlaySection}" Content="{Binding GraveyardLocalTitle}" Margin="0,12,0,6" />
-                <ItemsControl ItemsSource="{Binding GraveyardLocal}" ItemTemplate="{StaticResource DeadRow}" Focusable="False" />
-                <TextBlock Text="{Binding GraveyardLocalMore}" Style="{StaticResource SideNote}" Visibility="{Binding GraveyardLocalMore, Converter={StaticResource Vis}}" />
+    <StackPanel>
+        <Button x:Name="GraveyardToken" Tag="&#xF068C;" Command="{Binding ToggleDetails}" CommandParameter="graveyard" o:OverlayHit.Interactive="True" HorizontalAlignment="Right"
+                AutomationProperties.HelpText="{Binding GraveyardTip}" AutomationProperties.Name="{i:Loc Related.Graveyard.Title}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource OverlayTokenButton}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding GraveyardOpen}" Value="True">
+                            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+            <Button.LayoutTransform>
+                <ScaleTransform ScaleX="{Binding MedalZoom}" ScaleY="{Binding MedalZoom}" />
+            </Button.LayoutTransform>
+            <Button.ToolTip>
+                <ToolTip>
+                    <StackPanel MaxWidth="280">
+                        <TextBlock Text="{i:Loc Related.Graveyard.Title}" Style="{StaticResource OverlayHeaderNote}" Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding GraveyardLocalTitle}" />
+                        <TextBlock Text="{Binding GraveyardOpponentTitle}" />
+                        <TextBlock Text="{Binding GraveyardTip}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </ToolTip>
+            </Button.ToolTip>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding GraveyardLocalCount}" Style="{StaticResource TokenNumber}" />
+                <TextBlock Text="{Binding GraveyardOpponentCount}" Style="{StaticResource TokenNote}" />
             </StackPanel>
-        </StackPanel>
-    </Border>
+        </Button>
+
+        <Border x:Name="Details" Style="{StaticResource OverlaySheet}" Background="{StaticResource Surface}" Width="236" Margin="0,8,0,0" HorizontalAlignment="Right" Visibility="{Binding GraveyardOpen, Converter={StaticResource Vis}}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel Margin="12,2,12,12">
+                    <ContentControl Style="{StaticResource OverlaySection}" Content="{Binding GraveyardOpponentTitle}" Margin="0,10,0,6" />
+                    <ItemsControl ItemsSource="{Binding GraveyardOpponent}" ItemTemplate="{StaticResource DeadRow}" Focusable="False" />
+                    <TextBlock Text="{Binding GraveyardOpponentMore}" Style="{StaticResource SideNote}" Visibility="{Binding GraveyardOpponentMore, Converter={StaticResource Vis}}" />
+
+                    <ContentControl Style="{StaticResource OverlaySection}" Content="{Binding GraveyardLocalTitle}" Margin="0,12,0,6" />
+                    <ItemsControl ItemsSource="{Binding GraveyardLocal}" ItemTemplate="{StaticResource DeadRow}" Focusable="False" />
+                    <TextBlock Text="{Binding GraveyardLocalMore}" Style="{StaticResource SideNote}" Visibility="{Binding GraveyardLocalMore, Converter={StaticResource Vis}}" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </StackPanel>
 </UserControl>

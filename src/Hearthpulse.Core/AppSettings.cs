@@ -187,12 +187,15 @@ public sealed partial class AppSettings
 
     public bool ShowOpponentBoards { get; set; } = true;
 
-    /// <summary>How pick suggestions are shown. Settings files written before it held <see cref="ShowHeroPick"/> instead.</summary>
-    public PickHints PickHints { get; set; } = PickHints.StatsOnly;
+    /// <summary>
+    /// How pick suggestions are shown: a new install marks the best option (owner, 2026-12-25). A settings file without
+    /// it is from before (<see cref="ShowHeroPick"/>) and keeps what it showed, <see cref="PickHints.StatsOnly"/>.
+    /// </summary>
+    public PickHints PickHints { get; set; } = PickHints.Highlight;
 
     /// <summary>
     /// Legacy on/off switch for every pick hint, only read from older settings files: <see cref="Migrate"/> turns false
-    /// into <see cref="PickHints.Off"/> (true becomes the default) and clears it, so it is never written again.
+    /// into <see cref="PickHints.Off"/> (true becomes <see cref="PickHints.StatsOnly"/>) and clears it, so it is never written again.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ShowHeroPick { get; set; }
@@ -357,21 +360,21 @@ public sealed partial class AppSettings
     public bool ShowLobbyPanel { get; set; }
 
     /// <summary>
-    /// The Battlegrounds lobby panel left of the game's leaderboard ("bg-lobby"): leaderboard ratings (with
+    /// The Battlegrounds turn and the lobby's tribes ("bg-turn") with the details a click on the turn opens ("bg-lobby"): leaderboard ratings (with
     /// <see cref="ShowBgOpponentMmr"/>), the lobby's tribes and the missing ones, the session's MMR and the latest games.
     /// On by default (<see cref="OverlayDefaultsVersion"/> 2 turns it on once in older files, where it was another panel).
     /// </summary>
     public bool ShowBgLobbyPanel { get; set; } = true;
 
     /// <summary>
-    /// The player folded the lobby panel to its title (true) or opened it (false), kept between runs; null until they
-    /// choose, when it folds where the screen has no room left of the leaderboard (4:3, a large overlay scale).
+    /// The player closed the lobby's details (true) or opened them (false), kept between runs; null until they choose:
+    /// closed.
     /// </summary>
     public bool? BgLobbyCollapsed { get; set; }
 
     /// <summary>
-    /// The Battlegrounds tab strip at the screen's top edge ("bg-hub"): the turn and the tabs Library (the lobby's minions
-    /// by tavern tier), Strategies and, while the mode has them, Timewarped cards; a tab drops its panel under the strip.
+    /// The Battlegrounds buttons at the screen's top right ("bg-hub"): Library (the lobby's minions by tavern tier),
+    /// Strategies and, while the mode has them, Timewarped cards; a button opens its panel under the row.
     /// </summary>
     public bool ShowBgHub { get; set; } = true;
 
@@ -544,6 +547,11 @@ public sealed partial class AppSettings
     public static AppSettings FromJson(string json)
     {
         var settings = AppSettingsJsonContext.Read(json) ?? new AppSettings();
+        if (!json.Contains($"\"{nameof(PickHints)}\"", StringComparison.Ordinal))
+        {
+            settings.PickHints = PickHints.StatsOnly;
+        }
+
         settings.Normalize();
         settings.Migrate();
         return settings;

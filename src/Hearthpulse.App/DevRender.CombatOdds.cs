@@ -74,7 +74,7 @@ public partial class App
             // The counters card between fights on made-up counters, for its move grip (AC14).
             _overlayViewModel.Update(snapshot with { Battlegrounds = BarScene() with { InCombat = false, CombatOdds = null, Counters = GripCounters(_cards) } }, _cards, _settings, null);
             await _overlay.RenderToFileAsync(Path.Combine(folder, "overlay-bg-counters-grip.png"), 1920, 1080, 0);
-            if (_overlay.FindName("BgCountersGrip") is FrameworkElement { Parent: FrameworkElement { Parent: FrameworkElement counters } })
+            if (_overlay.FindName("BgCountersGrip") is FrameworkElement { Parent: FrameworkElement counters })
             {
                 SaveScaled(counters, Path.Combine(folder, "overlay-bg-counters-grip-panel.png"));
             }

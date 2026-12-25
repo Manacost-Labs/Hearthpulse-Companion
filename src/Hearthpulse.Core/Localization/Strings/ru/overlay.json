@@ -8,6 +8,7 @@
   "Overlay.Panel.Deck": "Ваша колода",
   "Overlay.Panel.OpponentHand": "Рука соперника",
   "Overlay.Panel.Counters": "Счётчики",
+  "Overlay.Panel.OpponentCounters": "Счётчики соперника",
   "Overlay.Panel.BgCounters": "Счётчики Полей сражений",
   "Overlay.Panel.CardPool": "Пул карт",
   "Overlay.Panel.CardPoolBrowser": "Пул карт: все варианты",
@@ -74,13 +75,11 @@
   "Overlay.Class.Warrior": "Воин",
   "Overlay.Class.Neutral": "Нейтральный",
 
-  "Overlay.Counters.You": "Вы",
   "Overlay.Counter.Goal": "Цель",
   "Overlay.Counter.Counted": "Учтено",
   "Overlay.Counter.NeededFor": "Нужно для",
   "Overlay.Counter.More": "и ещё {0}",
   "Overlay.Counter.HideTip": "Скрыть счётчик (вернуть: Настройки → Счётчики)",
-  "Overlay.BgCounter.HideTip": "Скрыть счётчик (вернуть: Настройки → Счётчики)",
   "Overlay.Counter.HideName": "Скрыть счётчик",
 
   "Overlay.Bar.ReadingLobby": "Лобби считывается…",

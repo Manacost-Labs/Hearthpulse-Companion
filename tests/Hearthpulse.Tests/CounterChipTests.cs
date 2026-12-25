@@ -5,8 +5,8 @@ using Hearthpulse.UI.Overlay;
 namespace Hearthpulse.Tests;
 
 /// <summary>
-/// The overlay's counter chip as built from a counter view (shared presentation, <c>OverlayModels.cs</c>): goal segments
-/// or a bar, the tooltip's card lists cut at eight, when it opens, and value equality over the lists, which keeps an
+/// The overlay's counter chip as built from a counter view (shared presentation, <c>OverlayModels.cs</c>): the goal's
+/// progress, the opened card's lists cut at eight, what it holds, and value equality over the lists, which keeps an
 /// unchanged chip from being rebuilt on every snapshot.
 /// </summary>
 public sealed class CounterChipTests
@@ -18,32 +18,17 @@ public sealed class CounterChipTests
         Enumerable.Range(1, count).Select(i => new CounterCard($"CARD_{i}", $"Card {i}", copies)).ToList();
 
     [Fact]
-    public void A_short_goal_is_drawn_as_segments_with_the_done_ones_first()
+    public void A_goal_gives_the_opened_card_its_progress_and_a_plain_count_has_none()
     {
-        var chip = CounterChip.From(View(progress: 0.5, goal: 4), expanded: false);
-
-        Assert.Equal([true, true, false, false], chip.Segments);
-        Assert.True(chip.HasProgress);
-        Assert.False(chip.HasBar);
-        Assert.Equal(0.5, chip.Progress);
-    }
-
-    [Fact]
-    public void A_long_goal_is_a_bar_and_a_count_without_progress_is_neither()
-    {
-        var longGoal = CounterChip.From(View(progress: 0.25, goal: 12), expanded: false);
-        Assert.Empty(longGoal.Segments);
-        Assert.True(longGoal.HasBar);
+        var goal = CounterChip.From(View(progress: 0.5, goal: 4), expanded: false);
+        Assert.Equal((true, 0.5), (goal.HasProgress, goal.Progress));
 
         var plain = CounterChip.From(View(), expanded: false);
-        Assert.False(plain.HasProgress);
-        Assert.False(plain.HasBar);
-        Assert.Equal(0, plain.Progress);
-        Assert.Empty(plain.Segments);
+        Assert.Equal((false, 0.0), (plain.HasProgress, plain.Progress));
     }
 
     [Fact]
-    public void Tooltip_lists_stop_at_eight_cards_and_say_how_many_more()
+    public void The_opened_card_lists_stop_at_eight_cards_and_say_how_many_more()
     {
         var view = View() with { Counted = Cards(11, copies: 2), RelatedCards = Cards(9) };
 
@@ -75,10 +60,10 @@ public sealed class CounterChipTests
     }
 
     [Fact]
-    public void A_chip_opens_only_when_it_has_something_to_show()
+    public void An_opened_counter_says_what_it_counts_even_with_nothing_counted()
     {
-        Assert.False(CounterChip.From(View(), expanded: true).Expanded);
-        Assert.True(CounterChip.From(View() with { RelatedCards = Cards(1) }, expanded: true).Expanded);
+        var plain = CounterChip.From(View(), expanded: true);
+        Assert.Equal((true, "Corpses you have"), (plain.Expanded, plain.Description));
 
         var detailed = CounterChip.From(View(details: ["Ghoul", "Abomination"]), expanded: true);
         Assert.True(detailed.Expanded);
@@ -88,7 +73,7 @@ public sealed class CounterChipTests
     }
 
     [Fact]
-    public void A_battlegrounds_row_names_only_the_chips_its_art_does_not_tell_apart()
+    public void A_row_names_only_the_counters_its_art_does_not_tell_apart()
     {
         CounterChip Chip(string id, string? icon) => CounterChip.From(View() with { Id = id, IconCardId = icon }, expanded: false);
 

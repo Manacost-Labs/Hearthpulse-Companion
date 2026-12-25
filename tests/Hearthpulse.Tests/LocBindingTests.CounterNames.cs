@@ -12,7 +12,7 @@ public sealed partial class LocBindingTests
 {
     /// <summary>
     /// A long counter name in the Avalonia overlay ("Способности К'Т…" was cut on one line) wraps to a second line of
-    /// its row, Constructed and Battlegrounds, and the row's button carries the whole name. Whether every name fits two
+    /// its token, and the token's button carries the whole name. Whether every name fits two
     /// lines is measured with real fonts in the WPF suite (<c>OverlayNamesFitTests</c>) and in the renders: the headless
     /// platform's glyphs are not the overlay's.
     /// </summary>
@@ -26,22 +26,16 @@ public sealed partial class LocBindingTests
         window.Resources["UiFont"] = FontFamily.Default;
         try
         {
-            var view = new OverlayView { DataContext = new OverlayViewModel() };
             var chip = new CounterChip("id", name, "3", 0, false, null, string.Empty, false, []);
-            // Inside the counters card: its width (232) less its margin (9 + 9).
-            var row = new ContentControl { Width = 214, Content = chip, ContentTemplate = Assert.IsAssignableFrom<IDataTemplate>(view.FindResource("CounterTemplate")) };
-            var bg = new ContentControl { Content = chip, ContentTemplate = Assert.IsAssignableFrom<IDataTemplate>(view.FindResource("BgCounterTemplate")) };
-            window.Content = new StackPanel { Children = { row, bg } };
+            var tokens = new CounterTokens { DataContext = new OverlayViewModel(), Chips = [chip] };
+            window.Content = tokens;
             window.Show();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            foreach (var host in new[] { row, bg })
-            {
-                var title = Assert.Single(host.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == name);
-                Assert.Equal((TextWrapping.Wrap, 2), (title.TextWrapping, title.MaxLines));
-                Assert.Equal(2, title.TextLayout.TextLines.Count);
-                Assert.Contains(host.GetVisualDescendants().OfType<Button>(), b => AutomationProperties.GetName(b) == name);
-            }
+            var title = Assert.Single(tokens.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == name);
+            Assert.Equal((TextWrapping.Wrap, 2), (title.TextWrapping, title.MaxLines));
+            Assert.Equal(2, title.TextLayout.TextLines.Count);
+            Assert.Contains(tokens.GetVisualDescendants().OfType<Button>(), b => AutomationProperties.GetName(b) == name);
         }
         finally
         {

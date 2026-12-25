@@ -92,7 +92,7 @@ public sealed partial class LocBindingTests
             window.MouseUp(edge, MouseButton.Left);
             Settle();
             Assert.Null(model.BgCounterOpen);
-            var tip = Assert.IsType<ContentControl>(ToolTip.GetTip(Frame()));
+            var tip = Assert.IsType<ToolTip>(ToolTip.GetTip(Frame()));
             var tipWindow = new Window { Content = new ContentControl { Content = Assert.Single(model.BgCounters), ContentTemplate = tip.ContentTemplate } };
             tipWindow.Show();
             Dispatcher.UIThread.RunJobs();
@@ -139,7 +139,7 @@ public sealed partial class LocBindingTests
             // A click rebuilds the chips (their open state is part of each): the chip as it is now.
             Button Chip() => panel.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == "Tavern spells");
 
-            Border Frame() => Chip().GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("bgCounterChip"));
+            Border Frame() => Chip().GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("counterToken"));
 
             Point Spot() => panel.TranslatePoint(default, view)!.Value;
         }

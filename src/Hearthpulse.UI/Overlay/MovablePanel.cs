@@ -415,10 +415,16 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
     public bool BesideList { get; set; }
 
     /// <summary>
-    /// Id of the panel above this one in its column (the counters under the opponent): a fitted panel at its default
-    /// spot at the bottom grows up to it, never over it.
+    /// The XAML left margin is a spot in the table's bottom left corner (the counters), given for a 16:9 screen:
+    /// <see cref="PanelLayout.CornerLeft"/>. Used with <see cref="GameSpot"/>.
     /// </summary>
-    public string? StaysBelow { get; set; }
+    public bool TableCorner { get; set; }
+
+    /// <summary>
+    /// Id of the panel under this one in its column (the counters under the opponent's list): a fitted panel at its
+    /// default spot at the top runs down to it, never over it.
+    /// </summary>
+    public string? EndsAbove { get; set; }
 
     private RowScroll? _rows;
     private RowHole _hole;
@@ -433,15 +439,15 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
             return;
         }
 
-        (double, double, double)? above = null;
-        if (StaysBelow is { } id && panels.FirstOrDefault(p => p.Id == id) is { IsVisible: true, Bounds.Height: > 0 } other
+        (double, double, double)? below = null;
+        if (EndsAbove is { } id && panels.FirstOrDefault(p => p.Id == id) is { IsVisible: true, Bounds.Height: > 0 } other
             && other.TranslatePoint(default, surface) is { } corner)
         {
-            above = (corner.X, corner.X + other.Bounds.Width, corner.Y + other.Bounds.Height);
+            below = (corner.X, corner.X + other.Bounds.Width, corner.Y);
         }
 
         var room = PanelLayout.Room(origin.Y, Bounds.Height, origin.X, Bounds.Width, surface.Bounds.Height, _saved is not null,
-            VerticalAlignment == VerticalAlignment.Bottom, above);
+            VerticalAlignment == VerticalAlignment.Bottom, below);
         // The content's own height limit, in its units: the panel's scale sits outside it (Bounds already include it).
         var max = Math.Floor((room - (Bounds.Height - (content.Bounds.Height * _scale))) / _scale);
         if (Math.Abs((double.IsInfinity(content.MaxHeight) ? double.MaxValue : content.MaxHeight) - max) > 0.5)
@@ -491,7 +497,9 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
             VerticalAlignment = _defaultVertical;
             var divisor = PanelLayout.DefaultMarginDivisor(GameAnchored || GameSpot, overlayScale);
             var left = _defaultMargin.Left / divisor;
-            left = BesideList ? Math.Min(left, surface.Width - (2 * (across + 32))) : left;
+            left = BesideList ? Math.Min(left, surface.Width - (2 * (across + 32)))
+                : TableCorner ? PanelLayout.CornerLeft(_defaultMargin.Left, surface.Width, overlayScale)
+                : left;
             Margin = new Thickness(left, _defaultMargin.Top / divisor, _defaultMargin.Right / divisor, _defaultMargin.Bottom / divisor);
             _scale = 1;
             ApplyScale();

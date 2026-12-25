@@ -97,7 +97,7 @@ public sealed partial class LocBindingTests
     }));
 
     [Fact]
-    public void Counter_cross_has_its_own_column_and_leaves_the_art_to_open_the_cards() => Headless.Run(() =>
+    public void Counter_cross_sits_on_the_capsules_corner_and_leaves_the_art_to_open_the_card() => Headless.Run(() =>
     {
         var theme = new StyleInclude(new Uri("avares://Hearthpulse.UI/"))
         {
@@ -107,16 +107,12 @@ public sealed partial class LocBindingTests
         app.Styles.Add(theme);
         try
         {
-            var view = new Hearthpulse.UI.Overlay.OverlayView { DataContext = new Hearthpulse.UI.Overlay.OverlayViewModel() };
-            var template = Assert.IsAssignableFrom<IDataTemplate>(view.FindResource("CounterTemplate"));
+            var template = Assert.IsAssignableFrom<IDataTemplate>(new Hearthpulse.UI.Overlay.CounterTokens().FindResource("CounterTokenTemplate"));
             var row = template.Build(null)!;
             var hide = Assert.Single(row.GetLogicalDescendants().OfType<Button>(), b => b.Classes.Contains("hideCounter"));
-            Assert.Equal(Avalonia.Layout.HorizontalAlignment.Right, hide.HorizontalAlignment);
-            // The row's own button (art, title, value) keeps an empty last column the cross sits over.
-            var grid = row.GetLogicalDescendants().OfType<Grid>().First(g => g.ColumnDefinitions.Count > 0);
-            Assert.Equal(4, grid.ColumnDefinitions.Count);
-            Assert.True(grid.ColumnDefinitions[3].Width.Value >= hide.Width);
-            Assert.DoesNotContain(grid.Children, c => Grid.GetColumn(c) == 3);
+            Assert.Equal((Avalonia.Layout.HorizontalAlignment.Right, Avalonia.Layout.VerticalAlignment.Top), (hide.HorizontalAlignment, hide.VerticalAlignment));
+            // The narrowest token (one digit) is over 80 wide: the cross on its right corner stays clear of the art, 52 wide.
+            Assert.Equal(18, hide.Width);
         }
         finally
         {
@@ -132,7 +128,7 @@ public sealed partial class LocBindingTests
     public void Counter_hide_tips_name_the_counters_tab(string language)
     {
         var table = Loc.Table(language);
-        foreach (var key in new[] { "Overlay.Counter.HideTip", "Overlay.BgCounter.HideTip" })
+        foreach (var key in new[] { "Overlay.Counter.HideTip" })
         {
             Assert.EndsWith(" → " + table["Settings.Tab.Tracker"] + ")", table[key], StringComparison.Ordinal);
         }

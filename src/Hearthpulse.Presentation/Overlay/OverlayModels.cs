@@ -318,27 +318,21 @@ public sealed record BgBadge(int Place, double Left, double Top, double Height, 
 
 public sealed record PlaceChip(int Place, bool Top) : IImmutableView;
 
-/// <summary>One counter chip in the overlay: value, optional progress toward a goal, and the cards for its tooltip.</summary>
+/// <summary>One counter of the overlay, a token: its art and value, and what its card shows when it is opened.</summary>
 public sealed record CounterChip(string Id, string Title, string Value, double Progress, bool HasProgress, string? IconCardId, string Tooltip, bool Expanded, IReadOnlyList<string> Details) : IImmutableView
 {
-    /// <summary>Goals of up to this many steps are drawn as segments; longer ones as a bar.</summary>
-    private const int MaxSegments = 10;
-
     /// <summary>Tooltip lists stop here and say how many more there are.</summary>
     private const int MaxCards = 8;
 
     public string Description { get; init; } = string.Empty;
 
     /// <summary>
-    /// The chip names itself next to its art. A Battlegrounds chip is art and number alone unless its art is missing or
-    /// shared with another chip in the row (<see cref="WithTitles"/>); the tooltip and the accessible name always carry it.
+    /// The token names itself beside its number. It is art and number alone unless its art is missing or shared with
+    /// another token of the row (<see cref="WithTitles"/>); the tooltip and the accessible name always carry the name.
     /// </summary>
     public bool ShowsTitle { get; init; } = true;
 
     public string HideName => $"{Loc.T("Overlay.Counter.HideName")}: {Title}";
-
-    /// <summary>The goal in steps, done ones first ("1/4": one lit of four); empty when the goal is drawn as a bar or there is none.</summary>
-    public IReadOnlyList<bool> Segments { get; init; } = [];
 
     /// <summary>The parts of the goal, marked done or not (C'Thun's abilities).</summary>
     public IReadOnlyList<CounterTipCard> Parts { get; init; } = [];
@@ -354,8 +348,6 @@ public sealed record CounterChip(string Id, string Title, string Value, double P
 
     public string MoreRelated { get; init; } = string.Empty;
 
-    public bool HasBar => HasProgress && Segments.Count == 0;
-
     /// <summary>
     /// Value equality that also compares the lists (a record compares them by reference). The overlay builds new chips
     /// on every snapshot; equal content must not count as a change, or every counter chip is rebuilt ten times a second.
@@ -367,17 +359,12 @@ public sealed record CounterChip(string Id, string Title, string Value, double P
             && HasProgress == other.HasProgress && IconCardId == other.IconCardId && Tooltip == other.Tooltip
             && Expanded == other.Expanded && Description == other.Description && ShowsTitle == other.ShowsTitle
             && MoreCounted == other.MoreCounted && MoreRelated == other.MoreRelated
-            && Details.SequenceEqual(other.Details) && Segments.SequenceEqual(other.Segments)
-            && Parts.SequenceEqual(other.Parts) && Counted.SequenceEqual(other.Counted) && Related.SequenceEqual(other.Related));
+            && Details.SequenceEqual(other.Details) && Parts.SequenceEqual(other.Parts) && Counted.SequenceEqual(other.Counted) && Related.SequenceEqual(other.Related));
 
     public override int GetHashCode() => HashCode.Combine(Id, Value, Progress, Expanded, Tooltip);
 
     public static CounterChip From(Hearthpulse.Core.Tracking.Counters.CounterView c, bool expanded)
     {
-        var segments = c is { Goal: > 0 and <= MaxSegments, Progress: { } progress }
-            ? Enumerable.Range(0, c.Goal.Value).Select(i => i < Math.Round(progress * c.Goal.Value)).ToList()
-            : [];
-        var hasCards = c.Parts.Count + c.Counted.Count + c.RelatedCards.Count > 0;
         return new CounterChip(
             c.Id,
             c.Title,
@@ -386,11 +373,10 @@ public sealed record CounterChip(string Id, string Title, string Value, double P
             c.Progress is not null,
             c.IconCardId,
             c.Details.Count == 0 ? c.Description : c.Description + Environment.NewLine + string.Join(Environment.NewLine, c.Details),
-            expanded && (c.Details.Count > 0 || hasCards),
+            expanded,
             c.Details)
         {
             Description = c.Description,
-            Segments = segments,
             Parts = c.Parts.Select(p => new CounterTipCard(p.CardId, p.Name, string.Empty, true, p.Done == true)).ToList(),
             Counted = c.Counted.Take(MaxCards).Select(p => new CounterTipCard(p.CardId, p.Name, Count(p.Count), false, true)).ToList(),
             MoreCounted = More(c.Counted.Count),

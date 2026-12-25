@@ -36,7 +36,7 @@
                 </o:MovablePanel>
 
                 <!-- ============ Constructed: opponent (left) ============ -->
-                <o:MovablePanel Id="opponent" Title="{i:Loc Overlay.Common.Opponent}" CanCompact="True" FitsHeight="True" Shown="{Binding ShowOpponent}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,76,0,0">
+                <o:MovablePanel Id="opponent" Title="{i:Loc Overlay.Common.Opponent}" CanCompact="True" FitsHeight="True" EndsAbove="counters" Shown="{Binding ShowOpponent}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,76,0,0">
                     <o:OpponentPanel />
                 </o:MovablePanel>
 
@@ -95,64 +95,27 @@
                     <o:LikelyDeckPanel />
                 </o:MovablePanel>
 
-                <!-- ============ Constructed: counters (bottom-left) ============ -->
-                <!-- Low, just above the BG counters' tag (another mode; the two tags must not cover each other in layout mode). At
-                     overlay scale 1.2 the surface is only 900 high and a full opponent panel runs from 76 to about 686: the panel
-                     stays below it (StaysBelow, FitsHeight), so five counters or an opened one scroll inside the card instead of
-                     growing over it (bug-hunt #1, #12) -->
-                <o:MovablePanel Id="counters" Title="{i:Loc Overlay.Panel.Counters}" FitsHeight="True" StaysBelow="opponent" Shown="{Binding ShowCounters}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,0,0,66">
-                    <!-- 232, not the 214 of the other cards: a long counter name (Russian above all) fits in two lines -->
-                    <Border x:Name="CountersCard" Classes="overlayCard" Width="232" o:OverlayHit.Interactive="True">
-                        <!-- One value column for every row, so the progress under each title ends at the same place. The list scrolls
-                             when the panel is held under the opponent panel -->
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel Margin="9,8,9,7" Grid.IsSharedSizeScope="True">
-                                <StackPanel IsVisible="{Binding OpponentCounters, Converter={StaticResource Truthy}}">
-                                    <ContentControl Classes="overlaySection" Content="{i:Loc Overlay.Common.Opponent}" Margin="3,0,0,3" />
-                                    <ItemsControl ItemsSource="{Binding OpponentCounters}" ItemTemplate="{StaticResource CounterTemplate}" />
-                                </StackPanel>
-                                <StackPanel IsVisible="{Binding MyCounters, Converter={StaticResource Truthy}}">
-                                    <ContentControl Classes="overlaySection" Content="{i:Loc Overlay.Counters.You}" Margin="3,6,0,3" />
-                                    <ItemsControl ItemsSource="{Binding MyCounters}" ItemTemplate="{StaticResource CounterTemplate}" />
-                                </StackPanel>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </Border>
+                <!-- ============ Counters: tokens in the table's bottom left corner (CounterFlow), clear of the hand; the opponent's beside their
+                     hero, their right ends 104 left of the centre. In a game of either kind at the same spot, so the placeholder of the
+                     Battlegrounds counters stands a row higher in layout mode, and the opponent's clear of the rows that share their height ============ -->
+                <o:MovablePanel Id="counters" Title="{i:Loc Overlay.Panel.Counters}" FitsHeight="True" GameSpot="True" TableCorner="True" Shown="{Binding ShowCounters}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="312,0,0,52">
+                    <o:CounterTokens x:Name="CountersCard" Chips="{Binding MyCounters}" Open="{Binding CounterOpen}" Toggle="{Binding ToggleCounter}" Hide="{Binding HideCounter}" />
+                </o:MovablePanel>
+                <o:MovablePanel Id="counters-opponent" Title="{i:Loc Overlay.Panel.OpponentCounters}" GameSpot="True" Shown="{Binding ShowOpponentCounters}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,170,440,0" PlaceholderMargin="0,150,0,0">
+                    <o:CounterTokens x:Name="OpponentCountersCard" Width="232" Rival="True" Chips="{Binding OpponentCounters}" Open="{Binding OpponentCounterOpen}" Toggle="{Binding ToggleCounter}" Hide="{Binding HideCounter}" />
                 </o:MovablePanel>
 
-                <!-- ============ Battlegrounds: counters row (bottom-left, under the leaderboard: its tiles end at 0.84 of the height, so
-                 the row clears them on 16:9, 16:10 and 4:3 screens; D5) ============ -->
-                <!-- The grip on the card's left moves the panel without Ctrl; armed, a chip clicks unless the press moves first -->
-                <o:MovablePanel Id="bg-counters" Title="{i:Loc Overlay.Panel.BgCounters}" Shown="{Binding ShowBgCounters}" DragsFromContent="True" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,0,0,12">
-                    <Border Classes="overlayCard" Padding="0,8,2,2" MaxWidth="584" HorizontalAlignment="Left" o:OverlayHit.Interactive="True">
-                        <Grid ColumnDefinitions="24,Auto">
-                            <Border Name="BgCountersGrip" Classes="moveGrip" Margin="0,-8,0,-2" Cursor="SizeAll" o:MovablePanel.MoveHandle="True" o:OverlayHit.Interactive="True"
-                                    ToolTip.Tip="{i:Loc Overlay.Move.GripTip}" ToolTip.ShowDelay="250" AutomationProperties.Name="{i:Loc Overlay.Move.GripName}">
-                                <TextBlock Text="&#xF01DD;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" HorizontalAlignment="Center" />
+                <!-- The grip beside the Battlegrounds tokens moves the panel without Ctrl; armed, a token clicks unless the press moves first -->
+                <o:MovablePanel Id="bg-counters" Title="{i:Loc Overlay.Panel.BgCounters}" FitsHeight="True" GameSpot="True" TableCorner="True" Shown="{Binding ShowBgCounters}" DragsFromContent="True" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="312,0,0,52" PlaceholderMargin="0,0,0,72">
+                    <Grid ColumnDefinitions="Auto,28">
+                        <o:CounterTokens x:Name="BgCountersCard" Chips="{Binding BgCounters}" Open="{Binding BgCounterOpen}" Toggle="{Binding ToggleBgCounter}" Hide="{Binding HideBgCounter}" />
+                        <Border Name="BgCountersGrip" Grid.Column="1" Classes="moveGrip" Height="52" VerticalAlignment="Bottom" Cursor="SizeAll" o:MovablePanel.MoveHandle="True" o:OverlayHit.Interactive="True"
+                                ToolTip.Tip="{i:Loc Overlay.Move.GripTip}" ToolTip.ShowDelay="250" AutomationProperties.Name="{i:Loc Overlay.Move.GripName}">
+                            <Border Width="20" Height="28" CornerRadius="{StaticResource RadiusMedium}">
+                                <TextBlock Text="&#xF01DD;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <StackPanel Grid.Column="1">
-                                <ItemsControl ItemsSource="{Binding BgCounters}" ItemTemplate="{StaticResource BgCounterTemplate}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <WrapPanel />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                </ItemsControl>
-                                <StackPanel Margin="2,0,8,8" MaxWidth="520" HorizontalAlignment="Left" IsVisible="{Binding BgCounterDetails, Converter={StaticResource Truthy}}">
-                                    <TextBlock Text="{Binding BgCounterDetailTitle}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Margin="0,0,0,2" />
-                                    <ItemsControl ItemsSource="{Binding BgCounterDetails}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="x:String">
-                                                <TextBlock Text="{Binding}" FontSize="11" Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <ContentControl Content="{Binding BgCounterOpen}" ContentTemplate="{StaticResource BgCounterCardsTemplate}" Width="232" HorizontalAlignment="Left"
-                                                    IsVisible="{Binding BgCounterOpen, Converter={StaticResource Truthy}}" />
-                                </StackPanel>
-                            </StackPanel>
-                        </Grid>
-                    </Border>
+                        </Border>
+                    </Grid>
                 </o:MovablePanel>
 
                 <!-- ============ Constructed: card pool of a card in hand (with Ctrl by default), at the panel's own spot ============ -->

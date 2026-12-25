@@ -1,0 +1,139 @@
+<UserControl x:Class="Hearthpulse.UI.Overlay.CounterTokens" x:Name="Self"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:o="using:Hearthpulse.UI.Overlay"
+             xmlns:i="using:Hearthpulse.UI.Infrastructure"
+             x:DataType="o:OverlayViewModel">
+    <!-- The counters (CounterTokens.axaml.cs). DataContext: OverlayViewModel; the list and the commands are properties, so the
+         player's, the opponent's and the Battlegrounds counters share this one look (OverlayPanelStyles.axaml). -->
+    <UserControl.Resources>
+        <i:Truthy x:Key="Truthy" />
+        <i:FractionWidth x:Key="Fraction" />
+        <i:ZoomTransform x:Key="ZoomTransform" />
+
+        <!-- A card of the opened counter: card art behind the name, count on the right; a part of a goal gets a done mark -->
+        <DataTemplate x:Key="CounterCardTemplate" x:DataType="o:CounterTipCard">
+            <Grid Classes="counterCard" Classes.pending="{Binding !Done}" Height="26" Margin="0,0,0,1">
+                <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" ClipToBounds="True">
+                    <!-- [mark][name running over the art][art at its own shape] [count]: the art ends before the count -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Image i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
+                        <Rectangle Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
+                        <Border Grid.Column="1" Background="{StaticResource Surface3}" CornerRadius="{StaticResource RadiusSmall}" MinWidth="20" Height="16" Padding="4,0"
+                                Margin="4,0,4,0" VerticalAlignment="Center" IsVisible="{Binding Count, Converter={StaticResource Truthy}}">
+                            <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <DockPanel Margin="8,0,4,0">
+                            <TextBlock DockPanel.Dock="Left" Classes="icon partMark" Classes.done="{Binding Done}" FontSize="{StaticResource FontSizeLabel}" Margin="0,0,4,0"
+                                       VerticalAlignment="Center" IsVisible="{Binding IsPart}" />
+                            <Panel VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}">
+                                <TextBlock Classes="tileShadow" Text="{Binding Name}" />
+                                <TextBlock Classes="tileShadow nw" Text="{Binding Name}" />
+                                <TextBlock Classes="tileShadow ne" Text="{Binding Name}" />
+                                <TextBlock Classes="tileShadow sw" Text="{Binding Name}" />
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </Panel>
+                        </DockPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </DataTemplate>
+
+        <!-- The opened counter: its name, what it counts, the goal's parts, what was counted, the cards that need it -->
+        <DataTemplate x:Key="CounterCardsTemplate" x:DataType="o:CounterChip">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Description}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                <Border Height="4" CornerRadius="2" Background="{StaticResource Surface4}" Margin="0,8,0,4" IsVisible="{Binding HasProgress}">
+                    <Border HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource Accent}" Width="{Binding Progress, Converter={StaticResource Fraction}, ConverterParameter=206}" />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Details}" Margin="0,4,0,0" IsVisible="{Binding Details, Converter={StaticResource Truthy}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel IsVisible="{Binding Parts, Converter={StaticResource Truthy}}">
+                    <TextBlock Text="{i:Loc Overlay.Counter.Goal}" Classes="counterSection" />
+                    <ItemsControl ItemsSource="{Binding Parts}" ItemTemplate="{StaticResource CounterCardTemplate}" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding Counted, Converter={StaticResource Truthy}}">
+                    <TextBlock Text="{i:Loc Overlay.Counter.Counted}" Classes="counterSection" />
+                    <ItemsControl ItemsSource="{Binding Counted}" ItemTemplate="{StaticResource CounterCardTemplate}" />
+                    <TextBlock Text="{Binding MoreCounted}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" IsVisible="{Binding MoreCounted, Converter={StaticResource Truthy}}" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding Related, Converter={StaticResource Truthy}}">
+                    <TextBlock Text="{i:Loc Overlay.Counter.NeededFor}" Classes="counterSection" />
+                    <ItemsControl ItemsSource="{Binding Related}" ItemTemplate="{StaticResource CounterCardTemplate}" />
+                    <TextBlock Text="{Binding MoreRelated}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" IsVisible="{Binding MoreRelated, Converter={StaticResource Truthy}}" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- The tooltip: the counter's name and what it counts. The value is on the token, the cards open with a click -->
+        <DataTemplate x:Key="CounterTipTemplate" x:DataType="o:CounterChip">
+            <StackPanel MaxWidth="260">
+                <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Description}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- A token: art 52 across in a ring, its number in a capsule from under it; the name stands before the number only where
+             the art does not tell it apart (ShowsTitle). The hover cross sits on the capsule's corner. -->
+        <DataTemplate x:Key="CounterTokenTemplate" x:DataType="o:CounterChip">
+            <Border Classes="counterToken" Classes.open="{Binding Expanded}" Classes.rival="{Binding $parent[o:CounterTokens].Rival}" Cursor="Hand"
+                    o:OverlayHit.Interactive="True" ToolTip.ShowDelay="250" ToolTip.Placement="Top" ToolTip.VerticalOffset="-8">
+                <ToolTip.Tip>
+                    <ToolTip Classes="counterTip" Content="{Binding}" ContentTemplate="{StaticResource CounterTipTemplate}" />
+                </ToolTip.Tip>
+                <Grid>
+                    <Button Classes="bare" Focusable="False" AutomationProperties.Name="{Binding Title}" CommandParameter="{Binding Id}"
+                            Command="{Binding $parent[o:CounterTokens].Toggle}">
+                        <Grid>
+                            <Border Height="36" Margin="32,0,0,0" Padding="26,0,14,0" CornerRadius="0,18,18,0" Background="{StaticResource TierPlate}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Title}" FontSize="10.5" Foreground="{StaticResource Muted}" MaxWidth="112" TextWrapping="Wrap" MaxLines="2" LineHeight="13"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" IsVisible="{Binding ShowsTitle}" />
+                                    <TextBlock Text="{Binding Value}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="22" Foreground="{StaticResource TierPlateText}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Grid Width="52" Height="52" HorizontalAlignment="Left">
+                                <Ellipse Fill="{StaticResource TierPlate}" />
+                                <!-- The counter mark until the art arrives, and for good when it has none (offline, no file) -->
+                                <TextBlock Text="&#xF0199;" Classes="icon" FontSize="{StaticResource FontSizeHeadline}" Foreground="{StaticResource Text}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Border Margin="3" CornerRadius="23" i:CardArt.Portrait="{Binding IconCardId}" />
+                                <Ellipse Classes="ring" Margin="3" StrokeThickness="2" />
+                            </Grid>
+                        </Grid>
+                    </Button>
+                    <Button Classes="icon hideCounter" Background="{StaticResource Surface3}" Content="&#xF0156;" FontSize="{StaticResource FontSizeMicro}" Width="18" Height="18"
+                            Margin="0,0,-4,0" HorizontalAlignment="Right" VerticalAlignment="Top" Focusable="False"
+                            ToolTip.Tip="{i:Loc Overlay.Counter.HideTip}" AutomationProperties.Name="{Binding HideName}"
+                            Command="{Binding $parent[o:CounterTokens].Hide}" CommandParameter="{Binding Id}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <LayoutTransformControl LayoutTransform="{Binding MedalZoom, Converter={StaticResource ZoomTransform}}">
+        <DockPanel Classes="counterTokens" Classes.rival="{Binding #Self.Rival}">
+            <ItemsControl ItemsSource="{Binding #Self.Chips}" ItemTemplate="{StaticResource CounterTokenTemplate}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <o:CounterWrap Rival="{Binding $parent[o:CounterTokens].Rival}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <Border Classes="overlayCard" Width="232" Margin="0,8" HorizontalAlignment="Left" o:OverlayHit.Interactive="True"
+                    IsVisible="{Binding #Self.Open, Converter={StaticResource Truthy}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ContentControl Content="{Binding #Self.Open}" ContentTemplate="{StaticResource CounterCardsTemplate}" Margin="12,8" />
+                </ScrollViewer>
+            </Border>
+        </DockPanel>
+    </LayoutTransformControl>
+</UserControl>

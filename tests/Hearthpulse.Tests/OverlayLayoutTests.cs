@@ -115,7 +115,9 @@ public sealed class OverlayLayoutTests
                 var tiles = (X: (width - (height * 4 / 3)) / 2, Y: AppSettings.DefaultLeaderboardTop * height,
                     W: (AppSettings.DefaultLeaderboardWidth + 0.012) * height, H: AppSettings.DefaultLeaderboardSlotHeight * 8 * height);
                 var badges = (tiles.X, tiles.Y, tiles.W + Hearthpulse.UI.Overlay.OverlayViewModel.BgBadgeLabelWidth, tiles.H);
-                var counters = Box(panels["bg-counters"], 600, 60, width, height);
+                // Two rows of tokens in the table's corner; the grip and the opened card stand beside and over them.
+                var counters = (X: Hearthpulse.UI.Overlay.PanelLayout.CornerLeft(panels["bg-counters"].Margin.Left, width, scale), Y: height - ((panels["bg-counters"].Margin.Bottom + 112) / scale),
+                    W: Hearthpulse.UI.Overlay.CounterFlow.Room, H: 112.0);
 
                 var strip = Box(panels["bg-hub"], StripWidth, StripHeight, width, height);
                 Assert.True(strip.X >= 0 && strip.X + strip.W <= width, $"{at}: strip {strip} off the side of {width}");
@@ -165,7 +167,7 @@ public sealed class OverlayLayoutTests
         (Place(panel.Horizontal, panel.Margin.Left * marginScale, panel.Margin.Right * marginScale, width, surfaceWidth),
          Place(panel.Vertical, panel.Margin.Top * marginScale, panel.Margin.Bottom * marginScale, height, surfaceHeight), width, height);
 
-    private sealed record Panel(string Id, string TitleKey, bool Hinted, string Horizontal, string Vertical, (double Left, double Top, double Right, double Bottom) Margin, double MinWidth, string PlaceholderAlignment);
+    private sealed record Panel(string Id, string TitleKey, bool Hinted, string Horizontal, string Vertical, (double Left, double Top, double Right, double Bottom) Margin, double MinWidth, string PlaceholderAlignment, (double Left, double Top, double Right, double Bottom) PlaceholderMargin);
 
     private static List<Panel> Panels(string file)
     {
@@ -193,7 +195,8 @@ public sealed class OverlayLayoutTests
                     var v when v.Contains("TavernRowWidth", StringComparison.Ordinal) => Hearthpulse.UI.Overlay.OverlayViewModel.ShopRowWidth,
                     var v => double.Parse(v, CultureInfo.InvariantCulture),
                 },
-                e.Attribute("PlaceholderAlignment")?.Value ?? "Stretch"))
+                e.Attribute("PlaceholderAlignment")?.Value ?? "Stretch",
+                Margin(e.Attribute("PlaceholderMargin")?.Value)))
             .ToList();
     }
 
@@ -213,7 +216,7 @@ public sealed class OverlayLayoutTests
         var height = panel.Hinted ? HintedHeight : MinHeight;
         var box = Math.Max(panel.MinWidth, label);
         var x = Place(panel.Horizontal, panel.Margin.Left, panel.Margin.Right, box, SurfaceWidth);
-        var y = Place(panel.Vertical, panel.Margin.Top, panel.Margin.Bottom, height, SurfaceHeight);
+        var y = Place(panel.Vertical, panel.Margin.Top + panel.PlaceholderMargin.Top, panel.Margin.Bottom + panel.PlaceholderMargin.Bottom, height, SurfaceHeight);
         var labelX = panel.PlaceholderAlignment switch
         {
             "Left" => x,

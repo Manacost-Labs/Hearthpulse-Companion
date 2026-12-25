@@ -152,28 +152,11 @@
     </Style>
 
     <!-- Movable panel host: frame, label and placeholder in layout mode -->
-    <Style Selector="Border.counterChip:pointerover, Border.counterChip.open">
-        <Setter Property="Background" Value="{StaticResource Hover}" />
-    </Style>
-    <Style Selector="Border.counterSegment">
-        <Setter Property="Background" Value="{StaticResource Surface4}" />
-    </Style>
-    <Style Selector="Border.counterSegment.lit">
-        <Setter Property="Background" Value="{StaticResource Accent}" />
-    </Style>
-    <Style Selector="ProgressBar.counterBar">
-        <Setter Property="Height" Value="3" />
-        <Setter Property="MinHeight" Value="0" />
-        <Setter Property="MinWidth" Value="0" />
-        <Setter Property="CornerRadius" Value="1.5" />
-        <Setter Property="Background" Value="{StaticResource Surface4}" />
-        <Setter Property="Foreground" Value="{StaticResource Accent}" />
-    </Style>
     <Style Selector="TextBlock.counterSection">
         <Setter Property="FontSize" Value="{StaticResource FontSizeMicro}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
-        <Setter Property="Margin" Value="0,6,0,4" />
+        <Setter Property="Margin" Value="0,8,0,4" />
     </Style>
     <Style Selector="TextBlock.partMark">
         <Setter Property="Text" Value="&#xF0766;" />
@@ -186,28 +169,47 @@
     <Style Selector="Grid.counterCard.pending">
         <Setter Property="Opacity" Value="0.6" />
     </Style>
-    <!-- Hidden crosses take no clicks: the Battlegrounds one sits outside its chip, where a hidden button would catch a stray
-         click in the gap -->
+    <!-- The counters' tokens (CounterTokens.axaml): the ring grey, red for the opponent's, gold while its card is open. The
+         tokens stand at the bottom with the opened card over them, the opponent's at the top with the card under them -->
+    <Style Selector="DockPanel.counterTokens > ItemsControl">
+        <Setter Property="DockPanel.Dock" Value="Bottom" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="DockPanel.counterTokens.rival > ItemsControl">
+        <Setter Property="DockPanel.Dock" Value="Top" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="DockPanel.counterTokens > Border">
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="DockPanel.counterTokens.rival > Border">
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.counterToken Ellipse.ring">
+        <Setter Property="Stroke" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="Border.counterToken.rival Ellipse.ring">
+        <Setter Property="Stroke" Value="{StaticResource Negative}" />
+    </Style>
+    <Style Selector="Border.counterToken.open Ellipse.ring">
+        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="Border.counterToken:pointerover Ellipse.ring">
+        <Setter Property="Stroke" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="ToolTip.counterTip">
+        <Setter Property="Background" Value="{StaticResource TierPlate}" />
+        <Setter Property="Foreground" Value="{StaticResource TierPlateText}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="19" />
+        <Setter Property="Padding" Value="16,8" />
+    </Style>
+    <!-- Hidden crosses take no clicks: the cross reaches past its token, where a hidden button would catch a stray click -->
     <Style Selector="Button.hideCounter">
         <Setter Property="Opacity" Value="0" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
-    <Style Selector="Border.counterChip:pointerover Button.hideCounter">
-        <Setter Property="Opacity" Value="1" />
-        <Setter Property="IsHitTestVisible" Value="True" />
-    </Style>
-    <Style Selector="Border.bgCounterChip">
-        <Setter Property="Background" Value="{StaticResource Surface2}" />
-        <Setter Property="BorderBrush" Value="{StaticResource OverlayBorder}" />
-    </Style>
-    <!-- Raised plate on hover (the Hover wash would make the chip see-through against the panel) -->
-    <Style Selector="Border.bgCounterChip:pointerover">
-        <Setter Property="Background" Value="{StaticResource Surface3}" />
-    </Style>
-    <Style Selector="Border.bgCounterChip.open">
-        <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-    </Style>
-    <Style Selector="Border.bgCounterChip:pointerover Button.hideCounter">
+    <Style Selector="Border.counterToken:pointerover Button.hideCounter">
         <Setter Property="Opacity" Value="1" />
         <Setter Property="IsHitTestVisible" Value="True" />
     </Style>
@@ -216,14 +218,17 @@
     <Style Selector="Border.moveGrip">
         <Setter Property="Background" Value="Transparent" />
     </Style>
-    <Style Selector="Border.moveGrip > TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    <Style Selector="Border.moveGrip > Border">
+        <Setter Property="Background" Value="{StaticResource TierPlate}" />
         <Setter Property="Opacity" Value="0" />
     </Style>
-    <Style Selector="o|MovablePanel:pointerover Border.moveGrip > TextBlock">
+    <Style Selector="Border.moveGrip TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="o|MovablePanel:pointerover Border.moveGrip > Border">
         <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="Border.moveGrip:pointerover > TextBlock">
+    <Style Selector="Border.moveGrip:pointerover TextBlock">
         <Setter Property="Foreground" Value="{StaticResource Text}" />
     </Style>
     <Style Selector="TextBlock.good">

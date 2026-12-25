@@ -6,9 +6,9 @@ description: Use when adding or changing an in-game overlay panel in Hearthpulse
 # Adding or changing an overlay panel
 
 The overlay is a transparent, click-through window over the game. Every panel is a `MovablePanel` the player can
-drag, resize and reset in layout mode. Both UIs have the same panels with the same Ids. There are 32:
+drag, resize and reset in layout mode. Both UIs have the same panels with the same Ids. There are 33:
 `deck`, `opponent`, `opponent-archetype`, `ladder-session`, `turn-timer-opponent`, `turn-timer`, `opponent-hand-fan`,
-`deck-count`, `opponent-deck-count`, `opponent-hand-count`, `secrets`, `graveyard`, `opponent-deck`, `counters`, `bg-counters`, `card-pool`, `card-pool-browser`, `mulligan-bars`,
+`deck-count`, `opponent-deck-count`, `opponent-hand-count`, `secrets`, `graveyard`, `opponent-deck`, `counters`, `counters-opponent`, `bg-counters`, `card-pool`, `card-pool-browser`, `mulligan-bars`,
 `mulligan-summary`, `bg-hub`, `bg-lobby`, `hero-row`, `trinket-row`, `tavern-row`, `odds`, `choice-row`, `lobby-popup`,
 `arena-picks`, `arena-draft`, `session`, `lobby`, `toast`. The two surface files are authoritative; compare their
 `MovablePanel` Id sets after a change.

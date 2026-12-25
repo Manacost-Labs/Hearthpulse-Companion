@@ -17,6 +17,9 @@ namespace Hearthpulse.UI.Overlay;
 public sealed partial class OverlayViewModel
 {
     private bool _showCounters;
+    private bool _showOpponentCounters;
+    private CounterChip? _counterOpen;
+    private CounterChip? _opponentCounterOpen;
     private SyncList<CounterChip> _myCounters = new();
     private SyncList<CounterChip> _opponentCounters = new();
     private string? _expandedCounter;
@@ -30,11 +33,20 @@ public sealed partial class OverlayViewModel
 
     public bool ShowCounters { get => _showCounters; private set => Set(ref _showCounters, value); }
 
+    /// <summary>The opponent's counters stand on a panel of their own, beside the opponent's hero.</summary>
+    public bool ShowOpponentCounters { get => _showOpponentCounters; private set => Set(ref _showOpponentCounters, value); }
+
     public IReadOnlyList<CounterChip> MyCounters => _myCounters;
 
     public IReadOnlyList<CounterChip> OpponentCounters => _opponentCounters;
 
-    /// <summary>Click a chip: show or hide what it counted right under it.</summary>
+    /// <summary>The player's counter opened by a click, for the card beside the tokens; null when none is open.</summary>
+    public CounterChip? CounterOpen { get => _counterOpen; private set => Set(ref _counterOpen, value); }
+
+    /// <inheritdoc cref="CounterOpen"/>
+    public CounterChip? OpponentCounterOpen { get => _opponentCounterOpen; private set => Set(ref _opponentCounterOpen, value); }
+
+    /// <summary>Click a counter: show or hide what it counted on the card beside the tokens.</summary>
     public RelayCommand ToggleCounter => _toggleCounter ??= new RelayCommand(p =>
     {
         _expandedCounter = p is string id && id != _expandedCounter ? id : null;
@@ -64,7 +76,7 @@ public sealed partial class OverlayViewModel
         var counters = _liveView?.Counters ?? [];
         if (settings is null || !settings.ShowCounters || counters.Count == 0)
         {
-            ShowCounters = false;
+            ShowCounters = ShowOpponentCounters = false;
             return;
         }
 
@@ -76,9 +88,13 @@ public sealed partial class OverlayViewModel
             _ => false,
         }).ToList();
 
-        Sync(ref _myCounters, nameof(MyCounters), shown.Where(c => !c.Opponent).Select(Chip).ToList());
-        Sync(ref _opponentCounters, nameof(OpponentCounters), settings.ShowOpponentCounters ? shown.Where(c => c.Opponent).Select(Chip).ToList() : []);
-        ShowCounters = MyCounters.Count + OpponentCounters.Count > 0;
+        var opponents = settings.ShowOpponentCounters ? shown.Where(c => c.Opponent) : [];
+        Sync(ref _myCounters, nameof(MyCounters), CounterChip.WithTitles(shown.Where(c => !c.Opponent).Select(Chip).ToList()));
+        Sync(ref _opponentCounters, nameof(OpponentCounters), CounterChip.WithTitles(opponents.Select(Chip).ToList()));
+        CounterOpen = MyCounters.FirstOrDefault(c => c.Expanded);
+        OpponentCounterOpen = OpponentCounters.FirstOrDefault(c => c.Expanded);
+        ShowCounters = MyCounters.Count > 0;
+        ShowOpponentCounters = OpponentCounters.Count > 0;
     }
 
     private CounterChip Chip(CounterView c) => CounterChip.From(c, c.Id == _expandedCounter);

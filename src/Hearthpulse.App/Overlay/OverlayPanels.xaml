@@ -33,273 +33,42 @@
         <Setter Property="Margin" Value="12,2" />
         <Setter Property="Background" Value="{StaticResource OverlayBorder}" />
     </Style>
-    <Style x:Key="SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Label}">
-        <Setter Property="FontSize" Value="{StaticResource FontSizeMicro}" />
-        <Setter Property="Margin" Value="0,0,0,6" />
-    </Style>
     <Style x:Key="Number" TargetType="TextBlock" BasedOn="{StaticResource Base}">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="15" />
     </Style>
 
-    <!-- Counter tooltip strip: card art behind the name, count on the right; a part of a goal gets a done mark -->
-    <DataTemplate x:Key="CounterCardTemplate" DataType="{x:Type o:CounterTipCard}">
-        <Grid x:Name="RowRoot" Height="26" Margin="0,0,0,1">
-            <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusSmall}" c:RoundClip.Radius="5">
-                <!-- [mark][name running over the art][art at its own shape] [count]: the art ends before the count -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Image i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                    <Rectangle Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                    <Border Grid.Column="1" Background="{StaticResource Surface3}" CornerRadius="{StaticResource RadiusSmall}" MinWidth="20" Height="16" Padding="4,0"
-                            Margin="4,0,4,0" VerticalAlignment="Center" Visibility="{Binding Count, Converter={StaticResource Vis}}">
-                        <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <DockPanel Margin="8,0,4,0">
-                        <TextBlock x:Name="Mark" DockPanel.Dock="Left" Text="&#xF0766;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Faint}"
-                                   Margin="0,0,4,0" VerticalAlignment="Center" Visibility="{Binding IsPart, Converter={StaticResource Vis}}" />
-                        <Grid VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}">
-                            <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowText}" />
-                            <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNW}" />
-                            <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextNE}" />
-                            <TextBlock Text="{Binding Name}" Style="{StaticResource TileNameShadowTextSW}" />
-                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                        </Grid>
-                    </DockPanel>
-                </Grid>
-            </Border>
-        </Grid>
-        <DataTemplate.Triggers>
-            <MultiDataTrigger>
-                <MultiDataTrigger.Conditions>
-                    <Condition Binding="{Binding IsPart}" Value="True" />
-                    <Condition Binding="{Binding Done}" Value="True" />
-                </MultiDataTrigger.Conditions>
-                <Setter TargetName="Mark" Property="Text" Value="&#xF05E0;" />
-                <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource Positive}" />
-            </MultiDataTrigger>
-            <DataTrigger Binding="{Binding Done}" Value="False">
-                <Setter TargetName="RowRoot" Property="Opacity" Value="0.6" />
-            </DataTrigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
-
-    <!-- What a counter's tooltip and its opened row list: the goal's parts, what was counted, the cards that need it -->
-    <DataTemplate x:Key="CounterCardsTemplate" DataType="{x:Type o:CounterChip}">
-        <StackPanel>
-            <ItemsControl ItemsSource="{Binding Details}" Margin="0,0,0,2" Visibility="{Binding Details, Converter={StaticResource Vis}}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <StackPanel Visibility="{Binding Parts, Converter={StaticResource Vis}}">
-                <TextBlock Text="{i:Loc Overlay.Counter.Goal}" Style="{StaticResource SectionLabel}" Margin="0,6,0,4" />
-                <ItemsControl ItemsSource="{Binding Parts}" ItemTemplate="{StaticResource CounterCardTemplate}" />
-            </StackPanel>
-            <StackPanel Visibility="{Binding Counted, Converter={StaticResource Vis}}">
-                <TextBlock Text="{i:Loc Overlay.Counter.Counted}" Style="{StaticResource SectionLabel}" Margin="0,6,0,4" />
-                <ItemsControl ItemsSource="{Binding Counted}" ItemTemplate="{StaticResource CounterCardTemplate}" />
-                <TextBlock Text="{Binding MoreCounted}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Visibility="{Binding MoreCounted, Converter={StaticResource Vis}}" />
-            </StackPanel>
-            <StackPanel Visibility="{Binding Related, Converter={StaticResource Vis}}">
-                <TextBlock Text="{i:Loc Overlay.Counter.NeededFor}" Style="{StaticResource SectionLabel}" Margin="0,6,0,4" />
-                <ItemsControl ItemsSource="{Binding Related}" ItemTemplate="{StaticResource CounterCardTemplate}" />
-                <TextBlock Text="{Binding MoreRelated}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Visibility="{Binding MoreRelated, Converter={StaticResource Vis}}" />
-            </StackPanel>
-        </StackPanel>
-    </DataTemplate>
-
-    <!-- The opened Battlegrounds chip: its cards only, under the details the row already shows -->
-    <DataTemplate x:Key="BgCounterCardsTemplate" DataType="{x:Type o:CounterChip}">
-        <StackPanel>
-            <StackPanel Visibility="{Binding Counted, Converter={StaticResource Vis}}">
-                <TextBlock Text="{i:Loc Overlay.Counter.Counted}" Style="{StaticResource SectionLabel}" Margin="0,6,0,4" />
-                <ItemsControl ItemsSource="{Binding Counted}" ItemTemplate="{StaticResource CounterCardTemplate}" />
-            </StackPanel>
-            <StackPanel Visibility="{Binding Related, Converter={StaticResource Vis}}">
-                <TextBlock Text="{i:Loc Overlay.Counter.NeededFor}" Style="{StaticResource SectionLabel}" Margin="0,6,0,4" />
-                <ItemsControl ItemsSource="{Binding Related}" ItemTemplate="{StaticResource CounterCardTemplate}" />
-            </StackPanel>
-        </StackPanel>
-    </DataTemplate>
-
-    <!-- Counter tooltip, every counter: its name and what it counts. The value is on the chip; the details and cards open
-         with a click -->
-    <DataTemplate x:Key="CounterTipTemplate" DataType="{x:Type o:CounterChip}">
-        <StackPanel MaxWidth="232" Margin="0,2,0,2">
-            <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Description}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
-        </StackPanel>
-    </DataTemplate>
-
-    <!-- Segments of a goal counted in steps, lit up to the count -->
-    <DataTemplate x:Key="CounterSegmentTemplate">
-        <Border x:Name="Segment" Height="3" CornerRadius="1.5" Margin="0,0,2,0" Background="{StaticResource Surface4}" />
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding}" Value="True">
-                <Setter TargetName="Segment" Property="Background" Value="{StaticResource Accent}" />
-            </DataTrigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
-
-    <!-- Counter row: card art, title with its progress under it, value right-aligned, and on hover a cross in its own
-         column that hides the counter (not over the art: a click there opens the cards); hover shows the cards, a click
-         opens them under the row -->
-    <DataTemplate x:Key="CounterTemplate" DataType="{x:Type o:CounterChip}">
-        <Border x:Name="Chip" Background="Transparent" CornerRadius="{StaticResource RadiusSmall}" Padding="3,1,4,1" Cursor="Hand" AutomationProperties.Name="{Binding Title}"
-                ToolTipService.InitialShowDelay="250" ToolTipService.Placement="Right" ToolTipService.HorizontalOffset="8">
-            <Border.ToolTip>
-                <ToolTip Content="{Binding}" ContentTemplate="{StaticResource CounterTipTemplate}" />
-            </Border.ToolTip>
-            <Border.InputBindings>
-                <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding Id}"
-                              Command="{Binding DataContext.ToggleCounter, RelativeSource={RelativeSource AncestorType=Window}}" />
-            </Border.InputBindings>
-            <StackPanel>
-                <Grid MinHeight="24">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="20" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" MinWidth="28" SharedSizeGroup="CounterValue" />
-                        <ColumnDefinition Width="22" />
-                    </Grid.ColumnDefinitions>
-                    <!-- The art is drawn a little larger than the circle: some portraits have light edges that WPF shows as a rim -->
-                    <Grid Width="20" Height="20">
-                        <Grid.Clip>
-                            <EllipseGeometry Center="10,10" RadiusX="10" RadiusY="10" />
-                        </Grid.Clip>
-                        <Border Background="{StaticResource Surface3}" />
-                        <!-- The counter mark until the art arrives, and for good when it has none (offline, no file) -->
-                        <TextBlock Text="&#xF0199;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Border Margin="-3" i:CardArt.Portrait="{Binding IconCardId}" />
-                    </Grid>
-                    <Ellipse Width="20" Height="20" Stroke="{StaticResource OverlayBorder}" StrokeThickness="1" />
-                    <Button x:Name="HideButton" Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xF0156;" FontSize="{StaticResource FontSizeSmall}" Width="20" Height="20"
-                            HorizontalAlignment="Right" Visibility="Hidden" ToolTip="{i:Loc Overlay.Counter.HideTip}" AutomationProperties.Name="{Binding HideName}"
-                            CommandParameter="{Binding Id}" Command="{Binding DataContext.HideCounter, RelativeSource={RelativeSource AncestorType=Window}}" />
-                    <StackPanel Grid.Column="1" Margin="7,0,8,0" VerticalAlignment="Center">
-                        <!-- A long name (Russian above all) takes a second line instead of an ellipsis; the tooltip repeats it. Two lines
-                             are 30: the cap has room for the rounding of whole pixels, never for a third line (45) -->
-                        <TextBlock Text="{Binding Title}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" LineStackingStrategy="BlockLineHeight"
-                                   LineHeight="15" MaxHeight="34" TextTrimming="CharacterEllipsis" Margin="0,2" />
-                        <ItemsControl ItemsSource="{Binding Segments}" ItemTemplate="{StaticResource CounterSegmentTemplate}" Margin="0,3,-2,0"
-                                      Visibility="{Binding Segments, Converter={StaticResource Vis}}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid Rows="1" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                        <Border Height="3" CornerRadius="1.5" Background="{StaticResource Surface4}" Margin="0,3,0,0" Visibility="{Binding HasBar, Converter={StaticResource Vis}}">
-                            <Border CornerRadius="1.5" Background="{StaticResource Accent}" RenderTransformOrigin="0,0">
-                                <Border.RenderTransform>
-                                    <ScaleTransform ScaleX="{Binding Progress}" />
-                                </Border.RenderTransform>
-                            </Border>
-                        </Border>
-                    </StackPanel>
-                    <TextBlock Grid.Column="2" Text="{Binding Value}" Style="{StaticResource Number}" FontSize="{StaticResource FontSizeLead}" TextAlignment="Right" VerticalAlignment="Center" />
-                </Grid>
-                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CounterCardsTemplate}" Focusable="False" Margin="27,0,0,6"
-                                Visibility="{Binding Expanded, Converter={StaticResource Vis}}" />
-            </StackPanel>
-        </Border>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Expanded}" Value="True">
-                <Setter TargetName="Chip" Property="Background" Value="{StaticResource Hover}" />
-                <Setter TargetName="Chip" Property="ToolTipService.IsEnabled" Value="False" />
-            </DataTrigger>
-            <Trigger SourceName="Chip" Property="IsMouseOver" Value="True">
-                <Setter TargetName="Chip" Property="Background" Value="{StaticResource Hover}" />
-                <Setter TargetName="HideButton" Property="Visibility" Value="Visible" />
-            </Trigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
-
-    <!-- The counters' move grip (MovablePanel.MoveHandle): a column on the card's left that drags at any time; its glyph shows
-         only while the pointer is on the panel (Muted), Text on the grip -->
+    <!-- The counters' move grip (MovablePanel.MoveHandle): a column beside the tokens that drags at any time; its plate and
+         glyph show only while the pointer is on the panel (Muted), Text on the glyph's plate -->
     <Style x:Key="MoveGrip" TargetType="Border">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Cursor" Value="SizeAll" />
         <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
     </Style>
-    <Style x:Key="MoveGripGlyph" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
-        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    <Style x:Key="MoveGripPlate" TargetType="Border">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="Background" Value="{StaticResource TierPlate}" />
         <Setter Property="Opacity" Value="0" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=o:MovablePanel}}" Value="True">
                 <Setter Property="Opacity" Value="1" />
             </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="MoveGripGlyph" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Style.Triggers>
             <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Border}}" Value="True">
                 <Setter Property="Foreground" Value="{StaticResource Text}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
-
-    <!-- Battlegrounds counter chip: art and value, the name only where the art does not tell it apart (ShowsTitle). Clicks on
-         release, as in Avalonia: armed, a press that moves first drags the panel (MovablePanel.DragsFromContent). The hover
-         cross sits on the chip's corner, in the gap to the next chip, so the chip keeps no room for it. -->
-    <DataTemplate x:Key="BgCounterTemplate" DataType="{x:Type o:CounterChip}">
-        <Border x:Name="Chip" Background="{StaticResource Surface2}" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}"
-                Margin="0,0,6,6" Cursor="Hand" ToolTipService.InitialShowDelay="250">
-            <Border.ToolTip>
-                <ToolTip Content="{Binding}" ContentTemplate="{StaticResource CounterTipTemplate}" />
-            </Border.ToolTip>
-            <Grid>
-                <Button x:Name="ToggleButton" Style="{StaticResource CardRowButton}" Focusable="False" AutomationProperties.Name="{Binding Title}" CommandParameter="{Binding Id}"
-                        Command="{Binding DataContext.ToggleBgCounter, RelativeSource={RelativeSource AncestorType=Window}}">
-                    <Grid Margin="4,4,10,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Grid Width="28" Height="28" VerticalAlignment="Center">
-                            <Border CornerRadius="14" Background="{StaticResource Surface3}" />
-                            <!-- The counter mark until the art arrives, and for good when it has none (offline, no file) -->
-                            <TextBlock Text="&#xF0199;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            <Border CornerRadius="14" i:CardArt.Portrait="{Binding IconCardId}" />
-                        </Grid>
-                        <StackPanel Grid.Column="1" Margin="7,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Title}" FontSize="10.5" Foreground="{StaticResource Muted}" MaxWidth="112" TextWrapping="Wrap"
-                                       LineStackingStrategy="BlockLineHeight" LineHeight="13" MaxHeight="30" TextTrimming="CharacterEllipsis"
-                                       Visibility="{Binding ShowsTitle, Converter={StaticResource Vis}}" />
-                            <TextBlock Text="{Binding Value}" Style="{StaticResource Number}" FontSize="16" />
-                            <Border Height="2" CornerRadius="1" Background="{StaticResource Surface4}" Width="40" HorizontalAlignment="Left" Margin="0,2,0,0"
-                                    Visibility="{Binding HasProgress, Converter={StaticResource Vis}}">
-                                <Border HorizontalAlignment="Left" CornerRadius="1" Background="{StaticResource Accent}"
-                                        Width="{Binding Progress, Converter={StaticResource Fraction}, ConverterParameter=40}" />
-                            </Border>
-                        </StackPanel>
-                    </Grid>
-                </Button>
-                <Button x:Name="HideButton" Style="{StaticResource IconButton}" Background="{StaticResource Surface3}" Content="&#xF0156;"
-                        FontSize="{StaticResource FontSizeMicro}" Width="18" Height="18" Margin="0,-7,-7,0" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Hidden"
-                        ToolTip="{i:Loc Overlay.BgCounter.HideTip}" AutomationProperties.Name="{Binding HideName}"
-                        CommandParameter="{Binding Id}" Command="{Binding DataContext.HideBgCounter, RelativeSource={RelativeSource AncestorType=Window}}" />
-            </Grid>
-        </Border>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Expanded}" Value="True">
-                <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource AccentLine}" />
-            </DataTrigger>
-            <!-- Raised plate on hover (the Hover wash would make the chip see-through against the panel) -->
-            <Trigger SourceName="Chip" Property="IsMouseOver" Value="True">
-                <Setter TargetName="Chip" Property="Background" Value="{StaticResource Surface3}" />
-                <Setter TargetName="HideButton" Property="Visibility" Value="Visible" />
-            </Trigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
 
     <DataTemplate x:Key="CombatTemplate" DataType="{x:Type o:CombatDot}">
         <Border x:Name="Dot" Width="10" Height="10" CornerRadius="5" Margin="0,0,4,0" Background="{StaticResource Faint}" />

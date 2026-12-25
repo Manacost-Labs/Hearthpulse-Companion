@@ -22,4 +22,6 @@ public sealed record MatchupAggregate(string OpponentClass, int Games, int Wins,
     public double WinRate => Wins + Losses == 0 ? 0 : (double)Wins / (Wins + Losses);
 }
 
-public sealed record RatingPoint(DateTime At, int Rating);
+/// <param name="Rating">The rating after the game.</param>
+/// <param name="Before">The rating before it; null when it was not read.</param>
+public sealed record RatingPoint(DateTime At, int Rating, int? Before = null);

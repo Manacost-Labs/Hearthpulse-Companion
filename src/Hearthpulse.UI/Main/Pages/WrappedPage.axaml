@@ -6,13 +6,14 @@
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Main.Pages.WrappedPage"
              x:DataType="m:MainViewModel">
-    <!-- The Recap page (docs/wrapped-page.md): the player's month or year from their own games and achievements - one big
-         number, the three under it, then a slide each for favourites, modes, when they play, Battlegrounds and achievements.
+    <!-- The Recap page (docs/wrapped-page.md): the player's month or year from their own games and achievements - on the stage
+         one big number beside the favourites, under it the figures, the modes, when they play, Battlegrounds and achievements.
          Same tree as the WPF WrappedPage.xaml. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Hearthpulse.UI/Main/MainPages.axaml" />
+                <ResourceInclude Source="avares://Hearthpulse.UI/Main/Home/HomeFigure.axaml" />
                 <ResourceInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsResources.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
@@ -32,9 +33,8 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <UserControl.Styles>
-        <!-- LibraryLook after StatsStyles: its accent bar (shareBar.fill) overrides the stats' red one -->
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsStyles.axaml" />
-        <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/LibraryLook.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/HomeStyles.axaml" />
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/GraphitePages.axaml" />
         <!-- A slide's leading line: a label over a large value ("Your day" / "Saturday") -->
         <Style Selector="TextBlock.slideValue">
@@ -44,27 +44,6 @@
             <Setter Property="Foreground" Value="{StaticResource StatText}" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Margin" Value="0,4,0,12" />
-        </Style>
-        <!-- A number of the hero's three: the value, then what it is, then a detail -->
-        <Style Selector="TextBlock.trioValue">
-            <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
-            <Setter Property="Foreground" Value="{StaticResource StatText}" />
-        </Style>
-        <Style Selector="m|MainView.compact TextBlock.trioValue">
-            <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
-        </Style>
-        <!-- The second and third of the hero's three after a 1px rule -->
-        <Style Selector="Border.trioColumn">
-            <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
-            <Setter Property="BorderThickness" Value="1,0,0,0" />
-            <Setter Property="Padding" Value="16,0,0,0" />
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="TextBlock.trioLabel">
-            <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
-            <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <Style Selector="Border.recapBar">
             <Setter Property="Background" Value="{StaticResource AccentContainer}" />
@@ -94,141 +73,144 @@
         <Style Selector="TextBlock.recapName.muted">
             <Setter Property="Foreground" Value="{StaticResource Muted}" />
         </Style>
-        <!-- Favourites in three columns, one in compact -->
-        <Style Selector="UniformGrid.favTiles">
-            <Setter Property="Columns" Value="3" />
+        <!-- No line under a row -->
+        <Style Selector="Border.row">
+            <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+            <Setter Property="BorderThickness" Value="0" />
         </Style>
-        <Style Selector="m|MainView.compact UniformGrid.favTiles">
-            <Setter Property="Columns" Value="1" />
+        <Style Selector="StackPanel.recapStage">
+            <Setter Property="Margin" Value="40,0,40,24" />
+        </Style>
+        <Style Selector="Grid.home.homeNarrow StackPanel.recapStage">
+            <Setter Property="Margin" Value="24,0,24,24" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall StackPanel.recapStage">
+            <Setter Property="Margin" Value="16,0,16,24" />
+        </Style>
+        <!-- A favourite on the stage: a circle, half its size as the radius -->
+        <Style Selector="Border.favouritePortrait">
+            <Setter Property="Width" Value="128" />
+            <Setter Property="Height" Value="128" />
+            <Setter Property="CornerRadius" Value="64" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{StaticResource Outline}" />
+            <Setter Property="Background" Value="{StaticResource Surface4}" />
+        </Style>
+        <Style Selector="StackPanel.favourite">
+            <Setter Property="Width" Value="168" />
+        </Style>
+        <Style Selector="Grid.home.homeNarrow Border.favouritePortrait">
+            <Setter Property="Width" Value="96" />
+            <Setter Property="Height" Value="96" />
+            <Setter Property="CornerRadius" Value="48" />
+        </Style>
+        <Style Selector="Grid.home.homeNarrow StackPanel.favourite">
+            <Setter Property="Width" Value="144" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.home.homeSmall Border.favouritePortrait">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="Height" Value="64" />
+            <Setter Property="CornerRadius" Value="32" />
+        </Style>
+        <Style Selector="m|MainView.compact Grid.home.homeSmall StackPanel.favourite">
+            <Setter Property="Width" Value="104" />
         </Style>
     </UserControl.Styles>
-    <ScrollViewer Name="Scroller" Classes="page" VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-            <c:PageBanner Name="Banner" Title="{i:Loc Wrapped.Title}" Subtitle="{i:Loc Banner.Wrapped.Subtitle}" Margin="0,0,0,24">
-                <!-- Month or year: top right; under the subtitle in a narrow banner -->
-                <c:PageBanner.Actions>
-                    <Border Classes="segmentBar banner" ToolTip.Tip="{i:Loc Wrapped.Span.Tip}">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton Name="SpanMonth" Classes="segment" Content="{i:Loc Wrapped.Span.Month}" GroupName="WrappedSpan" IsChecked="{Binding WrappedIsMonth, Mode=OneWay}"
-                                         Command="{Binding SetWrappedSpan}" CommandParameter="Month" />
-                            <RadioButton Name="SpanYear" Classes="segment" Content="{i:Loc Wrapped.Span.Year}" GroupName="WrappedSpan" IsChecked="{Binding WrappedIsYear, Mode=OneWay}"
-                                         Command="{Binding SetWrappedSpan}" CommandParameter="Year" />
-                        </StackPanel>
-                    </Border>
-                </c:PageBanner.Actions>
-                <!-- "Working out your recap…" under the subtitle: keeps its room inside the banner (which does not grow for
-                     it), lit only while a request is being worked out -->
-                <StackPanel Name="Computing" Orientation="Horizontal" Height="20" IsHitTestVisible="False"
-                            i:ContentMotion.Lit="{Binding WrappedComputing}" AutomationProperties.LiveSetting="Polite">
-                    <TextBlock Text="&#xF04E6;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <TextBlock Text="{i:Loc Wrapped.Computing}" Classes="caption" VerticalAlignment="Center" />
-                </StackPanel>
-            </c:PageBanner>
-
-            <!-- The hero card: the period with its arrows, one big number, the comparison, then three numbers; the recap's art in the corner -->
-            <Border Name="HeroCard" Classes="card" Padding="32,24" Margin="0,0,0,24" ClipToBounds="True">
-                <Panel>
-                    <!-- The recap's art in the corner; not in compact, where it would lie under the period and the number -->
-                    <Image Classes="modeArt wide" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-star.png" RenderOptions.BitmapInterpolationMode="HighQuality"
-                           Width="96" Height="96" HorizontalAlignment="Right" VerticalAlignment="Top" />
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
+    <!-- The page lies under the view's top bar like Home: the stage's light reaches the top edge and scrolls away with it. -->
+    <Grid Name="Table" Classes="home" RowDefinitions="52,*" ClipToBounds="True">
+        <!-- Kept as a picture; the shift is on the holder (BattlegroundsPage.axaml says why) -->
+        <Panel Name="StageLightPicture" Grid.RowSpan="2" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Panel.CacheMode>
+                <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+            </Panel.CacheMode>
+            <Border Name="StageLight" Background="{StaticResource StageFill}" />
+        </Panel>
+        <ScrollViewer Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrolled">
+            <StackPanel>
+                <StackPanel SizeChanged="OnHeadSized">
+                    <!-- Month or year (the first choice's text on the page's column, its plate 12 outside), the period between its arrows -->
+                    <WrapPanel Name="Choices" Classes="stageChoices">
+                        <Border Classes="segmentBar quiet" Margin="0,0,20,4" ToolTip.Tip="{i:Loc Wrapped.Span.Tip}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Name="SpanMonth" Classes="segment" Content="{i:Loc Wrapped.Span.Month}" GroupName="WrappedSpan" IsChecked="{Binding WrappedIsMonth, Mode=OneWay}"
+                                             Command="{Binding SetWrappedSpan}" CommandParameter="Month" />
+                                <RadioButton Name="SpanYear" Classes="segment" Content="{i:Loc Wrapped.Span.Year}" GroupName="WrappedSpan" IsChecked="{Binding WrappedIsYear, Mode=OneWay}"
+                                             Command="{Binding SetWrappedSpan}" CommandParameter="Year" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,20,4">
                             <Button Name="BackButton" Classes="icon" Content="&#xF0141;" Command="{Binding WrappedBack}" IsEnabled="{Binding WrappedCanGoBack}"
                                     ToolTip.Tip="{Binding WrappedBackTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding WrappedBackName}" />
-                            <TextBlock Name="PeriodTitle" Text="{Binding WrappedTitle}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}"
-                                       Margin="12,0" VerticalAlignment="Center" />
+                            <TextBlock Name="PeriodTitle" Text="{Binding WrappedTitle}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}"
+                                       Margin="8,0" VerticalAlignment="Center" AutomationProperties.HeadingLevel="1" />
                             <Button Name="ForwardButton" Classes="icon" Content="&#xF0142;" Command="{Binding WrappedForward}" IsEnabled="{Binding WrappedCanGoForward}"
                                     ToolTip.Tip="{Binding WrappedForwardTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding WrappedForwardName}" />
                         </StackPanel>
+                        <!-- Keeps its room, lit only while a request is being worked out -->
+                        <TextBlock Name="Computing" Text="{i:Loc Wrapped.Computing}" Classes="caption" VerticalAlignment="Center" Margin="0,0,0,4" IsHitTestVisible="False"
+                                   i:ContentMotion.Lit="{Binding WrappedComputing}" AutomationProperties.LiveSetting="Polite" />
+                    </WrapPanel>
 
+                    <StackPanel Name="RecapStage" Classes="recapStage">
                         <!-- The first result on its way, nothing in the period, nothing at all, or a failure -->
                         <ContentControl Classes="emptyState" Tag="&#xF051F;" Content="{i:Loc Wrapped.Computing}" IsVisible="{Binding WrappedFirstComputing}" />
                         <ContentControl Name="RecapEmpty" Classes="emptyState" Tag="&#xF00ED;" Content="{Binding WrappedEmpty}" AutomationProperties.LiveSetting="Polite"
                                         IsVisible="{Binding WrappedEmptyShown}" />
-                        <StackPanel Name="RecapError" HorizontalAlignment="Center" Margin="0,16,0,0" IsVisible="{Binding WrappedFailed}">
-                            <TextBlock Text="{i:Loc Wrapped.Error}" Classes="caption" HorizontalAlignment="Center" />
-                            <Button Name="RetryButton" Classes="ghost" Content="{i:Loc Wrapped.Retry}" Command="{Binding RetryWrapped}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                        <StackPanel Name="RecapError" HorizontalAlignment="Left" IsVisible="{Binding WrappedFailed}">
+                            <TextBlock Text="{i:Loc Wrapped.Error}" Classes="caption" />
+                            <Button Name="RetryButton" Classes="ghost" Content="{i:Loc Wrapped.Retry}" Command="{Binding RetryWrapped}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                         </StackPanel>
 
-                        <StackPanel Name="HeroNumbers" i:Motion.RevealOnShow="True" IsVisible="{Binding HasRecap}">
-                            <Panel HorizontalAlignment="Left">
-                                <StackPanel>
-                                    <TextBlock Name="HeroNumber" Text="{Binding Recap.Number}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHero}"
-                                               Foreground="{StaticResource StatText}" Margin="0,16,0,0" />
-                                    <TextBlock Text="{Binding Recap.Caption}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Background="Transparent" ToolTip.Tip="{Binding Recap.DeltaTip}" IsVisible="{Binding Recap.HasDelta}">
-                                        <TextBlock Text="{Binding Recap.DeltaGlyph}" Classes="icon" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" Margin="0,0,4,0"
-                                                   Foreground="{Binding Recap.DeltaSign, Converter={StaticResource SignBrush}}" />
-                                        <TextBlock Text="{Binding Recap.Delta}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"
-                                                   Foreground="{Binding Recap.DeltaSign, Converter={StaticResource SignBrush}}" />
-                                    </StackPanel>
+                        <!-- The number, how it compares, and beside it the favourites: class, deck, Battlegrounds hero -->
+                        <Grid Classes="statsPair" i:Tight.Below="640" i:Motion.RevealOnShow="True" ColumnDefinitions="*,32,Auto" RowDefinitions="Auto,Auto" IsVisible="{Binding HasRecap}">
+                            <StackPanel Name="HeroNumbers" Classes="statsLeft" VerticalAlignment="Center">
+                                <TextBlock Name="HeroNumber" Text="{Binding Recap.Number}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHero}"
+                                           Foreground="{StaticResource StatText}" />
+                                <TextBlock Text="{Binding Recap.Caption}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Background="Transparent" ToolTip.Tip="{Binding Recap.DeltaTip}" IsVisible="{Binding Recap.HasDelta}">
+                                    <TextBlock Text="{Binding Recap.DeltaGlyph}" Classes="icon" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" Margin="0,0,4,0"
+                                               Foreground="{Binding Recap.DeltaSign, Converter={StaticResource SignBrush}}" />
+                                    <TextBlock Text="{Binding Recap.Delta}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                               Foreground="{Binding Recap.DeltaSign, Converter={StaticResource SignBrush}}" />
                                 </StackPanel>
-                            </Panel>
-                            <StackPanel IsVisible="{Binding Recap.HasGames}">
-                                <Border Height="1" Background="{StaticResource CardEdge}" Margin="0,24" IsHitTestVisible="False" />
-                                <UniformGrid Classes="fixed" Rows="1">
-                                    <StackPanel Background="Transparent" ToolTip.Tip="{Binding Recap.HoursTip}">
-                                        <TextBlock Text="{Binding Recap.Hours}" Classes="trioValue" />
-                                        <TextBlock Text="{i:Loc Wrapped.Hours.Label}" Classes="caption trioLabel" />
-                                    </StackPanel>
-                                    <Border Classes="trioColumn">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Recap.WinRate}" Classes="trioValue" />
-                                            <TextBlock Text="{i:Loc Wrapped.WinRate.Label}" Classes="caption trioLabel" />
-                                            <TextBlock Text="{Binding Recap.WinRateDetail}" Classes="caption" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Border>
-                                    <Border Classes="trioColumn" ToolTip.Tip="{i:Loc Wrapped.Streak.Tip}">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Recap.Streak}" Classes="trioValue" />
-                                            <TextBlock Text="{Binding Recap.StreakLabel}" Classes="caption trioLabel" />
-                                        </StackPanel>
-                                    </Border>
-                                </UniformGrid>
                             </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
-                </Panel>
-            </Border>
-
-            <StackPanel Name="Slides" i:Motion.RevealOnShow="True" IsVisible="{Binding HasRecap}">
-                <StackPanel IsVisible="{Binding Recap.HasGames}">
-                    <!-- Favourites: class, deck, Battlegrounds hero -->
-                    <Border Classes="card" Margin="0,0,0,24" IsVisible="{Binding Recap.HasFavourites}">
-                        <StackPanel>
-                            <c:Ornament Text="{i:Loc Wrapped.Fav.Title}" Icon="&#xF02D1;" Size="13" Margin="0,0,0,12" />
-                            <ItemsControl ItemsSource="{Binding Recap.Favourites}" Margin="0,0,-12,0">
+                            <ItemsControl Name="Favourites" Classes="statsRight" ItemsSource="{Binding Recap.Favourites}" HorizontalAlignment="Left"
+                                          AutomationProperties.Name="{i:Loc Wrapped.Fav.Title}" IsVisible="{Binding Recap.HasFavourites}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <UniformGrid Classes="favTiles fixed" />
+                                        <StackPanel Orientation="Horizontal" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="m:RecapTile">
-                                        <!-- Graphite: a flat column, no tile box inside the card -->
-                                        <Border Padding="0,0,16,0" Margin="0,0,12,12">
-                                            <StackPanel>
-                                                <Border Width="72" Height="72" CornerRadius="36" HorizontalAlignment="Left" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}"
-                                                        BorderThickness="1" ClipToBounds="True" i:CardArt.Portrait="{Binding CardId}" c:CardPreview.CardId="{Binding CardId}" />
-                                                <TextBlock Text="{Binding Label}" Classes="label" Margin="0,12,0,0" />
-                                                <!-- One line in every column (a long name ends in an ellipsis, whole in the tooltip), so the columns match -->
-                                                <TextBlock Text="{Binding Value}" Classes="slideValue" FontSize="{StaticResource FontSizeSubhead}" Margin="0,4,0,4" TextWrapping="NoWrap" MaxLines="1" TextTrimming="CharacterEllipsis"
-                                                           ToolTip.Tip="{Binding Value}" />
-                                                <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </Border>
+                                        <StackPanel Classes="favourite">
+                                            <Border Classes="favouritePortrait" HorizontalAlignment="Center" i:CardArt.Portrait="{Binding CardId}" c:CardPreview.CardId="{Binding CardId}" />
+                                            <TextBlock Text="{Binding Label}" Classes="caption" TextAlignment="Center" TextWrapping="Wrap" Margin="4,12,4,0" />
+                                            <!-- Two lines at most: a longer name ends in an ellipsis, whole in the tooltip -->
+                                            <TextBlock Text="{Binding Value}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" TextAlignment="Center"
+                                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" Margin="4,2,4,0" ToolTip.Tip="{Binding Value}" />
+                                            <TextBlock Text="{Binding Detail}" Classes="caption" TextAlignment="Center" TextWrapping="Wrap" Margin="4,2,4,0" />
+                                        </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                        </StackPanel>
-                    </Border>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
 
-                    <!-- Modes: the most played one, then each mode's games against the most played, time and wins–losses (only in the tip in compact) -->
-                    <Border Classes="card" Margin="0,0,0,24">
-                        <StackPanel>
-                            <c:Ornament Text="{i:Loc Wrapped.Modes.Title}" Icon="&#xF0128;" Size="13" Margin="0,0,0,12" />
-                            <TextBlock Text="{i:Loc Wrapped.Modes.Top}" Classes="label" />
-                            <TextBlock Text="{Binding Recap.TopMode}" Classes="slideValue" />
+                <StackPanel Name="Slides" Classes="homeBody" i:Motion.RevealOnShow="True" IsVisible="{Binding HasRecap}">
+                    <!-- Hours, the win rate, the best streak -->
+                    <ItemsControl Name="RecapFigures" ItemsSource="{Binding Recap.Figures}" ItemTemplate="{StaticResource StatFigure}" ItemsPanel="{StaticResource FiguresPanel}"
+                                  Margin="0,24,-40,0" IsVisible="{Binding Recap.HasGames}" />
+                    <Grid Classes="statsPair" i:Tight.Below="800" Margin="0,24,0,0" ColumnDefinitions="3*,32,2*" RowDefinitions="Auto,Auto">
+                        <StackPanel Classes="statsLeft" IsVisible="{Binding Recap.HasGames}">
+                            <!-- Modes: the most played one, then each mode's games against the most played, time and wins–losses -->
+                            <TextBlock Text="{i:Loc Wrapped.Modes.Title}" Classes="h2" />
+                            <WrapPanel Margin="0,2,0,8">
+                                <TextBlock Text="{i:Loc Wrapped.Modes.Top}" Classes="caption" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding Recap.TopMode}" Classes="caption" Foreground="{StaticResource Text}" FontWeight="SemiBold" />
+                            </WrapPanel>
                             <ItemsControl ItemsSource="{Binding Recap.Modes}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="m:RecapModeRow">
@@ -249,94 +231,88 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <!-- Battlegrounds solo: games, first places, top 4, average place -->
+                            <StackPanel Margin="0,32,0,0" IsVisible="{Binding Recap.HasBattlegrounds}">
+                                <TextBlock Text="{i:Loc Main.Mode.Battlegrounds}" Classes="h2" Margin="0,0,0,12" />
+                                <ItemsControl ItemsSource="{Binding Recap.Battlegrounds}" ItemTemplate="{StaticResource StatFigure}" ItemsPanel="{StaticResource FiguresPanel}" Margin="0,0,-40,0" />
+                                <TextBlock Text="{i:Loc Wrapped.Bg.SoloNote}" Classes="caption" TextWrapping="Wrap" />
+                            </StackPanel>
                         </StackPanel>
-                    </Border>
 
-                    <!-- When you play: the busiest day and hour with their charts (one under the other in compact), then the longest game -->
-                    <Border Classes="card" Margin="0,0,0,24">
-                        <StackPanel>
-                            <c:Ornament Text="{i:Loc Wrapped.When.Title}" Icon="&#xF0150;" Size="13" Margin="0,0,0,12" />
-                            <Grid RowDefinitions="Auto,Auto">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="24" />
-                                    <ColumnDefinition Width="2*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Classes="statsLeft">
-                                    <TextBlock Text="{i:Loc Wrapped.When.Day}" Classes="label" />
-                                    <TextBlock Text="{Binding Recap.Day}" Classes="slideValue" />
-                                    <ItemsControl Name="DaysChart" ItemsSource="{Binding Recap.Days}" ItemTemplate="{StaticResource RecapBarTemplate}" AutomationProperties.Name="{Binding Recap.DaysName}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <UniformGrid Classes="fixed" Rows="1" />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                    </ItemsControl>
-                                </StackPanel>
-                                <StackPanel Classes="statsRight">
-                                    <TextBlock Text="{i:Loc Wrapped.When.Hour}" Classes="label" />
-                                    <TextBlock Text="{Binding Recap.Hour}" Classes="slideValue" />
-                                    <ItemsControl ItemsSource="{Binding Recap.HoursOfDay}" ItemTemplate="{StaticResource RecapBarTemplate}" AutomationProperties.Name="{Binding Recap.HoursName}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <UniformGrid Classes="fixed" Rows="1" />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </Grid>
-                            <WrapPanel Margin="0,16,0,0" Background="Transparent" ToolTip.Tip="{i:Loc Wrapped.When.LongestTip}" IsVisible="{Binding Recap.HasLongest}">
-                                <TextBlock Text="&#xF0150;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <TextBlock Text="{i:Loc Wrapped.When.Longest}" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <TextBlock Text="{Binding Recap.Longest}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <TextBlock Text="{Binding Recap.LongestDetail}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
-                            </WrapPanel>
+                        <!-- Achievements completed in the period: how many, their points, the latest ten -->
+                        <StackPanel Classes="statsRight">
+                            <TextBlock Text="{i:Loc Achievements.Title}" Classes="h2" Margin="0,0,0,8" />
+                            <TextBlock Text="{Binding Recap.AchievementsNote}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Recap.HasAchievementsNote}" />
+                            <StackPanel IsVisible="{Binding Recap.HasAchievements}">
+                                <WrapPanel Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding Recap.AchievementsCount}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}"
+                                               Foreground="{StaticResource StatText}" VerticalAlignment="Bottom" Margin="0,0,16,0" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Recap.AchievementsPoints}" Classes="label" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                                </WrapPanel>
+                                <ItemsControl ItemsSource="{Binding Recap.Achievements}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="m:AchievementRecentRow">
+                                            <Border Classes="row" ToolTip.Tip="{Binding Tip}">
+                                                <!-- Compact: the date and the points go under the name, which takes the row's width (two lines at most) -->
+                                                <Grid Classes="recapRow" ColumnDefinitions="Auto,8,*,12,Auto" RowDefinitions="Auto,Auto">
+                                                    <TextBlock Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Title}" Classes="recapName" Classes.muted="{Binding Muted}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                               MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    <StackPanel Classes="recapMeta" Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Date}" Classes="caption" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                        <TextBlock Text="{Binding Points}" Classes="label" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{Binding Recap.AchievementsMore}" Classes="caption" Margin="0,8,0,0" IsVisible="{Binding Recap.HasAchievementsMore}" />
+                            </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </Grid>
 
-                    <!-- Battlegrounds solo: games, first places, top 4, average place (two columns in compact) -->
-                    <!-- Graphite: the heading and the tile strip straight on the page, not tiles boxed in a card -->
-                    <StackPanel Margin="0,0,0,24" IsVisible="{Binding Recap.HasBattlegrounds}">
-                        <c:Ornament Text="{i:Loc Main.Mode.Battlegrounds}" Icon="&#xF01A5;" Size="13" Margin="0,0,0,12" />
-                        <ItemsControl ItemsSource="{Binding Recap.Battlegrounds}" ItemTemplate="{StaticResource StatsTile}" ItemsPanel="{StaticResource StatsKpiPanel}" Margin="0,0,1,17" ClipToBounds="False" />
-                        <TextBlock Text="{i:Loc Wrapped.Bg.SoloNote}" Classes="caption" TextWrapping="Wrap" />
+                    <!-- When you play: the busiest day and hour with their charts, then the longest game -->
+                    <StackPanel Margin="0,32,0,0" IsVisible="{Binding Recap.HasGames}">
+                        <TextBlock Text="{i:Loc Wrapped.When.Title}" Classes="h2" Margin="0,0,0,12" />
+                        <Grid Classes="statsPair" i:Tight.Below="640" RowDefinitions="Auto,Auto">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="32" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Classes="statsLeft">
+                                <TextBlock Text="{i:Loc Wrapped.When.Day}" Classes="label" />
+                                <TextBlock Text="{Binding Recap.Day}" Classes="slideValue" />
+                                <ItemsControl Name="DaysChart" ItemsSource="{Binding Recap.Days}" ItemTemplate="{StaticResource RecapBarTemplate}" AutomationProperties.Name="{Binding Recap.DaysName}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Classes="fixed" Rows="1" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel Classes="statsRight">
+                                <TextBlock Text="{i:Loc Wrapped.When.Hour}" Classes="label" />
+                                <TextBlock Text="{Binding Recap.Hour}" Classes="slideValue" />
+                                <ItemsControl ItemsSource="{Binding Recap.HoursOfDay}" ItemTemplate="{StaticResource RecapBarTemplate}" AutomationProperties.Name="{Binding Recap.HoursName}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Classes="fixed" Rows="1" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                        <WrapPanel Margin="0,16,0,0" Background="Transparent" ToolTip.Tip="{i:Loc Wrapped.When.LongestTip}" IsVisible="{Binding Recap.HasLongest}">
+                            <TextBlock Text="&#xF0150;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="{i:Loc Wrapped.When.Longest}" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding Recap.Longest}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding Recap.LongestDetail}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </WrapPanel>
                     </StackPanel>
                 </StackPanel>
-
-                <!-- Achievements completed in the period: how many, their points, the latest ten -->
-                <Border Classes="card">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Achievements.Title}" Icon="&#xF0538;" Size="13" Margin="0,0,0,12" />
-                        <TextBlock Text="{Binding Recap.AchievementsNote}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Recap.HasAchievementsNote}" />
-                        <StackPanel IsVisible="{Binding Recap.HasAchievements}">
-                            <WrapPanel Margin="0,0,0,8">
-                                <TextBlock Text="{Binding Recap.AchievementsCount}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}"
-                                           Foreground="{StaticResource StatText}" VerticalAlignment="Bottom" Margin="0,0,16,0" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding Recap.AchievementsPoints}" Classes="label" VerticalAlignment="Bottom" Margin="0,0,0,4" />
-                            </WrapPanel>
-                            <ItemsControl ItemsSource="{Binding Recap.Achievements}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="m:AchievementRecentRow">
-                                        <Border Classes="row" ToolTip.Tip="{Binding Tip}">
-                                            <!-- Compact: the date and the points go under the name, which takes the row's width (two lines at most) -->
-                                            <Grid Classes="recapRow" ColumnDefinitions="Auto,8,*,12,Auto" RowDefinitions="Auto,Auto">
-                                                <TextBlock Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}" VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="2" Text="{Binding Title}" Classes="recapName" Classes.muted="{Binding Muted}" FontWeight="SemiBold" TextWrapping="Wrap"
-                                                           MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                <StackPanel Classes="recapMeta" Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Date}" Classes="caption" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                                    <TextBlock Text="{Binding Points}" Classes="label" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock Text="{Binding Recap.AchievementsMore}" Classes="caption" Margin="0,8,0,0" IsVisible="{Binding Recap.HasAchievementsMore}" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
             </StackPanel>
-        </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

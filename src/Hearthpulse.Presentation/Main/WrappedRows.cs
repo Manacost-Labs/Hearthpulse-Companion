@@ -10,7 +10,7 @@ namespace Hearthpulse.UI.Main;
 // current language. Nothing here names an opponent.
 
 /// <summary>
-/// A worked-out recap: the hero card (one big number and the three under it) and the slides. The slides about games
+/// A worked-out recap: one big number with the favourites beside it, the figures and the slides. The slides about games
 /// are left out when the period has none (<see cref="HasGames"/>); achievements show either way.
 /// </summary>
 /// <param name="Number">The hero number: games, or completed achievements in a period without games.</param>
@@ -19,13 +19,12 @@ namespace Hearthpulse.UI.Main;
 /// <param name="DeltaGlyph">An arrow up or down, or a dash.</param>
 /// <param name="DeltaSign">1 more games, -1 fewer, 0 the same or no comparison (colours the line).</param>
 /// <param name="DeltaTip">The previous period and its games.</param>
+/// <param name="Figures">Hours played, the win rate, the best streak.</param>
 public sealed record RecapView(
     string Number, string Caption,
     string Delta, string DeltaGlyph, int DeltaSign, string DeltaTip,
     bool HasGames,
-    string Hours, string HoursTip,
-    string WinRate, string WinRateDetail,
-    string Streak, string StreakLabel,
+    IReadOnlyList<StatTile> Figures,
     IReadOnlyList<RecapTile> Favourites,
     string TopMode, IReadOnlyList<RecapModeRow> Modes,
     string Day, IReadOnlyList<RecapBar> Days, string DaysName,

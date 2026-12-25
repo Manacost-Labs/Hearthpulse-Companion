@@ -93,31 +93,40 @@ public sealed class WrappedLayoutTests
             var number = Named<TextBlock>(page, "HeroNumber");
             Assert.True(number.IsEffectivelyVisible);
             Assert.Equal("4", number.Text);
-            var card = Named<Border>(page, "HeroCard");
-            Assert.True(number.Bounds.Width <= card.Bounds.Width, $"{number.Bounds.Width} > {card.Bounds.Width}");
+            var stage = Named<StackPanel>(page, "RecapStage");
+            Assert.True(number.Bounds.Width <= stage.Bounds.Width, $"{number.Bounds.Width} > {stage.Bounds.Width}");
             Assert.Equal(model.WrappedTitle, Named<TextBlock>(page, "PeriodTitle").Text);
             Assert.True(Named<StackPanel>(page, "Slides").IsEffectivelyVisible);
 
-            // Three numbers in one row and each chart in one row, compact too (the window's two-column rule skips "fixed").
+            // Each chart in one row, compact too (the window's two-column rule skips "fixed").
             foreach (var grid in page.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.UniformGrid>().Where(g => g.Rows == 1 && g.IsEffectivelyVisible && !g.Classes.Contains("kpis")))
             {
                 Assert.Contains("fixed", grid.Classes);
                 Assert.Single(grid.Children.Where(c => c.IsVisible).Select(c => c.Bounds.Y).Distinct());
             }
 
-            // The three numbers fit their thirds, and an hour's label ("21") is whole under its narrow bar.
-            foreach (var value in page.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("trioValue") && t.IsEffectivelyVisible))
+            // Hours, the win rate and the streak are whole wherever their row breaks, and an hour's label ("21") is whole under its narrow bar.
+            var figures = Named<ItemsControl>(page, "RecapFigures");
+            var values = figures.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("stat")).ToList();
+            Assert.Equal(model.Recap!.Figures.Select(t => t.Value), values.Select(v => v.Text));
+            Assert.All(values, value =>
             {
-                Assert.True(Natural(value) <= ((Control)value.Parent!).Bounds.Width + 0.5, $"{value.Text}: {Natural(value)} > {((Control)value.Parent!).Bounds.Width}");
-            }
+                Assert.True(Natural(value) <= value.Bounds.Width + 0.5, $"{value.Text}: {Natural(value)} > {value.Bounds.Width}");
+                Assert.True(value.TranslatePoint(new Point(value.Bounds.Width, 0), stage)!.Value.X <= stage.Bounds.Width + 0.5, $"{value.Text} past the page");
+            });
 
             foreach (var label in page.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Text is "12" or "21" && t.IsEffectivelyVisible))
             {
                 Assert.True(Natural(label) <= label.Bounds.Width + 0.5, $"{label.Text}: {Natural(label)} > {label.Bounds.Width}");
             }
 
-            var favourites = page.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.UniformGrid>().Single(g => g.Classes.Contains("favTiles"));
-            Assert.Equal(width < 900 ? 1 : 3, favourites.Columns);
+            // The favourites stand on the stage in one row: beside the number, under it in compact.
+            var favourites = Named<ItemsControl>(page, "Favourites");
+            var portraits = favourites.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("favouritePortrait")).ToList();
+            Assert.Equal(model.Recap.Favourites.Count, portraits.Count);
+            Assert.Single(portraits.Select(p => p.TranslatePoint(default, stage)!.Value.Y).Distinct());
+            Assert.All(portraits, p => Assert.InRange(p.TranslatePoint(default, stage)!.Value.X, 0, stage.Bounds.Width - p.Bounds.Width));
+            Assert.Equal(width < 900, favourites.TranslatePoint(default, stage)!.Value.Y >= number.TranslatePoint(new Point(0, number.Bounds.Height), stage)!.Value.Y);
 
             // Days without games (Wednesday, the weekend) keep the count's line: every bar stands on one base (review m2).
             var days = Named<ItemsControl>(page, "DaysChart");

@@ -114,10 +114,14 @@ public sealed class WrappedViewModelTests : IDisposable
         Assert.True(recap.HasGames);
 
         // Three numbers: time (a game counts at most three hours), win rate outside Battlegrounds, the best streak.
-        Assert.Equal(Loc.F("Wrapped.Hours.Value", Math.Round(report.Totals.TimePlayed.TotalHours)), recap.Hours);
-        Assert.Equal(report.Totals.Record.WinRate!.Value.ToString("P0", CultureInfo.CurrentCulture), recap.WinRate);
-        Assert.Equal(Loc.F("Wrapped.WinRate.Record", report.Totals.Record.Wins, report.Totals.Record.Losses), recap.WinRateDetail);
-        Assert.Equal(("3", Loc.P("Wrapped.Streak.Label", 3)), (recap.Streak, recap.StreakLabel));
+        Assert.Equal(
+            [
+                (Loc.T("Wrapped.Hours.Label"), Loc.F("Wrapped.Hours.Value", Math.Round(report.Totals.TimePlayed.TotalHours)), string.Empty),
+                (Loc.T("Wrapped.WinRate.Label"), report.Totals.Record.WinRate!.Value.ToString("P0", CultureInfo.CurrentCulture),
+                    Loc.F("Wrapped.WinRate.Record", report.Totals.Record.Wins, report.Totals.Record.Losses)),
+                (Loc.P("Wrapped.Streak.Label", 3), "3", string.Empty),
+            ],
+            recap.Figures.Select(f => (f.Label, f.Value, f.Detail)));
     }
 
     [Fact]

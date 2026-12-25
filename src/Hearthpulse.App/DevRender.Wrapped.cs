@@ -30,7 +30,7 @@ public partial class App
             await _mainViewModel.WrappedWork;
             await Task.Delay(1500);
             _main.UpdateLayout();
-            (page.Content as ScrollViewer)?.ScrollToTop();
+            page.ScrollToTop();
             _main.UpdateLayout();
         }
 
@@ -38,9 +38,9 @@ public partial class App
         {
             await Settle();
             Save(_main, Path.Combine(folder, $"main-wrapped-{name}.png"));
-            if (whole && (page.Content as ScrollViewer)?.Content is FrameworkElement content)
+            if (whole)
             {
-                SaveFull(content, Path.Combine(folder, $"main-wrapped-{name}-page.png"));
+                SavePage(page, () => page.FullHeight, Path.Combine(folder, $"main-wrapped-{name}-page.png"));
             }
         }
 

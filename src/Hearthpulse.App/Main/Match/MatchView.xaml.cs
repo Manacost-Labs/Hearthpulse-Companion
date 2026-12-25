@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Hearthpulse.App.Infrastructure;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Localization;
 
@@ -41,6 +42,21 @@ public partial class MatchView : UserControl
 
             FocusPlayer();
         };
+    }
+
+    /// <summary>The head's way back: the window gives an opened page's focus to it.</summary>
+    internal Button BackButton => Head.BackButton;
+
+    /// <summary>The page takes its look from its width in the same layout: its sides, small rows, the events beside the table.</summary>
+    protected override Size MeasureOverride(Size constraint)
+    {
+        if (double.IsFinite(constraint.Width))
+        {
+            var side = PageWidth.Fit(this, constraint.Width);
+            Body.Margin = new Thickness(side, 0, side, 64);
+        }
+
+        return base.MeasureOverride(constraint);
     }
 
     /// <summary>
@@ -296,10 +312,10 @@ public partial class MatchView : UserControl
     /// <summary>The feed's own scroll viewer (a part of the list's template: the list scrolls its rows, built near the view only).</summary>
     internal ScrollViewer? FeedScroll => _feedScroll ??= Feed.Template?.FindName("FeedScroll", Feed) as ScrollViewer;
 
-    /// <summary>The feed is as tall as the table (at least its 420): its list scrolls instead of stretching the row.</summary>
+    /// <summary>Beside the table the feed is as tall as it (at least its 420): its list scrolls instead of stretching the row.</summary>
     private void OnTableSized(object sender, SizeChangedEventArgs e)
     {
-        var height = Math.Max(FeedCard.MinHeight, TableCard.ActualHeight);
+        var height = PageWidth.GetIsWide(this) ? Math.Max(FeedCard.MinHeight, TableCard.ActualHeight) : FeedCard.MinHeight;
         // A shorter feed may cut the step's row off: it is kept in view only if it was there (the player may have
         // scrolled the feed away from it), and a taller feed is left alone.
         var follow = height < FeedCard.Height && StepRowInView();

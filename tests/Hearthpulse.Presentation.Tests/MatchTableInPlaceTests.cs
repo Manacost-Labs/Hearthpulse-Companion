@@ -166,7 +166,7 @@ public sealed class MatchTableInPlaceTests
                 var step = model.BattlegroundsStep!;
                 Assert.Same(bgTable, model.BgTable);
                 Assert.Equal(step.Board, bgTable.Board.Select(c => c.View));
-                var lists = Descendants(table).OfType<ItemsControl>().Where(i => i.IsVisible).ToList();
+                var lists = new[] { table, (FrameworkElement)view.FindName("BgActionsScroll") }.SelectMany(Descendants).OfType<ItemsControl>().Where(i => i.IsVisible).ToList();
                 Assert.Contains(lists, i => ReferenceEquals(i.ItemsSource, bgTable.Board));
                 Assert.Contains(lists, i => ReferenceEquals(i.ItemsSource, model.Leaders));
                 Assert.Contains(lists, i => ReferenceEquals(i.ItemsSource, model.ActionRows));

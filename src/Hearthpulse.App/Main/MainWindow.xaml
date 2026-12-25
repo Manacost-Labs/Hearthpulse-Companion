@@ -481,8 +481,11 @@
 
                     <!-- ===== Match page (Main/Match): replaces the History list while a game is open ===== -->
                     <!-- Built with the window, unlike the other pages: built late it opened 3-5x slower (TASK-2026-11-06-perf). -->
+                    <!-- Its light: the whole page's height, under the window's buttons too; it stays while the page scrolls -->
+                    <Border x:Name="MatchLight" Grid.RowSpan="2" Background="{StaticResource StageFill}" IsHitTestVisible="False"
+                            Visibility="{Binding Visibility, ElementName=PageMatch}" Opacity="{Binding Opacity, ElementName=PageMatch}" />
                     <ScrollViewer x:Name="PageMatch" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-                        <mt:MatchView x:Name="MatchDetails" DataContext="{Binding MatchPage}" Margin="40,0,40,120" />
+                        <mt:MatchView x:Name="MatchDetails" DataContext="{Binding MatchPage}" />
                     </ScrollViewer>
 
                     <!-- ===== Settings: tabs General / Appearance / Overlay / Tracker / Stream / Account / Data / About (the last one shown is kept in AppSettings.SettingsTab) ===== -->

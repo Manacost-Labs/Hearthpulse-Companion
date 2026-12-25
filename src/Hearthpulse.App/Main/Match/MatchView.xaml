@@ -3,338 +3,57 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:Hearthpulse.App.Controls"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
-             xmlns:r="clr-namespace:Hearthpulse.Core.Replay;assembly=Hearthpulse.Core"
+             xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
              xmlns:mt="clr-namespace:Hearthpulse.App.Main.Match"
              Focusable="True" FocusVisualStyle="{x:Null}">
-    <!-- The match page: one History game. DataContext is MainViewModel.MatchPage. Colours are theme tokens only.
-         It takes the keyboard focus so the player's keys (code-behind) work on the Replay tab. -->
+    <!-- The match page: one History game, on the page's own light (docs/home-table.md). DataContext is MainViewModel.MatchPage.
+         Colours are theme tokens only. It takes the keyboard focus so the player's keys (code-behind) work on the Replay tab. -->
     <UserControl.Resources>
-        <ResourceDictionary Source="/Hearthpulse;component/Main/Match/MatchResources.xaml" />
+        <ResourceDictionary Source="/Hearthpulse;component/Main/Match/MatchTabs.xaml" />
     </UserControl.Resources>
 
-    <StackPanel>
-        <Button x:Name="BackButton" Style="{StaticResource GhostButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="0,0,0,16" Padding="12,7" ToolTip="{Binding BackTip}" AutomationProperties.Name="{Binding BackText}">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xF004D;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,6,0" />
-                <TextBlock Text="{Binding BackText}" VerticalAlignment="Center" />
-            </StackPanel>
-        </Button>
+    <!-- The sides are the page's width's (the code-behind fits them) -->
+    <StackPanel x:Name="Body">
+        <mt:MatchHead x:Name="Head" ScreenshotRequested="OnExportStep" />
 
         <!-- While the game's replay is read -->
         <ContentControl Style="{StaticResource EmptyState}" Tag="&#xF051F;" Content="{i:Loc Match.View.Loading}" Margin="0,48,0,0" i:Motion.RevealOnShow="True"
                         Visibility="{Binding Loading, Converter={StaticResource Vis}}" />
 
-        <!-- Header: the banner (the game's title and line, the page's hero), its status; you, the result, the opponent; then the
-             game's facts -->
         <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding Loading, Converter={StaticResource Vis}, ConverterParameter=!}">
-            <c:PageBanner x:Name="MatchBanner" Title="{Binding Header.Title}" Subtitle="{Binding Header.Subtitle}" Margin="0,0,0,24">
-                <c:PageBanner.Actions>
-                    <!-- The header's toolbar (owner, 2026-12-17): Screenshot, Deck, Favourite, Share, Board, Open, each an icon and a label on one
-                         solid square strip, always in their places; one with nothing to act on is dimmed and its tooltip says why. -->
-                    <Border x:Name="HeaderTools" Style="{StaticResource HeaderActions}">
-                        <!-- The smallest window at 120 % has no room for all six in Russian: the last goes under -->
-                        <WrapPanel>
-                            <!-- The tab on screen as a PNG in Pictures\Hearthpulse: the step's table on Replay, else the tab -->
-                            <Button Style="{StaticResource HeaderToolFirst}" Click="OnExportStep" IsEnabled="{Binding CanScreenshot}"
-                                    ToolTip="{Binding ScreenshotTip}" AutomationProperties.Name="{i:Loc Match.Tool.Screenshot}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource HeaderToolIcon}" Text="&#xF0D5D;" />
-                                    <TextBlock Text="{i:Loc Match.Tool.Screenshot}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <!-- The game's deck code to the clipboard -->
-                            <Button Style="{StaticResource HeaderTool}" Command="{Binding CopyDeckCode}" IsEnabled="{Binding CanCopyDeck}"
-                                    ToolTip="{Binding CopyDeckTip}" AutomationProperties.Name="{i:Loc Match.Tool.Deck}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource HeaderToolIcon}" Text="&#xF018F;" />
-                                    <TextBlock Text="{i:Loc Match.Tool.Deck}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <!-- The same star as the game's library card: filled and gold when the game is a favourite -->
-                            <Button Style="{StaticResource HeaderTool}" Command="{Binding ToggleHeaderStar}" IsEnabled="{Binding CanStarHeader}"
-                                    ToolTip="{Binding HeaderStarTip}" AutomationProperties.Name="{Binding HeaderStarLabel}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding HeaderStarGlyph}">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource HeaderToolIcon}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding HeaderStarred}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource Accent}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <TextBlock Text="{Binding HeaderStarLabel}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <!-- Share: the replay file's copy to the clipboard, as the library card's -->
-                            <Button Style="{StaticResource HeaderTool}" Command="{Binding ShareHeader}" IsEnabled="{Binding CanShareHeader}"
-                                    ToolTip="{Binding ShareHeaderTip}" AutomationProperties.Name="{i:Loc Match.Tool.Share}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource HeaderToolIcon}" Text="&#xF0497;" />
-                                    <TextBlock Text="{i:Loc Match.Tool.Share}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <!-- Board: the final board as a picture to copy or save (the share window); a Battlegrounds game with a saved board -->
-                            <Button Style="{StaticResource HeaderTool}" Click="OnBoardImage" IsEnabled="{Binding CanShareBoard}"
-                                    ToolTip="{Binding ShareBoardTip}" AutomationProperties.Name="{i:Loc Match.Tool.Board}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource HeaderToolIcon}" Text="&#xF0976;" />
-                                    <TextBlock Text="{i:Loc Match.Tool.Board}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <!-- Open: the game's page on hearthpulse.net, uploaded first after the question below (docs/web-replays.md) -->
-                            <Button Style="{StaticResource HeaderTool}" Command="{Binding ViewHeaderInBrowser}" IsEnabled="{Binding CanOpenHeader}"
-                                    ToolTip="{Binding HeaderOpenTip}" AutomationProperties.Name="{Binding HeaderOpenLabel}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource HeaderToolIcon}" Text="{Binding HeaderBrowserGlyph}" />
-                                    <TextBlock Text="{Binding HeaderOpenLabel}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </WrapPanel>
-                    </Border>
-                </c:PageBanner.Actions>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                    <!-- ‹ Older · 2 of 14 · Newer ›: History's games round this one, in the list's order and filter. Gone for a file
-                         opened from the library without a History row. -->
-                    <StackPanel x:Name="MatchSteps" Orientation="Horizontal" HorizontalAlignment="Left"
-                                Visibility="{Binding GamePosition, Converter={StaticResource Vis}}">
-                        <Button Style="{StaticResource GhostButton}" Padding="8,5,12,5" Command="{Binding OlderGame}" IsEnabled="{Binding HasOlderGame}"
-                                ToolTip="{Binding OlderGameTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Older}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xF0141;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                <TextBlock Text="{i:Loc Match.View.Older}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <TextBlock Text="{Binding GamePosition}" Style="{StaticResource Caption}" Margin="12,0" VerticalAlignment="Center"
-                                   ToolTip="{i:Loc Match.View.PositionTip}" />
-                        <Button Style="{StaticResource GhostButton}" Padding="12,5,8,5" Command="{Binding NewerGame}" IsEnabled="{Binding HasNewerGame}"
-                                ToolTip="{Binding NewerGameTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Newer}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{i:Loc Match.View.Newer}" VerticalAlignment="Center" />
-                                <TextBlock Text="&#xF0142;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Margin="4,0,0,0" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                    <!-- The game on the hearthpulse.net profile: sent, waiting, not sent and why (the tooltip) -->
-                    <Grid Margin="12,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding HeaderProfile.Tip}"
-                          AutomationProperties.Name="{Binding HeaderProfile.Tip}" Visibility="{Binding HasHeaderProfile, Converter={StaticResource Vis}}">
-                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Positive}"
-                                   Visibility="{Binding HeaderProfile.IsOk, Converter={StaticResource Vis}}" />
-                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource InfoCaution}"
-                                   Visibility="{Binding HeaderProfile.IsCaution, Converter={StaticResource Vis}}" />
-                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Negative}"
-                                   Visibility="{Binding HeaderProfile.IsBad, Converter={StaticResource Vis}}" />
-                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}"
-                                   Visibility="{Binding HeaderProfile.IsQuiet, Converter={StaticResource Vis}}" />
-                    </Grid>
-                </StackPanel>
-            </c:PageBanner>
-            <!-- The header's status (star, Share, bookmark) or the "only copy" question: one slot, nothing when empty -->
-            <DockPanel Margin="2,0,0,12" Visibility="{Binding HeaderStatus, Converter={StaticResource Vis}}">
-                <TextBlock DockPanel.Dock="Left" Text="{Binding HeaderStatusGlyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" VerticalAlignment="Center"
-                           Foreground="{Binding HeaderStatusKey, Converter={StaticResource KeyBrush}}" />
-                <TextBlock x:Name="HeaderStatusFolderLink" DockPanel.Dock="Right" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center"
-                           Visibility="{Binding HasHeaderStatusFolder, Converter={StaticResource Vis}}"><Hyperlink Command="{Binding OpenHeaderStatusFolder}" Foreground="{StaticResource Accent}"><Run Text="{i:Loc Library.OpenFolder}" /></Hyperlink></TextBlock>
-                <TextBlock Text="{Binding HeaderStatus}" Style="{StaticResource Caption}" Margin="6,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
-            </DockPanel>
-            <Border Margin="0,0,0,12" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}" BorderThickness="1"
-                    Visibility="{Binding HeaderConfirming, Converter={StaticResource Vis}}">
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="12,5" Margin="8,0,0,0" Content="{i:Loc Library.ConfirmNo}"
-                            Command="{Binding CancelHeader}" />
-                    <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="12,5" Foreground="{StaticResource Negative}"
-                            Content="{Binding HeaderCard.ConfirmLabel}" Command="{Binding ConfirmHeader}" />
-                    <TextBlock Text="&#xF05D6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding HeaderCard.ConfirmText}" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
-                </DockPanel>
-            </Border>
-            <!-- The players: each hero's art at its own edge (you left, mirrored to face the opponent on the right), fading into the
-                 card towards the result in the middle. Art from the card cache only; nothing while it loads. -->
-            <Border x:Name="MatchPlayers" Style="{StaticResource Card}" Margin="0,0,0,24" Padding="0" ClipToBounds="True">
-                <Grid>
-                <Grid IsHitTestVisible="False">
-                    <Border Width="360" HorizontalAlignment="Left" Opacity="0.2" OpacityMask="{StaticResource PageHeroFade}" RenderTransformOrigin="0.5,0.5"
-                            i:CardArt.Splash="{Binding Header.Local.HeroCardId}">
-                        <Border.RenderTransform>
-                            <ScaleTransform ScaleX="-1" />
-                        </Border.RenderTransform>
-                    </Border>
-                    <Border Width="360" HorizontalAlignment="Right" Opacity="0.2" OpacityMask="{StaticResource PageHeroFade}"
-                            i:CardArt.Splash="{Binding Header.Opponent.HeroCardId}" Visibility="{Binding ShowOpponent, Converter={StaticResource Vis}}" />
-                </Grid>
-                <StackPanel Margin="{StaticResource CardPadding}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <DockPanel VerticalAlignment="Center">
-                            <Border DockPanel.Dock="Left" Width="64" Height="64" Style="{StaticResource StatsPortrait}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
-                                    i:CardArt.Portrait="{Binding Header.Local.HeroCardId}" ToolTip="{Binding Header.Local.Hero}" />
-                            <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Header.Local.Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeIcon}" TextTrimming="CharacterEllipsis" />
-                                <!-- Class and hero on one line while they fit, the hero under the class when not (never cut at 1040) -->
-                                <WrapPanel Margin="0,4,0,0" HorizontalAlignment="Left" Visibility="{Binding IsBattlegrounds, Converter={StaticResource Vis}, ConverterParameter=!}">
-                                    <Border Style="{StaticResource Pill}" Background="{StaticResource AccentContainer}" Margin="0,0,8,2" VerticalAlignment="Center"
-                                            Visibility="{Binding Header.Local.Class, Converter={StaticResource Vis}}">
-                                        <TextBlock Text="{Binding Header.Local.Class}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" />
-                                    </Border>
-                                    <TextBlock Text="{Binding Header.Local.Hero}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </WrapPanel>
-                                <DockPanel Margin="0,5,0,0" Visibility="{Binding Header.Local.Rank, Converter={StaticResource Vis}}">
-                                    <TextBlock Text="&#xF04CE;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Header.Local.Rank}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                </DockPanel>
-                            </StackPanel>
-                        </DockPanel>
-                        <!-- The result: a plate in the result's colour (win / top half green, loss red, anything else neutral) -->
-                        <!-- Graphite: a tinted plate with the result's colour as a 2 px bar along its foot, no frame -->
-                        <!-- In Battlegrounds it is the placement block at the header's right edge, gold for a first place (review 6) -->
-                        <Border MinWidth="150" CornerRadius="{StaticResource RadiusLarge}" BorderThickness="0,0,0,2" Padding="24,8,24,8" Margin="16,0" VerticalAlignment="Center">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="Grid.Column" Value="1" />
-                                    <Setter Property="Background" Value="{StaticResource Surface3}" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Header.Won}" Value="True">
-                                            <Setter Property="Background" Value="{StaticResource PositiveSoft}" />
-                                            <Setter Property="BorderBrush" Value="{StaticResource Positive}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding Header.Lost}" Value="True">
-                                            <Setter Property="Background" Value="{StaticResource NegativeSoft}" />
-                                            <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding Header.First}" Value="True">
-                                            <Setter Property="Background" Value="{StaticResource RarityLegendarySoft}" />
-                                            <Setter Property="BorderBrush" Value="{StaticResource RarityLegendary}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding ShowOpponent}" Value="False">
-                                            <Setter Property="Grid.Column" Value="2" />
-                                            <Setter Property="HorizontalAlignment" Value="Right" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock HorizontalAlignment="Center" FontSize="{StaticResource FontSizeSubhead}">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
-                                            <Setter Property="Text" Value="&#xF023B;" />
-                                            <Setter Property="Foreground" Value="{Binding Header.ResultKey, Converter={StaticResource KeyBrush}}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Header.Won}" Value="True">
-                                                    <Setter Property="Text" Value="&#xF0538;" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Header.Lost}" Value="True">
-                                                    <Setter Property="Text" Value="&#xF068C;" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Header.First}" Value="True">
-                                                    <Setter Property="Foreground" Value="{StaticResource RarityLegendary}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                                <TextBlock Text="{Binding Header.Result}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}" HorizontalAlignment="Center">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="{Binding Header.ResultKey, Converter={StaticResource KeyBrush}}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Header.First}" Value="True">
-                                                    <Setter Property="Foreground" Value="{StaticResource RarityLegendary}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
-                        </Border>
-                        <DockPanel Grid.Column="2" VerticalAlignment="Center" Visibility="{Binding ShowOpponent, Converter={StaticResource Vis}}">
-                            <Border DockPanel.Dock="Right" Width="64" Height="64" Style="{StaticResource StatsPortrait}" BorderBrush="{StaticResource Accent2Line}" BorderThickness="2"
-                                    i:CardArt.Portrait="{Binding Header.Opponent.HeroCardId}" ToolTip="{Binding Header.Opponent.Hero}" />
-                            <StackPanel Margin="0,0,14,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Header.Opponent.Name}" FontWeight="Bold" FontSize="{StaticResource FontSizeIcon}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
-                                <!-- Hero and class on one line while they fit, the hero under the class when not (never cut at 1040). The panel
-                                     flows from the right so both lines stay right-aligned; its children read left to right. -->
-                                <WrapPanel Margin="0,4,0,0" HorizontalAlignment="Right" FlowDirection="RightToLeft">
-                                    <Border Style="{StaticResource Pill}" Background="{StaticResource SecondaryContainer}" Margin="0,0,0,2" VerticalAlignment="Center" FlowDirection="LeftToRight"
-                                            Visibility="{Binding Header.Opponent.Class, Converter={StaticResource Vis}}">
-                                        <TextBlock Text="{Binding Header.Opponent.Class}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
-                                    </Border>
-                                    <TextBlock Text="{Binding Header.Opponent.Hero}" Style="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" FlowDirection="LeftToRight"
-                                               TextTrimming="CharacterEllipsis" />
-                                </WrapPanel>
-                                <DockPanel HorizontalAlignment="Right" Margin="0,5,0,0" Visibility="{Binding Header.Opponent.Rank, Converter={StaticResource Vis}}">
-                                    <TextBlock Text="&#xF04CE;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Accent}" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Header.Opponent.Rank}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                </DockPanel>
-                            </StackPanel>
-                        </DockPanel>
-                    </Grid>
-                    <!-- Facts (duration, turns, coin, decks...): one strip, values in the display face; a long value takes the width it
-                         needs and the strip wraps, where equal columns cut "Вы ходили с монеткой" at 1040 -->
-                    <Border Background="{StaticResource Surface2}" CornerRadius="{StaticResource RadiusMedium}" Padding="16,10,0,2" Margin="0,18,0,0">
-                        <ItemsControl ItemsSource="{Binding Header.Facts}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type r:MatchFact}">
-                                    <StackPanel MinWidth="160" MaxWidth="360" Margin="0,0,16,8">
-                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Value}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" Margin="0,4,0,0"
-                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Border>
-                </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- No replay file: one muted line, not a framed empty state inside a card (Graphite, review 6) -->
-            <DockPanel Margin="0,0,0,24" Visibility="{Binding Missing, Converter={StaticResource Vis}}">
-                <TextBlock DockPanel.Dock="Left" Text="&#xF02FC;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Faint}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Missing}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
-            </DockPanel>
-
-            <!-- Tabs: none without a replay, there is nothing to switch between -->
-            <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Left" Margin="0,0,0,16" Visibility="{Binding IsConstructed, Converter={StaticResource Vis}}">
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="TabReplay" Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchTab" IsChecked="{Binding ShowReplay, Mode=TwoWay}" />
-                    <RadioButton x:Name="TabDecks" Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabDecks}" GroupName="MatchTab" IsChecked="{Binding ShowDecks, Mode=TwoWay}" />
-                    <RadioButton x:Name="TabAnalysis" Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabAnalysis}" GroupName="MatchTab" IsChecked="{Binding ShowAnalysis, Mode=TwoWay}" />
-                </StackPanel>
-            </Border>
-            <Grid Margin="0,0,0,16" Visibility="{Binding ShowBgTabs, Converter={StaticResource Vis}}">
+            <!-- The tabs, the fight on screen or the table's side, and the neighbours in History's list. One height: the table
+                 under it never moves. -->
+            <Grid Margin="0,8,0,12" MinHeight="36">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Border x:Name="BgTabs" Style="{StaticResource SegmentBar}" HorizontalAlignment="Left">
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton x:Name="TabBgReplay" Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchBgTab" IsChecked="{Binding ShowReplay, Mode=TwoWay}"
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <!-- None without a replay: there is nothing to switch between -->
+                <StackPanel Orientation="Horizontal" Margin="-12,0,0,0" Visibility="{Binding IsConstructed, Converter={StaticResource Vis}}">
+                    <RadioButton x:Name="TabReplay" Style="{StaticResource QuietSegment}" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchTab" IsChecked="{Binding ShowReplay, Mode=TwoWay}" />
+                    <RadioButton x:Name="TabDecks" Style="{StaticResource QuietSegment}" Content="{i:Loc Match.View.TabDecks}" GroupName="MatchTab" IsChecked="{Binding ShowDecks, Mode=TwoWay}" />
+                    <RadioButton x:Name="TabAnalysis" Style="{StaticResource QuietSegment}" Content="{i:Loc Match.View.TabAnalysis}" GroupName="MatchTab" IsChecked="{Binding ShowAnalysis, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel x:Name="BgTabs" Orientation="Horizontal" Margin="-12,0,0,0" Visibility="{Binding ShowBgTabs, Converter={StaticResource Vis}}">
+                    <RadioButton x:Name="TabBgReplay" Style="{StaticResource QuietSegment}" Content="{i:Loc Match.View.TabReplay}" GroupName="MatchBgTab" IsChecked="{Binding ShowReplay, Mode=TwoWay}"
                                  IsEnabled="{Binding HasBattlegroundsSteps}" ToolTip="{Binding BgReplayTip}" ToolTipService.ShowOnDisabled="True" />
-                        <RadioButton Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabRounds}" GroupName="MatchBgTab" IsChecked="{Binding ShowRounds, Mode=TwoWay}"
+                    <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Match.View.TabRounds}" GroupName="MatchBgTab" IsChecked="{Binding ShowRounds, Mode=TwoWay}"
                                  IsEnabled="{Binding IsBattlegrounds}" ToolTip="{Binding TabTip}" ToolTipService.ShowOnDisabled="True" />
-                        <RadioButton x:Name="TabLobby" Style="{StaticResource Tab}" Content="{i:Loc Match.View.TabLobby}" GroupName="MatchBgTab" IsChecked="{Binding ShowLobby, Mode=TwoWay}"
+                    <RadioButton x:Name="TabLobby" Style="{StaticResource QuietSegment}" Content="{i:Loc Match.View.TabLobby}" GroupName="MatchBgTab" IsChecked="{Binding ShowLobby, Mode=TwoWay}"
                                  IsEnabled="{Binding IsBattlegrounds}" ToolTip="{Binding TabTip}" ToolTipService.ShowOnDisabled="True" />
-                    </StackPanel>
-                </Border>
-                <!-- During a combat on the Replay tab: the fight's forecast and result (MatchViewModel.ReplayFight), on the tabs'
-                     row and no taller than it, so the table below never moves; a click opens the fight on Rounds -->
+                </StackPanel>
+                <!-- During a combat on the Replay tab: the fight's forecast and result (MatchViewModel.ReplayFight), no taller
+                     than the tabs; a click opens the fight on Rounds -->
                 <Button x:Name="RoundLink" Grid.Column="1" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Margin="8,0,0,0" Padding="10,4" Command="{Binding OpenFightInRounds}" Content="{Binding RoundLinkText}"
+                        Margin="8,0,0,0" Padding="12,4" Command="{Binding OpenFightInRounds}" Content="{Binding RoundLinkText}"
                         Visibility="{Binding ShowRoundLink, Converter={StaticResource Vis}}" />
                 <Button x:Name="FightBadge" Grid.Column="1" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Margin="12,0,0,0" Padding="10,4" MaxHeight="{Binding ActualHeight, ElementName=BgTabs}"
+                        Margin="12,0,0,0" Padding="12,4" MaxHeight="{Binding ActualHeight, ElementName=BgTabs}"
                         Command="{Binding OpenFightInRounds}" ToolTip="{Binding ReplayFight.BadgeTip}"
                         AutomationProperties.Name="{Binding ReplayFight.BadgeTip}"
                         Visibility="{Binding ShowFightBadge, Converter={StaticResource Vis}}">
@@ -345,30 +64,70 @@
                                    Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
                     </StackPanel>
                 </Button>
+                <!-- Whose side of the table is at the bottom -->
+                <StackPanel x:Name="MatchSide" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{i:Loc Match.View.SideTip}"
+                            Visibility="{Binding ShowSide, Converter={StaticResource Vis}}">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Grid.Column" Value="1" />
+                            <Setter Property="HorizontalAlignment" Value="Right" />
+                            <Style.Triggers>
+                                <Trigger Property="i:PageWidth.IsSmall" Value="True">
+                                    <Setter Property="Grid.Column" Value="0" />
+                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                    <Setter Property="Grid.Row" Value="1" />
+                                    <Setter Property="HorizontalAlignment" Value="Left" />
+                                    <Setter Property="Margin" Value="-12,4,0,0" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Match.View.MySide}" GroupName="MatchSide" IsChecked="{Binding BottomLocal}" />
+                    <RadioButton x:Name="SideOpponent" Style="{StaticResource QuietSegment}" Content="{i:Loc Match.View.TheirSide}" GroupName="MatchSide" IsChecked="{Binding BottomOpponent}" />
+                </StackPanel>
+                <!-- ‹ 2 of 14 ›: History's games round this one, in the list's order and filter. Gone for a file opened from
+                     the library without a History row. -->
+                <StackPanel x:Name="MatchSteps" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,-8,0"
+                            Visibility="{Binding GamePosition, Converter={StaticResource Vis}}">
+                    <Button Style="{StaticResource IconButton}" Content="&#xF0141;" Command="{Binding OlderGame}" IsEnabled="{Binding HasOlderGame}"
+                            ToolTip="{Binding OlderGameTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Older}" />
+                    <TextBlock Text="{Binding GamePosition}" Style="{StaticResource Caption}" Margin="8,0" VerticalAlignment="Center" ToolTip="{i:Loc Match.View.PositionTip}" />
+                    <Button Style="{StaticResource IconButton}" Content="&#xF0142;" Command="{Binding NewerGame}" IsEnabled="{Binding HasNewerGame}"
+                            ToolTip="{Binding NewerGameTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Newer}" />
+                </StackPanel>
             </Grid>
+
+            <!-- A game without a replay file: what History kept of its table, and why there is no more -->
+            <StackPanel Visibility="{Binding Missing, Converter={StaticResource Vis}}">
+                <StackPanel x:Name="StageTable" Margin="0,24,0,32" Visibility="{Binding ShowStageTable, Converter={StaticResource Vis}}">
+                    <Viewbox StretchDirection="DownOnly" Visibility="{Binding Stage.Table.HasMinions, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                        <o:BoardStrip Minions="{Binding Stage.Table.Minions}" ItemHeight="132" Gap="-4" AutomationProperties.Name="{Binding Stage.TableTitle}" AutomationProperties.HelpText="{Binding Stage.Table.Spoken}" />
+                    </Viewbox>
+                    <Viewbox StretchDirection="DownOnly" Visibility="{Binding Stage.Table.HasCards, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                        <c:CardStrip Cards="{Binding Stage.Table.Cards}" ItemHeight="124" Gap="20" AutomationProperties.Name="{Binding Stage.TableTitle}" AutomationProperties.HelpText="{Binding Stage.Table.Spoken}" />
+                    </Viewbox>
+                </StackPanel>
+                <DockPanel Margin="0,0,0,24">
+                    <TextBlock DockPanel.Dock="Left" Text="&#xF02FC;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Faint}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Missing}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+            </StackPanel>
             <!-- A Battlegrounds file of format 3: rounds and lobby only -->
-            <StackPanel Orientation="Horizontal" Margin="2,0,0,12" Visibility="{Binding ShowBattlegroundsOldNote, Converter={StaticResource Vis}}">
-                <TextBlock Text="&#xF02FD;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                <TextBlock Text="{i:Loc Match.Player.BgOldFile}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12" Visibility="{Binding ShowBattlegroundsOldNote, Converter={StaticResource Vis}}">
+                <TextBlock Text="&#xF02FD;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <TextBlock Text="{i:Loc Match.Player.BgOldFile}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
 
-            <!-- ===== Replay: the player (timeline over the bar), then the table of the mode ===== -->
+            <!-- ===== Replay: the table of the mode, the turns, the player and the events ===== -->
             <StackPanel i:Motion.RevealOnShow="True" Visibility="{Binding ShowReplay, Converter={StaticResource Vis}}">
-                <!-- Table of steps or the 3D board right here (docs/replay-3d.md); for a game the 3D player can play. The board's
-                     own window and the browser on the right of the switch (nothing is drawn over a web view); a board that
-                     cannot load says so here, with "Retry", and the table stays. -->
-                <DockPanel Margin="0,0,0,12" Visibility="{Binding ShowReplay3D, Converter={StaticResource Vis}}">
+                <!-- The 3D board right here (docs/replay-3d.md): its turns, its own window and the browser over it (nothing is drawn
+                     over a web view); a board that cannot load says so here, with "Retry", and the table stays. -->
+                <DockPanel Margin="0,0,0,12" Visibility="{Binding Show3DRow, Converter={StaticResource Vis}}">
                     <!-- The board's load as the player tells it (hp-replay-progress): a thin bar under the row, in the gap
                          above the board (its height and top margin given back below), so the board does not move -->
                     <ProgressBar x:Name="Inline3DLoad" DockPanel.Dock="Bottom" Style="{StaticResource FlatBar}" Height="3" Margin="0,7,0,-10"
                                  Value="{Binding Inline3DProgress, Mode=OneWay}" ToolTip="{Binding Inline3DLoadTip}"
                                  Visibility="{Binding Inline3DLoading, Converter={StaticResource Vis}}" />
-                    <Border Style="{StaticResource SegmentBar}" DockPanel.Dock="Left" ToolTip="{i:Loc Replay3D.ViewTip}">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="View2D" Style="{StaticResource Segment}" Content="{i:Loc Replay3D.View2D}" GroupName="ReplayView" IsChecked="{Binding Replay2DInline}" />
-                            <RadioButton x:Name="View3D" Style="{StaticResource Segment}" Content="{i:Loc Replay3D.View3D}" GroupName="ReplayView" IsChecked="{Binding Replay3DInline}" />
-                        </StackPanel>
-                    </Border>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
                                 Visibility="{Binding ShowInline3D, Converter={StaticResource Vis}}">
                         <!-- The board's turns as the player tells them (hp-replay-ready); none with an older player -->
@@ -382,7 +141,7 @@
                                 ToolTip="{i:Loc Replay3D.OpenInBrowserTip}" AutomationProperties.Name="{i:Loc Replay3D.OpenPageInBrowser}" />
                     </StackPanel>
                     <!-- The line takes the row's width left and wraps there (a narrow window), "Retry" after it -->
-                    <Grid VerticalAlignment="Center" Margin="12,0,8,0">
+                    <Grid VerticalAlignment="Center" Margin="0,0,8,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -403,20 +162,174 @@
                     <mt:ReplayPlayerView x:Name="Inline3D" Inline="True" DataContext="{Binding Inline3D}" WindowRequested="OnInline3DWindow" />
                 </Border>
 
-                <StackPanel Visibility="{Binding ShowReplay2D, Converter={StaticResource Vis}}">
-                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,24">
-                    <StackPanel>
-                        <!-- "Turn" (G) on the left; the bookmark, ‹ "Bookmarks" › on the right -->
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <ComboBox x:Name="TurnBox" Width="168" MinHeight="32" Padding="10,5,32,5" VerticalAlignment="Center" ItemsSource="{Binding Jumps}"
+                <Grid Visibility="{Binding ShowReplay2D, Converter={StaticResource Vis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Constructed: both sides and the step, the step's arrow over them (it never takes the mouse) -->
+                    <Grid Visibility="{Binding ShowConstructedTable, Converter={StaticResource Vis}}">
+                        <Border x:Name="TableCard" VerticalAlignment="Top" DataContext="{Binding Table}" SizeChanged="OnTableSized">
+                            <Grid>
+                                <StackPanel x:Name="BoardPlate">
+                                    <ContentControl Content="{Binding Top}" ContentTemplate="{StaticResource HeroLine}" Focusable="False" />
+                                    <ItemsControl ItemsSource="{Binding Top.Board}" Style="{StaticResource BoardRow}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" Margin="0,8,0,0" />
+                                    <!-- The step: whose it is shows in the turn's colour (the accent yours, the second accent theirs) -->
+                                    <Border Height="40" mt:MatchArrowLayer.Middle="True">
+                                        <DockPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}"
+                                                       Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource Accent2}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding LocalActs}" Value="True">
+                                                                <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Action}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Detail}" />
+                                        </DockPanel>
+                                    </Border>
+                                    <!-- The step's choice: the Discover options, or both mulligans -->
+                                    <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource ChoiceRow}" Margin="0,0,0,8" Focusable="False"
+                                                  Visibility="{Binding Choices.Count, Converter={StaticResource Vis}}" />
+                                    <ItemsControl ItemsSource="{Binding Bottom.Board}" Style="{StaticResource BoardRow}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" Margin="0,0,0,8" />
+                                    <ContentControl Content="{Binding Bottom}" ContentTemplate="{StaticResource HeroLine}" Focusable="False" />
+                                </StackPanel>
+                                <mt:MatchArrowLayer x:Name="Arrow" From="{Binding ActorRef}" To="{Binding TargetRef}" IsAttack="{Binding IsAttack}" Local="{Binding LocalActs}"
+                                                    Version="{Binding Version}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Battlegrounds (format 4): the lobby by place, then the step's table, ours at the bottom -->
+                    <Grid x:Name="BattlegroundsTable" Visibility="{Binding ShowBattlegroundsTable, Converter={StaticResource Vis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ItemsControl x:Name="BgLobby" ItemsSource="{Binding Leaders}" ItemTemplate="{StaticResource LeaderRow}" VerticalAlignment="Center" Focusable="False"
+                                      AutomationProperties.Name="{i:Loc Match.Player.Leaderboard}" Margin="0,0,16,0" />
+                        <Border x:Name="BattlegroundsStepCard" Grid.Column="1" VerticalAlignment="Top" DataContext="{Binding BgTable}">
+                            <StackPanel>
+                                <!-- Top: Bob's offer in the tavern, the combat opponent in combat, the hero choice before the first
+                                     tavern (no Bob yet); one height, so the step's line stays put -->
+                                <Grid MinHeight="196">
+                                    <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource ChoiceRow}" VerticalAlignment="Center" Focusable="False"
+                                                  Visibility="{Binding ChoicesOnTop, Converter={StaticResource Vis}}" />
+                                    <StackPanel Visibility="{Binding ShowShop, Converter={StaticResource Vis}}">
+                                        <StackPanel Orientation="Horizontal" Height="72" HorizontalAlignment="Center">
+                                            <TextBlock Text="{i:Loc Match.Player.Table.BobOffer}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+                                            <StackPanel Orientation="Horizontal" Margin="12,0,0,0" Visibility="{Binding ShopFrozen, Converter={StaticResource Vis}}">
+                                                <TextBlock Text="&#xF0717;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Info}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{i:Loc Match.Keyword.FROZEN}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Info}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding Shop}" Style="{StaticResource BgBoardRow}" ItemTemplate="{StaticResource BgBoardMinion}" ItemsPanel="{StaticResource CardRow}"
+                                                      Tag="{i:Loc Match.Player.Table.EmptyShop}" />
+                                    </StackPanel>
+                                    <StackPanel Visibility="{Binding InCombat, Converter={StaticResource Vis}}">
+                                        <Grid Height="72">
+                                            <ContentControl Content="{Binding Opponent}" ContentTemplate="{StaticResource BgHeroLine}" Tag="Opponent" Focusable="False"
+                                                            Visibility="{Binding Opponent, Converter={StaticResource Vis}}" />
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding OpponentBoard}" Style="{StaticResource BgBoardRow}" ItemTemplate="{StaticResource BgBoardMinion}" ItemsPanel="{StaticResource CardRow}"
+                                                      Tag="{i:Loc Match.Player.Table.EmptyBoard}" />
+                                    </StackPanel>
+                                </Grid>
+                                <!-- The step; the end of a combat in its result's colour. The action first, the detail in what it
+                                     leaves: the picked hero is never cut for the ones passed over. -->
+                                <DockPanel Height="44" HorizontalAlignment="Center">
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}" Margin="0,0,16,0"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Action}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Action}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Base}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ResultKey}" Value="Win">
+                                                        <Setter Property="Foreground" Value="{StaticResource Positive}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding ResultKey}" Value="Loss">
+                                                        <Setter Property="Foreground" Value="{StaticResource Negative}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}"
+                                               Visibility="{Binding Detail, Converter={StaticResource Vis}}" />
+                                </DockPanel>
+                                <!-- The step's choice in the game: Discover, trinket, quest (the hero choice is on top) -->
+                                <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource ChoiceRow}" Margin="0,0,0,8" Focusable="False"
+                                              Visibility="{Binding ChoicesBelow, Converter={StaticResource Vis}}" />
+                                <!-- Bottom: our board, our hero with the hand on the left; in a Duos combat our partner's board while
+                                     their table fights -->
+                                <Grid Visibility="{Binding PartnerFighting, Converter={StaticResource Vis}, ConverterParameter=!}">
+                                    <ItemsControl ItemsSource="{Binding Board}" Style="{StaticResource BgBoardRow}" ItemTemplate="{StaticResource BgBoardMinion}" ItemsPanel="{StaticResource CardRow}" />
+                                    <TextBlock Text="{i:Loc Match.Player.Table.EmptyBoard}" Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="{Binding ShowEmptyBoard, Converter={StaticResource Vis}}" />
+                                </Grid>
+                                <StackPanel x:Name="BattlegroundsPartner" Visibility="{Binding PartnerFighting, Converter={StaticResource Vis}}">
+                                    <ItemsControl ItemsSource="{Binding PartnerBoard}" Style="{StaticResource BgBoardRow}" ItemTemplate="{StaticResource BgBoardMinion}" ItemsPanel="{StaticResource CardRow}"
+                                                  Tag="{i:Loc Match.Player.Table.EmptyBoard}" />
+                                    <TextBlock Text="{i:Loc Match.Player.Table.Partner}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                                <Grid Height="72">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="62" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ItemsControl x:Name="BgHand" ItemsSource="{Binding Hand}" Style="{StaticResource HandRow}" ItemTemplate="{StaticResource BgHandCard}" ItemsPanel="{StaticResource CardRow}" />
+                                    <Grid Grid.ColumnSpan="3" Visibility="{Binding PartnerFighting, Converter={StaticResource Vis}, ConverterParameter=!}">
+                                        <ContentControl Content="{Binding Hero}" ContentTemplate="{StaticResource BgHeroLine}" Focusable="False" Visibility="{Binding Hero, Converter={StaticResource Vis}}" />
+                                    </Grid>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- The turns: who was fought (or the turn's main card) and what it changed; a click goes there -->
+                    <ItemsControl x:Name="Ribbon" Grid.Row="1" ItemsSource="{Binding Ribbon}" ItemTemplate="{StaticResource RibbonTurn}" ItemsPanel="{StaticResource Wrap}" Focusable="False"
+                                  HorizontalAlignment="Center" Margin="0,12,0,0" />
+
+                    <!-- The player: the whole game's timeline over its buttons -->
+                    <StackPanel x:Name="Player" Grid.Row="2" Margin="0,12,0,0">
+                        <mt:MatchTimeline Segments="{Binding TimelineSegments}" Ticks="{Binding TimelineTicks}" Current="{Binding TimelineCurrent}"
+                                          Position="{Binding TimelinePosition}" FrameMax="{Binding FrameMax}" Bookmarks="{Binding BookmarkMarks}" Command="{Binding GoFrame}" />
+                        <!-- Turn ‹ event ‹ step ‹ play › step › event › turn; speed, position; the "Turn" list (G), the bookmarks, the
+                             keys -->
+                        <WrapPanel Margin="-8,8,0,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF04AE;" Command="{Binding PreviousTurn}" ToolTip="{i:Loc Match.Player.PreviousTurn}" AutomationProperties.Name="{i:Loc Match.Player.PreviousTurn}" />
+                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF0141;" Command="{Binding PreviousEvent}" ToolTip="{i:Loc Match.Player.PreviousEvent}" AutomationProperties.Name="{i:Loc Match.Player.PreviousEvent}" Margin="4,0,0,0" />
+                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF04D5;" Command="{Binding Previous}" ToolTip="{i:Loc Match.Player.PreviousStep}" AutomationProperties.Name="{i:Loc Match.Player.PreviousStep}" Margin="4,0,0,0" />
+                                <Button Style="{StaticResource PrimaryButton}" Focusable="False" Width="44" Height="32" Padding="0" Margin="12,0" Command="{Binding TogglePlay}" ToolTip="{Binding PlayTip}" AutomationProperties.Name="{Binding PlayTip}">
+                                    <TextBlock Text="{Binding PlayGlyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource OnAccent}" />
+                                </Button>
+                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF04D7;" Command="{Binding Next}" ToolTip="{i:Loc Match.Player.NextStep}" AutomationProperties.Name="{i:Loc Match.Player.NextStep}" />
+                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF0142;" Command="{Binding NextEvent}" ToolTip="{i:Loc Match.Player.NextEvent}" AutomationProperties.Name="{i:Loc Match.Player.NextEvent}" Margin="4,0,0,0" />
+                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF04AD;" Command="{Binding NextTurn}" ToolTip="{i:Loc Match.Player.NextTurn}" AutomationProperties.Name="{i:Loc Match.Player.NextTurn}" Margin="4,0,0,0" />
+                            </StackPanel>
+                            <Button Style="{StaticResource GhostButton}" Focusable="False" Padding="10,4" MinWidth="44" Margin="12,0,0,0" VerticalAlignment="Center"
+                                    Command="{Binding CycleSpeed}" ToolTip="{i:Loc Match.Player.SpeedTip}">
+                                <TextBlock Text="{Binding SpeedText}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                            </Button>
+                            <TextBlock Text="{Binding Position}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0" />
+                            <ComboBox x:Name="TurnBox" Width="140" MinHeight="32" Padding="10,5,32,5" VerticalAlignment="Center" ItemsSource="{Binding Jumps}"
                                       SelectedIndex="{Binding JumpIndex, Mode=TwoWay}" IsDropDownOpen="{Binding TurnsOpen, Mode=TwoWay}" ItemTemplate="{StaticResource JumpItem}"
                                       ToolTip="{i:Loc Match.Player.TurnTip}" AutomationProperties.Name="{i:Loc Match.Player.Turn}" DropDownClosed="OnTurnsClosed" />
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                        Visibility="{Binding CanBookmark, Converter={StaticResource Vis}}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="{Binding CanBookmark, Converter={StaticResource Vis}}">
                                 <Button Focusable="False" Content="{Binding BookmarkGlyph}" Command="{Binding ToggleBookmark}" ToolTip="{Binding BookmarkTip}"
                                         AutomationProperties.Name="{Binding BookmarkTip}">
                                     <Button.Style>
@@ -439,7 +352,6 @@
                                     </Button.ContextMenu>
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xF0E15;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
-                                        <TextBlock Text="{i:Loc Match.Player.Bookmarks}" Margin="6,0,0,0" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding BookmarkCountText}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Margin="6,0,0,0"
                                                    VerticalAlignment="Center" Visibility="{Binding BookmarkCountText, Converter={StaticResource Vis}}" />
                                         <TextBlock Text="&#xF0140;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource OnSecondaryContainer}" Margin="4,0,0,0"
@@ -450,113 +362,54 @@
                                         Command="{Binding NextBookmark}" IsEnabled="{Binding HasNextBookmark}" ToolTip="{i:Loc Match.Player.NextBookmark}"
                                         AutomationProperties.Name="{i:Loc Match.Player.NextBookmark}" ToolTipService.ShowOnDisabled="True" />
                             </StackPanel>
-                        </Grid>
-                        <mt:MatchTimeline Segments="{Binding TimelineSegments}" Ticks="{Binding TimelineTicks}" Current="{Binding TimelineCurrent}"
-                                          Position="{Binding TimelinePosition}" FrameMax="{Binding FrameMax}" Bookmarks="{Binding BookmarkMarks}" Command="{Binding GoFrame}" />
-                        <!-- Turn ‹ event ‹ step ‹ play › step › event › turn; speed, position; side (Constructed) and the keys -->
-                        <WrapPanel Margin="0,12,0,0">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF04AE;" Command="{Binding PreviousTurn}" ToolTip="{i:Loc Match.Player.PreviousTurn}" AutomationProperties.Name="{i:Loc Match.Player.PreviousTurn}" />
-                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF0141;" Command="{Binding PreviousEvent}" ToolTip="{i:Loc Match.Player.PreviousEvent}" AutomationProperties.Name="{i:Loc Match.Player.PreviousEvent}" Margin="4,0,0,0" />
-                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF04D5;" Command="{Binding Previous}" ToolTip="{i:Loc Match.Player.PreviousStep}" AutomationProperties.Name="{i:Loc Match.Player.PreviousStep}" Margin="4,0,0,0" />
-                                <Button Style="{StaticResource PrimaryButton}" Focusable="False" Width="44" Height="32" Padding="0" Margin="12,0" Command="{Binding TogglePlay}" ToolTip="{Binding PlayTip}" AutomationProperties.Name="{Binding PlayTip}">
-                                    <TextBlock Text="{Binding PlayGlyph}" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource OnAccent}" />
-                                </Button>
-                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF04D7;" Command="{Binding Next}" ToolTip="{i:Loc Match.Player.NextStep}" AutomationProperties.Name="{i:Loc Match.Player.NextStep}" />
-                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF0142;" Command="{Binding NextEvent}" ToolTip="{i:Loc Match.Player.NextEvent}" AutomationProperties.Name="{i:Loc Match.Player.NextEvent}" Margin="4,0,0,0" />
-                                <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF04AD;" Command="{Binding NextTurn}" ToolTip="{i:Loc Match.Player.NextTurn}" AutomationProperties.Name="{i:Loc Match.Player.NextTurn}" Margin="4,0,0,0" />
-                            </StackPanel>
-                            <Button Style="{StaticResource GhostButton}" Focusable="False" Padding="10,4" MinWidth="44" Margin="12,0,0,0" VerticalAlignment="Center"
-                                    Command="{Binding CycleSpeed}" ToolTip="{i:Loc Match.Player.SpeedTip}">
-                                <TextBlock Text="{Binding SpeedText}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
-                            </Button>
-                            <TextBlock Text="{Binding Position}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0" />
-                            <Border Style="{StaticResource SegmentBar}" ToolTip="{i:Loc Match.View.SideTip}" VerticalAlignment="Center" Margin="0,0,8,0"
-                                    Visibility="{Binding ShowSide, Converter={StaticResource Vis}}">
-                                <StackPanel Orientation="Horizontal">
-                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Match.View.MySide}" GroupName="MatchSide" IsChecked="{Binding BottomLocal}" />
-                                    <RadioButton x:Name="SideOpponent" Style="{StaticResource Segment}" Content="{i:Loc Match.View.TheirSide}" GroupName="MatchSide" IsChecked="{Binding BottomOpponent}" />
-                                </StackPanel>
-                            </Border>
-                            <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF0625;" VerticalAlignment="Center" ToolTip="{Binding HelpText}" AutomationProperties.Name="{i:Loc Match.Player.HelpName}"
-                                    ToolTipService.ShowDuration="30000" />
+                            <Button Style="{StaticResource IconButton}" Focusable="False" Content="&#xF0625;" VerticalAlignment="Center" Margin="4,0,0,0" ToolTip="{Binding HelpText}"
+                                    AutomationProperties.Name="{i:Loc Match.Player.HelpName}" ToolTipService.ShowDuration="30000" />
                         </WrapPanel>
+                        <TextBlock Text="{Binding TableNote}" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding ShowConstructedTable, Converter={StaticResource Vis}}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding Truncated, Converter={StaticResource Vis}}">
+                            <TextBlock Text="&#xF05D6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Negative}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{i:Loc Match.Player.Truncated}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        </StackPanel>
                     </StackPanel>
-                </Border>
 
-                <!-- Constructed: both sides, the step, the game's event feed (plan R2: the feed's column 260-320, its height
-                     the table's, set by the code-behind so the list never stretches the row) -->
-                <StackPanel Visibility="{Binding ShowConstructedTable, Converter={StaticResource Vis}}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="24" />
-                            <ColumnDefinition Width="0.5*" MinWidth="260" MaxWidth="320" />
-                        </Grid.ColumnDefinitions>
-                        <!-- The table, the step's arrow over it (it never takes the mouse) -->
-                        <Border x:Name="TableCard" Style="{StaticResource Card}" Padding="18,14" VerticalAlignment="Top" DataContext="{Binding Table}" SizeChanged="OnTableSized">
-                            <Grid>
-                                <StackPanel>
-                                    <ItemsControl ItemsSource="{Binding Top.Hand}" Style="{StaticResource TableRow}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
-                                    <!-- The board: a lit table under both heroes and both boards (an original design, theme colours) -->
-                                    <Border x:Name="BoardPlate" CornerRadius="{StaticResource RadiusLarge}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2" Padding="10,2" Margin="0,6">
-                                        <Border.Background>
-                                            <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.7" RadiusY="0.6">
-                                                <GradientStop Color="{StaticResource Surface3Color}" Offset="0" />
-                                                <GradientStop Color="{StaticResource Surface2Color}" Offset="0.6" />
-                                                <GradientStop Color="{StaticResource SurfaceColor}" Offset="1" />
-                                            </RadialGradientBrush>
-                                        </Border.Background>
-                                        <StackPanel>
-                                    <ContentControl Content="{Binding Top}" ContentTemplate="{StaticResource HeroLine}" />
-                                    <ItemsControl ItemsSource="{Binding Top.Board}" Style="{StaticResource TableRow}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
-                                    <!-- The step: whose it is shows in the edge and turn colour (gold yours, second accent theirs) -->
-                                    <Border CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0" mt:MatchArrowLayer.Middle="True">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Background" Value="{StaticResource Accent2Soft}" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource Accent2Line}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding LocalActs}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <DockPanel>
-                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" Margin="0,0,12,0" VerticalAlignment="Center">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="{StaticResource Accent2}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding LocalActs}" Value="True">
-                                                                <Setter Property="Foreground" Value="{StaticResource Accent}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                            <TextBlock Text="{Binding Action}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Detail}" />
-                                        </DockPanel>
-                                    </Border>
-                                    <!-- The step's choice: the Discover options, or both mulligans -->
-                                    <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource ChoiceRow}" Margin="0,0,0,6"
-                                                  Visibility="{Binding Choices.Count, Converter={StaticResource Vis}}" />
-                                    <ItemsControl ItemsSource="{Binding Bottom.Board}" Style="{StaticResource TableRow}" ItemTemplate="{StaticResource Minion}" ItemsPanel="{StaticResource CardRow}" MinHeight="146" Margin="0,4" />
-                                    <ContentControl Content="{Binding Bottom}" ContentTemplate="{StaticResource HeroLine}" />
-                                        </StackPanel>
-                                    </Border>
-                                    <ItemsControl ItemsSource="{Binding Bottom.Hand}" Style="{StaticResource TableRow}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="116" />
-                                </StackPanel>
-                                <mt:MatchArrowLayer x:Name="Arrow" From="{Binding ActorRef}" To="{Binding TargetRef}" IsAttack="{Binding IsAttack}" Local="{Binding LocalActs}"
-                                                    Version="{Binding Version}" />
-                            </Grid>
-                        </Border>
-                        <!-- The game's event feed: every action under its turn's header, the step on screen kept in view. Only
-                             the rows near the view are built (a whole game is 100-300 rows of about 20 visuals), so the card's
-                             height is never unbounded: 420 until the table is measured, then the table's. -->
-                        <Border x:Name="FeedCard" Grid.Column="2" Style="{StaticResource Card}" Padding="16,14" MinHeight="420" Height="420" VerticalAlignment="Top">
+                    <!-- What happened: under the player, or beside the table on a wide page -->
+                    <Grid x:Name="Events">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Grid.Row" Value="3" />
+                                <Setter Property="Grid.ColumnSpan" Value="2" />
+                                <Setter Property="Margin" Value="0,24,0,0" />
+                                <Style.Triggers>
+                                    <Trigger Property="i:PageWidth.IsWide" Value="True">
+                                        <Setter Property="Grid.Row" Value="0" />
+                                        <Setter Property="Grid.Column" Value="1" />
+                                        <Setter Property="Grid.ColumnSpan" Value="1" />
+                                        <Setter Property="Width" Value="300" />
+                                        <Setter Property="Margin" Value="32,0,0,0" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <DockPanel Visibility="{Binding ShowBattlegroundsTable, Converter={StaticResource Vis}}">
+                            <c:Ornament DockPanel.Dock="Top" Text="{Binding ActionsTitle}" Icon="{Binding ActionsIcon}" Size="13" Margin="0,0,0,8" />
+                            <ScrollViewer x:Name="BgActionsScroll" VerticalScrollBarVisibility="Auto" VerticalAlignment="Top">
+                                <ScrollViewer.Style>
+                                    <Style TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+                                        <Setter Property="MaxHeight" Value="240" />
+                                        <Style.Triggers>
+                                            <Trigger Property="i:PageWidth.IsWide" Value="True">
+                                                <Setter Property="MaxHeight" Value="400" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ScrollViewer.Style>
+                                <ItemsControl x:Name="BgActions" ItemsSource="{Binding ActionRows}" ItemTemplate="{StaticResource ActionRow}" />
+                            </ScrollViewer>
+                        </DockPanel>
+                        <!-- The game's event feed: every action under its turn's header, the step on screen kept in view. Only the
+                             rows near the view are built (a whole game is 100-300 rows of about 20 visuals), so its height is
+                             never unbounded: 420, and beside the table the table's (the code-behind). -->
+                        <Border x:Name="FeedCard" MinHeight="420" Height="420" VerticalAlignment="Top" Visibility="{Binding ShowConstructedTable, Converter={StaticResource Vis}}">
                             <DockPanel>
                                 <c:Ornament DockPanel.Dock="Top" Text="{i:Loc Match.View.Feed}" Icon="&#xF0279;" Size="13" Margin="0,0,0,8" />
                                 <ItemsControl x:Name="Feed" ItemsSource="{Binding FeedRows}" ItemTemplate="{StaticResource FeedRow}" Focusable="False"
@@ -580,615 +433,19 @@
                             </DockPanel>
                         </Border>
                     </Grid>
-                    <TextBlock Text="{Binding TableNote}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" Margin="2,10,0,0" TextWrapping="Wrap" />
-                </StackPanel>
-
-                <!-- Battlegrounds (format 4): the step's table, ours at the bottom; the leaderboard and the stretch's events -->
-                <Grid x:Name="BattlegroundsTable" Visibility="{Binding ShowBattlegroundsTable, Converter={StaticResource Vis}}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="24" />
-                        <ColumnDefinition Width="300" />
-                    </Grid.ColumnDefinitions>
-                    <Border x:Name="BattlegroundsStepCard" Style="{StaticResource Card}" Padding="18,14" VerticalAlignment="Top" DataContext="{Binding BgTable}">
-                        <StackPanel>
-                            <!-- Top: Bob's offer in the tavern, the combat opponent in combat, the hero choice before the first
-                                 tavern (no Bob yet); one height, so the step bar stays put -->
-                            <Grid MinHeight="168">
-                                <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource ChoiceRow}" VerticalAlignment="Center"
-                                              Visibility="{Binding ChoicesOnTop, Converter={StaticResource Vis}}" />
-                                <StackPanel Visibility="{Binding ShowShop, Converter={StaticResource Vis}}">
-                                    <StackPanel Orientation="Horizontal" Height="28">
-                                        <TextBlock Text="{i:Loc Match.Player.Table.BobOffer}" Style="{StaticResource Label}" VerticalAlignment="Center" />
-                                        <Border Style="{StaticResource Pill}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Info}" BorderThickness="1" Margin="10,0,0,0"
-                                                VerticalAlignment="Center" Visibility="{Binding ShopFrozen, Converter={StaticResource Vis}}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xF0717;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Info}" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="{i:Loc Match.Keyword.FROZEN}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Info}" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </Border>
-                                    </StackPanel>
-                                    <Grid MinHeight="96">
-                                        <ItemsControl ItemsSource="{Binding Shop}" ItemTemplate="{StaticResource BgBoardMinion}" ItemsPanel="{StaticResource CardRow}" />
-                                        <TextBlock Text="{i:Loc Match.Player.Table.EmptyShop}" Style="{StaticResource Caption}" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" Visibility="{Binding Shop.Count, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                                    </Grid>
-                                </StackPanel>
-                                <StackPanel Visibility="{Binding InCombat, Converter={StaticResource Vis}}">
-                                    <ContentControl Content="{Binding Opponent}" ContentTemplate="{StaticResource BgHeroLine}" Tag="Opponent"
-                                                    Visibility="{Binding Opponent, Converter={StaticResource Vis}}" />
-                                    <Grid MinHeight="96">
-                                        <ItemsControl ItemsSource="{Binding OpponentBoard}" ItemTemplate="{StaticResource BgBoardMinion}" ItemsPanel="{StaticResource CardRow}" />
-                                        <TextBlock Text="{i:Loc Match.Player.Table.EmptyBoard}" Style="{StaticResource Caption}" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" Visibility="{Binding OpponentBoard.Count, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                                    </Grid>
-                                </StackPanel>
-                            </Grid>
-                            <!-- The step: tavern in the accent, combat neutral, the end of a combat in its result's colour -->
-                            <Border CornerRadius="{StaticResource RadiusMedium}" Padding="12,7" Margin="0,8" BorderThickness="3,0,0,0">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-                                        <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding InCombat}" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource Surface3}" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource GoldTrim}" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding ResultKey}" Value="Tie">
-                                                <Setter Property="Background" Value="{StaticResource Surface3}" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding ResultKey}" Value="Win">
-                                                <Setter Property="Background" Value="{StaticResource PositiveSoft}" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource Positive}" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding ResultKey}" Value="Loss">
-                                                <Setter Property="Background" Value="{StaticResource NegativeSoft}" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <DockPanel>
-                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="{StaticResource Accent}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding InCombat}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource Muted}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" Background="{StaticResource Surface3}" Margin="10,0,0,0" VerticalAlignment="Center"
-                                            Visibility="{Binding ResultKey, Converter={StaticResource Vis}}">
-                                        <TextBlock Text="{Binding Action}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
-                                    </Border>
-                                    <!-- The action first, the detail in what it leaves: the picked hero is never cut for the ones passed over -->
-                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Action}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Action}" />
-                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="10,0,0,0" VerticalAlignment="Center" TextAlignment="Right"
-                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}" />
-                                </DockPanel>
-                            </Border>
-                            <!-- The step's choice in the game: Discover, trinket, quest (the hero choice is on top) -->
-                            <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource ChoiceRow}" Margin="0,0,0,6"
-                                          Visibility="{Binding ChoicesBelow, Converter={StaticResource Vis}}" />
-                            <!-- Bottom: our board, hero and hand; in a Duos combat our partner's board and hero while their table fights -->
-                            <StackPanel Visibility="{Binding PartnerFighting, Converter={StaticResource Vis}, ConverterParameter=!}">
-                                <Grid MinHeight="96">
-                                    <ItemsControl ItemsSource="{Binding Board}" ItemTemplate="{StaticResource BgBoardMinion}" ItemsPanel="{StaticResource CardRow}" />
-                                    <TextBlock Text="{i:Loc Match.Player.Table.EmptyBoard}" Style="{StaticResource Caption}" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" Visibility="{Binding ShowEmptyBoard, Converter={StaticResource Vis}}" />
-                                </Grid>
-                                <ContentControl Content="{Binding Hero}" ContentTemplate="{StaticResource BgHeroLine}" Visibility="{Binding Hero, Converter={StaticResource Vis}}" />
-                            </StackPanel>
-                            <StackPanel x:Name="BattlegroundsPartner" Visibility="{Binding PartnerFighting, Converter={StaticResource Vis}}">
-                                <StackPanel Orientation="Horizontal" Height="28">
-                                    <TextBlock Text="{i:Loc Match.Player.Table.Partner}" Style="{StaticResource Label}" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <Grid MinHeight="96">
-                                    <ItemsControl ItemsSource="{Binding PartnerBoard}" ItemTemplate="{StaticResource BgBoardMinion}" ItemsPanel="{StaticResource CardRow}" />
-                                    <TextBlock Text="{i:Loc Match.Player.Table.EmptyBoard}" Style="{StaticResource Caption}" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" Visibility="{Binding PartnerBoard.Count, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                                </Grid>
-                            </StackPanel>
-                            <ItemsControl ItemsSource="{Binding Hand}" ItemTemplate="{StaticResource BgHandCard}" ItemsPanel="{StaticResource CardRow}" MinHeight="100" />
-                        </StackPanel>
-                    </Border>
-                    <StackPanel Grid.Column="2">
-                        <Border Style="{StaticResource Card}" Padding="16,14">
-                            <StackPanel>
-                                <c:Ornament Text="{i:Loc Match.Player.Leaderboard}" Icon="&#xF0D25;" Size="13" Margin="0,0,0,8" />
-                                <ItemsControl ItemsSource="{Binding Leaders}" ItemTemplate="{StaticResource LeaderRow}" />
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}" Padding="16,14" Margin="0,24,0,0">
-                            <DockPanel>
-                                <c:Ornament DockPanel.Dock="Top" Text="{Binding ActionsTitle}" Icon="{Binding ActionsIcon}" Size="13" Margin="0,0,0,8" />
-                                <ScrollViewer x:Name="BgActionsScroll" MaxHeight="360" VerticalScrollBarVisibility="Auto">
-                                    <ItemsControl x:Name="BgActions" ItemsSource="{Binding ActionRows}" ItemTemplate="{StaticResource ActionRow}" />
-                                </ScrollViewer>
-                            </DockPanel>
-                        </Border>
-                    </StackPanel>
                 </Grid>
-
-                <StackPanel Orientation="Horizontal" Margin="2,8,0,0" Visibility="{Binding Truncated, Converter={StaticResource Vis}}">
-                    <TextBlock Text="&#xF05D6;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Negative}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                    <TextBlock Text="{i:Loc Match.Player.Truncated}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
-                </StackPanel>
-                </StackPanel>
             </StackPanel>
 
-            <!-- ===== Decks ===== -->
-            <!-- Each list's card: its title with a summary at the right, the note, a legend of the right column's marks, then
-                 the one-line rows (DeckRow). "Screenshot" draws this whole grid (ShotDecks). -->
-            <Grid x:Name="ShotDecks" i:Motion.RevealOnShow="True" Visibility="{Binding ShowDecks, Converter={StaticResource Vis}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="24" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource Card}" VerticalAlignment="Top">
-                    <StackPanel>
-                        <DockPanel Margin="0,0,0,4">
-                            <!-- The deck as a picture (proposal C1): a list or a 16:9 cover -->
-                            <Button x:Name="DeckImageButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="8,3" Margin="12,0,0,0" Click="OnDeckImage"
-                                    VerticalAlignment="Center" ToolTip="{i:Loc Growth.Deck.ButtonTip}" AutomationProperties.Name="{i:Loc Match.Deck.Image}"
-                                    Visibility="{Binding CanShareDeck, Converter={StaticResource Vis}}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xF0976;" Style="{StaticResource DeckRowGlyph}" Margin="0,0,4,0" />
-                                    <TextBlock Text="{i:Loc Match.Deck.Image}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <TextBlock x:Name="LocalDeckSummary" DockPanel.Dock="Right" Text="{Binding LocalDeckSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}"
-                                       Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                            <c:Ornament Text="{i:Loc Match.View.YourDeck}" Icon="&#xF0638;" Size="13" HorizontalAlignment="Left" />
-                        </DockPanel>
-                        <TextBlock Text="{Binding LocalDeckNote}" Style="{StaticResource Caption}" Margin="0,0,0,4" TextWrapping="Wrap" />
-                        <!-- The marks' legend: drawn, played, and what a dimmed row means -->
-                        <WrapPanel Margin="0,0,0,10" Visibility="{Binding LocalDeck, Converter={StaticResource Vis}}">
-                            <TextBlock Text="&#xF063A;" Style="{StaticResource DeckRowGlyph}" />
-                            <TextBlock Text="{i:Loc Match.Deck.LegendDrawn}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                            <TextBlock Text="&#xF040A;" Style="{StaticResource DeckRowGlyph}" Foreground="{StaticResource Accent}" />
-                            <TextBlock Text="{i:Loc Match.Deck.LegendPlayed}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                            <TextBlock Text="{i:Loc Match.Deck.LegendDim}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
-                        </WrapPanel>
-                        <ItemsControl ItemsSource="{Binding LocalDeck}" ItemTemplate="{StaticResource DeckRow}" />
-                    </StackPanel>
-                </Border>
-                <StackPanel Grid.Column="2" VerticalAlignment="Top">
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,4">
-                                <TextBlock x:Name="OpponentCardsSummary" DockPanel.Dock="Right" Text="{Binding OpponentCardsSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}"
-                                           Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                                <c:Ornament Text="{i:Loc Match.View.OpponentCards}" Icon="&#xF06D0;" Size="13" HorizontalAlignment="Left" />
-                            </DockPanel>
-                            <TextBlock Text="{Binding OpponentCardsNote}" Style="{StaticResource Caption}" Margin="0,0,0,4" TextWrapping="Wrap" />
-                            <!-- The order (one rule: as they came to light) and the created mark -->
-                            <WrapPanel Margin="0,0,0,10" Visibility="{Binding OpponentCards, Converter={StaticResource Vis}}">
-                                <TextBlock Text="{i:Loc Match.Deck.OpponentOrder}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                <TextBlock Text="&#xF0674;" Style="{StaticResource DeckRowGlyph}" />
-                                <TextBlock Text="{i:Loc Match.Deck.LegendCreated}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
-                            </WrapPanel>
-                            <ItemsControl ItemsSource="{Binding OpponentCards}" ItemTemplate="{StaticResource DeckRow}" />
-                            <ContentControl Style="{StaticResource EmptyState}" Tag="&#xF06D0;" Content="{Binding OpponentCardsEmpty}"
-                                            Visibility="{Binding OpponentCards, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                        </StackPanel>
-                    </Border>
-                    <!-- The archetype's most played meta list: a guess, and says so -->
-                    <Border Style="{StaticResource Card}" Margin="0,24,0,0" Visibility="{Binding OpponentPredicted, Converter={StaticResource Vis}}">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,4">
-                                <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" Background="{StaticResource SecondaryContainer}" VerticalAlignment="Center">
-                                    <TextBlock Text="{i:Loc Match.View.PredictedBadge}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
-                                </Border>
-                                <TextBlock x:Name="OpponentPredictedSummary" DockPanel.Dock="Right" Text="{Binding OpponentPredictedSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}"
-                                           Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,8,0" />
-                                <c:Ornament Text="{i:Loc Match.View.Predicted}" Icon="&#xF0638;" Size="13" HorizontalAlignment="Left" />
-                            </DockPanel>
-                            <TextBlock Text="{Binding OpponentPredictedNote}" Style="{StaticResource Caption}" Margin="0,0,0,4" TextWrapping="Wrap" />
-                            <WrapPanel Margin="0,0,0,10">
-                                <TextBlock Text="&#xF06D0;" Style="{StaticResource DeckRowGlyph}" />
-                                <TextBlock Text="{i:Loc Match.Predicted.Legend}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
-                            </WrapPanel>
-                            <ItemsControl ItemsSource="{Binding OpponentPredicted}" ItemTemplate="{StaticResource DeckRow}" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </Grid>
-
-            <!-- ===== Analysis (Core MatchAnalysis) ===== -->
-            <StackPanel x:Name="ShotAnalysis" i:Motion.RevealOnShow="True" Visibility="{Binding ShowAnalysis, Converter={StaticResource Vis}}">
-                <Border Style="{StaticResource Card}" Margin="0,0,0,24">
-                    <ItemsControl ItemsSource="{Binding Analysis.Tiles}" ItemsPanel="{StaticResource StatsTilesPanel}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type r:AnalysisTile}">
-                                <StackPanel Margin="0,0,18,0" ToolTip="{Binding Detail}">
-                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Label}" />
-                                    <TextBlock Text="{Binding Value}" Style="{StaticResource Stat}" FontSize="25" Margin="0,6,0,2" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Border>
-
-                <Grid Margin="0,0,0,24">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="24" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <c:Ornament Text="{i:Loc Match.View.HealthChart}" Icon="&#xF02D1;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,10"
-                                        ToolTip="{i:Loc Match.View.HealthChartNote}" />
-                            <c:Sparkline Height="140" Values="{Binding Analysis.LocalHealth}" Compare="{Binding Analysis.OpponentHealth}" Maximum="{Binding Analysis.HealthMaximum}" />
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="2" Style="{StaticResource Card}">
-                        <StackPanel>
-                            <c:Ornament Text="{i:Loc Match.View.BoardChart}" Icon="&#xF0787;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,10"
-                                        ToolTip="{i:Loc Match.View.BoardChartNote}" />
-                            <c:Sparkline Height="140" Values="{Binding Analysis.LocalBoard}" Compare="{Binding Analysis.OpponentBoard}" Maximum="{Binding Analysis.BoardMaximum}" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-
-                <Grid Margin="0,0,0,24">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="24" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource Card}" VerticalAlignment="Top">
-                        <StackPanel>
-                            <c:Ornament Text="{i:Loc Match.View.KeyCards}" Icon="&#xF01A5;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,10"
-                                        ToolTip="{i:Loc Match.View.KeyCardsNote}" />
-                            <ItemsControl ItemsSource="{Binding Analysis.KeyCards}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type r:KeyCardRow}">
-                                        <Border Style="{StaticResource StatsRow}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border Width="30" Height="30" Margin="0,0,10,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding CardId}" />
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding Reason}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                                <TextBlock x:Name="Who" Grid.Column="2" Text="{i:Loc Match.Opponent}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,0,0" />
-                                            </Grid>
-                                        </Border>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding Local}" Value="True">
-                                                <Setter TargetName="Who" Property="Text" Value="{i:Loc Match.You}" />
-                                                <Setter TargetName="Who" Property="Foreground" Value="{StaticResource Accent}" />
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <ContentControl Style="{StaticResource EmptyState}" Tag="&#xF01A5;" Content="{i:Loc Match.View.NoKeyCards}"
-                                            Visibility="{Binding Analysis.KeyCards, Converter={StaticResource Vis}, ConverterParameter=!}" />
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
-                        <StackPanel>
-                            <c:Ornament Text="{i:Loc Match.View.Mulligan}" Icon="&#xF0450;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,4" />
-                            <TextBlock Text="{Binding Analysis.MulliganNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
-                            <Grid Margin="0,0,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="86" />
-                                    <ColumnDefinition Width="64" />
-                                    <ColumnDefinition Width="58" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="1" Text="{i:Loc Match.You}" Style="{StaticResource StatsHead}" />
-                                <TextBlock Grid.Column="2" Text="{i:Loc Match.View.MetaKeep}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" ToolTip="{i:Loc Match.View.MetaKeepTip}" />
-                                <TextBlock Grid.Column="3" Text="{i:Loc Match.View.HeldWinRate}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" ToolTip="{i:Loc Match.View.HeldWinRateTip}" />
-                            </Grid>
-                            <ItemsControl ItemsSource="{Binding Analysis.Mulligan}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type r:MulliganCardRow}">
-                                        <Border Style="{StaticResource StatsRow}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="86" />
-                                                    <ColumnDefinition Width="64" />
-                                                    <ColumnDefinition Width="58" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border Width="26" Height="26" Margin="0,0,10,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding CardId}" />
-                                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock x:Name="Mark" Text="" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                    <TextBlock x:Name="Choice" Text="{Binding Choice}" FontWeight="SemiBold" />
-                                                </StackPanel>
-                                                <TextBlock Grid.Column="3" Text="{Binding MetaKeep}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="4" Text="{Binding MetaWinRate}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Caption}" />
-                                            </Grid>
-                                        </Border>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding Kept}" Value="False">
-                                                <Setter TargetName="Choice" Property="Foreground" Value="{StaticResource Muted}" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Agreement}" Value="1">
-                                                <Setter TargetName="Mark" Property="Text" Value="&#xF012C;" />
-                                                <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource Positive}" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Agreement}" Value="-1">
-                                                <Setter TargetName="Mark" Property="Text" Value="&#xF0026;" />
-                                                <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource Negative}" />
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding Analysis.MulliganReceived, Converter={StaticResource Vis}}">
-                                <Run Text="{i:Loc Match.View.CameInstead}" /><Run Text="{Binding Analysis.MulliganReceivedText, Mode=OneWay}" />
-                            </TextBlock>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-
-                <Grid Margin="0,0,0,24">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="24" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource Card}" VerticalAlignment="Top">
-                        <StackPanel>
-                            <c:Ornament Text="{i:Loc Match.View.ManaChart}" Icon="&#xF05E0;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,10"
-                                        ToolTip="{i:Loc Match.View.ManaChartNote}" />
-                            <c:MiniBars Height="80" Values="{Binding Analysis.LocalMana}" Compare="{Binding Analysis.ManaFull}" ShowLabels="True" />
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
-                        <StackPanel>
-                            <c:Ornament Text="{i:Loc Match.View.AgainstMeta}" Icon="&#xF012A;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,8" />
-                            <ItemsControl ItemsSource="{Binding Analysis.Meta}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type r:MatchFact}">
-                                        <StackPanel Margin="0,0,0,8">
-                                            <TextBlock Text="{Binding Label}" Style="{StaticResource Label}" />
-                                            <TextBlock Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock Text="{Binding Analysis.MetaNote}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Match.View.TurnByTurn}" Icon="&#xF0467;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,8" />
-                        <Grid Margin="10,0,10,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="70" />
-                                <ColumnDefinition Width="70" />
-                                <ColumnDefinition Width="86" />
-                                <ColumnDefinition Width="86" />
-                                <ColumnDefinition Width="60" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{i:Loc Match.View.ColTurn}" ToolTip="{i:Loc Match.View.ColTurnTip}" Style="{StaticResource StatsHead}" />
-                            <TextBlock Grid.Column="1" Text="{i:Loc Match.View.ColYourHp}" ToolTip="{i:Loc Match.View.ColYourHpTip}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="2" Text="{i:Loc Match.View.ColTheirHp}" ToolTip="{i:Loc Match.View.ColTheirHpTip}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="3" Text="{i:Loc Match.View.YourBoard}" ToolTip="{i:Loc Match.View.ColYourBoardTip}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="4" Text="{i:Loc Match.View.ColTheirBoard}" ToolTip="{i:Loc Match.View.ColTheirBoardTip}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="5" Text="{i:Loc Match.View.ColMana}" ToolTip="{i:Loc Match.View.ColManaTip}" Style="{StaticResource StatsHead}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="6" Text="{i:Loc Match.View.ColPlayed}" ToolTip="{i:Loc Match.View.ColPlayedTip}" Style="{StaticResource StatsHead}" Margin="6,0,0,0" />
-                        </Grid>
-                        <ItemsControl ItemsSource="{Binding Analysis.TurnRows}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type r:AnalysisTurnRow}">
-                                    <Border Style="{StaticResource StatsRow}" Padding="10,5">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="70" />
-                                                <ColumnDefinition Width="70" />
-                                                <ColumnDefinition Width="86" />
-                                                <ColumnDefinition Width="86" />
-                                                <ColumnDefinition Width="60" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="Label" Text="{Binding Label}" Foreground="{StaticResource Muted}" />
-                                            <TextBlock Grid.Column="1" Text="{Binding LocalHealth}" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                            <TextBlock Grid.Column="2" Text="{Binding OpponentHealth}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                            <TextBlock Grid.Column="3" Text="{Binding LocalBoard}" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                            <TextBlock Grid.Column="4" Text="{Binding OpponentBoard}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                            <TextBlock Grid.Column="5" Text="{Binding Mana}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                            <TextBlock Grid.Column="6" Text="{Binding Played}" Style="{StaticResource Caption}" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Played}" />
-                                        </Grid>
-                                    </Border>
-                                    <DataTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding Local}" Value="True">
-                                            <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Accent}" />
-                                        </DataTrigger>
-                                    </DataTemplate.Triggers>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-
-            <!-- ===== Battlegrounds rounds ===== -->
-            <ItemsControl x:Name="ShotRounds" ItemsSource="{Binding Rounds}" i:Motion.RevealOnShow="True" Visibility="{Binding ShowRounds, Converter={StaticResource Vis}}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type mt:MatchRoundItem}">
-                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,14">
-                            <StackPanel>
-                                <DockPanel Margin="0,0,0,10" DataContext="{Binding Round}">
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Result}" FontWeight="Bold" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Title}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center" />
-                                </DockPanel>
-                                <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Command="{Binding ShowCombat}"
-                                        AutomationProperties.Name="{Binding CombatLinkName}"
-                                        Content="{i:Loc Match.Fight.ShowInReplay}" Padding="10,5" Margin="0,0,0,10"
-                                        Visibility="{Binding ShowCombatLink, Converter={StaticResource Vis}}" />
-                                <!-- The round's fight: the forecast the app showed against what happened (MatchRoundItem.Fight) -->
-                                <Border x:Name="Fight" DataContext="{Binding Fight}" Visibility="{Binding Converter={StaticResource Vis}}" Margin="0,0,0,12" Padding="14,10"
-                                        Background="{StaticResource Surface2}" BorderThickness="1">
-                                    <!-- Opened from the Replay tab's badge: outlined in the accent -->
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Focused}" Value="True">
-                                                    <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <StackPanel>
-                                        <DockPanel>
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Verdict}" FontWeight="SemiBold" Margin="12,0,0,0" Cursor="Help"
-                                                       Foreground="{Binding VerdictKey, Converter={StaticResource KeyBrush}}" ToolTip="{Binding VerdictTip}"
-                                                       Visibility="{Binding Verdict, Converter={StaticResource Vis}}" />
-                                            <TextBlock Text="{Binding Forecast}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                        </DockPanel>
-                                        <WrapPanel Margin="0,4,0,0">
-                                            <TextBlock Text="{Binding Actual}" Margin="0,0,16,0" />
-                                            <TextBlock Text="{Binding Lethal}" Style="{StaticResource Caption}" Margin="0,0,16,0" Visibility="{Binding Lethal, Converter={StaticResource Vis}}" />
-                                            <TextBlock Text="{Binding Unsimulated}" Style="{StaticResource Caption}" Foreground="{StaticResource Accent}" Cursor="Help"
-                                                       ToolTip="{Binding UnsimulatedTip}" Visibility="{Binding Unsimulated, Converter={StaticResource Vis}}" />
-                                        </WrapPanel>
-                                        <WrapPanel Margin="0,6,0,0" Visibility="{Binding Today, Converter={StaticResource Vis}}">
-                                            <TextBlock Text="{Binding Today}" FontWeight="SemiBold" Margin="0,0,12,0" />
-                                            <TextBlock Text="{Binding TodayNote}" Foreground="{Binding TodayKey, Converter={StaticResource KeyBrush}}" Cursor="Help"
-                                                       ToolTip="{Binding TodayTip}" Visibility="{Binding TodayNote, Converter={StaticResource Vis}}" />
-                                        </WrapPanel>
-                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                            <!-- The Replay tab at the start of this combat; off, with the reason, without its steps -->
-                                            <Button Style="{StaticResource GhostButton}" Command="{Binding ShowInReplay}" Content="{i:Loc Match.Fight.ShowInReplay}" Padding="10,5" Margin="0,0,8,0"
-                                                    AutomationProperties.Name="{Binding CombatLinkName}"
-                                                    IsEnabled="{Binding CanShowInReplay}" ToolTip="{Binding ShowInReplayTip}" ToolTipService.ShowOnDisabled="True" />
-                                            <Button Style="{StaticResource GhostButton}" Command="{Binding Recompute}" Content="{Binding RecomputeLabel}" Padding="10,5"
-                                                    ToolTip="{i:Loc Match.Fight.RecomputeTip}" />
-                                            <Button Style="{StaticResource GhostButton}" Command="{Binding ToggleSteps}" Content="{Binding StepsLabel}" Padding="10,5" Margin="8,0,0,0"
-                                                    ToolTip="{i:Loc Match.Fight.StepsTip}" Visibility="{Binding CanReplay, Converter={StaticResource Vis}}" />
-                                            <TextBlock Text="{Binding NoReplayNote}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"
-                                                       Visibility="{Binding NoReplayNote, Converter={StaticResource Vis}}" />
-                                        </StackPanel>
-                                        <StackPanel x:Name="FightSteps" Margin="0,12,0,0" Visibility="{Binding StepsShown, Converter={StaticResource Vis}}">
-                                            <TextBlock Text="{Binding StepsSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <TextBlock Text="{i:Loc Match.Fight.StepsNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,8" />
-                                            <Grid Margin="0,0,0,4" Visibility="{Binding Steps, Converter={StaticResource Vis}}">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="36" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="96" />
-                                                    <ColumnDefinition Width="112" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="#" Style="{StaticResource Label}" Margin="8,0,0,0" />
-                                                <TextBlock Grid.Column="1" Text="{i:Loc Match.Fight.Column.Fight}" Style="{StaticResource Label}" />
-                                                <TextBlock Grid.Column="3" Text="{i:Loc Match.Fight.Column.Sim}" Style="{StaticResource Label}" />
-                                            </Grid>
-                                            <ItemsControl ItemsSource="{Binding Steps}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate DataType="{x:Type mt:FightStepRow}">
-                                                        <Grid>
-                                                            <!-- The first attack the simulator made otherwise: outlined in the loss colour -->
-                                                            <Border Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}" BorderThickness="1"
-                                                                    Visibility="{Binding Diverged, Converter={StaticResource Vis}}" />
-                                                            <StackPanel Margin="8,4">
-                                                                <Grid>
-                                                                    <Grid.ColumnDefinitions>
-                                                                        <ColumnDefinition Width="28" />
-                                                                        <ColumnDefinition Width="*" />
-                                                                        <ColumnDefinition Width="96" />
-                                                                        <ColumnDefinition Width="104" />
-                                                                    </Grid.ColumnDefinitions>
-                                                                    <TextBlock Text="{Binding Number}" Style="{StaticResource Caption}" />
-                                                                    <TextBlock Grid.Column="1" Text="{Binding Attack}" TextTrimming="CharacterEllipsis" />
-                                                                    <TextBlock Grid.Column="2" Text="{Binding Side}" Style="{StaticResource Caption}" />
-                                                                    <TextBlock Grid.Column="3" Text="{Binding State}" FontWeight="SemiBold" Foreground="{Binding StateKey, Converter={StaticResource KeyBrush}}" />
-                                                                </Grid>
-                                                                <TextBlock Text="{Binding Detail}" Margin="28,2,0,0" TextWrapping="Wrap" Cursor="Help" ToolTip="{Binding Tip}"
-                                                                           Visibility="{Binding Detail, Converter={StaticResource Vis}}" />
-                                                            </StackPanel>
-                                                        </Grid>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-                                <Grid DataContext="{Binding Round}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel>
-                                        <TextBlock Text="{i:Loc Match.View.YourBoard}" Style="{StaticResource Label}" Margin="0,0,0,6" />
-                                        <ItemsControl ItemsSource="{Binding Board}" ItemTemplate="{StaticResource BgMinion}" ItemsPanel="{StaticResource Wrap}" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center" Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}">
-                                        <Border Width="44" Height="44" Style="{StaticResource StatsPortrait}" HorizontalAlignment="Center" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
-                                                i:CardArt.Portrait="{Binding OpponentHeroCardId}" ToolTip="{Binding OpponentHero}" />
-                                        <TextBlock Text="{i:Loc Match.View.Versus}" Style="{StaticResource Caption}" HorizontalAlignment="Center" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="{Binding OpponentHero}" Style="{StaticResource Label}" Margin="0,0,0,6" />
-                                        <ItemsControl ItemsSource="{Binding OpponentBoard}" ItemTemplate="{StaticResource BgMinion}" ItemsPanel="{StaticResource Wrap}" />
-                                    </StackPanel>
-                                </Grid>
-                                <StackPanel Margin="0,10,0,0" DataContext="{Binding Round}" Visibility="{Binding Shop, Converter={StaticResource Vis}}">
-                                    <TextBlock Text="{i:Loc Match.View.TavernOffers}" Style="{StaticResource Label}" Margin="0,0,0,6" />
-                                    <ItemsControl ItemsSource="{Binding Shop}" ItemTemplate="{StaticResource BgMinion}" ItemsPanel="{StaticResource Wrap}" />
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-            <!-- ===== Battlegrounds lobby ===== -->
+            <!-- ===== The other tabs (MatchTabs.xaml): each is built when it is first shown ===== -->
+            <ContentControl x:Name="ShotDecks" i:Motion.RevealOnShow="True" Content="{Binding}" ContentTemplate="{StaticResource DecksTab}" Focusable="False" ButtonBase.Click="OnDeckImage"
+                            Visibility="{Binding ShowDecks, Converter={StaticResource Vis}}" />
+            <ContentControl x:Name="ShotAnalysis" i:Motion.RevealOnShow="True" Content="{Binding}" ContentTemplate="{StaticResource AnalysisTab}" Focusable="False"
+                            Visibility="{Binding ShowAnalysis, Converter={StaticResource Vis}}" />
+            <ItemsControl x:Name="ShotRounds" i:Motion.RevealOnShow="True" ItemsSource="{Binding Rounds}" ItemTemplate="{StaticResource RoundRow}" Visibility="{Binding ShowRounds, Converter={StaticResource Vis}}" />
             <Border x:Name="ShotLobby" Style="{StaticResource Card}" i:Motion.RevealOnShow="True" Visibility="{Binding ShowLobby, Converter={StaticResource Vis}}">
                 <StackPanel>
                     <c:Ornament Text="{i:Loc Match.View.TabLobby}" Icon="&#xF0849;" Size="13" Margin="0,0,0,8" />
-                    <ItemsControl ItemsSource="{Binding Lobby}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type r:MatchLobbyRow}">
-                                <Border Style="{StaticResource StatsRow}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="48" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock x:Name="Place" Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        <Border Grid.Column="1" Width="32" Height="32" Margin="0,0,12,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
-                                        <TextBlock Grid.Column="2" x:Name="Name" Text="{Binding Hero}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                    </Grid>
-                                </Border>
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding Local}" Value="True">
-                                        <Setter TargetName="Name" Property="FontWeight" Value="Bold" />
-                                        <Setter TargetName="Name" Property="Foreground" Value="{StaticResource Accent}" />
-                                        <Setter TargetName="Place" Property="Foreground" Value="{StaticResource Accent}" />
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
+                    <ItemsControl ItemsSource="{Binding Lobby}" ItemTemplate="{StaticResource LobbyRow}">
                     </ItemsControl>
                 </StackPanel>
             </Border>

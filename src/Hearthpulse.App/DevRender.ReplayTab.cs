@@ -142,18 +142,12 @@ public partial class App
         }
     }
 
-    /// <summary>The match page scrolled to the Replay tab's switch (the tabs just above it), laid out and drawn.</summary>
+    /// <summary>The match page, laid out and drawn: its Replay tab is in the first view.</summary>
     private async Task ShowReplayTabAsync()
     {
         _main.ShowPage("History");
         await Task.Delay(1500);
         _main.UpdateLayout();
-        if (_main.FindName("PageMatch") is ScrollViewer scroller && _main.MatchDetails.FindName("View2D") is FrameworkElement { IsVisible: true } segment)
-        {
-            scroller.ScrollToVerticalOffset(Math.Max(0, scroller.VerticalOffset + segment.TranslatePoint(default, scroller).Y - 64));
-            await Task.Delay(600);
-            _main.UpdateLayout();
-        }
     }
 
     /// <summary>The board's step once the page shows the table's <paramref name="step"/> (the board's own for it, once the page told its steps) and has drawn it, or what it shows after 40 s; -1 without a page.</summary>

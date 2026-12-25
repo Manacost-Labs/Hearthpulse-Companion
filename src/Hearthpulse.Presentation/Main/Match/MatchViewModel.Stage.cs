@@ -42,6 +42,9 @@ public sealed partial class MatchViewModel
 
     public bool ShowBackToTable => Replay3DInline && ShowReplay;
 
+    /// <summary>The line over the replay: the board's turns and buttons, or that it is on its way or cannot load.</summary>
+    public bool Show3DRow => ShowInline3D || Replay3DPending || Replay3DOffline;
+
     /// <summary>The Replay tab with the 3D board, at the table's step.</summary>
     public RelayCommand Watch3D => _watch3D ??= new RelayCommand(() =>
     {
@@ -83,5 +86,6 @@ public sealed partial class MatchViewModel
     {
         Raise(nameof(ShowWatch3D));
         Raise(nameof(ShowBackToTable));
+        Raise(nameof(Show3DRow));
     }
 }

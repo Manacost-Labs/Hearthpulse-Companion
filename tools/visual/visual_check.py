@@ -71,7 +71,9 @@ THEMES = {
     "Shadow": ["main-overview", "main-settings", "overlay-counters-16x9"],
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
-PENDING: dict[str, str] = {}
+PENDING: dict[str, str] = {
+    "main-battlegrounds": "design refresh A: the strongest board on a stage, places as lanes of heroes (docs/home-table.md)",
+}
 # Areas left out of the comparison (left, top, right, bottom), by scene prefix: the app version under the sidebar
 # changes with every release.
 MASKS = {

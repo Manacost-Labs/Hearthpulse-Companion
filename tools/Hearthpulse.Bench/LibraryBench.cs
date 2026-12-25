@@ -19,14 +19,17 @@ namespace Hearthpulse.Bench;
 /// <summary>
 /// History in the main window on the data copy's own games and replays: its cards built, the page opened for the first
 /// time, a mode filter there and back, the list scrolled to its end and back by 48 px, and the memory after each. One UI
-/// a process (HP_BENCH_UI=wpf, the default, or avalonia), as in <see cref="HomeBench"/>.
+/// a process (HP_BENCH_UI=wpf, the default, or avalonia), as in <see cref="HomeBench"/>. HP_BENCH_PAGE=battlegrounds
+/// measures Battlegrounds instead: Duos for the filter, the whole page scrolled.
 /// </summary>
 internal static class LibraryBench
 {
     /// <summary>A UI's window to the measuring: <c>Turn</c> runs the queue and draws a frame, <c>Rest</c> with the background work
     /// (a row draws its table there the first time), <c>Idle</c> empties the queue.</summary>
-    private sealed record Page(Func<Task> Refresh, Func<Task> LibraryIdle, Action<string> Filter, Action Open, Action Turn, Action Rest, Action Idle,
+    private sealed record Page(Func<Task> Refresh, Func<Task> LibraryIdle, Func<string, Task> Filter, Action Open, Action Turn, Action Rest, Action Idle,
         Func<(double Offset, double End, int Rows)> List, Action<double> ScrollTo);
+
+    private static bool Battlegrounds => Environment.GetEnvironmentVariable("HP_BENCH_PAGE") == "battlegrounds";
 
     public static void Run(Options options)
     {
@@ -56,11 +59,24 @@ internal static class LibraryBench
         // The first frame makes WPF open the display device, 0.4 s in which everything that draws waits.
         WindowBench.Run(TimeSpan.FromSeconds(2));
         vm.SetCards(cards);
+        if (Battlegrounds)
+        {
+            ScrollViewer? page = null;
+            ScrollViewer Whole() => page ??= Child<ScrollViewer>(main.PageBattlegrounds)!;
+            Run(new Page(vm.RefreshAsync, () => Task.CompletedTask, f => Mode(vm, vm.SetBgMode, f), () => main.ShowPage("Battlegrounds"),
+                () => WpfBench.Pump(DispatcherPriority.Input), () => WpfBench.Pump(DispatcherPriority.Background), () => WpfBench.Pump(),
+                () => (Whole().VerticalOffset, Whole().ScrollableHeight, 0), y => Whole().ScrollToVerticalOffset(y)), "WPF", rounds);
+            WpfBench.ImageCaches();
+            WpfBench.Close(main, settings);
+            GC.KeepAlive(app);
+            return;
+        }
+
         ListBox? list = null;
         ScrollViewer? scroll = null;
         ListBox List() => list ??= Child<ListBox>(Child<App.Main.Match.ReplayLibraryView>(main.PageHistory)!, l => l.Name == "List")!;
         ScrollViewer Scroll() => scroll ??= Child<ScrollViewer>(List())!;
-        Run(new Page(vm.RefreshAsync, () => LibraryIdle(vm), f => vm.SetHistoryFilter.Execute(f), () => main.ShowPage("History"),
+        Run(new Page(vm.RefreshAsync, () => LibraryIdle(vm), f => Filter(vm.SetHistoryFilter, f), () => main.ShowPage("History"),
             () => WpfBench.Pump(DispatcherPriority.Input), () => WpfBench.Pump(DispatcherPriority.Background), () => WpfBench.Pump(),
             () => (Scroll().VerticalOffset, Scroll().ScrollableHeight, Child<VirtualizingStackPanel>(List())!.Children.Count),
             y => Scroll().ScrollToVerticalOffset(y)), "WPF", rounds);
@@ -102,12 +118,25 @@ internal static class LibraryBench
         window.Show();
         Frame(AvaloniaPriority.SystemIdle);
         vm.SetCards(cards);
+        if (Battlegrounds)
+        {
+            global::Avalonia.Controls.ScrollViewer? page = null;
+            global::Avalonia.Controls.ScrollViewer Whole() => page ??= view.GetVisualDescendants().OfType<UI.Main.Pages.BattlegroundsPage>().First()
+                .GetVisualDescendants().OfType<global::Avalonia.Controls.ScrollViewer>().First();
+            Run(new Page(vm.RefreshAsync, () => Task.CompletedTask, f => Mode(vm, vm.SetBgMode, f), () => view.ShowPage("Battlegrounds"),
+                () => Frame(AvaloniaPriority.Input),
+                () => Frame(AvaloniaPriority.SystemIdle),
+                () => (Whole().Offset.Y, Whole().Extent.Height - Whole().Viewport.Height, 0), y => Whole().Offset = new global::Avalonia.Vector(0, y)), "Avalonia", rounds);
+            window.Close();
+            return;
+        }
+
         global::Avalonia.Controls.ListBox? list = null;
         global::Avalonia.Controls.ListBox List() => list ??= view.GetVisualDescendants().OfType<UI.Main.Match.ReplayLibraryView>().First()
             .GetVisualDescendants().OfType<global::Avalonia.Controls.ListBox>().First(l => l.Name == "List");
         global::Avalonia.Controls.ScrollViewer? scroll = null;
         global::Avalonia.Controls.ScrollViewer Scroll() => scroll ??= List().GetVisualDescendants().OfType<global::Avalonia.Controls.ScrollViewer>().First();
-        Run(new Page(vm.RefreshAsync, () => LibraryIdle(vm), f => vm.SetHistoryFilter.Execute(f), () => view.ShowPage("History"),
+        Run(new Page(vm.RefreshAsync, () => LibraryIdle(vm), f => Filter(vm.SetHistoryFilter, f), () => view.ShowPage("History"),
             () => Frame(AvaloniaPriority.Input), () => Frame(AvaloniaPriority.Background), () => Frame(AvaloniaPriority.SystemIdle),
             () => (Scroll().Offset.Y, Scroll().Extent.Height - Scroll().Viewport.Height, List().GetVisualDescendants().OfType<global::Avalonia.Controls.VirtualizingStackPanel>().First().Children.Count),
             y => Scroll().Offset = new global::Avalonia.Vector(0, y)), "Avalonia", rounds);
@@ -122,6 +151,30 @@ internal static class LibraryBench
         AvaloniaUi.UIThread.RunJobs(until);
     }
 
+    private static Task Filter(System.Windows.Input.ICommand command, string filter)
+    {
+        command.Execute(filter);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Solo or Duos, done when their stats, built on a pool thread, are in.</summary>
+    private static Task Mode(System.ComponentModel.INotifyPropertyChanged vm, System.Windows.Input.ICommand command, string filter)
+    {
+        var arrived = new TaskCompletionSource();
+        void OnChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == "BgPlaces")
+            {
+                vm.PropertyChanged -= OnChanged;
+                arrived.TrySetResult();
+            }
+        }
+
+        vm.PropertyChanged += OnChanged;
+        command.Execute(filter == "All" ? "Battlegrounds" : "Duos");
+        return arrived.Task;
+    }
+
     private static Task LibraryIdle(object vm) =>
         (Task)vm.GetType().GetMethod("LibraryIdleAsync", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(vm, null)!;
 
@@ -132,8 +185,8 @@ internal static class LibraryBench
         Step("page opened", page.Open);
         Settle();
         Memory("page opened, its art in");
-        Step("filter Battlegrounds", () => page.Filter("Battlegrounds"));
-        Step("filter All", () => page.Filter("All"));
+        Step("filter there", () => Wait(page.Filter("Battlegrounds")));
+        Step("filter back", () => Wait(page.Filter("All")));
         // Warm-up: the rows of one way down, so that their art and code are in.
         Scroll(print: false);
         Settle();

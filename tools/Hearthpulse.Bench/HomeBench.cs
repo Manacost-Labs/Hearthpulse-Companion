@@ -88,7 +88,7 @@ internal static class HomeBench
             last = Stopwatch.GetTimestamp();
         }, Dispatcher.CurrentDispatcher);
         input.Start();
-        Run(Load, () => WpfBench.Pump(DispatcherPriority.Background), () => WpfBench.Pump(DispatcherPriority.Input), () => WpfBench.Pump(), () => main.ShowPage("Battlegrounds"), vm, nameof(vm.HistoryCount), nameof(vm.BgStatTiles), () => worst);
+        Run(Load, () => WpfBench.Pump(DispatcherPriority.Background), () => WpfBench.Pump(DispatcherPriority.Input), () => WpfBench.Pump(), () => main.ShowPage("Battlegrounds"), vm, nameof(vm.HistoryCount), nameof(vm.BgPlaces), () => worst);
         input.Stop();
         Memory("Battlegrounds opened");
         WpfBench.Close(main, settings);
@@ -132,7 +132,7 @@ internal static class HomeBench
         Frame(AvaloniaPriority.SystemIdle);
         Memory("window shown");
 
-        Run(Load, () => Frame(AvaloniaPriority.Background), () => Frame(AvaloniaPriority.Input), () => Frame(AvaloniaPriority.SystemIdle), () => view.ShowPage("Battlegrounds"), vm, nameof(vm.HistoryCount), nameof(vm.BgStatTiles), null);
+        Run(Load, () => Frame(AvaloniaPriority.Background), () => Frame(AvaloniaPriority.Input), () => Frame(AvaloniaPriority.SystemIdle), () => view.ShowPage("Battlegrounds"), vm, nameof(vm.HistoryCount), nameof(vm.BgPlaces), null);
         Memory("Battlegrounds opened");
         window.Close();
 

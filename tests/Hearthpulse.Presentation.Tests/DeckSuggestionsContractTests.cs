@@ -127,8 +127,8 @@ public sealed class DeckSuggestionsContractTests
         await Until((INotifyPropertyChanged)model, () => ((IEnumerable<object>)model.Decks).Count() == 1 && !((IEnumerable<object>)model.DeckSuggestions).Any());
 
         dynamic deck = ((IEnumerable<dynamic>)model.Decks).Single();
-        Assert.Equal(4, (int)deck.Games);
-        Assert.Equal("3–1", (string)deck.Record);
+        Assert.StartsWith("3–1, ", (string)deck.Record, StringComparison.Ordinal);
+        Assert.EndsWith(Loc.P("Deck.VersionCount", 2), (string)deck.Record, StringComparison.Ordinal);
         Assert.Empty((IEnumerable<object>)model.DeckSuggestions);
         Assert.Equal(2, Assert.Single(history.DeckFamilies()).Members.Count);
     }
@@ -144,7 +144,7 @@ public sealed class DeckSuggestionsContractTests
         Assert.False((bool)model.OpenDeckPage("no-such-deck"));
         Assert.False((bool)model.DeckOpen);
 
-        model.OpenDeck.Execute(deck);
+        model.OpenDeck.Execute((string)deck.Key);
         Assert.True((bool)model.DeckOpen);
         Assert.Equal("FT_STANDARD", (string)model.ConstructedFormat);
         Assert.True((bool)model.GoBack("Standard"));

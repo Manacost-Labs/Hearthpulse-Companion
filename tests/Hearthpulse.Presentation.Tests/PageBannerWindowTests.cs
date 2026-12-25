@@ -60,7 +60,7 @@ public sealed class PageBannerWindowTests
                 Key = "banner-ct-" + i,
                 StartedAt = DateTime.Now.AddMinutes(-90 + (i * 10)),
                 EndedAt = DateTime.Now.AddMinutes(-82 + (i * 10)),
-                Mode = "Ranked", GameType = "GT_RANKED", Format = "FT_STANDARD", PlayerClass = "MAGE", OpponentClass = "PRIEST", Result = i == 0 ? "Loss" : "Win", Turns = 8,
+                Mode = "Ranked", GameType = "GT_RANKED", Format = "FT_STANDARD", PlayerClass = "MAGE", OpponentClass = "PRIEST", DeckName = "Tempo Mage", Result = i == 0 ? "Loss" : "Win", Turns = 8,
             }));
         }
 
@@ -73,7 +73,7 @@ public sealed class PageBannerWindowTests
             Idle();
             var page = window.PageConstructed;
             Assert.True(model.CtBoard.Game!.IsDeck);
-            string[] spoken = [model.CtBoard.Game.Name, .. model.CtOverview.Figures.Select(f => f.Spoken), .. model.DecksShown.Select(d => d.Spoken)];
+            string[] spoken = [model.CtBoard.Game.Name, .. model.CtOverview.Figures.SelectMany(f => new[] { f.Value, f.Line1 }), .. model.DecksShown.Select(d => d.Spoken)];
             var names = PeerNames(page);
             Assert.All(spoken, name => Assert.Contains(name, names));
 

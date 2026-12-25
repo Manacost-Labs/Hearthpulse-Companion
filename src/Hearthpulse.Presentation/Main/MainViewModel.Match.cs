@@ -26,17 +26,7 @@ public sealed partial class MainViewModel
     public MatchViewModel MatchPage => _matchPage ??= new MatchViewModel(this);
 
     /// <summary>True while the match page replaces the History list.</summary>
-    public bool MatchOpen
-    {
-        get => _matchOpen;
-        private set
-        {
-            if (Set(ref _matchOpen, value))
-            {
-                RaiseBusyPlace();
-            }
-        }
-    }
+    public bool MatchOpen { get => _matchOpen; private set => Set(ref _matchOpen, value); }
 
     /// <summary>Opens the match page of a <see cref="GameRow"/> (or a game key).</summary>
     public RelayCommand OpenMatch => _openMatch ??= new RelayCommand(p =>

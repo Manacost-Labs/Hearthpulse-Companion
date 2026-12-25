@@ -61,7 +61,17 @@ public sealed partial class MainViewModel
     public CardPageViewModel CardPage => _cardPage ??= new CardPageViewModel(this);
 
     /// <summary>True while the card page replaces the Standard or Wild page (or the deck page open on it).</summary>
-    public bool CardOpen { get => _cardOpen; private set => Set(ref _cardOpen, value); }
+    public bool CardOpen
+    {
+        get => _cardOpen;
+        private set
+        {
+            if (Set(ref _cardOpen, value))
+            {
+                RaiseBusyPlace();
+            }
+        }
+    }
 
     /// <summary>Opens the card page of a card id (the parameter of a card row).</summary>
     public RelayCommand OpenCard => _openCard ??= new RelayCommand(p =>

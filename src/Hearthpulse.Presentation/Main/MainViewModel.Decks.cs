@@ -61,7 +61,17 @@ public sealed partial class MainViewModel
     public DeckDetailsViewModel DeckPage => _deckPage ??= new DeckDetailsViewModel(this);
 
     /// <summary>True while the deck page replaces the Constructed page.</summary>
-    public bool DeckOpen { get => _deckOpen; private set => Set(ref _deckOpen, value); }
+    public bool DeckOpen
+    {
+        get => _deckOpen;
+        private set
+        {
+            if (Set(ref _deckOpen, value))
+            {
+                RaiseBusyPlace();
+            }
+        }
+    }
 
     /// <summary>Decks that look like versions of one, for the Decks card.</summary>
     public IReadOnlyList<DeckSuggestionRow> DeckSuggestions { get => _deckSuggestions; private set => Set(ref _deckSuggestions, value); }

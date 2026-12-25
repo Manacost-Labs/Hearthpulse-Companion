@@ -32,7 +32,7 @@ public sealed partial class LocBindingTests
         Assert.True(view.FindControl<DockPanel>("BusyLine")!.IsVisible);
 
         // A page with a hero banner: the line is the banner's muted line under its subtitle, the top bar's is hidden.
-        view.ShowPage("Standard");
+        view.ShowPage("Achievements");
         Dispatcher.UIThread.RunJobs();
         Assert.False(view.FindControl<DockPanel>("BusyLine")!.IsVisible);
         var banner = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>().First(b => b.IsEffectivelyVisible);
@@ -51,8 +51,8 @@ public sealed partial class LocBindingTests
         Assert.Equal(Avalonia.Media.TextWrapping.Wrap, texts[0].TextWrapping);
         Assert.Equal(Loc.T("Main.Busy.Tip"), texts[1].Text);
 
-        // Battlegrounds and History open with their stage and filters: the line is the top bar's there too.
-        foreach (var page in new[] { "Battlegrounds", "History" })
+        // These open with their stage and filters: the line is the top bar's there too.
+        foreach (var page in new[] { "Battlegrounds", "Standard", "Wild", "History" })
         {
             view.ShowPage(page);
             Dispatcher.UIThread.RunJobs();

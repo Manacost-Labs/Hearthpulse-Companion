@@ -2,6 +2,7 @@ using Hearthpulse.Core;
 using Hearthpulse.Core.Constructed;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
+using Hearthpulse.Core.Stats;
 
 #if HEARTHPULSE_WPF
 namespace Hearthpulse.App.Main;
@@ -31,14 +32,14 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// The pages whose first block is a hero banner (PageBanner): every sidebar page but Home, Battlegrounds and History, which
-    /// open with a table. The deck, card and match pages open over one of them and carry a banner too. Their busy line is the
-    /// banner's own muted line under the subtitle.
+    /// The pages whose first block is a hero banner (PageBanner): every sidebar page but those that open with a table or its
+    /// filters. The deck and card pages stand over Standard and Wild and carry a banner. Their busy line is the banner's own
+    /// muted line under the subtitle.
     /// </summary>
     private bool PageHasBanner => _shownPage switch
     {
-        "Overview" or "Battlegrounds" => false,
-        "History" => MatchOpen,
+        "Overview" or "Battlegrounds" or "History" => false,
+        ConstructedPage.Standard or ConstructedPage.Wild => DeckOpen || CardOpen,
         _ => NavPages.Contains(_shownPage),
     };
 

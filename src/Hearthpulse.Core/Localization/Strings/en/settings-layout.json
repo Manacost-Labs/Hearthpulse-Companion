@@ -12,7 +12,7 @@
   "Settings.Shortcuts.Note": "Keys for pages and the overlay.",
   "Settings.Accent.Note": "The colour of buttons, links and highlights.",
   "Settings.Shape.Note": "Size, density and shape of the main window.",
-  "Settings.Background.Note": "Art behind each page's title.",
+  "Settings.Background.Note": "Art behind the Settings title.",
   "Settings.Background.Choice": "Hero",
   "Settings.Overlay.Note": "Turns the overlay on and sets how every panel looks.",
   "Settings.Tracker.Note": "Your deck, the opponent's cards and the card pool.",

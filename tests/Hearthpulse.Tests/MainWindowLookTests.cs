@@ -136,7 +136,7 @@ public sealed class MainWindowLookTests
     }
 
     /// <summary>
-    /// "Hero in page headers" (Settings > Appearance: by page, one hero, none) writes AppSettings.PageHeroes and
+    /// "Hero in the Settings header" (Settings > Appearance: the theme's, one hero, none) writes AppSettings.PageHeroes and
     /// BackgroundHero; the window hands the page's hero and its strength to every PageBanner once, on its content grid
     /// (each banner finds that grid and follows it; not inherited), and no longer draws a hero of its own. In the
     /// banner's template the art box is 0.9 opaque, its inner layer at the chosen strength, the wash at half under the

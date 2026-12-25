@@ -450,7 +450,7 @@
                     <!-- ===== Library: Collection, Achievements, Recap (built on the first visit, MainWindow.Pages) ===== -->
                     <ContentControl x:Name="SlotCollection" Grid.Row="1" Focusable="False" IsTabStop="False" />
                     <ContentControl x:Name="SlotAchievements" Grid.Row="1" Focusable="False" IsTabStop="False" />
-                    <ContentControl x:Name="SlotWrapped" Grid.Row="1" Focusable="False" IsTabStop="False" />
+                    <ContentControl x:Name="SlotWrapped" Grid.RowSpan="2" Focusable="False" IsTabStop="False" />
 
                     <!-- ===== Match page (Main/Match): replaces the History list while a game is open ===== -->
                     <!-- Built with the window, unlike the other pages: built late it opened 3-5x slower (TASK-2026-11-06-perf). -->

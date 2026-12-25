@@ -15,7 +15,7 @@ year agrees with the year in review (`YearInReview`, unchanged; its banner and w
 ## The period
 
 - Opening: this month; when it has nothing (no game, no completed achievement), the newest month with something.
-- "Month | Year" top right (under the title in the compact layout): a year shows the shown month's year; a month goes
+- "Month | Year" first over the stage, the period between its arrows beside it: a year shows the shown month's year; a month goes
   to that year's newest month with something (else this month in this year, December in an earlier one).
 - ‹ › step one period within `Wrapped.Range`: from the first game or the first dated completion to the current period.
   A disabled arrow keeps its tip ("Nothing earlier" / "This is the current period").
@@ -23,13 +23,14 @@ year agrees with the year in review (`YearInReview`, unchanged; its banner and w
 
 ## What it shows
 
-- **Hero card**: one number in `FontSizeHero` (64) over the theme's glow - games, or completed achievements in a period
+- **The stage** (the page's light, docs/home-table.md): one number in `FontSizeHero` (64) over the theme's glow - games, or completed achievements in a period
   without games - "games in November", the change against the previous period of the same length ("+34 vs last
-  month", "Same as last month", "No games last month"; its tip names that period and its games). Under a rule: hours
+  month", "Same as last month", "No games last month"; its tip names that period and its games). Beside it, under it on a narrow page, the
+  **favourites**: class, deck (`DeckName.Display`, with its class) and Battlegrounds hero (the base hero), each a large
+  portrait with its name and games; one without data is left out.
+- **Figures** under the stage: hours
   played (a game counts at most three hours; "45 min" under an hour), the win rate with "W–L outside Battlegrounds" (or
   "Battlegrounds only"), the best win streak.
-- **Favourites**: class, deck (`DeckName.Display`, with its class) and Battlegrounds hero (the base hero), each with a
-  portrait and its games; a tile without data is left out, the slide too when all three are.
 - **Modes**: the most played one, then each mode with a bar against it, games, time and W–L ("—" for Battlegrounds,
   Duos and Mercenaries).
 - **When you play**: the busiest weekday and hour with a bar chart each (Monday first, local time; the busiest bar in the
@@ -41,8 +42,8 @@ year agrees with the year in review (`YearInReview`, unchanged; its banner and w
 
 ## States
 
-The first result: "Working out your recap…" in the hero card. Later requests keep the shown period on screen while a
-lit line over the card says the next one is being worked out. A period with nothing: the hero card's empty state, no
+The first result: "Working out your recap…" on the stage. Later requests keep the shown period on screen while a
+lit line beside the period says the next one is being worked out. A period with nothing: the empty state on the stage, no
 slides. No games and no achievements at all: "No games yet…", both arrows off. A failure: a line and "Try again".
 
 ## Work and threads

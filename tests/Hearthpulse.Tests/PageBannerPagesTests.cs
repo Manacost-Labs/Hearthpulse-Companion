@@ -6,7 +6,7 @@ namespace Hearthpulse.Tests;
 
 /// <summary>
 /// The main window's pages open with their banner in both UIs (TASK-2026-12-05-main-window-banner, AC1, AC4, AC5), read
-/// from the markup: on every page but Home, Battlegrounds, Standard, Wild, Arena and History, which open with their stage
+/// from the markup: on every page but Home, Battlegrounds, Standard, Wild, Arena, Tavern Brawl, History and Recap, which open with their stage
 /// or filters, one <c>PageBanner</c> comes first, with its subtitle in both languages, and the old title with its gold rule
 /// is gone. How the banner lays out is checked headless in <see cref="MainCompactLayoutTests"/>.
 /// </summary>
@@ -22,8 +22,8 @@ public sealed class PageBannerPagesTests
     {
         var folder = wpf ? "src/Hearthpulse.App/Main/Pages" : "src/Hearthpulse.UI/Main/Pages";
         var controls = wpf
-            ? new[] { "CollectionPage", "AchievementsPage", "WrappedPage", "SettingsPage" }
-            : ["CollectionPage", "AchievementsPage", "WrappedPage"];
+            ? new[] { "CollectionPage", "AchievementsPage", "SettingsPage" }
+            : ["CollectionPage", "AchievementsPage"];
         foreach (var control in controls)
         {
             yield return (control, Load($"{folder}/{control}.{(wpf ? "xaml" : "axaml")}"));
@@ -42,7 +42,7 @@ public sealed class PageBannerPagesTests
     public void Every_page_opens_with_one_banner_and_no_old_title(bool wpf)
     {
         var pages = Pages(wpf).ToList();
-        Assert.Equal(4, pages.Count);
+        Assert.Equal(3, pages.Count);
         var subtitles = new[] { "en", "ru" }.Select(Strings).ToList();
         foreach (var (page, root) in pages)
         {
@@ -54,12 +54,6 @@ public sealed class PageBannerPagesTests
             // 24 under the banner (design.md), on the banner or on the grid it shares with the tiles
             var gap = (string?)first.Attribute("Margin") ?? (first.Parent!.Name.LocalName == "Grid" ? (string?)first.Parent.Attribute("Margin") : null);
             Assert.True(gap == "0,0,0,24", $"{page}: {gap} under the banner");
-            if (page == "WrappedPage")
-            {
-                // Recap's "working out" line keeps its room inside the banner, not under it (review m4 of P2)
-                Assert.Contains(root.Descendants().Single(e => Named(e) == "Computing").Ancestors(), a => a == first);
-            }
-
             // The subtitle is a Loc key of banner.json, in both languages
             var key = Assert.Single(Regex.Matches((string?)first.Attribute("Subtitle") ?? string.Empty, @"^\{i:Loc (Banner\.\w+\.Subtitle)\}$")).Groups[1].Value;
             Assert.All(subtitles, strings => Assert.False(string.IsNullOrWhiteSpace(strings.GetValueOrDefault(key)), $"{page}: {key}"));

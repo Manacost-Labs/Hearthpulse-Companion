@@ -7,6 +7,7 @@ using Hearthpulse.App.Main;
 using Hearthpulse.App.Main.Home;
 using Hearthpulse.App.Main.Pages;
 using Hearthpulse.Core;
+using Hearthpulse.Core.Api;
 using Hearthpulse.Core.Data;
 
 namespace Hearthpulse.Presentation.Tests;
@@ -53,7 +54,9 @@ public sealed class PageWidthLayoutTests
             stage.Show(shown, record: null);
         }
 
-        foreach (var page in new UserControl[] { new OverviewPage(), new BattlegroundsPage(), new ConstructedPageView(), new ArenaPageView() })
+        // Its rules wrap on a narrow page, so the stage grows with them.
+        model.SetBrawlArticles(new BrawlArticles(new ManacostArticle("Title", string.Join(' ', Enumerable.Repeat("rules", 60)), DateTime.UnixEpoch, new Uri("https://hs-manacost.ru/a/"), null), null));
+        foreach (var page in new UserControl[] { new OverviewPage(), new BattlegroundsPage(), new ConstructedPageView(), new ArenaPageView(), new BrawlPageView() })
         {
             page.DataContext = model;
             using var source = window ? new HwndSource(new HwndSourceParameters("light") { WindowStyle = 0 }) { RootVisual = page } : null;

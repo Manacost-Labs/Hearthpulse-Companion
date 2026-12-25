@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Api;
+using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Stats;
@@ -14,7 +15,7 @@ using Hearthpulse.UI.Main.Stats;
 namespace Hearthpulse.Tests;
 
 /// <summary>
-/// The Brawl page's week overview, hs-manacost.ru article card, and copyable Brawl decks (<c>docs/brawl.md</c>):
+/// The Brawl page's week overview, hs-manacost.ru article, and copyable Brawl decks (<c>docs/brawl.md</c>):
 /// week name, rules and end countdown, article metadata, embedded and community fallback deck rows with "Copy deck code",
 /// preset-deck empty state, Avalonia wide/compact layout order, and links opened only on hs-manacost.ru.
 /// </summary>
@@ -101,7 +102,7 @@ public sealed class BrawlArticleTests
 
             Assert.True(vm.BrawlDecksCardShown);
             Assert.Equal(2, vm.BrawlDeckRows.Count);
-            Assert.Equal("Скопировать код колоды", vm.BrawlDeckRows[0].ButtonText);
+            Assert.Equal("Скопировать код", vm.BrawlDeckRows[0].ButtonText);
 
             vm.MarkBrawlDeckCopied(vm.BrawlDeckRows[0]);
             Assert.True(vm.BrawlDeckRows[0].Copied);
@@ -131,7 +132,7 @@ public sealed class BrawlArticleTests
     [Theory]
     [InlineData(1280)]
     [InlineData(420)]
-    public void Layout_places_week_overview_above_article_and_decks_above_player_results(double width) => LocBindingTests.Headless.Run(() =>
+    public void The_week_stands_over_the_decks_and_the_decks_over_the_players_results(double width) => LocBindingTests.Headless.Run(() =>
     {
         Loc.Instance.SetLanguage(Loc.Russian);
         var theme = PageRowsPanelAvaloniaTests.Theme();
@@ -159,11 +160,14 @@ public sealed class BrawlArticleTests
             PageRowsPanelAvaloniaTests.Settle(window);
 
             var brawl = view.GetVisualDescendants().OfType<BrawlView>().Single();
-            var weekY = brawl.WeekCard.TranslatePoint(default, brawl)!.Value.Y;
-            var decksY = brawl.ArticleDecksCard.TranslatePoint(default, brawl)!.Value.Y;
-            var mineY = brawl.MineCard.TranslatePoint(default, brawl)!.Value.Y;
-            Assert.True(weekY < decksY, $"WeekCard ({weekY}) should appear above ArticleDecksCard ({decksY})");
-            Assert.True(decksY < mineY, $"ArticleDecksCard ({decksY}) should appear above MineCard ({mineY})");
+            double Top(Control part) => part.TranslatePoint(default, view)!.Value.Y;
+            Assert.Equal(Week.BrawlName, view.PageBrawl.BrawlTitle.Text);
+            Assert.True(Top(view.PageBrawl.BrawlArticle) < Top(brawl.BrawlDecks));
+            Assert.True(Top(brawl.BrawlDecks) < Top(brawl.BrawlMinePanel));
+            Assert.True(Top(brawl.BrawlMinePanel) < Top(brawl.BrawlClassesPanel));
+            // The stage's light ends where the stage does.
+            Assert.Equal(Top(view.PageBrawl.Stage) + view.PageBrawl.Stage.Bounds.Height + view.PageBrawl.Stage.Margin.Bottom,
+                Top(view.PageBrawl.StageLight) + view.PageBrawl.StageLight.Bounds.Height, 1);
 
             var copyButtons = brawl.DeckRows.GetVisualDescendants().OfType<Button>()
                 .Where(b => b.Classes.Contains("copyDeckButton") && b.IsEffectivelyVisible)
@@ -180,6 +184,24 @@ public sealed class BrawlArticleTests
             Loc.Instance.SetLanguage(Loc.English);
         }
     });
+
+    /// <summary>A row shows the cards its deck is known by; a code of cards this client does not know leaves their place empty.</summary>
+    [Fact]
+    public void A_deck_row_shows_the_cards_the_deck_is_known_by()
+    {
+        Loc.Instance.SetLanguage(Loc.English);
+        var cards = CardDb.Parse("enUS", new MemoryStream("""[{"id":"A","dbfId":71,"name":"A","cost":5,"type":"MINION","rarity":"LEGENDARY","collectible":true}]"""u8.ToArray()));
+        var vm = new MainViewModel(HistoryStore.InMemory(), new AppSettings(), TestDataFolder.App);
+        vm.SetCards(cards);
+        vm.SetBrawlDecks(
+        [
+            new BrawlDeckStat("Known", "ROGUE", ManacostArticlesTests.SampleDeckCode(heroDbf: 930, cardDbf: 71), 0.64, 240, 30),
+            new BrawlDeckStat("Unknown", "PRIEST", ManacostArticlesTests.SampleDeckCode(heroDbf: 813, cardDbf: 72), 0.61, 180, 30),
+        ]);
+
+        Assert.Equal(["A"], vm.BrawlDeckRows.Single(r => r.Title == "Known").Cards.Select(c => c.CardId));
+        Assert.False(vm.BrawlDeckRows.Single(r => r.Title == "Unknown").HasCards);
+    }
 
     [Fact]
     public void Links_off_the_site_are_never_opened()

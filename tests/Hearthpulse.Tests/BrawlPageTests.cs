@@ -71,11 +71,8 @@ public sealed class BrawlPageTests
         Assert.Equal(3540, priest.GameCount);
         Assert.Equal(Loc.F("Brawl.Classes.Sub", Loc.P("Stats.Games", 3540), 0.124.ToString("P1", culture)), priest.Games);
         Assert.False(priest.Vs.Shown);
-        // Best and worst only among classes with enough games: Warrior's 3 games are not marked.
-        Assert.True(priest.WinBest);
-        Assert.True(vm.BrawlClasses[3].WinWorst);
-        Assert.Equal(0, vm.BrawlClasses[1].WinMark);
-        Assert.Equal(0, vm.BrawlClasses[2].WinMark);
+        // Warrior's 3 games are too few to judge by: its win rate is dimmed.
+        Assert.Equal([false, true, false, false], vm.BrawlClasses.Select(r => r.Few));
 
         Assert.Equal(Loc.F("Brawl.Classes.Unclassed", Loc.P("Stats.Games", 1240)), vm.BrawlUnclassed);
         Assert.Equal(Loc.P("Stats.Games", 28515), vm.BrawlSource);
@@ -158,7 +155,7 @@ public sealed class BrawlPageTests
     }
 
     [Fact]
-    public async Task Own_rows_are_the_classes_of_the_brawl_played_last()
+    public async Task Own_classes_are_of_the_brawl_played_last_the_most_played_first()
     {
         Loc.Instance.SetLanguage(Loc.English);
         var store = HistoryStore.InMemory();

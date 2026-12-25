@@ -35,16 +35,8 @@ public sealed partial class MainViewModel
     private bool _brawlMineOld;
     private string _brawlClassesNote = Loc.T("Brawl.Classes.Note");
     private bool _brawlClassesStale;
-    private TableSort? _brawlClassesSort;
-    private TableSort? _brawlMineSort;
 
-    /// <summary>The community table sorts by its column heads: strongest class first until one is clicked.</summary>
-    public TableSort BrawlClassesSort => _brawlClassesSort ??= new TableSort("WinRate", () => BrawlClasses = BrawlClassesSort.Apply(BrawlClasses, (r, c) => r.SortValue(c)), "Name");
-
-    /// <summary>The player's table: most played class first, like My Stats.</summary>
-    public TableSort BrawlMineSort => _brawlMineSort ??= GroupSort(() => BrawlMine = BrawlMineSort.Apply(BrawlMine, (r, c) => r.SortValue(c)));
-
-    /// <summary>This week's Brawl by class, everyone's games; no record column (the community has no W/L).</summary>
+    /// <summary>This week's Brawl by class, everyone's games, the strongest first; without a record (the community has no W/L).</summary>
     public IReadOnlyList<StatGroupRow> BrawlClasses
     {
         get => _brawlClasses;
@@ -66,17 +58,17 @@ public sealed partial class MainViewModel
     /// <summary>The numbers came, but no archetype of them could be put into a class.</summary>
     public bool BrawlClassesNone => _brawlShownMeta is not null && _brawlClasses.Count == 0;
 
-    /// <summary>Games with decks whose class could not be determined; empty when every game is in the table.</summary>
+    /// <summary>Games with decks whose class could not be determined; empty when every game counts for a class.</summary>
     public string BrawlUnclassed { get => _brawlUnclassed; private set => Set(ref _brawlUnclassed, value); }
 
-    /// <summary>How many games the class table counts; while the collection is late, the delay line goes under it.</summary>
+    /// <summary>How many games the class numbers count; while the collection is late, the delay line goes under it.</summary>
     public string BrawlSource
     {
         get => _brawlSource.Length > 0 ? WithDelay(_brawlSource, BrawlDataDelay) : _brawlSource;
         private set => Set(ref _brawlSource, value);
     }
 
-    /// <summary>The player's classes in the Brawl played last.</summary>
+    /// <summary>The player's classes in the Brawl played last, the most played first.</summary>
     public IReadOnlyList<StatGroupRow> BrawlMine
     {
         get => _brawlMine;
@@ -151,7 +143,7 @@ public sealed partial class MainViewModel
         Raise(nameof(BrawlHasEnds));
     }
 
-    /// <summary>Builds both tables off the UI thread; a result a newer build overtook is dropped.</summary>
+    /// <summary>Builds both lists off the UI thread; a result a newer build overtook is dropped.</summary>
     private void RebuildBrawlStats()
     {
         RebuildBrawlDecks();
@@ -170,12 +162,12 @@ public sealed partial class MainViewModel
                 return;
             }
 
-            BrawlClasses = BrawlClassesSort.Apply(StatGroupRow.Marked(built.Classes), (r, c) => r.SortValue(c));
+            BrawlClasses = built.Classes;
             BrawlUnclassed = built.Unclassed;
             BrawlSource = built.Source;
             BrawlClassesNote = built.Note;
             BrawlClassesStale = built.Stale;
-            BrawlMine = BrawlMineSort.Apply(StatGroupRow.Marked(built.Mine), (r, c) => r.SortValue(c));
+            BrawlMine = built.Mine;
             BrawlMineNote = built.MineNote;
             BrawlMineSummary = built.MineSummary;
             BrawlMineOld = built.MineOld;
@@ -207,6 +199,7 @@ public sealed partial class MainViewModel
                 c.WinRate,
                 VsGlobal.None,
                 c.Games))
+            .OrderByDescending(r => r.WinFraction).ThenBy(r => r.Label, StringComparer.CurrentCulture)
             .ToList();
         var unclassed = meta is { OtherGames: > 0 } ? Loc.F("Brawl.Classes.Unclassed", Loc.P("Stats.Games", meta.OtherGames)) : string.Empty;
         var source = meta is { TotalGames: > 0 } ? Loc.P("Stats.Games", meta.TotalGames) : string.Empty;
@@ -217,7 +210,8 @@ public sealed partial class MainViewModel
 
         var latest = BrawlStats.LatestBrawl(all);
         var byClass = ConstructedStats.ByPlayerClass(latest);
-        var mine = byClass.Select(g => Group(g, ClassHero(g.Key), OverlayViewModel.ClassName(g.Key))).ToList();
+        var mine = byClass.Select(g => Group(g, ClassHero(g.Key), OverlayViewModel.ClassName(g.Key)))
+            .OrderByDescending(r => r.GameCount).ThenBy(r => r.Label, StringComparer.CurrentCulture).ToList();
         var mineNote = string.Empty;
         var mineSummary = string.Empty;
         if (latest.Count > 0)

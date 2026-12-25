@@ -4,7 +4,6 @@
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              xmlns:core="using:Hearthpulse.Core"
-             xmlns:s="using:Hearthpulse.UI.Main.Stats"
              xmlns:dk="using:Hearthpulse.UI.Main.Decks"
              xmlns:cd="using:Hearthpulse.UI.Main.Cards"
              xmlns:mt="using:Hearthpulse.UI.Main.Match"
@@ -551,12 +550,7 @@
                 <pg:ArenaPageView Name="PageArena" Grid.RowSpan="2" IsVisible="False" />
 
                 <!-- ===== Tavern Brawl ===== -->
-                <ScrollViewer Name="PageBrawl" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
-                    <StackPanel>
-                        <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24" />
-                        <s:BrawlView />
-                    </StackPanel>
-                </ScrollViewer>
+                <pg:BrawlPageView Name="PageBrawl" Grid.RowSpan="2" IsVisible="False" />
 
                 <!-- ===== History ===== -->
                 <pg:HistoryPage Name="PageHistory" Grid.Row="1" IsVisible="False" />

@@ -358,24 +358,31 @@ internal static partial class OffscreenRenderer
         if (RenderOnly("overlay")) await RenderOverlayCheckAsync(host, host.Settings, folder);
     }
 
-    /// <summary><c>main-brawl.png</c> and <c>main-brawl-compact.png</c>: this week's classes and the data copy's Brawl games.</summary>
+    /// <summary><c>main-brawl.png</c>, <c>-full</c> and <c>-compact</c>: this week's classes and the data copy's Brawl games.</summary>
     private static async Task RenderBrawlPageAsync(Window main, MainView view, AppHost host, string folder)
     {
         await host.LoadBrawlMetaAsync();
+        if (RenderWidth is { } asked)
+        {
+            main.Width = asked;
+        }
+
         view.ShowPage("Brawl");
         // The tables are built off the UI thread once the numbers are in.
         await Task.Delay(1000);
         await Save(main, Path.Combine(folder, "main-brawl.png"));
 
-        // main-brawl-busy.png: the start-up busy line, which the Brawl banner carries under its subtitle.
+        // main-brawl-busy.png: the start-up busy line, which the top bar carries over the page.
         host.Main.Busy = Hearthpulse.Core.Localization.Loc.T("Host.Busy.LoadingCards");
         await Task.Delay(800);
         await Save(main, Path.Combine(folder, "main-brawl-busy.png"));
         host.Main.Busy = string.Empty;
 
         var (width, height) = (main.Width, main.Height);
+        await GrowToPageAsync(main, view);
+        await Save(main, Path.Combine(folder, "main-brawl-full.png"));
         main.Width = 420;
-        main.Height = 1800;
+        main.Height = 2400;
         await Task.Delay(300);
         await Save(main, Path.Combine(folder, "main-brawl-compact.png"));
         main.Width = width;

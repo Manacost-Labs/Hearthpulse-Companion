@@ -1,14 +1,17 @@
 using System.Globalization;
 using Hearthpulse.Core.Accounts;
 using Hearthpulse.Core.Api;
+using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Constructed;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Stats;
 #if HEARTHPULSE_WPF
 using Hearthpulse.App.Infrastructure;
+using Hearthpulse.App.Main.Home;
 using Hearthpulse.App.Overlay;
 #else
 using Hearthpulse.UI.Infrastructure;
+using Hearthpulse.UI.Main.Home;
 using Hearthpulse.UI.Overlay;
 #endif
 
@@ -45,6 +48,13 @@ public sealed class BrawlDeckRow : Observable
     public bool HasHero => HeroCardId.Length > 0;
 
     public string Code { get; }
+
+    /// <summary>The six cards the deck is known by, like a deck on Home; empty before the cards are loaded.</summary>
+    public IReadOnlyList<StripCard> Cards { get; init; } = [];
+
+    public bool HasCards => Cards.Count > 0;
+
+    public string CardsTitle => Loc.F("Main.Home.Deck.Spoken", Title);
 
     public bool Copied
     {
@@ -91,7 +101,7 @@ public sealed partial class MainViewModel
     /// <summary>Clock (UTC) for the Brawl end countdown; tests may pin it.</summary>
     internal Func<DateTime> BrawlClock { get; set; } = () => DateTime.UtcNow;
 
-    /// <summary>The articles the host loaded (start-up and every refresh); nothing current hides the article card.</summary>
+    /// <summary>The articles the host loaded (start-up and every refresh); nothing current takes the article off the stage.</summary>
     public void SetBrawlArticles(BrawlArticles articles)
     {
         ArgumentNullException.ThrowIfNull(articles);
@@ -171,7 +181,7 @@ public sealed partial class MainViewModel
 
     public bool BrawlArticleHasExcerpt => BrawlArticleExcerpt.Length > 0;
 
-    /// <summary>Shows the teaser on the article card only when rules aren't already displayed in the top Brawl card.</summary>
+    /// <summary>Shows the teaser on the article card only when the rules aren't on the stage already.</summary>
     public bool BrawlArticleShowExcerpt => BrawlArticleHasExcerpt && !BrawlHasRules;
 
     public string? BrawlArticleCover => _brawlArticles.Main?.CoverFile;
@@ -228,8 +238,9 @@ public sealed partial class MainViewModel
                 parts.Add(Loc.P("Brawl.Decks.Cards", deck.CardCount));
             }
 
-            rows.Add(new BrawlDeckRow(title, Capital(string.Join(" · ", parts)), hero, deck.Code)
+            rows.Add(new BrawlDeckRow(title, Capital(string.Join(", ", parts)), hero, deck.Code)
             {
+                Cards = KnownCards(deck.Code),
                 Copied = string.Equals(deck.Code, _copiedBrawlDeckCode, StringComparison.Ordinal),
             });
             if (rows.Count >= MaxShownArticleBrawlDecks)
@@ -266,8 +277,9 @@ public sealed partial class MainViewModel
                     parts.Add(Loc.P("Stats.Games", deck.Games));
                 }
 
-                rows.Add(new BrawlDeckRow(title, Capital(string.Join(" · ", parts)), hero, deck.Code)
+                rows.Add(new BrawlDeckRow(title, Capital(string.Join(", ", parts)), hero, deck.Code)
                 {
+                    Cards = KnownCards(deck.Code),
                     Copied = string.Equals(deck.Code, _copiedBrawlDeckCode, StringComparison.Ordinal),
                 });
             }
@@ -275,6 +287,9 @@ public sealed partial class MainViewModel
 
         BrawlDeckRows = rows;
     }
+
+    private IReadOnlyList<StripCard> KnownCards(string code) =>
+        DeckString.TryDecode(code) is { } deck ? HomeTable.KnownBy(deck.Cards.Keys.Select(_cards.Get).OfType<Card>()) : [];
 
     private static List<BrawlDeckStat> PickTopCommunityDecks(IReadOnlyList<BrawlDeckStat> decks, int limit)
     {

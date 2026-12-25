@@ -4,7 +4,6 @@
         xmlns:m="clr-namespace:Hearthpulse.App.Main"
         xmlns:c="clr-namespace:Hearthpulse.App.Controls"
         xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
-        xmlns:s="clr-namespace:Hearthpulse.App.Main.Stats"
         xmlns:mg="clr-namespace:Hearthpulse.App.Main.Migration"
         xmlns:cs="clr-namespace:Hearthpulse.Core.Stats;assembly=Hearthpulse.Core"
         xmlns:mt="clr-namespace:Hearthpulse.App.Main.Match"
@@ -27,14 +26,6 @@
             <ResourceDictionary Source="MainPages.xaml" />
         </ResourceDictionary.MergedDictionaries>
         <i:WidthBelow x:Key="WidthBelow" />
-
-        <!-- The Tavern Brawl page's content, built on its first visit (MainWindow.Pages.cs) -->
-        <DataTemplate x:Key="BrawlPageContent">
-            <StackPanel Margin="40,0,40,120">
-                <c:PageBanner Title="{i:Loc Main.Mode.Brawl}" Subtitle="{i:Loc Banner.Brawl.Subtitle}" Margin="0,0,0,24" />
-                <s:BrawlView />
-            </StackPanel>
-        </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -447,8 +438,7 @@
                     <ContentControl x:Name="SlotArena" Grid.RowSpan="2" Focusable="False" IsTabStop="False" />
 
                     <!-- ===== Tavern Brawl ===== -->
-                    <!-- Its content (BrawlPageContent) is built on the first visit. -->
-                    <ScrollViewer x:Name="PageBrawl" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" />
+                    <ContentControl x:Name="SlotBrawl" Grid.RowSpan="2" Focusable="False" IsTabStop="False" />
 
                     <!-- ===== History ===== -->
                     <ContentControl x:Name="SlotHistory" Grid.Row="1" Focusable="False" IsTabStop="False" />

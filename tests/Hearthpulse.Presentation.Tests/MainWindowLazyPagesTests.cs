@@ -26,8 +26,9 @@ public sealed class MainWindowLazyPagesTests
         ScrollViewer Page(string name) => (ScrollViewer)window.FindName(name);
 
         var arena = (ContentControl)window.FindName("SlotArena");
+        var brawl = (ContentControl)window.FindName("SlotBrawl");
         Assert.Null(arena.Content);
-        Assert.Null(Page("PageBrawl").Content);
+        Assert.Null(brawl.Content);
         Assert.Null(Page("PageSettings").Content);
         Assert.Null(window.FindName("SettingsGeneral"));
         // The live bar's overlay switch keeps the settings page's switches in step only once it exists.
@@ -36,10 +37,10 @@ public sealed class MainWindowLazyPagesTests
 
         window.ShowPage("Arena");
         Assert.Same(window.PageArena, arena.Content);
-        Assert.Null(Page("PageBrawl").Content);
+        Assert.Null(brawl.Content);
 
         window.ShowPage("Brawl");
-        Assert.Single(((StackPanel)Page("PageBrawl").Content).Children.OfType<Hearthpulse.App.Main.Stats.BrawlView>());
+        Assert.Same(window.PageBrawl, brawl.Content);
         Assert.Null(Page("PageSettings").Content);
 
         window.ShowPage("Settings");

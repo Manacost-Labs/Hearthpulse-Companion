@@ -88,12 +88,12 @@ public sealed partial class LocBindingTests
             window.Content = view;
             Dispatcher.UIThread.RunJobs();
 
-            // Each page but Home, Battlegrounds, Standard, Wild, Arena and History, which open with their stage or filters, opens with its banner and its look (Theme.axaml).
+            // Each page but Home, Battlegrounds, Standard, Wild, Arena, Tavern Brawl and History, which open with their stage or filters, opens with its banner and its look (Theme.axaml).
             // The deck, card and match pages have their own.
             var banners = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>()
                 .Where(b => b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Decks.DeckDetailsView>() is null
                     && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Cards.CardPageView>() is null).ToList();
-            Assert.Equal(5, banners.Count);
+            Assert.Equal(4, banners.Count);
             Assert.All(banners, b => Assert.Equal(136, b.MinHeight)); // Graphite's shorter banner (was 200)
             Assert.DoesNotContain(view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.Wave>(), w => w.Classes.Contains("pageRule")
                 && w.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null);

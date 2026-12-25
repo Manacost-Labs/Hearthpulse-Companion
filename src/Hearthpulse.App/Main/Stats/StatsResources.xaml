@@ -193,21 +193,60 @@
         </Setter>
     </Style>
 
-    <!-- The same heads over rows without a record (everyone's win rates by class on the Arena and Brawl pages): no "Score"
-         head over an empty column; sortable by name and win rate when Tag is the table's TableSort. -->
-    <Style x:Key="StatsRatesHead" TargetType="ContentControl" BasedOn="{StaticResource StatsTableHead}">
-        <Setter Property="Template">
+    <!-- Classes as cells, a portrait and a win rate each: everyone's on Arena and Tavern Brawl, your own on Tavern Brawl.
+         Three columns, two on a narrow page; the last cell's gap hangs past the page's column -->
+    <Style x:Key="ClassCells" TargetType="ItemsControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Margin" Value="0,0,-40,0" />
+        <Setter Property="ItemTemplate">
             <Setter.Value>
-                <ControlTemplate TargetType="ContentControl">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1" Padding="10,0,10,6">
-                        <Grid>
-                            <c:SortHeader Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Column="Name" HorizontalAlignment="Left" ToolTip="{i:Loc Stats.Table.NameTip}"
-                                          Sort="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
-                            <c:SortHeader Text="{i:Loc Stats.Table.WinRate}" Column="WinRate" HorizontalAlignment="Right" ToolTip="{i:Loc Stats.Table.WinRateTip}"
-                                          Sort="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
-                        </Grid>
-                    </Border>
-                </ControlTemplate>
+                <DataTemplate DataType="{x:Type m:StatGroupRow}">
+                    <Grid MinHeight="64" Margin="0,0,40,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="56" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="44" Height="44" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding CardId}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Games}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding Record}" Style="{StaticResource Caption}" ToolTip="{i:Loc Stats.Arena.RecordTip}" Visibility="{Binding Record, Converter={StaticResource Vis}}" />
+                        </StackPanel>
+                        <!-- Dimmed over too few games to judge by, with the reason in the tip -->
+                        <TextBlock Grid.Column="2" Text="{Binding WinRate}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeIcon}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                   ToolTip="{Binding WinTip}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource Text}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Few}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <UniformGrid>
+                        <UniformGrid.Style>
+                            <Style TargetType="UniformGrid">
+                                <Setter Property="Columns" Value="3" />
+                                <Style.Triggers>
+                                    <Trigger Property="i:PageWidth.IsNarrow" Value="True">
+                                        <Setter Property="Columns" Value="2" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </UniformGrid.Style>
+                    </UniformGrid>
+                </ItemsPanelTemplate>
             </Setter.Value>
         </Setter>
     </Style>

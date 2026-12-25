@@ -83,6 +83,27 @@
         <Setter Property="Margin" Value="4,0,0,0" />
     </Style>
 
+    <!-- Classes as cells (ClassCell): three columns, two on a narrow page, one on a small one. WPF twin: ClassCells -->
+    <Style Selector="UniformGrid.classCells">
+        <Setter Property="Columns" Value="3" />
+    </Style>
+    <Style Selector="Grid.home.homeNarrow UniformGrid.classCells">
+        <Setter Property="Columns" Value="2" />
+    </Style>
+    <Style Selector="Grid.home.homeSmall UniformGrid.classCells">
+        <Setter Property="Columns" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.classRate">
+        <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeIcon}" />
+        <Setter Property="Margin" Value="12,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.classRate.few">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+
     <!-- A share as a flat rounded bar (0..1) on a track that shows on a card (Surface4) -->
     <Style Selector="ProgressBar.shareBar">
         <Setter Property="Minimum" Value="0" />

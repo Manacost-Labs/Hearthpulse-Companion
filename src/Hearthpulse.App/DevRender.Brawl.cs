@@ -378,10 +378,16 @@ public partial class App
     private async Task RenderBrawlAsync(string folder)
     {
         await LoadBrawlMetaAsync();
+        if (RenderWidth is { } width)
+        {
+            _main.Width = width;
+        }
+
         _main.ShowPage("Brawl");
         await Task.Delay(2500);
         _main.UpdateLayout();
         Save(_main, Path.Combine(folder, "main-brawl.png"));
+        SavePage(_main.PageBrawl, () => _main.PageBrawl.FullHeight, Path.Combine(folder, "main-brawl-full.png"));
 
         _mainViewModel.Busy = Hearthpulse.Core.Localization.Loc.T("Host.Busy.LoadingCards");
         await Task.Delay(800);

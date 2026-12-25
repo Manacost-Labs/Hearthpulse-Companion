@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:Hearthpulse.UI.Main"
+             xmlns:i="using:Hearthpulse.UI.Infrastructure"
+             xmlns:s="using:Hearthpulse.UI.Main.Stats"
+             x:Class="Hearthpulse.UI.Main.Pages.BrawlPageView"
+             x:DataType="m:MainViewModel">
+    <!-- Tavern Brawl (docs/brawl.md): this week's Brawl on the stage, its decks and results under it (BrawlView). Same tree as
+         the WPF BrawlPageView.xaml. -->
+    <UserControl.Resources>
+        <i:LocalImage x:Key="LocalImage" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/HomeStyles.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/GameRowStyles.axaml" />
+        <Style Selector="Grid.brawlStage">
+            <Setter Property="Margin" Value="40,16,40,32" />
+        </Style>
+        <Style Selector="Grid.home.homeNarrow Grid.brawlStage">
+            <Setter Property="Margin" Value="24,16,24,32" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall Grid.brawlStage">
+            <Setter Property="Margin" Value="16,16,16,32" />
+        </Style>
+        <Style Selector="TextBlock.brawlTitle">
+            <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
+        </Style>
+        <Style Selector="Grid.home.homeNarrow TextBlock.brawlTitle">
+            <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+        </Style>
+        <!-- The article's cover beside the words, under them on a small page -->
+        <Style Selector="Border.brawlCover">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="352" />
+            <Setter Property="Height" Value="198" />
+            <Setter Property="Margin" Value="40,0,0,0" />
+        </Style>
+        <Style Selector="Grid.home.homeNarrow Border.brawlCover">
+            <Setter Property="Width" Value="264" />
+            <Setter Property="Height" Value="148" />
+            <Setter Property="Margin" Value="24,0,0,0" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall Border.brawlCover">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Margin" Value="0,16,0,0" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall Panel.brawlArt">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </UserControl.Styles>
+    <!-- The page lies under the view's top bar like Home: the stage's light reaches the top edge and scrolls away with it. -->
+    <Grid Name="Table" Classes="home" RowDefinitions="52,*" ClipToBounds="True">
+        <!-- Kept as a picture; the shift is on the holder (BattlegroundsPage.axaml says why) -->
+        <Panel Name="StageLightPicture" Grid.RowSpan="2" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Panel.CacheMode>
+                <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+            </Panel.CacheMode>
+            <Border Name="StageLight" Background="{StaticResource StageFill}" />
+        </Panel>
+        <ScrollViewer Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrolled">
+            <StackPanel>
+                <Border SizeChanged="OnHeadSized">
+                    <Grid Name="Stage" Classes="brawlStage" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+                            <TextBlock Text="{i:Loc Brawl.Week.Eyebrow}" Classes="caption" FontSize="{StaticResource FontSizeBody}" IsVisible="{Binding BrawlHasNamedTitle}" />
+                            <TextBlock Name="BrawlTitle" Text="{Binding BrawlWeekTitle}" Classes="brawlTitle" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding BrawlEndsText}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding BrawlHasEnds}" />
+                            <TextBlock Text="{Binding BrawlRulesSummary}" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" Margin="0,16,0,0" IsVisible="{Binding BrawlHasRules}" />
+                            <ItemsControl ItemsSource="{Binding BrawlRuleBullets}" Margin="0,8,0,0" IsVisible="{Binding BrawlHasRuleBullets}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,4" ColumnDefinitions="Auto,*">
+                                            <Ellipse Width="4" Height="4" Fill="{StaticResource Accent}" VerticalAlignment="Top" Margin="0,8,8,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding BrawlArticleExcerpt}" FontSize="{StaticResource FontSizeLead}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3" Margin="0,16,0,0"
+                                       IsVisible="{Binding BrawlArticleShowExcerpt}" />
+                            <StackPanel Name="BrawlArticle" Margin="0,16,0,0" IsVisible="{Binding BrawlArticleShown}">
+                                <WrapPanel>
+                                    <Button Classes="ghost primary" Content="{i:Loc Brawl.Article.Read}" Command="{Binding OpenBrawlArticle}" ToolTip.Tip="{i:Loc Brawl.Article.ReadTip}" Margin="0,0,8,8" />
+                                    <Button Classes="ghost" Command="{Binding OpenBrawlDecks}" ToolTip.Tip="{i:Loc Brawl.Article.ReadTip}" AutomationProperties.Name="{Binding BrawlDecksTitle}" Margin="0,0,0,8"
+                                            IsVisible="{Binding BrawlDecksShown}">
+                                        <TextBlock Text="{Binding BrawlDecksTitle}" TextWrapping="Wrap" MaxWidth="320" />
+                                    </Button>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding BrawlArticleTitle}" Classes="caption" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding BrawlArticleMeta}" Classes="caption" Margin="0,2,0,0" />
+                                <TextBlock Text="{i:Loc Brawl.Article.InRussian}" Classes="caption" Margin="0,2,0,0" IsVisible="{Binding BrawlArticleInRussianNote}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Border Name="BrawlCover" Classes="brawlCover" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Background="{StaticResource Surface4}" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                IsVisible="{Binding BrawlArticleHasCover}">
+                            <Image Source="{Binding BrawlArticleCover, Converter={StaticResource LocalImage}}" Stretch="UniformToFill" />
+                        </Border>
+                        <Panel Grid.Column="1" Classes="brawlArt">
+                            <Image Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-brawl.png" Classes="modeArt" Width="128" Height="128" Margin="40,0,0,0" IsVisible="{Binding !BrawlArticleHasCover}" />
+                        </Panel>
+                    </Grid>
+                </Border>
+                <StackPanel Name="Body" Classes="homeBody">
+                    <!-- Unclipped: the class cells' last gap reaches past the column -->
+                    <s:BrawlView ClipToBounds="False" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

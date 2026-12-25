@@ -58,18 +58,23 @@
         </Border>
     </DataTemplate>
 
-    <!-- The same heads over rows without a record (everyone's win rates by class on the Arena and Brawl pages): no "Score"
-         head over an empty column; sortable by name and win rate when Tag is the table's TableSort. -->
-    <DataTemplate x:Key="StatsRatesHead" x:DataType="sys:String">
-        <Border Classes="groupHead" i:Tight.Below="400" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1" Padding="8,0,8,4" Margin="-8,0,-8,4">
-            <Grid ColumnDefinitions="*,Auto">
-                <c:SortHeader Text="{Binding}" Column="Name" HorizontalAlignment="Left" ToolTip.Tip="{i:Loc Stats.Table.NameTip}"
-                              Sort="{Binding $parent[ContentControl].Tag}" />
-                <c:SortHeader Grid.Column="1" Text="{i:Loc Stats.Table.WinRate}" Column="WinRate" Classes="groupWin" HorizontalAlignment="Right"
-                              ToolTip.Tip="{i:Loc Stats.Table.WinRateTip}" Sort="{Binding $parent[ContentControl].Tag}" />
-            </Grid>
-        </Border>
+    <!-- Classes as cells, a portrait and a win rate each: everyone's on Arena and Tavern Brawl, your own on Tavern Brawl
+         (ItemsControl.classCells, UniformGrid.classCells: StatsStyles.axaml) -->
+    <DataTemplate x:Key="ClassCell" x:DataType="m:StatGroupRow">
+        <Grid MinHeight="64" Margin="0,0,40,0" ColumnDefinitions="56,*,Auto">
+            <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource Surface4}" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Center" i:CardArt.Portrait="{Binding CardId}" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Games}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
+                <TextBlock Text="{Binding Record}" Classes="caption" ToolTip.Tip="{i:Loc Stats.Arena.RecordTip}" IsVisible="{Binding Record, Converter={StaticResource Truthy}}" />
+            </StackPanel>
+            <!-- Dimmed over too few games to judge by, with the reason in the tip -->
+            <TextBlock Grid.Column="2" Classes="classRate" Classes.few="{Binding Few}" Text="{Binding WinRate}" ToolTip.Tip="{Binding WinTip}" />
+        </Grid>
     </DataTemplate>
+    <ItemsPanelTemplate x:Key="ClassCellsPanel">
+        <UniformGrid Classes="fixed classCells" />
+    </ItemsPanelTemplate>
 
     <!-- "vs Global": arrow and difference, green when it favours you -->
     <DataTemplate x:Key="VsGlobalTemplate" x:DataType="m:VsGlobal">

@@ -29,12 +29,10 @@ public sealed class PageBannerPagesTests
             yield return (control, Load($"{folder}/{control}.{(wpf ? "xaml" : "axaml")}"));
         }
 
-        // WPF fills Brawl from the window's template on its first visit; Avalonia writes it (and Settings) inline.
-        var window = Load(wpf ? "src/Hearthpulse.App/Main/MainWindow.xaml" : "src/Hearthpulse.UI/Main/MainView.axaml");
-        var inline = wpf ? new[] { "BrawlPageContent" } : ["PageBrawl", "PageSettings"];
-        foreach (var name in inline)
+        // Avalonia writes Settings inline.
+        if (!wpf)
         {
-            yield return (name, window.Descendants().Single(e => (string?)e.Attribute(X + "Key") == name || Named(e) == name));
+            yield return ("PageSettings", Load("src/Hearthpulse.UI/Main/MainView.axaml").Descendants().Single(e => Named(e) == "PageSettings"));
         }
     }
 
@@ -44,7 +42,7 @@ public sealed class PageBannerPagesTests
     public void Every_page_opens_with_one_banner_and_no_old_title(bool wpf)
     {
         var pages = Pages(wpf).ToList();
-        Assert.Equal(5, pages.Count);
+        Assert.Equal(4, pages.Count);
         var subtitles = new[] { "en", "ru" }.Select(Strings).ToList();
         foreach (var (page, root) in pages)
         {

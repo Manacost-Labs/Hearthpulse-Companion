@@ -55,7 +55,7 @@ public sealed partial class MainCompactLayoutTests
 
     [Theory]
     [MemberData(nameof(Widths))]
-    public void Arena_and_brawl_group_rows_keep_class_names_whole(double width, string language) => OnPage(width, language, "Arena", (view, model, compact) =>
+    public void Arena_and_brawl_classes_keep_their_names_whole(double width, string language) => OnPage(width, language, "Arena", (view, model, _) =>
     {
         Open(view, "ArenaMore");
         Assert.NotEmpty(model.ArenaClasses);
@@ -63,16 +63,14 @@ public sealed partial class MainCompactLayoutTests
         PairsStackWhenNarrow(view);
         GroupRowsKeepTheirText(view, model.ArenaClasses.Count + model.ArenaOpponents.Count);
 
-        // The Brawl tables are built off the UI thread (no BackgroundWork seam): their change is the signal.
+        // The Brawl numbers are built off the UI thread (no BackgroundWork seam): their change is the signal.
         view.ShowPage("Brawl");
         Until(model, () => model.BrawlMine.Count > 0, "the Brawl rows");
         Settle(view);
-        PairsStackWhenNarrow(view);
-        GroupRowsKeepTheirText(view, model.BrawlMine.Count);
-        var mine = Named<Ornament>(view, "BrawlMineTitle");
-        var plain = Named<Ornament>(view, "BrawlMineTitleCompact");
-        Assert.Equal((!compact, compact), (mine.IsEffectivelyVisible, plain.IsEffectivelyVisible));
-        TitleFits(compact ? plain : mine);
+        var cells = Named<ItemsControl>(view, "BrawlMineCells");
+        var texts = cells.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).ToList();
+        Assert.Equal(model.BrawlMine.Count * 4, texts.Count); // the class, its games, the record, the win rate
+        Assert.All(texts, Whole);
     });
 
     /// <summary>
@@ -325,18 +323,6 @@ public sealed partial class MainCompactLayoutTests
     /// <summary>The width a one-line text needs at the app's glyph widths.</summary>
     private static double Needs(TextBlock block) => string.IsNullOrEmpty(block.Text) ? 0 : new FormattedText(block.Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
         new Typeface(block.FontFamily, block.FontStyle, block.FontWeight), block.FontSize, Brushes.Black).Width * GlyphScale;
-
-    /// <summary>
-    /// A large heading's title (bold, three points over its size, in the display font, which the test window sets to the
-    /// default font) fits beside its icon, if shown, at the app's glyph widths; the rule after it may go.
-    /// </summary>
-    private static void TitleFits(Ornament title)
-    {
-        var icon = title.Icon.Length > 0 ? Math.Round(title.Size * 2.3) + 10 : 0;
-        var text = new FormattedText(title.Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold), title.Size + 3, Brushes.Black).Width * GlyphScale;
-        Assert.True(icon + text <= title.Bounds.Width + 0.5, $"\"{title.Text}\": {icon + text} in {title.Bounds.Width}");
-    }
 
     private static List<T> Shown<T>(Visual root, string cls) where T : Control =>
         root.GetVisualDescendants().OfType<T>().Where(c => c.Classes.Contains(cls) && c.IsEffectivelyVisible).ToList();

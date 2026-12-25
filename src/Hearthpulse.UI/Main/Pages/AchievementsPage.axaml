@@ -61,6 +61,7 @@
     </UserControl.Resources>
     <UserControl.Styles>
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsStyles.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/HomeStyles.axaml" />
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/LibraryLook.axaml" />
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/GraphitePages.axaml" />
         <Style Selector="TextBlock.chainName">
@@ -132,16 +133,36 @@
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="Margin" Value="0,2,0,0" />
         </Style>
-        <Style Selector="Grid.summaryHead > StackPanel.summaryPoints">
-            <Setter Property="Grid.Column" Value="2" />
-            <Setter Property="HorizontalAlignment" Value="Right" />
+        <Style Selector="StackPanel.achievementsStage">
+            <Setter Property="Margin" Value="40,0,40,16" />
         </Style>
-        <Style Selector="m|MainView.compact Grid.summaryHead > StackPanel.summaryPoints">
-            <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Grid.Column" Value="1" />
-            <Setter Property="Grid.ColumnSpan" Value="2" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="Margin" Value="0,4,0,0" />
+        <Style Selector="Grid.home.homeNarrow StackPanel.achievementsStage">
+            <Setter Property="Margin" Value="24,0,24,16" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall StackPanel.achievementsStage">
+            <Setter Property="Margin" Value="16,0,16,16" />
+        </Style>
+        <Style Selector="TextBlock.summaryPoints">
+            <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeHero}" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall TextBlock.summaryPoints">
+            <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
+        </Style>
+        <Style Selector="UniformGrid.catColumns">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall UniformGrid.catColumns">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+        <!-- No line under a row or the table's head -->
+        <Style Selector="Border.tableRow">
+            <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Border.tableHeadRow">
+            <Setter Property="BorderThickness" Value="0" />
         </Style>
         <Style Selector="Grid.trackedRow > StackPanel.trackedRight">
             <Setter Property="Grid.Column" Value="4" />
@@ -232,84 +253,93 @@
             <Setter Property="MaxLines" Value="1" />
         </Style>
     </UserControl.Styles>
-    <ScrollViewer Name="Scroller" Classes="page" VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-            <c:PageBanner Title="{i:Loc Achievements.Title}" Subtitle="{i:Loc Banner.Achievements.Subtitle}" Margin="0,0,0,24" />
-
-            <ContentControl Name="StatusLine" Content="{Binding AchievementsStatusLine}" ContentTemplate="{StaticResource LibraryStatusLine}" Focusable="False"
-                            IsVisible="{Binding AchievementsStatusLine, Converter={StaticResource Truthy}}" />
-            <DockPanel IsVisible="{Binding AchievementsEmptyShown}">
-                <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-achievements.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
-                <ContentControl Name="AchievementsEmptyState" Classes="emptyState" Tag="{Binding AchievementsEmptyGlyph}" Content="{Binding AchievementsEmpty}"
-                                AutomationProperties.LiveSetting="Polite" IsVisible="{Binding AchievementsEmptyShown}" />
-            </DockPanel>
-            <Button Name="RetryAchievementsButton" Classes="ghost" Content="{i:Loc Achievements.Retry}" Command="{Binding RetryAchievements}"
-                    HorizontalAlignment="Left" Margin="0,8,0,0" IsVisible="{Binding AchievementsFailed}" />
-
-            <StackPanel Name="AchievementsContent" i:Motion.RevealOnShow="True" IsVisible="{Binding AchievementsShown}">
-                <Border Name="SummaryCard" Classes="card" Margin="0,0,0,24">
-                    <StackPanel>
-                        <Grid Classes="summaryHead" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
-                            <Image Grid.RowSpan="2" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-achievements.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
-                                   Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center" />
-                            <WrapPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding AchievementSummary.Completed}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding AchievementSummary.CompletedShareText}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" Margin="4,0,0,0" />
+    <!-- The page lies under the view's top bar like Home: the stage's light reaches the top edge and scrolls away with it. -->
+    <Grid Name="Table" Classes="home" RowDefinitions="52,*" ClipToBounds="True">
+        <!-- Kept as a picture; the shift is on the holder (BattlegroundsPage.axaml says why) -->
+        <Panel Name="StageLightPicture" Grid.RowSpan="2" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Panel.CacheMode>
+                <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+            </Panel.CacheMode>
+            <Border Name="StageLight" Background="{StaticResource StageFill}" />
+        </Panel>
+        <ScrollViewer Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrolled">
+            <StackPanel>
+                <StackPanel SizeChanged="OnHeadSized">
+                    <StackPanel Name="AchievementsStage" Classes="achievementsStage">
+                        <!-- The points, the chains done, the bar, the categories: a click shows the category in the list below -->
+                        <StackPanel Name="SummaryCard" i:Motion.RevealOnShow="True" IsVisible="{Binding AchievementsShown}">
+                            <WrapPanel>
+                                <TextBlock Text="{Binding AchievementSummary.Points}" Classes="summaryPoints" Foreground="{StaticResource StatText}" Margin="0,0,16,0" />
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding AchievementSummary.Of}" Foreground="{StaticResource Muted}" FontSize="{StaticResource FontSizeTitle}" />
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding AchievementSummary.Completed}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding AchievementSummary.CompletedShareText}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" Margin="4,0,0,0" />
+                                    </WrapPanel>
+                                </StackPanel>
                             </WrapPanel>
-                            <StackPanel Classes="summaryPoints" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding AchievementSummary.Points}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold"
-                                           FontSize="{StaticResource FontSizeHeadline}" Foreground="{StaticResource StatText}" VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding AchievementSummary.Of}" Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Grid>
-                        <ProgressBar Classes="flat fill" Height="8" MinHeight="8" Margin="0,12,0,16" Value="{Binding AchievementSummary.Share}" Opacity="{Binding AchievementSummary.GraphicsOpacity}" />
-                        <ItemsControl Name="SummaryCategories" ItemsSource="{Binding AchievementSummary.Categories}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="m:AchievementCategoryRow">
-                                    <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                            Command="{Binding $parent[pg:AchievementsPage].((m:MainViewModel)DataContext).ShowAchievementCategory}" CommandParameter="{Binding Key}"
-                                            Click="OnCategory" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{i:Loc Achievements.Category.Tip}">
-                                        <Border Classes="row archetype" Classes.selected="{Binding IsSelected}">
-                                            <Grid Classes="catGrid" ColumnDefinitions="28,8,*,16,Auto" RowDefinitions="Auto,Auto,Auto">
-                                                <Image Grid.RowSpan="3" Source="{Binding Art, Converter={StaticResource ModeArtImage}}" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
-                                                       Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="{Binding GraphicsOpacity}" />
-                                                <WrapPanel Classes="catMain" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0" />
-                                                    <TextBlock Text="{Binding Line}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                </WrapPanel>
-                                                <TextBlock Text="{Binding Fraction}" Classes="label tabular catFraction" VerticalAlignment="Center" />
-                                                <ProgressBar Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Classes="flat fill" Height="4" MinHeight="4" Margin="0,4,0,0"
-                                                             Value="{Binding Share}" Opacity="{Binding GraphicsOpacity}" />
-                                            </Grid>
-                                        </Border>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
+                            <ProgressBar Classes="flat fill" Height="8" MinHeight="8" Margin="0,4,0,16" Value="{Binding AchievementSummary.Share}" Opacity="{Binding AchievementSummary.GraphicsOpacity}" />
+                            <ItemsControl Name="SummaryCategories" ItemsSource="{Binding AchievementSummary.Categories}" Margin="-10,0,-14,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Classes="fixed catColumns" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:AchievementCategoryRow">
+                                        <Button Classes="bare" Margin="0,0,24,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                Command="{Binding $parent[pg:AchievementsPage].((m:MainViewModel)DataContext).ShowAchievementCategory}" CommandParameter="{Binding Key}"
+                                                Click="OnCategory" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{i:Loc Achievements.Category.Tip}">
+                                            <Border Classes="row archetype" Classes.selected="{Binding IsSelected}">
+                                                <Grid Classes="catGrid" ColumnDefinitions="28,8,*,16,Auto" RowDefinitions="Auto,Auto,Auto">
+                                                    <Image Grid.RowSpan="3" Source="{Binding Art, Converter={StaticResource ModeArtImage}}" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                           Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="{Binding GraphicsOpacity}" />
+                                                    <WrapPanel Classes="catMain" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                                        <TextBlock Text="{Binding Line}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                    </WrapPanel>
+                                                    <TextBlock Text="{Binding Fraction}" Classes="label tabular catFraction" VerticalAlignment="Center" />
+                                                    <ProgressBar Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Classes="flat fill" Height="4" MinHeight="4" Margin="0,4,0,0"
+                                                                 Value="{Binding Share}" Opacity="{Binding GraphicsOpacity}" />
+                                                </Grid>
+                                            </Border>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
 
-                <Border Name="TrackedCard" Classes="card" Margin="0,0,0,24" IsVisible="{Binding TrackedAchievementsShown}">
-                    <StackPanel>
-                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-                            <c:Ornament Name="TrackedHead" Text="{i:Loc Achievements.Tracked.Title}" Icon="&#xF04CE;" Size="13" HorizontalAlignment="Left" />
+                        <ContentControl Name="StatusLine" Content="{Binding AchievementsStatusLine}" ContentTemplate="{StaticResource LibraryStatusLine}" Focusable="False"
+                                        IsVisible="{Binding AchievementsStatusLine, Converter={StaticResource Truthy}}" />
+                        <DockPanel IsVisible="{Binding AchievementsEmptyShown}">
+                            <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-achievements.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                            <ContentControl Name="AchievementsEmptyState" Classes="emptyState" Tag="{Binding AchievementsEmptyGlyph}" Content="{Binding AchievementsEmpty}"
+                                            AutomationProperties.LiveSetting="Polite" IsVisible="{Binding AchievementsEmptyShown}" />
+                        </DockPanel>
+                        <Button Name="RetryAchievementsButton" Classes="ghost" Content="{i:Loc Achievements.Retry}" Command="{Binding RetryAchievements}"
+                                HorizontalAlignment="Left" Margin="0,8,0,0" IsVisible="{Binding AchievementsFailed}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Name="AchievementsContent" Classes="homeBody" i:Motion.RevealOnShow="True" IsVisible="{Binding AchievementsShown}">
+                    <StackPanel Name="TrackedCard" Margin="0,0,0,32" IsVisible="{Binding TrackedAchievementsShown}">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                            <TextBlock Name="TrackedHead" Text="{i:Loc Achievements.Tracked.Title}" Classes="h2" HorizontalAlignment="Left" />
                             <TextBlock Grid.Column="1" Text="{Binding TrackedAchievementsCount}" Classes="caption" VerticalAlignment="Center" />
                         </Grid>
                         <TextBlock Text="{Binding TrackedAchievementsFullText}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding TrackedAchievementsFull}" />
                         <ItemsControl Name="TrackedList" ItemsSource="{Binding TrackedAchievementRows}" ItemTemplate="{StaticResource TrackedRow}" />
                         <TextBlock Text="{Binding TrackedAchievementsMissing}" Classes="caption" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding HasTrackedAchievementsMissing}" />
                     </StackPanel>
-                </Border>
 
-                <Border Name="BrowseCard" Classes="card">
-                    <StackPanel>
-                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-                            <c:Ornament Text="{i:Loc Achievements.Browse.Title}" Icon="&#xF0538;" Size="13" HorizontalAlignment="Left" />
+                    <StackPanel Name="BrowseCard">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                            <TextBlock Text="{i:Loc Achievements.Browse.Title}" Classes="h2" HorizontalAlignment="Left" />
                             <TextBlock Grid.Column="1" Text="{Binding AchievementBrowseCount}" Classes="caption tabular" VerticalAlignment="Center"
                                        IsVisible="{Binding AchievementBrowseCount, Converter={StaticResource Truthy}}" />
                         </Grid>
                         <Grid Classes="achToolbar" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
-                            <Border Classes="segmentBar achFilterBar" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            <Border Classes="segmentBar quiet achFilterBar" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-12,0,0,0"
                                     AutomationProperties.Name="{i:Loc Achievements.Filter.Label}">
                                 <ItemsControl ItemsSource="{Binding AchievementFilters}">
                                     <ItemsControl.ItemsPanel>
@@ -336,7 +366,7 @@
                                         AutomationProperties.Name="{i:Loc Achievements.Search.Clear}" IsVisible="{Binding AchievementSearching}" />
                             </Panel>
                         </Grid>
-                        <Border Classes="segmentBar" HorizontalAlignment="Left" Margin="0,0,0,16"
+                        <Border Classes="segmentBar quiet" HorizontalAlignment="Left" Margin="-12,0,0,16"
                                 AutomationProperties.Name="{i:Loc Achievements.Browse.Categories}" IsVisible="{Binding !AchievementSearching}">
                             <ItemsControl ItemsSource="{Binding AchievementCategories}">
                                 <ItemsControl.ItemsPanel>
@@ -353,7 +383,7 @@
                             </ItemsControl>
                         </Border>
                         <Panel IsVisible="{Binding AchievementSubcategoriesShown}">
-                            <Border Classes="segmentBar narrow" HorizontalAlignment="Left" Margin="0,0,0,16"
+                            <Border Classes="segmentBar quiet narrow" HorizontalAlignment="Left" Margin="-12,0,0,16"
                                     AutomationProperties.Name="{i:Loc Achievements.Browse.Subcategories}">
                                 <ItemsControl Name="SubcategoryChips" ItemsSource="{Binding AchievementSubcategories}">
                                     <ItemsControl.ItemsPanel>
@@ -407,16 +437,13 @@
                                 <ItemsControl Name="BrowseRows" ItemsSource="{Binding AchievementBrowseRows}" ItemsPanel="{StaticResource PageRows}">
                                     <ItemsControl.DataTemplates>
                                         <DataTemplate x:DataType="m:AchievementSectionRow">
-                                            <Grid Classes="achSection" ColumnDefinitions="Auto,*">
+                                            <Grid Classes="achSection">
                                                 <TextBlock Text="{Binding Title}" Classes="h2" VerticalAlignment="Center" Margin="44,0,12,0" TextTrimming="CharacterEllipsis" />
-                                                <Border Grid.Column="1" Height="1" Background="{StaticResource CardEdge}" VerticalAlignment="Center" Margin="0,0,-12,0" IsHitTestVisible="False" />
                                             </Grid>
                                         </DataTemplate>
                                         <DataTemplate x:DataType="m:AchievementRow">
                                             <Border Classes="tableRow achRow" Classes.closeRow="{Binding IsCloseToDone}" ToolTip.Tip="{Binding Tip}">
                                                 <Grid Classes="browseRow" ColumnDefinitions="32,12,*,12,Auto,12,Auto" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
-                                                    <Border Grid.RowSpan="2" Width="2" HorizontalAlignment="Left" Margin="-12,0,0,0" Background="{StaticResource Accent}"
-                                                            IsHitTestVisible="False" IsVisible="{Binding IsCloseToDone}" />
                                                     <ContentControl Grid.RowSpan="2" Content="{Binding}" ContentTemplate="{StaticResource AchievementStar}" Focusable="False" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="2" Classes="browseText" VerticalAlignment="Center">
                                                         <DockPanel>
@@ -461,8 +488,8 @@
                             </StackPanel>
                         </Grid>
                     </StackPanel>
-                </Border>
+                </StackPanel>
             </StackPanel>
-        </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

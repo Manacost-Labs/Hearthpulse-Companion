@@ -16,6 +16,10 @@ dispatched to the UI thread, `MainViewModel.SetAchievements`).
 
 ## What it shows
 
+The page is laid out as Home is ([home-table.md](home-table.md)), on its own light: the points as one large number, the
+bar and the categories in two columns (one in the compact window), then the status line; below the light Tracked and the
+journal, rows with no lines between them.
+
 - **Status line** (`LibraryStatus`, `Main/Pages/LibraryLook`): read from the game today at 14:05, or saved data of a
   date with the next step (start Hearthstone; not read yet - after a game or leaving the collection; not on macOS;
   reading the client turned off - Settings → Data).

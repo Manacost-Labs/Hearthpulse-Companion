@@ -22,8 +22,8 @@ public sealed class PageBannerPagesTests
     {
         var folder = wpf ? "src/Hearthpulse.App/Main/Pages" : "src/Hearthpulse.UI/Main/Pages";
         var controls = wpf
-            ? new[] { "AchievementsPage", "SettingsPage" }
-            : ["AchievementsPage"];
+            ? new[] { "SettingsPage" }
+            : [];
         foreach (var control in controls)
         {
             yield return (control, Load($"{folder}/{control}.{(wpf ? "xaml" : "axaml")}"));
@@ -42,7 +42,7 @@ public sealed class PageBannerPagesTests
     public void Every_page_opens_with_one_banner_and_no_old_title(bool wpf)
     {
         var pages = Pages(wpf).ToList();
-        Assert.Equal(2, pages.Count);
+        Assert.Single(pages);
         var subtitles = new[] { "en", "ru" }.Select(Strings).ToList();
         foreach (var (page, root) in pages)
         {

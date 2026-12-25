@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Hearthpulse.App.Controls;
@@ -18,23 +20,18 @@ namespace Hearthpulse.Presentation.Tests;
 public sealed class OverlayPlayTests
 {
     [Theory]
-    [InlineData(1920, 1.0, false)]
-    [InlineData(1920, 1.0, true)]
-    [InlineData(1440, 1.0, false)]
-    [InlineData(1440, 1.0, true)]
-    [InlineData(1920, 1.6, false)]
-    [InlineData(1920, 1.6, true)]
-    [InlineData(1440, 1.6, false)]
-    [InlineData(1440, 1.6, true)]
-    public void No_panel_of_a_full_game_lies_on_another_or_on_end_turn(int width, double scale, bool open) => WpfThread.RunThemed(() =>
+    [MemberData(nameof(OverlayPlay.Screens), MemberType = typeof(OverlayPlay))]
+    public void No_panel_of_a_full_game_lies_on_another_or_on_end_turn(int width, double scale, bool open, DeckStyle look) => WpfThread.RunThemed(() =>
     {
-        var (window, root) = Overlay(OverlayPlay.Constructed(), CardDb.Empty, OverlayPlay.Settings(scale, open), width);
+        var (window, root) = Overlay(OverlayPlay.Constructed(), CardDb.Empty, OverlayPlay.Settings(scale, open, look), width);
         var panels = Boxes(root);
-        Assert.Empty(new[] { "deck", "opponent", "counters", "counters-opponent", "turn-timer", "turn-timer-opponent", "opponent-deck-count", "graveyard", "secrets" }.Except(panels.Keys));
+        Assert.Empty(new[] { "deck", "opponent", "counters", "counters-opponent", "turn-timer", "turn-timer-opponent", "graveyard", "secrets" }.Except(panels.Keys));
+        // The numbers stand apart from the lists in the capsules alone.
+        Assert.Equal(look == DeckStyle.Capsules, panels.ContainsKey("opponent-deck-count"));
         // The opened Graveyard takes the likely deck's column.
         Assert.Equal(!open, panels.ContainsKey("opponent-deck"));
         // The deck's box goes round the button: its rows are checked by OverlayDeckLooksTests, the mouse here.
-        Assert.Empty(OverlayPlay.Meetings(panels));
+        Assert.Equal(string.Empty, OverlayPlay.Meetings(panels));
         Assert.All(OverlayPlay.Over(OverlayPlay.EndTurn(width)), p => Assert.Equal(MouseZone.None, window.ZoneAt(new Point(p.X, p.Y))));
     });
 
@@ -50,7 +47,7 @@ public sealed class OverlayPlayTests
         var (_, root) = Overlay(BgHubScenes.Crowded(cards), cards, settings, width);
         var panels = Boxes(root);
         Assert.Empty(new[] { "bg-hub", "bg-turn", "bg-counters", "odds" }.Except(panels.Keys));
-        Assert.Empty(OverlayPlay.Meetings(panels));
+        Assert.Equal(string.Empty, OverlayPlay.Meetings(panels));
 
         var left = LeaderboardGeometry.Left(width, 1080);
         var board = new OverlayPlay.Box(left, settings.LeaderboardTop * 1080, left + (settings.LeaderboardWidth * 1080), (settings.LeaderboardTop + (8 * settings.LeaderboardSlotHeight)) * 1080);
@@ -117,9 +114,7 @@ public sealed class OverlayPlayTests
         var scroll = Descendants<ScrollViewer>(list).First();
         Assert.True(scroll.ScrollableHeight > 0);
         var spot = list.TranslatePoint(new Point(60, 80), root);
-        var chain = new List<string> { $"{spot} {list.RenderSize}" };
-        for (var n = root.InputHitTest(spot) as DependencyObject; n is not null; n = VisualTreeHelper.GetParent(n)) { chain.Add($"{n.GetType().Name}.{(n as FrameworkElement)?.Name}"); }
-        Assert.True(window.ZoneAt(spot) == MouseZone.Click, string.Join(" < ", chain));
+        Assert.Equal(MouseZone.Click, window.ZoneAt(spot));
         scroll.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, -120) { RoutedEvent = UIElement.MouseWheelEvent });
         Settle(root, 1920);
         Assert.True(scroll.VerticalOffset > 0);
@@ -150,6 +145,11 @@ public sealed class OverlayPlayTests
         var root = (FrameworkElement)window.Content;
         // The window is never put on screen: it learns its panels when loaded, so it is told it was.
         window.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+        // In a live visual tree, never shown: elements are visible to the hit test only there. It goes with the thread's dispatcher.
+        window.Content = null;
+        root.DataContext = model;
+        TextElement.SetFontFamily(root, window.FontFamily);
+        _ = new HwndSource(new HwndSourceParameters("overlay in play", width, 1080) { WindowStyle = 0 }) { RootVisual = root };
         model.Update(moment, cards, settings, null);
         window.LayOutFor(width, 1080);
         Settle(root, width);

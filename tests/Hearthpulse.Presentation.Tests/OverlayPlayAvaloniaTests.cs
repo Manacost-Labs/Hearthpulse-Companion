@@ -16,21 +16,15 @@ namespace Hearthpulse.Presentation.Tests;
 public sealed class OverlayPlayAvaloniaTests
 {
     [Theory]
-    [InlineData(1920, 1.0, false)]
-    [InlineData(1920, 1.0, true)]
-    [InlineData(1440, 1.0, false)]
-    [InlineData(1440, 1.0, true)]
-    [InlineData(1920, 1.6, false)]
-    [InlineData(1920, 1.6, true)]
-    [InlineData(1440, 1.6, false)]
-    [InlineData(1440, 1.6, true)]
-    public void No_panel_of_a_full_game_lies_on_another_or_on_end_turn(int width, double scale, bool open) =>
-        With(OverlayPlay.Constructed(), CardDb.Empty, OverlayPlay.Settings(scale, open), width, (view, _) =>
+    [MemberData(nameof(OverlayPlay.Screens), MemberType = typeof(OverlayPlay))]
+    public void No_panel_of_a_full_game_lies_on_another_or_on_end_turn(int width, double scale, bool open, DeckStyle look) =>
+        With(OverlayPlay.Constructed(), CardDb.Empty, OverlayPlay.Settings(scale, open, look), width, (view, _) =>
         {
             var panels = Boxes(view);
-            Assert.Empty(new[] { "deck", "opponent", "counters", "counters-opponent", "turn-timer", "turn-timer-opponent", "opponent-deck-count", "graveyard", "secrets" }.Except(panels.Keys));
+            Assert.Empty(new[] { "deck", "opponent", "counters", "counters-opponent", "turn-timer", "turn-timer-opponent", "graveyard", "secrets" }.Except(panels.Keys));
+            Assert.Equal(look == DeckStyle.Capsules, panels.ContainsKey("opponent-deck-count"));
             Assert.Equal(!open, panels.ContainsKey("opponent-deck"));
-            Assert.Empty(OverlayPlay.Meetings(panels));
+            Assert.Equal(string.Empty, OverlayPlay.Meetings(panels));
             Assert.All(OverlayPlay.Over(OverlayPlay.EndTurn(width)), p => Assert.Equal(MouseZone.None, view.ZoneAt(new Point(p.X, p.Y))));
         });
 
@@ -47,7 +41,7 @@ public sealed class OverlayPlayAvaloniaTests
         {
             var panels = Boxes(view);
             Assert.Empty(new[] { "bg-hub", "bg-turn", "bg-counters", "odds" }.Except(panels.Keys));
-            Assert.Empty(OverlayPlay.Meetings(panels));
+            Assert.Equal(string.Empty, OverlayPlay.Meetings(panels));
 
             var left = LeaderboardGeometry.Left(width, 1080);
             var board = new OverlayPlay.Box(left, settings.LeaderboardTop * 1080, left + (settings.LeaderboardWidth * 1080), (settings.LeaderboardTop + (8 * settings.LeaderboardSlotHeight)) * 1080);
@@ -116,9 +110,7 @@ public sealed class OverlayPlayAvaloniaTests
             var list = view.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "LibraryList");
             Assert.True(list.ScrollBarMaximum.Y > 0);
             var spot = list.TranslatePoint(new Point(60, 80), view)!.Value;
-            var chain = new List<string> { $"{spot} {list.Bounds}" };
-            for (var n = view.InputHitTest(spot) as Visual; n is not null; n = n.GetVisualParent()) { chain.Add($"{n.GetType().Name}.{n.Name}"); }
-            Assert.True(view.ZoneAt(spot) == MouseZone.Click, string.Join(" < ", chain));
+            Assert.Equal(MouseZone.Click, view.ZoneAt(spot));
             ((Window)TopLevel.GetTopLevel(view)!).MouseWheel(spot, new Vector(0, -1));
             Settle(view);
             Assert.True(list.Offset.Y > 0);
@@ -168,6 +160,9 @@ public sealed class OverlayPlayAvaloniaTests
             Dispatcher.UIThread.RunJobs();
             view.UpdateLayout();
         }
+
+        // The hit test looks at the last frame drawn.
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
     }
 
     private static Point Middle(Control e, Visual root) => e.TranslatePoint(new Point(e.Bounds.Width / 2, e.Bounds.Height / 2), root)!.Value;

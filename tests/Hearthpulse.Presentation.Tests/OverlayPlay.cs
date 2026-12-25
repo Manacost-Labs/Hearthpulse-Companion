@@ -14,6 +14,27 @@ internal static class OverlayPlay
     {
         /// <summary>The boxes share more than a pixel of rounding.</summary>
         public bool Meets(Box other) => Left < other.Right - 1 && Right > other.Left + 1 && Top < other.Bottom - 1 && Bottom > other.Top + 1;
+
+        public override string ToString() => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"[{Left:0} {Top:0} {Right:0} {Bottom:0}]");
+    }
+
+    /// <summary>16:9 and 4:3, the overlay at 1 and 1.6, the details closed and open, the numbers in the lists and apart from them.</summary>
+    public static TheoryData<int, double, bool, DeckStyle> Screens()
+    {
+        var screens = new TheoryData<int, double, bool, DeckStyle>();
+        foreach (var look in new[] { DeckStyle.List, DeckStyle.Capsules })
+        {
+            foreach (var width in new[] { 1920, 1440 })
+            {
+                foreach (var scale in new[] { 1.0, 1.6 })
+                {
+                    screens.Add(width, scale, false, look);
+                    screens.Add(width, scale, true, look);
+                }
+            }
+        }
+
+        return screens;
     }
 
     public static Box EndTurn(double width) => new((width / 2) + 545, 448, (width / 2) + 665, 545);
@@ -30,9 +51,9 @@ internal static class OverlayPlay
         }
     }
 
-    public static AppSettings Settings(double scale, bool open) => new()
+    public static AppSettings Settings(double scale, bool open, DeckStyle look = DeckStyle.List) => new()
     {
-        OverlayScale = scale, ShowGraveyard = true, ShowLikelyDeck = true, ShowTurnTimer = true, OpenDetails = open ? ["opponent-archetype", "graveyard"] : [],
+        OverlayScale = scale, DeckStyle = look, ShowGraveyard = true, ShowLikelyDeck = true, ShowTurnTimer = true, OpenDetails = open ? ["opponent-archetype", "graveyard"] : [],
     };
 
     public static LiveSnapshot Constructed()
@@ -53,7 +74,7 @@ internal static class OverlayPlay
         };
     }
 
-    /// <summary>The pairs of panels that lie on each other.</summary>
-    public static IReadOnlyList<string> Meetings(IReadOnlyDictionary<string, Box> panels) =>
-        [.. panels.SelectMany(a => panels.Where(b => string.CompareOrdinal(a.Key, b.Key) < 0 && a.Value.Meets(b.Value)).Select(b => $"{a.Key} {a.Value} on {b.Key} {b.Value}"))];
+    /// <summary>The pairs of panels that lie on each other, or nothing.</summary>
+    public static string Meetings(IReadOnlyDictionary<string, Box> panels) => string.Join("; ",
+        panels.SelectMany(a => panels.Where(b => string.CompareOrdinal(a.Key, b.Key) < 0 && a.Value.Meets(b.Value)).Select(b => $"{a.Key} {a.Value} on {b.Key} {b.Value}")));
 }

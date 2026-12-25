@@ -33,7 +33,7 @@
             </o:MovablePanel>
 
             <!-- ============ Constructed: opponent's likely archetype (a token at the top left, beside the opponent tracker; its details open under it) ============ -->
-            <o:MovablePanel Id="opponent-archetype" Title="{i:Loc Widgets.Archetype.Panel}" Shown="{Binding ShowArchetype}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="272,14,0,0" PlaceholderMargin="0,246,0,0">
+            <o:MovablePanel Id="opponent-archetype" Title="{i:Loc Widgets.Archetype.Panel}" Shown="{Binding ShowArchetype}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="272,14,0,0" PlaceholderMargin="-8,246,0,0">
                 <o:OpponentArchetypePanel />
             </o:MovablePanel>
 

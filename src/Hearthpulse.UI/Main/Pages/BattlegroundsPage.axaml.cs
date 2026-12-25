@@ -18,7 +18,7 @@ public partial class BattlegroundsPage : UserControl
     public BattlegroundsPage()
     {
         InitializeComponent();
-        StageLight.RenderTransform = _stageShift;
+        StageLightPicture.RenderTransform = _stageShift;
         Stage.Replay3DSetupRequested += () => Replay3DSetupRequested?.Invoke();
         SizeChanged += (_, e) => Fit(e.NewSize.Width);
     }

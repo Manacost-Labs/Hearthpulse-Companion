@@ -27,8 +27,14 @@
                 <TextBlock Text="{Binding RatingOffReason}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding BgRatingOffShown}" />
                 <!-- Too few rated games for a line: one line of text instead of a tall empty chart -->
                 <TextBlock Name="BgRatingNote" Text="{Binding BgRatingNote}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !BgRatingLine}" />
-                <c:StatsLineChart x:Name="RatingChart" Height="264" Axis="Number" Points="{Binding BgRatingChart}" HoverTemplate="{StaticResource BgHoverCard}"
-                                  EmptyText="{Binding BgRatingEmpty}" IsVisible="{Binding BgRatingLine}" />
+                <!-- Kept as a picture between two hovers: every rated game is a point of the line -->
+                <Panel>
+                    <Panel.CacheMode>
+                        <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+                    </Panel.CacheMode>
+                    <c:StatsLineChart x:Name="RatingChart" Height="264" Axis="Number" Points="{Binding BgRatingChart}" HoverTemplate="{StaticResource BgHoverCard}"
+                                      EmptyText="{Binding BgRatingEmpty}" IsVisible="{Binding BgRatingLine}" />
+                </Panel>
             </StackPanel>
             <StackPanel Name="BgPlacesBlock" Classes="bgPlaces" Classes.alone="{Binding !BgRatingShown}" IsVisible="{Binding BgOverview.Place, Converter={StaticResource Truthy}}">
                 <ContentControl Name="BgPlace" Content="{Binding BgOverview.Place}" ContentTemplate="{StaticResource HomeFigureTemplate}" MinHeight="40" Margin="0,0,0,12" />

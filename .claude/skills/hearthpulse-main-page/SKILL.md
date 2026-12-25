@@ -72,15 +72,12 @@ Navigation is hand-written lists, not data binding - a new page must be added to
    `<RadioButton x:Name="NavFoo" Style="{StaticResource NavItem}" Content="Foo" Tag="&#xF0xxx;" GroupName="Nav" Checked="OnNavigate" ToolTip="..." />`
 2. Page in the content grid (Row 1), collapsed:
    `<ScrollViewer x:Name="PageFoo" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">`
-   -> `<StackPanel Margin="40,0,40,120">` -> first block the banner (since Dec 2026, `docs/design-identity.md`):
-   `<c:PageBanner Title="{i:Loc ...}" Subtitle="{i:Loc Banner.Foo.Subtitle}" Margin="0,0,0,24" />` (same tag in
-   Avalonia; subtitle keys in `Strings/{en,ru}/banner.json`). The banner draws the page's hero (the shared
-   `PageBanner.Hero` from the window), the title as the level 1 heading, and takes a mode switch or buttons in
-   `<c:PageBanner.Actions>` on `BannerSegmentBar` / `Border.segmentBar.banner`. No title `TextBlock`, glyph or gold
-   rule of the page's own (`PageBannerPagesTests`). A page with headline numbers puts them under the banner: a `Grid`
-   of two `Auto` rows, the banner in row 0, `Border Style="{StaticResource BannerOverlap}"` (`Classes="bannerOverlap"`)
-   in row 1 around the tiles' `ItemsControl` (`Margin="0,0,-12,-12"`), the grid's `Margin="0,0,0,24"`. Then `Border Style="{StaticResource Card}"` sections with
-   `c:Ornament` headings, `Margin="0,0,0,24"` between cards. `Main/MainLook.xaml(.axaml)` also has `TileCard`/`tile`
+   -> first block the page's stage, then sections with `H2` / `h2` heads and rows with no frames (`docs/home-table.md`;
+   copy the nearest page: `Main/Pages/ArenaPageView`, `CollectionPage`, `AchievementsPage`). The page spans both rows of the content grid
+   (`Grid.RowSpan="2"`): `StageLight` under a `Scroller` in its row 1, the sides by `PageWidth.Fit`, the light's reach by
+   `StageLighting.Reach`. Headline numbers are `StatFigure`s, choices a quiet segment bar (`QuietSegment` /
+   `segmentBar quiet`), one filled button at most. Only Settings keeps the `PageBanner` (`PageBannerPagesTests`); a new page
+   gets none, and its busy line is the top bar's (`MainViewModel.PageHasBanner`). `Main/MainLook.xaml(.axaml)` has `TileCard`/`tile`
    and the `EmptyState`/`emptyState` glyph + line. (History is the exception: a `Grid` with a virtualizing list.) A long list of equal-height rows inside such a page takes `ItemsPanel="{StaticResource PageRows}"`
    (`Controls/PageRowsPanel`: builds only the rows near the page's viewport; a plain or virtualizing StackPanel there
    builds every row). Rows of different heights (wrapping text, hidden lines) stay on a StackPanel.
@@ -208,7 +205,7 @@ ones silently - list them in [hearthpulse-design](../hearthpulse-design/SKILL.md
   Build both hosts and run the Windows presentation contract suite as well as the cross-platform tests. Use
   Headless for Avalonia bindings and the nonparallel `GlobalLanguage` collection in the existing suite for tests
   that change the process-wide language.
-- [ ] Layout: 40/120 page margins, `PageBanner` first with a `banner.json` subtitle (ru + en), cards 24 apart,
-  Ornament headings, empty state text, compact mode (Avalonia).
+- [ ] Layout: the sides by `PageWidth`, the stage first, sections with no frames, empty state text, 1040x660 at 120 %,
+  compact mode (Avalonia).
 - [ ] Tokens only; WPF rendered with one non-default theme.
 - [ ] Render scene added; PNGs of both UIs inspected side by side.

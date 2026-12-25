@@ -86,7 +86,7 @@
         </Border>
 
         <!-- The details: the run's class, the mana curve and the types; at the hero pick every class -->
-        <Border Name="Details" DockPanel.Dock="Top" Classes="overlayCard sheet" Width="244" Margin="12,8,0,0" Padding="0,0,0,12" HorizontalAlignment="Left" IsVisible="{Binding ArenaOpen}">
+        <Border Name="Details" DockPanel.Dock="Top" Classes="overlayCard sheet" Background="{StaticResource Surface}" Width="244" Margin="12,8,0,0" Padding="0,0,0,12" HorizontalAlignment="Left" IsVisible="{Binding ArenaOpen}">
             <StackPanel Margin="12,0">
                 <TextBlock Text="{Binding ArenaDraftTitle}" Classes="headerTitle" Margin="2,10,0,4" />
                 <!-- The run's class: win rate, place among the classes, 7+ wins - one figure per column, never wrapped mid-number -->
@@ -163,7 +163,7 @@
         <!-- Cards picked so far, by cost, in the look the player chose for the card lists -->
         <Border Classes="overlayCard" Classes.bareList="{Binding !DeckAsList}" Width="{Binding $self.(o:CardList.Across)}" Margin="0,8,0,0" HorizontalAlignment="Left"
                 VerticalAlignment="Top" IsVisible="{Binding ArenaDeck, Converter={StaticResource Truthy}}">
-            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" o:OverlayHit.Interactive="True">
+            <o:RowScroll Margin="0,6" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" o:OverlayHit.Interactive="True">
                 <ItemsControl Classes="listRows" Classes.toEdge="{Binding !DeckAsList}" ItemsSource="{Binding ArenaDeck}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
             </o:RowScroll>
         </Border>

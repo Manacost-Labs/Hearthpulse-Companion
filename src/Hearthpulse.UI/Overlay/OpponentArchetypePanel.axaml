@@ -39,7 +39,7 @@
         </LayoutTransformControl>
 
         <!-- The details: the close button and the card rows (hover shows the card) take the pointer; the rest passes clicks to the game -->
-        <Border Name="Details" Classes="overlayCard sheet" Width="236" Margin="0,8,0,0" HorizontalAlignment="Left" IsVisible="{Binding ArchetypeOpen}">
+        <Border Name="Details" Classes="overlayCard sheet" Background="{StaticResource Surface}" Width="236" Margin="0,8,0,0" HorizontalAlignment="Left" IsVisible="{Binding ArchetypeOpen}">
             <StackPanel>
                 <Border Classes="overlayHeader sheetHeader">
                     <DockPanel>

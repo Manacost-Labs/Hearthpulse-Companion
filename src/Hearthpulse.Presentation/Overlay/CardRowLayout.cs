@@ -136,6 +136,9 @@ public static class CardRowLayout
     /// <summary>End Turn on the game's screen: from the screen's centre, and down, in units of a 1080-high screen.</summary>
     private const double ButtonLeft = 545, ButtonRight = 665, ButtonTop = 448, ButtonBottom = 545;
 
+    /// <summary>End Turn with the turn timers over and under it ("turn-timer-opponent", "turn-timer" at their default spots).</summary>
+    private const double TimersTop = 408, TimersBottom = 582;
+
     /// <summary>A list's width at the screen's edge: the room right of End Turn, from <see cref="MinWidth"/> to <see cref="Width"/>.</summary>
     public static double WidthAt(double surfaceWidth, double overlayScale) =>
         Math.Floor(Math.Clamp((surfaceWidth / 2) - (ButtonRight / overlayScale), MinWidth, Width));
@@ -146,7 +149,8 @@ public static class CardRowLayout
     /// <summary>The strip End Turn takes from a panel at <paramref name="x"/>, <paramref name="width"/> wide; none beside the button.</summary>
     /// <param name="rowsTop">Where the rows begin on the surface.</param>
     /// <param name="panelScale">The panel's own scale: the strip is in the rows' units.</param>
-    public static RowHole HoleAt(double surfaceWidth, double overlayScale, double x, double width, double rowsTop, double panelScale, double tail)
+    /// <param name="timers">The turn timers stand by the button: the strip takes them too.</param>
+    public static RowHole HoleAt(double surfaceWidth, double overlayScale, double x, double width, double rowsTop, double panelScale, double tail, bool timers = false)
     {
         var centre = surfaceWidth / 2;
         if (x >= centre + (ButtonRight / overlayScale) || x + width <= centre + (ButtonLeft / overlayScale))
@@ -154,7 +158,7 @@ public static class CardRowLayout
             return default;
         }
 
-        var (top, bottom) = (((ButtonTop / overlayScale) - rowsTop) / panelScale, ((ButtonBottom / overlayScale) - rowsTop) / panelScale);
+        var (top, bottom) = ((((timers ? TimersTop : ButtonTop) / overlayScale) - rowsTop) / panelScale, (((timers ? TimersBottom : ButtonBottom) / overlayScale) - rowsTop) / panelScale);
         return top <= 0 ? default : new RowHole(Math.Round(top), Math.Round(bottom), Math.Round(tail));
     }
 

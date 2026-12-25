@@ -16,10 +16,10 @@ public partial class App
         try
         {
             (_settings.ShowArenaDraft, _settings.ShowGraveyard, _settings.ShowLikelyDeck, _settings.ShowTurnTimer) = (true, true, true, true);
-            foreach (var frame in TokenPanelsScene.Frames(_cards, _constructedLoader.Default, _arenaMeta ?? ArenaMeta.Empty, DateTime.Now))
+            foreach (var frame in TokenPanelsScene.Frames(_cards, _constructedLoader.Default, _arenaMeta ?? ArenaMeta.Empty))
             {
                 (_settings.OverlayScale, _settings.DeckStyle, _settings.OpenDetails) = (frame.Scale, frame.Style, [.. frame.Open]);
-                _overlayViewModel.Update(frame.Snapshot, _cards, _settings, null);
+                _overlayViewModel.Update(frame.Snapshot(DateTime.Now), _cards, _settings, null);
                 await _overlay.RenderToFileAsync(Path.Combine(folder, frame.Name + ".png"), frame.Width, 1080, 0);
             }
 

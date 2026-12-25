@@ -475,7 +475,7 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
         {
             var top = rows.TranslatePoint(new Point(0, 0), content).Y;
             var hole = CardRowLayout.HoleAt(surface.ActualWidth, _overlayScale, origin.X, ActualWidth * _scale.ScaleX,
-                origin.Y + (top * _scale.ScaleY), _scale.ScaleY, content.ActualHeight - top - rows.ActualHeight);
+                origin.Y + (top * _scale.ScaleY), _scale.ScaleY, content.ActualHeight - top - rows.ActualHeight, panels.Any(p => p.Id == "turn-timer" && p.Shown && p._saved is null));
             GoRound(content, rows, top, hole);
         }
     }

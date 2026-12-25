@@ -461,7 +461,7 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
         if (AvoidsEndTurn && (_rows ??= content.FindControl<RowScroll>("Rows")) is { Bounds.Height: > 0 } rows && rows.TranslatePoint(default, content) is { Y: var top })
         {
             var hole = CardRowLayout.HoleAt(surface.Bounds.Width, _overlayScale, origin.X, Bounds.Width, origin.Y + (top * _scale), _scale,
-                content.Bounds.Height - top - rows.Bounds.Height);
+                content.Bounds.Height - top - rows.Bounds.Height, panels.Any(p => p.Id == "turn-timer" && p.Shown && p._saved is null));
             GoRound(content, rows, top, hole);
         }
     }

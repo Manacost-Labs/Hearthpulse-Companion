@@ -95,7 +95,7 @@
             </StackPanel>
         </Button>
 
-        <Border x:Name="Details" Style="{StaticResource OverlaySheet}" Width="236" Margin="0,8,0,0" HorizontalAlignment="Right" Visibility="{Binding GraveyardOpen, Converter={StaticResource Vis}}">
+        <Border x:Name="Details" Style="{StaticResource OverlaySheet}" Background="{StaticResource Surface}" Width="236" Margin="0,8,0,0" HorizontalAlignment="Right" Visibility="{Binding GraveyardOpen, Converter={StaticResource Vis}}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                 <StackPanel Margin="12,2,12,12">
                     <ContentControl Style="{StaticResource OverlaySection}" Content="{Binding GraveyardOpponentTitle}" Margin="0,10,0,6" />

@@ -188,7 +188,8 @@
     </Style>
 
     <!-- A panel that opens from a token or a button, and the few that stay whole (lobby, card pool): the round dark edge of the
-         tokens round the dense fill. Its header has no bar of its own -->
+         tokens round the dense fill. Its header has no bar of its own.
+         Details at a click lie over other panels, so they fill themselves with Surface: nothing reads through -->
     <Style x:Key="OverlaySheet" TargetType="Border" BasedOn="{StaticResource OverlayCardSolid}">
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="BorderBrush" Value="{StaticResource TierPlate}" />

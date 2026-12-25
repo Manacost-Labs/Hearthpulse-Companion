@@ -41,7 +41,7 @@
                 </o:MovablePanel>
 
                 <!-- ============ Constructed: opponent's likely archetype (a token at the top left, beside the opponent tracker; its details open under it) ============ -->
-                <o:MovablePanel Id="opponent-archetype" Title="{i:Loc Widgets.Archetype.Panel}" Shown="{Binding ShowArchetype}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="272,14,0,0" PlaceholderMargin="-8,246,0,0">
+                <o:MovablePanel Id="opponent-archetype" Title="{i:Loc Widgets.Archetype.Panel}" Shown="{Binding ShowArchetype}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="272,14,0,0" PlaceholderMargin="-12,246,0,0">
                     <o:OpponentArchetypePanel />
                 </o:MovablePanel>
 
@@ -53,10 +53,10 @@
                 <!-- ============ Constructed: turn timers, over and under the End Turn button: the opponent's and yours. Spots on
                  the game's screen (GameSpot): at a larger overlay scale they stay by the button instead of drifting
                  towards the centre-left panels (bug-hunt #13) ============ -->
-                <o:MovablePanel Id="turn-timer-opponent" Title="{i:Loc Widgets.Turn.OpponentPanel}" GameSpot="True" Shown="{Binding ShowTurnTimer}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1194,424,0,0">
+                <o:MovablePanel Id="turn-timer-opponent" Title="{i:Loc Widgets.Turn.OpponentPanel}" GameSpot="True" Shown="{Binding ShowTurnTimer}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1194,414,0,0">
                     <o:TurnTimerPanel DataContext="{Binding OpponentTimer}" />
                 </o:MovablePanel>
-                <o:MovablePanel Id="turn-timer" Title="{i:Loc Widgets.Turn.Panel}" GameSpot="True" Shown="{Binding ShowTurnTimer}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1194,528,0,0">
+                <o:MovablePanel Id="turn-timer" Title="{i:Loc Widgets.Turn.Panel}" GameSpot="True" Shown="{Binding ShowTurnTimer}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1194,540,0,0">
                     <o:TurnTimerPanel DataContext="{Binding MyTimer}" />
                 </o:MovablePanel>
 

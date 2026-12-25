@@ -18,10 +18,10 @@ internal static partial class OffscreenRenderer
         try
         {
             (settings.ShowArenaDraft, settings.ShowGraveyard, settings.ShowLikelyDeck, settings.ShowTurnTimer) = (true, true, true, true);
-            foreach (var frame in TokenPanelsScene.Frames(host.Cards, host.ConstructedMeta, host.ArenaMeta ?? ArenaMeta.Empty, DateTime.Now))
+            foreach (var frame in TokenPanelsScene.Frames(host.Cards, host.ConstructedMeta, host.ArenaMeta ?? ArenaMeta.Empty))
             {
                 (settings.OverlayScale, settings.DeckStyle, settings.OpenDetails) = (frame.Scale, frame.Style, [.. frame.Open]);
-                host.Overlay.Update(frame.Snapshot, host.Cards, settings, null);
+                host.Overlay.Update(frame.Snapshot(DateTime.Now), host.Cards, settings, null);
                 overlay.Width = frame.Width;
                 overlayView.Fit(frame.Width, 1080);
                 await Save(overlay, Path.Combine(folder, frame.Name + ".png"));

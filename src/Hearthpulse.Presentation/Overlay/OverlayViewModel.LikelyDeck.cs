@@ -32,10 +32,10 @@ public sealed partial class OverlayViewModel
     internal const int LikelyOffListRows = 4;
 
     /// <summary>The panel's height at overlay scale 1 (its default spot starts at 76 and ends above the turn timer).</summary>
-    internal const double LikelyDeckHeight = 342;
+    internal const double LikelyDeckHeight = 332;
 
     /// <summary>The top of the opponent's turn timer over End Turn in 1080 screen units, and the default spot's top margin in overlay units.</summary>
-    private const double EndTurnTop = 424;
+    private const double EndTurnTop = 414;
 
     private const double LikelyDeckTop = 76;
 

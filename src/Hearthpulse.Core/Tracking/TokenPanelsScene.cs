@@ -5,8 +5,9 @@ using Hearthpulse.Core.Constructed;
 namespace Hearthpulse.Core.Tracking;
 
 /// <summary>One frame of <see cref="TokenPanelsScene"/>.</summary>
+/// <param name="Snapshot">The state at a moment: the turn clock runs from it.</param>
 /// <param name="Open">The panels whose details are open (<see cref="AppSettings.OpenDetails"/>).</param>
-public sealed record TokenPanelsFrame(string Name, LiveSnapshot Snapshot, IReadOnlyList<string> Open, double Scale = 1, int Width = 1920, DeckStyle Style = DeckStyle.List);
+public sealed record TokenPanelsFrame(string Name, Func<DateTime, LiveSnapshot> Snapshot, IReadOnlyList<string> Open, double Scale = 1, int Width = 1920, DeckStyle Style = DeckStyle.List);
 
 /// <summary>
 /// <c>HEARTHPULSE_RENDER_ONLY=tokens</c>: a made-up game with every Constructed panel at once (both decks, the likely archetype
@@ -19,9 +20,9 @@ public static class TokenPanelsScene
 
     private static readonly string[] Draft = ["arena-draft"];
 
-    public static IReadOnlyList<TokenPanelsFrame> Frames(CardDb cards, ConstructedMeta? meta, ArenaMeta arena, DateTime now)
+    public static IReadOnlyList<TokenPanelsFrame> Frames(CardDb cards, ConstructedMeta? meta, ArenaMeta arena)
     {
-        LiveSnapshot Game(bool rope) => LiveSnapshot.Empty with
+        Func<DateTime, LiveSnapshot> Game(bool rope) => now => LiveSnapshot.Empty with
         {
             Scene = "GAMEPLAY", HearthstoneRunning = true, InGame = true, GameType = "GT_RANKED",
             Constructed = WidgetScene.InGame(DeckLooksScene.Build(cards, string.Empty), meta, cards, now, rope) with
@@ -30,8 +31,7 @@ public static class TokenPanelsScene
                 OpponentDeck = LikelyDeckView.Sample(cards),
             },
         };
-        LiveSnapshot Pick(ArenaDraftView view) => LiveSnapshot.Empty with { Scene = "DRAFT", HearthstoneRunning = true, ArenaDraft = view };
-        var menu = LiveSnapshot.Empty with { Scene = "HUB", HearthstoneRunning = true, Ladder = WidgetScene.Ladder(now) };
+        Func<DateTime, LiveSnapshot> Pick(ArenaDraftView view) => _ => LiveSnapshot.Empty with { Scene = "DRAFT", HearthstoneRunning = true, ArenaDraft = view };
         var card = Pick(ArenaDraftScene.CardPick(arena, cards));
         return
         [
@@ -42,7 +42,7 @@ public static class TokenPanelsScene
             new("tokens-game-4x3", Game(rope: true), [], Width: 1440),
             new("tokens-game-4x3-open", Game(rope: false), InGame, Width: 1440),
             new("tokens-game-s16", Game(rope: true), InGame, 1.6),
-            new("tokens-ladder", menu, []),
+            new("tokens-ladder", now => LiveSnapshot.Empty with { Scene = "HUB", HearthstoneRunning = true, Ladder = WidgetScene.Ladder(now) }, []),
             new("tokens-arena", card, []),
             new("tokens-arena-open", card, Draft),
             new("tokens-arena-tiles", card, [], Style: DeckStyle.Tiles),

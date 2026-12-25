@@ -213,7 +213,7 @@ public sealed class OverlayLayoutTests
         var label = Math.Max(MinWidth, (texts[panel.TitleKey].Length * 7.4) + 34);
         var height = panel.Hinted ? HintedHeight : MinHeight;
         var box = Math.Max(panel.MinWidth, label);
-        var x = Place(panel.Horizontal, panel.Margin.Left, panel.Margin.Right, box, SurfaceWidth);
+        var x = Place(panel.Horizontal, panel.Margin.Left + panel.PlaceholderMargin.Left, panel.Margin.Right + panel.PlaceholderMargin.Right, box, SurfaceWidth);
         var y = Place(panel.Vertical, panel.Margin.Top + panel.PlaceholderMargin.Top, panel.Margin.Bottom + panel.PlaceholderMargin.Bottom, height, SurfaceHeight);
         var labelX = panel.PlaceholderAlignment switch
         {

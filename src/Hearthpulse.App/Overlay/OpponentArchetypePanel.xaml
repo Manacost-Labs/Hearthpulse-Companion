@@ -52,7 +52,7 @@
         </Button>
 
         <!-- The details: the close button and the card rows (hover shows the card) take the pointer; the rest passes clicks to the game -->
-        <Border x:Name="Details" Style="{StaticResource OverlaySheet}" Width="236" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="{Binding ArchetypeOpen, Converter={StaticResource Vis}}">
+        <Border x:Name="Details" Style="{StaticResource OverlaySheet}" Background="{StaticResource Surface}" Width="236" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="{Binding ArchetypeOpen, Converter={StaticResource Vis}}">
             <StackPanel>
                 <Border Style="{StaticResource SheetHeader}">
                     <DockPanel>

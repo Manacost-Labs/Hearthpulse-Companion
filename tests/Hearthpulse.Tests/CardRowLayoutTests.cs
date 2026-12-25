@@ -149,6 +149,9 @@ public sealed class CardRowLayoutTests
         Assert.True(CardRowLayout.HoleAt(1920, 1, 1660, 260, 133, 1, 45).IsNone);
 
         var hole = CardRowLayout.HoleAt(1440, 1, 1256, 184, 133, 1, 45);
+        // The turn timers over and under the button (414 to 576) take their part of the strip too.
+        var timers = CardRowLayout.HoleAt(1440, 1, 1256, 184, 133, 1, 45, timers: true);
+        Assert.True(timers.Top + 133 <= 414 && timers.Bottom + 133 >= 576, timers.ToString());
 
         Assert.Equal(new RowHole(315, 412, 45), hole);
     }

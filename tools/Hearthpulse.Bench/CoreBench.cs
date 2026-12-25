@@ -152,6 +152,42 @@ internal static class CoreBench
     }
 
     /// <summary>
+    /// A start as the log watcher makes it: the newest session joined at its last game, caught up, one tick. On the data
+    /// folder's own history and replays, so a saved game is known.
+    /// </summary>
+    public static void CatchUp(Options options)
+    {
+        using var http = Http();
+        var cards = CardDb.LoadAsync("ruRU", http).GetAwaiter().GetResult();
+        var (dir, path, start) = LogReplay.Logs(options.Logs).MaxBy(l => l.Start);
+        for (var round = 0; round < options.Rounds; round++)
+        {
+            var (session, _, _) = LogReplay.NewSession(cards, Path.Combine(AppPaths.Root, "history.db"));
+            var before = GC.GetTotalMemory(forceFullCollection: true);
+            var allocated = GC.GetAllocatedBytesForCurrentThread();
+            var watch = Stopwatch.StartNew();
+            var tail = new LogTail("Power.log");
+            tail.Reset(dir, TailStart.LastGame);
+            session.OnSessionStarted(dir, start, attachedMidSession: true);
+            List<string> lines;
+            long count = 0;
+            while ((lines = tail.ReadNewLines()).Count > 0)
+            {
+                count += lines.Count;
+                session.OnLines("Power.log", lines, catchingUp: true);
+            }
+
+            session.OnTick();
+            var took = watch.Elapsed.TotalMilliseconds;
+            allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
+            lines = [];
+            var held = GC.GetTotalMemory(forceFullCollection: true) - before;
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"[catchup r{round}] {Path.GetFileName(dir)} ({new FileInfo(path).Length / 1048576.0:N1} MB), {count:N0} lines: {took:N0} ms, alloc {Mb(allocated)}, held {Mb(held)}, game of {session.Game?.Entities.Count ?? 0} entities"));
+        }
+    }
+
+    /// <summary>
     /// Log time during which the card under the mouse would be read from the game: before (every Constructed game with a
     /// supported pool context, every 200 ms) and now (<see cref="GameSession.HoverReadsWanted"/>, every 250 ms).
     /// Memory is never read here.

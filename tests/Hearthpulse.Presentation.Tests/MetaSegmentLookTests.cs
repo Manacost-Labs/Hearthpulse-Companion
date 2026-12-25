@@ -7,7 +7,7 @@ using System.Windows.Threading;
 namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
-/// The Collection page's filter segment (MetaSegment: one plate and a label) is drawn as the theme's Segment (two Grids
+/// The Collection page's filter segment (MetaSegment: one plate and a label) is drawn as the theme's QuietSegment (two Grids
 /// and four Borders) is: the same size, and the same pixels for a plain and for a chosen segment, antialiased edges aside.
 /// </summary>
 public sealed class MetaSegmentLookTests
@@ -22,7 +22,7 @@ public sealed class MetaSegmentLookTests
     public void The_light_segment_looks_as_the_themes_segment(bool chosen, string label, string pointer) => WpfThread.RunThemed(() =>
     {
         var light = (Style)new ResourceDictionary { Source = new Uri("/Hearthpulse;component/Main/Meta/MetaResources.xaml", UriKind.Relative) }["MetaSegment"];
-        var theme = (Style)Application.Current.FindResource("Segment");
+        var theme = (Style)Application.Current.FindResource("QuietSegment");
 
         var (expected, size) = Shot(theme, chosen, label, pointer);
         var (actual, lightSize) = Shot(light, chosen, label, pointer);

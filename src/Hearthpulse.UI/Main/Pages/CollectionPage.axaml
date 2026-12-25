@@ -14,28 +14,17 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Hearthpulse.UI/Main/MainPages.axaml" />
+                <ResourceInclude Source="avares://Hearthpulse.UI/Main/Home/HomeFigure.axaml" />
                 <ResourceInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsResources.axaml" />
                 <ResourceInclude Source="avares://Hearthpulse.UI/Main/Meta/MetaResources.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- A sum tile: the stats' KPI card (label, big value, caption; no gold rule) with its own tip; its words wrap, never cut -->
-            <DataTemplate x:Key="CollectionSumTile" x:DataType="m:CollectionSumTile">
-                <Border Classes="kpiTile" Margin="0,0,-1,-1" ToolTip.Tip="{Binding Tip}"
-                        AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Value}">
-                    <StackPanel>
-                        <TextBlock Text="{Binding Label}" Classes="label" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Value}" Classes="stat statsValue" Margin="0,4,0,2" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
-            </DataTemplate>
-
             <!-- A card of the browser: its render over a plain tile with its name (seen until the render loads), the copies owned
                  under it; a card not owned dims and has no count. The large card shows on hover. -->
             <DataTemplate x:Key="CollectionCardTile" x:DataType="m:CollectionCardView">
-                <StackPanel Width="148" HorizontalAlignment="Center" Background="Transparent" AutomationProperties.Name="{Binding A11y}"
+                <StackPanel Classes="cardTile" HorizontalAlignment="Center" Background="Transparent" AutomationProperties.Name="{Binding A11y}"
                             c:CardPreview.CardId="{Binding CardId}" c:CardPreview.Caption="{Binding Caption}" c:CardPreview.Placement="Adjacent">
-                    <Panel Width="148" Height="208">
+                    <Panel Classes="cardArt">
                         <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface2}" BorderBrush="{StaticResource CardEdge}" BorderThickness="1"
                                 Opacity="{Binding ArtOpacity}" IsVisible="{Binding #Art.Source, Converter={x:Static ObjectConverters.IsNull}}">
                             <TextBlock Text="{Binding Name}" Classes="caption" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
@@ -58,10 +47,10 @@
                 </StackPanel>
             </DataTemplate>
 
-            <!-- A set's tile (Graphite: a flat card, square bars): name and percent, its bar, playable and unique counts, the dust
-                 line, rarities 2x2 each with its square colour mark and bar -->
+            <!-- A set: name and percent, its bar, playable and unique counts, the dust line, rarities 2x2 each with its square
+                 colour mark and bar. No frame: the space between the sets divides them. -->
             <DataTemplate x:Key="CollectionSetTile" x:DataType="m:CollectionSetView">
-                <Border Classes="card setTile" Classes.complete="{Binding Complete}" Padding="16,12" Margin="0,0,12,12" AutomationProperties.Name="{Binding A11y}">
+                <Border Classes="setTile" Margin="0,0,40,40" AutomationProperties.Name="{Binding A11y}">
                     <StackPanel>
                         <Grid ColumnDefinitions="Auto,*,Auto">
                             <!-- The game's set symbol (downloaded into the image cache; hidden without one, the name alone) -->
@@ -129,10 +118,10 @@
                 </Border>
             </DataTemplate>
 
-            <!-- A hero skin: its art 112x112 (the full card on hover), the name, "Not owned" under it; a lock on the art -->
+            <!-- A hero skin: its art 140x140 (the full card on hover), the name, "Not owned" under it; a lock on the art -->
             <DataTemplate x:Key="CollectionSkinTile" x:DataType="m:CollectionItemView">
-                <StackPanel Width="112" Margin="0,0,12,16" Background="Transparent" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding A11y}">
-                    <Panel Width="112" Height="112">
+                <StackPanel Width="140" Margin="0,0,16,20" Background="Transparent" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding A11y}">
+                    <Panel Width="140" Height="140">
                         <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}" BorderThickness="1"
                                 ClipToBounds="True" Opacity="{Binding ArtOpacity}">
                             <Border CornerRadius="{StaticResource RadiusMedium}" i:CardArt.Portrait="{Binding CardId}" c:CardPreview.CardId="{Binding CardId}" />
@@ -149,13 +138,13 @@
 
             <!-- A coin: the coin card's art in a circle with a 1 px line (a placeholder glyph without the card), its name -->
             <DataTemplate x:Key="CollectionCoinTile" x:DataType="m:CollectionItemView">
-                <StackPanel Width="112" Margin="0,0,12,16" Background="Transparent" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding A11y}">
-                    <Panel Width="80" Height="80">
-                        <Border CornerRadius="40" Background="{StaticResource Surface4}" BorderBrush="{StaticResource CardEdge}" BorderThickness="1" Opacity="{Binding ArtOpacity}">
+                <StackPanel Width="140" Margin="0,0,16,20" Background="Transparent" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding A11y}">
+                    <Panel Width="112" Height="112">
+                        <Border CornerRadius="56" Background="{StaticResource Surface4}" BorderBrush="{StaticResource CardEdge}" BorderThickness="1" Opacity="{Binding ArtOpacity}">
                             <Panel>
                                 <TextBlock Text="&#xF0695;" Classes="icon" FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource Faint}" HorizontalAlignment="Center"
                                            VerticalAlignment="Center" IsVisible="{Binding !HasArt}" />
-                                <Border Width="76" Height="76" CornerRadius="38" ClipToBounds="True" i:CardArt.Portrait="{Binding CardId}" c:CardPreview.CardId="{Binding CardId}"
+                                <Border Width="108" Height="108" CornerRadius="54" ClipToBounds="True" i:CardArt.Portrait="{Binding CardId}" c:CardPreview.CardId="{Binding CardId}"
                                         IsVisible="{Binding HasArt}" />
                             </Panel>
                         </Border>
@@ -171,7 +160,7 @@
 
             <!-- A card back without art: a double frame over the theme's motif, a medallion shaped by its id with the group's glyph -->
             <DataTemplate x:Key="CollectionBackTile" x:DataType="m:CardBackView">
-                <StackPanel Width="112" Margin="0,0,12,16" Background="Transparent" AutomationProperties.Name="{Binding A11y}">
+                <StackPanel Width="140" Margin="0,0,16,20" Background="Transparent" AutomationProperties.Name="{Binding A11y}">
                     <ToolTip.Tip>
                         <StackPanel MaxWidth="280">
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -180,7 +169,7 @@
                         </StackPanel>
                     </ToolTip.Tip>
                     <!-- The frame dims (not owned, saved data); the badge on it keeps its strength, as on the skins and coins -->
-                    <Panel Width="96" Height="128">
+                    <Panel Width="120" Height="160">
                         <Panel Opacity="{Binding Opacity}">
                             <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface2}" BorderBrush="{StaticResource CardEdge}" BorderThickness="1" />
                             <!-- The theme's motif, turned by the back's id: no two neighbours show it the same way -->
@@ -193,7 +182,7 @@
                             </Border>
                             <Border Margin="8" CornerRadius="{StaticResource RadiusSmall}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" />
                             <!-- The medallion: its shape and turn by the id, a gold edge of the same shape under it -->
-                            <Panel Width="64" Height="64">
+                            <Panel Width="80" Height="80">
                                 <c:Scallop Fill="{StaticResource AccentLine}" Depth="0.24" Lobes="{Binding Lobes}" Angle="{Binding Angle}" />
                                 <c:Scallop Margin="2" Fill="{StaticResource AccentContainer}" Depth="0.24" Lobes="{Binding Lobes}" Angle="{Binding Angle}" />
                                 <TextBlock Text="{Binding Glyph}" Classes="icon" FontSize="{StaticResource FontSizeSubhead}" Foreground="{StaticResource Accent}" HorizontalAlignment="Center"
@@ -226,8 +215,46 @@
     </UserControl.Resources>
     <UserControl.Styles>
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsStyles.axaml" />
+        <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/HomeStyles.axaml" />
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/LibraryLook.axaml" />
         <StyleInclude Source="avares://Hearthpulse.UI/Main/Pages/GraphitePages.axaml" />
+        <Style Selector="StackPanel.collectionStage">
+            <Setter Property="Margin" Value="40,4,40,8" />
+        </Style>
+        <Style Selector="Grid.home.homeNarrow StackPanel.collectionStage">
+            <Setter Property="Margin" Value="24,4,24,8" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall StackPanel.collectionStage">
+            <Setter Property="Margin" Value="16,4,16,8" />
+        </Style>
+        <!-- The stage's line of a tab with one number ("14 of 58 coins") -->
+        <Style Selector="TextBlock.ownedLine">
+            <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeSubhead}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <!-- The browser's cards: five across the page, two in the compact window -->
+        <Style Selector="c|CardGridPanel.cardGrid">
+            <Setter Property="ItemWidth" Value="188" />
+            <Setter Property="ItemHeight" Value="284" />
+        </Style>
+        <Style Selector="StackPanel.cardTile">
+            <Setter Property="Width" Value="172" />
+        </Style>
+        <Style Selector="Panel.cardArt">
+            <Setter Property="Height" Value="244" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall c|CardGridPanel.cardGrid">
+            <Setter Property="ItemWidth" Value="164" />
+            <Setter Property="ItemHeight" Value="248" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall StackPanel.cardTile">
+            <Setter Property="Width" Value="148" />
+        </Style>
+        <Style Selector="Grid.home.homeSmall Panel.cardArt">
+            <Setter Property="Height" Value="208" />
+        </Style>
         <!-- The set tiles: two columns, one in the compact layout ("fixed": MainView leaves the grid's columns to these styles) -->
         <Style Selector="UniformGrid.setGrid">
             <Setter Property="Columns" Value="2" />
@@ -235,10 +262,7 @@
         <Style Selector="m|MainView.compact UniformGrid.setGrid">
             <Setter Property="Columns" Value="1" />
         </Style>
-        <!-- A complete set: the best edge on its tile, the check in the accent and the percent in the positive colour -->
-        <Style Selector="Border.setTile.complete">
-            <Setter Property="BorderBrush" Value="{StaticResource BestEdge}" />
-        </Style>
+        <!-- A complete set: the check in the accent and the percent in the positive colour -->
         <Style Selector="TextBlock.setPercent">
             <Setter Property="Foreground" Value="{StaticResource StatText}" />
         </Style>
@@ -270,155 +294,179 @@
         </Style>
     </UserControl.Styles>
 
-    <ScrollViewer Classes="page" VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-            <c:PageBanner Name="Banner" Title="{i:Loc CollectionPage.Title}" Subtitle="{i:Loc Banner.Collection.Subtitle}" Margin="0,0,0,24" />
-
-            <!-- The tabs, then the set filter (on Expansions only: the cards have it among their filters); in the compact layout
-                 the filter wraps under them -->
-            <WrapPanel Margin="0,0,0,8">
-                <Border Classes="segmentBar" Margin="0,0,16,8">
-                    <WrapPanel>
-                        <RadioButton Name="TabCollectionCards" Classes="segment" Content="{i:Loc CollectionPage.Tab.Cards}" GroupName="CollectionTab"
-                                     IsChecked="{Binding CollectionTabCards}" ToolTip.Tip="{i:Loc CollectionPage.Tab.CardsTip}" />
-                        <RadioButton Name="TabSets" Classes="segment" Content="{i:Loc CollectionPage.Tab.Sets}" GroupName="CollectionTab"
-                                     IsChecked="{Binding CollectionTabSets}" ToolTip.Tip="{i:Loc CollectionPage.Tab.SetsTip}" />
-                        <RadioButton Name="TabSkins" Classes="segment" Content="{i:Loc CollectionPage.Tab.Skins}" GroupName="CollectionTab"
-                                     IsChecked="{Binding CollectionTabSkins}" ToolTip.Tip="{i:Loc CollectionPage.Tab.SkinsTip}" />
-                        <RadioButton Name="TabCoins" Classes="segment" Content="{i:Loc CollectionPage.Tab.Coins}" GroupName="CollectionTab"
-                                     IsChecked="{Binding CollectionTabCoins}" ToolTip.Tip="{i:Loc CollectionPage.Tab.CoinsTip}" />
-                        <RadioButton Name="TabBacks" Classes="segment" Content="{i:Loc CollectionPage.Tab.Backs}" GroupName="CollectionTab"
-                                     IsChecked="{Binding CollectionTabBacks}" ToolTip.Tip="{i:Loc CollectionPage.Tab.BacksTip}" />
+    <!-- The page lies under the view's top bar like Home: the stage's light reaches the top edge and scrolls away with it. -->
+    <Grid Name="Table" Classes="home" RowDefinitions="52,*" ClipToBounds="True">
+        <!-- Kept as a picture; the shift is on the holder (BattlegroundsPage.axaml says why) -->
+        <Panel Name="StageLightPicture" Grid.RowSpan="2" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Panel.CacheMode>
+                <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+            </Panel.CacheMode>
+            <Border Name="StageLight" Background="{StaticResource StageFill}" />
+        </Panel>
+        <ScrollViewer Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrolled">
+            <StackPanel>
+                <StackPanel SizeChanged="OnHeadSized">
+                    <!-- The tabs (the first one's text on the page's column, its plate 12 outside), then the set filter (on Expansions
+                         only: the cards have it among their filters) -->
+                    <WrapPanel Name="Choices" Classes="stageChoices">
+                        <Border Classes="segmentBar quiet" Margin="0,0,20,4">
+                            <WrapPanel>
+                                <RadioButton Name="TabCollectionCards" Classes="segment" Content="{i:Loc CollectionPage.Tab.Cards}" GroupName="CollectionTab"
+                                             IsChecked="{Binding CollectionTabCards}" ToolTip.Tip="{i:Loc CollectionPage.Tab.CardsTip}" />
+                                <RadioButton Name="TabSets" Classes="segment" Content="{i:Loc CollectionPage.Tab.Sets}" GroupName="CollectionTab"
+                                             IsChecked="{Binding CollectionTabSets}" ToolTip.Tip="{i:Loc CollectionPage.Tab.SetsTip}" />
+                                <RadioButton Name="TabSkins" Classes="segment" Content="{i:Loc CollectionPage.Tab.Skins}" GroupName="CollectionTab"
+                                             IsChecked="{Binding CollectionTabSkins}" ToolTip.Tip="{i:Loc CollectionPage.Tab.SkinsTip}" />
+                                <RadioButton Name="TabCoins" Classes="segment" Content="{i:Loc CollectionPage.Tab.Coins}" GroupName="CollectionTab"
+                                             IsChecked="{Binding CollectionTabCoins}" ToolTip.Tip="{i:Loc CollectionPage.Tab.CoinsTip}" />
+                                <RadioButton Name="TabBacks" Classes="segment" Content="{i:Loc CollectionPage.Tab.Backs}" GroupName="CollectionTab"
+                                             IsChecked="{Binding CollectionTabBacks}" ToolTip.Tip="{i:Loc CollectionPage.Tab.BacksTip}" />
+                            </WrapPanel>
+                        </Border>
+                        <Border Name="SetFilter" Classes="segmentBar quiet" Margin="0,0,0,4" ToolTip.Tip="{i:Loc CollectionPage.Filter.Tip}" IsVisible="{Binding CollectionFilterShown}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Standard}" GroupName="CollectionFilter" IsChecked="{Binding CollectionFilterStandard}" />
+                                <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Wild}" GroupName="CollectionFilter" IsChecked="{Binding CollectionFilterWild}"
+                                             ToolTip.Tip="{i:Loc CollectionPage.Filter.WildTip}" />
+                                <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.All}" GroupName="CollectionFilter" IsChecked="{Binding CollectionFilterAll}"
+                                             ToolTip.Tip="{i:Loc CollectionPage.Filter.AllTip}" />
+                            </StackPanel>
+                        </Border>
                     </WrapPanel>
-                </Border>
-                <Border Name="SetFilter" Classes="segmentBar" Margin="0,0,0,8" ToolTip.Tip="{i:Loc CollectionPage.Filter.Tip}" IsVisible="{Binding CollectionFilterShown}">
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Standard}" GroupName="CollectionFilter" IsChecked="{Binding CollectionFilterStandard}" />
-                        <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Wild}" GroupName="CollectionFilter" IsChecked="{Binding CollectionFilterWild}"
-                                     ToolTip.Tip="{i:Loc CollectionPage.Filter.WildTip}" />
-                        <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.All}" GroupName="CollectionFilter" IsChecked="{Binding CollectionFilterAll}"
-                                     ToolTip.Tip="{i:Loc CollectionPage.Filter.AllTip}" />
+
+                    <!-- What is owned of the tab, its bar, and where the numbers come from -->
+                    <StackPanel Name="CollectionStage" Classes="collectionStage">
+                        <StackPanel i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionCardsShown}">
+                            <ItemsControl ItemsSource="{Binding CollectionCardSum}" ItemTemplate="{StaticResource StatFigure}" ItemsPanel="{StaticResource FiguresPanel}" />
+                            <ProgressBar Classes="flat" Value="{Binding CollectionCardSumFraction, Mode=OneWay}" Margin="0,4,0,16" Opacity="{Binding CollectionArtOpacity}"
+                                         AutomationProperties.Name="{i:Loc CollectionPage.Cards.Sum.Owned}" IsVisible="{Binding CollectionCardSum.Count, Converter={StaticResource Truthy}}" />
+                        </StackPanel>
+                        <StackPanel i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionSetsShown}">
+                            <ItemsControl ItemsSource="{Binding CollectionSum}" ItemTemplate="{StaticResource StatFigure}" ItemsPanel="{StaticResource FiguresPanel}" />
+                            <ProgressBar Classes="flat" Value="{Binding CollectionSumFraction, Mode=OneWay}" Margin="0,4,0,16" Opacity="{Binding CollectionArtOpacity}"
+                                         AutomationProperties.Name="{i:Loc CollectionPage.Sum.Playable}" />
+                        </StackPanel>
+                        <TextBlock i:Motion.RevealOnShow="True" Text="{Binding CollectionSkinsOwned}" Classes="ownedLine" Margin="0,0,0,16" IsVisible="{Binding CollectionSkinsShown}" />
+                        <StackPanel i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionCoinsShown}">
+                            <TextBlock Text="{Binding CollectionCoinsOwned}" Classes="ownedLine" />
+                            <ProgressBar Classes="flat" Value="{Binding CollectionCoinsOwnedFraction, Mode=OneWay}" Margin="0,12,0,16" Opacity="{Binding CollectionArtOpacity}"
+                                         AutomationProperties.Name="{Binding CollectionCoinsOwned}" />
+                        </StackPanel>
+                        <StackPanel i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionBacksShown}">
+                            <TextBlock Text="{Binding CollectionBacksOwned}" Classes="ownedLine" />
+                            <ProgressBar Classes="flat" Value="{Binding CollectionBacksOwnedFraction, Mode=OneWay}" Margin="0,12,0,16" Opacity="{Binding CollectionArtOpacity}"
+                                         AutomationProperties.Name="{Binding CollectionBacksOwned}" />
+                        </StackPanel>
+
+                        <!-- The tab's data: read from the game when, or a saved copy with its mark -->
+                        <ContentControl Name="Status" Content="{Binding CollectionPageStatus}" ContentTemplate="{StaticResource LibraryStatusLine}" Focusable="False"
+                                        IsVisible="{Binding HasCollectionPageStatus}" />
+
+                        <!-- Nothing to show: one muted line beside the collection's small art -->
+                        <DockPanel IsVisible="{Binding HasCollectionPageEmpty}">
+                            <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-collection.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
+                            <ContentControl Name="Empty" Classes="emptyState" Tag="{Binding CollectionPageEmptyGlyph}" Content="{Binding CollectionPageEmpty}"
+                                            AutomationProperties.LiveSetting="Polite" IsVisible="{Binding HasCollectionPageEmpty}" />
+                        </DockPanel>
                     </StackPanel>
-                </Border>
-            </WrapPanel>
+                </StackPanel>
 
-            <!-- The tab's data: read from the game when, or a saved copy with its mark -->
-            <ContentControl Name="Status" Content="{Binding CollectionPageStatus}" ContentTemplate="{StaticResource LibraryStatusLine}" Focusable="False"
-                            IsVisible="{Binding HasCollectionPageStatus}" />
-
-            <!-- Nothing to show: one muted line beside the collection's small art -->
-            <DockPanel IsVisible="{Binding HasCollectionPageEmpty}">
-                <Image DockPanel.Dock="Left" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-collection.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality" Margin="0,0,12,0" />
-                <ContentControl Name="Empty" Classes="emptyState" Tag="{Binding CollectionPageEmptyGlyph}" Content="{Binding CollectionPageEmpty}"
-                                AutomationProperties.LiveSetting="Polite" IsVisible="{Binding HasCollectionPageEmpty}" />
-            </DockPanel>
-
-            <!-- ===== Cards: the filters, the selection's sum and its bar, the count, then the grid (built near the view only) ===== -->
-            <StackPanel Name="CardsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionCardsShown}">
-                <WrapPanel>
-                    <Border Classes="segmentBar" Margin="0,0,12,12" ToolTip.Tip="{i:Loc CollectionPage.Cards.Owned.Tip}">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton Name="CardsAll" Classes="segment" Content="{i:Loc CollectionPage.Cards.Owned.All}" GroupName="CollectionCardsOwned"
-                                         IsChecked="{Binding CollectionCardsAll}" />
-                            <RadioButton Name="CardsOwned" Classes="segment" Content="{i:Loc CollectionPage.Cards.Owned.In}" GroupName="CollectionCardsOwned"
-                                         IsChecked="{Binding CollectionCardsOwned}" />
-                            <RadioButton Name="CardsMissing" Classes="segment" Content="{i:Loc CollectionPage.Cards.Owned.Out}" GroupName="CollectionCardsOwned"
-                                         IsChecked="{Binding CollectionCardsMissing}" />
-                        </StackPanel>
-                    </Border>
-                    <Border Classes="segmentBar" Margin="0,0,12,12" ToolTip.Tip="{i:Loc CollectionPage.Cards.Format.Tip}">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Standard}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterStandard}"
-                                         AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.Standard}" />
-                            <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Wild}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterWild}"
-                                         AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.Wild}" ToolTip.Tip="{i:Loc CollectionPage.Filter.WildTip}" />
-                            <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.All}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterAll}"
-                                         AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.All}" ToolTip.Tip="{i:Loc CollectionPage.Filter.AllTip}" />
-                        </StackPanel>
-                    </Border>
-                    <TextBox Name="CardSearch" Classes="search" Width="260" Height="32" MinHeight="32" Padding="12,4" Margin="0,0,12,12" VerticalContentAlignment="Center"
-                             VerticalAlignment="Center" Text="{Binding CollectionCardSearch}" PlaceholderText="{i:Loc CollectionPage.Cards.Search}"
-                             ToolTip.Tip="{i:Loc CollectionPage.Cards.SearchTip}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Search}">
-                        <TextBox.InnerLeftContent>
-                            <TextBlock Text="&#xF0349;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Margin="8,0,0,0" VerticalAlignment="Center" />
-                        </TextBox.InnerLeftContent>
-                        <TextBox.InnerRightContent>
-                            <Button Classes="icon" Content="&#xF0156;" Width="26" Height="26" FontSize="{StaticResource FontSizeLead}" Focusable="False" Margin="0,0,4,0" VerticalAlignment="Center"
-                                    Click="OnClearCardSearch" ToolTip.Tip="{i:Loc CollectionPage.Cards.SearchClear}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.SearchClear}"
-                                    IsVisible="{Binding HasCollectionCardSearch}" />
-                        </TextBox.InnerRightContent>
-                    </TextBox>
-                </WrapPanel>
-                <WrapPanel>
-                    <ComboBox Name="CardClass" Width="180" MinHeight="32" Margin="0,0,12,12" VerticalAlignment="Center" ItemsSource="{Binding CollectionCardClasses}"
-                              SelectedIndex="{Binding CollectionCardClassIndex, Mode=TwoWay}" ItemTemplate="{StaticResource CollectionCardChoice}" MaxDropDownHeight="320"
-                              ToolTip.Tip="{i:Loc CollectionPage.Cards.Class}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Class}" />
-                    <ComboBox Name="CardSet" Width="260" MinHeight="32" Margin="0,0,12,12" VerticalAlignment="Center" ItemsSource="{Binding CollectionCardSets}"
-                              SelectedIndex="{Binding CollectionCardSetIndex, Mode=TwoWay}" ItemTemplate="{StaticResource CollectionCardChoice}" MaxDropDownHeight="320"
-                              ToolTip.Tip="{i:Loc CollectionPage.Cards.Set}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Set}" />
-                    <ComboBox Name="CardRarity" Width="180" MinHeight="32" Margin="0,0,12,12" VerticalAlignment="Center" ItemsSource="{Binding CollectionCardRarities}"
-                              SelectedIndex="{Binding CollectionCardRarityIndex, Mode=TwoWay}" ItemTemplate="{StaticResource CollectionCardChoice}" MaxDropDownHeight="320"
-                              ToolTip.Tip="{i:Loc CollectionPage.Cards.Rarity}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Rarity}" />
-                    <Border Classes="segmentBar" Margin="0,0,12,12" ToolTip.Tip="{i:Loc CollectionPage.Cards.Cost.Tip}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Cost}">
-                        <ItemsControl ItemsSource="{Binding CollectionCardCosts}" ItemsPanel="{StaticResource ChoiceWrap}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="m:MetaChoice">
-                                    <RadioButton Classes="segment" Content="{Binding Label}" GroupName="CollectionCardCost" IsChecked="{Binding Selected, Mode=OneWay}"
-                                                 Command="{Binding $parent[pg:CollectionPage].((m:MainViewModel)DataContext).SetCollectionCardCost}" CommandParameter="{Binding Key}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
+                <StackPanel Classes="homeBody">
+                    <!-- ===== Cards: the search and the filters, the count, then the grid (built near the view only) ===== -->
+                    <StackPanel Name="CardsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionCardsShown}">
+                        <WrapPanel>
+                            <TextBox Name="CardSearch" Classes="search" Width="260" Height="32" MinHeight="32" Padding="12,4" Margin="0,0,12,12" VerticalContentAlignment="Center"
+                                     VerticalAlignment="Center" Text="{Binding CollectionCardSearch}" PlaceholderText="{i:Loc CollectionPage.Cards.Search}"
+                                     ToolTip.Tip="{i:Loc CollectionPage.Cards.SearchTip}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Search}">
+                                <TextBox.InnerLeftContent>
+                                    <TextBlock Text="&#xF0349;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                </TextBox.InnerLeftContent>
+                                <TextBox.InnerRightContent>
+                                    <Button Classes="icon" Content="&#xF0156;" Width="26" Height="26" FontSize="{StaticResource FontSizeLead}" Focusable="False" Margin="0,0,4,0" VerticalAlignment="Center"
+                                            Click="OnClearCardSearch" ToolTip.Tip="{i:Loc CollectionPage.Cards.SearchClear}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.SearchClear}"
+                                            IsVisible="{Binding HasCollectionCardSearch}" />
+                                </TextBox.InnerRightContent>
+                            </TextBox>
+                            <Border Classes="segmentBar quiet" Margin="0,0,20,12" ToolTip.Tip="{i:Loc CollectionPage.Cards.Owned.Tip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Name="CardsAll" Classes="segment" Content="{i:Loc CollectionPage.Cards.Owned.All}" GroupName="CollectionCardsOwned"
+                                                 IsChecked="{Binding CollectionCardsAll}" />
+                                    <RadioButton Name="CardsOwned" Classes="segment" Content="{i:Loc CollectionPage.Cards.Owned.In}" GroupName="CollectionCardsOwned"
+                                                 IsChecked="{Binding CollectionCardsOwned}" />
+                                    <RadioButton Name="CardsMissing" Classes="segment" Content="{i:Loc CollectionPage.Cards.Owned.Out}" GroupName="CollectionCardsOwned"
+                                                 IsChecked="{Binding CollectionCardsMissing}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="segmentBar quiet" Margin="0,0,0,12" ToolTip.Tip="{i:Loc CollectionPage.Cards.Format.Tip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Standard}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterStandard}"
+                                                 AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.Standard}" />
+                                    <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.Wild}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterWild}"
+                                                 AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.Wild}" ToolTip.Tip="{i:Loc CollectionPage.Filter.WildTip}" />
+                                    <RadioButton Classes="segment" Content="{i:Loc CollectionPage.Filter.All}" GroupName="CollectionCardsFormat" IsChecked="{Binding CollectionFilterAll}"
+                                                 AutomationProperties.Name="{i:Loc CollectionPage.Cards.Format.All}" ToolTip.Tip="{i:Loc CollectionPage.Filter.AllTip}" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                        <WrapPanel>
+                            <ComboBox Name="CardClass" Width="180" MinHeight="32" Margin="0,0,12,12" VerticalAlignment="Center" ItemsSource="{Binding CollectionCardClasses}"
+                                      SelectedIndex="{Binding CollectionCardClassIndex, Mode=TwoWay}" ItemTemplate="{StaticResource CollectionCardChoice}" MaxDropDownHeight="320"
+                                      ToolTip.Tip="{i:Loc CollectionPage.Cards.Class}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Class}" />
+                            <ComboBox Name="CardSet" Width="260" MinHeight="32" Margin="0,0,12,12" VerticalAlignment="Center" ItemsSource="{Binding CollectionCardSets}"
+                                      SelectedIndex="{Binding CollectionCardSetIndex, Mode=TwoWay}" ItemTemplate="{StaticResource CollectionCardChoice}" MaxDropDownHeight="320"
+                                      ToolTip.Tip="{i:Loc CollectionPage.Cards.Set}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Set}" />
+                            <ComboBox Name="CardRarity" Width="180" MinHeight="32" Margin="0,0,12,12" VerticalAlignment="Center" ItemsSource="{Binding CollectionCardRarities}"
+                                      SelectedIndex="{Binding CollectionCardRarityIndex, Mode=TwoWay}" ItemTemplate="{StaticResource CollectionCardChoice}" MaxDropDownHeight="320"
+                                      ToolTip.Tip="{i:Loc CollectionPage.Cards.Rarity}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Rarity}" />
+                            <Border Classes="segmentBar quiet" Margin="0,0,12,12" ToolTip.Tip="{i:Loc CollectionPage.Cards.Cost.Tip}" AutomationProperties.Name="{i:Loc CollectionPage.Cards.Cost}">
+                                <ItemsControl ItemsSource="{Binding CollectionCardCosts}" ItemsPanel="{StaticResource ChoiceWrap}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="m:MetaChoice">
+                                            <RadioButton Classes="segment" Content="{Binding Label}" GroupName="CollectionCardCost" IsChecked="{Binding Selected, Mode=OneWay}"
+                                                         Command="{Binding $parent[pg:CollectionPage].((m:MainViewModel)DataContext).SetCollectionCardCost}" CommandParameter="{Binding Key}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                            <Button Name="CardsReset" Classes="ghost" Content="{i:Loc CollectionPage.Cards.Reset}" Command="{Binding ResetCollectionCards}" Margin="0,0,0,12" Padding="16,6"
+                                    VerticalAlignment="Center" IsVisible="{Binding CollectionCardsFiltered}" />
+                        </WrapPanel>
+                        <TextBlock Name="CardCount" Text="{Binding CollectionCardCount}" Classes="caption" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"
+                                   IsVisible="{Binding CollectionCardCount, Converter={StaticResource Truthy}}" />
+                        <ContentControl Name="CardsNone" Classes="emptyState" Tag="&#xF0232;" Content="{Binding CollectionCardsNone}" AutomationProperties.LiveSetting="Polite"
+                                        IsVisible="{Binding HasCollectionCardsNone}" />
+                        <ItemsControl Name="CardGrid" ItemsSource="{Binding CollectionCardItems}" ItemTemplate="{StaticResource CollectionCardTile}" Margin="-8,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <c:CardGridPanel Classes="cardGrid" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
                         </ItemsControl>
-                    </Border>
-                    <Button Name="CardsReset" Classes="ghost" Content="{i:Loc CollectionPage.Cards.Reset}" Command="{Binding ResetCollectionCards}" Margin="0,0,0,12" Padding="16,6"
-                            VerticalAlignment="Center" IsVisible="{Binding CollectionCardsFiltered}" />
-                </WrapPanel>
-                <ItemsControl ItemsSource="{Binding CollectionCardSum}" ItemTemplate="{StaticResource CollectionSumTile}" ItemsPanel="{StaticResource StatsKpiPanel}"
-                              Margin="0,4,1,1" />
-                <ProgressBar Classes="flat" Value="{Binding CollectionCardSumFraction, Mode=OneWay}" Margin="0,-1,0,16" Opacity="{Binding CollectionArtOpacity}"
-                             AutomationProperties.Name="{i:Loc CollectionPage.Cards.Sum.Owned}" IsVisible="{Binding CollectionCardSum.Count, Converter={StaticResource Truthy}}" />
-                <TextBlock Name="CardCount" Text="{Binding CollectionCardCount}" Classes="caption" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"
-                           IsVisible="{Binding CollectionCardCount, Converter={StaticResource Truthy}}" />
-                <ContentControl Name="CardsNone" Classes="emptyState" Tag="&#xF0232;" Content="{Binding CollectionCardsNone}" AutomationProperties.LiveSetting="Polite"
-                                IsVisible="{Binding HasCollectionCardsNone}" />
-                <ItemsControl Name="CardGrid" ItemsSource="{Binding CollectionCardItems}" ItemTemplate="{StaticResource CollectionCardTile}" Margin="-8,0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <c:CardGridPanel ItemWidth="164" ItemHeight="248" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-            </StackPanel>
+                    </StackPanel>
 
-            <!-- ===== Expansions: the filter's sum, its bar along the strip's lower line, then a tile per set (newest first) ===== -->
-            <StackPanel Name="SetsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionSetsShown}">
-                <ItemsControl ItemsSource="{Binding CollectionSum}" ItemTemplate="{StaticResource CollectionSumTile}" ItemsPanel="{StaticResource StatsKpiPanel}"
-                              Margin="0,0,1,1" />
-                <ProgressBar Classes="flat" Value="{Binding CollectionSumFraction, Mode=OneWay}" Margin="0,-1,0,24" Opacity="{Binding CollectionArtOpacity}"
-                             AutomationProperties.Name="{i:Loc CollectionPage.Sum.Playable}" />
-                <ItemsControl ItemsSource="{Binding CollectionSets}" ItemTemplate="{StaticResource CollectionSetTile}" Margin="0,0,-12,0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Classes="fixed setGrid" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-            </StackPanel>
+                    <!-- ===== Expansions: the newest first ===== -->
+                    <StackPanel Name="SetsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionSetsShown}">
+                        <ItemsControl ItemsSource="{Binding CollectionSets}" ItemTemplate="{StaticResource CollectionSetTile}" Margin="0,0,-40,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Classes="fixed setGrid" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
 
-            <!-- ===== Hero skins: the classes as chips, the owned count, one class's skins ===== -->
-            <StackPanel Name="SkinsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionSkinsShown}">
-                <Border Classes="segmentBar" HorizontalAlignment="Left">
-                    <ItemsControl ItemsSource="{Binding CollectionSkinClasses}" ItemsPanel="{StaticResource ChoiceWrap}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="m:MetaChoice">
-                                <RadioButton Classes="segment" Content="{Binding Label}" GroupName="CollectionSkinClass" IsChecked="{Binding Selected, Mode=OneWay}"
-                                             Command="{Binding $parent[pg:CollectionPage].((m:MainViewModel)DataContext).SetCollectionSkinClass}" CommandParameter="{Binding Key}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Border>
-                <TextBlock Text="{Binding CollectionSkinsOwned}" Classes="caption" Margin="0,8,0,16" />
-                <Border Classes="card">
-                    <StackPanel>
+                    <!-- ===== Hero skins: the classes, one class's skins ===== -->
+                    <StackPanel Name="SkinsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionSkinsShown}">
+                        <Border Classes="segmentBar quiet" HorizontalAlignment="Left" Margin="-12,0,0,20">
+                            <ItemsControl ItemsSource="{Binding CollectionSkinClasses}" ItemsPanel="{StaticResource ChoiceWrap}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:MetaChoice">
+                                        <RadioButton Classes="segment" Content="{Binding Label}" GroupName="CollectionSkinClass" IsChecked="{Binding Selected, Mode=OneWay}"
+                                                     Command="{Binding $parent[pg:CollectionPage].((m:MainViewModel)DataContext).SetCollectionSkinClass}" CommandParameter="{Binding Key}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
                         <ContentControl Content="{Binding CollectionSkinGroup}" ContentTemplate="{StaticResource CollectionGroupHead}" Focusable="False" />
                         <ItemsControl ItemsSource="{Binding CollectionSkins}" ItemTemplate="{StaticResource CollectionSkinTile}">
                             <ItemsControl.ItemsPanel>
@@ -428,42 +476,30 @@
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>
                     </StackPanel>
-                </Border>
-            </StackPanel>
 
-            <!-- ===== Coins: the owned count and its bar, every coin in one card ===== -->
-            <StackPanel Name="CoinsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionCoinsShown}">
-                <TextBlock Text="{Binding CollectionCoinsOwned}" Classes="caption" />
-                <ProgressBar Classes="flat" Value="{Binding CollectionCoinsOwnedFraction, Mode=OneWay}" Margin="0,8,0,16" Opacity="{Binding CollectionArtOpacity}"
-                             AutomationProperties.Name="{Binding CollectionCoinsOwned}" />
-                <Border Classes="card">
-                    <ItemsControl ItemsSource="{Binding CollectionCoins}" ItemTemplate="{StaticResource CollectionCoinTile}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </Border>
-            </StackPanel>
+                    <!-- ===== Coins ===== -->
+                    <StackPanel Name="CoinsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionCoinsShown}">
+                        <ItemsControl ItemsSource="{Binding CollectionCoins}" ItemTemplate="{StaticResource CollectionCoinTile}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
 
-            <!-- ===== Card backs: the owned count and its bar, the groups as chips, one group's backs ===== -->
-            <StackPanel Name="BacksView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionBacksShown}">
-                <TextBlock Text="{Binding CollectionBacksOwned}" Classes="caption" />
-                <ProgressBar Classes="flat" Value="{Binding CollectionBacksOwnedFraction, Mode=OneWay}" Margin="0,8,0,16" Opacity="{Binding CollectionArtOpacity}"
-                             AutomationProperties.Name="{Binding CollectionBacksOwned}" />
-                <Border Classes="segmentBar" HorizontalAlignment="Left" Margin="0,0,0,16">
-                    <ItemsControl ItemsSource="{Binding CollectionBackGroups}" ItemsPanel="{StaticResource ChoiceWrap}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="m:MetaChoice">
-                                <RadioButton Classes="segment" Content="{Binding Label}" GroupName="CollectionBackGroup" IsChecked="{Binding Selected, Mode=OneWay}"
-                                             Command="{Binding $parent[pg:CollectionPage].((m:MainViewModel)DataContext).SetCollectionBackGroup}" CommandParameter="{Binding Key}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Border>
-                <Border Classes="card">
-                    <StackPanel>
+                    <!-- ===== Card backs: the groups, one group's backs ===== -->
+                    <StackPanel Name="BacksView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionBacksShown}">
+                        <Border Classes="segmentBar quiet" HorizontalAlignment="Left" Margin="-12,0,0,20">
+                            <ItemsControl ItemsSource="{Binding CollectionBackGroups}" ItemsPanel="{StaticResource ChoiceWrap}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:MetaChoice">
+                                        <RadioButton Classes="segment" Content="{Binding Label}" GroupName="CollectionBackGroup" IsChecked="{Binding Selected, Mode=OneWay}"
+                                                     Command="{Binding $parent[pg:CollectionPage].((m:MainViewModel)DataContext).SetCollectionBackGroup}" CommandParameter="{Binding Key}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
                         <ContentControl Content="{Binding CollectionBackGroup}" ContentTemplate="{StaticResource CollectionGroupHead}" Focusable="False" />
                         <ItemsControl ItemsSource="{Binding CollectionBacks}" ItemTemplate="{StaticResource CollectionBackTile}">
                             <ItemsControl.ItemsPanel>
@@ -473,8 +509,8 @@
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>
                     </StackPanel>
-                </Border>
+                </StackPanel>
             </StackPanel>
-        </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

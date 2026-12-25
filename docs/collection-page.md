@@ -10,6 +10,10 @@ Data: the collection read from the game client (`docs/collection.md`, `GameSessi
 coins (`GameSession.Cosmetics`, `docs/collection-cosmetics.md`), both kept only on this machine. The page sends nothing
 about them anywhere; the card browser downloads only public card data (names of the other language, card renders).
 
+The page is laid out as Home is ([home-table.md](home-table.md)), on its own light: the tabs, then what is owned of the
+shown tab as large figures with one thin bar, then the status line; below the light the tab's search, filters and content
+with no frames round them (`CollectionStage`, `CollectionBody` in WPF).
+
 ## Tabs
 
 | Tab | Source | What it shows |
@@ -18,7 +22,7 @@ about them anywhere; the card browser downloads only public card data (names of 
 | Expansions (`Sets`) | collection + card data | The filter's sum (playable %, unique, dust to complete; golden once verified), a wide bar, then one tile per set, newest first: name (`CardSets.DisplayName`), percent of the playable copies (rounded down: 100 % only for a complete set), its bar, "Playable x/y", "Unique x/y", the dust line ("N dust to complete" with the "estimate" mark when the game hands out some missing cards; "Set complete"; "Only cards you can't craft are left"), "N copies can't be crafted", and Common/Rare/Epic/Legendary with name, colour, bar and "x/y" (FREE cards count in the sums, without a cell). Filter: Standard (default), Wild (Standard + Wild), All (Classic too); the group's name shows on a tile only under Wild and All. |
 | Hero skins (`Skins`) | collection + card data | Chips "Class · owned/all" in the game's order (Death Knight first), "Owned: x of y" over all classes, then one class at a time: its hero's portrait, name, "x of y", bar, and its skins (owned first, then by name), each with its art by the card data's id (never an id from the collection; the full card on hover) and "Not owned" under a missing one. |
 | Coins (`Coins`) | cosmetics + card data | "Owned: x of y" with a bar and every coin: favourites, the other owned, the rest. Art comes from the coin's card (`CardDb.Get(CardDbfId)`); its name only where it tells the coin apart (most coin cards are named just "The Coin"), else the client's name of the cosmetic; without that card the client's name and a placeholder circle. |
-| Card backs (`Backs`) | cosmetics | "Owned: x of y" with a bar, chips by `CardBackCategory` in its order (None and unknown numbers together as "Other", last; empty groups left out), one group at a time. A back has no art in any open source: the tile is a double frame over the theme's motif with a medallion (64 px, a gold edge of its own shape) whose lobes (9, 4, 12, 6, 5, 8 by id mod 6) and turn (id mod 8 × 11.25°) come from its id, the motif behind it turned four times as far, and the group's glyph; the lock or heart badge stays at full strength over a dimmed frame; name and description in the tip and the accessible name. |
+| Card backs (`Backs`) | cosmetics | "Owned: x of y" with a bar, chips by `CardBackCategory` in its order (None and unknown numbers together as "Other", last; empty groups left out), one group at a time. A back has no art in any open source: the tile is a double frame over the theme's motif with a medallion (80 px, a gold edge of its own shape) whose lobes (9, 4, 12, 6, 5, 8 by id mod 6) and turn (id mod 8 × 11.25°) come from its id, the motif behind it turned four times as far, and the group's glyph; the lock or heart badge stays at full strength over a dimmed frame; name and description in the tip and the accessible name. |
 
 A missing tile shows its art at 40 % with a lock badge and says "Not owned" in words; a favourite has a heart badge and
 "Favourite" in the tip and the accessible name. Names from the client (card backs, coins without a card) show in the
@@ -40,7 +44,7 @@ and the hidden old Core printings are left out as on the sets tab; the printings
 (`CardDb.Printings`, `countAsCopyOfDbfId`) count together, as a deck counts them (`DeckCost`), each printing still shown
 as a card of its own set. Order: class in the game's order (Death Knight first), neutral last, then cost, then name.
 
-- Tile: the card render (`CardRender`, the loader used as it is) over a plain tile with the card's name until it loads,
+- Tile: the card render 172 x 244 (148 x 208 in the compact window; `CardRender`, the loader used as it is) over a plain tile with the card's name until it loads,
   and under it a pill "×1" / "×2": the copies a deck can use, any finish (a legendary at most ×1). A card not owned has
   no pill and is drawn at 40 % (`NotOwnedOpacity`), times the saved-data dim. The tooltip and the large card on hover
   are the other pages' (`CardPreview`): "2 of 2 owned", or "Not owned · craft for 400 dust" / "· can't be crafted".
@@ -58,7 +62,7 @@ as a card of its own set. Order: class in the game's order (Death Knight first),
   the filters, which stay usable.
 - Without a collection the tab says where the cards come from: `Cards.Empty.None` (start Hearthstone while Hearthpulse
   runs and open the Collection) or, with Hearthstone running, `Cards.Empty.NotRead`; the other states are the page's.
-- The grid (`CardGridPanel`, one per UI) has as many columns as 164 px fit and keeps the height of every row, so the page
+- The grid (`CardGridPanel`, one per UI) has as many columns as 188 px fit (five at 1260, four at 1040; 164 in the compact window) and keeps the height of every row, so the page
   scrolls as with the whole grid; it builds the rows in sight and one more each side in the layout pass, a screen more
   each side in 12 ms slices at background priority, and lets go of the cells more than two screens away. A cell asks for
   its render only after 120 ms on screen (`CardGridPanel.Card`), so a fast scroll through thousands of cards downloads

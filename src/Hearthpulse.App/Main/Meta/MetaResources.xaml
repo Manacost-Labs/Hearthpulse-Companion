@@ -42,12 +42,14 @@
         </Setter>
     </Style>
 
-    <!-- The theme's Segment with the same look and motion in two visuals instead of seven: one plate draws the chosen
+    <!-- The theme's QuietSegment with the same look and motion in two visuals instead of seven: one plate draws the chosen
          plate, the hover tint and the padding (Controls/SegmentPlate), and the label is a text of its own. For
          bars of many choices built from data (the Collection page's filters). The label must be a text. -->
     <Style x:Key="MetaSegment" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
+        <Setter Property="Background" Value="{StaticResource Surface3}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
@@ -58,7 +60,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <c:SegmentPlate x:Name="Plate" Padding="12,4" Background="Transparent" SnapsToDevicePixels="True"
-                                    HoverBrush="{StaticResource Hover}" PlateBrush="{StaticResource PrimaryFill}">
+                                    HoverBrush="{StaticResource Hover}" PlateBrush="{TemplateBinding Background}">
                         <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </c:SegmentPlate>
                     <ControlTemplate.Triggers>
@@ -97,7 +99,7 @@
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
-                            <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
+                            <Setter Property="Foreground" Value="{StaticResource Text}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

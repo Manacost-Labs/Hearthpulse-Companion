@@ -22,6 +22,10 @@
                             <TextBlock Text="{Binding Subtitle}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" IsVisible="{Binding HasSubtitle}" />
                         </StackPanel>
                         <Panel Classes="homeTable deckTable brawlCards">
+                            <!-- Kept as a picture, like the portraits: the art was scaled down again in every scrolled frame -->
+                            <Panel.CacheMode>
+                                <BitmapCache RenderAtScale="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).InterfaceScale, FallbackValue=1}" />
+                            </Panel.CacheMode>
                             <c:CardStrip Classes="homeCards" Cards="{Binding Cards}" AutomationProperties.Name="{Binding CardsTitle}" IsVisible="{Binding HasCards}" />
                         </Panel>
                         <Button Grid.Column="4" Classes="ghost copyDeckButton" Padding="12,8" Margin="16,0,0,0" VerticalAlignment="Center" Click="OnCopyDeck"

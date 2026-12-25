@@ -36,7 +36,12 @@
             </Panel>
             <DockPanel Margin="0,8,0,24" IsVisible="{Binding Game.Table.HasCards, FallbackValue=False}">
                 <TextBlock DockPanel.Dock="Right" Text="{Binding Game.Table.More}" Classes="h2" Foreground="{StaticResource Muted}" Margin="16,0,0,0" VerticalAlignment="Center" />
-                <c:CardStrip Classes="stageCards" Cards="{Binding Game.Table.Cards}" AutomationProperties.Name="{Binding Game.TableTitle}" AutomationProperties.HelpText="{Binding Game.Table.Spoken}" />
+                <Panel>
+                    <Panel.CacheMode>
+                        <BitmapCache RenderAtScale="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).InterfaceScale, FallbackValue=1}" />
+                    </Panel.CacheMode>
+                    <c:CardStrip Classes="stageCards" Cards="{Binding Game.Table.Cards}" AutomationProperties.Name="{Binding Game.TableTitle}" AutomationProperties.HelpText="{Binding Game.Table.Spoken}" />
+                </Panel>
             </DockPanel>
             <TextBlock Name="StageNoTable" Text="{Binding Game.Table.Missing}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,16,0,32"
                        IsVisible="{Binding Game.Table.Missing, Converter={StaticResource Truthy}, FallbackValue=False}" />

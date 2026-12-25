@@ -62,7 +62,13 @@
          (ItemsControl.classCells, UniformGrid.classCells: StatsStyles.axaml) -->
     <DataTemplate x:Key="ClassCell" x:DataType="m:StatGroupRow">
         <Grid MinHeight="64" Margin="0,0,40,0" ColumnDefinitions="56,*,Auto">
-            <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource Surface4}" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Center" i:CardArt.Portrait="{Binding CardId}" />
+            <!-- Kept as a picture, like the heroes of Battlegrounds -->
+            <Panel HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Panel.CacheMode>
+                    <BitmapCache RenderAtScale="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).InterfaceScale, FallbackValue=1}" />
+                </Panel.CacheMode>
+                <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource Surface4}" ClipToBounds="True" i:CardArt.Portrait="{Binding CardId}" />
+            </Panel>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding Games}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />

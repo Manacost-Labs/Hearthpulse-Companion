@@ -216,6 +216,10 @@
                                     </Button>
                                 </StackPanel>
                                 <Panel Classes="homeTable deckTable">
+                                    <!-- Kept as a picture: the art was scaled down again in every scrolled frame -->
+                                    <Panel.CacheMode>
+                                        <BitmapCache RenderAtScale="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).InterfaceScale, FallbackValue=1}" />
+                                    </Panel.CacheMode>
                                     <c:CardStrip Classes="homeCards" Cards="{Binding Table.Cards}" AutomationProperties.Name="{Binding CardsTitle}" AutomationProperties.HelpText="{Binding Table.Spoken}"
                                                  IsVisible="{Binding Table.HasCards}" />
                                     <TextBlock Text="{Binding Table.Missing}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Table.Missing, Converter={StaticResource Truthy}}" />

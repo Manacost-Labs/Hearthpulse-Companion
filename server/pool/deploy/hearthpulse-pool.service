@@ -31,7 +31,8 @@ TasksMax=48
 CPUQuota=150%
 LimitNOFILE=1024
 # A checkpoint writes accumulated results to pool.sqlite. The daily intake cap applies separately.
-LimitFSIZE=2G
+# pool.sqlite takes about half of the archive budget (POOL_ARCHIVE_BYTES, 4 GiB on 151 since 2026-12-25).
+LimitFSIZE=5G
 StandardOutput=journal
 StandardError=journal
 

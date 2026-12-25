@@ -51,6 +51,17 @@ public abstract partial class HoverStrip : Control
 
     protected abstract string Caption(int index);
 
+    /// <summary>The item has a card, or words alone, to open beside it.</summary>
+    protected virtual bool HasCard(int index) => CardIdOf(index).Length > 0;
+
+    /// <summary>Opens what the item stands for; false when that is the row's (its button).</summary>
+    protected virtual bool Open(int index) => false;
+
+    /// <summary>What lies under the items, drawn with the page.</summary>
+    protected virtual void DrawUnder(DrawingContext context)
+    {
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var layout = Layout;
@@ -74,6 +85,7 @@ public abstract partial class HoverStrip : Control
 
         // The whole row takes the pointer, not only what is painted.
         context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+        DrawUnder(context);
         if (!_shown)
         {
             // Home brings a dozen rows at once, 10-20 ms each to draw for the first time: the page comes first, then row by row.
@@ -117,7 +129,7 @@ public abstract partial class HoverStrip : Control
             return;
         }
 
-        if (index < 0 || CardIdOf(index) is not { Length: > 0 } cardId)
+        if (index < 0 || !HasCard(index))
         {
             if (_spot is not null)
             {
@@ -138,7 +150,7 @@ public abstract partial class HoverStrip : Control
         PlaceSpot(Bounds.Width);
         CardPreview.SetBattlegrounds(_spot, Battlegrounds);
         CardPreview.SetCaption(_spot, Caption(index));
-        CardPreview.SetCardId(_spot, cardId);
+        CardPreview.SetCardId(_spot, CardIdOf(index));
         host.Show(_spot);
     }
 

@@ -30,7 +30,7 @@
         <Border Name="StageLight" Grid.RowSpan="2" VerticalAlignment="Top" Background="{StaticResource StageFill}" IsHitTestVisible="False" />
         <ScrollViewer Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrolled">
             <StackPanel>
-                <hm:BoardStage Name="Stage" SizeChanged="OnStageSized" />
+                <hm:BoardStage Name="Stage" DataContext="{Binding HomeBoard}" SizeChanged="OnStageSized" />
                 <StackPanel Name="Body" Classes="homeBody">
                     <Border Name="SetupBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusLarge}" Padding="17,13" Margin="0,24,0,0"
                             IsVisible="{Binding SetupWarning, Converter={StaticResource Truthy}}">

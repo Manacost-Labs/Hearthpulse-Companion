@@ -33,8 +33,7 @@ public partial class App
 
             _main.ShowPage("Battlegrounds");
             await Task.Delay(2500);
-            _main.UpdateLayout();
-            SaveFull(_main.PageBattlegrounds.BgStats, Path.Combine(folder, "main-nomemory-battlegrounds-full.png"));
+            SaveBattlegrounds(folder, "main-nomemory-battlegrounds-full.png");
 
             _main.ShowPage("Standard");
             await Task.Delay(2500);

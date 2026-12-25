@@ -71,17 +71,6 @@
         </Border>
     </DataTemplate>
 
-    <!-- A final place in "Where you finish": place, a bar against the most common place (green in the top), share -->
-    <DataTemplate x:Key="BgPlaceRowTemplate" x:DataType="m:BgPlaceRow">
-        <!-- A place nobody finished on keeps its empty track and says "—" in Muted instead of "0 %" -->
-        <Grid ColumnDefinitions="44,*,52" Margin="0,0,0,8" Background="Transparent" ToolTip.Tip="{Binding Tip}">
-            <TextBlock Text="{Binding Place}" FontWeight="SemiBold" VerticalAlignment="Center" Classes.placeEmpty="{Binding Empty}" />
-            <ProgressBar Grid.Column="1" Classes="shareBar" Classes.top="{Binding Top}" Value="{Binding Fraction, Mode=OneWay}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Text="{Binding Share}" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding !Empty}" />
-            <TextBlock Grid.Column="2" Text="—" Foreground="{StaticResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding Empty}" />
-        </Grid>
-    </DataTemplate>
-
     <!-- "vs Global": arrow and difference, green when it favours you -->
     <DataTemplate x:Key="VsGlobalTemplate" x:DataType="m:VsGlobal">
         <StackPanel Orientation="Horizontal" IsVisible="{Binding Shown}" ToolTip.Tip="{i:Loc Stats.VsGlobalTip}">
@@ -89,7 +78,7 @@
                        Foreground="{Binding Sign, Converter={StaticResource SignBrush}}" />
             <TextBlock Text="{Binding Text}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center"
                        Foreground="{Binding Sign, Converter={StaticResource SignBrush}}" />
-            <TextBlock Classes="vsSuffix" Text="{i:Loc Stats.VsGlobal}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+            <TextBlock Text="{i:Loc Stats.VsGlobal}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 

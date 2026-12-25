@@ -233,34 +233,6 @@
         </Setter>
     </Style>
 
-    <!-- A final place in "Where you finish": place, a bar against the most common place (green in the top), share -->
-    <DataTemplate x:Key="BgPlaceRowTemplate" DataType="{x:Type m:BgPlaceRow}">
-        <!-- A place nobody finished on keeps its empty track and says "—" in Muted instead of "0 %" -->
-        <Grid Margin="0,0,0,8" Background="Transparent" ToolTip="{Binding Tip}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="44" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="52" />
-            </Grid.ColumnDefinitions>
-            <TextBlock x:Name="Place" Text="{Binding Place}" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <ProgressBar x:Name="Bar" Grid.Column="1" Style="{StaticResource ShareBar}" Value="{Binding Fraction, Mode=OneWay}" Foreground="{StaticResource Negative}"
-                         Opacity="0.75" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Text="{Binding Share}" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"
-                       Visibility="{Binding Empty, Converter={StaticResource Vis}, ConverterParameter=!}" />
-            <TextBlock Grid.Column="2" Text="—" Foreground="{StaticResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                       Visibility="{Binding Empty, Converter={StaticResource Vis}}" />
-        </Grid>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Empty}" Value="True">
-                <Setter TargetName="Place" Property="Foreground" Value="{StaticResource Muted}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Top}" Value="True">
-                <Setter TargetName="Bar" Property="Foreground" Value="{StaticResource Positive}" />
-                <Setter TargetName="Bar" Property="Opacity" Value="1" />
-            </DataTrigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
-
     <!-- "vs Global": arrow and difference, green when it favours you -->
     <DataTemplate x:Key="VsGlobalTemplate" DataType="{x:Type m:VsGlobal}">
         <StackPanel Orientation="Horizontal" Visibility="{Binding Shown, Converter={StaticResource Vis}}" ToolTip="{i:Loc Stats.VsGlobalTip}">

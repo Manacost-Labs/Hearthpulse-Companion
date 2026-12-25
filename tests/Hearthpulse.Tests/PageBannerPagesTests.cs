@@ -6,10 +6,10 @@ namespace Hearthpulse.Tests;
 
 /// <summary>
 /// The main window's pages open with their banner in both UIs (TASK-2026-12-05-main-window-banner, AC1, AC4, AC5), read
-/// from the markup: on every page but Home, which opens with its stage, and History, which opens with its filters (eight trees: Standard and Wild share one), one <c>PageBanner</c> comes
-/// first, with its subtitle in both languages, and the old title with its gold rule is gone; the headline tiles of
-/// Battlegrounds, Standard / Wild and Arena stand right under the banner in <c>BannerOverlap</c>, shown with My stats or
-/// with tiles to show. How the banner and the tiles lay out is checked headless in <see cref="MainCompactLayoutTests"/>.
+/// from the markup: on every page but Home, Battlegrounds and History, which open with their stage or filters (seven
+/// trees: Standard and Wild share one), one <c>PageBanner</c> comes first, with its subtitle in both languages, and the
+/// old title with its gold rule is gone; the headline tiles of Standard / Wild and Arena stand right under the banner in
+/// <c>BannerOverlap</c>, shown with My stats or with tiles to show. How the banner and the tiles lay out is checked headless in <see cref="MainCompactLayoutTests"/>.
 /// </summary>
 public sealed class PageBannerPagesTests
 {
@@ -23,8 +23,8 @@ public sealed class PageBannerPagesTests
     {
         var folder = wpf ? "src/Hearthpulse.App/Main/Pages" : "src/Hearthpulse.UI/Main/Pages";
         var controls = wpf
-            ? new[] { "BattlegroundsPage", "ConstructedPageView", "CollectionPage", "AchievementsPage", "WrappedPage", "SettingsPage" }
-            : ["BattlegroundsPage", "ConstructedPageView", "CollectionPage", "AchievementsPage", "WrappedPage"];
+            ? new[] { "ConstructedPageView", "CollectionPage", "AchievementsPage", "WrappedPage", "SettingsPage" }
+            : ["ConstructedPageView", "CollectionPage", "AchievementsPage", "WrappedPage"];
         foreach (var control in controls)
         {
             yield return (control, Load($"{folder}/{control}.{(wpf ? "xaml" : "axaml")}"));
@@ -45,7 +45,7 @@ public sealed class PageBannerPagesTests
     public void Every_page_opens_with_one_banner_and_no_old_title(bool wpf)
     {
         var pages = Pages(wpf).ToList();
-        Assert.Equal(8, pages.Count);
+        Assert.Equal(7, pages.Count);
         var subtitles = new[] { "en", "ru" }.Select(Strings).ToList();
         foreach (var (page, root) in pages)
         {
@@ -88,13 +88,11 @@ public sealed class PageBannerPagesTests
 
     /// <summary>
     /// The headline tiles: in a grid of two Auto rows the banner first, then the tiles in BannerOverlap (row 1). On
-    /// Battlegrounds, Standard and Wild (own stats only) they are always there; on Arena when there are tiles.
+    /// Standard and Wild (own stats only) they are always there; on Arena when there are tiles.
     /// </summary>
     [Theory]
-    [InlineData(true, "BattlegroundsPage", "BgStatTiles", null)]
     [InlineData(true, "ConstructedPageView", "CtStatTiles", null)]
     [InlineData(true, "ArenaPageContent", "ArenaStatTiles", "{Binding ArenaStatTiles, Converter={StaticResource Vis}}")]
-    [InlineData(false, "BattlegroundsPage", "BgStatTiles", null)]
     [InlineData(false, "ConstructedPageView", "CtStatTiles", null)]
     [InlineData(false, "PageArena", "ArenaStatTiles", "{Binding ArenaStatTiles, Converter={StaticResource Truthy}}")]
     public void Headline_tiles_rise_onto_the_banner_right_under_it(bool wpf, string page, string tiles, string? shown)
@@ -115,7 +113,7 @@ public sealed class PageBannerPagesTests
         Assert.Equal(("ItemsControl", "{Binding " + tiles + "}"), (list.Name.LocalName, (string?)list.Attribute("ItemsSource")));
 
         Assert.Equal(shown, overlap.Attribute(wpf ? "Visibility" : "IsVisible")?.Value);
-        if (page is "BattlegroundsPage" or "ConstructedPageView")
+        if (page == "ConstructedPageView")
         {
             // The window test finds them by these names (PageBannerWindowTests).
             Assert.Equal(("Banner", "TilesOverlap"), (Named(banner), Named(overlap)));

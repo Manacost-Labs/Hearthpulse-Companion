@@ -28,7 +28,7 @@ public sealed partial class UxPolishContractTests
     {
         var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
         // The narrowest window: the line has the least room in the banner's text column.
-        var (window, root) = Open(model, "Battlegrounds", width: 1040);
+        var (window, root) = Open(model, "Standard", width: 1040);
         model.Busy = Loc.T("Host.Busy.GameNotFound");
         Settle(root);
 
@@ -56,11 +56,15 @@ public sealed partial class UxPolishContractTests
         Settle(root);
         Assert.Equal(Visibility.Collapsed, line.Visibility);
 
-        // Home opens with its stage and no banner: there the line is the top bar's.
-        window.ShowPage("Home");
+        // Home, Battlegrounds and History open with their stage or filters, not a banner: there the line is the top bar's.
         model.Busy = Loc.T("Host.Busy.GameNotFound");
-        Settle(root);
-        Assert.Equal(Visibility.Visible, Named<DockPanel>(window, "BusyLine").Visibility);
+        foreach (var page in new[] { "Overview", "Battlegrounds", "History" })
+        {
+            window.ShowPage(page);
+            Settle(root);
+            Assert.True(Named<DockPanel>(window, "BusyLine").Visibility == Visibility.Visible, page);
+        }
+
         window.Close();
     });
 

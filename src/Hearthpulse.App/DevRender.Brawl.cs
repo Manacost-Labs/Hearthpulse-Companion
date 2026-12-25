@@ -42,6 +42,7 @@ public partial class App
     private async Task RenderOnlyAsync(string folder)
     {
         if (RenderOnly("mystats")) await RenderMyStatsAsync(folder);
+        if (RenderOnly("battlegrounds")) await RenderBattlegroundsAsync(folder);
         if (RenderOnly("achievements")) await RenderAchievementsAsync(folder);
         if (RenderOnly("wrapped")) await RenderWrappedAsync(folder);
         if (RenderOnly("bgicons")) await RenderBgIconsAsync(folder);

@@ -11,6 +11,7 @@
          WPF HomeRows.xaml. -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://Hearthpulse.UI/Main/MainPages.axaml" />
+        <ResourceInclude Source="avares://Hearthpulse.UI/Main/Home/HomeFigure.axaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="HomeGameTemplate" x:DataType="hm:HomeGameRow">
@@ -78,15 +79,5 @@
                 </Grid>
             </Border>
         </Button>
-    </DataTemplate>
-
-    <DataTemplate x:Key="HomeFigureTemplate" x:DataType="hm:HomeFigure">
-        <StackPanel Orientation="Horizontal">
-            <TextBlock Text="{Binding Value}" Classes="stat" VerticalAlignment="Center" />
-            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Line1}" Classes="caption" />
-                <TextBlock Text="{Binding Line2}" Classes="caption" IsVisible="{Binding Line2, Converter={StaticResource Truthy}}" />
-            </StackPanel>
-        </StackPanel>
     </DataTemplate>
 </ResourceDictionary>

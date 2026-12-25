@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:hm="using:Hearthpulse.UI.Main.Home"
+                    xmlns:i="using:Hearthpulse.UI.Infrastructure">
+    <!-- A figure over a page's band (Home, Battlegrounds): the number and two short lines of what it counts. Same as the WPF HomeFigure.xaml. -->
+    <i:Truthy x:Key="Truthy" />
+    <DataTemplate x:Key="HomeFigureTemplate" x:DataType="hm:HomeFigure">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding Value}" Classes="stat" VerticalAlignment="Center" />
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Line1}" Classes="caption" />
+                <TextBlock Text="{Binding Line2}" Classes="caption" IsVisible="{Binding Line2, Converter={StaticResource Truthy}}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

@@ -27,36 +27,35 @@ public sealed partial class MainViewModel
     private void RebuildBattlegroundsStats()
     {
         var (all, mode, period, sort, minGames, cards, meta, metaFailed) = (_allGames, BgMode, _bgPeriod, _bgSort, _bgMinGames, _cards, _meta, _bgMetaFailed);
-        var notReadNote = ClientNotReadNote;
         _statsBgMode = mode;
         _statsCards = cards;
-        RunStatsBuild(0, () => BuildBattlegroundsStats(all, mode == "Duos", period, sort, minGames, cards, meta, metaFailed, notReadNote));
+        RunStatsBuild(0, () => BuildBattlegroundsStats(all, mode == "Duos", period, sort, minGames, cards, meta, metaFailed));
     }
 
-    private Action BuildBattlegroundsStats(IReadOnlyList<GameRecord> all, bool duos, StatsPeriod period, BgHeroSort sort, int minGames, CardDb cards, BattlegroundsMeta? meta, bool metaFailed,
-        string notReadNote)
+    private Action BuildBattlegroundsStats(IReadOnlyList<GameRecord> all, bool duos, StatsPeriod period, BgHeroSort sort, int minGames, CardDb cards, BattlegroundsMeta? meta, bool metaFailed)
     {
-        var games = StatsFilter.Apply(all.Where(g => BattlegroundsStats.IsGame(g, duos)), period, DateTime.Now);
+        var played = all.Where(g => BattlegroundsStats.IsGame(g, duos)).ToList();
+        var games = StatsFilter.Apply(played, period, DateTime.Now);
         var summary = BattlegroundsStats.Summary(games, duos);
-        var timed = Math.Max(1, games.Count(g => g.Duration > TimeSpan.Zero));
-        // The highest MMR with a rating. Without one the tile goes (G-3), unless the client is not read (another system, or
-        // reading off): then it stays and says why no rating comes.
-        IReadOnlyList<StatTile> tiles =
-        [
-            .. summary.HighestRating is { } top
-                ? [new StatTile(Loc.T("Stats.Bg.HighestMmr"), top.ToString("N0", CultureInfo.CurrentCulture),
-                    summary.NetRating is { } net ? Loc.F("Stats.Bg.NetDetail", Signed(net)) : notReadNote, Math.Sign(summary.NetRating ?? 0))]
-                : notReadNote.Length > 0
-                    ? [new StatTile(Loc.T("Stats.Bg.HighestMmr"), "—", notReadNote)]
-                    : (StatTile[])[],
-            new StatTile(Loc.T("Stats.Bg.AvgPlacement"), summary.AveragePlacement is { } avg ? avg.ToString("0.00", CultureInfo.CurrentCulture) : "—", string.Empty),
-            new StatTile(Loc.T("Stats.TotalGames"), summary.Games.ToString("N0", CultureInfo.CurrentCulture), string.Empty),
-            new StatTile(Loc.T("Stats.TimePlayed"), Hours(summary.TimePlayed), summary.Games > 0 ? Loc.F("Stats.Bg.MinPerGame", summary.TimePlayed.TotalMinutes / timed) : "—"),
-        ];
+        var boards = new Dictionary<GameRecord, IReadOnlyList<BgBoardMinion>>(ReferenceEqualityComparer.Instance);
+        foreach (var game in games)
+        {
+            boards[game] = BattlegroundsStats.FinalBoard(game);
+        }
+
+        var strongest = BattlegroundsStats.StrongestBoard(games.Select(g => (g, boards[g])));
+        var stage = strongest is null ? null : Home.HomeGames.StageOf(strongest, cards, today: null, Loc.T("Stats.Bg.Strongest"));
+        // Why the stage is empty: no games yet, none in the period, or none that kept its board.
+        var (emptyTitle, emptyText) = games.Count > 0 ? ("Stats.Bg.NoBoards", "Stats.Bg.NoBoardsText")
+            : played.Count > 0 ? ("Stats.Bg.NoneInPeriod", "Stats.Bg.NoneInPeriodText")
+            : ("Stats.Bg.NoneYet", "Stats.Bg.NoneYetText");
+        var timeline = BattlegroundsStats.RatingTimeline(games);
+        var overview = BgOverview.Of(summary, games, timeline.Count > 0 ? timeline[^1].Rating : null, duos, period);
         var total = Math.Max(1, summary.PlacementCounts.Sum());
         var shares = summary.PlacementCounts.Select(c => c / (double)total).ToList();
         var common = Math.Max(1, summary.PlacementCounts.DefaultIfEmpty(0).Max());
         var topPlaces = duos ? 2 : 4;
+        var latest = games.OrderByDescending(g => g.StartedAt).ToLookup(g => g.Placement);
         List<BgPlaceRow> placeRows = summary.Games == 0
             ? []
             : summary.PlacementCounts.Select((count, i) => new BgPlaceRow(
@@ -64,10 +63,15 @@ public sealed partial class MainViewModel
                     shares[i].ToString("P0", CultureInfo.CurrentCulture),
                     count / (double)common,
                     i < topPlaces,
-                    Loc.F("Stats.Bg.PlaceTip", Ordinal(i + 1), shares[i].ToString("P0", CultureInfo.CurrentCulture), count)))
+                    Loc.F("Stats.Bg.PlaceTip", Ordinal(i + 1), shares[i].ToString("P0", CultureInfo.CurrentCulture), count))
+                {
+                    Count = count,
+                    Most = common,
+                    Games = latest[i + 1].Take(BgPlaceGame.Kept).Select(g => BgPlaceGame.Of(g, cards)).ToList(),
+                })
                 .ToList();
 
-        var chart = BattlegroundsStats.RatingTimeline(games)
+        var chart = timeline
             .Select(p => (IChartValue)new BgGamePoint(
                 p.Rating,
                 p.Rating.ToString("N0", CultureInfo.CurrentCulture),
@@ -78,7 +82,7 @@ public sealed partial class MainViewModel
                 p.Delta is { } d ? Signed(d) : string.Empty,
                 p.Delta ?? 0,
                 When(p.Game.StartedAt),
-                BattlegroundsStats.FinalBoard(p.Game)
+                boards[p.Game]
                     .Select(m => new BoardMinionRow(m.CardId, cards.NameOf(m.CardId), m.Attack, m.Health, m.Golden)
                     {
                         Face = MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, m.Marks),
@@ -111,7 +115,10 @@ public sealed partial class MainViewModel
                     VsGlobal.Of(h.AveragePlacement, h.Global?.AveragePlacement, lowerIsBetter: true, "0.00"),
                     h.PickRate is { } pick ? pick.ToString("P0", CultureInfo.CurrentCulture) : "—",
                     (h.PickRate ?? 0) / maxPick,
-                    VsGlobal.Of(h.PickRate, h.Global?.PickRate, lowerIsBetter: false, "0", percent: true));
+                    VsGlobal.Of(h.PickRate, h.Global?.PickRate, lowerIsBetter: false, "0", percent: true))
+                {
+                    HasNet = h.NetRating is not null,
+                };
             })
             .ToList();
         var note = duos
@@ -122,7 +129,16 @@ public sealed partial class MainViewModel
         var (accuracy, accuracyTip) = SimAccuracyLine(BattlegroundsStats.SimAccuracy(games));
         return () =>
         {
-            BgStatTiles = tiles;
+            BgOverview = overview;
+            if (stage is null)
+            {
+                BgBoard.ShowEmpty(Loc.T(emptyTitle), Loc.T(emptyText));
+            }
+            else
+            {
+                BgBoard.Show(stage, strongest);
+            }
+
             BgPlaces = placeRows;
             BgRatingChart = chart;
             BgHeroPerf = rows;

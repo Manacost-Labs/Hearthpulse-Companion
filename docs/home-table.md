@@ -1,7 +1,8 @@
-# Home: the last game's table
+# Home and Battlegrounds: a table on the stage
 
 Direction A "Table" of the December 2026 design refresh. Home opens with the board the last game ended on, not with a
-banner. History shows its games in the same rows ([replay-library.md](replay-library.md), "Screens"). Both UIs draw the same tree: `Main/Pages/OverviewPage`, `Main/Home/BoardStage`,
+banner; Battlegrounds opens with the player's strongest one ([below](#battlegrounds)). History shows its games in the same
+rows ([replay-library.md](replay-library.md), "Screens"). Both UIs draw the same tree: `Main/Pages/OverviewPage`, `Main/Home/BoardStage`,
 `Main/Home/HomeRows`; the models are shared (`src/Hearthpulse.Presentation/Main/Home`, `MainViewModel.Home.cs`).
 
 | Block | Content |
@@ -49,6 +50,30 @@ from, also when the games were read again meanwhile. A deck opened on Home still
 
 The token whose card is open, by the pointer or the keyboard, stands 4 px above its row (`HoverStrip.Lift.cs`,
 `Motion.Fast` up, `Motion.Settle` down); nothing moves with motion off, and no frame is asked for at rest.
+
+## Battlegrounds
+
+`Main/Pages/BattlegroundsPage`, `Main/Stats/BattlegroundsStatsView`, `BattlegroundsRows`. The mode and the period stand on
+top; everything under them follows both. The model of a stage is shared with Home (`StageViewModel`: `HomeBoard`,
+`BgBoard`).
+
+| Block | Content |
+|---|---|
+| Stage | The board with the most attack and health together (`BattlegroundsStats.StrongestBoard`, the later of two equal ones), its game, "Watch in 3D", "Share", "Open the game". Without one it says why: no games yet, none in the period, no board kept |
+| Rating (`BgOverview.Rating`) | The rating after the last of the games, its record (in a period: its highest), what the games changed, the line with a card for each game |
+| Places (`BgOverview.Place`, `PlaceLane`) | The average place and the share of the top half; a lane for each place |
+| Heroes (`BgHeroPerf`) | A cell a hero: games, rating won, average place and the difference to the community's; "All columns" shows the table with fights, places and pick rate |
+
+A place's lane is a bar as long as its share of the games, the heroes of its latest games standing on it
+(`PlaceLaneGeometry`): while the most common place fits a portrait a game, every game has one; past that the length keeps
+the share and the newest games stand on it. A hero opens its game, and Back returns here. A lane is one Tab stop with
+arrows inside, like a row of tokens; an empty one is none.
+
+Under 720 of the page's own width the places go under the rating; a line holds 3 heroes, 2 under 950, 1 under 720.
+Avalonia's compact window has no table of all columns.
+
+Render group `battlegrounds` (both UIs): `main-battlegrounds`, `-full` (the whole page), `-columns` (the table), `-lane`
+(the card of a hero on a lane).
 
 ## Cost
 

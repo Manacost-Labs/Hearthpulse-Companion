@@ -102,7 +102,11 @@ public sealed record BgHeroPerfRow(
     VsGlobal AverageVs,
     string PickRate,
     double PickFraction,
-    VsGlobal PickVs) : IImmutableView;
+    VsGlobal PickVs) : IImmutableView
+{
+    /// <summary>A rating was read for some of the hero's games.</summary>
+    public bool HasNet { get; init; }
+}
 
 /// <summary>
 /// A "vs Global" difference: the text (e.g. "0.42"), an arrow for its direction and whether it is good for the
@@ -175,6 +179,14 @@ public sealed record StatGroupRow(string Label, string CardId, string Games, str
 /// </summary>
 public sealed record BgPlaceRow(string Place, string Share, double Fraction, bool Top, string Tip) : IImmutableView
 {
+    public int Count { get; init; }
+
+    /// <summary>The games of the most common place: what the lanes' lengths are measured against.</summary>
+    public int Most { get; init; }
+
+    /// <summary>The latest games that ended here, newest first (at most <see cref="BgPlaceGame.Kept"/>).</summary>
+    public IReadOnlyList<BgPlaceGame> Games { get; init; } = [];
+
     /// <summary>No game ended on this place: the row keeps its empty track and shows "—" instead of "0 %".</summary>
     public bool Empty => Fraction <= 0;
 }
@@ -221,7 +233,7 @@ public sealed partial class MainViewModel
     private StatsPeriod _bgPeriod = StatsPeriod.All;
     private BgHeroSort _bgSort = BgHeroSort.Games;
     private int _bgMinGames = 1;
-    private IReadOnlyList<StatTile> _bgStatTiles = [];
+    private BgOverview _bgOverview = BgOverview.None;
     private IReadOnlyList<BgPlaceRow> _bgPlaces = [];
     private IReadOnlyList<IChartValue> _bgRatingChart = [];
     private IReadOnlyList<BgHeroPerfRow> _bgHeroPerf = [];
@@ -359,7 +371,7 @@ public sealed partial class MainViewModel
 
     public RelayCommand SetArenaPeriod => _setArenaPeriod ??= new RelayCommand(p => { _arenaPeriod = ParsePeriod(p); RebuildArenaStats(); });
 
-    public IReadOnlyList<StatTile> BgStatTiles { get => _bgStatTiles; private set => Set(ref _bgStatTiles, value); }
+    public BgOverview BgOverview { get => _bgOverview; private set => Set(ref _bgOverview, value); }
 
     /// <summary>Share of games per final place (index 0 = 1st) as one bar per place, empty without games.</summary>
     public IReadOnlyList<BgPlaceRow> BgPlaces { get => _bgPlaces; private set => Set(ref _bgPlaces, value); }
@@ -564,7 +576,7 @@ public sealed partial class MainViewModel
 
     private static string Signed(int value) => value > 0 ? $"+{value:N0}" : value < 0 ? $"−{-value:N0}" : "±0";
 
-    private static string Hours(TimeSpan time) => time.TotalHours >= 1
+    internal static string Hours(TimeSpan time) => time.TotalHours >= 1
         ? Loc.F("Stats.Hours", (int)time.TotalHours, time.Minutes)
         : Loc.F("Stats.Minutes", (int)time.TotalMinutes);
 

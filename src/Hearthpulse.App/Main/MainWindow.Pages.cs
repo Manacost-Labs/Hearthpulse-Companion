@@ -19,7 +19,14 @@ public partial class MainWindow
     private Pages.WrappedPage? _wrappedPage;
 
     /// <summary>The Battlegrounds page, built on first use (a visit, a tab, a render) rather than with the window.</summary>
-    public Pages.BattlegroundsPage PageBattlegrounds => _battlegrounds ??= Build(SlotBattlegrounds, new Pages.BattlegroundsPage { Name = nameof(PageBattlegrounds) });
+    public Pages.BattlegroundsPage PageBattlegrounds => _battlegrounds ??= BuildBattlegrounds();
+
+    private Pages.BattlegroundsPage BuildBattlegrounds()
+    {
+        var page = Build(SlotBattlegrounds, new Pages.BattlegroundsPage { Name = nameof(PageBattlegrounds) });
+        page.Replay3DSetupRequested += ShowReplay3DSetup;
+        return page;
+    }
 
     /// <summary>The Standard/Wild page, built on first use.</summary>
     public Pages.ConstructedPageView PageConstructed => _constructed ??= Build(SlotConstructed, new Pages.ConstructedPageView { Name = nameof(PageConstructed) });

@@ -27,7 +27,7 @@
         </Border>
         <ScrollViewer x:Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" ScrollChanged="OnScrolled">
             <StackPanel>
-                <hm:BoardStage x:Name="Stage" SizeChanged="OnStageSized" />
+                <hm:BoardStage x:Name="Stage" DataContext="{Binding HomeBoard}" SizeChanged="OnStageSized" />
                 <StackPanel x:Name="Body" Margin="40,0,40,64">
                     <Border x:Name="SetupBanner" Background="{StaticResource AccentContainer}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" CornerRadius="{StaticResource RadiusLarge}" Padding="17,13" Margin="0,24,0,0"
                             Visibility="{Binding SetupWarning, Converter={StaticResource Vis}}">

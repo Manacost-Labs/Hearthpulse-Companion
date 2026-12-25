@@ -347,6 +347,7 @@ public sealed partial class MainViewModel : Observable
         OfferSetup(data.Total == 0);
         Recent = data.Recent.Take(HomeGames.Shown).Select(Row).ToList();
         HomeGames = data.Home;
+        ShowHomeStage();
         ApplyHistoryFilter();
         RatingPoints = data.Rating;
         _homeRating = data.HomeRating;

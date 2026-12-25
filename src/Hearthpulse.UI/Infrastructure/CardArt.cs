@@ -369,7 +369,9 @@ public static partial class CardArt
 
     private static string Key(ArtKind kind, string cardId) => CardImageFiles.Key(kind, cardId);
 
-    public static Task<Bitmap?> GetAsync(ArtKind kind, string cardId)
+    public static Task<Bitmap?> GetAsync(ArtKind kind, string cardId) => GetAsync(kind, cardId, File.Exists);
+
+    internal static Task<Bitmap?> GetAsync(ArtKind kind, string cardId, Func<string, bool> fileExists)
     {
         var key = Key(kind, cardId);
         if (Absent.Skips(key))
@@ -384,7 +386,7 @@ public static partial class CardArt
             return Task.FromResult<Bitmap?>(cached);
         }
 
-        var load = Pending.GetOrAdd(key, static (_, art) => Task.Run(() => LoadAsync(art.kind, art.cardId)), (kind, cardId));
+        var load = Pending.GetOrAdd(key, static (_, art) => Task.Run(() => LoadAsync(art.kind, art.cardId, art.fileExists)), (kind, cardId, fileExists));
         return AwaitAndRemoveAsync(key, load);
     }
 
@@ -401,7 +403,7 @@ public static partial class CardArt
         }
     }
 
-    private static async Task<Bitmap?> LoadAsync(ArtKind kind, string cardId)
+    private static async Task<Bitmap?> LoadAsync(ArtKind kind, string cardId, Func<string, bool> fileExists)
     {
         Bitmap? image = null;
         if (Unreadable.ContainsKey(Key(kind, cardId)))
@@ -412,7 +414,7 @@ public static partial class CardArt
         try
         {
             // GetAsync dispatches the cache miss to the pool, including the offline disk lookup.
-            var file = await Files.FindAsync(Http, kind, cardId, Locale, AppPaths.Images).ConfigureAwait(false);
+            var file = await Files.FindAsync(Http, kind, cardId, Locale, AppPaths.Images, fileExists: fileExists).ConfigureAwait(false);
             if (file is not null)
             {
                 await Decodes.WaitAsync().ConfigureAwait(false);

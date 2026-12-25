@@ -1,0 +1,76 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:m="using:Hearthpulse.UI.Main"
+        xmlns:s="using:Hearthpulse.UI.Main.Stats">
+    <!-- The Battlegrounds page's sizes by its own width (PageWidth), as Home's (HomeStyles.axaml). In WPF triggers in
+         BattlegroundsStatsView.xaml. -->
+    <Style Selector="WrapPanel.bgChoices">
+        <Setter Property="Margin" Value="28,0,40,8" />
+    </Style>
+    <Style Selector="Grid.home.homeNarrow WrapPanel.bgChoices">
+        <Setter Property="Margin" Value="12,0,24,8" />
+    </Style>
+    <Style Selector="Grid.home.homeSmall WrapPanel.bgChoices">
+        <Setter Property="Margin" Value="4,0,16,8" />
+    </Style>
+    <Style Selector="s|BattlegroundsStatsView.bgStats">
+        <Setter Property="Margin" Value="40,0,40,64" />
+    </Style>
+    <Style Selector="Grid.home.homeNarrow s|BattlegroundsStatsView.bgStats">
+        <Setter Property="Margin" Value="24,0,24,64" />
+    </Style>
+    <Style Selector="Grid.home.homeSmall s|BattlegroundsStatsView.bgStats">
+        <Setter Property="Margin" Value="16,0,16,64" />
+    </Style>
+
+    <Style Selector="StackPanel.bgRating">
+        <Setter Property="Margin" Value="0,24,24,0" />
+    </Style>
+    <Style Selector="StackPanel.bgPlaces">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Margin" Value="24,24,0,0" />
+    </Style>
+    <Style Selector="Grid.home.homeSmall StackPanel.bgRating">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Margin" Value="0,24,0,0" />
+    </Style>
+    <Style Selector="Grid.home.homeSmall StackPanel.bgPlaces">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Margin" Value="0,24,0,0" />
+    </Style>
+    <Style Selector="Grid.home StackPanel.bgPlaces.alone">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Margin" Value="0,24,0,0" />
+    </Style>
+
+    <Style Selector="TextBlock.bgPlaceName">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.bgPlaceName.top">
+        <Setter Property="Foreground" Value="{StaticResource Positive}" />
+    </Style>
+
+    <Style Selector="UniformGrid.bgHeroGrid">
+        <Setter Property="Columns" Value="3" />
+    </Style>
+    <Style Selector="Grid.home.homeNarrow UniformGrid.bgHeroGrid">
+        <Setter Property="Columns" Value="2" />
+    </Style>
+    <Style Selector="Grid.home.homeSmall UniformGrid.bgHeroGrid">
+        <Setter Property="Columns" Value="1" />
+    </Style>
+    <Style Selector="ItemsControl.bgHeroCells.table">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- The compact window has no table (.wide), whatever the switch says -->
+    <Style Selector="m|MainView.compact ItemsControl.bgHeroCells.table">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Grid.home.homeSmall :is(Control).bgFights">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+</Styles>

@@ -123,18 +123,18 @@ public sealed class GameMemoryPagesTests
     {
         var vm = Model(new AppSettings { ReadGameMemory = false });
 
-        // Home's rating tile and My stats: the reason instead of a session change or "no rating yet".
+        // Home's rating tile and Battlegrounds: the reason instead of a session change or "no rating yet".
         Assert.Equal(Loc.T("Main.Tile.ReadingOff"), Assert.Single(vm.OverviewTiles, t => t.Label == Loc.T("Main.Tile.SoloRating")).Detail);
-        Assert.Equal(Loc.T("Main.Tile.ReadingOff"), Assert.Single(vm.BgStatTiles, t => t.Label == Loc.T("Stats.Bg.HighestMmr")).Detail);
+        Assert.Null(vm.BgOverview.Rating);
+        Assert.Equal(Loc.T("Stats.Bg.RatingOff"), vm.BgRatingNote);
         Assert.Equal(Loc.T("Stats.Bg.RatingOff"), vm.BgRatingEmpty);
-        // No earlier rated game: the empty state says it all, no second line; the rating card stays for it.
+        // No earlier rated game: the empty state says it all, no second line; the rating's column stays for it.
         Assert.False(vm.BgRatingOffShown);
         Assert.True(vm.BgRatingShown);
 
-        // Reading on and still no rating: the rating tiles and card go (release cleanup G-3, G-4).
+        // Reading on and still no rating: the rating tile and column go (release cleanup G-3, G-4).
         vm.ReadGameMemory = true;
         Assert.Equal(Loc.T("Stats.Bg.RatingEmpty"), vm.BgRatingEmpty);
-        Assert.DoesNotContain(vm.BgStatTiles, t => t.Label == Loc.T("Stats.Bg.HighestMmr"));
         Assert.DoesNotContain(vm.OverviewTiles, t => t.Label == Loc.T("Main.Tile.SoloRating"));
         // Graphite (design review 3): the strip keeps its four cells, the rating one a muted "—" saying how one comes.
         Assert.Equal((Loc.T("Main.Tile.BgRating"), "—", true), (vm.OverviewTiles[^1].Label, vm.OverviewTiles[^1].Value, vm.OverviewTiles[^1].Missing));
@@ -145,7 +145,7 @@ public sealed class GameMemoryPagesTests
         Assert.Equal(Loc.T("Main.Tile.ReadingOff"), Assert.Single(vm.OverviewTiles, t => t.Label == Loc.T("Main.Tile.SoloRating")).Detail);
         // Graphite: the rating is the strip's last cell (games, win rate, place, rating), as in the mockup
         Assert.Equal(Loc.T("Main.Tile.SoloRating"), vm.OverviewTiles[^1].Label);
-        Assert.Equal(Loc.T("Main.Tile.ReadingOff"), Assert.Single(vm.BgStatTiles, t => t.Label == Loc.T("Stats.Bg.HighestMmr")).Detail);
+        Assert.Equal(Loc.T("Stats.Bg.RatingOff"), vm.BgRatingNote);
         Assert.True(vm.BgRatingShown);
     });
 
@@ -218,7 +218,7 @@ public sealed class GameMemoryPagesTests
         Assert.Equal(Loc.T("Stats.Ct.RankUnsupported"), vm.RankOffReason);
         Assert.Contains("Linux", vm.BgRatingEmpty, StringComparison.Ordinal);
         Assert.Equal(Loc.T("Main.Tile.Unsupported"), Assert.Single(vm.OverviewTiles, t => t.Label == Loc.T("Main.Tile.SoloRating")).Detail);
-        Assert.Equal(Loc.T("Main.Tile.Unsupported"), Assert.Single(vm.BgStatTiles, t => t.Label == Loc.T("Stats.Bg.HighestMmr")).Detail);
+        Assert.Equal(Loc.T("Stats.Bg.RatingUnsupported"), vm.BgRatingNote);
         Assert.Equal(Loc.T("Main.Tile.Unsupported"), Assert.Single(vm.CtMoreTiles, t => t.Label == Loc.T("Stats.Ct.Rank")).Detail);
         Assert.True(vm.BgRatingShown);
 
@@ -237,7 +237,7 @@ public sealed class GameMemoryPagesTests
         Assert.Equal(Loc.T("Stats.Ct.RankEmpty"), vm.CtRankEmpty);
         Assert.Equal((string.Empty, string.Empty), (vm.RatingOffReason, vm.RankOffReason));
         Assert.DoesNotContain(vm.OverviewTiles, t => t.Label == Loc.T("Main.Tile.SoloRating"));
-        Assert.DoesNotContain(vm.BgStatTiles, t => t.Label == Loc.T("Stats.Bg.HighestMmr"));
+        Assert.False(vm.BgRatingShown);
     });
 
     /// <summary>Earlier games' ratings and ranks (a history brought from Windows) stay under the system's reason line.</summary>

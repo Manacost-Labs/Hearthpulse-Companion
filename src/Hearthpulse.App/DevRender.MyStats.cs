@@ -27,10 +27,9 @@ public partial class App
             _main.ShowPage(page);
             await Task.Delay(2500);
             _main.UpdateLayout();
-            // The Battlegrounds page: its stats under the banner.
             if (page == "Battlegrounds")
             {
-                SaveFull(_main.PageBattlegrounds.BgStats, Path.Combine(folder, "main-battlegrounds-full.png"));
+                SaveBattlegrounds(folder, "main-battlegrounds-full.png");
             }
             // A page control (Main/Pages) holds its ScrollViewer; the Arena page is still one itself.
             else if ((page == "Constructed" ? _main.PageConstructed : _main.FindName("Page" + page)) is { } found
@@ -84,6 +83,59 @@ public partial class App
             Save(_main, Path.Combine(folder, "main-constructed-hover.png"));
             _main.PageConstructed.CtStats.HoverGame(-1);
         }
+    }
+
+    /// <summary>
+    /// The Battlegrounds page at HEARTHPULSE_RENDER_WIDTH: the window, the whole page, the heroes with every column, the hover
+    /// plate of a game on its lane.
+    /// </summary>
+    private async Task RenderBattlegroundsAsync(string folder)
+    {
+        _main.Width = RenderWidth ?? _main.Width;
+        _main.ShowPage("Battlegrounds");
+        await Task.Delay(3000);
+        _main.UpdateLayout();
+        Save(_main, Path.Combine(folder, "main-battlegrounds.png"));
+        SaveBattlegrounds(folder, "main-battlegrounds-full.png");
+        _mainViewModel.BgHeroAllColumns = true;
+        await Task.Delay(1500);
+        SaveBattlegrounds(folder, "main-battlegrounds-columns.png");
+        _mainViewModel.BgHeroAllColumns = false;
+        if (Lane(_main.PageBattlegrounds) is { } lane)
+        {
+            lane.BringIntoView();
+            await Task.Delay(500);
+            lane.Hover(0);
+            await Task.Delay(1000);
+            Save(_main, Path.Combine(folder, "main-battlegrounds-lane.png"));
+            lane.Hover(-1);
+        }
+    }
+
+    /// <summary>The first lane with a game on it.</summary>
+    private static Controls.PlaceLane? Lane(DependencyObject under)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(under); i++)
+        {
+            var child = VisualTreeHelper.GetChild(under, i);
+            if ((child as Controls.PlaceLane is { Place.Empty: false } lane ? lane : Lane(child)) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The page as high as all of it, so its stage, light and rows are in one frame; its own content escapes the window's clip.</summary>
+    private void SaveBattlegrounds(string folder, string name)
+    {
+        var page = _main.PageBattlegrounds;
+        _main.UpdateLayout();
+        page.Height = page.FullHeight;
+        _main.UpdateLayout();
+        SaveFull((FrameworkElement)page.Content, Path.Combine(folder, name));
+        page.Height = double.NaN;
     }
 
     /// <summary>Saves a page's whole content (not just what the window shows) on the window background.</summary>

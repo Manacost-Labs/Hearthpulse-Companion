@@ -119,17 +119,17 @@ public sealed class DeckLookContractTests
         Assert.Equal(0.0, (double)rows[1].Fraction);
         Assert.Equal(new[] { true, true, true, true, false, false, false, false }, rows.Select(r => (bool)r.Top));
         Assert.Equal(0.5.ToString("P0", System.Globalization.CultureInfo.CurrentCulture), (string)rows[0].Share);
-        // Rated games: the highest MMR leads the tiles and the rating card stands beside the places.
+        // Rated games: the rating after the last of them stands beside the places.
         Assert.True((bool)model.BgRatingShown);
-        Assert.Equal(Hearthpulse.Core.Localization.Loc.T("Stats.Bg.HighestMmr"), (string)((IEnumerable<object>)model.BgStatTiles).Cast<dynamic>().First().Label);
+        Assert.Equal(6003.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), (string)model.BgOverview.Rating.Value);
     }
 
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Without_a_rating_the_places_take_the_row_and_no_mmr_tile_shows(bool wpf)
+    public async Task Without_a_rating_the_places_take_the_row_and_no_mmr_shows(bool wpf)
     {
-        // G-3: games with no rating read from the client: no Highest MMR tile and no rating card.
+        // G-3: games with no rating read from the client: no rating and no column for it.
         var history = History();
         for (var i = 0; i < 3; i++)
         {
@@ -146,9 +146,8 @@ public sealed class DeckLookContractTests
         await Changed((INotifyPropertyChanged)model, "BgPlaces", () => model.RefreshAsync());
         Assert.Equal(8, ((IEnumerable<object>)model.BgPlaces).Count());
         Assert.False((bool)model.BgRatingShown);
-        var labels = ((IEnumerable<object>)model.BgStatTiles).Cast<dynamic>().Select(t => (string)t.Label).ToList();
-        Assert.DoesNotContain(Hearthpulse.Core.Localization.Loc.T("Stats.Bg.HighestMmr"), labels);
-        Assert.Equal(3, labels.Count);
+        Assert.Null((object?)model.BgOverview.Rating);
+        Assert.Equal(3.0.ToString("0.00", System.Globalization.CultureInfo.CurrentCulture), (string)model.BgOverview.Place.Value);
     }
 
     /// <summary>A Standard deck code (Jaina) with the given cards.</summary>

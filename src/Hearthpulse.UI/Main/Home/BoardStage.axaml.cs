@@ -6,7 +6,7 @@ using Hearthpulse.UI.Main.Share;
 
 namespace Hearthpulse.UI.Main.Home;
 
-/// <summary>Home's stage (<c>docs/home-table.md</c>): the last game's table, place, hero and buttons. Its data: <see cref="MainViewModel"/>.</summary>
+/// <summary>A stage of a page (<c>docs/home-table.md</c>): a game's table, place, hero and buttons. Its data: <see cref="StageViewModel"/>.</summary>
 public partial class BoardStage : UserControl
 {
     public BoardStage() => InitializeComponent();
@@ -23,7 +23,7 @@ public partial class BoardStage : UserControl
 
     private void OnShare(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is MainViewModel model && model.HomeBoardShare() is { } share)
+        if (DataContext is StageViewModel model && model.BoardShare() is { } share)
         {
             ShareWindow.Open(this, share);
         }
@@ -31,24 +31,24 @@ public partial class BoardStage : UserControl
 
     private void OnWatch(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not MainViewModel model)
+        if (DataContext is not StageViewModel model)
         {
             return;
         }
 
-        if (model.HomeWatchReady)
+        if (model.WatchReady)
         {
-            WatchAsync(model).Forget("3D replay window from Home");
+            WatchAsync(model).Forget("3D replay window from a stage");
             return;
         }
 
-        model.PrepareHomeReplay3D();
+        model.PrepareReplay3D();
         Replay3DSetupRequested?.Invoke();
     }
 
-    private async Task WatchAsync(MainViewModel model)
+    private async Task WatchAsync(StageViewModel model)
     {
-        if (await model.HomeReplay3DAsync().ConfigureAwait(true) is { } replay)
+        if (await model.Replay3DAsync().ConfigureAwait(true) is { } replay)
         {
             ReplayPlayerWindow.Open(replay, TopLevel.GetTopLevel(this) as Window);
         }

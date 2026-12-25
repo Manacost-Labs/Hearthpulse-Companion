@@ -80,8 +80,8 @@ public sealed class MainWindowLookTests
             var head = view.Descendants().Single(e => e.Name.LocalName == "TextBlock" && (string?)e.Attribute("Text") == "{i:Loc Stats.Bg.Hero}");
             var guarded = head.Ancestors().Any(a => ((string?)a.Attribute("Visibility") ?? (string?)a.Attribute("IsVisible"))?.Contains("BgHeroPerf") == true);
             Assert.True(guarded, path);
-            var empty = view.Descendants().Single(e => (string?)e.Attribute("Content") == "{i:Loc Stats.Bg.NoHeroes}");
-            Assert.Equal("ContentControl", empty.Name.LocalName);
+            var empty = view.Descendants().Single(e => (string?)e.Attribute("Text") == "{i:Loc Stats.Bg.NoHeroes}");
+            Assert.Contains("BgHeroPerf", (string?)empty.Attribute("Visibility") ?? (string?)empty.Attribute("IsVisible"), StringComparison.Ordinal);
         }
     }
 

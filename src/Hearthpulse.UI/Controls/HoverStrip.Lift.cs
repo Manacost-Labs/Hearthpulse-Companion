@@ -29,7 +29,7 @@ public abstract partial class HoverStrip
 
     private void Lift(int index)
     {
-        var to = index >= 0 && Motion.On && CardIdOf(index).Length > 0 ? index : -1;
+        var to = index >= 0 && Motion.On && HasCard(index) ? index : -1;
         if (to == _lifted || TopLevel.GetTopLevel(this) is not { } top)
         {
             return;

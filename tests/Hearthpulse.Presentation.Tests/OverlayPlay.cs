@@ -78,7 +78,7 @@ internal static class OverlayPlay
     /// <summary>Whether a card list still fits between the Secrets and the player's deck.</summary>
     public static bool FitsBesideSecrets(int width, double scale) => width == 1920 && scale == 1;
 
-    /// <summary>The pairs of panels that lie on each other, or nothing.</summary>
+    /// <summary>The pairs of panels that lie on each other, or nothing; the capsules of one list overlap by design.</summary>
     public static string Meetings(IReadOnlyDictionary<string, Box> panels) => string.Join("; ",
-        panels.SelectMany(a => panels.Where(b => string.CompareOrdinal(a.Key, b.Key) < 0 && a.Value.Meets(b.Value)).Select(b => $"{a.Key} {a.Value} on {b.Key} {b.Value}")));
+        panels.SelectMany(a => panels.Where(b => string.CompareOrdinal(a.Key, b.Key) < 0 && !(a.Key.StartsWith("deck row", StringComparison.Ordinal) && b.Key.StartsWith("deck row", StringComparison.Ordinal)) && a.Value.Meets(b.Value)).Select(b => $"{a.Key} {a.Value} on {b.Key} {b.Value}")));
 }

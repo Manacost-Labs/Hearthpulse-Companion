@@ -24,6 +24,10 @@ public static class CardList
     public static readonly AttachedProperty<double> AcrossProperty =
         AvaloniaProperty.RegisterAttached<Control, double>("Across", typeof(CardList), CardRowLayout.Width, inherits: true);
 
+    /// <summary>The margin of a sheet under its token: aside of what stands under it, while the token stays (the Graveyard).</summary>
+    public static readonly AttachedProperty<Thickness> AsideProperty =
+        AvaloniaProperty.RegisterAttached<Control, Thickness>("Aside", typeof(CardList), new Thickness(0, 8, 0, 0), inherits: true);
+
     /// <summary>The list is too narrow for a portrait beside its name (<see cref="CardRowLayout.IsNarrow"/>).</summary>
     public static readonly AttachedProperty<bool> NarrowProperty = AvaloniaProperty.RegisterAttached<Control, bool>("Narrow", typeof(CardList), inherits: true);
 
@@ -40,6 +44,10 @@ public static class CardList
         c.SetValue(AcrossProperty, value);
         c.SetValue(NarrowProperty, CardRowLayout.IsNarrow(value));
     }
+
+    public static Thickness GetAside(Control c) => c.GetValue(AsideProperty);
+
+    public static void SetAside(Control c, Thickness value) => c.SetValue(AsideProperty, value);
 
     public static bool GetNarrow(Control c) => c.GetValue(NarrowProperty);
 

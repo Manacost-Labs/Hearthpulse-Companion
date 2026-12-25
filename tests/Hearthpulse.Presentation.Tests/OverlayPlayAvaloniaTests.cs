@@ -24,8 +24,10 @@ public sealed class OverlayPlayAvaloniaTests
             With(OverlayPlay.Constructed(secrets), CardDb.Empty, OverlayPlay.Settings(scale, open, look), width, (view, _) =>
             {
                 var panels = Boxes(view);
-                Assert.Empty(new[] { "deck", "opponent", "counters", "counters-opponent", "turn-timer", "turn-timer-opponent", "graveyard" }.Except(panels.Keys));
+                Assert.Empty(new[] { "deck", "opponent", "counters", "turn-timer", "turn-timer-opponent", "graveyard" }.Except(panels.Keys));
                 Assert.Equal(secrets, panels.ContainsKey("secrets"));
+                // The archetype's opened details take the place of the opponent's counters where they reach it.
+                Assert.True(open || panels.ContainsKey("counters-opponent"));
                 Assert.Equal(look == DeckStyle.Capsules, panels.ContainsKey("opponent-deck-count"));
                 Assert.Equal(!open && (!secrets || OverlayPlay.FitsBesideSecrets(width, scale)), panels.ContainsKey("opponent-deck"));
 

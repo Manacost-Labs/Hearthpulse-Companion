@@ -23,6 +23,10 @@ public static class CardList
     public static readonly DependencyProperty AcrossProperty = DependencyProperty.RegisterAttached("Across", typeof(double), typeof(CardList),
         new FrameworkPropertyMetadata(CardRowLayout.Width, FrameworkPropertyMetadataOptions.Inherits));
 
+    /// <summary>The margin of a sheet under its token: aside of what stands under it, while the token stays (the Graveyard).</summary>
+    public static readonly DependencyProperty AsideProperty = DependencyProperty.RegisterAttached("Aside", typeof(Thickness), typeof(CardList),
+        new FrameworkPropertyMetadata(new Thickness(0, 8, 0, 0), FrameworkPropertyMetadataOptions.Inherits));
+
     /// <summary>The list is too narrow for a portrait beside its name (<see cref="CardRowLayout.IsNarrow"/>).</summary>
     public static readonly DependencyProperty NarrowProperty = DependencyProperty.RegisterAttached("Narrow", typeof(bool), typeof(CardList),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
@@ -42,6 +46,10 @@ public static class CardList
         d.SetValue(AcrossProperty, value);
         d.SetValue(NarrowProperty, CardRowLayout.IsNarrow(value));
     }
+
+    public static Thickness GetAside(DependencyObject d) => (Thickness)d.GetValue(AsideProperty);
+
+    public static void SetAside(DependencyObject d, Thickness value) => d.SetValue(AsideProperty, value);
 
     public static bool GetNarrow(DependencyObject d) => (bool)d.GetValue(NarrowProperty);
 

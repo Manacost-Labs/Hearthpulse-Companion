@@ -58,13 +58,23 @@ public sealed partial class MovablePanel
     /// <summary>
     /// The panel stands left of the number of cards in the opponent's deck ("opponent-deck-count") while that shows, and
     /// narrows by as much (<see cref="PanelLayout.LeftOfCount"/>), and right of the opponent's Secrets where a list still
-    /// fits there (<see cref="PanelLayout.RightOfSecrets"/>).
+    /// fits there (<see cref="PanelLayout.RightOfSecrets"/>). One that <see cref="EndsAboveTurn"/> has a token on top, which stays.
     /// </summary>
     public bool ClearsCount { get; set; }
 
     /// <summary>A <see cref="ClearsCount"/> panel with no room right of the Secrets hides while they show, instead of lying on them.</summary>
     public bool YieldsToSecrets { get; set; }
 
+    /// <summary>Id of the panel this one hides under: its details, once the player opens them, may take this one's place.</summary>
+    public string? YieldsTo { get; set; }
+
+    /// <summary>Id of the panel right of this list: the list narrows up to it.</summary>
+    public string? EndsBeside { get; set; }
+
+    /// <summary>The panel moves toward the centre when the player's list reaches it, by its real width (<see cref="BesideList"/> does it for a number).</summary>
+    public bool LeftOfList { get; set; }
+
+    private Rect _lastBox;
     private bool _yields;
 
     private RowScroll? _rows;
@@ -109,10 +119,10 @@ public sealed partial class MovablePanel
         }
     }
 
-    /// <summary>Keeps a <see cref="ClearsCount"/> panel between the opponent's Secrets and their count; the overlay calls it after each layout pass.</summary>
-    public void ClearCount(IEnumerable<MovablePanel> panels)
+    /// <summary>Keeps a panel at its default spot clear of the ones that share the room there; the overlay calls it after each layout pass.</summary>
+    public void KeepClear(IReadOnlyCollection<MovablePanel> panels)
     {
-        if (!ClearsCount || !_defaultsCaptured || Surface is not { Bounds.Width: > 0 } surface)
+        if (!_defaultsCaptured || Surface is not { Bounds.Width: > 0 } surface)
         {
             return;
         }
@@ -123,24 +133,64 @@ public sealed partial class MovablePanel
             return;
         }
 
-        var (right, width) = PanelLayout.LeftOfCount(_defaultMargin.Right, surface.Bounds.Width, Edges("opponent-deck-count"));
-        var room = PanelLayout.RightOfSecrets(surface.Bounds.Width - right, width, Edges("secrets"));
-        width = room ?? width;
-        Yield(YieldsToSecrets && room is null);
-        if (Math.Abs(Margin.Right - right) > 0.5)
+        if (ClearsCount)
         {
-            Margin = new Thickness(Margin.Left, Margin.Top, right, Margin.Bottom);
+            ClearCount(BoxOf("opponent-deck-count"), BoxOf("secrets"), surface.Bounds.Width);
         }
 
+        if (YieldsTo is { } over)
+        {
+            _lastBox = BoxOf(Id) ?? _lastBox;
+            Yield(BoxOf(over) is { } box && box.Intersects(_lastBox));
+        }
+
+        if (EndsBeside is { } next)
+        {
+            Narrow(BoxOf(next) is { } box ? Math.Clamp(Math.Floor(box.Left - 6), CardRowLayout.MinWidth, CardRowLayout.Width) : CardRowLayout.Width);
+        }
+
+        if (LeftOfList && BoxOf(Id) is { } own && panels.FirstOrDefault(p => p.Id == "deck") is { _saved: null } && BoxOf("deck") is { } deck)
+        {
+            // Centred with a left margin: the panel moves by half of what the margin does.
+            var left = Math.Min(_defaultMargin.Left / PanelLayout.DefaultMarginDivisor(GameAnchored || GameSpot, _overlayScale), (2 * (deck.Left - 6)) - own.Width - surface.Bounds.Width);
+            MoveTo(left, Margin.Right);
+        }
+
+        Rect? BoxOf(string id) =>
+            panels.FirstOrDefault(p => p.Id == id) is { IsVisible: true, Shown: true, Bounds: { Width: > 0, Height: > 0 } } panel && panel.TranslatePoint(default, surface) is { } at ? new Rect(at, panel.Bounds.Size) : null;
+    }
+
+    private void ClearCount(Rect? count, Rect? secrets, double surfaceWidth)
+    {
+        // The player's list is narrower on a narrow screen, and what stands beside it follows its edge.
+        var across = CardRowLayout.WidthAt(surfaceWidth, _overlayScale);
+        var beside = across < CardRowLayout.Width ? across + 10 : _defaultMargin.Right;
+        var (right, width) = PanelLayout.LeftOfCount(beside, surfaceWidth, count is { } number ? (number.Left, number.Right) : null);
+        var room = PanelLayout.RightOfSecrets(surfaceWidth - right, width, secrets is { } box ? (box.Left, box.Right) : null);
+        Yield(YieldsToSecrets && room is null);
+        MoveTo(Margin.Left, EndsAboveTurn ? beside : right);
+        Narrow(room ?? width);
+        var aside = new Thickness(0, 8, EndsAboveTurn ? right - beside : 0, 0);
+        if (Math.Abs(CardList.GetAside(this).Right - aside.Right) > 0.5)
+        {
+            CardList.SetAside(this, aside);
+        }
+    }
+
+    private void MoveTo(double left, double right)
+    {
+        if (Math.Abs(Margin.Left - left) > 0.5 || Math.Abs(Margin.Right - right) > 0.5)
+        {
+            Margin = new Thickness(left, Margin.Top, right, Margin.Bottom);
+        }
+    }
+
+    private void Narrow(double width)
+    {
         if (Math.Abs(CardList.GetAcross(this) - width) > 0.5)
         {
             CardList.SetAcross(this, width);
         }
-
-        (double Left, double Right)? Edges(string id) =>
-            panels.FirstOrDefault(p => p.Id == id) is { IsVisible: true, Shown: true, Bounds.Width: > 0 } other && other.TranslatePoint(default, surface) is { X: var x }
-                ? (x, x + other.Bounds.Width)
-                : null;
     }
 
     private void Yield(bool on)

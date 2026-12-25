@@ -28,7 +28,7 @@
             </o:MovablePanel>
 
             <!-- ============ Constructed: opponent (left) ============ -->
-            <o:MovablePanel Id="opponent" Title="{i:Loc Overlay.Common.Opponent}" CanCompact="True" FitsHeight="True" EndsAbove="counters" Shown="{Binding ShowOpponent}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,76,0,0">
+            <o:MovablePanel Id="opponent" EndsBeside="counters-opponent" Title="{i:Loc Overlay.Common.Opponent}" CanCompact="True" FitsHeight="True" EndsAbove="counters" Shown="{Binding ShowOpponent}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,76,0,0">
                 <o:OpponentPanel />
             </o:MovablePanel>
 
@@ -70,7 +70,7 @@
             </o:MovablePanel>
 
             <!-- ============ Constructed and Arena: the opponent's Secrets (x 1180-1390 right of their Hero Power, above the board, folded to 4 rows; rows take clicks) ============ -->
-            <o:MovablePanel Id="secrets" Title="{i:Loc Overlay.Panel.Secrets}" GameAnchored="True" Shown="{Binding ShowSecrets}"
+            <o:MovablePanel Id="secrets" LeftOfList="True" Title="{i:Loc Overlay.Panel.Secrets}" GameAnchored="True" Shown="{Binding ShowSecrets}"
                             HorizontalAlignment="Center" VerticalAlignment="Top" Margin="650,140,0,0">
                 <o:SecretsPanel />
             </o:MovablePanel>
@@ -93,7 +93,7 @@
             <o:MovablePanel Id="counters" Title="{i:Loc Overlay.Panel.Counters}" FitsHeight="True" GameSpot="True" TableCorner="True" Shown="{Binding ShowCounters}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="312,0,0,52">
                 <o:CounterTokens x:Name="CountersCard" Chips="{Binding MyCounters}" Open="{Binding CounterOpen}" Toggle="{Binding ToggleCounter}" Hide="{Binding HideCounter}" />
             </o:MovablePanel>
-            <o:MovablePanel Id="counters-opponent" Title="{i:Loc Overlay.Panel.OpponentCounters}" GameSpot="True" OnTable="True" Shown="{Binding ShowOpponentCounters}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,170,1064,0" PlaceholderMargin="0,150,0,0">
+            <o:MovablePanel Id="counters-opponent" YieldsTo="opponent-archetype" Title="{i:Loc Overlay.Panel.OpponentCounters}" GameSpot="True" OnTable="True" Shown="{Binding ShowOpponentCounters}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,170,1064,0" PlaceholderMargin="0,150,0,0">
                 <o:CounterTokens x:Name="OpponentCountersCard" Rival="True" Chips="{Binding OpponentCounters}" Open="{Binding OpponentCounterOpen}" Toggle="{Binding ToggleCounter}" Hide="{Binding HideCounter}" />
             </o:MovablePanel>
 

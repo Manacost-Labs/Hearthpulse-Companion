@@ -64,7 +64,7 @@ public partial class OverlayView : UserControl
     {
         foreach (var panel in _panels)
         {
-            panel.ClearCount(_panels);
+            panel.KeepClear(_panels);
             panel.FitHeight(_panels);
         }
     }

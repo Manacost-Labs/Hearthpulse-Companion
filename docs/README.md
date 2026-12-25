@@ -32,7 +32,7 @@ Trackers, history and [HPR recording](match-replay.md) stay in Core. See [ADR 00
 | [achievements-page.md](achievements-page.md) | Achievements page: Hearthstone's achievements read from the game - points, tracked chains with their gain, nearly done, recent, the journal |
 | [wrapped-page.md](wrapped-page.md) | Recap page ("Wrapped"): the player's month or year from their own games and achievements |
 | [mulligan-v2.md](mulligan-v2.md) | Mulligan guide: research, what the app computes, proposed endpoints |
-| [home-table.md](home-table.md) | Home: the last game's table on a stage, the rating's band, the games by day; what each mode shows. Battlegrounds: the strongest board, places as lanes of heroes |
+| [home-table.md](home-table.md) | Home: the last game's table on a stage, the rating's band, the games by day; what each mode shows. Battlegrounds: the strongest board, places as lanes of heroes. Standard and Wild: the deck played most |
 | [match-replay.md](match-replay.md) | Match page: turn-by-turn replay and what it may reveal |
 | [replay-3d.md](replay-3d.md) | 3D replay: the Prometeusz player in a window, its local server, the asset pack |
 | [replay-library.md](replay-library.md) | History as the replay library: Saved, Imported, the import filter, Share |

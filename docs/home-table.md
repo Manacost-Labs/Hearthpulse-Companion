@@ -1,8 +1,8 @@
 # Home, Battlegrounds and a match: a table on the stage
 
 Direction A "Table" of the December 2026 design refresh. Home opens with the board the last game ended on, not with a
-banner; Battlegrounds opens with the player's strongest one ([below](#battlegrounds)). A match opens on its
-own table ([below](#match)). History shows its games in the same
+banner; Battlegrounds opens with the player's strongest one ([below](#battlegrounds)), Standard and Wild with the deck
+played most ([below](#standard-and-wild)). A match opens on its own table ([below](#match)). History shows its games in the same
 rows ([replay-library.md](replay-library.md), "Screens"). Both UIs draw the same tree: `Main/Pages/OverviewPage`, `Main/Home/BoardStage`,
 `Main/Home/HomeRows`; the models are shared (`src/Hearthpulse.Presentation/Main/Home`, `MainViewModel.Home.cs`).
 
@@ -75,6 +75,22 @@ Avalonia's compact window has no table of all columns.
 
 Render group `battlegrounds` (both UIs): `main-battlegrounds`, `-full` (the whole page), `-columns` (the table), `-lane`
 (the card of a hero on a lane).
+
+## Standard and Wild
+
+`Main/Pages/ConstructedPageView`, `Main/Stats/ConstructedStatsView`, one page for a format. The period stands on top;
+everything under it follows it, the decks and their records too. A deck's own page shows all its games.
+
+| Block | Content |
+|---|---|
+| Stage (`CtBoard`, `HomeDeck.StageOf`) | The deck with the most games of the period: its win rate, record and six cards, "Open the deck". Without one it says why: no decks yet, none in the period |
+| Figures (`CtOverview.Figures`) | The rank and the best one, the win rate, a streak of two and more, the turns of a game. A figure the games do not tell is left out |
+| Decks (`DecksShown`) | Home's deck rows, the last played first: five, the rest under "All decks" |
+| Rank | The line of the rank over time, or the reason there is none |
+| More | The win rate going first and on the coin; classes, opponents, archetypes, length in pairs of tables |
+
+`DeckFamilies.In` cuts the decks to the period's games. Render group `mystats` has the whole page
+(`main-constructed-full`), `pages` with `HEARTHPULSE_RENDER_PAGES=Standard,Wild` the window.
 
 ## Match
 

@@ -72,6 +72,7 @@ THEMES = {
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
 PENDING: dict[str, str] = {
+    "main-standard": "the page on its stage: the deck played most, the figures, the decks as rows of cards",
     "main-battlegrounds": "WPF frame at the window's own width; the strongest board's caption on one line",
     "main-overview": "WPF frame at the window's own width (it was the narrow layout of the runner's small screen)",
     "main-history": "WPF frame at the window's own width (it was the narrow layout of the runner's small screen)",

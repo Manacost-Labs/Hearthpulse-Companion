@@ -20,6 +20,10 @@ Backlog A2 (data and card scores), A1 (draft helper on the overlay), W2 (communi
   picked by cost with their scores. Attribution line "Scores: Hearthpulse data"; on a normal-Arena run the header's
   tooltip says the scores come from Underground Arena games (the only slice the server has, see Data). The date of
   the scores shows only while their collection is late. A hero without class numbers gets no badge.
+  Look: a token (layers in a ring, the average score with its tier) over the deck's cards in the look picked for the deck
+  lists. A click on the token opens the details between them (class numbers, mana curve, types, classes at the hero
+  pick); the choice is kept in `AppSettings.OpenDetails`, closed at first. The run's mode, picks, attribution and slice
+  note are in the token's tooltip; "no data" and "late data" stay in sight. Render scenes `tokens-arena*`.
 - **Arena page** (main window, My Stats Arena): each run row shows "Deck score N" when the run saved a deck code; a
   "Deck score" card for the latest run (average, tier, curve, three strongest and weakest cards; on regular Arena only
   while there is a score, owner 2026-12-09); a "Class win rates" card with the community numbers.

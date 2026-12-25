@@ -141,6 +141,16 @@ while the cross-platform test project continues to reference Avalonia UI.
 - `MovablePanel.KeepOnScreen` pulls a saved panel back onto the surface using its measured content size; a panel
   that grows while shown (lists, tooltips) should be checked at the bottom/right edge in layout mode.
 
+## Tokens and sheets (`OverlayLook.xaml` / `OverlayLook.axaml`, `docs/ui-decisions.md`)
+
+A panel that states one number is a token: a 52 ring with a glyph and a 36 capsule (WPF `OverlayTokenButton`, or
+`OverlayToken` on a `ContentControl`; glyph in `Tag`, `TokenNumber` / `TokenNote`; Avalonia the classes of the same roles), scaled by
+`MedalZoom`. Its details open under it on a click: `Command="{Binding ToggleDetails}"` with the panel's Id, an `XOpen`
+property in `OverlayViewModel.Details.cs`, the choice kept in `AppSettings.OpenDetails` (closed by default). The sheet is
+`OverlaySheet` / `overlayCard sheet` with an opaque `Surface` background, since it opens over other panels. What the token
+leaves out goes to its tooltip and `AutomationProperties.Name`. A new glyph needs `python -B tools/fonts/subset_icons.py`,
+or the ring stays empty. `PlaceholderMargin` is added to `Margin`: it moves only the layout-mode label.
+
 ## Click-through
 
 The window passes every click to the game except over elements marked interactive:

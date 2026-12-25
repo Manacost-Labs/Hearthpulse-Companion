@@ -25,11 +25,11 @@ turned on. Design: `reference/tasks/TASK-2026-11-01-opponent-deck/design.md`.
   (HIDE_ENTITY) until it is shown again, its real deck size.
 - **Not shown:** Arena, Tavern Brawl, games against the AI, friendly games, Battlegrounds; without the meta of the
   game's format, archetypes of the class or a card played from the starting deck; between games.
-- **Look:** card 214 wide, at most 384 high: header (title, chance with the odds' tooltip, archetype name), source line,
-  the list scrolling, "Not in the list" always in sight. The list gets what is left: about 12 rows (15 compact)
-  without the off-list section, 9 with two off-list rows. At a larger overlay scale the card is shorter
-  (`OverlayViewModel.LikelyDeckMaxHeight`: it ends above End Turn, y 466 in 1080 screen units, down to 160) and the
-  list scrolls sooner. Rows: tracker rows with cost gem, art,
-  rarity strip and mark; the full card on hover. Default spot: right, top, `0,76,276,0` in 1920 × 1080 units, beside
-  "Your deck", above End Turn.
-- Render scene: `overlay-likely-deck.png` (`LikelyDeckView.Sample`).
+- **Look:** in the look the player picked for the deck lists (`CardList.Look`: list, tiles, capsules). At most 332 high,
+  so that it ends above the opponent's timer by End Turn (y 414 in 1080 screen units, `OverlayViewModel.EndTurnTop`): header
+  (archetype name, chance in a capsule; the source and its filters, the odds' note and the core cards' note in the
+  tooltip), the list scrolling, "Not in the list" always in sight. At a larger overlay scale the card is shorter
+  (`LikelyDeckMaxHeight`, down to 160) and the list scrolls sooner. In tiles and capsules a card nobody has seen yet is
+  half transparent and a card the opponent showed is solid (`LikelyDeckTile.Guess`). The full card on hover. Default spot:
+  right, top, `0,76,276,0` in 1920 × 1080 units, beside "Your deck".
+- Render scenes: `overlay-likely-deck.png` (`LikelyDeckView.Sample`), `tokens-game.png`, `-tiles`, `-capsules`.

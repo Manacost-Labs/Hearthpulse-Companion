@@ -111,6 +111,8 @@
   "Match.Round.Won": "Won · {0} damage",
   "Match.Round.Lost": "Lost · {0} damage",
   "Match.Round.Tie": "Tie",
+  "Match.Stage.BackToTable": "Table of steps",
+  "Match.Ribbon.Damage": "{0} damage",
   "Match.Round.NoCombat": "No combat",
   "Match.Round.Tier": "Tavern tier {0}",
   "Match.Round.Health": "{0} health",

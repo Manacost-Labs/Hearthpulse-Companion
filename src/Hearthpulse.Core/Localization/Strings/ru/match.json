@@ -111,6 +111,8 @@
   "Match.Round.Won": "Победа · урон {0}",
   "Match.Round.Lost": "Поражение · урон {0}",
   "Match.Round.Tie": "Ничья",
+  "Match.Stage.BackToTable": "Стол по шагам",
+  "Match.Ribbon.Damage": "урон {0}",
   "Match.Round.NoCombat": "Без боя",
   "Match.Round.Tier": "Уровень таверны {0}",
   "Match.Round.Health": "здоровье {0}",

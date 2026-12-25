@@ -158,7 +158,12 @@ public sealed class Replay3DContractTests : IDisposable
         Assert.False(model.Replay3DInline);
         Assert.True(model.ShowReplay2D);
         Assert.Null(model.Inline3D);
-        model.Replay3DInline = true;
+
+        // The head's "Watch in 3D" comes from any tab and gives way to the way back.
+        Assert.Equal((true, false), (model.ShowWatch3D, model.ShowBackToTable));
+        model.ShowDecks = true;
+        model.Watch3D.Execute(null);
+        Assert.Equal((true, false, true), (model.ShowReplay, model.ShowWatch3D, model.ShowBackToTable));
         Assert.False(model.ShowReplay2D);
         Assert.False(model.Replay2DInline);
         var board = Assert.IsType<WpfReplay3D>(model.Inline3D);
@@ -171,7 +176,8 @@ public sealed class Replay3DContractTests : IDisposable
 
         // "Table": the page of this game stays open behind it, and the table takes the board's step.
         Assert.True(board.ReadPageMessage("""{"type":"hp-replay-step","step":2,"turn":1}"""));
-        model.Replay2DInline = true;
+        model.BackToTable.Execute(null);
+        Assert.Equal((true, false), (model.ShowWatch3D, model.ShowBackToTable));
         Assert.Same(board, model.Inline3D);
         Assert.True(model.ShowReplay2D);
         Assert.False(model.ShowInline3D);

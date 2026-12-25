@@ -28,6 +28,7 @@ public sealed partial class MatchViewModel
         if (_page is { } page)
         {
             Header = Masked(page);
+            RaiseStage();
         }
     }
 

@@ -257,6 +257,31 @@ public sealed class MatchFeedItem(MatchFeedRow row) : Observable
     public MatchFeedRow Row => row.Current == _current ? row : row with { Current = _current };
 }
 
+/// <summary>A turn of the ribbon under the table: built once per game, a step only moves <see cref="Current"/>.</summary>
+public sealed class MatchRibbonItem(MatchRibbonTurn turn) : Observable
+{
+    private bool _current;
+
+    public int Frame => turn.Frame;
+
+    public string Label => turn.Label;
+
+    public string? CardId => turn.CardId;
+
+    public string Swing => turn.Swing;
+
+    public string ResultKey => turn.ResultKey;
+
+    public bool Local => turn.Local;
+
+    public string Tip => turn.Tip;
+
+    /// <summary>The step on screen is in this turn.</summary>
+    public bool Current { get => _current; private set => Set(ref _current, value); }
+
+    internal void Move(int frame) => Current = frame >= turn.FirstFrame && frame <= turn.LastFrame;
+}
+
 /// <summary>An event of the Battlegrounds stretch on screen ("This turn" / "This combat"): <see cref="MatchActionRow"/> in place.</summary>
 public sealed class MatchActionItem(MatchActionRow view) : MatchItem<MatchActionRow>(view)
 {

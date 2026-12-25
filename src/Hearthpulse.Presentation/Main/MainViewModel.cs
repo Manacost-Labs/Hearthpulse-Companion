@@ -194,6 +194,8 @@ public sealed partial class MainViewModel : Observable
     public string HistoryFilter { get => _historyFilter; private set => Set(ref _historyFilter, value); }
     public int HistoryCount { get => _historyCount; private set => Set(ref _historyCount, value); }
 
+    internal CardDb CardData => _cards;
+
     public void SetCards(CardDb cards)
     {
         _cards = cards;

@@ -60,11 +60,16 @@ public static class CardList
 
 /// <summary>
 /// The scroll box of a card list: tells the rows how much height they have before they ask for more, and how far the
-/// player scrolled. Same as the WPF RowScroll.
+/// player scrolled. It takes the mouse only while it has something to scroll. Same as the WPF RowScroll.
 /// </summary>
 public sealed class RowScroll : ScrollViewer
 {
-    static RowScroll() => OffsetProperty.Changed.AddClassHandler<RowScroll>((scroll, _) => scroll.SetValue(CardList.OffsetProperty, scroll.Offset.Y));
+    static RowScroll()
+    {
+        OffsetProperty.Changed.AddClassHandler<RowScroll>((scroll, _) => scroll.SetValue(CardList.OffsetProperty, scroll.Offset.Y));
+        ExtentProperty.Changed.AddClassHandler<RowScroll>((scroll, _) => scroll.TakeMouse());
+        ViewportProperty.Changed.AddClassHandler<RowScroll>((scroll, _) => scroll.TakeMouse());
+    }
 
     protected override Type StyleKeyOverride => typeof(ScrollViewer);
 
@@ -73,6 +78,8 @@ public sealed class RowScroll : ScrollViewer
         SetValue(CardList.RoomProperty, availableSize.Height);
         return base.MeasureOverride(availableSize);
     }
+
+    private void TakeMouse() => OverlayHit.SetInteractive(this, Extent.Height - Viewport.Height > 0.5);
 }
 
 /// <summary>

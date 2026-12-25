@@ -58,7 +58,7 @@ public static class CardList
 
 /// <summary>
 /// The scroll box of a card list: tells the rows how much height they have before they ask for more, and how far the
-/// player scrolled. Same as the Avalonia RowScroll.
+/// player scrolled. It takes the mouse only while it has something to scroll. Same as the Avalonia RowScroll.
 /// </summary>
 public sealed class RowScroll : ScrollViewer
 {
@@ -72,6 +72,7 @@ public sealed class RowScroll : ScrollViewer
     {
         base.OnScrollChanged(e);
         SetValue(CardList.OffsetProperty, VerticalOffset);
+        OverlayHit.SetInteractive(this, ScrollableHeight > 0.5);
     }
 }
 

@@ -32,16 +32,10 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// The pages whose first block is a hero banner (PageBanner): every sidebar page but those that open with a table or its
-    /// filters. The deck and card pages stand over Standard and Wild and carry a banner. Their busy line is the banner's own
-    /// muted line under the subtitle.
+    /// Whether the shown page's first block is a hero banner (PageBanner): Settings alone, every other page opens with its
+    /// stage or its filters. The busy line there is the banner's own muted line under the subtitle.
     /// </summary>
-    private bool PageHasBanner => _shownPage switch
-    {
-        "Overview" or "Battlegrounds" or "History" or "Arena" or "Brawl" => false,
-        ConstructedPage.Standard or ConstructedPage.Wild => DeckOpen || CardOpen,
-        _ => NavPages.Contains(_shownPage),
-    };
+    private bool PageHasBanner => _shownPage == "Settings";
 
     /// <summary>
     /// The busy line in the top bar, over the page: only on a page without a hero banner. A banner carries it as its own

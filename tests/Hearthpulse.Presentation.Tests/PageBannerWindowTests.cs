@@ -14,7 +14,7 @@ using WpfWindow = Hearthpulse.App.Main.MainWindow;
 namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
-/// The page banners in the real WPF main window (TASK-2026-12-05-main-window-banner): every page's banner follows the
+/// The page banners in the real WPF main window (TASK-2026-12-05-main-window-banner): the banner follows the
 /// window's page hero and its brightness through the content grid (review m2 of P2). Standard has no banner: its
 /// stage, figures and decks read to UI Automation and fit the minimum window.
 /// </summary>
@@ -33,10 +33,10 @@ public sealed class PageBannerWindowTests
                 Idle();
             }
 
-            // Every banner of the window, drawn or not: the match, deck and card pages stand in collapsed pages, out of
-            // the visual tree until shown but in the logical one, and joined to the content grid all the same
+            // Settings is the one page that opens with a banner; it stands in a collapsed page here, out of the visual tree
+            // but in the logical one, and joined to the content grid all the same
             var banners = Tree(window).OfType<PageBanner>().ToList();
-            Assert.True(banners.Count >= 4, $"{banners.Count} banners");
+            Assert.Single(banners);
             model.BackgroundIntensity = 0.4;
             Assert.All(banners, b => Assert.Equal(model.BackgroundIntensity, PageBanner.GetHeroStrength(b)));
             Assert.All(banners, b => Assert.Equal(model.PageHero, PageBanner.GetHero(b)));

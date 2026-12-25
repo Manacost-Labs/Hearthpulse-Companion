@@ -43,8 +43,8 @@ replace the lock database while any service instance runs.
 
 ## SQLite file limit and restart recovery
 
-`LimitFSIZE=2G` applies to each file written by the service, including `pool.sqlite` and its WAL. The current
-1 GiB pilot archive can hold derived results for many days. The combined database can grow past 128 MiB even
+`LimitFSIZE=5G` applies to each file written by the service, including `pool.sqlite` and its WAL. The archive on 151
+is 4 GiB since 2026-12-25 (1 GiB before; `pool.sqlite` was 405 MiB at 828 MiB of archive, about half). It can hold derived results for many days. The combined database can grow past 128 MiB even
 when intake is below its daily cap. Leave space above the archive and metadata budgets for SQLite pages, a
 worker result and reusable pages. Revisit the file limit and free disk space before raising either budget.
 
@@ -56,7 +56,7 @@ When the main file or WAL has reached it, use the following procedure.
    in a private, local, offline snapshot. Verify the copy, including the WAL and revocation ledger.
 2. Run `PRAGMA integrity_check` on a separate validation copy of `pool.sqlite` with its matching WAL beside it.
    Keep the original database, WAL and lock file intact. Investigate any integrity error before restarting.
-3. Update the service unit or set `LimitFSIZE=2G` under `[Service]` in a drop-in for this service.
+3. Update the service unit or set `LimitFSIZE=5G` under `[Service]` in a drop-in for this service.
    Run `systemctl daemon-reload`, verify both limits and start `hearthpulse-pool`. Leave the archive, intake,
    retention and worker budgets unchanged.
 4. Confirm the restart counter is stable, check the loopback `/healthz` for fresh publications and WAL

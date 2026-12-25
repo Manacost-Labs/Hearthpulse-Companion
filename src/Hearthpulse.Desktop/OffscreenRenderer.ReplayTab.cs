@@ -60,12 +60,12 @@ internal static partial class OffscreenRenderer
                 page.ShowReplay = true;
                 page.Replay3DInline = false;
                 page.Frame = at;
-                await ShowReplayTabAsync(main);
+                await ShowReplayTabAsync();
                 await Save(main, Path.Combine(folder, tag + "-table.png"));
 
                 page.Replay3DInline = true;
                 await WaitAsync(() => page.Inline3D is not null || page.Replay3DOffline, 30);
-                await ShowReplayTabAsync(main);
+                await ShowReplayTabAsync();
                 var shot = Path.Combine(folder, tag + "-3d.png");
                 if (page.Inline3D is not { } model || Named<ReplayPlayerView>(main, "Inline3D") is not { } inline)
                 {
@@ -83,7 +83,7 @@ internal static partial class OffscreenRenderer
                 }
 
                 var step = await ShowInEdgeAsync(edge, inline, model, main);
-                await ShowReplayTabAsync(main);
+                await ShowReplayTabAsync();
                 await Save(main, shot);
                 await LayEdgeAsync(edge, main, inline, shot);
                 report.Add($"{width:0} px: table step {at}, board step {step} (the table's for it: {page.TableStep(step)}), view {inline.Bounds.Width:0} x {inline.Bounds.Height:0}");
@@ -105,14 +105,14 @@ internal static partial class OffscreenRenderer
                 page.Replay3DInline = false;
                 var target = Math.Min(page.FrameMax, at + 9);
                 page.Frame = target;
-                await ShowReplayTabAsync(main);
+                await ShowReplayTabAsync();
                 var clock = Stopwatch.StartNew();
                 page.Replay3DInline = true;
                 var reached = await edge.StepAsync(page.BoardStep(target), 20);
                 board.GoToRequested -= OnGoTo;
                 report.Add($"goto: table step {target} → asked {asked} → board step {reached} (the table's for it: {page.TableStep(reached)}) after {clock.ElapsedMilliseconds} ms");
                 await Task.Delay(2500);
-                await ShowReplayTabAsync(main);
+                await ShowReplayTabAsync();
                 var shot = Path.Combine(folder, "replaytab-goto-3d.png");
                 await Save(main, shot);
                 await LayEdgeAsync(edge, main, shown, shot);
@@ -134,7 +134,7 @@ internal static partial class OffscreenRenderer
                 var onPage = await edge.EvaluateAsync(StepScript);
                 page.Replay3DInline = false;
                 report.Add($"back: board step {onPage}, last message {last ?? "(none)"} read: {read} → table step {page.Frame}");
-                await ShowReplayTabAsync(main);
+                await ShowReplayTabAsync();
                 await Save(main, Path.Combine(folder, "replaytab-goto-table.png"));
                 await RenderReplayStatesAsync(main, edge, shown, page, board, folder, report);
             }
@@ -206,7 +206,7 @@ internal static partial class OffscreenRenderer
         model.GoToRequested -= OnGoTo;
 
         inline.TakeChrome(await edge.EvaluateAsync(ReplayEmbed.ChromeScript), inline.Bounds.Width);
-        await ShowReplayTabAsync(main);
+        await ShowReplayTabAsync();
         await edge.SizeAsync(inline.Bounds.Width, inline.Bounds.Height);
         await Task.Delay(2500);
         return step;
@@ -243,8 +243,8 @@ internal static partial class OffscreenRenderer
         Console.WriteLine("laid the page into " + shot);
     }
 
-    /// <summary>The match page scrolled to the Replay tab's switch (the tabs just above it), laid out and drawn.</summary>
-    private static async Task ShowReplayTabAsync(Window main)
+    /// <summary>The Replay tab laid out and drawn: its table is in the window without scrolling.</summary>
+    private static async Task ShowReplayTabAsync()
     {
         for (var i = 0; i < 6; i++)
         {
@@ -252,13 +252,7 @@ internal static partial class OffscreenRenderer
             Dispatcher.UIThread.RunJobs();
         }
 
-        if (Named<ScrollViewer>(main, "PageMatch") is { } scroller && Named<RadioButton>(main, "View2D") is { IsEffectivelyVisible: true } segment
-            && segment.TranslatePoint(default, scroller) is { } top)
-        {
-            scroller.Offset = new Vector(0, Math.Max(0, scroller.Offset.Y + top.Y - 64));
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        }
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
     }
 
     private static async Task WaitAsync(Func<bool> done, int seconds)

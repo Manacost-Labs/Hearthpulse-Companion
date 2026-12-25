@@ -344,7 +344,7 @@
             <Border x:Name="Portrait" Grid.Column="1" Width="62" Height="62" CornerRadius="31" VerticalAlignment="Center" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Outline}" BorderThickness="2"
                     ToolTip="{Binding Name}" i:CardArt.Portrait="{Binding HeroCardId}" />
             <DockPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
-                <Viewbox DockPanel.Dock="Left" StretchDirection="DownOnly" MaxWidth="132" VerticalAlignment="Center">
+                <Viewbox DockPanel.Dock="Left" StretchDirection="DownOnly" MaxWidth="132" VerticalAlignment="Center" Margin="0,0,12,0">
                     <StackPanel Orientation="Horizontal">
                         <ItemsControl ItemsSource="{Binding HeroPowers}" ItemTemplate="{StaticResource BgChip}" ItemsPanel="{StaticResource RowPanel}" Focusable="False" />
                         <ItemsControl ItemsSource="{Binding Trinkets}" ItemTemplate="{StaticResource BgChip}" ItemsPanel="{StaticResource RowPanel}" Focusable="False" />

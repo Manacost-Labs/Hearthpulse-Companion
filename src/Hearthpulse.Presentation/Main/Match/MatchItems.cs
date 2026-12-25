@@ -272,6 +272,10 @@ public sealed class MatchRibbonItem(MatchRibbonTurn turn) : Observable
 
     public string ResultKey => turn.ResultKey;
 
+    public bool Won => ResultKey == "Win";
+
+    public bool Lost => ResultKey == "Loss";
+
     public bool Local => turn.Local;
 
     public string Tip => turn.Tip;

@@ -17,16 +17,6 @@
     <Style Selector="TextBlock.turnLabel">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
     </Style>
-    <!-- A side's hand or board: always one row; a full one shrinks to the table's width instead of wrapping -->
-    <Style Selector="ItemsControl.tableRow">
-        <Setter Property="Template">
-            <ControlTemplate TargetType="ItemsControl">
-                <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
-                    <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
-                </Viewbox>
-            </ControlTemplate>
-        </Setter>
-    </Style>
     <Style Selector="TextBlock.replaced">
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
     </Style>
@@ -66,57 +56,6 @@
     </Style>
     <Style Selector="Border.step.key">
         <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-    </Style>
-    <!-- The step bar: whose step it is shows in the edge and turn colour -->
-    <Style Selector="Border.stepBar">
-        <Setter Property="Background" Value="{StaticResource Accent2Soft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Accent2Line}" />
-    </Style>
-    <Style Selector="Border.stepBar.mine">
-        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-    </Style>
-    <Style Selector="Border.stepBar TextBlock.stepTurn">
-        <Setter Property="Foreground" Value="{StaticResource Accent2}" />
-    </Style>
-    <Style Selector="Border.stepBar.mine TextBlock.stepTurn">
-        <Setter Property="Foreground" Value="{StaticResource Accent}" />
-    </Style>
-    <!-- The result plate: green for a win (top half in Battlegrounds), red for a loss, neutral otherwise -->
-    <Style Selector="Border.resultPlate">
-        <Setter Property="Background" Value="{StaticResource Surface3}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-    </Style>
-    <Style Selector="Border.resultPlate.win">
-        <Setter Property="Background" Value="{StaticResource PositiveSoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Positive}" />
-    </Style>
-    <Style Selector="Border.resultPlate.loss">
-        <Setter Property="Background" Value="{StaticResource NegativeSoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
-    </Style>
-    <!-- A Battlegrounds first place is gold (the legendary rarity colour, fixed across themes) -->
-    <Style Selector="Border.resultPlate.first">
-        <Setter Property="Background" Value="{StaticResource RarityLegendarySoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource RarityLegendary}" />
-    </Style>
-    <Style Selector="Border.resultPlate TextBlock.resultGlyph">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="Border.resultPlate TextBlock.resultGlyph.neutral">
-        <Setter Property="IsVisible" Value="True" />
-    </Style>
-    <Style Selector="Border.resultPlate.win TextBlock.resultGlyph.neutral, Border.resultPlate.loss TextBlock.resultGlyph.neutral">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="Border.resultPlate.win TextBlock.resultGlyph.win, Border.resultPlate.loss TextBlock.resultGlyph.loss">
-        <Setter Property="IsVisible" Value="True" />
-    </Style>
-    <Style Selector="Border.resultPlate.first TextBlock.resultGlyph.win">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="Border.resultPlate.first TextBlock.resultGlyph.first">
-        <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="TextBlock.glyph.mine">
         <Setter Property="Foreground" Value="{StaticResource Accent}" />
@@ -214,52 +153,6 @@
     </Style>
     <Style Selector="Border.portrait.theirs">
         <Setter Property="BorderBrush" Value="{StaticResource Accent2Line}" />
-    </Style>
-    <!-- The Battlegrounds step bar: tavern in the accent, combat neutral, the end of a combat in its result's colour -->
-    <Style Selector="Border.bgStep">
-        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-    </Style>
-    <Style Selector="Border.bgStep.combat">
-        <Setter Property="Background" Value="{StaticResource Surface3}" />
-        <Setter Property="BorderBrush" Value="{StaticResource GoldTrim}" />
-    </Style>
-    <Style Selector="Border.bgStep.over">
-        <Setter Property="Background" Value="{StaticResource Surface3}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-    </Style>
-    <Style Selector="Border.bgStep.won">
-        <Setter Property="Background" Value="{StaticResource PositiveSoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Positive}" />
-    </Style>
-    <Style Selector="Border.bgStep.lost">
-        <Setter Property="Background" Value="{StaticResource NegativeSoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
-    </Style>
-    <Style Selector="Border.bgStep TextBlock.stepTitle">
-        <Setter Property="Foreground" Value="{StaticResource Accent}" />
-    </Style>
-    <Style Selector="Border.bgStep.combat TextBlock.stepTitle">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
-    </Style>
-    <!-- A leaderboard row: the combat opponent on a soft plate, heroes out of the game faded -->
-    <Style Selector="Border.leader">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="1" />
-    </Style>
-    <Style Selector="Border.leader.fighting">
-        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-    </Style>
-    <Style Selector="Border.leader.dead">
-        <Setter Property="Opacity" Value="0.35" />
-    </Style>
-    <Style Selector="TextBlock.place">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
-    </Style>
-    <Style Selector="TextBlock.place.you">
-        <Setter Property="Foreground" Value="{StaticResource Accent}" />
     </Style>
     <!-- The "Turn" list's marker: the stretch's colour (MatchTimelineLayout.MarkerBrush) -->
     <Style Selector="Border.marker">
@@ -376,15 +269,6 @@
         <Setter Property="Foreground" Value="{StaticResource Muted}" />
         <Setter Property="Margin" Value="0,0,3,0" />
     </Style>
-    <!-- The side's name, mana and counters right of the portrait (under it at phone width) -->
-    <Style Selector="Grid.heroLine StackPanel.sideInfo">
-        <Setter Property="Grid.Column" Value="2" />
-        <Setter Property="Margin" Value="18,0,0,0" />
-    </Style>
-    <!-- The event feed: right of the table; a turn's header with its marker (yours, theirs, the mulligan) -->
-    <Style Selector="Border.feed">
-        <Setter Property="Grid.Column" Value="2" />
-    </Style>
     <Style Selector="Button.feedHeader">
         <Setter Property="Margin" Value="0,10,0,4" />
     </Style>
@@ -410,28 +294,6 @@
     <Style Selector="Button.bookmark.on, Button.headerStar.starred">
         <Setter Property="Foreground" Value="{StaticResource Accent}" />
     </Style>
-    <!-- Phone width: "Turn" over the bookmarks ("Bookmarks" drops its word: the window's .wide rule) -->
-    <Style Selector="m|MainView.compact Grid.playerNav ComboBox.turns">
-        <Setter Property="Grid.ColumnSpan" Value="2" />
-        <Setter Property="Width" Value="NaN" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-    </Style>
-    <Style Selector="m|MainView.compact Grid.playerNav StackPanel.bookmarks">
-        <Setter Property="Grid.Row" Value="1" />
-        <Setter Property="Grid.Column" Value="0" />
-        <Setter Property="Grid.ColumnSpan" Value="2" />
-        <Setter Property="Margin" Value="0,8,0,0" />
-    </Style>
-    <!-- Phone width: the turn's actions go under the table, the decks stack -->
-    <Style Selector="m|MainView.compact Border.actions">
-        <Setter Property="Grid.Row" Value="1" />
-        <Setter Property="Grid.Column" Value="0" />
-        <Setter Property="Grid.ColumnSpan" Value="3" />
-        <Setter Property="Margin" Value="0,16,0,0" />
-    </Style>
-    <Style Selector="m|MainView.compact Border.table">
-        <Setter Property="Grid.ColumnSpan" Value="3" />
-    </Style>
     <Style Selector="m|MainView.compact Border.second">
         <Setter Property="Grid.Row" Value="1" />
         <Setter Property="Grid.Column" Value="0" />
@@ -441,113 +303,233 @@
     <Style Selector="m|MainView.compact Border.first">
         <Setter Property="Grid.ColumnSpan" Value="3" />
     </Style>
-    <!-- The header's columns come from styles, not the tags: a local Grid.Column would beat the compact styles below, and
-         at phone width the plate and the opponent stayed in the narrow columns, leaving the names no room -->
-    <Style Selector="Border.result">
+
+    <!-- ===== The page's own width (PageWidth on Grid.matchPage): narrow, small (the compact window), wide ===== -->
+    <!-- The head: a place is a figure, a result a word; one line box, so the page under the head does not move between games -->
+    <Style Selector="TextBlock.headPlace">
+        <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeHero}" />
+        <Setter Property="LineHeight" Value="64" />
+    </Style>
+    <Style Selector="TextBlock.headPlace.word">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+        <Setter Property="LineHeight" Value="NaN" />
+    </Style>
+    <Style Selector="StackPanel.headActions">
+        <Setter Property="Grid.Column" Value="3" />
+        <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+    <Style Selector="Grid.homeSmall StackPanel.headActions">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="4" />
+        <Setter Property="Margin" Value="-8,8,0,0" />
+    </Style>
+    <Style Selector="Border.matchSide">
         <Setter Property="Grid.Column" Value="1" />
-    </Style>
-    <Style Selector="DockPanel.opponent">
-        <Setter Property="Grid.Column" Value="2" />
-    </Style>
-    <!-- Battlegrounds has no opponent side (bg = !ShowOpponent, true even without a replay): the placement block takes the header's right edge (review 6) -->
-    <Style Selector="Border.result.bg">
-        <Setter Property="Grid.Column" Value="2" />
         <Setter Property="HorizontalAlignment" Value="Right" />
     </Style>
-    <Style Selector="m|MainView.compact DockPanel.local">
-        <Setter Property="Grid.ColumnSpan" Value="3" />
-    </Style>
-    <Style Selector="m|MainView.compact Border.result">
-        <Setter Property="Grid.Row" Value="1" />
+    <Style Selector="Grid.homeSmall Border.matchSide">
         <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+        <Setter Property="Grid.Row" Value="1" />
         <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="0,12,0,0" />
+        <Setter Property="Margin" Value="-12,4,0,0" />
     </Style>
-    <!-- Phone width, plan R2: the event feed under the table, 360 at most; a side's name and counters under its portrait -->
-    <Style Selector="m|MainView.compact Border.feed">
-        <Setter Property="Grid.Row" Value="1" />
-        <Setter Property="Grid.Column" Value="0" />
-        <Setter Property="Grid.ColumnSpan" Value="3" />
+    <!-- What happened: under the player, or beside the table on a wide page -->
+    <Style Selector="Panel.events">
+        <Setter Property="Grid.Row" Value="3" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
         <Setter Property="Margin" Value="0,24,0,0" />
     </Style>
-    <Style Selector="m|MainView.compact ScrollViewer.feed">
-        <Setter Property="MaxHeight" Value="360" />
+    <Style Selector="Grid.homeWide Panel.events">
+        <Setter Property="Grid.Row" Value="0" />
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="1" />
+        <Setter Property="Width" Value="300" />
+        <Setter Property="Margin" Value="32,0,0,0" />
     </Style>
-    <Style Selector="m|MainView.compact Grid.heroLine StackPanel.sideInfo">
-        <Setter Property="Grid.Row" Value="1" />
-        <Setter Property="Grid.Column" Value="0" />
-        <Setter Property="Grid.ColumnSpan" Value="3" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="Margin" Value="0,8,0,0" />
+    <Style Selector="ScrollViewer.bgEvents">
+        <Setter Property="MaxHeight" Value="240" />
     </Style>
-    <Style Selector="m|MainView.compact DockPanel.opponent">
-        <Setter Property="Grid.Row" Value="2" />
-        <Setter Property="Grid.Column" Value="0" />
-        <Setter Property="Grid.ColumnSpan" Value="3" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="0,12,0,0" />
+    <Style Selector="Grid.homeWide ScrollViewer.bgEvents">
+        <Setter Property="MaxHeight" Value="400" />
     </Style>
 
-    <!-- The header's toolbar in the banner's actions, beside the hero art: one solid, square, framed strip of labelled
-         buttons (Graphite). All six stay visible. A disabled button is dimmed and its tooltip explains why. -->
-    <Style Selector="Border.headerActions">
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
-        <Setter Property="Background" Value="{StaticResource Surface}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-        <Setter Property="BorderThickness" Value="1" />
-    </Style>
-    <!-- A toolbar button: icon and label, a hairline before it (none before the first), a flat hover -->
-    <Style Selector="Button.headerTool">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-        <Setter Property="BorderThickness" Value="1,0,0,0" />
-        <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="Padding" Value="10,0,12,0" />
-        <Setter Property="Height" Value="32" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
-        <Setter Property="FocusAdorner">
-            <FocusAdornerTemplate>
-                <Border BorderThickness="1" BorderBrush="{StaticResource Accent}" />
-            </FocusAdornerTemplate>
-        </Setter>
+    <!-- ===== The table ===== -->
+    <!-- A side's board: always one row, seven tokens wide at the least, so the tokens keep one size from step to step; more of
+         them shrink to the table's width instead of wrapping. A phone's width gives the few of them more room. -->
+    <Style Selector="ItemsControl.boardRow">
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
-            <ControlTemplate>
+            <ControlTemplate TargetType="ItemsControl">
+                <Viewbox MaxHeight="132">
+                    <Panel Name="Room" MinHeight="146">
+                        <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </Panel>
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ItemsControl.boardRow /template/ Panel#Room">
+        <Setter Property="MinWidth" Value="630" />
+    </Style>
+    <Style Selector="Grid.homeSmall ItemsControl.boardRow /template/ Panel#Room">
+        <Setter Property="MinWidth" Value="450" />
+    </Style>
+    <!-- The same of the Battlegrounds table; what an empty one says is in the Tag -->
+    <Style Selector="ItemsControl.bgBoardRow">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ItemsControl">
                 <Panel>
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" />
-                    <Border Name="State" Background="{StaticResource Surface3}" Margin="{TemplateBinding BorderThickness}" IsVisible="False" />
-                    <!-- Not PART_ContentPresenter: the base Button:disabled style would paint a grey box behind the dimmed label -->
-                    <ContentPresenter Name="Label" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
-                                      Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                    <Viewbox MaxHeight="124">
+                        <Panel MinWidth="518" MinHeight="96">
+                            <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </Panel>
+                    </Viewbox>
+                    <TextBlock Name="Empty" Classes="caption" Text="{TemplateBinding Tag}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False" />
                 </Panel>
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="Button.headerTool.first">
-        <Setter Property="BorderThickness" Value="0" />
-    </Style>
-    <Style Selector="Button.headerTool:pointerover /template/ Border#State">
+    <Style Selector="ItemsControl.bgBoardRow:empty /template/ TextBlock#Empty">
         <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="Button.headerTool:pressed /template/ Border#State">
-        <Setter Property="Background" Value="{StaticResource Pressed}" />
+    <!-- A hand in the left half of its hero's row, next to the portrait -->
+    <Style Selector="ItemsControl.handRow">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Margin" Value="0,0,20,0" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ItemsControl">
+                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Right">
+                    <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
     </Style>
-    <Style Selector="Button.headerTool:disabled /template/ ContentPresenter#Label">
-        <Setter Property="Opacity" Value="0.45" />
+    <!-- A hero's power, weapon, trinkets: before the name; over it at phone width, where the name needs the row -->
+    <Style Selector="Viewbox.heroChips">
+        <Setter Property="DockPanel.Dock" Value="Left" />
+        <Setter Property="MaxWidth" Value="176" />
+        <Setter Property="Margin" Value="0,0,12,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.headerTool:disabled">
-        <Setter Property="Cursor" Value="Arrow" />
+    <Style Selector="Viewbox.heroChips.bg">
+        <Setter Property="MaxWidth" Value="132" />
     </Style>
-    <!-- The toolbar button's icon: the theme's icon font, muted, a size under the default; the star gold when on -->
-    <Style Selector="TextBlock.icon.headerToolIcon">
-        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
-        <Setter Property="Margin" Value="0,0,6,0" />
+    <Style Selector="Grid.homeSmall Viewbox.heroChips">
+        <Setter Property="DockPanel.Dock" Value="Top" />
+        <Setter Property="MaxHeight" Value="24" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
-    <Style Selector="TextBlock.icon.headerToolIcon.starred">
+    <Style Selector="Grid.homeSmall ItemsControl.crystals">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- The step's line: whose it is shows in the turn's colour (the accent yours, the second accent theirs) -->
+    <Style Selector="TextBlock.stepTurn">
+        <Setter Property="Foreground" Value="{StaticResource Accent2}" />
+    </Style>
+    <Style Selector="StackPanel.ctTable.mine TextBlock.stepTurn">
         <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+    <!-- The end of a Battlegrounds combat in its result's colour -->
+    <Style Selector="TextBlock.bgAction.won">
+        <Setter Property="Foreground" Value="{StaticResource Positive}" />
+    </Style>
+    <Style Selector="TextBlock.bgAction.lost">
+        <Setter Property="Foreground" Value="{StaticResource Negative}" />
+    </Style>
+
+    <!-- The lobby beside the table; on a small page a strip over it, two lines at phone width -->
+    <Style Selector="ItemsControl.lobby">
+        <Setter Property="Margin" Value="0,0,16,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.homeSmall ItemsControl.lobby">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <WrapPanel ItemWidth="80" />
+            </ItemsPanelTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Border.bgTable">
+        <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="Grid.homeSmall Border.bgTable">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="Grid.leader TextBlock.place">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="Grid.leader Border.face, Button.ribbonTurn Border.face">
+        <Setter Property="BorderBrush" Value="{StaticResource Outline}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Grid.leader.fighting Border.face">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent2}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Grid.leader.fighting TextBlock.place">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="Grid.leader.you Border.face">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Grid.leader.you TextBlock.place">
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="Grid.leader.dead">
+        <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="Grid.homeSmall Grid.leader StackPanel.numbers">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- A turn of the ribbon -->
+    <Style Selector="Button.ribbonTurn">
+        <Setter Property="Width" Value="58" />
+        <Setter Property="Padding" Value="0,8" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.ribbonTurn:pointerover">
+        <Setter Property="Background" Value="{StaticResource Hover}" />
+    </Style>
+    <Style Selector="Button.ribbonTurn TextBlock.turnNumber, Button.ribbonTurn TextBlock.swing">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="Button.ribbonTurn.mine Border.face">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="Button.ribbonTurn.won TextBlock.swing">
+        <Setter Property="Foreground" Value="{StaticResource Positive}" />
+    </Style>
+    <Style Selector="Button.ribbonTurn.lost TextBlock.swing">
+        <Setter Property="Foreground" Value="{StaticResource Negative}" />
+    </Style>
+    <Style Selector="Button.ribbonTurn.current, Button.ribbonTurn.current:pointerover">
+        <Setter Property="Background" Value="{StaticResource Surface3}" />
+    </Style>
+    <Style Selector="Button.ribbonTurn.current TextBlock.turnNumber, Button.ribbonTurn.current.lost TextBlock.swing">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
     </Style>
 </Styles>

@@ -22,13 +22,13 @@ internal static partial class OffscreenRenderer
         Window main, HeadlessEdge edge, ReplayPlayerView inline, MatchViewModel page, Replay3DViewModel board, string folder, List<string> report)
     {
         page.Replay3DInline = true;
-        await ShowReplayTabAsync(main);
+        await ShowReplayTabAsync();
         await ShowInEdgeAsync(edge, inline, board, main);
 
         // The card the pointer rests on: the app's tooltip at the board's left edge (a popup: drawn into the shot here).
         var card = CardOnTable(page.Step);
         board.ReadPageMessage($"{{\"type\":\"hp-replay-card\",\"cardId\":\"{card}\",\"zone\":\"board\",\"side\":\"friendly\"}}");
-        await ShowReplayTabAsync(main);
+        await ShowReplayTabAsync();
         var shot = Path.Combine(folder, "replaytab-cardtip.png");
         await Save(main, shot);
         await LayEdgeAsync(edge, main, inline, shot);
@@ -44,7 +44,7 @@ internal static partial class OffscreenRenderer
         // The load: the page's parts as it tells them, before its turns (Retry with no error forgets them, as a new page).
         board.Retry.Execute(null);
         board.ReadPageMessage("{\"type\":\"hp-replay-progress\",\"loaded\":2,\"total\":5}");
-        await ShowReplayTabAsync(main);
+        await ShowReplayTabAsync();
         shot = Path.Combine(folder, "replaytab-loading.png");
         await Save(main, shot);
         await LayEdgeAsync(edge, main, inline, shot);
@@ -53,7 +53,7 @@ internal static partial class OffscreenRenderer
         // The site's pack broken: the notice in the page's place, with "Retry" and "Download again".
         board.Redownloadable = () => true;
         board.ReadPageMessage("{\"type\":\"hp-replay-error\",\"code\":\"pack-broken\",\"detail\":\"render check\"}");
-        await ShowReplayTabAsync(main);
+        await ShowReplayTabAsync();
         await Save(main, Path.Combine(folder, "replaytab-pack-broken.png"));
         report.Add($"pack-broken: notice {board.ShowError}, download again {board.ShowRedownload}: {board.NoticeText}");
         board.Redownloadable = null;
@@ -92,7 +92,7 @@ internal static partial class OffscreenRenderer
                 page.Frame = at;
                 page.Replay3DInline = true;
                 await WaitAsync(() => page.Replay3DOffline, 30);
-                await ShowReplayTabAsync(main);
+                await ShowReplayTabAsync();
                 await Save(main, Path.Combine(folder, $"replaytab-{width:0}-notyet.png"));
                 report.Add($"{width:0} px not yet: offline line {page.Replay3DOffline}, table {page.ShowReplay2D}, pending {page.Replay3DPending}, "
                            + $"site not published {server.SiteNotPublished}: {page.Replay3DOfflineText}");
@@ -149,7 +149,7 @@ internal static partial class OffscreenRenderer
         page.Frame = Math.Max(0, combat);
         page.Replay3DInline = true;
         await WaitAsync(() => page.Replay3DOffline, 30);
-        await ShowReplayTabAsync(main);
+        await ShowReplayTabAsync();
         await Save(main, Path.Combine(folder, "replaytab-bg-1000-notyet.png"));
         var badge = BoundsOf(main, Named<Control>(main, page.ShowRoundLink ? "RoundLink" : "FightBadge"));
         var line = BoundsOf(main, Named<Control>(main, "Replay3DOfflineLine"));

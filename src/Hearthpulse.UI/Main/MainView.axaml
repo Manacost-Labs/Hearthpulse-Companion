@@ -589,7 +589,15 @@
                 <pg:WrappedPage Name="PageWrapped" Grid.Row="1" IsVisible="False" />
 
                 <!-- ===== Match page (Main/Match): replaces the History list while a game is open ===== -->
-                <ScrollViewer Name="PageMatch" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
+                <!-- Its light: the whole page's height, under the top bar too; it stays while the page scrolls. Kept as a picture, or
+                     each scrolled frame draws the gradient again (docs/home-table.md, Cost). -->
+                <Panel Name="MatchLight" Grid.RowSpan="2" IsHitTestVisible="False" IsVisible="{Binding #PageMatch.IsVisible}" Opacity="{Binding #PageMatch.Opacity}">
+                    <Panel.CacheMode>
+                        <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+                    </Panel.CacheMode>
+                    <Border Background="{StaticResource StageFill}" />
+                </Panel>
+                <ScrollViewer Name="PageMatch" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="False">
                     <mt:MatchView Name="MatchDetails" DataContext="{Binding MatchPage}" />
                 </ScrollViewer>
 

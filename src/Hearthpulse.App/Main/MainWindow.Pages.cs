@@ -227,7 +227,6 @@ public partial class MainWindow
     /// <summary>A page view built late, bound to its view model and placed in its scrolling page.</summary>
     private static T Fill<T>(ScrollViewer page, T view, string path) where T : FrameworkElement
     {
-        view.Margin = new Thickness(40, 0, 40, 120);
         view.SetBinding(DataContextProperty, new Binding(path));
         page.Content = view;
         return view;

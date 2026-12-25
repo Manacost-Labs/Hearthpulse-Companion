@@ -1,0 +1,112 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Hearthpulse.UI.Controls"
+        xmlns:i="using:Hearthpulse.UI.Infrastructure"
+        xmlns:m="using:Hearthpulse.UI.Main">
+    <!-- The deck page's looks. DeckDetailsView has them; its DeckVersionsView takes them from it. -->
+    <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsStyles.axaml" />
+    <StyleInclude Source="avares://Hearthpulse.UI/Main/Home/HomeStyles.axaml" />
+    <Style Selector="TextBlock.num">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- Figures of one width, so the columns' digits line up (WPF inherits Typography.NumeralAlignment from the window) -->
+    <Style Selector="TextBlock.num, TextBlock.tabular">
+        <Setter Property="FontFeatures">
+            <FontFeatureCollection>
+                <FontFeature Tag="tnum" Value="1" />
+            </FontFeatureCollection>
+        </Setter>
+    </Style>
+    <!-- The card table's last column: the points against the deck's win rate, with an arrow and a soft plate from five points either way.
+         The plate's padding hangs past the column edge, so the number keeps the numbers' right edge (as markCell). -->
+    <Style Selector="Border.vsDeck">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Padding" Value="4,1" />
+        <Setter Property="Margin" Value="0,0,-4,0" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.vsDeck.up">
+        <Setter Property="Background" Value="{StaticResource PositiveSoft}" />
+    </Style>
+    <Style Selector="Border.vsDeck.down">
+        <Setter Property="Background" Value="{StaticResource NegativeSoft}" />
+    </Style>
+    <!-- The tables card's switch: beside the tabs, under them when the card is narrow -->
+    <Style Selector="Grid.tablesHead > CheckBox">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+    <Style Selector="Grid.tablesHead.tight > CheckBox">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,12,0,0" />
+    </Style>
+    <!-- Stacked, the deck list keeps the page's 32 between its parts -->
+    <Style Selector="m|MainView.compact Grid.deckColumns > :is(Control).statsRight, Grid.deckColumns.tight > :is(Control).statsRight">
+        <Setter Property="Margin" Value="0,32,0,0" />
+    </Style>
+    <!-- No line under a row -->
+    <Style Selector="Border.row">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.row.selected">
+        <Setter Property="Background" Value="{StaticResource SelectedFill}" />
+        <Setter Property="BorderBrush" Value="{StaticResource SelectedEdge}" />
+    </Style>
+    <Style Selector=":is(Control).few">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <Style Selector="Grid.archetype">
+        <Setter Property="Margin" Value="40,0,0,0" />
+    </Style>
+    <Style Selector="m|MainView.compact ContentControl.cardCell">
+        <Setter Property="Grid.ColumnSpan" Value="6" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style Selector="m|MainView.compact :is(Control).cell">
+        <Setter Property="Grid.Row" Value="1" />
+    </Style>
+    <!-- Versions card: a faded win rate under few games, the "+2 / −2 cards" chip, the add button's hint while disabled -->
+    <Style Selector="TextBlock.fewRate">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.diffChip">
+        <Setter Property="Background" Value="{StaticResource Surface4}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Padding" Value="8,2,4,2" />
+    </Style>
+    <Style Selector="Border.diffChip TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="Button.diffToggle:pointerover Border.diffChip">
+        <Setter Property="Background" Value="{StaticResource Outline}" />
+    </Style>
+    <Style Selector="Button.diffToggle:pointerover Border.diffChip TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+    </Style>
+    <!-- Deck list: copies in the text colour on their chip (legendary star in its rarity colour); curve bars in gold, empty costs dimmed -->
+    <Style Selector="TextBlock.copies">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="TextBlock.copies.legendary, TextBlock.deckCardName.legendary">
+        <Setter Property="Foreground" Value="{StaticResource RarityLegendary}" />
+    </Style>
+    <Style Selector="Border.curveBar">
+        <Setter Property="Background" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="StackPanel.none Border.curveBar">
+        <Setter Property="Background" Value="{StaticResource Outline}" />
+    </Style>
+    <Style Selector="StackPanel.none TextBlock.curveCount">
+        <Setter Property="Foreground" Value="{StaticResource Faint}" />
+    </Style>
+    <Style Selector="Button.addChosen:disabled">
+        <Setter Property="ToolTip.Tip" Value="{i:Loc Deck.Versions.PickFirst}" />
+    </Style>
+</Styles>

@@ -35,44 +35,8 @@ public sealed partial class DeckDetailsViewModel
         var metaFits = ArchetypeGuess.FitsFormat(meta, family.Format) ? meta : null;
         var archetype = ConstructedStats.ArchetypeOf(family.Main.DeckCode, family.PlayerClass, metaFits, cards);
 
-        // One line under the name: the class unless the name starts with it (the portrait shows it too),
-        // the format, the versions, the meta archetype and when it was last played.
-        var className = OverlayViewModel.ClassName(family.PlayerClass);
-        var subtitle = string.Join(" · ", new[]
-        {
-            RowText.NameHasClass(family.Name, className) ? null : className,
-            format,
-            family.Versions.Count > 1 ? Loc.P("Deck.VersionCount", family.Versions.Count) : null,
-            archetype?.Name,
-            Loc.F("Deck.LastPlayed", MainViewModel.When(family.LastPlayed)),
-        }.Where(s => !string.IsNullOrEmpty(s)));
-        var winRecord = summary.Record.Games == 0
-            ? Loc.T("Deck.WinRate.NoGames")
-            : $"{summary.Record.Wins}–{summary.Record.Losses}";
-
-        // The header's key facts in one row: win rate (in its colour), games, average game, and against the meta only when
-        // an archetype of the loaded meta fits the list.
-        List<StatTile> tiles =
-        [
-            new StatTile(Loc.T("Deck.Tile.WinRate"), Percent(deckRate), winRecord, deckRate is { } dr ? MetaTiers.WinRateSign(dr) : 0),
-            new StatTile(Loc.T("Deck.Tile.Games"), summary.Record.Games.ToString("N0", CultureInfo.CurrentCulture),
-                all.Count != games.Count ? Loc.F("Deck.Tile.GamesOf", all.Count) : string.Empty),
-            new StatTile(Loc.T("Deck.Tile.AvgGame"), summary.AverageDuration is { } avg ? Loc.F("Deck.Minutes", avg.TotalMinutes) : "—",
-                summary.AverageTurns is { } turns ? Loc.F("Deck.Tile.AvgTurns", turns) : string.Empty),
-        ];
-        if (archetype is not null && deckRate is { } rate)
-        {
-            tiles.Add(new StatTile(Loc.T("Deck.Tile.VsMeta"), Signed((rate - archetype.WinRate) * 100),
-                // One line in a quarter-width tile: the archetype is named in the banner and the source under the mulligan table.
-                Loc.F("Deck.Tile.VsMetaDetail", Percent(archetype.WinRate)),
-                Math.Sign(Math.Round((rate - archetype.WinRate) * 100))));
-        }
-
-        IReadOnlyList<StatTile> moreTiles =
-        [
-            new StatTile(Loc.T("Deck.Tile.OnPlay"), Percent(summary.OnPlay.WinRate), Loc.F("Deck.Tile.OnPlayDetail", summary.OnPlay.Wins, summary.OnPlay.Losses)),
-            new StatTile(Loc.T("Deck.Tile.OnCoin"), Percent(summary.OnCoin.WinRate), Loc.F("Deck.Tile.OnCoinDetail", summary.OnCoin.Wins, summary.OnCoin.Losses)),
-        ];
+        var stage = StageOf(family, summary, archetype?.Name, format, cards);
+        var figures = FiguresOf(summary, matchup is null ? null : all.Count, archetype?.WinRate).ToList();
 
         var chart = DeckDetails.WinRateTimeline(games)
             .Select(p => (IChartValue)new DeckGamePoint(
@@ -247,14 +211,12 @@ public sealed partial class DeckDetailsViewModel
         return () =>
         {
             Name = family.Name;
-            HeroCardId = MainViewModel.ClassHero(family.PlayerClass);
-            Subtitle = subtitle;
+            Stage.Show(stage, record: null);
             Curve = curve;
             DeckList = deckList;
             DeckListNote = deckListNote;
             FilterText = filterText;
-            Tiles = tiles;
-            MoreTiles = moreTiles;
+            Figures = figures;
             Chart = chart;
             LengthWins = lengths.Select(l => l.Record.Wins).ToList();
             LengthLosses = lengths.Select(l => l.Record.Losses).ToList();

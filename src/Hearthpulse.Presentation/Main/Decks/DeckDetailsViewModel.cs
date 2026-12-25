@@ -2,10 +2,12 @@ using System.Globalization;
 #if HEARTHPULSE_WPF
 using Hearthpulse.App.Controls;
 using Hearthpulse.App.Infrastructure;
+using Hearthpulse.App.Main.Home;
 using Hearthpulse.App.Overlay;
 #else
 using Hearthpulse.UI.Controls;
 using Hearthpulse.UI.Infrastructure;
+using Hearthpulse.UI.Main.Home;
 using Hearthpulse.UI.Overlay;
 #endif
 using Hearthpulse.Core;
@@ -45,14 +47,10 @@ public sealed partial class DeckDetailsViewModel : Observable
 
     private string _name = string.Empty;
     private string _editName = string.Empty;
-    private string _heroCardId = string.Empty;
-    private string _subtitle = string.Empty;
     private IReadOnlyList<ManaCurveBar> _curve = [];
     private IReadOnlyList<DeckListRow> _deckList = [];
     private string _deckListNote = string.Empty;
     private string _filterText = string.Empty;
-    private IReadOnlyList<StatTile> _tiles = [];
-    private IReadOnlyList<StatTile> _moreTiles = [];
     private bool _mulliganAllColumns;
     private IReadOnlyList<IChartValue> _chart = [];
     private IReadOnlyList<int> _lengthWins = [];
@@ -81,6 +79,7 @@ public sealed partial class DeckDetailsViewModel : Observable
     public DeckDetailsViewModel(MainViewModel owner)
     {
         _owner = owner;
+        Stage = new StageViewModel(owner);
         Back = new RelayCommand(owner.CloseDeck);
         SelectMatchup = new RelayCommand(p =>
         {
@@ -215,14 +214,6 @@ public sealed partial class DeckDetailsViewModel : Observable
     /// <summary>True while the name box shows in place of the name.</summary>
     public bool Renaming { get => _renaming; private set => Set(ref _renaming, value); }
 
-    public string HeroCardId { get => _heroCardId; private set => Set(ref _heroCardId, value); }
-
-    /// <summary>
-    /// The line under the name: "Standard · 3 versions · Blood DK · Last played 2 h ago"; the class leads only when the
-    /// name does not hold it.
-    /// </summary>
-    public string Subtitle { get => _subtitle; private set => Set(ref _subtitle, value); }
-
     /// <summary>The main version's mana curve, 0 to 7+.</summary>
     public IReadOnlyList<ManaCurveBar> Curve { get => _curve; private set => Set(ref _curve, value); }
 
@@ -234,15 +225,6 @@ public sealed partial class DeckDetailsViewModel : Observable
 
     /// <summary>"Only games vs Priest (6)" while a matchup is selected, else empty.</summary>
     public string FilterText { get => _filterText; private set => Set(ref _filterText, value); }
-
-    /// <summary>
-    /// The header's key facts in one row: win rate (the games shown, so a matchup filter applies; green from 53 %, red
-    /// up to 47 %) with the record, games, average game and the win rate against the meta archetype.
-    /// </summary>
-    public IReadOnlyList<StatTile> Tiles { get => _tiles; private set => Set(ref _tiles, value); }
-
-    /// <summary>Going first and on the coin, under «Подробнее» with the charts.</summary>
-    public IReadOnlyList<StatTile> MoreTiles { get => _moreTiles; private set => Set(ref _moreTiles, value); }
 
     /// <summary>The mulligan table's rarely read columns (win rate if replaced, the meta's keep rate and win rate); off by default.</summary>
     public bool MulliganAllColumns { get => _mulliganAllColumns; set => Set(ref _mulliganAllColumns, value); }

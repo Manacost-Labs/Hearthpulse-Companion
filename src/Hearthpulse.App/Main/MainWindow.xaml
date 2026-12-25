@@ -427,11 +427,15 @@
                     <ContentControl x:Name="SlotConstructed" Grid.RowSpan="2" Focusable="False" IsTabStop="False" />
 
                     <!-- ===== Deck page (Main/Decks): replaces the Constructed page while a deck is open ===== -->
-                    <!-- Its DeckDetailsView is built on the first open (MainWindow.DeckDetailsPage). -->
+                    <!-- Its DeckDetailsView is built on the first open (MainWindow.DeckDetailsPage); the light under it as the match page's -->
+                    <Border Grid.RowSpan="2" Background="{StaticResource StageFill}" IsHitTestVisible="False"
+                            Visibility="{Binding Visibility, ElementName=PageDeck}" Opacity="{Binding Opacity, ElementName=PageDeck}" />
                     <ScrollViewer x:Name="PageDeck" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" />
 
                     <!-- ===== Card page (Main/Cards): replaces the Constructed or deck page while a card is open ===== -->
-                    <!-- Its CardPageView is built on the first open (MainWindow.CardDetailsPage). -->
+                    <!-- Its CardPageView is built on the first open (MainWindow.CardDetailsPage); its light as the deck page's -->
+                    <Border Grid.RowSpan="2" Background="{StaticResource StageFill}" IsHitTestVisible="False"
+                            Visibility="{Binding Visibility, ElementName=PageCard}" Opacity="{Binding Opacity, ElementName=PageCard}" />
                     <ScrollViewer x:Name="PageCard" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" />
 
                     <!-- ===== Arena ===== -->

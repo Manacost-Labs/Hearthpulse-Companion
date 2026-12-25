@@ -276,7 +276,7 @@ public partial class MainView : UserControl
     public Control DeckVersionsCard => DeckDetails.Versions;
 
     /// <summary>Opens the ⋯ menu of the deck page's last version row (UI render check).</summary>
-    public MenuFlyout? OpenDeckVersionMenu() => DeckDetails.OpenLastVersionMenu();
+    public MenuFlyout? OpenDeckVersionMenu() => DeckDetails.Versions.OpenLastVersionMenu();
 
     private bool Compact => Classes.Contains("compact");
 

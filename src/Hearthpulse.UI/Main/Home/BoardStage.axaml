@@ -64,7 +64,7 @@
                 </StackPanel>
             </DockPanel>
             <Border Name="StageHero" Grid.Column="1" Classes="stagePortrait" i:CardArt.Portrait="{Binding Game.HeroCardId}" />
-            <WrapPanel Classes="stageActions" ItemSpacing="8" LineSpacing="8">
+            <WrapPanel Name="StageActions" Classes="stageActions" ItemSpacing="8" LineSpacing="8">
                 <Button Name="StageShare" Classes="icon" Content="&#xF0497;" Click="OnShare" ToolTip.Tip="{i:Loc Main.Home.Stage.Share}" AutomationProperties.Name="{i:Loc Main.Home.Stage.Share}"
                         IsVisible="{Binding Game.CanShare, FallbackValue=False}" />
                 <Button Name="StageOpen" Classes="ghost" Content="{Binding OpenText}" Command="{Binding Open}" CommandParameter="{Binding Game.Key}"

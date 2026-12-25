@@ -1,7 +1,9 @@
 using System.Text;
 using System.Windows.Media;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Threading;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Cards;
@@ -239,10 +241,12 @@ public sealed class CardPageContractTests
                 .. page.Tiles.Concat(page.MineTiles).SelectMany(t => new[] { t.Label, t.Value, t.Detail }),
                 .. page.Archetypes.SelectMany(a => new[] { a.Name, a.ClassName, a.Share, a.Lists, a.Copies, a.WinRate, a.Games }),
                 .. page.Mulligan.SelectMany(m => new[] { m.Name, m.KeepRate, m.WinRate, m.Impact, m.Hands }),
-                Loc.T("Card.Back"), Loc.T("Card.Col.Archetype"), Loc.T("Card.Col.Lists"), Loc.T("Card.Col.Copies"), Loc.T("Card.Col.WinRate"), Loc.T("Card.Col.Games"),
+                Loc.T("Card.Col.Archetype"), Loc.T("Card.Col.Lists"), Loc.T("Card.Col.Copies"), Loc.T("Card.Col.WinRate"), Loc.T("Card.Col.Games"),
                 Loc.T("Card.Col.Keep"), Loc.T("Card.Col.HandWinRate"), Loc.T("Card.Col.Impact"), Loc.T("Card.Col.Hands"),
             ];
             Assert.All(expected, text => Assert.Contains(text, texts));
+            // Back is a glyph: its word is the button's name
+            Assert.Contains(Descendants<Button>(view), b => AutomationProperties.GetName(b) == Loc.T("Card.Back"));
             Assert.Contains(page.Archetypes, a => a.Name.Length > 30);
             foreach (var block in blocks)
             {
@@ -251,14 +255,20 @@ public sealed class CardPageContractTests
                 Assert.True(left >= -0.5 && left + block.ActualWidth <= view.ActualWidth + 0.5, $"\"{block.Text}\" at {left}..{left + block.ActualWidth} of {view.ActualWidth}");
                 if (block.TextWrapping == TextWrapping.NoWrap)
                 {
-                    // Match the displayed element's glyph metrics: a detached TextBlock uses the default DPI and
-                    // formatting mode, which can report a different width on the CI runner's scaled desktop.
+                    // The displayed element's own glyph metrics: its digits (tabular in the theme), formatting mode and DPI. A
+                    // detached TextBlock takes the defaults, which report another width on the CI runner's scaled desktop.
                     var dpi = VisualTreeHelper.GetDpi(block);
-                    var text = new FormattedText(block.Text, block.Language.GetSpecificCulture(), block.FlowDirection,
-                        new Typeface(block.FontFamily, block.FontStyle, block.FontWeight, block.FontStretch),
-                        block.FontSize, block.Foreground, null, TextOptions.GetTextFormattingMode(block), dpi.PixelsPerDip);
-                    Assert.True(text.WidthIncludingTrailingWhitespace <= block.ActualWidth + 0.5,
-                        $"\"{block.Text}\" needs {text.WidthIncludingTrailingWhitespace}, has {block.ActualWidth}; DPI={dpi.PixelsPerDip}");
+                    var free = new TextBlock
+                    {
+                        Text = block.Text, Language = block.Language, FlowDirection = block.FlowDirection, FontFamily = block.FontFamily,
+                        FontStyle = block.FontStyle, FontWeight = block.FontWeight, FontStretch = block.FontStretch, FontSize = block.FontSize,
+                    };
+                    VisualTreeHelper.SetRootDpi(free, dpi);
+                    TextOptions.SetTextFormattingMode(free, TextOptions.GetTextFormattingMode(block));
+                    Typography.SetNumeralAlignment(free, Typography.GetNumeralAlignment(block));
+                    free.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                    Assert.True(free.DesiredSize.Width <= block.ActualWidth + 0.5,
+                        $"\"{block.Text}\" needs {free.DesiredSize.Width}, has {block.ActualWidth}; DPI={dpi.PixelsPerDip}");
                 }
             }
 

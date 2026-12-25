@@ -85,7 +85,7 @@ public sealed class CardPageLayoutTests
                 .. vm.Tiles.Concat(vm.MineTiles).SelectMany(t => new[] { t.Label, t.Value, t.Detail }),
                 .. vm.Archetypes.SelectMany(a => new[] { a.Name, a.ClassName, a.Share, a.Lists, a.WinRate }),
                 .. vm.Mulligan.SelectMany(m => new[] { m.Name, m.KeepRate, m.Impact }),
-                Loc.T("Card.Back"), Loc.T("Card.Col.Archetype"), Loc.T("Card.Col.Lists"), Loc.T("Card.Col.WinRate"), Loc.T("Card.Col.Keep"), Loc.T("Card.Col.Impact"),
+                Loc.T("Card.Col.Archetype"), Loc.T("Card.Col.Lists"), Loc.T("Card.Col.WinRate"), Loc.T("Card.Col.Keep"), Loc.T("Card.Col.Impact"),
             ];
             Assert.All(expected, text => Assert.Contains(text, texts));
             Assert.Contains(vm.Archetypes, a => a.Name.Length > 30);
@@ -130,15 +130,15 @@ public sealed class CardPageLayoutTests
             var (nameTop, rateTop) = (name.TranslatePoint(default, page)!.Value.Y, rate.TranslatePoint(default, page)!.Value.Y);
             Assert.Equal(compact, rateTop >= nameTop + name.Bounds.Height - 0.5);
 
-            // The card's name heads the banner above the card; its text stands beside the card, or under it in compact.
+            // The card large on the light; its name and text stand beside it, or under it in compact.
             var image = Named<Image>("CardImage");
-            var banner = Named<PageBanner>("CardBanner");
+            var title = Named<TextBlock>("CardName");
             var text = Named<TextBlock>("CardText");
             var frame = Named<Panel>("CardFrame");
-            Assert.Equal(vm.Name, banner.Title);
-            Assert.Equal(new Size(200, 290), frame.Bounds.Size);
-            var (bannerAt, textAt, frameAt) = (banner.TranslatePoint(default, page)!.Value, text.TranslatePoint(default, page)!.Value, frame.TranslatePoint(default, page)!.Value);
-            Assert.True(frameAt.Y >= bannerAt.Y + banner.Bounds.Height - 0.5, $"{language} {width}: banner {bannerAt}, card {frameAt}");
+            Assert.Equal(vm.Name, title.Text);
+            Assert.Equal(page.Bounds.Width >= Hearthpulse.UI.Infrastructure.PageWidth.Narrow ? new Size(240, 348) : new Size(200, 290), frame.Bounds.Size);
+            var (titleAt, textAt, frameAt) = (title.TranslatePoint(default, page)!.Value, text.TranslatePoint(default, page)!.Value, frame.TranslatePoint(default, page)!.Value);
+            Assert.True(textAt.Y >= titleAt.Y + title.Bounds.Height - 0.5, $"{language} {width}: name {titleAt}, text {textAt}");
             Assert.True(compact == textAt.Y >= frameAt.Y + frame.Bounds.Height - 0.5, $"{language} {width}: text {textAt}, card {frameAt}");
             Assert.True(compact || textAt.X >= frameAt.X + frame.Bounds.Width, $"{language} {width}: text {textAt}, card {frameAt}");
             Assert.Equal("T_LONG", Hearthpulse.UI.Infrastructure.CardArt.GetCard(image));
@@ -344,7 +344,7 @@ public sealed class CardPageLayoutTests
             Assert.False(deck.IsVisible);
             var back = cardPage.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "BackButton");
             Assert.Same(back, Focused());
-            Assert.Equal(Loc.T("Card.Back"), back.GetVisualDescendants().OfType<TextBlock>().Last().Text);
+            Assert.Equal(Loc.T("Card.Back"), Avalonia.Automation.AutomationProperties.GetName(back));
 
             // Esc, handled by the window: the deck page returns and the focus is on the row the page was opened from.
             Press(back, Avalonia.Input.Key.Escape);

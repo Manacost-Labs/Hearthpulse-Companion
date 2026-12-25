@@ -113,6 +113,19 @@ stage: the week's name, its rules and the article's cover stand there, without a
 are Home's deck rows with a button that copies the code (the glyph alone under 950), so a row has no hover of its own. Your
 classes and everyone's are cells like Arena's.
 
+## A deck and a card
+
+The deck page (`DeckDetailsView`, `DeckDetailsViewModel.Stage`) and the card page (`CardPageView`, [card-page.md](card-page.md))
+stand in the window's own scrolling pages `PageDeck` and `PageCard`, so the window lays their light behind them, as a match's.
+
+- The deck's stage: the cards the list is known by, the win rate as the place (muted under five games), the hero, the name,
+  the class, format, versions and meta archetype, when it was last played, the games and the record. Its buttons: the
+  pencil (rename, over the versions) and the deck's picture, the one main button.
+- Under it the figures (turns of a game, against the meta archetype, going first, on the coin), a chosen matchup's name with its
+  cross, "More" (win rate over time, results by length), the matchups that filter the page beside the list with its curve and
+  the collection's block, the versions, the mulligan and card tables, the games. No frames and no lines between rows.
+- The card: as the game draws it, 240 wide (200 on a narrow page), beside its name, facts and text; its numbers are figures.
+
 ## Match
 
 `Main/Match/MatchView`, `MatchHead`, `MatchRibbon`, `MatchTabs`. What the replay may show and how it plays:

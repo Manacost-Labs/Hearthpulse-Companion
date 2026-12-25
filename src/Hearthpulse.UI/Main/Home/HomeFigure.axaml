@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:m="using:Hearthpulse.UI.Main"
                     xmlns:hm="using:Hearthpulse.UI.Main.Home"
                     xmlns:i="using:Hearthpulse.UI.Infrastructure">
     <!-- A figure over a page's band (Home, Battlegrounds): the number and two short lines of what it counts. Same as the WPF HomeFigure.xaml. -->
@@ -16,6 +17,17 @@
     <!-- Figures in a row (Standard, Wild, Arena), on a line of their own where they do not fit -->
     <DataTemplate x:Key="FigureItem" x:DataType="hm:HomeFigure">
         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HomeFigureTemplate}" Margin="0,0,40,8" />
+    </DataTemplate>
+    <!-- The same of a StatTile (a card, the Recap): its number in the result's colour, both lines wrap -->
+    <DataTemplate x:Key="StatFigure" x:DataType="m:StatTile">
+        <DockPanel Margin="0,0,40,12" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+            <TextBlock DockPanel.Dock="Left" Text="{Binding Value}" Classes="stat" VerticalAlignment="Center"
+                       Foreground="{Binding Sign, Converter={StaticResource SignBrush}, ConverterParameter=text}" />
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Label}" Classes="label" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Detail, Converter={StaticResource Truthy}}" />
+            </StackPanel>
+        </DockPanel>
     </DataTemplate>
     <ItemsPanelTemplate x:Key="FiguresPanel">
         <WrapPanel />

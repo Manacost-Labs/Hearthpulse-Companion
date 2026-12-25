@@ -235,6 +235,10 @@
         <WrapPanel />
     </ItemsPanelTemplate>
 
+    <ItemsPanelTemplate x:Key="RibbonPanel">
+        <mt:MatchRibbon />
+    </ItemsPanelTemplate>
+
     <ItemsPanelTemplate x:Key="RowPanel">
         <StackPanel Orientation="Horizontal" />
     </ItemsPanelTemplate>
@@ -427,7 +431,7 @@
     <!-- A turn of the ribbon under the table: its number, who was fought (or the turn's main card), the health it changed. The turn
          on screen stands on a plate; there a loss is read by its sign, red on the plate would be under 4.5:1. -->
     <DataTemplate x:Key="RibbonTurn" DataType="{x:Type mt:MatchRibbonItem}">
-        <Button x:Name="Turn" Width="58" Padding="0" Focusable="False" Command="{Binding DataContext.GoFrame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+        <Button x:Name="Turn" Padding="0" Focusable="False" Command="{Binding DataContext.GoFrame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                 ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}" Cursor="Hand">
             <Button.Template>
                 <ControlTemplate TargetType="Button">

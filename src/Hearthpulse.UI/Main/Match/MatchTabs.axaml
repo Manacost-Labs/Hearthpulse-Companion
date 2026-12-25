@@ -27,7 +27,7 @@
                                 <TextBlock Text="{i:Loc Match.Deck.Image}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <TextBlock Name="LocalDeckSummary" DockPanel.Dock="Right" Text="{Binding LocalDeckSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <TextBlock Name="LocalDeckSummary" Classes="wide" DockPanel.Dock="Right" Text="{Binding LocalDeckSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0" />
                         <c:Ornament Text="{i:Loc Match.View.YourDeck}" Icon="&#xF0638;" Size="13" HorizontalAlignment="Left" />
                     </DockPanel>
                     <TextBlock Text="{Binding LocalDeckNote}" Classes="caption" Margin="0,0,0,4" TextWrapping="Wrap" />
@@ -47,7 +47,7 @@
                     <Border Classes="card">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,4">
-                                <TextBlock Name="OpponentCardsSummary" DockPanel.Dock="Right" Text="{Binding OpponentCardsSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                <TextBlock Name="OpponentCardsSummary" Classes="wide" DockPanel.Dock="Right" Text="{Binding OpponentCardsSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0" />
                                 <c:Ornament Text="{i:Loc Match.View.OpponentCards}" Icon="&#xF06D0;" Size="13" HorizontalAlignment="Left" />
                             </DockPanel>
                             <TextBlock Text="{Binding OpponentCardsNote}" Classes="caption" Margin="0,0,0,4" TextWrapping="Wrap" />

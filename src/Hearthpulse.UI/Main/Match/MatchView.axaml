@@ -52,20 +52,23 @@
                     </StackPanel>
                 </Border>
                 <!-- During a combat on the Replay tab: the fight's forecast and result (MatchViewModel.ReplayFight), no taller
-                     than the tabs; a click opens the fight on Rounds -->
-                <Button Name="RoundLink" Grid.Column="1" Classes="ghost" HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Margin="8,0,0,0" Padding="12,4" Command="{Binding OpenFightInRounds}" Content="{Binding RoundLinkText}" IsVisible="{Binding ShowRoundLink}" />
-                <Button Name="FightBadge" Grid.Column="1" Classes="ghost" HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Margin="12,0,0,0" Padding="12,4" MaxHeight="{Binding #BgTabs.Bounds.Height}"
-                        Command="{Binding OpenFightInRounds}" ToolTip.Tip="{Binding ReplayFight.BadgeTip}"
-                        AutomationProperties.Name="{Binding ReplayFight.BadgeTip}" IsVisible="{Binding ShowFightBadge}">
-                    <StackPanel Orientation="Horizontal" DataContext="{Binding ReplayFight}" x:DataType="mt:RoundFightViewModel">
-                        <TextBlock Text="{Binding BadgeForecast}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text=" · " Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding BadgeResult}" FontWeight="SemiBold" VerticalAlignment="Center"
-                                   Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
-                    </StackPanel>
-                </Button>
+                     than the tabs; a click opens the fight on Rounds.
+                     At phone width there is no room for it beside the tabs -->
+                <Panel Grid.Column="1" Classes="wide">
+                    <Button Name="RoundLink" Classes="ghost" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Margin="8,0,0,0" Padding="12,4" Command="{Binding OpenFightInRounds}" Content="{Binding RoundLinkText}" IsVisible="{Binding ShowRoundLink}" />
+                    <Button Name="FightBadge" Classes="ghost" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Margin="12,0,0,0" Padding="12,4" MaxHeight="{Binding #BgTabs.Bounds.Height}"
+                            Command="{Binding OpenFightInRounds}" ToolTip.Tip="{Binding ReplayFight.BadgeTip}"
+                            AutomationProperties.Name="{Binding ReplayFight.BadgeTip}" IsVisible="{Binding ShowFightBadge}">
+                        <StackPanel Orientation="Horizontal" DataContext="{Binding ReplayFight}" x:DataType="mt:RoundFightViewModel">
+                            <TextBlock Text="{Binding BadgeForecast}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text=" · " Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding BadgeResult}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
+                        </StackPanel>
+                    </Button>
+                </Panel>
                 <!-- Whose side of the table is at the bottom -->
                 <Border Name="MatchSide" Classes="segmentBar quiet matchSide" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Match.View.SideTip}" IsVisible="{Binding ShowSide}">
                     <StackPanel Orientation="Horizontal">
@@ -78,7 +81,7 @@
                 <StackPanel Name="MatchSteps" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,-8,0" IsVisible="{Binding GamePosition, Converter={StaticResource Truthy}}">
                     <Button Classes="icon" Content="&#xF0141;" Command="{Binding OlderGame}" IsEnabled="{Binding HasOlderGame}"
                             ToolTip.Tip="{Binding OlderGameTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Older}" />
-                    <TextBlock Text="{Binding GamePosition}" Classes="caption" Margin="8,0" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Match.View.PositionTip}" />
+                    <TextBlock Text="{Binding GamePosition}" Classes="caption wide" Margin="8,0" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Match.View.PositionTip}" />
                     <Button Classes="icon" Content="&#xF0142;" Command="{Binding NewerGame}" IsEnabled="{Binding HasNewerGame}"
                             ToolTip.Tip="{Binding NewerGameTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{i:Loc Match.View.Newer}" />
                 </StackPanel>
@@ -224,7 +227,7 @@
                     </Grid>
 
                     <!-- The turns: who was fought (or the turn's main card) and what it changed; a click goes there -->
-                    <ItemsControl Name="Ribbon" Grid.Row="1" ItemsSource="{Binding Ribbon}" ItemTemplate="{StaticResource RibbonTurn}" ItemsPanel="{StaticResource Wrap}" Focusable="False"
+                    <ItemsControl Name="Ribbon" Grid.Row="1" ItemsSource="{Binding Ribbon}" ItemTemplate="{StaticResource RibbonTurn}" ItemsPanel="{StaticResource RibbonPanel}" Focusable="False"
                                   HorizontalAlignment="Center" Margin="0,12,0,0" />
 
                     <!-- The player: the whole game's timeline over its buttons -->

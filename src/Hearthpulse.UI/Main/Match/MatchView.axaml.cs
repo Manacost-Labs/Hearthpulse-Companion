@@ -43,6 +43,8 @@ public partial class MatchView : UserControl
                 FocusPlayer();
             }
         }, RoutingStrategies.Tunnel);
+        // The page takes the focus only for the keys: it does not scroll itself into view, as a control with the focus does.
+        AddHandler(RequestBringIntoViewEvent, (_, e) => e.Handled |= ReferenceEquals(e.TargetObject, this));
         DataContextChanged += (_, _) => Watch(DataContext as MatchViewModel);
         // The only button of the Decks tab: the deck's picture.
         ShotDecks.AddHandler(Button.ClickEvent, OnDeckImage);

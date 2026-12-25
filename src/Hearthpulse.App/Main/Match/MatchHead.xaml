@@ -46,11 +46,9 @@
                 </TextBlock.Style>
             </TextBlock>
             <StackPanel Grid.Column="2" VerticalAlignment="Center" Visibility="{Binding Stage, Converter={StaticResource Vis}}">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock x:Name="HeadTitle" Text="{Binding Header.Title}" Style="{StaticResource Base}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}"
-                               TextWrapping="Wrap" />
+                <DockPanel HorizontalAlignment="Left">
                     <!-- The game on the hearthpulse.net profile: sent, waiting, not sent and why (the tooltip) -->
-                    <Grid x:Name="HeadProfile" Margin="8,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding HeaderProfile.Tip}"
+                    <Grid x:Name="HeadProfile" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding HeaderProfile.Tip}"
                           AutomationProperties.Name="{Binding HeaderProfile.Tip}" Visibility="{Binding HasHeaderProfile, Converter={StaticResource Vis}}">
                         <TextBlock Text="{Binding HeaderProfile.Glyph}" Style="{StaticResource MenuGlyph}" Foreground="{StaticResource Positive}"
                                    Visibility="{Binding HeaderProfile.IsOk, Converter={StaticResource Vis}}" />
@@ -61,7 +59,9 @@
                         <TextBlock Text="{Binding HeaderProfile.Glyph}" Style="{StaticResource MenuGlyph}" Foreground="{StaticResource Muted}"
                                    Visibility="{Binding HeaderProfile.IsQuiet, Converter={StaticResource Vis}}" />
                     </Grid>
-                </StackPanel>
+                    <TextBlock x:Name="HeadTitle" Text="{Binding Header.Title}" Style="{StaticResource Base}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}"
+                               TextWrapping="Wrap" />
+                </DockPanel>
                 <TextBlock x:Name="HeadCaption" Text="{Binding StageCaption}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                 <TextBlock x:Name="HeadDetails" Text="{Binding StageDetails}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StageDetails}" Margin="0,2,0,0"
                            Visibility="{Binding StageDetails, Converter={StaticResource Vis}}" />
@@ -125,8 +125,23 @@
                         </ContextMenu>
                     </Button.ContextMenu>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xF0497;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{i:Loc Match.Tool.Share}" VerticalAlignment="Center" />
+                        <TextBlock Text="&#xF0497;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
+                        <!-- In a narrow window the title takes the word's room; under that the actions have a line of their own -->
+                        <TextBlock Text="{i:Loc Match.Tool.Share}" VerticalAlignment="Center" Margin="8,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Style.Triggers>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="i:PageWidth.IsNarrow" Value="True" />
+                                                <Condition Property="i:PageWidth.IsSmall" Value="False" />
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </MultiTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
                 </Button>
                 <Button x:Name="HeadWatch" Style="{StaticResource PrimaryButton}" Command="{Binding Watch3D}" ToolTip="{i:Loc Replay3D.ViewTip}" AutomationProperties.Name="{i:Loc Main.Home.Watch}"

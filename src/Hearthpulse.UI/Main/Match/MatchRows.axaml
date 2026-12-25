@@ -145,6 +145,10 @@
         <WrapPanel />
     </ItemsPanelTemplate>
 
+    <ItemsPanelTemplate x:Key="RibbonPanel">
+        <mt:MatchRibbon />
+    </ItemsPanelTemplate>
+
     <ItemsPanelTemplate x:Key="RowPanel">
         <StackPanel Orientation="Horizontal" />
     </ItemsPanelTemplate>
@@ -218,7 +222,7 @@
                     </StackPanel>
                 </Viewbox>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                    <TextBlock Classes="wide" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                     <WrapPanel Margin="0,4,0,0">
                         <!-- Health by a heart and armor by a shield, apart: "30 + 15" read as a sum -->
                         <Border Background="Transparent" ToolTip.Tip="{Binding HealthTip}" AutomationProperties.Name="{Binding HealthTip}" Margin="0,0,12,0">

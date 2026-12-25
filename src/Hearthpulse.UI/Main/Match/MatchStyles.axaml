@@ -173,10 +173,10 @@
     <!-- Plan R2, the Constructed table's marks (Panel.mark: a minion, a hero portrait, a chip). The table's classes say
          whose step it is (mine: the accent, else the second accent) and its kind (attack, else a play); later styles
          win, so an attack target's Negative comes last. -->
-    <Style Selector="Panel.mark Ellipse.halo, Panel.mark Border.frame, Panel.mark Ellipse.ring, Panel.mark Rectangle.aim, Panel.mark Border.badge, Panel.mark TextBlock.skull">
+    <Style Selector="Panel.mark Ellipse.halo, Panel.mark Border.frame, Panel.mark Path.ring, Panel.mark Rectangle.aim, Panel.mark Border.badge, Panel.mark TextBlock.skull">
         <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="Panel.mark.acting Ellipse.halo, Panel.mark.acting Border.frame.act, Panel.mark.acting Ellipse.ring.act">
+    <Style Selector="Panel.mark.acting Ellipse.halo, Panel.mark.acting Border.frame.act, Panel.mark.acting Path.ring.act">
         <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="StackPanel.ctTable.attack Panel.mark.acting Border.badge.attacker">
@@ -185,10 +185,10 @@
     <Style Selector="StackPanel.ctTable.attack Panel.mark.acting Border.frame.act">
         <Setter Property="ToolTip.Tip" Value="{i:Loc Match.Mark.Attacker}" />
     </Style>
-    <Style Selector="StackPanel.ctTable.attack Panel.mark.targeted Border.frame.hit, StackPanel.ctTable.attack Panel.mark.targeted Ellipse.ring.hit, StackPanel.ctTable.attack Panel.mark.targeted Border.badge.hit">
+    <Style Selector="StackPanel.ctTable.attack Panel.mark.targeted Border.frame.hit, StackPanel.ctTable.attack Panel.mark.targeted Path.ring.hit, StackPanel.ctTable.attack Panel.mark.targeted Border.badge.hit">
         <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="StackPanel.ctTable:not(.attack) Panel.mark.targeted Rectangle.aim, StackPanel.ctTable:not(.attack) Panel.mark.targeted Ellipse.ring.aim, StackPanel.ctTable:not(.attack) Panel.mark.targeted Border.badge.aim">
+    <Style Selector="StackPanel.ctTable:not(.attack) Panel.mark.targeted Rectangle.aim, StackPanel.ctTable:not(.attack) Panel.mark.targeted Path.ring.aim, StackPanel.ctTable:not(.attack) Panel.mark.targeted Border.badge.aim">
         <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="Panel.mark.dying Panel.body">
@@ -215,13 +215,13 @@
     <Style Selector="Panel.mark Border.frame">
         <Setter Property="BorderBrush" Value="{StaticResource Accent2}" />
     </Style>
-    <Style Selector="Panel.mark Ellipse.ring, Panel.mark Rectangle.aim">
+    <Style Selector="Panel.mark Path.ring, Panel.mark Rectangle.aim">
         <Setter Property="Stroke" Value="{StaticResource Accent2}" />
     </Style>
     <Style Selector="StackPanel.ctTable.mine Panel.mark Border.frame, StackPanel.ctTable.mine Panel.mark Border.badge">
         <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
     </Style>
-    <Style Selector="StackPanel.ctTable.mine Panel.mark Ellipse.ring, StackPanel.ctTable.mine Panel.mark Rectangle.aim">
+    <Style Selector="StackPanel.ctTable.mine Panel.mark Path.ring, StackPanel.ctTable.mine Panel.mark Rectangle.aim">
         <Setter Property="Stroke" Value="{StaticResource Accent}" />
     </Style>
     <Style Selector="StackPanel.ctTable.mine Panel.mark Border.badge TextBlock">
@@ -230,7 +230,7 @@
     <Style Selector="Panel.mark Border.frame.hit, Panel.mark Border.badge.hit">
         <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
     </Style>
-    <Style Selector="Panel.mark Ellipse.ring.hit">
+    <Style Selector="Panel.mark Path.ring.hit">
         <Setter Property="Stroke" Value="{StaticResource Negative}" />
     </Style>
     <Style Selector="Panel.mark Border.badge.hit TextBlock">
@@ -307,18 +307,24 @@
     <!-- ===== The page's own width (PageWidth on Grid.matchPage): narrow, small (the compact window), wide ===== -->
     <!-- The head: a place is a figure, a result a word; one line box, so the page under the head does not move between games -->
     <Style Selector="TextBlock.headPlace">
+        <Setter Property="Margin" Value="0,-12,16,0" />
         <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeHero}" />
         <Setter Property="LineHeight" Value="64" />
     </Style>
     <Style Selector="TextBlock.headPlace.word">
+        <Setter Property="Margin" Value="0,0,16,0" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
         <Setter Property="LineHeight" Value="NaN" />
     </Style>
     <Style Selector="StackPanel.headActions">
         <Setter Property="Grid.Column" Value="3" />
         <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+    <!-- In a narrow window the title takes the word's room; under that the actions have a line of their own -->
+    <Style Selector="Grid.homeNarrow:not(.homeSmall) TextBlock.shareWord">
+        <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="Grid.homeSmall StackPanel.headActions">
         <Setter Property="Grid.Column" Value="0" />
@@ -496,7 +502,7 @@
 
     <!-- A turn of the ribbon -->
     <Style Selector="Button.ribbonTurn">
-        <Setter Property="Width" Value="58" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="0,8" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />

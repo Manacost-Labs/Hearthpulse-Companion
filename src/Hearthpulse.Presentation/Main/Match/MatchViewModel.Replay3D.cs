@@ -250,6 +250,7 @@ public sealed partial class MatchViewModel
         Raise(nameof(Replay2DInline));
         Raise(nameof(ShowInline3D));
         Raise(nameof(ShowReplay2D));
+        Raise(nameof(ShowSide));
         Raise(nameof(Replay3DPending));
         Raise(nameof(Replay3DOffline));
         RaiseWatch3D();

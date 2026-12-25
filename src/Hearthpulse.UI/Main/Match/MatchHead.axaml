@@ -16,7 +16,7 @@
             <!-- The glyph stands on the page's column, the button's round reaches past it -->
             <Button Name="BackButton" Classes="icon" Content="&#xF004D;" Command="{Binding Back}" Margin="-8,0,12,0" VerticalAlignment="Center"
                     ToolTip.Tip="{Binding BackTip}" AutomationProperties.Name="{Binding BackText}" />
-            <TextBlock Name="HeadPlace" Grid.Column="1" Classes="headPlace" Classes.word="{Binding !Stage.IsPlace, FallbackValue=False}" Text="{Binding Stage.Place}" VerticalAlignment="Center" Margin="0,0,16,0"
+            <TextBlock Name="HeadPlace" Grid.Column="1" Classes="headPlace" Classes.word="{Binding !Stage.IsPlace, FallbackValue=False}" Text="{Binding Stage.Place}" VerticalAlignment="Center"
                        Foreground="{Binding Stage.ResultKey, Converter={StaticResource KeyBrush}}" IsVisible="{Binding Stage, Converter={StaticResource Truthy}}" />
             <StackPanel Grid.Column="2" VerticalAlignment="Center" IsVisible="{Binding Stage, Converter={StaticResource Truthy}}">
                 <DockPanel HorizontalAlignment="Left">
@@ -67,8 +67,8 @@
                         </MenuFlyout>
                     </Button.Flyout>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xF0497;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{i:Loc Match.Tool.Share}" VerticalAlignment="Center" />
+                        <TextBlock Text="&#xF0497;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
+                        <TextBlock Classes="shareWord" Text="{i:Loc Match.Tool.Share}" VerticalAlignment="Center" Margin="8,0,0,0" />
                     </StackPanel>
                 </Button>
                 <Button Name="HeadWatch" Classes="ghost primary" Command="{Binding Watch3D}" ToolTip.Tip="{i:Loc Replay3D.ViewTip}" AutomationProperties.Name="{i:Loc Main.Home.Watch}" IsVisible="{Binding ShowWatch3D}">

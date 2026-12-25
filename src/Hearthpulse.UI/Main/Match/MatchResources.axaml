@@ -40,7 +40,12 @@
                    c:CardPreview.CardId="{Binding CardId}" mt:MatchArrowLayer.Ref="{Binding Ref}" mt:MatchArrowLayer.Anchor="Minion">
                 <Ellipse Classes="halo" Margin="-6,-2,-6,10" Fill="{StaticResource Glow}" />
                 <Panel Classes="body">
-                    <o:MinionToken Face="{Binding Face}" Height="117" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Panel>
+                        <Panel.CacheMode>
+                            <BitmapCache RenderAtScale="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).InterfaceScale, FallbackValue=1}" />
+                        </Panel.CacheMode>
+                        <o:MinionToken Face="{Binding Face}" Height="117" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Panel>
                     <ContentControl Template="{StaticResource CardBack}" Margin="6,10" IsVisible="{Binding CardBack}" />
                 </Panel>
                 <Border Classes="frame act" Margin="-2,3,-2,-1" CornerRadius="40" BorderThickness="2.5" ToolTip.Tip="{i:Loc Match.Mark.Actor}" />

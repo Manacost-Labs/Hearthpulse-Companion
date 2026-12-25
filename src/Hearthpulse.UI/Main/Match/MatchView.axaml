@@ -5,6 +5,7 @@
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              xmlns:o="using:Hearthpulse.UI.Overlay"
+             xmlns:m="using:Hearthpulse.UI.Main"
              xmlns:mt="using:Hearthpulse.UI.Main.Match"
              Focusable="True" IsTabStop="False" FocusAdorner="{x:Null}">
     <!-- The match page: one History game, on the page's own light (docs/home-table.md). DataContext is MainViewModel.MatchPage.
@@ -170,7 +171,12 @@
 
                     <!-- Battlegrounds (format 4): the lobby by place, then the step's table, ours at the bottom -->
                     <Grid Name="BattlegroundsTable" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ShowBattlegroundsTable}">
-                        <ItemsControl Name="BgLobby" Classes="lobby" ItemsSource="{Binding Leaders}" ItemTemplate="{StaticResource LeaderRow}" Focusable="False" AutomationProperties.Name="{i:Loc Match.Player.Leaderboard}" />
+                        <Panel Classes="lobby">
+                            <Panel.CacheMode>
+                                <BitmapCache RenderAtScale="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).InterfaceScale, FallbackValue=1}" />
+                            </Panel.CacheMode>
+                            <ItemsControl Name="BgLobby" ItemsSource="{Binding Leaders}" ItemTemplate="{StaticResource LeaderRow}" Focusable="False" AutomationProperties.Name="{i:Loc Match.Player.Leaderboard}" />
+                        </Panel>
                         <Border Name="BattlegroundsCard" Classes="bgTable" VerticalAlignment="Top">
                             <StackPanel Name="BattlegroundsStepCard" DataContext="{Binding BgTable}" x:DataType="mt:MatchBgTable">
                                 <!-- Top: Bob's offer in the tavern, the combat opponent in combat, the hero choice before the first
@@ -227,8 +233,13 @@
                     </Grid>
 
                     <!-- The turns: who was fought (or the turn's main card) and what it changed; a click goes there -->
-                    <ItemsControl Name="Ribbon" Grid.Row="1" ItemsSource="{Binding Ribbon}" ItemTemplate="{StaticResource RibbonTurn}" ItemsPanel="{StaticResource RibbonPanel}" Focusable="False"
-                                  HorizontalAlignment="Center" Margin="0,12,0,0" />
+                    <Panel Grid.Row="1">
+                        <Panel.CacheMode>
+                            <BitmapCache RenderAtScale="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).InterfaceScale, FallbackValue=1}" />
+                        </Panel.CacheMode>
+                        <ItemsControl Name="Ribbon" ItemsSource="{Binding Ribbon}" ItemTemplate="{StaticResource RibbonTurn}" ItemsPanel="{StaticResource RibbonPanel}" Focusable="False"
+                                      HorizontalAlignment="Center" Margin="0,12,0,0" />
+                    </Panel>
 
                     <!-- The player: the whole game's timeline over its buttons -->
                     <StackPanel Name="Player" Grid.Row="2" Margin="0,12,0,0">

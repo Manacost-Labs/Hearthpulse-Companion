@@ -450,14 +450,16 @@
     </Style>
 
     <!-- The lobby beside the table; on a small page a strip over it, two lines at phone width -->
-    <Style Selector="ItemsControl.lobby">
+    <Style Selector="Panel.lobby">
         <Setter Property="Margin" Value="0,0,16,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Grid.homeSmall ItemsControl.lobby">
+    <Style Selector="Grid.homeSmall Panel.lobby">
         <Setter Property="Grid.ColumnSpan" Value="2" />
         <Setter Property="Margin" Value="0,0,0,8" />
         <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.homeSmall Panel.lobby > ItemsControl">
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
                 <WrapPanel ItemWidth="80" />

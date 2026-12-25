@@ -165,7 +165,13 @@
             <Panel Classes="bgArt" Classes.dying="{Binding Dying}">
                 <Ellipse Classes="bgHalo" Classes.frozen="{Binding Frozen}" Classes.acting="{Binding Acting}" Classes.defending="{Binding Defending}"
                          Classes.attacking="{Binding Attacking}" Width="66" Height="86" Margin="0,7,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" />
-                <o:MinionToken Face="{Binding Face}" Height="96" HorizontalAlignment="Center" />
+                <!-- Kept as a picture: a step or a scrolled frame draws only what changed (docs/home-table.md, Cost) -->
+                <Panel>
+                    <Panel.CacheMode>
+                        <BitmapCache RenderAtScale="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).InterfaceScale, FallbackValue=1}" />
+                    </Panel.CacheMode>
+                    <o:MinionToken Face="{Binding Face}" Height="96" HorizontalAlignment="Center" />
+                </Panel>
                 <Panel IsVisible="{Binding Face, Converter={x:Static ObjectConverters.IsNull}}">
                     <Border Name="Spell" Classes="bgSpell" Width="58" Height="76" CornerRadius="29" Margin="0,10,0,0" VerticalAlignment="Top"
                             i:CardArt.Portrait="{Binding, Converter={x:Static mt:SpellCard.Id}}" />

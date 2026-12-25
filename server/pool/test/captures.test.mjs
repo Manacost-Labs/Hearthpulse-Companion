@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { constants } from 'node:sqlite';
 import test from 'node:test';
 import { ID, record, start, end, choice, jsonl, source, chunk, manifest, setup, workerConfig } from './capture-fixture.mjs';
 import { identity, MiB, sha } from '../node/validation.mjs';
@@ -342,6 +343,31 @@ test('worker timeout and missing executable persist failure while retaining the 
     assert.equal((await (await f.post('status', ID)).json()).status, 'failed');
     assert.equal(count(f.pool, 'source_chunks'), 1);
   }
+});
+
+// 25.12.2026: maintenance read every column of every capture, and all the results at once did not fit in the heap of
+// a starting service. The authorizer hears of each column a statement reads, so no test needs hundreds of megabytes.
+test('start recovery and maintenance never read the stored results', async t => {
+  const f = await setup(t, { archive: { worker: workerConfig('v1') } });
+  await f.complete();
+  await f.pool.archive.tick();
+  const expired = { ...ID, captureId: '4'.repeat(32) };
+  await f.complete(source(), {}, expired);
+  await f.pool.archive.tick();
+  const { sqlite } = f.pool.store;
+  sqlite.prepare('UPDATE source_captures SET created=? WHERE key=?').run(Date.now() - 181 * 86400000, identity(expired).key);
+  const read = new Set();
+  sqlite.setAuthorizer((action, table, column) => {
+    if (action === constants.SQLITE_READ && table === 'source_captures') read.add(column);
+    return constants.SQLITE_OK;
+  });
+  await f.pool.archive.recover();
+  await f.pool.archive.maintain();
+  sqlite.setAuthorizer(null);
+  assert.ok(read.has('created'), 'the authorizer saw the maintenance');
+  assert.equal(read.has('derived'), false);
+  assert.equal(f.pool.archive.row(identity(ID).key).status, 'parsed');
+  assert.equal(f.pool.archive.row(identity(expired).key).status, 'deleted');
 });
 
 test('retention expires unfinished and complete archives with persistent capture tombstones', async t => {

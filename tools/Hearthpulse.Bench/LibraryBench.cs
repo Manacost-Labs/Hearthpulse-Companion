@@ -124,8 +124,7 @@ internal static class LibraryBench
             global::Avalonia.Controls.ScrollViewer Whole() => page ??= view.GetVisualDescendants().OfType<UI.Main.Pages.BattlegroundsPage>().First()
                 .GetVisualDescendants().OfType<global::Avalonia.Controls.ScrollViewer>().First();
             Run(new Page(vm.RefreshAsync, () => Task.CompletedTask, f => Mode(vm, vm.SetBgMode, f), () => view.ShowPage("Battlegrounds"),
-                () => Frame(AvaloniaPriority.Input),
-                () => Frame(AvaloniaPriority.SystemIdle),
+                () => Frame(AvaloniaPriority.Input), () => Frame(AvaloniaPriority.Background), () => Frame(AvaloniaPriority.SystemIdle),
                 () => (Whole().Offset.Y, Whole().Extent.Height - Whole().Viewport.Height, 0), y => Whole().Offset = new global::Avalonia.Vector(0, y)), "Avalonia", rounds);
             window.Close();
             return;

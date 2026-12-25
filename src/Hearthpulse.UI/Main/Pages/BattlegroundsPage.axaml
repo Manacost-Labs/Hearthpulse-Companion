@@ -16,7 +16,14 @@
     </UserControl.Styles>
     <!-- The page lies under the view's top bar like Home: the stage's light reaches the top edge and scrolls away with it. -->
     <Grid Name="Table" Classes="home" RowDefinitions="52,*" ClipToBounds="True">
-        <Border Name="StageLight" Grid.RowSpan="2" VerticalAlignment="Top" Background="{StaticResource StageFill}" IsHitTestVisible="False" />
+        <!-- Kept as a picture, or each scrolled frame draws the gradient again (docs/home-table.md, Cost). The shift is on the holder: inside it the
+             picture would be made again on every step. -->
+        <Panel Name="StageLightPicture" Grid.RowSpan="2" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Panel.CacheMode>
+                <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+            </Panel.CacheMode>
+            <Border Name="StageLight" Background="{StaticResource StageFill}" />
+        </Panel>
         <ScrollViewer Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrolled">
             <StackPanel>
                 <StackPanel SizeChanged="OnHeadSized">

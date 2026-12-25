@@ -171,7 +171,7 @@ export function buildBgHeroes(db, { today, minCell, minSources }) {
   const games = db.prepare(`SELECT capture,owner,build,outcome_ok,placement FROM source_fact_game
     WHERE mode='bg' AND offers_ok=1 AND day BETWEEN ? AND ?`).all(fromDay, today);
   const offers = db.prepare(`SELECT o.capture,o.card,o.picked FROM source_fact_offer o JOIN source_fact_game g ON g.capture=o.capture
-    WHERE g.mode='bg' AND g.offers_ok=1 AND g.day BETWEEN ? AND ? AND o.kind='bg_hero'`).all(fromDay, today);
+    WHERE g.mode='bg' AND g.offers_ok=1 AND g.day BETWEEN ? AND ? AND o.kind='bg_hero'`).iterate(fromDay, today);
   const byCapture = new Map(games.map(g => [g.capture, { ...g, options: new Set(), picked: null }]));
   for (const o of offers) {
     const g = byCapture.get(o.capture);

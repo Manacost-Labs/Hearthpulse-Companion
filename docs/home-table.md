@@ -99,5 +99,13 @@ opening of History 252-278 ms and 185-198 ms; Home again 3-4 ms in both.
   render thread, which waits for the graphics card (`PresentWithD3D`). The old Home did it too, less often.
 - `ram`'s "open Battlegrounds" depends on whether My stats, built on a background thread, arrive before the page's first
   layout: 0.1-0.2 s without them, 0.5-0.6 s with. `home` waits for them.
+- Battlegrounds, `library` with `HP_BENCH_PAGE=battlegrounds`, 3 runs in turns, milliseconds (before the new page
+  d44b8a8d / the new page a5d0b300 / with the pictures, 2026-12-25). Avalonia, a scrolled step: median 6.5-7.9 / 11.1-14.8 /
+  7.2-8.4, 95th 11.8-12.8 / 18.7-21.0 / 8.6-15.9; opened 650-782 / 377-416 / 390-465. WPF, a step 0.6-0.9 / - / 0.3-0.4;
+  opened 445-563 / - / 96-343, the spread is My stats arriving before or after the first layout, as above.
+- Avalonia draws the whole window again for every scrolled step when there is no graphics card (and in the bench). So the
+  Battlegrounds page keeps as pictures (`BitmapCache`) what is dear to draw: the stage's light, the strongest board (Home's
+  too), the rating line, each hero's portrait. Not the text, which a picture smooths in grey. `KeptPicturesTests` compares
+  the pictures with what they keep. A cached `BgPlaceLanes` brought nothing.
 - Tried and dropped: `PageRowsPanel` for the ten rows saves 0.2 s, but keeps the tallest row's height when the page turns
   narrow.

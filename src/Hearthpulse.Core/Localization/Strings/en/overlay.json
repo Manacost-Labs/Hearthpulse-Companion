@@ -198,6 +198,8 @@
   "Overlay.Lobby.Next": "Next",
   "Overlay.Lobby.Out": "Out",
 
+  "Overlay.Details.Open": "Click to show the details",
+  "Overlay.Details.Close": "Click to hide the details",
   "Overlay.BgLobby.Title": "Lobby",
   "Overlay.BgLobby.Collapse": "Close the lobby details",
   "Overlay.BgLobby.Expand": "Show ratings, tribes and latest games",

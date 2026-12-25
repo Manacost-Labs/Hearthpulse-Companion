@@ -26,7 +26,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border x:Name="LobbyCard" Style="{StaticResource OverlayCardSolid}" Width="220" o:OverlayHit.Interactive="True">
+    <Border x:Name="LobbyCard" Style="{StaticResource OverlaySheet}" Width="220" o:OverlayHit.Interactive="True">
         <DockPanel>
             <!-- The title is the close button -->
             <Button x:Name="LobbyToggle" DockPanel.Dock="Top" Command="{Binding ToggleLobby}" Cursor="Hand" Focusable="False"

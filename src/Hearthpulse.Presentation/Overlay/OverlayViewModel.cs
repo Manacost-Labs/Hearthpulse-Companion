@@ -336,6 +336,7 @@ public sealed partial class OverlayViewModel : Observable
         }
 
         UpdatePickRows(settings);
+        UpdateDetails(settings);
         UpdateLive(constructed, settings);
         UpdateHandMarks(overlayConstructed, settings);
         UpdateCardPool(overlayConstructed, settings);

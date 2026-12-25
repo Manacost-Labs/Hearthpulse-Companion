@@ -198,6 +198,8 @@
   "Overlay.Lobby.Next": "Следующий",
   "Overlay.Lobby.Out": "Выбыл",
 
+  "Overlay.Details.Open": "Щёлкните, чтобы открыть подробности",
+  "Overlay.Details.Close": "Щёлкните, чтобы закрыть подробности",
   "Overlay.BgLobby.Title": "Лобби",
   "Overlay.BgLobby.Collapse": "Закрыть сведения о лобби",
   "Overlay.BgLobby.Expand": "Показать рейтинги, расы и последние игры",

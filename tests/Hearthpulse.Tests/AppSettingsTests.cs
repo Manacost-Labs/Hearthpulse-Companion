@@ -71,6 +71,7 @@ public sealed class AppSettingsTests : IDisposable
             PanelLooks = { ["deck"] = new() { Compact = true, Opacity = 0.75 } },
             StreamWindows = { ["session"] = new() { X = -20, Y = 30, Width = 400, Height = 500 } },
             TrackedAchievements = [12, 7],
+            OpenDetails = ["graveyard"],
             LeaderboardGeometryVersion = 2,
             OverlayDefaultsVersion = 4,
             OverlayDensityVersion = 1,

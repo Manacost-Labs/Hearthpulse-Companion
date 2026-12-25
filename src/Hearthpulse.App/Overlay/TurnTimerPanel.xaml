@@ -1,9 +1,11 @@
 <UserControl x:Class="Hearthpulse.App.Overlay.TurnTimerPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
-    <!-- One player's turn timer (DataContext: a TurnTimerSide). While the turn runs: the time spent over the limit,
-         red with the time left once the rope burns; otherwise the last turn. The average turn underneath. -->
+    <!-- One player's turn timer by the End Turn button (DataContext: a TurnTimerSide): one number on a dark plate. While the turn
+         runs, the time spent, ringed with the accent; the time left in red once the rope burns; between turns the last
+         turn, muted. The words, the limit and the average turn are in the tooltip. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -12,13 +14,14 @@
             <i:VisibleWhen x:Key="Vis" />
         </ResourceDictionary>
     </UserControl.Resources>
-    <!-- The card keeps its solid fill; the rope's red wash goes on an inner plate so the time stays readable over the board -->
-    <Border MinWidth="150">
+    <Border x:Name="TimerPlate" Height="36" MinWidth="70" Padding="14,0" CornerRadius="18" Background="{StaticResource TierPlate}" BorderThickness="2" o:OverlayHit.Interactive="True"
+            Visibility="{Binding Known, Converter={StaticResource Vis}}" AutomationProperties.Name="{Binding Label}">
         <Border.Style>
-            <Style TargetType="Border" BasedOn="{StaticResource OverlayCard}">
+            <Style TargetType="Border">
+                <Setter Property="BorderBrush" Value="{StaticResource TierPlate}" />
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding Active}" Value="True">
-                        <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
+                        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding Rope}" Value="True">
                         <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
@@ -26,51 +29,31 @@
                 </Style.Triggers>
             </Style>
         </Border.Style>
-        <Border CornerRadius="{StaticResource RadiusMedium}" Padding="11,6,11,7">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="Transparent" />
+        <Border.ToolTip>
+            <ToolTip>
+                <StackPanel>
+                    <TextBlock Text="{Binding Label}" Style="{StaticResource OverlayHeaderNote}" Margin="0,0,0,4" />
+                    <TextBlock>
+                        <Run Text="{Binding Time, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Detail, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Text="{Binding Average}" Foreground="{StaticResource Muted}" Visibility="{Binding Average, Converter={StaticResource Vis}}" />
+                </StackPanel>
+            </ToolTip>
+        </Border.ToolTip>
+        <TextBlock Text="{Binding Number}" FontSize="{StaticResource FontSizeSubhead}" HorizontalAlignment="Center">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource TokenNumber}">
+                    <Setter Property="Foreground" Value="{StaticResource Muted}" />
                     <Style.Triggers>
+                        <DataTrigger Binding="{Binding Active}" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource TierPlateText}" />
+                        </DataTrigger>
                         <DataTrigger Binding="{Binding Rope}" Value="True">
-                            <Setter Property="Background" Value="{StaticResource NegativeSoft}" />
+                            <Setter Property="Foreground" Value="{StaticResource Negative}" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
-            </Border.Style>
-            <StackPanel>
-                <TextBlock Text="{Binding Label}" Style="{StaticResource OverlayHeaderNote}" Margin="0" />
-                <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
-                    <TextBlock Text="{Binding Time}" FontFamily="{StaticResource DisplayFont}" FontSize="20" VerticalAlignment="Bottom">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="{StaticResource Muted}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Active}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Text}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Rope}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Negative}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                    <TextBlock Text="{Binding Detail}" FontSize="11" VerticalAlignment="Bottom" Margin="7,0,0,3">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="{StaticResource Muted}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Rope}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Negative}" />
-                                        <Setter Property="FontWeight" Value="SemiBold" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </StackPanel>
-                <TextBlock Text="{Binding Average}" FontSize="10.5" Foreground="{StaticResource Muted}" Visibility="{Binding Average, Converter={StaticResource Vis}}" />
-            </StackPanel>
-        </Border>
+            </TextBlock.Style>
+        </TextBlock>
     </Border>
 </UserControl>

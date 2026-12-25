@@ -61,7 +61,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Border Name="LobbyCard" Classes="overlayCard solid" Width="220" o:OverlayHit.Interactive="True">
+    <Border Name="LobbyCard" Classes="overlayCard sheet" Width="220" o:OverlayHit.Interactive="True">
         <DockPanel>
             <!-- The title is the close button -->
             <Button Name="LobbyToggle" Classes="bare lobbyToggle" DockPanel.Dock="Top" Command="{Binding ToggleLobby}" Cursor="Hand" Focusable="False"

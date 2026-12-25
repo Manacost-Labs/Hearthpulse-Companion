@@ -188,110 +188,110 @@ public sealed partial class LocBindingTests
             window.Content = view;
             window.Show();
             view.Fit(1920, 1080);
-            // The turn timer has no buttons of its own: outside Ctrl every click over it is the game's.
-            var timer = view.GetLogicalDescendants().OfType<MovablePanel>().Single(p => p.Id == "turn-timer");
-            timer.Shown = true;
+            // The end-of-game line has no buttons of its own: outside Ctrl every click over it is the game's.
+            var toast = view.GetLogicalDescendants().OfType<MovablePanel>().Single(p => p.Id == "toast");
+            toast.Shown = true;
             Settle();
-            Assert.True(timer.Bounds.Width > 0);
+            Assert.True(toast.Bounds.Width > 0);
 
             Assert.False(view.UpdateDragArm(Inside(), controlDown: false));
-            Assert.False(timer.IsDragArmed);
+            Assert.False(toast.IsDragArmed);
             Assert.False(view.IsInteractiveAt(Inside()));
             Assert.False(view.UpdateDragArm(new Point(5, 5), controlDown: true));
 
-            var bounds = timer.Bounds;
+            var bounds = toast.Bounds;
             Arm();
-            Assert.True(timer.IsDragArmed);
+            Assert.True(toast.IsDragArmed);
             // Armed, the panel stays where and as wide as it was: the tag with the hint and buttons, wider than the
-            // turn timer, reaches past it without widening it.
-            Assert.Equal(bounds, timer.Bounds);
-            Assert.True(timer.ArmedArea().Width > bounds.Width + 50, timer.ArmedArea().ToString());
+            // line, reaches past it without widening it.
+            Assert.Equal(bounds, toast.Bounds);
+            Assert.True(toast.ArmedArea().Width > bounds.Width + 50, toast.ArmedArea().ToString());
             Assert.True(view.IsInteractiveAt(Inside()));
-            Assert.True(Part<Rectangle>(timer, "Frame").IsVisible);
-            var hint = Part<TextBlock>(timer, "ArmedHint");
+            Assert.True(Part<Rectangle>(toast, "Frame").IsVisible);
+            var hint = Part<TextBlock>(toast, "ArmedHint");
             Assert.True(hint.IsVisible);
             Assert.Equal("Drag to move · corner or wheel to resize · right-click to reset", hint.Text);
-            var grip = Part<Border>(timer, "PART_Grip");
+            var grip = Part<Border>(toast, "PART_Grip");
             Assert.True(grip.IsVisible);
-            var area = timer.ArmedArea();
-            Assert.True(area.Right > timer.Bounds.Width + 3 && area.Bottom > timer.Bounds.Height + 3, area.ToString());
+            var area = toast.ArmedArea();
+            Assert.True(area.Right > toast.Bounds.Width + 3 && area.Bottom > toast.Bounds.Height + 3, area.ToString());
 
             // The marker is one size and sticks out of the corner as far at every panel size, as in the WPF overlay.
             foreach (var scale in new[] { 0.6, 1.6 })
             {
-                timer.Apply(new PanelPlacement { X = 0.3, Y = 0.1, Scale = scale }, new Size(1920, 1080));
+                toast.Apply(new PanelPlacement { X = 0.3, Y = 0.1, Scale = scale }, new Size(1920, 1080));
                 Settle();
                 var marker = new Rect(grip.TranslatePoint(default, view)!.Value, grip.TranslatePoint(new Point(grip.Bounds.Width, grip.Bounds.Height), view)!.Value);
-                var panel = new Rect(timer.TranslatePoint(default, view)!.Value, timer.TranslatePoint(new Point(timer.Bounds.Width, timer.Bounds.Height), view)!.Value);
+                var panel = new Rect(toast.TranslatePoint(default, view)!.Value, toast.TranslatePoint(new Point(toast.Bounds.Width, toast.Bounds.Height), view)!.Value);
                 Assert.Equal(14, marker.Width, 1);
                 Assert.Equal(14, marker.Height, 1);
                 Assert.Equal(6, marker.Right - panel.Right, 1);
                 Assert.Equal(6, marker.Bottom - panel.Bottom, 1);
             }
 
-            timer.Apply(null, new Size(1920, 1080));
+            toast.Apply(null, new Size(1920, 1080));
             Settle();
 
             // Ctrl let go: no frame, no marker, clicks go to the game.
             Assert.False(view.UpdateDragArm(Inside(), controlDown: false));
             Settle();
-            Assert.False(timer.IsDragArmed);
+            Assert.False(toast.IsDragArmed);
             Assert.False(grip.IsVisible);
             Assert.False(view.IsInteractiveAt(Inside()));
 
             // Drag the corner a fifth of the way out along the diagonal: 120 %, saved like a wheel step, the top-left
             // corner where it was.
             Arm();
-            var origin = timer.TranslatePoint(default, view);
-            var size = timer.Bounds.Size;
-            var corner = timer.TranslatePoint(new Point(size.Width - 3, size.Height - 3), window)!.Value;
+            var origin = toast.TranslatePoint(default, view);
+            var size = toast.Bounds.Size;
+            var corner = toast.TranslatePoint(new Point(size.Width - 3, size.Height - 3), window)!.Value;
             window.MouseDown(corner, MouseButton.Left);
-            Assert.True(timer.IsDragging);
+            Assert.True(toast.IsDragging);
             // Ctrl let go and the pointer off the panel and the game: the overlay keeps the mouse until the button is up.
             Assert.True(view.UpdateDragArm(null, controlDown: false));
-            Assert.True(timer.IsDragArmed);
+            Assert.True(toast.IsDragArmed);
             window.MouseMove(corner + new Point(size.Width * 0.2, size.Height * 0.2));
             Settle();
-            Assert.Equal(PanelSnap.ScaleText(1.2), timer.ScaleText);
+            Assert.Equal(PanelSnap.ScaleText(1.2), toast.ScaleText);
             window.MouseUp(corner + new Point(size.Width * 0.2, size.Height * 0.2), MouseButton.Left);
             Settle();
-            Assert.False(timer.IsDragging);
-            Assert.Equal(1.2, view.Settings.Panels["turn-timer"].Scale, 3);
-            Assert.Equal(origin, timer.TranslatePoint(default, view));
+            Assert.False(toast.IsDragging);
+            Assert.Equal(1.2, view.Settings.Panels["toast"].Scale, 3);
+            Assert.Equal(origin, toast.TranslatePoint(default, view));
             Assert.Equal(1, layoutChanges);
             Assert.False(view.UpdateDragArm(null, controlDown: false));
-            Assert.False(timer.IsDragArmed);
+            Assert.False(toast.IsDragArmed);
 
             // A drag that loses the pointer (the player switched windows) ends where the panel is and is saved.
             Arm();
-            var body = timer.TranslatePoint(new Point(10, 10), window)!.Value;
+            var body = toast.TranslatePoint(new Point(10, 10), window)!.Value;
             window.MouseDown(body, MouseButton.Left);
-            Assert.True(timer.IsDragging);
-            timer.RaiseEvent(new PointerCaptureLostEventArgs(timer, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true)));
-            Assert.False(timer.IsDragging);
+            Assert.True(toast.IsDragging);
+            toast.RaiseEvent(new PointerCaptureLostEventArgs(toast, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true)));
+            Assert.False(toast.IsDragging);
             Assert.Equal(2, layoutChanges);
             Assert.False(view.UpdateDragArm(null, controlDown: false));
-            Assert.False(timer.IsDragArmed);
+            Assert.False(toast.IsDragArmed);
             window.MouseUp(body, MouseButton.Left);
 
             // A drag whose release never reached the panel: once the host reads both buttons up during a game, it ends,
             // so the overlay does not keep the mouse over the whole game. Not while a button is down, nor in layout mode.
             Arm();
-            body = timer.TranslatePoint(new Point(10, 10), window)!.Value;
+            body = toast.TranslatePoint(new Point(10, 10), window)!.Value;
             window.MouseDown(body, MouseButton.Left);
-            Assert.True(timer.IsDragging);
+            Assert.True(toast.IsDragging);
             view.EndReleasedDrags((true, false));
             view.EndReleasedDrags((false, true));
-            Assert.True(timer.IsDragging);
+            Assert.True(toast.IsDragging);
             model.LayoutEditing = true;
             view.EndReleasedDrags((false, false));
-            Assert.True(timer.IsDragging);
+            Assert.True(toast.IsDragging);
             model.LayoutEditing = false;
             view.EndReleasedDrags((false, false));
-            Assert.False(timer.IsDragging);
+            Assert.False(toast.IsDragging);
             Assert.Equal(3, layoutChanges);
             Assert.False(view.UpdateDragArm(null, controlDown: false));
-            Assert.False(timer.IsDragArmed);
+            Assert.False(toast.IsDragArmed);
             window.MouseUp(body, MouseButton.Left);
             Assert.Equal(3, layoutChanges);
 
@@ -320,7 +320,7 @@ public sealed partial class LocBindingTests
             Assert.False(Part<Border>(placeholder, "PART_Grip").IsVisible);
 
             // A point just inside the panel's top-left corner, where it is now (the content's width can change).
-            Point Inside() => timer.TranslatePoint(new Point(10, 10), view)!.Value;
+            Point Inside() => toast.TranslatePoint(new Point(10, 10), view)!.Value;
 
             void Arm()
             {

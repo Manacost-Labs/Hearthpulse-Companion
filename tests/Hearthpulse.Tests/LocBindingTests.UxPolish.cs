@@ -417,11 +417,12 @@ public sealed partial class LocBindingTests
         Assert.Equal((1, 0, 1), (Grid.GetRow(status), Grid.GetColumn(status), Grid.GetColumnSpan(status)));
     }));
 
-    /// <summary>The turn timer's detail ("of 1:15", "last turn") reads Muted; a burning rope still turns it red.</summary>
+    /// <summary>The turn timer is one number: light while the turn runs, red with the time left on the rope, muted between turns.</summary>
     [Theory]
-    [InlineData(false, "Muted")]
-    [InlineData(true, "Negative")]
-    public void Turn_timer_detail_is_muted_and_red_on_the_rope(bool rope, string brush) => Headless.Run(() =>
+    [InlineData(true, false, "0:42", "TierPlateText")]
+    [InlineData(true, true, "0:09", "Negative")]
+    [InlineData(false, false, "0:42", "Muted")]
+    public void Turn_timer_is_one_number_red_on_the_rope(bool active, bool rope, string number, string brush) => Headless.Run(() =>
     {
         var theme = new StyleInclude(new Uri("avares://Hearthpulse.UI/"))
         {
@@ -432,12 +433,13 @@ public sealed partial class LocBindingTests
         var window = new Window { Width = 400, Height = 200 };
         try
         {
-            var panel = new Hearthpulse.UI.Overlay.TurnTimerPanel { DataContext = new Hearthpulse.UI.Overlay.TurnTimerSide("You", true, rope, "0:42", "of 1:15", "") };
+            var panel = new Hearthpulse.UI.Overlay.TurnTimerPanel { DataContext = new Hearthpulse.UI.Overlay.TurnTimerSide("You", active, rope, "0:42", "of 1:15", "", rope ? "0:09" : "") };
             window.Content = panel;
             Dispatcher.UIThread.RunJobs();
-            var detail = panel.GetLogicalDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("detail"));
+            var time = panel.GetLogicalDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("time"));
+            Assert.Equal(number, time.Text);
             Assert.True(panel.TryFindResource(brush, out var expected));
-            Assert.Same(expected, detail.Foreground);
+            Assert.Same(expected, time.Foreground);
         }
         finally
         {

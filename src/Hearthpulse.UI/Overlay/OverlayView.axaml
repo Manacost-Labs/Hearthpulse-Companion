@@ -40,8 +40,8 @@
                     <o:OpponentPanel />
                 </o:MovablePanel>
 
-                <!-- ============ Constructed: opponent's likely archetype (left, beside the opponent tracker and under the card pool; the right side holds the deck and secrets) ============ -->
-                <o:MovablePanel Id="opponent-archetype" Title="{i:Loc Widgets.Archetype.Panel}" Shown="{Binding ShowArchetype}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="272,520,0,0">
+                <!-- ============ Constructed: opponent's likely archetype (a token at the top left, beside the opponent tracker; its details open under it) ============ -->
+                <o:MovablePanel Id="opponent-archetype" Title="{i:Loc Widgets.Archetype.Panel}" Shown="{Binding ShowArchetype}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="272,14,0,0" PlaceholderMargin="0,246,0,0">
                     <o:OpponentArchetypePanel />
                 </o:MovablePanel>
 
@@ -50,13 +50,13 @@
                     <o:LadderSessionPanel />
                 </o:MovablePanel>
 
-                <!-- ============ Constructed: turn timers, left of each hero portrait (weapon slot side, clear of the hero power). Spots on
-                 the game's screen (GameSpot): at a larger overlay scale they stay by the portraits instead of drifting
+                <!-- ============ Constructed: turn timers, over and under the End Turn button: the opponent's and yours. Spots on
+                 the game's screen (GameSpot): at a larger overlay scale they stay by the button instead of drifting
                  towards the centre-left panels (bug-hunt #13) ============ -->
-                <o:MovablePanel Id="turn-timer-opponent" Title="{i:Loc Widgets.Turn.OpponentPanel}" GameSpot="True" Shown="{Binding ShowTurnTimer}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,170,660,0">
+                <o:MovablePanel Id="turn-timer-opponent" Title="{i:Loc Widgets.Turn.OpponentPanel}" GameSpot="True" Shown="{Binding ShowTurnTimer}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1194,424,0,0">
                     <o:TurnTimerPanel DataContext="{Binding OpponentTimer}" />
                 </o:MovablePanel>
-                <o:MovablePanel Id="turn-timer" Title="{i:Loc Widgets.Turn.Panel}" GameSpot="True" Shown="{Binding ShowTurnTimer}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,660,200">
+                <o:MovablePanel Id="turn-timer" Title="{i:Loc Widgets.Turn.Panel}" GameSpot="True" Shown="{Binding ShowTurnTimer}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1194,528,0,0">
                     <o:TurnTimerPanel DataContext="{Binding MyTimer}" />
                 </o:MovablePanel>
 
@@ -83,16 +83,16 @@
                     <o:SecretsPanel />
                 </o:MovablePanel>
 
-                <!-- ============ Constructed: graveyard, left of the deck list (docs/graveyard.md) ============ -->
-                <o:MovablePanel Id="graveyard" Title="{i:Loc Related.Graveyard.Title}" CanCompact="True" Shown="{Binding ShowGraveyard}"
-                                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,276,24">
-                    <o:GraveyardPanel />
-                </o:MovablePanel>
-
                 <!-- ============ Constructed: the opponent's likely deck, top right beside your deck list (docs/opponent-deck.md) ============ -->
                 <o:MovablePanel Id="opponent-deck" Title="{i:Loc OpponentDeck.Title}" CanCompact="True" Shown="{Binding ShowLikelyDeck}"
                                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,76,276,0">
                     <o:LikelyDeckPanel />
+                </o:MovablePanel>
+
+                <!-- ============ Constructed: graveyard, a token left of the deck list (docs/graveyard.md); after the likely deck, its details open over it ============ -->
+                <o:MovablePanel Id="graveyard" Title="{i:Loc Related.Graveyard.Title}" CanCompact="True" FitsHeight="True" Shown="{Binding ShowGraveyard}"
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,276,0" PlaceholderMargin="0,104,0,0">
+                    <o:GraveyardPanel />
                 </o:MovablePanel>
 
                 <!-- ============ Counters: tokens in the table's bottom left corner (CounterFlow), clear of the hand; the opponent's beside their
@@ -286,7 +286,7 @@
                 <Canvas Name="GuideLayer" IsHitTestVisible="False" />
 
                 <!-- ============ Arena draft: deck so far, curve, average score, class win rates (left) ============ -->
-                <o:MovablePanel Id="arena-draft" Title="{i:Loc Arena.Panel.Title}" FitsHeight="True" Hint="{i:Loc Overlay.Layout.AppearsInArenaDraft}" Shown="{Binding ShowArenaDraft}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,148,0,0">
+                <o:MovablePanel Id="arena-draft" Title="{i:Loc Arena.Panel.Title}" FitsHeight="True" Hint="{i:Loc Overlay.Layout.AppearsInArenaDraft}" Shown="{Binding ShowArenaDraft}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,84,0,0" PlaceholderMargin="0,34,0,0">
                     <o:ArenaDraftPanel />
                 </o:MovablePanel>
 
@@ -328,15 +328,12 @@
 
                 <!-- ============ End of game toast ============ -->
                 <o:MovablePanel Id="toast" Title="{i:Loc Overlay.Panel.Toast}" Shown="{Binding ShowToast}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,120">
-                    <!-- The result strip is square and clipped by the card: its own 7,0,0,7 on a 4 wide strip shrank to 4 and
-                         left a gap in the card's round corner -->
-                    <Border Classes="overlayCard solid" Padding="0" ClipToBounds="True">
+                    <!-- One line on a token's plate: the result as a dot of its colour, the title, then the words -->
+                    <Border Name="Toast" Background="{StaticResource TierPlate}" CornerRadius="22" Height="44" Padding="18,0">
                         <StackPanel Orientation="Horizontal">
-                            <Border Width="4" Background="{Binding ToastResult, Converter={StaticResource KeyBrush}}" />
-                            <StackPanel Margin="16,11,22,12">
-                                <TextBlock Text="{Binding ToastTitle}" Classes="number" FontSize="22" />
-                                <TextBlock Text="{Binding ToastDetail}" FontSize="12.5" Foreground="{StaticResource Muted}" />
-                            </StackPanel>
+                            <Ellipse Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,10,0" Fill="{Binding ToastResult, Converter={StaticResource KeyBrush}}" />
+                            <TextBlock Text="{Binding ToastTitle}" Classes="tokenNumber" />
+                            <TextBlock Text="{Binding ToastDetail}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </StackPanel>
                     </Border>
                 </o:MovablePanel>

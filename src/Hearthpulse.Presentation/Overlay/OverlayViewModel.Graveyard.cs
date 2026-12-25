@@ -24,6 +24,8 @@ public sealed partial class OverlayViewModel
 
     private bool _showGraveyard;
     private string _graveyardKey = string.Empty;
+    private string _graveyardLocalCount = string.Empty;
+    private string _graveyardOpponentCount = string.Empty;
     private string _graveyardLocalTitle = string.Empty;
     private string _graveyardOpponentTitle = string.Empty;
     private IReadOnlyList<PoolListRow> _graveyardLocal = [];
@@ -32,6 +34,11 @@ public sealed partial class OverlayViewModel
     private string _graveyardOpponentMore = string.Empty;
 
     public bool ShowGraveyard { get => _showGraveyard; private set => Set(ref _showGraveyard, value); }
+
+    /// <summary>How many of the player's minions died: the token's number; the opponent's stands beside it, smaller.</summary>
+    public string GraveyardLocalCount { get => _graveyardLocalCount; private set => Set(ref _graveyardLocalCount, value); }
+
+    public string GraveyardOpponentCount { get => _graveyardOpponentCount; private set => Set(ref _graveyardOpponentCount, value); }
 
     /// <summary>"Yours · 3".</summary>
     public string GraveyardLocalTitle { get => _graveyardLocalTitle; private set => Set(ref _graveyardLocalTitle, value); }
@@ -60,6 +67,8 @@ public sealed partial class OverlayViewModel
         }
 
         _graveyardKey = key;
+        GraveyardLocalCount = graveyard?.LocalTotal.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
+        GraveyardOpponentCount = graveyard?.OpponentTotal.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
         GraveyardLocalTitle = graveyard is null ? string.Empty : Loc.F("Related.Graveyard.Mine", graveyard.LocalTotal.ToString(CultureInfo.CurrentCulture));
         GraveyardOpponentTitle = graveyard is null ? string.Empty : Loc.F("Related.Graveyard.Enemy", graveyard.OpponentTotal.ToString(CultureInfo.CurrentCulture));
         GraveyardLocal = RowsOf(graveyard?.Local);

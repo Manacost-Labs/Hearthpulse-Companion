@@ -30,6 +30,9 @@ public interface ICardRow : IImmutableView
     /// <summary>No copy is left: the row goes out in its place.</summary>
     bool Gone => false;
 
+    /// <summary>The card is only likely there (the opponent's meta list): its art is seen through.</summary>
+    bool Guess => false;
+
     /// <summary>The card was made during the game.</summary>
     bool Created => false;
 
@@ -313,6 +316,9 @@ public static class CardRowLayout
 
     /// <summary>How strong a tile is drawn once its card is out.</summary>
     public const double GoneTile = 0.72;
+
+    /// <summary>How strong the art of a card that is only likely there is drawn (<see cref="ICardRow.Guess"/>); its name stays whole.</summary>
+    public const double GuessArt = 0.4;
 
     /// <summary>The distance between a name's two lines, in shares of its size.</summary>
     public const double LineHeight = 1.1;

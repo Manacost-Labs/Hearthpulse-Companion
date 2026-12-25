@@ -1,14 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:o="using:Hearthpulse.UI.Overlay"
-             xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.ArenaDraftPanel"
              x:DataType="o:OverlayViewModel"
-             o:CardList.Look="{Binding DeckStyle}">
-    <!-- Arena draft panel: the run's class and picks, the average ArenaSmith score, the mana curve, class win rates at
-         the hero pick and the cards picked so far. Read-only: only the header takes the pointer, for the tier legend and the
-         data source in its tooltip. DataContext: OverlayViewModel.
+             o:CardList.Look="{Binding DeckStyle}" o:CardList.Left="True">
+    <!-- The Arena draft ("arena-draft"): a token with the average ArenaSmith score of the deck so far (the picks before the first
+         card), its details under it at a click (the run's class, the mana curve, class win rates at the hero pick), and the
+         cards picked so far with their scores. DataContext: OverlayViewModel.
          Tokens only (hearthpulse-design). -->
     <UserControl.Resources>
         <ResourceDictionary>
@@ -21,6 +20,14 @@
     </UserControl.Resources>
 
     <UserControl.Styles>
+        <Style Selector="Border.arenaNote">
+            <Setter Property="Background" Value="{StaticResource TierPlate}" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Margin" Value="12,8,0,0" />
+            <Setter Property="MaxWidth" Value="244" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
         <Style Selector="TextBlock.section">
             <Setter Property="FontSize" Value="10" />
             <Setter Property="Margin" Value="0,10,0,5" />
@@ -43,136 +50,122 @@
         </Style>
     </UserControl.Styles>
 
-    <Border Classes="overlayCard" Width="244">
-        <DockPanel>
-            <!-- Header: what the panel is and how far the draft got, then the run's class -->
-            <Border DockPanel.Dock="Top" Classes="overlayHeader" o:OverlayHit.Interactive="True">
-                <!-- What the letters mean (the class scale at the hero pick, the card scale after it), and which games the scores come from -->
+    <DockPanel>
+        <LayoutTransformControl DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="12,0,0,0">
+            <LayoutTransformControl.LayoutTransform>
+                <ScaleTransform ScaleX="{Binding MedalZoom}" ScaleY="{Binding MedalZoom}" />
+            </LayoutTransformControl.LayoutTransform>
+            <Button Name="ArenaToken" Classes="token" Classes.open="{Binding ArenaOpen}" Tag="&#xF0328;" Command="{Binding ToggleDetails}" CommandParameter="arena-draft" o:OverlayHit.Interactive="True"
+                    AutomationProperties.HelpText="{Binding ArenaTip}" AutomationProperties.Name="{Binding ArenaSpoken}">
+                <!-- The run, how far the draft got, what the letters mean (the class scale at the hero pick, the card scale after it), and
+                     which games the scores come from when the run is the other mode -->
                 <ToolTip.Tip>
-                    <StackPanel MaxWidth="260">
-                        <TextBlock Text="{Binding ArenaTierLegend}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                   IsVisible="{Binding ArenaTierLegend, Converter={StaticResource Truthy}}" />
-                        <TextBlock Text="{Binding ArenaSliceNote}" TextWrapping="Wrap"
-                                   IsVisible="{Binding ArenaSliceNote, Converter={StaticResource Truthy}}" />
+                    <StackPanel MaxWidth="280">
+                        <TextBlock Text="{Binding ArenaMode}" Classes="headerNote" Margin="0,0,0,2" IsVisible="{Binding ArenaMode, Converter={StaticResource Truthy}}" />
+                        <TextBlock Text="{Binding ArenaSpoken}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ArenaTierLegend}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding ArenaTierLegend, Converter={StaticResource Truthy}}" />
+                        <TextBlock Text="{Binding ArenaSliceNote}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding ArenaSliceNote, Converter={StaticResource Truthy}}" />
+                        <TextBlock Text="{Binding ArenaTip}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0" />
                     </StackPanel>
                 </ToolTip.Tip>
-                <StackPanel>
-                    <Grid>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="&#xF0538;" Classes="icon headerIcon" />
-                            <TextBlock Text="{i:Loc Arena.Panel.Title}" Classes="headerNote" Margin="0" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <Border Classes="pill" Padding="7,1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding ArenaDraftPicks}" FontFamily="{DynamicResource DisplayFont}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
-                        </Border>
-                    </Grid>
-                    <TextBlock Text="{Binding ArenaDraftTitle}" Classes="headerTitle" Margin="0,4,0,0" />
-                    <!-- Which games the scores come from, when the run is the other mode: in the header's tooltip -->
-                    <TextBlock Text="{Binding ArenaMode}" Classes="headerNote" IsVisible="{Binding ArenaMode, Converter={StaticResource Truthy}}" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding ArenaNumber}" Classes="tokenNumber" />
+                    <TextBlock Text="{Binding ArenaAverageTier}" Classes="tokenNumber note" Foreground="{Binding ArenaAverageTier, Converter={StaticResource KeyBrush}}"
+                               IsVisible="{Binding ArenaAverageTier, Converter={StaticResource Truthy}}" />
                 </StackPanel>
-            </Border>
+            </Button>
+        </LayoutTransformControl>
 
-        <DockPanel Margin="12,0,12,9">
-            <!-- Why the scores are dashes, right under the header: at the end of a long panel it was out of sight -->
-            <TextBlock DockPanel.Dock="Top" Name="ArenaNoDataNote" Text="{Binding ArenaNoData}" FontSize="11" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
-                       IsVisible="{Binding ArenaNoData, Converter={StaticResource Truthy}}" />
-            <!-- The run's class: win rate, place among the classes, 7+ wins - one figure per column, never wrapped mid-number -->
-            <Border DockPanel.Dock="Top" Classes="statPlate" Margin="-12,8,-12,0" IsVisible="{Binding ArenaClassStats, Converter={StaticResource Truthy}}">
-                <ItemsControl ItemsSource="{Binding ArenaClassStats}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Rows="1" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="o:ArenaStat">
-                            <Border Classes="statCell">
-                                <StackPanel>
-                                    <!-- Only the win rate has a tier colour; the other figures stay plain text -->
-                                    <TextBlock Text="{Binding Value}" Classes="statValue" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}"
-                                               IsVisible="{Binding Tier, Converter={StaticResource Truthy}}" />
-                                    <TextBlock Text="{Binding Value}" Classes="statValue" Foreground="{StaticResource Text}"
-                                               IsVisible="{Binding Tier, Converter={StaticResource Truthy}, ConverterParameter=!}" />
-                                    <TextBlock Text="{Binding Label}" Classes="statLabel" />
+        <!-- Why the scores are dashes, right under the token: at the end of a long panel it was out of sight; and when they were
+             collected, only while the collection is late -->
+        <Border DockPanel.Dock="Top" Classes="arenaNote" IsVisible="{Binding ArenaNoData, Converter={StaticResource Truthy}}">
+            <TextBlock Name="ArenaNoDataNote" Text="{Binding ArenaNoData}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource TierPlateText}" TextWrapping="Wrap" />
+        </Border>
+        <Border DockPanel.Dock="Top" Classes="arenaNote" IsVisible="{Binding ArenaDataNote, Converter={StaticResource Truthy}}">
+            <TextBlock Name="ArenaDataNote" Text="{Binding ArenaDataNote}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource TierPlateText}" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- The details: the run's class, the mana curve and the types; at the hero pick every class -->
+        <Border Name="Details" DockPanel.Dock="Top" Classes="overlayCard sheet" Width="244" Margin="12,8,0,0" Padding="0,0,0,12" HorizontalAlignment="Left" IsVisible="{Binding ArenaOpen}">
+            <StackPanel Margin="12,0">
+                <TextBlock Text="{Binding ArenaDraftTitle}" Classes="headerTitle" Margin="2,10,0,4" />
+                <!-- The run's class: win rate, place among the classes, 7+ wins - one figure per column, never wrapped mid-number -->
+                <Border Classes="statPlate" Margin="-12,4,-12,0" IsVisible="{Binding ArenaClassStats, Converter={StaticResource Truthy}}">
+                    <ItemsControl ItemsSource="{Binding ArenaClassStats}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="o:ArenaStat">
+                                <Border Classes="statCell">
+                                    <StackPanel>
+                                        <!-- Only the win rate has a tier colour; the other figures stay plain text -->
+                                        <TextBlock Text="{Binding Value}" Classes="statValue" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}"
+                                                   IsVisible="{Binding Tier, Converter={StaticResource Truthy}}" />
+                                        <TextBlock Text="{Binding Value}" Classes="statValue" Foreground="{StaticResource Text}"
+                                                   IsVisible="{Binding Tier, Converter={StaticResource Truthy}, ConverterParameter=!}" />
+                                        <TextBlock Text="{Binding Label}" Classes="statLabel" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+                <StackPanel IsVisible="{Binding ArenaHasPicks}">
+                    <!-- Mana curve: 0 .. 7+ -->
+                    <TextBlock Text="{i:Loc Arena.Panel.Curve}" Classes="label section" />
+                    <ItemsControl ItemsSource="{Binding ArenaCurve}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="o:ArenaCurveBar">
+                                <StackPanel Margin="2,0" VerticalAlignment="Bottom">
+                                    <TextBlock Text="{Binding Count}" FontSize="9.5" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" />
+                                    <!-- The costs of the offered cards are lit, so the curve shows where each would go -->
+                                    <Panel Height="34">
+                                        <Border Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}" Classes="curveBar" Classes.offered="{Binding Offered}" />
+                                    </Panel>
+                                    <TextBlock Text="{Binding Label}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,2,0,0"
+                                               Classes="curveCost" Classes.offered="{Binding Offered}" />
                                 </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Border>
-
-            <!-- Average score of the deck so far and the mana curve, once a card is picked -->
-            <StackPanel DockPanel.Dock="Top" IsVisible="{Binding ArenaHasPicks}">
-                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                    <Panel Width="38" Height="38" VerticalAlignment="Center">
-                        <c:Scallop Fill="{Binding ArenaAverageTier, Converter={StaticResource KeyBrush}}" Lobes="9" Depth="0.1" />
-                        <TextBlock Text="{Binding ArenaAverageTier}" FontFamily="{DynamicResource DisplayFont}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Panel>
-                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding ArenaAverage}" FontFamily="{DynamicResource DisplayFont}" FontSize="22" FontWeight="SemiBold"
-                                   Foreground="{Binding ArenaAverageTier, Converter={StaticResource KeyBrush}}" />
-                        <TextBlock Text="{i:Loc Arena.Panel.Average}" FontSize="10.5" Foreground="{StaticResource Muted}" />
-                    </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding ArenaTypes}" FontSize="10.5" Foreground="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap"
+                               IsVisible="{Binding ArenaTypes, Converter={StaticResource Truthy}}" />
                 </StackPanel>
-
-                <!-- Mana curve: 0 .. 7+ -->
-                <TextBlock Text="{i:Loc Arena.Panel.Curve}" Classes="label section" />
-                <ItemsControl ItemsSource="{Binding ArenaCurve}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Rows="1" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="o:ArenaCurveBar">
-                            <StackPanel Margin="2,0" VerticalAlignment="Bottom">
-                                <TextBlock Text="{Binding Count}" FontSize="9.5" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" />
-                                <!-- The costs of the offered cards are lit, so the curve shows where each would go -->
-                                <Panel Height="34">
-                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource RadiusSmall}" Classes="curveBar" Classes.offered="{Binding Offered}" />
-                                </Panel>
-                                <TextBlock Text="{Binding Label}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,2,0,0"
-                                           Classes="curveCost" Classes.offered="{Binding Offered}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Text="{Binding ArenaTypes}" FontSize="10.5" Foreground="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap"
-                           IsVisible="{Binding ArenaTypes, Converter={StaticResource Truthy}}" />
+                <!-- Hero pick: classes by community win rate, the offered ones in gold -->
+                <StackPanel IsVisible="{Binding ArenaClasses, Converter={StaticResource Truthy}}">
+                    <TextBlock Text="{i:Loc Arena.Panel.Classes}" Classes="label section" />
+                    <ItemsControl ItemsSource="{Binding ArenaClasses}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="o:ArenaClassRow">
+                                <Grid Height="19" ColumnDefinitions="*,Auto,18,54">
+                                    <TextBlock Text="{Binding Name}" Classes="className" Classes.offered="{Binding Offered}" FontSize="11.5"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{Binding WinRate}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                                               Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Tier}" Classes="tierLetter" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding SevenPlus}" FontSize="10" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextAlignment="Right" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
             </StackPanel>
+        </Border>
 
-            <!-- Hero pick: classes by community win rate, the offered ones in gold -->
-            <StackPanel DockPanel.Dock="Top" IsVisible="{Binding ArenaClasses, Converter={StaticResource Truthy}}">
-                <TextBlock Text="{i:Loc Arena.Panel.Classes}" Classes="label section" />
-                <ItemsControl ItemsSource="{Binding ArenaClasses}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="o:ArenaClassRow">
-                            <Grid Height="19" ColumnDefinitions="*,Auto,18,54">
-                                <TextBlock Text="{Binding Name}" Classes="className" Classes.offered="{Binding Offered}" FontSize="11.5"
-                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Grid.Column="1" Text="{Binding WinRate}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"
-                                           Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" />
-                                <TextBlock Grid.Column="2" Text="{Binding Tier}" Classes="tierLetter" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" />
-                                <TextBlock Grid.Column="3" Text="{Binding SevenPlus}" FontSize="10" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextAlignment="Right" />
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-
-            <!-- When the scores were collected, only while the collection is late -->
-            <TextBlock DockPanel.Dock="Bottom" Name="ArenaDataNote" Text="{Binding ArenaDataNote}" FontSize="10" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
-                       IsVisible="{Binding ArenaDataNote, Converter={StaticResource Truthy}}" />
-
-            <!-- Cards picked so far, by cost -->
-            <DockPanel IsVisible="{Binding ArenaDeck, Converter={StaticResource Truthy}}">
-                <TextBlock DockPanel.Dock="Top" Text="{i:Loc Arena.Panel.Deck}" Classes="label section" />
-                <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" o:OverlayHit.Interactive="True">
-                    <ItemsControl ItemsSource="{Binding ArenaDeck}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
-                </o:RowScroll>
-            </DockPanel>
-        </DockPanel>
-        </DockPanel>
-    </Border>
+        <!-- Cards picked so far, by cost, in the look the player chose for the card lists -->
+        <Border Classes="overlayCard" Classes.bareList="{Binding !DeckAsList}" Width="{Binding $self.(o:CardList.Across)}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                VerticalAlignment="Top" IsVisible="{Binding ArenaDeck, Converter={StaticResource Truthy}}">
+            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" o:OverlayHit.Interactive="True">
+                <ItemsControl Classes="listRows" Classes.toEdge="{Binding !DeckAsList}" ItemsSource="{Binding ArenaDeck}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
+            </o:RowScroll>
+        </Border>
+    </DockPanel>
 </UserControl>

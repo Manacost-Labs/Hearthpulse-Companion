@@ -43,6 +43,7 @@ public sealed partial class AppSettings
         NormalizeGrowth();
         NormalizeBgStrategies();
         NormalizeBgMinionPins();
+        NormalizeOpenDetails();
     }
 
     // Dictionary.Remove preserves active enumerators on .NET. Repair entries in place.

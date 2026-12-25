@@ -32,7 +32,7 @@ public sealed partial class OverlayViewModel
     private AppSettings? _hubSettings;
     private RelayCommand? _showHubTier;
 
-    /// <summary>The player opened or folded a tab of the hub or the lobby panel: the choice is in the settings, which the host saves.</summary>
+    /// <summary>The player opened or closed a tab of the hub, the lobby's or a token's details: the choice is in the settings, which the host saves.</summary>
     public event Action? BgHubChanged;
 
     /// <summary>The buttons show: a Battlegrounds game past the hero pick, with its setting on.</summary>

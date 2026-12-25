@@ -131,7 +131,7 @@ export class CaptureArchive {
         for (const key of fs.readdirSync(gdir)) {
           if (!HEX64.test(key)) throw new Error('unexpected_archive_entry');
           const id = { generation, key };
-          const row = this.row(key);
+          const row = this.db.prepare('SELECT status FROM source_captures WHERE key=?').get(key);
           if (!row || row.status === 'deleted' || this.revoked(generation)) { fs.rmSync(this.dir(id), { force: true, recursive: true }); continue; }
           const keep = new Set(this.db.prepare('SELECT idx FROM source_chunks WHERE capture=?').all(key).map(r => `${r.idx}.jsonl.gz`));
           for (const name of fs.readdirSync(this.dir(id))) {
@@ -327,9 +327,11 @@ export class CaptureArchive {
   }
   async maintain(time = Date.now()) {
     return this.queue.run(async () => {
-      for (const row of this.db.prepare("SELECT * FROM source_captures WHERE status<>'deleted'").all()) {
-        const ttl = row.manifest ? this.retentionDays * 86_400_000 : this.unfinishedHours * 3600_000;
-        if (row.created + ttl >= time) continue;
+      // Only the keys of what expired, never whole rows: `derived` of every capture together is larger than the heap
+      // (25.12.2026: the start ran out of memory here). A list, not an iterator, as the loop writes to the same table.
+      const expired = this.db.prepare(`SELECT key,generation FROM source_captures WHERE status<>'deleted'
+        AND created < CASE WHEN manifest IS NULL THEN ? ELSE ? END`).all(time - this.unfinishedHours * 3600_000, time - this.retentionDays * 86_400_000);
+      for (const row of expired) {
         const id = { generation: row.generation, key: row.key };
         // Tombstone first, so late uploads and a running worker cannot recreate an expired capture.
         transaction(this.db, () => {
@@ -342,7 +344,7 @@ export class CaptureArchive {
         if (job) { job.stop(); await job.exited; }
         try { fs.rmSync(this.dir(id), { force: true, recursive: true }); } catch { /* retried below and on recovery */ }
       }
-      for (const row of this.db.prepare("SELECT key,generation FROM source_captures WHERE status='deleted'").all()) {
+      for (const row of this.db.prepare("SELECT key,generation FROM source_captures WHERE status='deleted'").iterate()) {
         try { fs.rmSync(this.dir(row), { force: true, recursive: true }); } catch {}
       }
       for (const row of this.db.prepare('SELECT generation FROM source_revoked WHERE cleaned=0').all()) await this.cleanGeneration(row.generation);

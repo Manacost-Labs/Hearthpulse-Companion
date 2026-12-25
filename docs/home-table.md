@@ -104,6 +104,7 @@ everything under it follows it, the decks and their records too. A deck's own pa
 | Table | The step on the page's own light, no card round it. Battlegrounds has the lobby in a row over it |
 | Turns (`MatchRibbon`) | A portrait a turn: the hero fought, the result under it. Rows of equal length, 58 a turn at most and 40 at least (`MatchRibbonLayout`) |
 | Player, events | The timeline, the buttons, bookmarks; then what happened, line by line |
+| Other tabs | Headings and rows with a line between them, on the page itself; two blocks side by side from 760 |
 
 At 1260 x 840 the table starts right under the tabs and is whole on the screen. By the page's own width: events stand
 beside the table from 1240; between 720 and 950 "Share" keeps only its icon; under 720 the head's buttons get a line of
@@ -149,5 +150,10 @@ opening of History 252-278 ms and 185-198 ms; Home again 3-4 ms in both.
   Avalonia 13.8-16.3 / 17.1-19.5 (the whole table is on the screen now, half of it was under the fold). A Constructed or
   Arena step: WPF about 6 in both, Avalonia 38-40 / 15-16. Scrolled, median: WPF 0.4 / 0.3-1.1, Avalonia 10.8-13.9 /
   7.2-8.8. In Avalonia the portraits of the lobby and the turns and each minion are kept as pictures.
+- Standard, `library` with `HP_BENCH_PAGE=Standard`, 3 runs in turns, milliseconds (93077424 / the new page, 2026-12-25).
+  Opened: WPF 131-222 / 96-269, Avalonia 145-150 / 121-124. The period changed to 30 days: WPF 14-15 / 24-26, Avalonia
+  51-52 / 65-74 (the decks and the stage follow the period now). A scrolled step, median: WPF 0.15 / 0.14, Avalonia
+  8.8-9.1 / 10.2, its 95th 15.6-25.2 / 12.0-12.4. Private memory after it: WPF 227-242 / 231-241 MB, Avalonia
+  194-196 / 202 MB. The bench takes no pointer input on the page: a tool tip opened under the real pointer cost 0.4 s.
 - Tried and dropped: `PageRowsPanel` for the ten rows saves 0.2 s, but keeps the tallest row's height when the page turns
   narrow.

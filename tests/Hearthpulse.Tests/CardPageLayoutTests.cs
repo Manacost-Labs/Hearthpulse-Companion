@@ -85,7 +85,7 @@ public sealed class CardPageLayoutTests
                 .. vm.Tiles.Concat(vm.MineTiles).SelectMany(t => new[] { t.Label, t.Value, t.Detail }),
                 .. vm.Archetypes.SelectMany(a => new[] { a.Name, a.ClassName, a.Share, a.Lists, a.WinRate }),
                 .. vm.Mulligan.SelectMany(m => new[] { m.Name, m.KeepRate, m.Impact }),
-                Loc.T("Card.Back"), Loc.T("Card.Col.Archetype"), Loc.T("Card.Col.Lists"), Loc.T("Card.Col.WinRate"), Loc.T("Card.Col.Keep"), Loc.T("Card.Col.Impact"),
+                Loc.T("Card.Col.Archetype"), Loc.T("Card.Col.Lists"), Loc.T("Card.Col.WinRate"), Loc.T("Card.Col.Keep"), Loc.T("Card.Col.Impact"),
             ];
             Assert.All(expected, text => Assert.Contains(text, texts));
             Assert.Contains(vm.Archetypes, a => a.Name.Length > 30);
@@ -344,7 +344,7 @@ public sealed class CardPageLayoutTests
             Assert.False(deck.IsVisible);
             var back = cardPage.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "BackButton");
             Assert.Same(back, Focused());
-            Assert.Equal(Loc.T("Card.Back"), back.GetVisualDescendants().OfType<TextBlock>().Last().Text);
+            Assert.Equal(Loc.T("Card.Back"), Avalonia.Automation.AutomationProperties.GetName(back));
 
             // Esc, handled by the window: the deck page returns and the focus is on the row the page was opened from.
             Press(back, Avalonia.Input.Key.Escape);

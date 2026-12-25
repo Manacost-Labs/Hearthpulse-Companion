@@ -1,6 +1,7 @@
 using System.Text;
 using System.Windows.Media;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Hearthpulse.Core;
@@ -239,10 +240,12 @@ public sealed class CardPageContractTests
                 .. page.Tiles.Concat(page.MineTiles).SelectMany(t => new[] { t.Label, t.Value, t.Detail }),
                 .. page.Archetypes.SelectMany(a => new[] { a.Name, a.ClassName, a.Share, a.Lists, a.Copies, a.WinRate, a.Games }),
                 .. page.Mulligan.SelectMany(m => new[] { m.Name, m.KeepRate, m.WinRate, m.Impact, m.Hands }),
-                Loc.T("Card.Back"), Loc.T("Card.Col.Archetype"), Loc.T("Card.Col.Lists"), Loc.T("Card.Col.Copies"), Loc.T("Card.Col.WinRate"), Loc.T("Card.Col.Games"),
+                Loc.T("Card.Col.Archetype"), Loc.T("Card.Col.Lists"), Loc.T("Card.Col.Copies"), Loc.T("Card.Col.WinRate"), Loc.T("Card.Col.Games"),
                 Loc.T("Card.Col.Keep"), Loc.T("Card.Col.HandWinRate"), Loc.T("Card.Col.Impact"), Loc.T("Card.Col.Hands"),
             ];
             Assert.All(expected, text => Assert.Contains(text, texts));
+            // Back is a glyph: its word is the button's name
+            Assert.Contains(Descendants<Button>(view), b => AutomationProperties.GetName(b) == Loc.T("Card.Back"));
             Assert.Contains(page.Archetypes, a => a.Name.Length > 30);
             foreach (var block in blocks)
             {

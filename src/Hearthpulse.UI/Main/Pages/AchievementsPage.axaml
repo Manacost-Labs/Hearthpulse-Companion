@@ -324,6 +324,8 @@
                 </StackPanel>
 
                 <StackPanel Name="AchievementsContent" Classes="homeBody" i:Motion.RevealOnShow="True" IsVisible="{Binding AchievementsShown}">
+                    <!-- The room under the light -->
+                    <Border Height="24" />
                     <StackPanel Name="TrackedCard" Margin="0,0,0,32" IsVisible="{Binding TrackedAchievementsShown}">
                         <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
                             <TextBlock Name="TrackedHead" Text="{i:Loc Achievements.Tracked.Title}" Classes="h2" HorizontalAlignment="Left" />

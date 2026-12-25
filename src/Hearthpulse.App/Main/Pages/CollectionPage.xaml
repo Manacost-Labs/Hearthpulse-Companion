@@ -17,6 +17,7 @@
                 <ResourceDictionary Source="/Hearthpulse;component/Main/Pages/LibraryLook.xaml" />
                 <ResourceDictionary Source="/Hearthpulse;component/Main/Pages/GraphitePages.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <i:Turned x:Key="Turned" />
 
             <!-- The stage's line of a tab with one number ("14 of 58 coins") -->
             <Style x:Key="OwnedLine" TargetType="TextBlock">
@@ -234,11 +235,8 @@
                             <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface2}" BorderBrush="{StaticResource CardEdge}" BorderThickness="1" />
                             <!-- The theme's motif, turned by the back's id: no two neighbours show it the same way -->
                             <Border Margin="8" CornerRadius="{StaticResource RadiusSmall}" ClipToBounds="True" Opacity="0.5" IsHitTestVisible="False">
-                                <Rectangle Margin="-32,-16" Fill="{StaticResource MotifBrush}" RenderTransformOrigin="0.5,0.5">
-                                    <Rectangle.RenderTransform>
-                                        <RotateTransform Angle="{Binding MotifAngle}" />
-                                    </Rectangle.RenderTransform>
-                                </Rectangle>
+                                <Rectangle Margin="-32,-16" Fill="{StaticResource MotifBrush}" RenderTransformOrigin="0.5,0.5"
+                                           RenderTransform="{Binding MotifAngle, Converter={StaticResource Turned}}" />
                             </Border>
                             <Border Margin="8" CornerRadius="{StaticResource RadiusSmall}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" />
                             <!-- The medallion: its shape and turn by the id, a gold edge of the same shape under it -->
@@ -366,6 +364,8 @@
                 </StackPanel>
 
                 <StackPanel x:Name="CollectionBody">
+                    <!-- The room under the light -->
+                    <Border Height="24" />
                     <!-- ===== Cards: the search and the filters, the count, then the grid (built near the view only) ===== -->
                     <StackPanel x:Name="CardsView" i:Motion.RevealOnShow="True" Visibility="{Binding CollectionCardsShown, Converter={StaticResource Vis}}">
                         <WrapPanel>

@@ -261,6 +261,8 @@
                 </StackPanel>
 
                 <StackPanel x:Name="AchievementsContent" i:Motion.RevealOnShow="True" Visibility="{Binding AchievementsShown, Converter={StaticResource Vis}}">
+                    <!-- The room under the light -->
+                    <Border Height="24" />
                     <StackPanel x:Name="TrackedCard" Margin="0,0,0,32" Visibility="{Binding TrackedAchievementsShown, Converter={StaticResource Vis}}">
                         <Grid Margin="0,0,0,8">
                             <TextBlock x:Name="TrackedHead" Text="{i:Loc Achievements.Tracked.Title}" Style="{StaticResource H2}" HorizontalAlignment="Left" />

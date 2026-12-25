@@ -172,6 +172,16 @@ public static class PanelLayout
         return (surfaceWidth - right, Math.Max(CardRowLayout.MinWidth, CardRowLayout.Width - (edge - right)));
     }
 
+    /// <summary>The opponent's list on a narrow screen under a large overlay: what the panels between the two lists leave of <see cref="CardRowLayout.Width"/>.</summary>
+    public static double OpponentWidth(double surfaceWidth, double overlayScale)
+    {
+        var scale = overlayScale > 0 ? overlayScale : 1;
+        // The opponent's counters (two columns, their right end 104 left of the centre), and the opened details of the
+        // archetype and of the Graveyard side by side up to the player's list at its narrowest.
+        const double counters = 104 + 258, sheets = 714;
+        return Math.Floor(Math.Clamp(Math.Min((surfaceWidth / 2) - (counters / scale) - 6, surfaceWidth - sheets), CardRowLayout.MinWidth, CardRowLayout.Width));
+    }
+
     /// <summary>
     /// The width that keeps such a list, <paramref name="width"/> wide up to <paramref name="right"/>, right of the
     /// opponent's Secrets (<paramref name="secrets"/>, their left and right edges); null where that is less than a list needs.

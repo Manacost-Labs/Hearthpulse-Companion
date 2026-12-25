@@ -66,8 +66,11 @@ public sealed partial class MovablePanel
     /// <summary>Id of the panel this one hides under: its details, once the player opens them, may take this one's place.</summary>
     public string? YieldsTo { get; set; }
 
-    /// <summary>Id of the panel right of this list: the list narrows up to it.</summary>
-    public string? EndsBeside { get; set; }
+    /// <summary>The opponent's list: as wide as the panels between the two lists allow (<see cref="PanelLayout.OpponentWidth"/>).</summary>
+    public bool OpponentList { get; set; }
+
+    /// <summary>The panel stands beside the opponent's list and follows its right edge.</summary>
+    public bool BesideOpponent { get; set; }
 
     /// <summary>The panel moves toward the centre when the player's list reaches it, by its real width (<see cref="BesideList"/> does it for a number).</summary>
     public bool LeftOfList { get; set; }
@@ -141,11 +144,6 @@ public sealed partial class MovablePanel
         {
             _lastBox = BoxOf(Id) ?? _lastBox;
             Yield(BoxOf(over) is { } box && box.IntersectsWith(_lastBox));
-        }
-
-        if (EndsBeside is { } next)
-        {
-            Narrow(BoxOf(next) is { } box ? Math.Clamp(Math.Floor(box.Left - 6), CardRowLayout.MinWidth, CardRowLayout.Width) : CardRowLayout.Width);
         }
 
         if (LeftOfList && BoxOf(Id) is { } own && panels.FirstOrDefault(p => p.Id == "deck") is { _saved: null } && BoxOf("deck") is { } deck)
@@ -227,7 +225,8 @@ public sealed partial class MovablePanel
         CaptureDefaults();
         _overlayScale = overlayScale;
         var across = CardRowLayout.WidthAt(surface.Width, overlayScale);
-        CardList.SetAcross(this, AvoidsEndTurn && placement is null ? across : CardRowLayout.Width);
+        var theirs = PanelLayout.OpponentWidth(surface.Width, overlayScale);
+        CardList.SetAcross(this, placement is not null ? CardRowLayout.Width : AvoidsEndTurn ? across : OpponentList ? theirs : CardRowLayout.Width);
         if (placement is null)
         {
             _saved = null;
@@ -237,6 +236,7 @@ public sealed partial class MovablePanel
             var left = _defaultMargin.Left / divisor;
             left = BesideList ? Math.Min(left, surface.Width - (2 * (across + 32)))
                 : TableCorner ? PanelLayout.CornerLeft(_defaultMargin.Left, surface.Width, overlayScale)
+                : BesideOpponent ? left - (CardRowLayout.Width - theirs)
                 : OnTable ? PanelLayout.TableLeft(_defaultMargin.Left, surface.Width, overlayScale)
                 : left;
             var right = OnTable && HorizontalAlignment == HorizontalAlignment.Right

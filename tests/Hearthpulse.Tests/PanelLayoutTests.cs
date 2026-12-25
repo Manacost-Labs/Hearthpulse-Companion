@@ -106,6 +106,15 @@ public sealed class PanelLayoutTests
         Assert.Equal((276, CardRowLayout.Width), PanelLayout.LeftOfCount(276, surface, (surface - 620, surface - 560)));
     }
 
+    [Theory]
+    [InlineData(1920, 1.0, 260)]
+    [InlineData(1920, 1.6, 260)]
+    [InlineData(1440, 1.0, 260)]
+    [InlineData(1440, 1.4, 249)]
+    [InlineData(1440, 1.6, 186)]
+    public void The_opponents_list_narrows_only_where_the_panels_between_the_lists_need_it(double screen, double scale, double width) =>
+        Assert.Equal(width, PanelLayout.OpponentWidth(screen / scale, scale));
+
     [Fact]
     public void A_list_right_of_the_secrets_narrows_and_gives_way_where_it_would_be_too_thin()
     {

@@ -52,8 +52,16 @@ public static class CardPreview
     public static readonly AttachedProperty<bool> RiseProperty =
         AvaloniaProperty.RegisterAttached<Control, bool>("Rise", typeof(CardPreview));
 
+    /// <summary>The part of a panel a <see cref="CardPreviewPlacement.Beside"/> preview opens beside, narrower than the whole (the Library).</summary>
+    public static readonly AttachedProperty<bool> AnchorProperty =
+        AvaloniaProperty.RegisterAttached<Control, bool>("Anchor", typeof(CardPreview));
+
     /// <summary>Related cards of a previewed card id; set once by the host, null = no related block.</summary>
     public static Func<string, IReadOnlyList<MatchListRow>>? Related { get; set; }
+
+    public static bool GetAnchor(Control c) => c.GetValue(AnchorProperty);
+
+    public static void SetAnchor(Control c, bool value) => c.SetValue(AnchorProperty, value);
 
     public static bool GetRise(Control c) => c.GetValue(RiseProperty);
 
@@ -562,18 +570,6 @@ public sealed partial class CardPreviewHost : Canvas
         }
 
         return null;
-    }
-
-    /// <summary>The control's top-level panel: its ancestor that sits directly on the same surface as this host.</summary>
-    private static Visual PanelOf(Control control, Visual surface)
-    {
-        Visual node = control;
-        while (node.GetVisualParent() is { } parent && parent != surface)
-        {
-            node = parent;
-        }
-
-        return node;
     }
 
     private static void Register(CardPreviewHost host)

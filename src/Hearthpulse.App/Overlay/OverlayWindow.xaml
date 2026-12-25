@@ -141,13 +141,16 @@
                 <o:MulliganSummary />
             </o:MovablePanel>
 
-            <!-- ============ Battlegrounds: the tab strip flush with the top edge at the right; the lobby panel left of the
-                 leaderboard (GameSpot: its title above the first tile at any overlay scale). Both hold to the screen (FitsHeight);
-                 declared before "lobby-popup", which draws over them ============ -->
-            <o:MovablePanel Id="bg-hub" Title="{i:Loc Overlay.BgHub.Title}" FitsHeight="True" Shown="{Binding ShowBgHub}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,12,0" PlaceholderMargin="0,8,0,0">
+            <!-- ============ Battlegrounds: the buttons at the top right with the open one's panel under them; the turn and the
+                 lobby's tribes on the table's top left corner, and the lobby's details under them at the screen's edge, opened from the
+                 turn. Declared before "lobby-popup", which draws over them ============ -->
+            <o:MovablePanel Id="bg-hub" Title="{i:Loc Overlay.BgHub.Title}" FitsHeight="True" EndsAbove="lobby" Shown="{Binding ShowBgHub}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,12,0">
                 <o:BgHubPanel />
             </o:MovablePanel>
-            <o:MovablePanel Id="bg-lobby" Title="{i:Loc Overlay.BgLobby.Title}" FitsHeight="True" GameSpot="True" Shown="{Binding ShowBgLobby}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,24,0,0">
+            <o:MovablePanel Id="bg-turn" Title="{i:Loc Overlay.Panel.BgTurn}" GameSpot="True" OnTable="True" Shown="{Binding ShowBgTurn}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="316,36,0,0" PlaceholderMargin="0,-6,0,0">
+                <o:BgTurnPanel />
+            </o:MovablePanel>
+            <o:MovablePanel Id="bg-lobby" Title="{i:Loc Overlay.BgLobby.Title}" FitsHeight="True" GameSpot="True" Shown="{Binding ShowBgLobby}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,96,0,0" PlaceholderMargin="0,110,0,0">
                 <o:BgLobbyPanel />
             </o:MovablePanel>
 

@@ -58,6 +58,17 @@ public static class PanelLayout
     }
 
     /// <summary>
+    /// The left edge of a panel at a spot of the table (the turn at its top left corner): <paramref name="margin"/>, given
+    /// for a 16:9 screen, moves with the table, which the game keeps in the middle. In surface units, as
+    /// <see cref="CornerLeft"/>.
+    /// </summary>
+    public static double TableLeft(double margin, double surfaceWidth, double overlayScale)
+    {
+        var scale = overlayScale > 0 ? overlayScale : 1;
+        return Math.Max(CornerEdge, margin - 960 + (surfaceWidth * scale / 2)) / scale;
+    }
+
+    /// <summary>
     /// The saved spot pulled back inside the surface for a panel of <paramref name="width"/> x <paramref name="height"/>
     /// on screen (its content grew past an edge, or the surface got smaller).
     /// </summary>

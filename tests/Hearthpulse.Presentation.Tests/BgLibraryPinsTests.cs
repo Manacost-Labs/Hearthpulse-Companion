@@ -108,15 +108,15 @@ public sealed class BgLibraryPinsTests : IDisposable
         Assert.Equal("Pinned", (string)groups[0].Title);
         Assert.Equal(["BG_SEVEN", "BG_BEAST_3"], Ids((object)groups[0]));
         Assert.Equal([7, 3], ((IEnumerable<dynamic>)groups[0].Cards).Select(c => (int)c.Tier));
-        Assert.True(((IEnumerable<dynamic>)groups[0].Cards).All(c => (bool)c.Pinned && (bool)c.ShowsTier));
+        Assert.True(((IEnumerable<dynamic>)groups[0].Cards).All(c => (bool)c.Pinned));
         // The flat list the view draws opens with the pinned group's head (QA P2, Q6).
         var top = ((IEnumerable<object>)model.BrowserLines).First();
         Assert.Equal("BrowserHead", top.GetType().Name);
-        Assert.True((bool)((dynamic)top).Pinned && (bool)((dynamic)top).First);
+        Assert.True((bool)((dynamic)top).Pinned);
+        Assert.False((bool)((dynamic)top).CanFilter);
         Assert.Equal(2, (int)((dynamic)top).Count);
         var tierRow = ((IEnumerable<dynamic>)groups.Single(g => (string)g.Tribe == "BEAST").Cards).Single();
         Assert.True((bool)tierRow.Pinned);
-        Assert.False((bool)tierRow.ShowsTier);
         Assert.Equal("Unpin “Beast 3”", (string)tierRow.PinTip);
 
         // Another tier and a tribe filter keep the pinned group.
@@ -175,8 +175,8 @@ public sealed class BgLibraryPinsTests : IDisposable
     }
 
     /// <summary>
-    /// The markup in both UIs: each minion row has the pin bound to <c>ToggleMinionPin</c>; the tier shields stay
-    /// pressable (tier 7 browses while faded); "yours" is not drawn in the accent, which marks only the tier on show.
+    /// The markup in both UIs: each minion's card has the pin bound to <c>ToggleMinionPin</c>; the tier shields stay
+    /// pressable (tier 7 browses while faded); the player's own tier is not marked in the accent, which is the tiers' on show.
     /// </summary>
     [Fact]
     public void Both_uis_give_each_minion_row_a_pin_and_keep_faded_tiers_pressable()
@@ -190,8 +190,8 @@ public sealed class BgLibraryPinsTests : IDisposable
             Assert.Contains("{Binding PinTip}", values);
             Assert.DoesNotContain(values, v => v.Contains("!Locked", StringComparison.Ordinal));
             Assert.DoesNotContain(hub.Descendants().Where(e => e.Name.LocalName == "Setter"), s => (string?)s.Attribute("Property") == "IsEnabled");
-            var now = hub.Descendants().Single(e => (string?)e.Attribute("Text") == "{i:Loc Overlay.BgHub.TierNow}");
-            Assert.NotEqual("{StaticResource Accent}", (string?)now.Attribute("Foreground"));
+            var own = hub.Descendants().Single(e => (string?)e.Attribute("Binding") == "{Binding IsCurrent}" || ((string?)e.Attribute("Selector"))?.Contains(".current", StringComparison.Ordinal) == true);
+            Assert.Equal("{StaticResource Muted}", (string?)own.Elements().Single().Attribute("Value"));
         }
     }
 }

@@ -7,10 +7,10 @@ using Hearthpulse.Core.Tracking;
 namespace Hearthpulse.App;
 
 /// <summary>
-/// Render-check scenes of where the Battlegrounds tab strip and the lobby panel sit on the screens players use (render
+/// Render-check scenes of where the Battlegrounds buttons, the turn and the Library sit on the screens players use (render
 /// group <c>bglayout</c>), on the made-up lobby of <see cref="BgHubScenes"/> with the leaderboard guides on:
 /// <c>overlay-bg-layout-16x9</c>, <c>-16x10</c>, <c>-21x9</c>, <c>-4x3</c> at overlay scales 0.7, 1 and 1.6
-/// (<c>-s07</c>, <c>-s10</c>, <c>-s16</c>; every tab folded, the lobby as the screen has it) and at 1 with the Library
+/// (<c>-s07</c>, <c>-s10</c>, <c>-s16</c>; every panel closed) and at 1 with the Library
 /// open (<c>-library</c>). The Timewarped cards' content has its own group (<c>timewarp</c>). The settings are put back.
 /// </summary>
 public partial class App
@@ -52,7 +52,7 @@ public partial class App
         }
     }
 
-    /// <summary>Shows the moment on a screen <paramref name="width"/> x 1080: the surface first, which folds the lobby panel or not.</summary>
+    /// <summary>Shows the moment on a screen <paramref name="width"/> x 1080: the surface first, which sizes the Library.</summary>
     private void ShowBgMoment(LiveSnapshot snapshot, double width)
     {
         var scale = OverlayViewModel.SurfaceScale(_settings);

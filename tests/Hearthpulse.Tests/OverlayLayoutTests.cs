@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Hearthpulse.Core;
+using Hearthpulse.UI.Overlay;
 using Hearthpulse.Core.Localization;
 
 namespace Hearthpulse.Tests;
@@ -79,84 +80,81 @@ public sealed class OverlayLayoutTests
     }
 
     /// <summary>
-    /// Task 2026-12-04: the tab strip and the lobby panel at their default spots, in their default state, on 16:9, 16:10,
-    /// 4:3 and 21:9 screens at overlay scales 0.7, 1 and 1.6 (the surface is 1080 / scale units high, its width follows
-    /// the screen; the game, the leaderboard and the tavern with it, keeps its size on screen). The strip (all tabs
-    /// folded) is flush with the top edge at the right, above the tavern's cards and right of the leaderboard; its open
-    /// panel has room for its lists. The lobby panel is open where it fits left of the leaderboard and folded to its title
-    /// elsewhere, its title above the first tile at any scale, and clear of the counters. Both
-    /// hold to the screen's height (FitsHeight).
+    /// The Battlegrounds buttons, the turn with the tribes and the open Library at their default spots on 16:9, 16:10, 4:3
+    /// and 21:9 screens at overlay scales 0.7, 1 and 1.6 (the surface is 1080 / scale units high, its width follows the
+    /// screen; the game, the leaderboard and the tavern with it, keeps its size on screen). The buttons and the turn stand
+    /// above the tavern's cards and clear of the leaderboard; the Library stands beside the table where the screen has the
+    /// field for it, and ends above the End Turn button where it has not.
     /// </summary>
     [Theory]
     [InlineData(1920.0)]
     [InlineData(1728.0)]
     [InlineData(1440.0)]
     [InlineData(2520.0)]
-    public void Strip_and_lobby_default_spots_keep_clear_of_the_leaderboard_tavern_and_counters_at_every_scale(double screenWidth)
+    public void Hub_turn_and_library_keep_clear_of_the_leaderboard_table_and_tavern_at_every_scale(double screenWidth)
     {
         foreach (var file in new[] { "src/Hearthpulse.App/Overlay/OverlayWindow.xaml", "src/Hearthpulse.UI/Overlay/OverlayView.axaml" })
         {
             var panels = Panels(file).ToDictionary(p => p.Id);
             var attributes = PanelAttributes(file);
-            Assert.Equal("True", attributes["bg-hub"].GetValueOrDefault("FitsHeight"));
+            Assert.Equal(("True", "lobby"), (attributes["bg-hub"].GetValueOrDefault("FitsHeight"), attributes["bg-hub"].GetValueOrDefault("EndsAbove")));
             Assert.Equal("True", attributes["bg-lobby"].GetValueOrDefault("FitsHeight"));
-            // The lobby's spot is one on the game's screen, beside the leaderboard: it keeps it at any overlay scale.
-            Assert.Equal("True", attributes["bg-lobby"].GetValueOrDefault("GameSpot"));
-            var lobbySpot = panels["bg-lobby"];
-            Assert.Equal(("Left", "Top", Hearthpulse.UI.Overlay.OverlayViewModel.LobbySpotLeft, Hearthpulse.UI.Overlay.OverlayViewModel.LobbySpotTop),
-                (lobbySpot.Horizontal, lobbySpot.Vertical, lobbySpot.Margin.Left, lobbySpot.Margin.Top));
-            Assert.Equal(("Right", "Top", 0.0), (panels["bg-hub"].Horizontal, panels["bg-hub"].Vertical, panels["bg-hub"].Margin.Top));
+            // The turn's spot is one on the game's table: it keeps it at any overlay scale and on any screen.
+            Assert.Equal(("True", "True"), (attributes["bg-turn"].GetValueOrDefault("GameSpot"), attributes["bg-turn"].GetValueOrDefault("OnTable")));
+            Assert.Equal(("Right", "Top", LibraryLayout.HubTop, LibraryLayout.Side), (panels["bg-hub"].Horizontal, panels["bg-hub"].Vertical, panels["bg-hub"].Margin.Top, panels["bg-hub"].Margin.Right));
 
             foreach (var scale in new[] { 0.7, 1.0, 1.6 })
             {
                 var width = screenWidth / scale;
                 var height = SurfaceHeight / scale;
                 var at = $"{file} {screenWidth}x1080 at {scale}";
-                var tiles = (X: (width - (height * 4 / 3)) / 2, Y: AppSettings.DefaultLeaderboardTop * height,
-                    W: (AppSettings.DefaultLeaderboardWidth + 0.012) * height, H: AppSettings.DefaultLeaderboardSlotHeight * 8 * height);
-                var badges = (tiles.X, tiles.Y, tiles.W + Hearthpulse.UI.Overlay.OverlayViewModel.BgBadgeLabelWidth, tiles.H);
-                // Two rows of tokens in the table's corner; the grip and the opened card stand beside and over them.
-                var counters = (X: Hearthpulse.UI.Overlay.PanelLayout.CornerLeft(panels["bg-counters"].Margin.Left, width, scale), Y: height - ((panels["bg-counters"].Margin.Bottom + 112) / scale),
-                    W: Hearthpulse.UI.Overlay.CounterFlow.Room, H: 112.0);
+                var badges = (X: (width - (height * 4 / 3)) / 2, Y: AppSettings.DefaultLeaderboardTop * height,
+                    W: ((AppSettings.DefaultLeaderboardWidth + 0.012) * height) + OverlayViewModel.BgBadgeLabelWidth, H: AppSettings.DefaultLeaderboardSlotHeight * 8 * height);
 
-                var strip = Box(panels["bg-hub"], StripWidth, StripHeight, width, height);
-                Assert.True(strip.X >= 0 && strip.X + strip.W <= width, $"{at}: strip {strip} off the side of {width}");
-                Assert.False(Intersects(strip, badges), $"{at}: strip {strip} / leaderboard {badges}");
-                Assert.True(strip.Y + strip.H <= TavernRowTop * height, $"{at}: strip {strip} over the tavern's cards");
-                var open = (X: width - 12 - StripWidth, Y: 0.0, W: StripWidth, H: height - Hearthpulse.UI.Overlay.PanelLayout.FitGap);
-                Assert.True(open.H >= 400, $"{at}: the open panel has room for its lists ({open.H})");
-                Assert.False(Intersects(open, badges), $"{at}: open strip {open} / leaderboard {badges}");
+                var row = Box(panels["bg-hub"], ButtonRowWidth, ButtonRowHeight, width, height);
+                Assert.True(row.X >= 0, $"{at}: buttons {row} off the side of {width}");
+                Assert.True(row.Y + row.H <= TavernRowTop * height, $"{at}: buttons {row} over the tavern's cards");
 
-                var folded = Hearthpulse.UI.Overlay.OverlayViewModel.LobbyFoldsByDefault(width, height);
-                var lobby = Box(lobbySpot, Hearthpulse.UI.Overlay.OverlayViewModel.LobbyWidth, folded ? LobbyTitleHeight : Hearthpulse.UI.Overlay.OverlayViewModel.LobbyOpenHeight,
-                    width, height, 1 / scale);
-                Assert.False(Intersects(lobby, tiles), $"{at}: lobby {lobby} (folded {folded}) / leaderboard {tiles}");
-                Assert.False(Intersects(lobby, counters), $"{at}: lobby / bg-counters");
-                Assert.False(Intersects(lobby, strip), $"{at}: lobby / strip");
-                // Folded, the title ends above the first tile.
-                Assert.True(!folded || lobby.Y + lobby.H <= tiles.Y, $"{at}: folded lobby title over the first tile");
-                // Open on 16:9 and 21:9 at the usual scales; folded on 4:3 and 16:10, and at a large scale.
-                if (screenWidth >= 1920 && scale <= 1)
+                var zoom = MedalLayout.Zoom(scale);
+                var turn = (X: PanelLayout.TableLeft(panels["bg-turn"].Margin.Left, width, scale), Y: panels["bg-turn"].Margin.Top / scale, W: TurnWidth * zoom, H: 52 * zoom);
+                Assert.Equal((screenWidth / 2) - 644, turn.X * scale, 3);
+                Assert.False(Intersects(turn, badges), $"{at}: turn {turn} / leaderboard {badges}");
+                Assert.False(Intersects(turn, row), $"{at}: turn {turn} / buttons {row}");
+
+                var size = LibraryLayout.Size(width, height);
+                var library = (X: width - LibraryLayout.Side - size.Width, Y: LibraryLayout.HubTop + LibraryLayout.UnderButtons, W: size.Width, H: size.Height);
+                Assert.True(library.Y + library.H <= height, $"{at}: library {library} off the bottom of {height}");
+                if (scale == 1.0)
                 {
-                    Assert.False(folded, $"{at}: folded");
+                    Assert.Equal(screenWidth < 1920, size.Short);
                 }
-                else if (screenWidth / SurfaceHeight < (16.0 / 9) - 0.01 || scale > 1.4)
+
+                if (size.Short)
                 {
-                    Assert.True(folded, $"{at}: open");
+                    // The End Turn button's top (448 of 1080); at a large scale the panel keeps a few rows' height.
+                    Assert.True(library.Y + library.H <= (448 / scale) + 0.01 || Math.Abs(library.H - PanelLayout.FitFloor) < 0.01, $"{at}: library {library} over End Turn");
                 }
+                else
+                {
+                    Assert.True(library.X * scale >= (screenWidth / 2) + 683 - 0.01, $"{at}: library {library} over the table");
+                }
+
+                // Two cards of the game a player can read on every screen.
+                var card = (size.Width - 4 - (2 * LibraryLayout.Padding(size.Width))) / 2 * scale;
+                Assert.True(card >= 64, $"{at}: cards {card} wide");
             }
         }
     }
 
-    // The strip's card: 272 wide, the 52 high strip of buttons and its bottom border.
-    private const double StripWidth = 272;
-    private const double StripHeight = 53;
+    // Three buttons (Russian "Библиотека", "Стратегии", "Хроно"), 44 high.
+    private const double ButtonRowWidth = 400;
+    private const double ButtonRowHeight = 44;
+
+    // The turn's token and five tribes.
+    private const double TurnWidth = 340;
 
     // The tavern's cards start at 0.297 of the game's height (HDT).
     private const double TavernRowTop = 0.297;
-
-    // The lobby panel's 32-unit title with the card's frame.
-    private const double LobbyTitleHeight = 34;
 
     private static Dictionary<string, Dictionary<string, string>> PanelAttributes(string file) =>
         XDocument.Load(Path.Combine(RepoFiles.Root, file)).Root!.Descendants()

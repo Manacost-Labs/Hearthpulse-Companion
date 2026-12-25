@@ -270,7 +270,7 @@ public sealed partial class OverlayViewModel : Observable
         {
             SelectedTiers = [];
             SelectedTribes = [];
-            RebuildTribeChips();
+            KeepLobbyTribes();
             RebuildBrowser();
             RebuildTiers();
             RefreshPool();

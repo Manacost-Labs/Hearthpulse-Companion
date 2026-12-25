@@ -420,6 +420,9 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
     /// </summary>
     public bool TableCorner { get; set; }
 
+    /// <summary>The XAML left margin is a spot of the table on a 16:9 screen: <see cref="PanelLayout.TableLeft"/>. Used with <see cref="GameSpot"/>.</summary>
+    public bool OnTable { get; set; }
+
     /// <summary>
     /// Id of the panel under this one in its column (the counters under the opponent's list): a fitted panel at its
     /// default spot at the top runs down to it, never over it.
@@ -499,6 +502,7 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
             var left = _defaultMargin.Left / divisor;
             left = BesideList ? Math.Min(left, surface.Width - (2 * (across + 32)))
                 : TableCorner ? PanelLayout.CornerLeft(_defaultMargin.Left, surface.Width, overlayScale)
+                : OnTable ? PanelLayout.TableLeft(_defaultMargin.Left, surface.Width, overlayScale)
                 : left;
             Margin = new Thickness(left, _defaultMargin.Top / divisor, _defaultMargin.Right / divisor, _defaultMargin.Bottom / divisor);
             _scale = 1;

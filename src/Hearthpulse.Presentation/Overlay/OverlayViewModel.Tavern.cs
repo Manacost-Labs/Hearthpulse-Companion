@@ -12,9 +12,8 @@ namespace Hearthpulse.UI.Overlay;
 #endif
 
 /// <summary>
-/// The lobby's tribes as chips in the Library's head that filter it (a chip adds its tribe or takes it off; "All tribes",
-/// no tribe or every tribe of the lobby chosen shows them all), and the season's tribes the lobby panel checks the lobby
-/// against.
+/// The lobby's tribes the Library is filtered by (a click on a tribe's head adds it or takes it off; no tribe or every
+/// tribe of the lobby chosen shows them all), and the season's tribes the lobby panel checks the lobby against.
 /// </summary>
 public sealed partial class OverlayViewModel
 {
@@ -22,18 +21,15 @@ public sealed partial class OverlayViewModel
     internal const int SeasonTribeMinions = 5;
 
     private IReadOnlyList<string> _selectedTribes = [];
-    private IReadOnlyList<TribeChip> _tribeChips = Array.Empty<TribeChip>();
     private CardDb? _seasonCards;
     private IReadOnlyList<string> _seasonTribes = [];
     private RelayCommand? _selectTribe;
-
-    public IReadOnlyList<TribeChip> TribeChips { get => _tribeChips; private set => Set(ref _tribeChips, value); }
 
     /// <summary>The tribes the "Library" lists (<c>Races.ById</c> keys) in the lobby's order; empty for every tribe ("All").</summary>
     public IReadOnlyList<string> SelectedTribes { get => _selectedTribes; private set => Set(ref _selectedTribes, value); }
 
     /// <summary>
-    /// A tribe chip (the tribe key as parameter) adds its tribe to the minion pool's filter or takes it off; an empty key
+    /// A tribe's head in the Library (the tribe key as parameter) adds its tribe to the minion pool's filter or takes it off; an empty key
     /// clears the filter, and so does choosing every tribe of the lobby. With no tier on show it opens at the player's.
     /// </summary>
     public RelayCommand SelectTribe => _selectTribe ??= new RelayCommand(p =>
@@ -48,15 +44,15 @@ public sealed partial class OverlayViewModel
             RebuildTiers();
         }
 
-        RebuildTribeChips();
+        KeepLobbyTribes();
         RebuildBrowser();
         RefreshPool();
     });
 
-    private void RebuildTribeChips()
+    /// <summary>A new lobby drops the chosen tribes it lacks; every tribe of the lobby chosen one by one is no filter.</summary>
+    private void KeepLobbyTribes()
     {
         var races = _bg?.Races ?? [];
-        // A new lobby drops the tribes it lacks; every tribe of the lobby chosen one by one is the same as "All".
         if (SelectedTribes.Count > 0 && races.Count > 0)
         {
             var kept = races.Where(SelectedTribes.Contains).ToList();
@@ -69,13 +65,6 @@ public sealed partial class OverlayViewModel
                 SelectedTribes = kept;
             }
         }
-
-        // "All tribes" first, lit while no tribe is chosen; no chips while the lobby is read.
-        TribeChips = races.Count == 0 ? [] :
-        [
-            new TribeChip(string.Empty, Loc.T("Overlay.Browser.AllTribes"), SelectedTribes.Count == 0),
-            .. races.Select(r => new TribeChip(r, ToTribeIcon(r).Plural, SelectedTribes.Contains(r))),
-        ];
     }
 
     /// <summary>
@@ -105,7 +94,7 @@ public sealed partial class OverlayViewModel
             .Order(StringComparer.Ordinal),
     ];
 
-    /// <summary>Whether a minion with these tribes belongs in the list while tribe chips are chosen.</summary>
+    /// <summary>Whether a minion with these tribes belongs in the list while tribes are chosen.</summary>
     private bool InChosenTribe(IReadOnlyList<string> races) =>
         SelectedTribes.Count == 0 || races.Contains("ALL") || races.Any(SelectedTribes.Contains);
 }

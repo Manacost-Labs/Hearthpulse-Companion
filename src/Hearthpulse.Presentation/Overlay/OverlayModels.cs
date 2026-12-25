@@ -102,11 +102,11 @@ public sealed record BrowserGroup(string Title, IReadOnlyList<BrowserCard> Cards
 
     public bool HasTribe => Tribe.Length > 0;
 
-    /// <summary>The player's pinned minions, on top of the list whatever the tier: the band carries the pin glyph.</summary>
+    /// <summary>The player's pinned minions, on top of the list whatever the tier: the head carries the pin glyph.</summary>
     public bool Pinned { get; init; }
 }
 
-/// <summary>A minion or tavern spell of the Library: name and card id (the card shows on hover), and a minion's pin.</summary>
+/// <summary>A minion or tavern spell of the Library: its card, larger on hover, and a minion's pin.</summary>
 public sealed record BrowserCard(string CardId, string Name) : IImmutableView
 {
     /// <summary>A minion, which has a pin button; tavern spells have none.</summary>
@@ -115,11 +115,8 @@ public sealed record BrowserCard(string CardId, string Name) : IImmutableView
     /// <summary>The player pinned it: listed on top of the Library and marked in the tavern.</summary>
     public bool Pinned { get; init; }
 
-    /// <summary>Its tavern tier, shown in the pinned group and while several tiers are listed; 0 otherwise.</summary>
+    /// <summary>Its tavern tier: the card's picture carries it, and so does the plate in place of a missing picture.</summary>
     public int Tier { get; init; }
-
-    /// <summary><see cref="Tier"/> is shown.</summary>
-    public bool ShowsTier => Tier > 0;
 
     /// <summary>"Pin" or "Unpin" with its name: the pin button's tooltip and automation name.</summary>
     public string PinTip { get; init; } = string.Empty;
@@ -183,13 +180,6 @@ public sealed record LobbyMinion(string CardId, string Name, int Attack, int Hea
 
     private bool Has(string keyword) => Keywords.Contains(keyword, StringComparer.Ordinal);
 }
-
-/// <summary>
-/// A chip of the minion pool's tribe filter: a lobby tribe with its glyph and plural name ("Beasts"), or "All tribes"
-/// with an empty <see cref="Key"/>; a toggle, <see cref="Selected"/> while the pool's filter has the tribe (any number of
-/// them), or for "All tribes" while it has none.
-/// </summary>
-public sealed record TribeChip(string Key, string Name, bool Selected) : IImmutableView;
 
 /// <summary>
 /// A minion tribe in words (every main tribe and the Library's tribe names): <see cref="Name"/> as the game names

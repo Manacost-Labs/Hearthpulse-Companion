@@ -1,0 +1,69 @@
+<UserControl x:Class="Hearthpulse.App.Overlay.BgTurnPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:o="clr-namespace:Hearthpulse.App.Overlay">
+    <!-- "bg-turn": the turn as a token and the lobby's tribes beside it, on the table's top left corner. The token opens the
+         lobby's details ("bg-lobby"). Same tree as the Avalonia BgTurnPanel.axaml. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Hearthpulse;component/Overlay/OverlayPanels.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel Orientation="Horizontal">
+        <StackPanel.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding MedalZoom}" ScaleY="{Binding MedalZoom}" />
+        </StackPanel.LayoutTransform>
+        <Button x:Name="TurnToken" Command="{Binding ToggleLobby}" Cursor="Hand" Focusable="False" o:OverlayHit.Interactive="True" AutomationProperties.Name="{Binding HubTurnTip}"
+                AutomationProperties.HelpText="{Binding LobbyToggleTip}">
+            <Button.ToolTip>
+                <ToolTip>
+                    <StackPanel>
+                        <TextBlock Text="{Binding HubTurnTip}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding LobbyToggleTip}" Foreground="{StaticResource Muted}" />
+                    </StackPanel>
+                </ToolTip>
+            </Button.ToolTip>
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border Height="36" Margin="32,0,0,0" Padding="26,0,14,0" CornerRadius="0,18,18,0" Background="{StaticResource TierPlate}" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="22" Foreground="{StaticResource TierPlateText}"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <Grid Width="52" Height="52" HorizontalAlignment="Left">
+                            <Ellipse Fill="{StaticResource TierPlate}" />
+                            <TextBlock Text="&#xF051F;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeHeadline}" Foreground="{StaticResource TierPlateText}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Ellipse x:Name="Ring" Margin="3" Stroke="{StaticResource Muted}" StrokeThickness="2" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding ShowBgLobby}" Value="True">
+                            <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource Accent}" />
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource Text}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+        <ItemsControl x:Name="Tribes" ItemsSource="{Binding LobbyTribes}" Margin="16,0,0,0" VerticalAlignment="Center" Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type o:LobbyTribe}">
+                    <Border Background="Transparent" Margin="0,0,6,0" ToolTip="{Binding Name}" o:OverlayHit.Interactive="True">
+                        <o:TribeMedallion Tribe="{Binding Key}" Size="40" Guessed="{Binding Guessed}" />
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

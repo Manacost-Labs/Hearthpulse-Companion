@@ -52,10 +52,15 @@ public sealed partial class OverlayViewModel
     /// </summary>
     public void ArrangeLeaderboard(double surfaceWidth, double surfaceHeight, AppSettings settings)
     {
+        var resized = (_surfaceWidth, _surfaceHeight) != (surfaceWidth, surfaceHeight);
         _surfaceWidth = surfaceWidth;
         _surfaceHeight = surfaceHeight;
+        if (resized)
+        {
+            ResizeHub();
+        }
+
         _leaderboardSettings = settings;
-        FoldLobbyByDefault();
         RebuildBgBadges();
     }
 

@@ -28,7 +28,7 @@ public sealed partial class OverlayViewModel
         Replace(nameof(Tribes), view.Races, r => r, () =>
         {
             Tribes = view.Races.Select(r => Races.Display(r, _locale)).ToList();
-            RebuildTribeChips();
+            KeepLobbyTribes();
         });
         UpdateOdds(view);
         RebuildTiers();

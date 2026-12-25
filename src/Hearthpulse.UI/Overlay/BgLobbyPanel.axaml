@@ -4,7 +4,7 @@
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.BgLobbyPanel"
              x:DataType="o:OverlayViewModel">
-    <!-- "bg-lobby" (task 2026-12-04, after HSReplay): left of the game's leaderboard, its title is the fold button over
+    <!-- "bg-lobby": the lobby's details, opened from the turn's token ("bg-turn") and closed there or by the title, over
          four title bands; the body scrolls where the overlay holds the panel to the screen (FitsHeight). Same tree as the
          WPF BgLobbyPanel.xaml. -->
     <UserControl.Resources>
@@ -63,13 +63,13 @@
 
     <Border Name="LobbyCard" Classes="overlayCard solid" Width="220" o:OverlayHit.Interactive="True">
         <DockPanel>
-            <!-- The title is the fold button: the chevron says which way it goes -->
+            <!-- The title is the close button -->
             <Button Name="LobbyToggle" Classes="bare lobbyToggle" DockPanel.Dock="Top" Command="{Binding ToggleLobby}" Cursor="Hand" Focusable="False"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     ToolTip.Tip="{Binding LobbyToggleTip}" AutomationProperties.Name="{Binding LobbyToggleTip}">
                 <Border Height="32" Padding="12,0,8,0" Background="Transparent">
                     <DockPanel>
-                        <TextBlock Name="Chevron" DockPanel.Dock="Right" Classes="icon" Text="{Binding LobbyToggleGlyph}" FontSize="{StaticResource FontSizeIcon}"
+                        <TextBlock Name="Chevron" DockPanel.Dock="Right" Classes="icon" Text="&#xF0156;" FontSize="{StaticResource FontSizeIcon}"
                                    VerticalAlignment="Center" />
                         <TextBlock Text="{i:Loc Overlay.BgLobby.Title}" FontSize="{StaticResource FontSizeBody}" FontWeight="Bold" Foreground="{StaticResource Text}"
                                    VerticalAlignment="Center" />
@@ -77,7 +77,7 @@
                 </Border>
             </Button>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding !LobbyCollapsed}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="0,0,0,8">
                     <!-- Only with the opponents' MMR setting on (docs/bg-opponent-mmr.md); the source in the band's tooltip -->
                     <StackPanel Margin="0,0,0,8" IsVisible="{Binding ShowLobbyRatings}">

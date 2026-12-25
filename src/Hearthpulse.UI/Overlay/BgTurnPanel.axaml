@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:o="using:Hearthpulse.UI.Overlay"
+             x:Class="Hearthpulse.UI.Overlay.BgTurnPanel"
+             x:DataType="o:OverlayViewModel">
+    <!-- "bg-turn": the turn as a token and the lobby's tribes beside it, on the table's top left corner. The token opens the
+         lobby's details ("bg-lobby"). Same tree as the WPF BgTurnPanel.xaml. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Hearthpulse.UI/Overlay/OverlayPanels.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button.turnToken Ellipse#Ring">
+            <Setter Property="Stroke" Value="{StaticResource Muted}" />
+        </Style>
+        <Style Selector="Button.turnToken.open Ellipse#Ring">
+            <Setter Property="Stroke" Value="{StaticResource Accent}" />
+        </Style>
+        <Style Selector="Button.turnToken:pointerover Ellipse#Ring">
+            <Setter Property="Stroke" Value="{StaticResource Text}" />
+        </Style>
+    </UserControl.Styles>
+
+    <LayoutTransformControl>
+        <LayoutTransformControl.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding MedalZoom}" ScaleY="{Binding MedalZoom}" />
+        </LayoutTransformControl.LayoutTransform>
+        <StackPanel Orientation="Horizontal">
+            <Button Name="TurnToken" Classes="bare turnToken" Classes.open="{Binding ShowBgLobby}" Command="{Binding ToggleLobby}" Cursor="Hand" Focusable="False"
+                    o:OverlayHit.Interactive="True" AutomationProperties.Name="{Binding HubTurnTip}" AutomationProperties.HelpText="{Binding LobbyToggleTip}">
+                <ToolTip.Tip>
+                    <StackPanel>
+                        <TextBlock Text="{Binding HubTurnTip}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding LobbyToggleTip}" Foreground="{StaticResource Muted}" />
+                    </StackPanel>
+                </ToolTip.Tip>
+                <Panel Background="Transparent">
+                    <Border Height="36" Margin="32,0,0,0" Padding="26,0,14,0" CornerRadius="0,18,18,0" Background="{StaticResource TierPlate}" VerticalAlignment="Center">
+                        <TextBlock Classes="tnum" Text="{Binding Turn}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="22" Foreground="{StaticResource TierPlateText}"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <Panel Width="52" Height="52" HorizontalAlignment="Left">
+                        <Ellipse Fill="{StaticResource TierPlate}" />
+                        <TextBlock Text="&#xF051F;" Classes="icon" FontSize="{StaticResource FontSizeHeadline}" Foreground="{StaticResource TierPlateText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                        <Ellipse Name="Ring" Margin="3" StrokeThickness="2" />
+                    </Panel>
+                </Panel>
+            </Button>
+            <ItemsControl Name="Tribes" ItemsSource="{Binding LobbyTribes}" Margin="16,0,0,0" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="o:LobbyTribe">
+                        <Border Background="Transparent" Margin="0,0,6,0" ToolTip.Tip="{Binding Name}" o:OverlayHit.Interactive="True">
+                            <o:TribeMedallion Tribe="{Binding Key}" Size="40" Guessed="{Binding Guessed}" />
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </LayoutTransformControl>
+</UserControl>

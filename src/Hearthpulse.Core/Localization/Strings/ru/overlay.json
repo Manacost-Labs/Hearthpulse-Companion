@@ -199,8 +199,9 @@
   "Overlay.Lobby.Out": "Выбыл",
 
   "Overlay.BgLobby.Title": "Лобби",
-  "Overlay.BgLobby.Collapse": "Свернуть лобби",
-  "Overlay.BgLobby.Expand": "Развернуть лобби",
+  "Overlay.BgLobby.Collapse": "Закрыть сведения о лобби",
+  "Overlay.BgLobby.Expand": "Показать рейтинги, расы и последние игры",
+  "Overlay.Panel.BgTurn": "Ход и расы лобби",
 
   "Overlay.Toast.Place": "{0} место",
   "Overlay.Toast.Victory": "Победа",

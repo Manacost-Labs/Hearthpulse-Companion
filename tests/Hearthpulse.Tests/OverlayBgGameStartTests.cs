@@ -28,12 +28,12 @@ public sealed class OverlayBgGameStartTests
     public void Before_the_hero_offer_no_battlegrounds_panel_shows()
     {
         var start = Shown(View(null, picking: false));
-        Assert.Equal((false, false, false, false), (start.ShowBgHub, start.ShowBgLobby, start.ShowBattlegrounds, start.ShowHeroPick));
+        Assert.Equal((false, false, false, false), (start.ShowBgHub, start.ShowBgTurn, start.ShowBattlegrounds, start.ShowHeroPick));
 
         var picking = Shown(View(null, picking: true));
-        Assert.Equal((false, false, false, true), (picking.ShowBgHub, picking.ShowBgLobby, picking.ShowBattlegrounds, picking.ShowHeroPick));
+        Assert.Equal((false, false, false, true), (picking.ShowBgHub, picking.ShowBgTurn, picking.ShowBattlegrounds, picking.ShowHeroPick));
 
         var playing = Shown(View("TB_BaconShop_HERO_14", picking: false));
-        Assert.Equal((true, true, true, false), (playing.ShowBgHub, playing.ShowBgLobby, playing.ShowBattlegrounds, playing.ShowHeroPick));
+        Assert.Equal((true, true, true, false), (playing.ShowBgHub, playing.ShowBgTurn, playing.ShowBattlegrounds, playing.ShowHeroPick));
     }
 }

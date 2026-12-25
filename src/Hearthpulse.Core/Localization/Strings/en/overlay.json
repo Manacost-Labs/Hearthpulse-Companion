@@ -199,8 +199,9 @@
   "Overlay.Lobby.Out": "Out",
 
   "Overlay.BgLobby.Title": "Lobby",
-  "Overlay.BgLobby.Collapse": "Fold the lobby",
-  "Overlay.BgLobby.Expand": "Open the lobby",
+  "Overlay.BgLobby.Collapse": "Close the lobby details",
+  "Overlay.BgLobby.Expand": "Show ratings, tribes and latest games",
+  "Overlay.Panel.BgTurn": "Turn and lobby tribes",
 
   "Overlay.Toast.Place": "{0} place",
   "Overlay.Toast.Victory": "Victory",

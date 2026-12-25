@@ -163,4 +163,16 @@ public sealed partial class CardPreviewHost
 
     private static void Still(Visual layer, ScaleTransform scale, TranslateTransform shift, double opacity) =>
         (scale.ScaleX, scale.ScaleY, shift.X, shift.Y, layer.Opacity) = (1, 1, 0, 0, opacity);
+
+    /// <summary>The control's top-level panel: its ancestor directly on the host's surface, or the part of it marked <see cref="CardPreview.AnchorProperty"/>.</summary>
+    private static Visual PanelOf(Control control, Visual surface)
+    {
+        Visual node = control;
+        while ((node as Control)?.GetValue(CardPreview.AnchorProperty) != true && node.GetVisualParent() is { } parent && parent != surface)
+        {
+            node = parent;
+        }
+
+        return node;
+    }
 }

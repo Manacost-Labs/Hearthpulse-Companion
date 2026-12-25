@@ -33,9 +33,9 @@ public sealed partial class LocBindingTests
 
         // A page with a hero banner: the line is the banner's muted line under its subtitle, the top bar's is hidden.
         view.ShowPage("Achievements");
-        Dispatcher.UIThread.RunJobs();
+        PageRowsPanelAvaloniaTests.Settle((Window)view.Parent!);
         Assert.False(view.FindControl<DockPanel>("BusyLine")!.IsVisible);
-        var banner = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>().First(b => b.IsEffectivelyVisible);
+        var banner = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>().Single(b => b.Bounds.Width > 0);
         var line = banner.GetVisualDescendants().OfType<DockPanel>().Single(d => d.Name == "PART_Busy");
         Assert.True(line.IsVisible);
         var shown = line.Children.OfType<TextBlock>().Last();

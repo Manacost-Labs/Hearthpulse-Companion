@@ -24,9 +24,9 @@ Backlog A2 (data and card scores), A1 (draft helper on the overlay), W2 (communi
   lists. A click on the token opens the details between them (class numbers, mana curve, types, classes at the hero
   pick); the choice is kept in `AppSettings.OpenDetails`, closed at first. The run's mode, picks, attribution and slice
   note are in the token's tooltip; "no data" and "late data" stay in sight. Render scenes `tokens-arena*`.
-- **Arena page** (main window, My Stats Arena): each run row shows "Deck score N" when the run saved a deck code; a
-  "Deck score" card for the latest run (average, tier, curve, three strongest and weakest cards; on regular Arena only
-  while there is a score, owner 2026-12-09); a "Class win rates" card with the community numbers.
+- **Arena page** (main window; its layout: [home-table.md](home-table.md#arena)): each run shows "Deck score N" when it
+  saved a deck code; a "Deck score" block for the latest run (average, tier, curve, three strongest and weakest cards; on regular Arena only
+  while there is a score, owner 2026-12-09); "Class win rates" with the community numbers.
 - Setting: `AppSettings.ShowArenaDraft`, **beta, off by default**; Settings → Overlay in both apps, labelled
   "(beta)". Off, the draft screen is not read from memory at all (`GameSession.SetArenaDraftEnabled`, hosts call it
   next to `SetCardPoolEnabled`); Arena.log is still followed so turning it on mid-draft knows the deck. While it is a
@@ -45,7 +45,7 @@ Backlog A2 (data and card scores), A1 (draft helper on the overlay), W2 (communi
   keeps it, so no new column: rows saved before the split keep what the log said. A run never mixes the two; Underground
   ends at 5 losses, regular at 3.
 - The Arena page has the tabs "Arena" / "Underground Arena": stats, runs, the deck score and the class win rates per
-  Arena. Card scores of the other Arena's slice score no deck (the card says whose scores there are). The community class
+  Arena. Card scores of the other Arena's slice score no deck (the block says whose scores there are). The community class
   win rates (`v1/arena/classes`) have no Underground split: the Underground tab says "no data", and an Underground draft
   shows no class numbers at the hero pick (`ArenaDraft.Build`).
 - History filters "Arena" and "Underground" (Other holds neither); rows read "Underground Arena".

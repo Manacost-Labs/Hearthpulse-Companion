@@ -2,7 +2,8 @@
 
 Direction A "Table" of the December 2026 design refresh. Home opens with the board the last game ended on, not with a
 banner; Battlegrounds opens with the player's strongest one ([below](#battlegrounds)), Standard and Wild with the deck
-played most ([below](#standard-and-wild)). A match opens on its own table ([below](#match)). History shows its games in the same
+played most ([below](#standard-and-wild)), Arena with the best run ([below](#arena)), Tavern Brawl with this week's
+Brawl ([below](#tavern-brawl)). A match opens on its own table ([below](#match)). History shows its games in the same
 rows ([replay-library.md](replay-library.md), "Screens"). Both UIs draw the same tree: `Main/Pages/OverviewPage`, `Main/Home/BoardStage`,
 `Main/Home/HomeRows`; the models are shared (`src/Hearthpulse.Presentation/Main/Home`, `MainViewModel.Home.cs`).
 
@@ -92,6 +93,26 @@ everything under it follows it, the decks and their records too. A deck's own pa
 `DeckFamilies.In` cuts the decks to the period's games. Render group `mystats` has the whole page
 (`main-constructed-full`), `pages` with `HEARTHPULSE_RENDER_PAGES=Standard,Wild` the window.
 
+## Arena
+
+`Main/Pages/ArenaPageView`, `Main/Stats/ArenaStatsView`; models `MainViewModel.ArenaPage.cs`, `Stats/ArenaOverview.cs`. The
+two Arenas and the period stand on top, everything under them follows both ([arena-draft.md](arena-draft.md)).
+
+| Block | Content |
+|---|---|
+| Stage (`ArenaBoard`) | The best run: most wins, then fewest losses, then the latest. Its score where a game has its place, the six cards its deck is known by. A run has no page, so there is no button (`HomeStage.CanOpen`) |
+| Figures (`ArenaOverview`) | The runs, the wins of a run, the win rate, the rewards entered |
+| Runs | Five at first, all of them by the button; a trophy at 12 wins, 7 and more in gold; the rewards chip opens its editor in the row |
+| Deck score, class win rates | As before, without frames; the classes as cells (`ClassCells` / `ClassCell`) |
+| "More" | Your classes and the opponents' |
+
+## Tavern Brawl
+
+`Main/Pages/BrawlPageView`, `Main/Stats/BrawlView`; what stands in it: [brawl.md](brawl.md). It has no game to put on the
+stage: the week's name, its rules and the article's cover stand there, without an article the Brawl's own art. The decks
+are Home's deck rows with a button that copies the code (the glyph alone under 950), so a row has no hover of its own. Your
+classes and everyone's are cells like Arena's.
+
 ## Match
 
 `Main/Match/MatchView`, `MatchHead`, `MatchRibbon`, `MatchTabs`. What the replay may show and how it plays:
@@ -155,5 +176,12 @@ opening of History 252-278 ms and 185-198 ms; Home again 3-4 ms in both.
   51-52 / 65-74 (the decks and the stage follow the period now). A scrolled step, median: WPF 0.15 / 0.14, Avalonia
   8.8-9.1 / 10.2, its 95th 15.6-25.2 / 12.0-12.4. Private memory after it: WPF 227-242 / 231-241 MB, Avalonia
   194-196 / 202 MB. The bench takes no pointer input on the page: a tool tip opened under the real pointer cost 0.4 s.
+- Arena and Tavern Brawl, `library` with `HP_BENCH_PAGE=Arena` / `Brawl`, 3 runs in turns, milliseconds (93077424 / the
+  new pages, 2026-12-25). Arena opened: WPF 232-252 / 94-203, Avalonia 247-259 / 164-167; the period changed to 30 days:
+  WPF 18-24 / 10-12, Avalonia 53-55 / 31-38. A scrolled step, median: WPF 0.14 in both, Avalonia 5.7-5.8 / 5.7-6.3, its
+  95th 11.6-18.1 / 6.3-6.9. Brawl (the bench has no network, so no article and no decks) opened: WPF 52-170 / 28-253,
+  the art's decoding in it or not, Avalonia 99-113 / 74-87. Private memory is the same within 10 MB.
+- Before the cards of the stage and of the runs were kept as pictures, a scrolled Arena step took Avalonia 9.5-11.0 at the
+  median and 15.9-29.1 at the 95th: each frame scaled the art down again.
 - Tried and dropped: `PageRowsPanel` for the ten rows saves 0.2 s, but keeps the tallest row's height when the page turns
   narrow.

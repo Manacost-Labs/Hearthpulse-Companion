@@ -1,6 +1,6 @@
 # Arena run rewards ("Награды")
 
-My Stats → Arena: each run row has a rewards chip, and the period's tiles end with "Rewards". Design:
+My Stats → Arena: each run row has a rewards chip, and the period's figures end with "Rewards". Design:
 `reference/tasks/TASK-2026-11-02-arena-live/design.md`.
 
 - **Source:** the player. No log the client writes names Arena rewards (none of the owner's logs up to 2026-10-30
@@ -16,8 +16,7 @@ My Stats → Arena: each run row has a rewards chip, and the period's tiles end 
   only, 0..99 999, checked as typed ("Dust: whole numbers from 0 to 99,999 only"); Save (Enter), Cancel (Esc), Clear
   (when saved). The open editor survives a rebuild of the list (a new game, another period) and closes when its run
   leaves the period. A failed save keeps the editor open with an error.
-- **Tile:** the period's gold, then the other rewards ("gold · 340 dust · 6 packs"); "—" while no run of the period
-  has rewards. The Arena tiles are in rows of three (six tiles).
+- **Figure:** the period's gold, then the other rewards; gone while no run of the period has rewards.
 - **Period:** runs are made from every Arena game, then the ones with a game in the period are shown whole, so a run
   across the period's start has the same key (and rewards) in every period.
 - **Focus:** the editor puts the focus in "Gold" once when it opens (not again when the list is rebuilt under it);

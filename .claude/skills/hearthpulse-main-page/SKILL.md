@@ -47,9 +47,8 @@ builds only the page it shows.
   event carries only the args: forwarding a foreign `sender` trips MA0091.
 - An Avalonia window style `Type#Name` matches only the window's own names. A page styles itself by a class
   (`Grid.historyPage`); `MainWindowLookTests` checks this.
-- The Arena, Brawl, Deck, Card, Match and Settings pages are `ScrollViewer`s in the window. WPF fills several of them
-  on first use, not with the window (`MainWindow.Pages.cs`): Arena and Brawl from the `ArenaPageContent` /
-  `BrawlPageContent` templates on the first visit (`Filled`), and Settings is the `Pages/SettingsPage` control built by
+- The Deck, Card, Match and Settings pages are `ScrollViewer`s in the window; the others are controls of `Main/Pages`, in WPF
+  built into their `Slot*` on the first visit (`MainWindow.Pages.cs`). Settings is the `Pages/SettingsPage` control built by
   `BuildSettings` on the first visit, a tab asked for or a render (`SettingsView`, `SettingsGeneral`...
   `SettingsAbout` build it when code reaches them): the shown tab first, the others in the background, stopped when
   the window closes (`_closed`); the setup wizard is built when it is opened. Window code that touches Settings goes

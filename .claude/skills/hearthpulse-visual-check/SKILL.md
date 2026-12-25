@@ -87,9 +87,9 @@ deck page scenes (`main-deck`, `-full`, `-versions*`, `-hover`, `-filtered`; Ava
 `main-deck-cards` (`-full`) on the copy's own games, `main-deck-cards-sample` (`-full`; Avalonia also `-compact`) on the
 made-up games of `Core/Stats/DeckCardsScene.cs`; `main-deck-collection-saved` is the deck page's collection block by a
 made-up saved collection.
-`HEARTHPULSE_RENDER_ONLY=bghub` renders the Battlegrounds tab strip and lobby panel at overlay scales 0.7, 1 and 1.6
+`HEARTHPULSE_RENDER_ONLY=bghub` renders the Battlegrounds buttons, the turn and the lobby details at overlay scales 0.7, 1 and 1.6
 (`overlay-bghub-folded`, `-library`, `-lobby-mmr`, at 1 also `-strategies`, `-timewarp`, `-lobby-empty`,
-`-lobby-folded`, `-off` and the crops `-strip`, `-library-panel`, `-lobby-panel`); `bglayout` renders where they sit on
+`-off` and the crops `-strip`, `-library-panel`, `-lobby-panel`); `bglayout` renders where they sit on
 16:9, 16:10, 21:9 and 4:3 with the leaderboard guides (`overlay-bg-layout-<shape>-s07|s10|s16`, `-library`). Both on
 the made-up lobby of `BgHubScenes`; the Timewarped cards' content has its own group, `timewarp`.
 `HEARTHPULSE_RENDER_ONLY=card` renders the card page (`docs/card-page.md`): `main-card`, `main-card-full`, `-loading`, `-error`, `-stale` (made-up states,

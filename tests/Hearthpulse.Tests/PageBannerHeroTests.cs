@@ -130,15 +130,15 @@ public sealed class PageBannerHeroTests
             view.DataContext = model;
         }
 
-        // A page joins the tree when first shown
-        foreach (var page in new[] { "Battlegrounds", "Standard", "Arena", "Brawl", "History", "Collection", "Achievements", "Wrapped", "Settings", "Overview" })
+        // A page joins the tree when first shown; Settings alone has a banner
+        foreach (var page in MainViewModel.NavPages.Append("Overview"))
         {
             view.ShowPage(page);
             Settle(window);
         }
 
         var banners = view.GetVisualDescendants().OfType<PageBanner>().ToList();
-        Assert.True(banners.Count >= 4, $"{banners.Count} banners");
+        Assert.Single(banners);
         model.BackgroundIntensity = 0.4;
         Assert.All(banners, b => Assert.Equal(model.BackgroundIntensity, PageBanner.GetHeroStrength(b)));
         Assert.All(banners, b => Assert.Equal(model.PageHero, PageBanner.GetHero(b)));

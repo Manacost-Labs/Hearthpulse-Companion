@@ -372,6 +372,8 @@
                 </StackPanel>
 
                 <StackPanel Classes="homeBody">
+                    <!-- The room under the light -->
+                    <Border Height="24" />
                     <!-- ===== Cards: the search and the filters, the count, then the grid (built near the view only) ===== -->
                     <StackPanel Name="CardsView" i:Motion.RevealOnShow="True" IsVisible="{Binding CollectionCardsShown}">
                         <WrapPanel>

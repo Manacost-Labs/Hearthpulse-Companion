@@ -95,7 +95,7 @@ public sealed class BgLobbyPanelTests : IDisposable
         var view = Lobby(["DRAGON", "BEAST", "MURLOC"], confirmed: true, [murlocs, tie, unseen, dead], [M("BG_BEAST")]);
         model.Update(Live(view), Cards, On(), null);
 
-        Assert.True((bool)model.ShowBgLobby);
+        Assert.True((bool)model.ShowBgTurn);
         Assert.Equal(["DRAGON", "BEAST", "MURLOC"], ((IEnumerable<dynamic>)model.LobbyTribes).Select(t => (string)t.Key));
 
         var rows = ((IEnumerable<dynamic>)model.LobbyRows).ToList();
@@ -178,7 +178,7 @@ public sealed class BgLobbyPanelTests : IDisposable
         // On by default (task 2026-12-04: it replaces the hub's lobby tab).
         var settings = new AppSettings();
         model.Update(Live(shop), Cards, settings, null);
-        Assert.True((bool)model.ShowBgLobby);
+        Assert.True((bool)model.ShowBgTurn);
         Assert.True((bool)model.LobbyTribesGuessed);
         Assert.Equal(["BEAST", "MURLOC"], ((IEnumerable<dynamic>)model.LobbyTribes).Select(t => (string)t.Key));
         Assert.All((IEnumerable<dynamic>)model.LobbyTribes, t => Assert.True((bool)t.Guessed));
@@ -186,20 +186,21 @@ public sealed class BgLobbyPanelTests : IDisposable
         Assert.Empty((IEnumerable<dynamic>)model.LobbyMissingTribes);
 
         model.Update(Live(shop with { IsHeroSelection = true }), Cards, settings, null);
-        Assert.False((bool)model.ShowBgLobby);
+        Assert.False((bool)model.ShowBgTurn);
         model.Update(LiveSnapshot.Empty with { InGame = true, HearthstoneRunning = true }, Cards, settings, null);
-        Assert.False((bool)model.ShowBgLobby);
+        Assert.False((bool)model.ShowBgTurn);
 
         // Nothing read yet: no tribes and no note (the panel says it is reading the lobby).
         model.Update(Live(Lobby([], confirmed: false, [], [])), Cards, settings, null);
-        Assert.True((bool)model.ShowBgLobby);
+        Assert.True((bool)model.ShowBgTurn);
         Assert.Empty((IEnumerable<dynamic>)model.LobbyTribes);
         Assert.False((bool)model.LobbyTribesGuessed);
         Assert.Equal("Reading the lobby…", (string)model.LobbyWaitText);
 
         settings.ShowBgLobbyPanel = false;
+        settings.BgLobbyCollapsed = false;
         model.Update(Live(shop), Cards, settings, null);
-        Assert.False((bool)model.ShowBgLobby);
+        Assert.False((bool)model.ShowBgTurn || (bool)model.ShowBgLobby);
     }
 
     /// <summary>
@@ -376,58 +377,63 @@ public sealed class BgLobbyPanelTests : IDisposable
     }
 
     /// <summary>
-    /// Until the player folds or opens it, the panel starts folded where its open card at the default spot would lie on
-    /// the leaderboard (the game draws it at the left edge of its centred 4:3 area) or reach the counters under it: open on
-    /// 16:9 and 21:9 at the usual overlay scales, folded on 4:3, on 16:10 and at a large scale; it follows a resize. The
-    /// player's choice then holds.
+    /// The lobby's details stay closed until the player opens them from the turn's token; the choice is saved and holds on
+    /// every screen. The token and the tribes show either way.
     /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void The_panel_folds_by_default_where_the_screen_has_no_room_left_of_the_leaderboard(bool wpf)
+    public void The_details_open_from_the_turn_and_the_choice_is_kept(bool wpf)
     {
+        Loc.Instance.SetLanguage(Loc.English);
         dynamic model = wpf ? new WpfOverlay() : new AvaOverlay();
         var settings = new AppSettings();
         var lobby = Scenes.Lobby(SeasonCards(), mmr: false);
-        foreach (var (width, scale, folds) in new[]
-                 {
-                     (1920.0, 0.7, false), (1920.0, 1.0, false), (1920.0, 1.6, true), (2520.0, 1.0, false), (2520.0, 1.6, true),
-                     (1728.0, 0.7, true), (1728.0, 1.0, true), (1440.0, 0.7, true), (1440.0, 1.0, true),
-                 })
-        {
-            // The surface in overlay units: 1080 / scale high, its width following the screen.
-            var (surfaceWidth, surfaceHeight) = (width / scale, 1080 / scale);
-            model.ArrangeLeaderboard(surfaceWidth, surfaceHeight, settings);
-            Show(model, lobby, settings);
-            Assert.Equal(folds, (bool)model.LobbyCollapsed);
-            Assert.Equal(folds, AvaOverlay.LobbyFoldsByDefault(surfaceWidth, surfaceHeight));
-            // Open, the card ends left of the leaderboard and above the counters' row.
-            var right = (AvaOverlay.LobbySpotLeft * surfaceHeight / 1080) + AvaOverlay.LobbyWidth;
-            var bottom = (AvaOverlay.LobbySpotTop * surfaceHeight / 1080) + AvaOverlay.LobbyOpenHeight;
-            Assert.Equal(folds, right > Hearthpulse.UI.Overlay.LeaderboardGeometry.Left(surfaceWidth, surfaceHeight) || bottom > surfaceHeight - AvaOverlay.LobbyBottomRoom);
-        }
-
+        Show(model, lobby, settings);
+        Assert.True((bool)model.ShowBgTurn);
+        Assert.False((bool)model.ShowBgLobby);
         Assert.Null(settings.BgLobbyCollapsed);
+        Assert.Equal("Show ratings, tribes and latest games", (string)model.LobbyToggleTip);
+
         model.ToggleLobby.Execute(null);
         Assert.Equal(false, settings.BgLobbyCollapsed);
+        Assert.True((bool)model.ShowBgLobby);
         model.ArrangeLeaderboard(1440.0, 1080.0, settings);
         Show(model, lobby, settings);
-        Assert.False((bool)model.LobbyCollapsed);
-        Assert.Equal("Fold the lobby", (string)model.LobbyToggleTip);
+        Assert.True((bool)model.ShowBgTurn && (bool)model.ShowBgLobby);
+        Assert.Equal("Close the lobby details", (string)model.LobbyToggleTip);
 
         model.ToggleLobby.Execute(null);
         Assert.Equal(true, settings.BgLobbyCollapsed);
-        model.ArrangeLeaderboard(1920.0, 1080.0, settings);
-        Assert.True((bool)model.LobbyCollapsed);
-        Assert.Equal("Open the lobby", (string)model.LobbyToggleTip);
+        Assert.True((bool)model.ShowBgTurn);
+        Assert.False((bool)model.ShowBgLobby);
     }
 
+    /// <summary>The WPF turn's token reads "Turn 9" to UI Automation and opens the details; the tribes stand beside it, named.</summary>
+    [Fact]
+    public void Wpf_turn_token_names_the_turn_and_shows_the_tribes() => WpfThread.RunThemed(() =>
+    {
+        Loc.Instance.SetLanguage(Loc.Russian);
+        var model = new WpfOverlay();
+        Show(model, Scenes.Lobby(SeasonCards(), mmr: false), new AppSettings());
+        var panel = new Hearthpulse.App.Overlay.BgTurnPanel { DataContext = model };
+        Settle(panel);
+        var token = (Button)panel.FindName("TurnToken");
+        Assert.Equal("Ход 9", System.Windows.Automation.AutomationProperties.GetName(token));
+        Assert.Contains("9", Descendants<TextBlock>(token).Select(t => t.Text));
+        var tribes = Descendants<Hearthpulse.App.Overlay.TribeMedallion>(panel).ToList();
+        Assert.Equal(5, tribes.Count);
+        Assert.All(tribes, m => Assert.Equal((40d, 40d), (m.ActualWidth, m.ActualHeight)));
+        token.Command.Execute(null);
+        Assert.True(model.ShowBgLobby);
+    });
+
     /// <summary>
-    /// The WPF panel with data: its title (the fold button, named by what it does), the four title bands with the ratings
-    /// only under the MMR setting, the tribes as medallions named in their tooltips; folded, only the title.
+    /// The WPF panel with data: its title (the close button, named by what it does), the four title bands with the ratings
+    /// only under the MMR setting, the tribes as medallions named in their tooltips.
     /// </summary>
     [Fact]
-    public void Wpf_panel_shows_its_bands_and_folds_to_its_title() => WpfThread.RunThemed(() =>
+    public void Wpf_panel_shows_its_bands_under_its_title() => WpfThread.RunThemed(() =>
     {
         var model = new WpfOverlay();
         var settings = new AppSettings { ShowBgOpponentMmr = true, BgLobbyCollapsed = false };
@@ -440,7 +446,7 @@ public sealed class BgLobbyPanelTests : IDisposable
         var bands = Descendants<ContentControl>(panel).Where(c => Visible(c, panel) && c.Content is string).Select(c => (string)c.Content).ToList();
         Assert.Equal(["Leaderboard ratings", "Minion types", "MMR", "Latest games"], bands);
         Assert.Equal("Lobby", Shown(panel)[1]);
-        Assert.Equal("Fold the lobby", System.Windows.Automation.AutomationProperties.GetName(Descendants<Button>(panel).Single(b => b.Name == "LobbyToggle")));
+        Assert.Equal("Close the lobby details", System.Windows.Automation.AutomationProperties.GetName(Descendants<Button>(panel).Single(b => b.Name == "LobbyToggle")));
         Assert.Equal(10, Descendants<Hearthpulse.App.Overlay.TribeMedallion>(panel).Count(m => Visible(m, panel)));
 
         settings.ShowBgOpponentMmr = false;
@@ -449,10 +455,6 @@ public sealed class BgLobbyPanelTests : IDisposable
         Assert.DoesNotContain("Kelthorn", Shown(panel));
         Assert.Contains(Loc.T("Overlay.BgHub.RatingsOff"), Shown(panel));
         Assert.True(Visible(Descendants<Button>(panel).Single(b => b.Name == "TurnOnRatings"), panel));
-
-        model.ToggleLobby.Execute(null);
-        Settle(panel);
-        Assert.Equal(["\U000F0140", "Lobby"], Shown(panel));
     });
 
     /// <summary>Lets the bindings attach (DataBind priority) and lays the panel out again.</summary>

@@ -4,50 +4,44 @@
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.TurnTimerPanel"
              x:DataType="o:TurnTimerSide">
-    <!-- One player's turn timer (DataContext: a TurnTimerSide). While the turn runs: the time spent over the limit,
-         red with the time left once the rope burns; otherwise the last turn. The average turn underneath. -->
+    <!-- One player's turn timer by the End Turn button (DataContext: a TurnTimerSide): one number on a dark plate. While the turn
+         runs, the time spent, ringed with the accent; the time left in red once the rope burns; between turns the last
+         turn, muted. The words, the limit and the average turn are in the tooltip. -->
     <UserControl.Resources>
         <i:Truthy x:Key="Truthy" />
     </UserControl.Resources>
     <UserControl.Styles>
-        <Style Selector="Border.overlayCard.active">
-            <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
+        <Style Selector="Border.timerPlate">
+            <Setter Property="BorderBrush" Value="{StaticResource TierPlate}" />
         </Style>
-        <Style Selector="Border.overlayCard.rope">
+        <Style Selector="Border.timerPlate.active">
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        </Style>
+        <Style Selector="Border.timerPlate.rope">
             <Setter Property="BorderBrush" Value="{StaticResource Negative}" />
-        </Style>
-        <!-- The card keeps its solid fill; the rope's red wash goes on the inner plate so the time stays readable over the board -->
-        <Style Selector="Border.ropeWash.rope">
-            <Setter Property="Background" Value="{StaticResource NegativeSoft}" />
         </Style>
         <Style Selector="TextBlock.time">
             <Setter Property="Foreground" Value="{StaticResource Muted}" />
         </Style>
         <Style Selector="TextBlock.time.active">
-            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="Foreground" Value="{StaticResource TierPlateText}" />
         </Style>
-        <!-- Before the rope rule: the style defined later wins, so the burning rope's red is not covered by the base colour -->
-        <Style Selector="TextBlock.detail">
-            <Setter Property="Foreground" Value="{StaticResource Muted}" />
-        </Style>
-        <Style Selector="TextBlock.time.rope, TextBlock.detail.rope">
+        <!-- After the running turn's rule: the style defined later wins, so the burning rope's red is not covered -->
+        <Style Selector="TextBlock.time.rope">
             <Setter Property="Foreground" Value="{StaticResource Negative}" />
         </Style>
-        <Style Selector="TextBlock.detail.rope">
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
     </UserControl.Styles>
-    <Border Classes="overlayCard" Classes.active="{Binding Active}" Classes.rope="{Binding Rope}" MinWidth="150">
-        <Border Classes="ropeWash" Classes.rope="{Binding Rope}" CornerRadius="{StaticResource RadiusMedium}" Padding="11,6,11,7">
+    <Border Name="TimerPlate" Classes="timerPlate" Classes.active="{Binding Active}" Classes.rope="{Binding Rope}" Height="36" MinWidth="70" Padding="14,0" CornerRadius="18"
+            Background="{StaticResource TierPlate}" BorderThickness="2" o:OverlayHit.Interactive="True" IsVisible="{Binding Known}" AutomationProperties.Name="{Binding Label}">
+        <ToolTip.Tip>
             <StackPanel>
-                <TextBlock Text="{Binding Label}" Classes="headerNote" Margin="0" />
-                <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
-                    <TextBlock Classes="time" Classes.active="{Binding Active}" Classes.rope="{Binding Rope}" Text="{Binding Time}"
-                               FontFamily="{StaticResource DisplayFont}" FontSize="20" VerticalAlignment="Bottom" />
-                    <TextBlock Classes="detail" Classes.rope="{Binding Rope}" Text="{Binding Detail}" FontSize="11" VerticalAlignment="Bottom" Margin="7,0,0,3" />
-                </StackPanel>
-                <TextBlock Text="{Binding Average}" FontSize="10.5" Foreground="{StaticResource Muted}" IsVisible="{Binding Average, Converter={StaticResource Truthy}}" />
+                <TextBlock Text="{Binding Label}" Classes="headerNote" Margin="0,0,0,4" />
+                <TextBlock>
+                    <Run Text="{Binding Time, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Detail, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock Text="{Binding Average}" Foreground="{StaticResource Muted}" IsVisible="{Binding Average, Converter={StaticResource Truthy}}" />
             </StackPanel>
-        </Border>
+        </ToolTip.Tip>
+        <TextBlock Text="{Binding Number}" Classes="tokenNumber time" Classes.active="{Binding Active}" Classes.rope="{Binding Rope}" FontSize="{StaticResource FontSizeSubhead}" HorizontalAlignment="Center" />
     </Border>
 </UserControl>

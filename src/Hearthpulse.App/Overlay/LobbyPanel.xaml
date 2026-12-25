@@ -46,7 +46,7 @@
                         <TextBlock x:Name="Tier" Text="{Binding Tier}" FontSize="{StaticResource FontSizeLabel}" FontWeight="Bold" Foreground="{StaticResource TierTavernText}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock x:Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
+                    <TextBlock x:Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold"
                                Foreground="{StaticResource Text}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     <TextBlock x:Name="Out" Grid.Column="4" Text="{i:Loc Overlay.Lobby.Out}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
                                HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" />
@@ -76,9 +76,9 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Style="{StaticResource OverlayCard}" Width="410">
+    <Border Style="{StaticResource OverlaySheet}" Width="414">
         <StackPanel>
-            <Border Style="{StaticResource OverlayHeader}">
+            <Border Style="{StaticResource SheetHeader}">
                 <DockPanel>
                     <TextBlock Text="&#xF126F;" Style="{StaticResource OverlayHeaderIcon}" />
                     <TextBlock Text="{i:Loc Overlay.Lobby.Title}" Style="{StaticResource OverlayHeaderTitle}" />

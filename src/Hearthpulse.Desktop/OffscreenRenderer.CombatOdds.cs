@@ -69,7 +69,7 @@ internal static partial class OffscreenRenderer
             host.Overlay.Update(snapshot with { Battlegrounds = BarScene() with { InCombat = false, CombatOdds = null, Counters = GripCounters(host.Cards) } }, host.Cards, settings, null);
             overlayView.Fit(1920, 1080);
             await Save(overlay, Path.Combine(folder, "overlay-bg-counters-grip.png"));
-            if (overlayView.FindControl<Control>("BgCountersGrip") is { Parent: Control { Parent: Control counters } })
+            if (overlayView.FindControl<Control>("BgCountersGrip") is { Parent: Control counters })
             {
                 SaveCrop(overlay, counters, Path.Combine(folder, "overlay-bg-counters-grip-panel.png"));
             }

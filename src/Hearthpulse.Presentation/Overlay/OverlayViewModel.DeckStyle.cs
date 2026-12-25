@@ -27,6 +27,7 @@ public sealed partial class OverlayViewModel
                 Raise(nameof(DeckAsTiles));
                 Raise(nameof(DeckAsCapsules));
                 Raise(nameof(SecretsOnPlate));
+                Raise(nameof(ShowLikelyDeckCoreNote));
             }
         }
     }

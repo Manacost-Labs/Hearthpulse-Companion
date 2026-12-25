@@ -8,6 +8,7 @@
   "Overlay.Panel.Deck": "Your deck",
   "Overlay.Panel.OpponentHand": "Opponent's hand",
   "Overlay.Panel.Counters": "Counters",
+  "Overlay.Panel.OpponentCounters": "Opponent's counters",
   "Overlay.Panel.BgCounters": "Battlegrounds counters",
   "Overlay.Panel.CardPool": "Card pool",
   "Overlay.Panel.CardPoolBrowser": "Card pool: all options",
@@ -74,13 +75,11 @@
   "Overlay.Class.Warrior": "Warrior",
   "Overlay.Class.Neutral": "Neutral",
 
-  "Overlay.Counters.You": "You",
   "Overlay.Counter.Goal": "Goal",
   "Overlay.Counter.Counted": "Counted",
   "Overlay.Counter.NeededFor": "Needed for",
   "Overlay.Counter.More": "+{0} more",
   "Overlay.Counter.HideTip": "Hide this counter (bring it back in Settings → Counters)",
-  "Overlay.BgCounter.HideTip": "Hide this counter (bring it back in Settings → Counters)",
   "Overlay.Counter.HideName": "Hide counter",
 
   "Overlay.Bar.ReadingLobby": "Reading the lobby…",
@@ -199,9 +198,12 @@
   "Overlay.Lobby.Next": "Next",
   "Overlay.Lobby.Out": "Out",
 
+  "Overlay.Details.Open": "Click to show the details",
+  "Overlay.Details.Close": "Click to hide the details",
   "Overlay.BgLobby.Title": "Lobby",
-  "Overlay.BgLobby.Collapse": "Fold the lobby",
-  "Overlay.BgLobby.Expand": "Open the lobby",
+  "Overlay.BgLobby.Collapse": "Close the lobby details",
+  "Overlay.BgLobby.Expand": "Show ratings, tribes and latest games",
+  "Overlay.Panel.BgTurn": "Turn and lobby tribes",
 
   "Overlay.Toast.Place": "{0} place",
   "Overlay.Toast.Victory": "Victory",

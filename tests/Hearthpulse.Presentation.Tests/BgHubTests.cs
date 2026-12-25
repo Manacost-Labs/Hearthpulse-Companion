@@ -138,34 +138,29 @@ public sealed class BgHubTests : IDisposable
     }
 
     /// <summary>
-    /// AC6, AC7, AC13 in WPF (task 2026-12-05): with the Timewarped tab on, in Russian and English, the card is 272 wide
-    /// folded and open and at most 600 high with a long Library list (it scrolls inside); the turn and all three tabs fit
-    /// the strip side by side; the Strategies slot is 246 x 524 at most and the Timewarped tab's rows stay inside the card.
+    /// The hub in WPF with the Timewarped button on, in Russian and English: the row of three buttons, then the open tab's
+    /// panel under it. The Library is 265 wide beside a 16:9 table with a long list scrolling inside, its cards whole and two
+    /// in a line; on 4:3 it is narrower and ends above the End Turn button. The Strategies slot is 246 wide and the
+    /// Timewarped tab's rows stay inside the panel.
     /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Wpf_hub_card_is_272_wide_and_600_high_at_most_with_the_strip_in_it(bool russian) => WpfThread.RunThemed(() =>
+    public void Wpf_hub_opens_each_tabs_panel_under_its_buttons(bool russian) => WpfThread.RunThemed(() =>
     {
         Loc.Instance.SetLanguage(russian ? Loc.Russian : Loc.English);
         var cards = BgLobbyPanelTests.SeasonCards();
         var settings = new AppSettings();
         var model = new WpfOverlay();
+        model.ArrangeLeaderboard(1920, 1080, settings);
         model.Update(Scenes.Lobby(cards, mmr: false, timewarp: PoolScenes.Timewarp(cards, OwnStatsState.Ok)), cards, settings, null);
         var panel = new BgHubPanel { DataContext = model };
         Settle(panel);
-        var card = (FrameworkElement)panel.FindName("HubCard");
-        Assert.Equal((272d, 53d), (card.ActualWidth, card.ActualHeight));
-        StripFits(panel, card);
+        var open = (FrameworkElement)panel.FindName("OpenPanel");
+        Assert.Equal(Visibility.Collapsed, open.Visibility);
+        ButtonsStandInARow(panel, 3);
 
-        // The turn reads "Turn 9" to UI Automation, its glyph is no control element; the third tab is "Хроно" in Russian,
-        // its full name in the tooltip and to UI Automation (QA P2, Q5).
-        Assert.Equal(russian ? "Ход 9" : "Turn 9", model.HubTurnTip);
-        var turnPeer = UIElementAutomationPeer.CreatePeerForElement((UIElement)panel.FindName("TurnBlock"));
-        Assert.Equal(model.HubTurnTip, turnPeer.GetName());
-        var glyphs = Descendants<TextBlock>(panel).Where(t => t.Text == "\U000F051F").ToList();
-        Assert.NotEmpty(glyphs);
-        Assert.All(glyphs, t => Assert.False(UIElementAutomationPeer.CreatePeerForElement(t).IsControlElement()));
+        // The third button is "Хроно" in Russian, its full name in the tooltip and to UI Automation (QA P2, Q5).
         var timewarpTab = (ToggleButton)panel.FindName("TimewarpTab");
         Assert.Equal(russian ? ("Хроно", "Хрономальные") : ("Timewarped", "Timewarped"), ((string)timewarpTab.Content, AutomationProperties.GetName(timewarpTab)));
         Assert.Equal(AutomationProperties.GetName(timewarpTab), timewarpTab.ToolTip);
@@ -174,47 +169,54 @@ public sealed class BgHubTests : IDisposable
         model.ShowHubTier.Execute(1);
         model.ShowHubTier.Execute(2);
         Settle(panel);
-        Assert.Equal(272, card.ActualWidth);
-        Assert.InRange(card.ActualHeight, 400, 600);
+        Assert.Equal(265, open.ActualWidth);
+        Assert.InRange(open.ActualHeight, 700, 980);
+        // 10 under the buttons, at the same right edge.
+        Assert.Equal(new Point(panel.ActualWidth, 54), open.TranslatePoint(new Point(open.ActualWidth, 0), panel));
         var list = Descendants<ScrollViewer>((DependencyObject)panel.FindName("LibraryList")).First();
         Assert.True(list.ExtentHeight > list.ViewportHeight, $"{list.ExtentHeight} <= {list.ViewportHeight}");
         // Virtualized: fewer lines built than the list holds (review of P2, m7).
         var built = Descendants<VirtualizingStackPanel>(list).Single().Children.Count;
         Assert.InRange(built, 1, model.BrowserLines.Count - 1);
-        Inside(card, (FrameworkElement)panel.FindName("OpenPanel"));
-        StripFits(panel, card);
+        Inside(open, open);
+        WholeCards(list, 114);
+
+        // 4:3: over the table's edge, so narrower and down to the End Turn button.
+        model.ArrangeLeaderboard(1440, 1080, settings);
+        Settle(panel);
+        Assert.Equal((212d, 384d), (open.ActualWidth, open.ActualHeight));
+        WholeCards(list, 92);
+        model.ArrangeLeaderboard(1920, 1080, settings);
 
         model.HubOnStrategies = true;
         Settle(panel);
         var strategies = (FrameworkElement)panel.FindName("StrategiesHost");
-        // 272 less the card's 1 px side borders and the slot's 12 px margins.
+        // 274 less the panel's 2 px borders and the slot's 12 px margins.
         Assert.Equal(246, strategies.ActualWidth);
         Assert.InRange(strategies.ActualHeight, 1, 524);
-        Assert.InRange(card.ActualHeight, 53, 600);
-        Inside(card, strategies);
-        StripFits(panel, card);
+        Inside(open, strategies);
 
         // A strategy's page in the same slot.
         model.OpenStrategy.Execute(model.StrategyGroups[0].Rows[0].Id);
         Settle(panel);
         Assert.Equal(246, strategies.ActualWidth);
         Assert.InRange(strategies.ActualHeight, 1, 524);
-        Inside(card, strategies);
+        Inside(open, strategies);
 
         model.HubOnTimewarp = true;
         Settle(panel);
-        Assert.Equal(272, card.ActualWidth);
-        Assert.InRange(card.ActualHeight, 53, 600);
-        Inside(card, (FrameworkElement)panel.FindName("TimewarpHost"));
-        StripFits(panel, card);
+        Assert.Equal(274, open.ActualWidth);
+        Assert.InRange(open.ActualHeight, 53, 549);
+        Inside(open, (FrameworkElement)panel.FindName("TimewarpHost"));
+        ButtonsStandInARow(panel, 3);
     });
 
     /// <summary>
-    /// AC11 in WPF: the shields and chips are toggles an agent finds by name ("Tier 3", "Demons"; Russian "Уровень 3",
+    /// AC11 in WPF: the shields and the tribes' heads are toggles an agent finds by name ("Tier 3", "Demons"; Russian "Уровень 3",
     /// "Демоны") and toggles through UI Automation; a click on the only tier on show leaves it checked.
     /// </summary>
     [Fact]
-    public void Wpf_shields_and_chips_toggle_by_name_and_the_last_tier_stays_checked() => WpfThread.RunThemed(() =>
+    public void Wpf_shields_and_heads_toggle_by_name_and_the_last_tier_stays_checked() => WpfThread.RunThemed(() =>
     {
         Loc.Instance.SetLanguage(Loc.English);
         var cards = BgLobbyPanelTests.SeasonCards();
@@ -236,7 +238,7 @@ public sealed class BgHubTests : IDisposable
         Settle(panel);
         Assert.Equal(new[] { "DEMON" }, model.SelectedTribes);
         Assert.Equal(ToggleState.On, Toggle(panel, "Demons").ToggleState);
-        Assert.Equal(ToggleState.Off, Toggle(panel, "All tribes").ToggleState);
+        Assert.Equal(ToggleState.Off, Toggle(panel, "Murlocs").ToggleState);
 
         // A click on the only tier on show changes nothing, the shield stays checked.
         model.SelectTier.Execute(4);
@@ -261,74 +263,59 @@ public sealed class BgHubTests : IDisposable
         (IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(Named(root, name)).GetPattern(PatternInterface.Toggle);
 
     /// <summary>
-    /// The turn and every tab shown lie side by side inside the card, none cut; the last button's plate stands as far in
-    /// from the card's side as from the screen's edge above it (4).
+    /// The buttons shown lie in one row, 8 between them, 44 high, each with its glyph and whole name; a click anywhere in a
+    /// button is its own.
     /// </summary>
-    private static void StripFits(FrameworkElement panel, FrameworkElement card)
+    private static void ButtonsStandInARow(FrameworkElement panel, int count)
     {
-        var turn = (FrameworkElement)panel.FindName("TurnBlock");
-        var tabs = new[] { "LibraryTab", "StrategiesTab", "TimewarpTab" }.Select(n => (FrameworkElement)panel.FindName(n)).ToList();
-        Assert.All(tabs, t => Assert.Equal(Visibility.Visible, t.Visibility));
-        var turnLeft = turn.TranslatePoint(default, card).X;
-        var turnRight = turn.TranslatePoint(new Point(turn.ActualWidth, 0), card).X;
-        var tabsLeft = tabs[0].TranslatePoint(default, card).X;
-        var tabsRight = tabs[2].TranslatePoint(new Point(tabs[2].ActualWidth, 0), card).X;
-        Assert.True(turnLeft >= 0 && turnRight <= tabsLeft && tabsRight <= card.ActualWidth,
-            $"turn ends at {turnRight}, tabs {tabsLeft}-{tabsRight} in {card.ActualWidth}");
-        var plate = Descendants<Border>(tabs[2]).Single(b => b.Name == "Plate");
-        Assert.Equal((card.ActualWidth - 1 - 4, 4d), (plate.TranslatePoint(new Point(plate.ActualWidth, 0), card).X, plate.TranslatePoint(default, card).Y));
-        turn.Measure(new Size(double.PositiveInfinity, 52));
-        var turnWants = turn.DesiredSize.Width - turn.Margin.Left - turn.Margin.Right;
-        Assert.True(turnWants <= turn.ActualWidth + 0.5, $"turn: {turnWants} > {turn.ActualWidth}");
-        foreach (var tab in tabs)
+        var tabs = new[] { "LibraryTab", "StrategiesTab", "TimewarpTab" }.Select(n => (FrameworkElement)panel.FindName(n)).Where(t => t.Visibility == Visibility.Visible).ToList();
+        Assert.Equal(count, tabs.Count);
+        for (var i = 0; i < tabs.Count; i++)
         {
-            tab.Measure(new Size(double.PositiveInfinity, 52));
-            Assert.True(tab.DesiredSize.Width <= tab.ActualWidth + 0.5, $"{AutomationProperties.GetName(tab)}: {tab.DesiredSize.Width} > {tab.ActualWidth}");
-            ButtonTakesItsWholeArea(tab);
+            var tab = tabs[i];
+            var name = AutomationProperties.GetName(tab);
+            Assert.Equal(44, tab.ActualHeight);
+            var label = Descendants<TextBlock>(tab).Single(t => t.Name == "Label");
+            label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Assert.True(label.DesiredSize.Width <= label.ActualWidth + 0.5, $"{name}: {label.DesiredSize.Width} > {label.ActualWidth}");
+            Assert.NotEmpty(Descendants<TextBlock>(tab).Single(t => t.Name == "Glyph").Text);
+            foreach (var at in new[] { new Point(1, 22), new Point(tab.ActualWidth - 1, 22), new Point(tab.ActualWidth / 2, 1), new Point(tab.ActualWidth / 2, 43) })
+            {
+                Assert.True(VisualTreeHelper.HitTest(tab, at) is not null, $"{name}: no hit at {at}");
+            }
+
+            var right = tab.TranslatePoint(new Point(tab.ActualWidth, 0), panel);
+            Assert.Equal(i + 1 < tabs.Count ? tabs[i + 1].TranslatePoint(new Point(-8, 0), panel) : new Point(panel.ActualWidth, 0), right);
         }
     }
 
-    /// <summary>
-    /// A tab reads and works as a button (owner, 2026-12-22): a bordered plate with a glyph over the name, at least 54 x 52,
-    /// and a click anywhere in it, up to the screen's edge above the plate, is the tab's.
-    /// </summary>
-    private static void ButtonTakesItsWholeArea(FrameworkElement tab)
+    /// <summary>The Library's cards are at least <paramref name="width"/> wide and as high as the game's card without its margins.</summary>
+    private static void WholeCards(DependencyObject list, double width)
     {
-        var name = AutomationProperties.GetName(tab);
-        Assert.True(tab.ActualWidth >= 54 && tab.ActualHeight >= 52, $"{name}: {tab.ActualWidth} x {tab.ActualHeight}");
-        Assert.Equal(new Thickness(1), Descendants<Border>(tab).Single(b => b.Name == "Plate").BorderThickness);
-        Assert.NotEmpty(Descendants<TextBlock>(tab).Single(t => t.Name == "Glyph").Text);
-        foreach (var at in new[] { new Point(1, 1), new Point(tab.ActualWidth - 1, 1), new Point(1, tab.ActualHeight - 1), new Point(tab.ActualWidth / 2, tab.ActualHeight / 2) })
+        var frames = Descendants<Border>(list).Where(b => b.Name == "Frame" && b.ActualWidth > 0).ToList();
+        Assert.True(frames.Count >= 4);
+        Assert.All(frames, f =>
         {
-            Assert.True(VisualTreeHelper.HitTest(tab, at) is not null, $"{name}: no hit at {at}");
-        }
+            Assert.InRange(f.ActualWidth, width, width + 6);
+            Assert.Equal(f.ActualWidth * 315 / 225, f.ActualHeight, 0.6);
+        });
     }
 
-    /// <summary>Without the Timewarped tab the two buttons take the free room, 104 wide each, and still leave the turn its own.</summary>
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Wpf_two_tabs_are_wider_buttons(bool russian) => WpfThread.RunThemed(() =>
+    /// <summary>Without the Timewarped cards the row has two buttons.</summary>
+    [Fact]
+    public void Wpf_the_timewarped_button_comes_with_its_cards() => WpfThread.RunThemed(() =>
     {
-        Loc.Instance.SetLanguage(russian ? Loc.Russian : Loc.English);
         var cards = BgLobbyPanelTests.SeasonCards();
         var model = new WpfOverlay();
         model.Update(Scenes.Lobby(cards, mmr: false), cards, new AppSettings(), null);
         var panel = new BgHubPanel { DataContext = model };
         Settle(panel);
-        Assert.Equal(Visibility.Collapsed, ((FrameworkElement)panel.FindName("TimewarpTab")).Visibility);
-        var card = (FrameworkElement)panel.FindName("HubCard");
-        var turn = (FrameworkElement)panel.FindName("TurnBlock");
-        var tabs = new[] { "LibraryTab", "StrategiesTab" }.Select(n => (FrameworkElement)panel.FindName(n)).ToList();
-        Assert.All(tabs, t => Assert.Equal(104, t.ActualWidth));
-        Assert.All(tabs, ButtonTakesItsWholeArea);
-        Assert.Equal(272, card.ActualWidth);
-        Assert.True(turn.TranslatePoint(new Point(turn.ActualWidth, 0), card).X + 8 <= tabs[0].TranslatePoint(default, card).X);
+        ButtonsStandInARow(panel, 2);
     });
 
     /// <summary>
-    /// Every shown text, icon and button under <paramref name="root"/> ends at the tab's content edge: the card's right
-    /// border (1) and the tab's padding (12) stay clear.
+    /// Every shown text, icon and button under <paramref name="root"/> ends at the tab's content edge: the panel's right
+    /// border (2) and the tab's padding (at least 10, with the scroll bar in it) stay clear.
     /// </summary>
     private static void Inside(FrameworkElement card, FrameworkElement root)
     {
@@ -337,7 +324,7 @@ public sealed class BgHubTests : IDisposable
         foreach (var e in shown)
         {
             var right = e.TranslatePoint(new Point(e.ActualWidth, 0), card).X;
-            Assert.True(right <= card.ActualWidth - 13 + 0.5, $"{e.GetType().Name} {(e as TextBlock)?.Text} ends at {right}");
+            Assert.True(right <= card.ActualWidth - 12 + 0.5, $"{e.GetType().Name} {(e as TextBlock)?.Text} ends at {right}");
         }
     }
 

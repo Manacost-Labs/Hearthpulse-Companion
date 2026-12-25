@@ -28,7 +28,7 @@
                         <Image i:CardArt.Tile="{Binding CardId}" Width="113" HorizontalAlignment="Right" Stretch="UniformToFill" />
                         <Rectangle Width="113" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
                         <Border Grid.Column="1" Style="{StaticResource OverlayCountBadge}" Margin="4,0,4,0" Visibility="{Binding CountText, Converter={StaticResource Vis}}">
-                            <TextBlock Text="{Binding CountText}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                            <TextBlock Text="{Binding CountText}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource TierPlateText}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <DockPanel Margin="1,0,4,0">
@@ -52,10 +52,10 @@
     <!-- Not interactive but for its "All cards" button: clicks reach the board and the Discover options under it; hover is
          polled. The opacity carries the short fade-in when the panel first appears. Beside a Discover its fill
          (OverlayPopupSolid, set in code) does not fade with the overlay opacity. -->
-    <Border x:Name="Card" Style="{StaticResource OverlayCardSolid}" Width="300">
+    <Border x:Name="Card" Style="{StaticResource OverlaySheet}" Width="300">
         <StackPanel>
             <!-- ===== Header: the card's name, then the pool's size and classes (or the Excavate tier) ===== -->
-            <Border Style="{StaticResource OverlayHeader}">
+            <Border Style="{StaticResource SheetHeader}">
                 <StackPanel>
                     <TextBlock Text="{Binding CardPoolTitle}" Style="{StaticResource OverlayHeaderTitle}" TextWrapping="Wrap" MaxHeight="38" />
                     <TextBlock Text="{Binding CardPoolNote}" Style="{StaticResource OverlayHeaderNote}" TextWrapping="Wrap" MaxHeight="30"
@@ -100,7 +100,7 @@
                                     <Border x:Name="PickBar" Height="6" CornerRadius="3" Background="{StaticResource Hover}" VerticalAlignment="Center">
                                         <Border Width="{Binding FillWidth}" HorizontalAlignment="Left" CornerRadius="3" Background="{StaticResource PoolMechanicFill}" />
                                     </Border>
-                                    <TextBlock x:Name="PickShare" Grid.Column="1" Text="{Binding PickText}" FontFamily="{StaticResource DisplayFont}" FontSize="10.5" FontWeight="SemiBold"
+                                    <TextBlock x:Name="PickShare" Grid.Column="1" Text="{Binding PickText}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
                                                HorizontalAlignment="Right" VerticalAlignment="Center" />
                                     <TextBlock x:Name="PickWin" Grid.Column="2" Text="{Binding WinText}" FontSize="9.5" Foreground="{StaticResource Muted}"
                                                HorizontalAlignment="Right" VerticalAlignment="Center" />

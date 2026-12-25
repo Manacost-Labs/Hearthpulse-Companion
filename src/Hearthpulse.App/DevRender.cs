@@ -181,7 +181,7 @@ public partial class App
         }
 
         SaveScaled(card, Path.Combine(folder, "overlay-counters-panel.png"));
-        var chips = _overlayViewModel.OpponentCounters.Concat(_overlayViewModel.MyCounters).ToList();
+        var chips = _overlayViewModel.MyCounters.Concat(_overlayViewModel.OpponentCounters).ToList();
         var shown = chips.FirstOrDefault(c => c.Id == "cthun") ?? chips.FirstOrDefault();
         if (shown is null)
         {
@@ -192,19 +192,17 @@ public partial class App
         var tips = new[] { (Chip: shown, Name: "overlay-counters-tooltip"), (Chip: chips.Where(c => c.Counted.Count > 0).MaxBy(c => c.Counted.Count), Name: "overlay-counters-tooltip-counted") };
         foreach (var (chip, name) in tips)
         {
-            if (chip is null || _overlay.TryFindResource("CounterTipTemplate") is not DataTemplate tipTemplate)
+            if (chip is null || card.TryFindResource("CounterTipTemplate") is not DataTemplate tipTemplate)
             {
                 continue;
             }
 
-            // Dressed like the theme's ToolTip, which is a popup and cannot be rendered off-screen.
+            // Dressed like the tokens' tooltip, which is a popup and cannot be rendered off-screen.
             var host = new System.Windows.Controls.Border
             {
-                Background = (Brush)_overlay.FindResource("CardFill"),
-                BorderBrush = (Brush)_overlay.FindResource("PopupEdge"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(11, 6, 11, 6),
+                Background = (Brush)_overlay.FindResource("TierPlate"),
+                CornerRadius = new CornerRadius(19),
+                Padding = new Thickness(16, 8, 16, 8),
                 Child = new System.Windows.Controls.ContentControl { Content = chip, ContentTemplate = tipTemplate },
             };
             host.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

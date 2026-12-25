@@ -18,7 +18,15 @@ public sealed class PickSettingsTests
     // ---- settings ------------------------------------------------------------------------------
 
     [Fact]
-    public void New_settings_default_to_stats_only() => Assert.Equal(PickHints.StatsOnly, new AppSettings().PickHints);
+    public void New_settings_mark_the_best_and_a_file_without_the_choice_keeps_stats_only()
+    {
+        Assert.Equal(PickHints.Highlight, new AppSettings().PickHints);
+        Assert.Equal(PickHints.StatsOnly, AppSettings.FromJson("""{ "OverlayScale": 1.2 }""").PickHints);
+        Assert.Equal(PickHints.StatsOnly, AppSettings.FromJson("""{ "PickHints": "StatsOnly" }""").PickHints);
+
+        // The new default is written, so the next start reads it back.
+        Assert.Equal(PickHints.Highlight, AppSettings.FromJson(new AppSettings().ToJson()).PickHints);
+    }
 
     [Fact]
     public void Old_file_with_pick_hints_switched_off_loads_as_off()

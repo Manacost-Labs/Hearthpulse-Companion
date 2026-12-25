@@ -18,23 +18,23 @@ namespace Hearthpulse.Tests;
 public sealed partial class LocBindingTests
 {
     /// <summary>
-    /// The Avalonia "bg-hub" card (task 2026-12-05, AC6, AC13): in Russian and English, 272 wide folded and open, at most
-    /// 600 high with a long Library list that scrolls inside; the Strategies slot 246 x 524 at most; the Timewarped tab's
-    /// rows inside the card. This headless platform sizes text by the font size per character, so the strip's text (AC7)
-    /// is measured with real fonts in the Windows suite (BgHubAvaloniaLayoutTests).
+    /// The Avalonia "bg-hub" panel in Russian and English: the Library 265 wide with a long list that scrolls inside; the
+    /// Strategies slot 246 x 524 at most; the Timewarped tab's rows inside the panel. This headless platform sizes text by
+    /// the font size per character, so the buttons' text is measured with real fonts in the Windows suite
+    /// (BgHubAvaloniaLayoutTests).
     /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Bg_hub_card_is_272_wide_and_600_high_at_most(bool russian) =>
+    public void Bg_hub_panel_keeps_to_its_size_on_every_tab(bool russian) =>
         Headless.Run(() => BgHubCardSize(russian));
 
     /// <summary>
-    /// AC11 in Avalonia: the shields and chips are toggles an agent finds by name and toggles through UI Automation; a click
+    /// AC11 in Avalonia: the shields and the tribes' heads are toggles an agent finds by name and toggles through UI Automation; a click
     /// on the only tier on show leaves it checked.
     /// </summary>
     [Fact]
-    public void Bg_hub_shields_and_chips_toggle_by_name_and_the_last_tier_stays_checked() => Headless.Run(BgHubToggles);
+    public void Bg_hub_shields_and_heads_toggle_by_name_and_the_last_tier_stays_checked() => Headless.Run(BgHubToggles);
 
     /// <summary>Thirty minions of the scene lobby's five tribes on tiers 1 to 3, enough to overflow the Library's list.</summary>
     private static CardDb HubCards()
@@ -72,12 +72,11 @@ public sealed partial class LocBindingTests
             window.Content = panel;
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var card = panel.FindControl<Border>("HubCard")!;
-            Assert.Equal((272d, 53d), (card.Bounds.Width, card.Bounds.Height));
-            // The turn reads "Turn 9", the glyph is out of the control view; the third tab is "Хроно" in Russian, its full
-            // name in the tooltip and to UI Automation (QA P2, Q5).
-            Assert.Equal(russian ? "Ход 9" : "Turn 9", AutomationProperties.GetName(panel.FindControl<StackPanel>("TurnBlock")!));
-            var glyphs = panel.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Text == "\U000F051F").ToList();
+            var card = panel.FindControl<Border>("OpenPanel")!;
+            Assert.False(card.IsVisible);
+            // The buttons' glyphs are out of the control view; the third one is "Хроно" in Russian, its full name in the
+            // tooltip and to UI Automation (QA P2, Q5).
+            var glyphs = panel.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "Glyph").ToList();
             Assert.NotEmpty(glyphs);
             Assert.All(glyphs, t => Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(t)));
             var timewarpTab = panel.FindControl<ToggleButton>("TimewarpTab")!;
@@ -88,8 +87,8 @@ public sealed partial class LocBindingTests
             model.ShowHubTier.Execute(1);
             model.ShowHubTier.Execute(2);
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(272, card.Bounds.Width);
-            Assert.InRange(card.Bounds.Height, 400, 600);
+            Assert.Equal(265, card.Bounds.Width);
+            Assert.InRange(card.Bounds.Height, 400, 980);
             var list = panel.FindControl<ScrollViewer>("LibraryList")!;
             Assert.True(list.Extent.Height > list.Viewport.Height, $"{list.Extent.Height} <= {list.Viewport.Height}");
             // Virtualized: fewer lines built than the list holds (review of P2, m7).
@@ -99,10 +98,9 @@ public sealed partial class LocBindingTests
             model.HubOnStrategies = true;
             Dispatcher.UIThread.RunJobs();
             var strategies = panel.FindControl<ContentControl>("StrategiesHost")!;
-            // 272 less the card's 1 px side borders and the slot's 12 px margins.
+            // 274 less the panel's 2 px borders and the slot's 12 px margins.
             Assert.Equal(246, strategies.Bounds.Width);
             Assert.InRange(strategies.Bounds.Height, 1, 524);
-            Assert.InRange(card.Bounds.Height, 53, 600);
             InsideTab(card, strategies);
 
             // A strategy's page in the same slot.
@@ -114,8 +112,8 @@ public sealed partial class LocBindingTests
 
             model.HubOnTimewarp = true;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(272, card.Bounds.Width);
-            Assert.InRange(card.Bounds.Height, 53, 600);
+            Assert.Equal(274, card.Bounds.Width);
+            Assert.InRange(card.Bounds.Height, 53, 549);
             InsideTab(card, panel.FindControl<ContentControl>("TimewarpHost")!);
         }
         finally
@@ -127,8 +125,8 @@ public sealed partial class LocBindingTests
     }
 
     /// <summary>
-    /// Every shown text, icon and button under <paramref name="root"/> ends at the tab's content edge: the card's right
-    /// border (1) and the tab's padding (12) stay clear, but for a scroll bar, which runs in that padding beside the text.
+    /// Every shown text, icon and button under <paramref name="root"/> ends at the tab's content edge: the panel's right
+    /// border (2) and the tab's padding (12) stay clear, but for a scroll bar, which runs in that padding beside the text.
     /// </summary>
     private static void InsideTab(Border card, Control root)
     {
@@ -137,7 +135,7 @@ public sealed partial class LocBindingTests
         foreach (var e in shown)
         {
             var right = e.TranslatePoint(new Point(e.Bounds.Width, 0), card)!.Value.X;
-            Assert.True(right <= card.Bounds.Width - 13 + 0.5, $"{e.GetType().Name} {(e as TextBlock)?.Text} ends at {right}");
+            Assert.True(right <= card.Bounds.Width - 14 + 0.5, $"{e.GetType().Name} {(e as TextBlock)?.Text} ends at {right}");
         }
     }
 
@@ -174,7 +172,7 @@ public sealed partial class LocBindingTests
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(new[] { "DEMON" }, model.SelectedTribes);
             Assert.Equal(ToggleState.On, Toggle("Demons").ToggleState);
-            Assert.Equal(ToggleState.Off, Toggle("All tribes").ToggleState);
+            Assert.Equal(ToggleState.Off, Toggle("Murlocs").ToggleState);
 
             // A click on the only tier on show changes nothing, the shield stays checked.
             model.SelectTier.Execute(4);

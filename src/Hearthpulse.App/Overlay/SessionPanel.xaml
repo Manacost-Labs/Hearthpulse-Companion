@@ -3,8 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure">
-    <!-- The Battlegrounds session ("session", top right, DataContext: the overlay view model): "Session  MMR 6,751 → 6,779 +28",
-         then the places of the session's games. Same tree as SessionPanel.axaml. Tokens only. -->
+    <!-- The Battlegrounds session ("session", top right, DataContext: the overlay view model): the rating now as a
+         token with the change beside it; where it began and the places of the session's games in the tooltip. Same tree as SessionPanel.axaml. Tokens only. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -12,43 +12,57 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Border Style="{StaticResource OverlayCard}" Padding="12,8" MaxWidth="520">
-        <StackPanel>
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="{i:Loc Overlay.Session.Title}" Style="{StaticResource OverlayHeaderNote}" VerticalAlignment="Center" Margin="0" />
+    <Grid Background="Transparent" o:OverlayHit.Interactive="True" AutomationProperties.Name="{Binding SessionTip}">
+        <Grid.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding MedalZoom}" ScaleY="{Binding MedalZoom}" />
+        </Grid.LayoutTransform>
+        <Grid.ToolTip>
+            <ToolTip>
+                <StackPanel>
+                    <TextBlock Text="{i:Loc Overlay.Session.Title}" Style="{StaticResource OverlayHeaderNote}" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding SessionTip}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding SessionPlaces, Converter={StaticResource Vis}}">
+                        <TextBlock Text="{i:Loc Overlay.Session.Places}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Margin="0,0,8,0"
+                                   VerticalAlignment="Center" />
+                        <ItemsControl ItemsSource="{Binding SessionPlaces}" VerticalAlignment="Center" ItemsPanel="{StaticResource HRow}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type o:PlaceChip}">
+                                    <Border x:Name="Chip" Width="19" Height="19" CornerRadius="{StaticResource RadiusSmall}" Margin="0,0,3,0" Background="{StaticResource NegativeSoft}">
+                                        <TextBlock x:Name="Num" Text="{Binding Place}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Negative}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Top}" Value="True">
+                                            <Setter TargetName="Chip" Property="Background" Value="{StaticResource PositiveSoft}" />
+                                            <Setter TargetName="Num" Property="Foreground" Value="{StaticResource Positive}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </ToolTip>
+        </Grid.ToolTip>
+        <Border Height="36" Margin="32,0,0,0" Padding="26,0,14,0" CornerRadius="0,18,18,0" Background="{StaticResource TierPlate}" VerticalAlignment="Center">
+            <Grid>
                 <!-- The rating; with reading the game client off and none known, one reason line in its place -->
                 <StackPanel Orientation="Horizontal" Visibility="{Binding SessionOffReason, Converter={StaticResource Vis}, ConverterParameter=!}">
-                    <TextBlock Text="{i:Loc Overlay.Session.Mmr}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
-                               Margin="12,0,6,0" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding SessionRating}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold" Foreground="{StaticResource Text}"
+                    <TextBlock Text="{Binding SessionNow}" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TierPlateText}"
                                Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding SessionDelta}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"
-                               Foreground="{Binding SessionDeltaValue, Converter={StaticResource SignBrush}}"
+                    <TextBlock Text="{Binding SessionDelta}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold" Margin="8,0,0,0"
+                               VerticalAlignment="Center" Foreground="{Binding SessionDeltaValue, Converter={StaticResource SignBrush}}"
                                Visibility="{Binding SessionDelta, Converter={StaticResource Vis}}" />
                 </StackPanel>
-                <TextBlock Text="{Binding SessionOffReason}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Margin="12,0,0,0"
+                <TextBlock Text="{Binding SessionOffReason}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource TierPlateText}"
                            VerticalAlignment="Center" Visibility="{Binding SessionOffReason, Converter={StaticResource Vis}}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding SessionPlaces, Converter={StaticResource Vis}}">
-                <TextBlock Text="{i:Loc Overlay.Session.Places}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" Margin="0,0,8,0"
-                           VerticalAlignment="Center" />
-                <ItemsControl ItemsSource="{Binding SessionPlaces}" VerticalAlignment="Center" ItemsPanel="{StaticResource HRow}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type o:PlaceChip}">
-                            <Border x:Name="Chip" Width="19" Height="19" CornerRadius="{StaticResource RadiusSmall}" Margin="0,0,3,0" Background="{StaticResource NegativeSoft}">
-                                <TextBlock x:Name="Num" Text="{Binding Place}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Negative}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding Top}" Value="True">
-                                    <Setter TargetName="Chip" Property="Background" Value="{StaticResource PositiveSoft}" />
-                                    <Setter TargetName="Num" Property="Foreground" Value="{StaticResource Positive}" />
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </StackPanel>
-    </Border>
+            </Grid>
+        </Border>
+        <Grid Width="52" Height="52" HorizontalAlignment="Left">
+            <Ellipse Fill="{StaticResource TierPlate}" />
+            <TextBlock Text="&#xF012A;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeHeadline}" Foreground="{StaticResource TierPlateText}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Ellipse Margin="3" Stroke="{StaticResource Muted}" StrokeThickness="2" />
+        </Grid>
+    </Grid>
 </UserControl>

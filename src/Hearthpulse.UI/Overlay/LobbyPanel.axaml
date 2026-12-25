@@ -38,7 +38,7 @@
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Panel>
                 </Border>
-                <TextBlock Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeBody}" FontWeight="SemiBold"
+                <TextBlock Name="Health" Grid.Column="4" Text="{Binding Health}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold"
                            HorizontalAlignment="Right" VerticalAlignment="Center" />
                 <TextBlock Name="Out" Grid.Column="4" Text="{i:Loc Overlay.Lobby.Out}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
                            HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -93,9 +93,9 @@
         </Style>
     </UserControl.Styles>
 
-    <Border Classes="overlayCard" Width="410">
+    <Border Classes="overlayCard sheet" Width="414">
         <StackPanel>
-            <Border Classes="overlayHeader">
+            <Border Classes="overlayHeader sheetHeader">
                 <DockPanel>
                     <TextBlock Text="&#xF126F;" Classes="icon headerIcon" />
                     <TextBlock Text="{i:Loc Overlay.Lobby.Title}" Classes="headerTitle" />

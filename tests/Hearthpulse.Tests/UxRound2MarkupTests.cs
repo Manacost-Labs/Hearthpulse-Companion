@@ -102,19 +102,20 @@ public sealed class UxRound2MarkupTests
     [Theory]
     [InlineData("src/Hearthpulse.App/Overlay/ArenaDraftPanel.xaml", "Visibility")]
     [InlineData("src/Hearthpulse.UI/Overlay/ArenaDraftPanel.axaml", "IsVisible")]
-    public void Arena_draft_says_why_numbers_are_missing_right_under_its_header(string file, string visibility)
+    public void Arena_draft_says_why_numbers_are_missing_right_under_its_token(string file, string visibility)
     {
         var elements = Markup(file).Descendants().ToList();
-        var header = elements.First(e => IsHeader(e));
-        // The body follows the header: the reason for the dashes is its first line, above the class plate and the lists.
-        var body = header.ElementsAfterSelf().First();
-        var note = body.Elements().First(e => !e.Name.LocalName.Contains('.', StringComparison.Ordinal));
+        // The token, then the reason for the dashes on a plate of its own: in sight with the details closed.
+        var token = elements.Single(e => NameOf(e) == "ArenaToken");
+        var host = token.Parent!.Name.LocalName == "LayoutTransformControl" ? token.Parent : token;
+        var plate = host.ElementsAfterSelf().First();
+        var note = plate.Elements().Single();
         Assert.Equal("TextBlock", note.Name.LocalName);
         Assert.Equal("{Binding ArenaNoData}", (string?)note.Attribute("Text"));
         Assert.Equal("ArenaNoDataNote", NameOf(note));
         Assert.Single(elements, e => (string?)e.Attribute("Text") == "{Binding ArenaNoData}");
         // Hidden while the numbers are there, as before.
-        Assert.StartsWith("{Binding ArenaNoData", (string?)note.Attribute(visibility), StringComparison.Ordinal);
+        Assert.StartsWith("{Binding ArenaNoData", (string?)plate.Attribute(visibility), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -210,7 +211,7 @@ public sealed class UxRound2MarkupTests
 
         var wpf = Panels(WpfOverlay);
         var ava = Panels(AvaOverlay);
-        Assert.Equal(32, wpf.Count);
+        Assert.Equal(34, wpf.Count);
         Assert.Equal(wpf.Order(), ava.Order());
     }
 
@@ -219,7 +220,7 @@ public sealed class UxRound2MarkupTests
     /// Battlegrounds lobby panel, whose title is its fold button over title bands as HSReplay draws it).
     /// </summary>
     private static readonly string[] ListPanels =
-        ["deck", "opponent", "opponent-archetype", "secrets", "ladder-session", "card-pool", "arena-draft", "lobby"];
+        ["deck", "opponent", "secrets", "card-pool", "lobby"];
 
     /// <summary>
     /// List panels whose columns carry their own headings under the band instead of a muted line in it, with the headings'
@@ -261,7 +262,7 @@ public sealed class UxRound2MarkupTests
                 }
 
                 var card = content.DescendantsAndSelf().First(e => e.Name.LocalName == "Border"
-                    && ((string?)e.Attribute("Style") is "{StaticResource OverlayCard}" or "{StaticResource OverlayCardSolid}" or "{StaticResource CardListPlate}" || Classes(e).Contains("overlayCard")));
+                    && ((string?)e.Attribute("Style") is "{StaticResource OverlayCard}" or "{StaticResource OverlayCardSolid}" or "{StaticResource CardListPlate}" or "{StaticResource OverlaySheet}" || Classes(e).Contains("overlayCard")));
                 var header = card.Descendants().First(e => e.Name.LocalName == "Border");
                 Assert.True(IsHeader(header), $"{overlay} {id}: the first border in the card is not the header band");
 
@@ -363,25 +364,32 @@ public sealed class UxRound2MarkupTests
     }
 
     /// <summary>
-    /// The archetype's name is the panel's main text: the chance stands in the "likely archetype" line above it, as a
-    /// header note in the accent colour, and leaves the name row to the tier badge and the name.
+    /// The panels that are a token: one number in sight, a click opens the details under it (closed until asked for), the same
+    /// in both UIs. The archetype is named in the token's tooltip and over its details.
     /// </summary>
     [Theory]
-    [InlineData("src/Hearthpulse.App/Overlay/OpponentArchetypePanel.xaml")]
-    [InlineData("src/Hearthpulse.UI/Overlay/OpponentArchetypePanel.axaml")]
-    public void Archetype_chance_sits_in_the_label_row_and_leaves_the_name_its_width(string file)
+    [InlineData("OpponentArchetypePanel", "ArchetypeToken", "opponent-archetype", "ArchetypeOpen", "ArchetypeChance")]
+    [InlineData("GraveyardPanel", "GraveyardToken", "graveyard", "GraveyardOpen", "GraveyardLocalCount")]
+    [InlineData("ArenaDraftPanel", "ArenaToken", "arena-draft", "ArenaOpen", "ArenaNumber")]
+    public void Token_panels_show_a_number_and_open_their_details(string panel, string token, string id, string open, string number)
     {
-        var texts = Markup(file).Descendants().Where(e => e.Name.LocalName == "TextBlock").ToList();
-        var chance = texts.Single(e => (string?)e.Attribute("Text") == "{Binding ArchetypeChance}");
-        var label = texts.Single(e => (string?)e.Attribute("Text") == "{i:Loc Widgets.Archetype.Title}");
-        var name = texts.Single(e => (string?)e.Attribute("Text") == "{Binding ArchetypeName}");
-        Assert.Same(label.Parent, chance.Parent);
-        Assert.NotSame(name.Parent, chance.Parent);
-        Assert.True((string?)chance.Attribute("Style") == "{StaticResource OverlayHeaderNote}" || Classes(chance).Contains("headerNote"));
-        Assert.Null(chance.Attribute("FontSize"));
-        Assert.Equal("{StaticResource Accent}", (string?)chance.Attribute("Foreground"));
-        // Still hovered for how many cards the guess rests on.
-        Assert.Contains(chance.Attributes(), a => a.Value == "{Binding ArchetypeNote}");
+        foreach (var file in new[] { $"src/Hearthpulse.App/Overlay/{panel}.xaml", $"src/Hearthpulse.UI/Overlay/{panel}.axaml" })
+        {
+            var elements = Markup(file).Descendants().ToList();
+            var button = elements.Single(e => NameOf(e) == token);
+            Assert.Equal("{Binding ToggleDetails}", (string?)button.Attribute("Command"));
+            Assert.Equal(id, (string?)button.Attribute("CommandParameter"));
+            Assert.Single(button.Descendants(), e => (string?)e.Attribute("Text") == "{Binding " + number + "}");
+            var details = elements.Single(e => NameOf(e) == "Details");
+            Assert.StartsWith("{Binding " + open, (string?)details.Attribute("Visibility") ?? (string?)details.Attribute("IsVisible"), StringComparison.Ordinal);
+            Assert.True((string?)details.Attribute("Style") == "{StaticResource OverlaySheet}" || Classes(details).Contains("sheet"), file);
+            if (panel == "OpponentArchetypePanel")
+            {
+                Assert.Contains(button.Descendants(), e => (string?)e.Attribute("Text") == "{Binding ArchetypeName}");
+                Assert.Contains(button.Descendants(), e => (string?)e.Attribute("Text") == "{Binding ArchetypeNote}");
+                Assert.Single(details.Descendants(), e => (string?)e.Attribute("Text") == "{Binding ArchetypeName}");
+            }
+        }
     }
 
     /// <summary>The card pool browser stands below the top bar; its card ends above the screen's bottom edge, 16 clear.</summary>
@@ -440,7 +448,7 @@ public sealed class UxRound2MarkupTests
 
     private static bool IsHeader(XElement element) =>
         element.Name.LocalName == "Border"
-        && ((string?)element.Attribute("Style") == "{StaticResource OverlayHeader}" || ((string?)element.Attribute("Classes"))?.Split(' ').Contains("overlayHeader") == true);
+        && ((string?)element.Attribute("Style") is "{StaticResource OverlayHeader}" or "{StaticResource SheetHeader}" || ((string?)element.Attribute("Classes"))?.Split(' ').Contains("overlayHeader") == true);
 
     private static XElement Markup(string file) => XDocument.Load(Path.Combine(RepoFiles.Root, file)).Root!;
 

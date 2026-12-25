@@ -15,13 +15,21 @@ namespace Hearthpulse.UI.Overlay;
 public sealed partial class OverlayViewModel
 {
     private string _poolEmptyText = string.Empty;
+    private string _poolWaitText = string.Empty;
     private bool _hubTimewarpShown;
 
     /// <summary>"No minions of the chosen tribes on the chosen tiers" when the filter leaves no group; empty otherwise.</summary>
     public string PoolEmptyText { get => _poolEmptyText; private set => Set(ref _poolEmptyText, value); }
 
-    /// <summary>After the tiers on show changed: the hint follows.</summary>
-    private void RefreshPool() => HubTierHint = SelectedTiers.Count == 0 ? Loc.T("Overlay.BgHub.PickTier") : string.Empty;
+    /// <summary><see cref="LobbyWaitText"/> over the Library while the lobby's tribes are not known: it lists every tribe of the pool; empty otherwise.</summary>
+    public string PoolWaitText { get => _poolWaitText; private set => Set(ref _poolWaitText, value); }
+
+    /// <summary>After the tiers on show or the lobby changed: the notes over the list follow.</summary>
+    private void RefreshPool()
+    {
+        HubTierHint = SelectedTiers.Count == 0 ? Loc.T("Overlay.BgHub.PickTier") : string.Empty;
+        PoolWaitText = _bg is { Races.Count: > 0 } ? string.Empty : LobbyWaitText;
+    }
 
     /// <summary>
     /// Every snapshot: a new game (or none) clears the pool; then the hub, the lobby panel and the Timewarped cards, whose

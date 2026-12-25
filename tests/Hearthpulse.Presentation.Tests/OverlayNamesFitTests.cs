@@ -12,31 +12,18 @@ namespace Hearthpulse.Presentation.Tests;
 /// <summary>
 /// Text of the WPF overlay that was cut mid-word: every counter name (Constructed and Battlegrounds, Russian and
 /// English) fits its row in two lines, and a trinket badge's "update delayed" line wraps whole words at the badge's
-/// width instead of losing its end. Laid out with the real templates of <c>OverlayPanels.xaml</c>.
+/// width instead of losing its end. Laid out with the real templates of <c>CounterTokens.xaml</c>.
 /// </summary>
 public sealed class OverlayNamesFitTests
 {
-    /// <summary>Inside the counters card: its width (232) less its margin (9 + 9).</summary>
-    private const double CountersInner = 214;
-
     [Fact]
-    public void Every_counter_name_fits_its_row_in_two_lines_in_both_languages() => WpfThread.RunThemed(() =>
+    public void Every_counter_name_fits_its_token_in_two_lines_in_both_languages() => WpfThread.RunThemed(() =>
     {
-        var panels = Panels();
-        var row = Laid(panels, "CounterTemplate", Chip("Способности К'Туна"), CountersInner);
-        var title = Single(row, "Способности К'Туна");
+        // A name stands on its token where the art does not tell it apart; one too long for a line takes two, no ellipsis.
+        var chip = Laid(new Hearthpulse.App.Overlay.CounterTokens(), "CounterTokenTemplate", Chip("Погибло ваших Вечных рыцарей"), 400);
+        var title = Single(chip, "Погибло ваших Вечных рыцарей");
         Assert.Equal(TextWrapping.Wrap, title.TextWrapping);
-        Assert.Equal("Способности К'Туна", AutomationName(row));
-
-        // As laid out, a name too long for one line takes two, not one with an ellipsis.
-        var twoLines = Laid(panels, "CounterTemplate", Chip("Погибло ваших существ"), CountersInner);
-        var wrapped = Single(twoLines, "Погибло ваших существ");
-        Assert.True(wrapped.ActualHeight >= 2 * wrapped.LineHeight, $"\"{wrapped.Text}\" is {wrapped.ActualHeight:0.##} high at {wrapped.ActualWidth:0.##}, desired {wrapped.DesiredSize}");
-
-        var chip = Laid(panels, "BgCounterTemplate", Chip("Погибло ваших Вечных рыцарей"), 400);
-        var bgTitle = Single(chip, "Погибло ваших Вечных рыцарей");
-        Assert.Equal(TextWrapping.Wrap, bgTitle.TextWrapping);
-        Assert.True(bgTitle.ActualHeight >= 2 * bgTitle.LineHeight, $"\"{bgTitle.Text}\" is {bgTitle.ActualHeight:0.##} high at {bgTitle.ActualWidth:0.##}");
+        Assert.True(title.ActualHeight >= 2 * title.LineHeight, $"\"{title.Text}\" is {title.ActualHeight:0.##} high at {title.ActualWidth:0.##}");
 
         try
         {
@@ -50,7 +37,7 @@ public sealed class OverlayNamesFitTests
 
                 foreach (var name in BattlegroundsCounters.All.Select(c => c.Title))
                 {
-                    AssertFits(bgTitle, name, lines: 2, $"{language} Battlegrounds counter");
+                    AssertFits(title, name, lines: 2, $"{language} Battlegrounds counter");
                 }
             }
         }
@@ -61,8 +48,6 @@ public sealed class OverlayNamesFitTests
     });
 
     private static WpfChip Chip(string title) => new("id", title, "3", 0, false, null, string.Empty, false, []);
-
-    private static ResourceDictionary Panels() => new() { Source = new Uri("/Hearthpulse;component/Overlay/OverlayPanels.xaml", UriKind.Relative) };
 
     /// <summary>
     /// <paramref name="text"/> set in <paramref name="block"/>'s font at its laid-out width: no word wider than the
@@ -92,11 +77,11 @@ public sealed class OverlayNamesFitTests
         System.Windows.Automation.AutomationProperties.GetName(Assert.IsType<Border>(VisualTreeHelper.GetChild(row, 0)));
 
     /// <summary>A template of the overlay's panels laid out with <paramref name="item"/> at <paramref name="width"/>.</summary>
-    private static ContentPresenter Laid(ResourceDictionary panels, string template, object item, double width)
+    private static ContentPresenter Laid(FrameworkElement owner, string template, object item, double width)
     {
         // Laid out as the overlay window lays it out (OverlayWindow.xaml): Ideal text formatting, rounded layout.
-        var host = new ContentControl { Resources = panels, Width = width, UseLayoutRounding = true };
-        var presenter = new ContentPresenter { Content = item, ContentTemplate = (DataTemplate)panels[template], HorizontalAlignment = HorizontalAlignment.Stretch };
+        var host = new ContentControl { Width = width, UseLayoutRounding = true };
+        var presenter = new ContentPresenter { Content = item, ContentTemplate = (DataTemplate)owner.FindResource(template), HorizontalAlignment = HorizontalAlignment.Stretch };
         host.Content = presenter;
         host.Measure(new Size(width, 600));
         host.Arrange(new Rect(0, 0, width, 600));

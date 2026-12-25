@@ -147,7 +147,7 @@ public sealed class OverlayDeclutterTests : IDisposable
 
         var reason = Assert.Single(elements, e => e.Name.LocalName == "TextBlock" && (string?)e.Attribute("Text") == "{Binding SessionOffReason}");
         Assert.StartsWith("{Binding SessionOffReason", (string?)reason.Attribute(visibility), StringComparison.Ordinal);
-        var rating = Assert.Single(elements, e => e.Name.LocalName == "TextBlock" && (string?)e.Attribute("Text") == "{Binding SessionRating}");
+        var rating = Assert.Single(elements, e => e.Name.LocalName == "TextBlock" && (string?)e.Attribute("Text") == "{Binding SessionNow}");
         var group = rating.Parent!;
         Assert.Equal("StackPanel", group.Name.LocalName);
         Assert.Contains("SessionOffReason", (string?)group.Attribute(visibility), StringComparison.Ordinal);

@@ -41,6 +41,33 @@ public static class PanelLayout
     /// </summary>
     public static double DefaultMarginDivisor(bool gameAnchored, double overlayScale) => gameAnchored && overlayScale > 0 ? overlayScale : 1;
 
+    /// <summary>The nearest a panel in the corner of the table comes to the screen's edge, in units of a 1080 high screen.</summary>
+    public const double CornerEdge = 8;
+
+    /// <summary>
+    /// The left edge of a panel in the table's bottom left corner (the counters): <paramref name="margin"/>, given for a
+    /// 16:9 screen, moves with the table on other shapes, and twice as fast toward the screen's edge where the field left
+    /// of the table runs out, so on 4:3 the panel stands at the edge, clear of the hand. In surface units: the surface
+    /// is 1080 high over the player's overlay scale, and the spot holds on the screen at any scale.
+    /// </summary>
+    public static double CornerLeft(double margin, double surfaceWidth, double overlayScale)
+    {
+        var scale = overlayScale > 0 ? overlayScale : 1;
+        var field = ((surfaceWidth * scale) - 1440) / 2;
+        return Math.Max(CornerEdge, Math.Min(margin - 240 + field, CornerEdge + (2 * field))) / scale;
+    }
+
+    /// <summary>
+    /// The left edge of a panel at a spot of the table (the turn at its top left corner): <paramref name="margin"/>, given
+    /// for a 16:9 screen, moves with the table, which the game keeps in the middle. In surface units, as
+    /// <see cref="CornerLeft"/>.
+    /// </summary>
+    public static double TableLeft(double margin, double surfaceWidth, double overlayScale)
+    {
+        var scale = overlayScale > 0 ? overlayScale : 1;
+        return Math.Max(CornerEdge, margin - 960 + (surfaceWidth * scale / 2)) / scale;
+    }
+
     /// <summary>
     /// The saved spot pulled back inside the surface for a panel of <paramref name="width"/> x <paramref name="height"/>
     /// on screen (its content grew past an edge, or the surface got smaller).
@@ -115,7 +142,7 @@ public static class PanelLayout
         return (x, y, below, right);
     }
 
-    /// <summary>Space a fitted panel keeps from the screen's edge and from the panel it stays below.</summary>
+    /// <summary>Space a fitted panel keeps from the screen's edge and from the panel it keeps clear of.</summary>
     public const double FitGap = 12;
 
     /// <summary>A fitted panel never gets less room than this, however crowded its column: a few rows stay readable.</summary>
@@ -123,35 +150,34 @@ public static class PanelLayout
 
     /// <summary>
     /// The height a panel that fits the screen may take, on screen (its scale included). A panel at its default spot at
-    /// the bottom (<paramref name="growsUp"/>: the counters) grows upward and stops under the panel above it in its column
-    /// (<paramref name="above"/>, when that one is shown and overlaps it across); one at a top spot runs down to the
-    /// screen's bottom edge. A panel the player placed is only held to the whole screen's height: it is moved up
+    /// the bottom (<paramref name="growsUp"/>: the counters) grows upward to the screen's top; one at a top spot runs down
+    /// to the screen's bottom edge, or to the panel under it in its column (<paramref name="below"/>: the counters under
+    /// the opponent's list, when they are shown and overlap it across). A panel the player placed is only held to the whole screen's height: it is moved up
     /// rather than shortened (<see cref="KeepInside"/>). Long lists inside scroll instead of running off the screen.
     /// </summary>
     /// <param name="top">The panel's top on the surface.</param>
     /// <param name="height">Its height on screen now.</param>
-    /// <param name="above">Left, right and bottom edge of the panel this one stays below, or null.</param>
+    /// <param name="below">Left, right and top edge of the panel this one ends above, or null.</param>
     public static double Room(double top, double height, double left, double width, double surfaceHeight, bool placed, bool growsUp,
-        (double Left, double Right, double Bottom)? above)
+        (double Left, double Right, double Top)? below)
     {
         if (placed)
         {
             return Math.Max(FitFloor, surfaceHeight - (2 * FitGap));
         }
 
-        if (!growsUp)
+        if (growsUp)
         {
-            return Math.Max(FitFloor, surfaceHeight - FitGap - top);
+            return Math.Max(FitFloor, top + height - FitGap);
         }
 
-        var bottom = top + height;
-        var ceiling = FitGap;
-        if (above is { } a && a.Left < left + width && a.Right > left && a.Bottom < bottom)
+        var floor = surfaceHeight;
+        if (below is { } b && b.Left < left + width && b.Right > left && b.Top > top)
         {
-            ceiling = Math.Max(ceiling, a.Bottom + FitGap);
+            floor = Math.Min(floor, b.Top);
         }
 
-        return Math.Max(FitFloor, bottom - ceiling);
+        return Math.Max(FitFloor, floor - FitGap - top);
     }
 
     /// <summary>The placement saved for a panel whose top-left corner is at (<paramref name="x"/>, <paramref name="y"/>).</summary>

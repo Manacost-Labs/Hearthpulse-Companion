@@ -47,7 +47,7 @@ public sealed partial class LobbyPopupTests
         }
 
         var tokens = Lay();
-        Assert.Equal(672, panel.ActualWidth, 6);
+        Assert.Equal(674, panel.ActualWidth, 6);
         Assert.Equal(7, tokens.Count);
         Assert.All(tokens, t => Assert.Equal((88.0, 120.0), (t.ActualWidth, t.ActualHeight)));
         T Part<T>(System.Windows.FrameworkElement token, string name) where T : System.Windows.FrameworkElement => Descendants<T>(token).Single(e => e.Name == name);
@@ -110,7 +110,7 @@ public sealed partial class LobbyPopupTests
         tokens = Lay();
         Assert.Equal(built.Take(5), tokens);
         // Five tokens: the card hugs them (no empty plate round a short board), the header keeps its width.
-        Assert.InRange(panel.ActualWidth, 360, 672 - (2 * 90) + 0.5);
+        Assert.InRange(panel.ActualWidth, 362, 674 - (2 * 90) + 0.5);
         Assert.Equal([["PoisonVial"], ["VenomVial"], ["PoisonVial"], ["StealthMist"], ["TauntShield", "GoldenFrame", "ShieldBubble", "RebornRing"]], tokens.Select(Effects));
 
         // Late game, every effect on every token, stats to int.MaxValue: the portrait and the drawing keep their place in the

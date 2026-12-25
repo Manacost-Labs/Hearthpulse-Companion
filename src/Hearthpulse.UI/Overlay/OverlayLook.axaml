@@ -113,6 +113,67 @@
         <Setter Property="Padding" Value="4,0,0,0" />
     </Style>
 
+    <!-- A token: a round disc with a glyph (Tag) and what it counts on a dark capsule (the content), as the counters'. The ring
+         tells the state: BorderBrush. Its host scales it with MedalZoom, so a large overlay does not lay it over the board -->
+    <Style Selector=":is(ContentControl).token">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="BorderBrush" Value="{StaticResource Muted}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ContentControl">
+                <Panel Background="Transparent">
+                    <Border Height="36" Margin="32,0,0,0" Padding="26,0,14,0" CornerRadius="0,18,18,0" Background="{StaticResource TierPlate}" VerticalAlignment="Center">
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+                    </Border>
+                    <Panel Width="52" Height="52" HorizontalAlignment="Left">
+                        <Ellipse Fill="{StaticResource TierPlate}" />
+                        <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource IconFont}" FontSize="{StaticResource FontSizeHeadline}" Foreground="{StaticResource TierPlateText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                        <Ellipse Margin="3" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2" />
+                    </Panel>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <!-- The token that opens its details: a button (OverlayViewModel.ToggleDetails), ringed with the accent while they are open -->
+    <Style Selector="Button.token">
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.token:pointerover">
+        <Setter Property="BorderBrush" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="Button.token.open">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+    </Style>
+    <Style Selector="TextBlock.tokenNumber">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontFeatures" Value="tnum" />
+        <Setter Property="Foreground" Value="{StaticResource TierPlateText}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- The smaller number beside it: a change, the other side's count -->
+    <Style Selector="TextBlock.tokenNumber.note">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+    </Style>
+
+    <!-- A panel that opens from a token or a button, and the few that stay whole (lobby, card pool): the round dark edge of the
+         tokens round the dense fill. Its header has no bar of its own.
+         Details at a click lie over other panels, so they fill themselves with Surface: nothing reads through -->
+    <Style Selector="Border.overlayCard.sheet">
+        <Setter Property="Background" Value="{DynamicResource OverlayPanelSolid}" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="BorderBrush" Value="{StaticResource TierPlate}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.overlayHeader.sheetHeader">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="14,10,12,8" />
+    </Style>
+
     <!-- Rarity bar on the left end of a card row (Graphite, after HSReplay): KeyBrush with "edge" gives the rarity colour
          at 85 % alpha (a card without a rarity gets the faint line colour) -->
     <Style Selector="Border.rarityEdge">
@@ -122,7 +183,7 @@
 
     <!-- Copy count on a flat dark chip at the right end of a card row (light text, never accent over art) -->
     <Style Selector="Border.countBadge">
-        <Setter Property="Background" Value="{StaticResource Surface3}" />
+        <Setter Property="Background" Value="{StaticResource TierPlate}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="MinWidth" Value="20" />
         <Setter Property="Height" Value="18" />

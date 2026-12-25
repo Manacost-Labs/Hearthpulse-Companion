@@ -235,7 +235,7 @@ public sealed class CardRow : Control
         var part = new Rect(art.Size.Width * (1 - share) / 2, art.Size.Height * (1 - tall) / 2, art.Size.Width * share, art.Size.Height * tall);
         if (bare)
         {
-            using (dc.PushOpacity(row.Gone ? 0.5 : 1))
+            using (dc.PushOpacity(row.Gone ? 0.5 : row.Guess ? CardRowLayout.GuessArt : 1))
             using (dc.PushOpacityMask(ArtMask, box))
             {
                 dc.DrawImage(art, part, box);
@@ -244,7 +244,7 @@ public sealed class CardRow : Control
             return;
         }
 
-        using (dc.PushOpacity(row.Gone ? 0.22 : 1))
+        using (dc.PushOpacity(row.Gone ? 0.22 : row.Guess ? CardRowLayout.GuessArt : 1))
         {
             dc.DrawImage(art, part, box);
         }

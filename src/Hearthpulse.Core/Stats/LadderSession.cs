@@ -134,6 +134,15 @@ public sealed record LadderSessionLine(
     string Streak,
     int StreakValue) : IImmutableView
 {
+    /// <summary>The Wild format's line: its token has a sign of its own.</summary>
+    public bool Wild { get; init; }
+
+    /// <summary>"From 19:30": when the session began.</summary>
+    public string Since { get; init; } = string.Empty;
+
+    /// <summary>"Standard: 7–3, Diamond 5 → Diamond 2", for the token's name.</summary>
+    public string Spoken => $"{Format}: {Record}, {Ranks}";
+
     public static IReadOnlyList<LadderSessionLine> Of(LadderSessions sessions) =>
         new[] { sessions.Standard, sessions.Wild }.OfType<LadderSessionView>().Select(From).ToList();
 
@@ -164,6 +173,10 @@ public sealed record LadderSessionLine(
             Localization.Loc.F("Widgets.Ladder.Record", view.Record.Wins, view.Record.Losses),
             view.Record.WinRate is { } rate ? rate.ToString("P0", System.Globalization.CultureInfo.CurrentCulture) : "—",
             streak,
-            Math.Abs(view.Streak) >= 2 ? Math.Sign(view.Streak) : 0);
+            Math.Abs(view.Streak) >= 2 ? Math.Sign(view.Streak) : 0)
+        {
+            Wild = view.Format == LadderSession.Wild,
+            Since = Localization.Loc.F("Widgets.Ladder.Since", view.Since),
+        };
     }
 }

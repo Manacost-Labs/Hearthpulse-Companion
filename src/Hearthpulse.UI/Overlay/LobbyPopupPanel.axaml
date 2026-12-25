@@ -42,7 +42,7 @@
         </Style>
         <Style Selector="TextBlock.number">
             <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
-            <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{StaticResource Text}" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -78,7 +78,7 @@
     <!-- The card hugs its content: seven tokens make it 672 wide, fewer make it narrower down to the header's width, so no
          empty plate sits round a short board. DataContext: LobbyContent, the last popup shown, kept while the panel is hidden
          so the tree is built once and each hover only rebinds it -->
-    <Border Classes="overlayCard solid" MinWidth="360" MaxWidth="672" Padding="12">
+    <Border Classes="overlayCard sheet" MinWidth="362" MaxWidth="674" Padding="12">
         <StackPanel DataContext="{Binding LobbyContent}" x:DataType="o:LobbyPopup">
             <!-- Header: the portrait with the place on its corner beside one column: hero and "Next opponent" or "Out · place 7";
                  health, armor, tavern tier; the last fight and its dots; the board's age and main tribe. Out: a skull over the
@@ -91,7 +91,7 @@
                     <TextBlock Name="Skull" Classes="icon" Text="&#xF068C;" FontSize="28" Foreground="{StaticResource Text}" HorizontalAlignment="Center"
                                VerticalAlignment="Center" IsVisible="{Binding Dead}" />
                     <Border Name="Place" Classes.first="{Binding FirstPlace}" Width="22" Height="22" CornerRadius="11" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                            Margin="0,0,-4,-4" Background="{DynamicResource OverlayBadgeShade}" BorderThickness="1.5" IsVisible="{Binding HasPlace}">
+                            Margin="0,0,-4,-4" Background="{StaticResource TierPlate}" BorderThickness="1.5" IsVisible="{Binding HasPlace}">
                         <TextBlock Classes="num" Text="{Binding Place}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
                                    Foreground="{StaticResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>

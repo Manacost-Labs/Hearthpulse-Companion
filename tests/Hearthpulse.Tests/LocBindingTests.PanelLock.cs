@@ -55,44 +55,44 @@ public sealed partial class LocBindingTests
             window.Show();
             view.Fit(1920, 1080);
             var panels = view.GetLogicalDescendants().OfType<MovablePanel>().ToDictionary(p => p.Id);
-            var timer = panels["turn-timer"];
+            var toast = panels["toast"];
             var choice = panels["choice-row"];
-            timer.Shown = true;
+            toast.Shown = true;
             choice.Shown = true;
             // A Discover row holds the offered cards; empty here, so it is given their height.
             choice.MinHeight = 120;
             // Low on the left, clear of the Discover row and with room above for the tag.
-            timer.Apply(new PanelPlacement { X = 0.05, Y = 0.6, Scale = 1 }, new Size(1920, 1080));
+            toast.Apply(new PanelPlacement { X = 0.05, Y = 0.6, Scale = 1 }, new Size(1920, 1080));
             Settle();
-            var button = Part<Button>(timer, "PART_Lock");
+            var button = Part<Button>(toast, "PART_Lock");
             // The shield takes a drag over the panel's gaps at the overlay's lowest opacity (0.3, the clamp in Fit):
             // its alpha times that stays at least 1 of 255, or the window's pixels would hand the press to the game.
-            var shield = (Avalonia.Media.ISolidColorBrush)Part<Border>(timer, "Shield").Background!;
+            var shield = (Avalonia.Media.ISolidColorBrush)Part<Border>(toast, "Shield").Background!;
             Assert.True(shield.Color.A * 0.3 >= 1, shield.Color.ToString());
 
             // Locked: passing over the panel or resting on it changes nothing, and the panel lets clicks through (O-16).
-            Assert.False(view.UpdateDragArm(Inside(timer), controlDown: false));
+            Assert.False(view.UpdateDragArm(Inside(toast), controlDown: false));
             Settle();
             Assert.False(button.IsEffectivelyVisible);
-            Assert.False(view.UpdateDragArm(Inside(timer), controlDown: false));
+            Assert.False(view.UpdateDragArm(Inside(toast), controlDown: false));
             Settle();
-            Assert.False(timer.OffersLock);
+            Assert.False(toast.OffersLock);
             Assert.False(button.IsEffectivelyVisible);
-            Assert.False(view.IsInteractiveAt(Inside(timer)));
+            Assert.False(view.IsInteractiveAt(Inside(toast)));
 
             // Ctrl arms it, and its tag offers the unlock button.
-            Assert.True(view.UpdateDragArm(Inside(timer), controlDown: true));
+            Assert.True(view.UpdateDragArm(Inside(toast), controlDown: true));
             Settle();
-            Assert.True(timer.OffersLock);
-            Assert.True(timer.IsDragArmed);
+            Assert.True(toast.OffersLock);
+            Assert.True(toast.IsDragArmed);
             Assert.True(button.IsEffectivelyVisible);
-            Assert.True(Part<TextBlock>(timer, "UnlockLabel").IsEffectivelyVisible);
-            Assert.Equal("Unlock panels", Part<TextBlock>(timer, "UnlockLabel").Text);
+            Assert.True(Part<TextBlock>(toast, "UnlockLabel").IsEffectivelyVisible);
+            Assert.Equal("Unlock panels", Part<TextBlock>(toast, "UnlockLabel").Text);
             var lockSpot = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), view)!.Value;
             var lockCorner = Corner(button);
             Assert.True(view.IsInteractiveAt(lockSpot));
             Assert.True(view.UpdateDragArm(lockSpot, controlDown: true));
-            Assert.True(timer.OffersLock);
+            Assert.True(toast.OffersLock);
 
             // A real click on it: every panel unlocks and the setting is saved.
             window.MouseDown(button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value, MouseButton.Left);
@@ -100,24 +100,24 @@ public sealed partial class LocBindingTests
             Assert.True(model.PanelsUnlocked);
             Assert.True(view.Settings.OverlayPanelsUnlocked);
             Assert.Equal((1, 1), (lockChanges, layoutChanges));
-            Assert.False(timer.IsDragging);
+            Assert.False(toast.IsDragging);
             Assert.False(view.UpdateDragArm(null, controlDown: false));
             Settle();
             // A frame on every free panel, none on the Discover row over the game's cards.
-            Assert.True(Part<Rectangle>(timer, "Frame").IsVisible);
+            Assert.True(Part<Rectangle>(toast, "Frame").IsVisible);
             Assert.False(Part<Rectangle>(choice, "Frame").IsVisible);
 
             // Unlocked, the pointer alone arms the panel: it takes the mouse and its tag says how to lock again.
-            Assert.True(view.UpdateDragArm(Inside(timer), controlDown: false));
+            Assert.True(view.UpdateDragArm(Inside(toast), controlDown: false));
             Settle();
-            Assert.True(timer.IsDragArmed);
-            Assert.True(view.IsInteractiveAt(Inside(timer)));
-            Assert.True(Part<Border>(timer, "PART_Grip").IsVisible);
-            Assert.True(Part<Border>(timer, "Tag").IsEffectivelyVisible);
+            Assert.True(toast.IsDragArmed);
+            Assert.True(view.IsInteractiveAt(Inside(toast)));
+            Assert.True(Part<Border>(toast, "PART_Grip").IsVisible);
+            Assert.True(Part<Border>(toast, "Tag").IsEffectivelyVisible);
             Assert.True(button.IsEffectivelyVisible);
-            Assert.True(Part<TextBlock>(timer, "LockLabel").IsEffectivelyVisible);
-            Assert.False(Part<TextBlock>(timer, "UnlockLabel").IsEffectivelyVisible);
-            Assert.Equal("Lock panels", Part<TextBlock>(timer, "LockLabel").Text);
+            Assert.True(Part<TextBlock>(toast, "LockLabel").IsEffectivelyVisible);
+            Assert.False(Part<TextBlock>(toast, "UnlockLabel").IsEffectivelyVisible);
+            Assert.Equal("Lock panels", Part<TextBlock>(toast, "LockLabel").Text);
             // The button stays where it was pressed: the tag and tools appear beside it, so a second click is not a drag.
             var moved = Corner(button) - lockCorner;
             Assert.True(Math.Abs(moved.X) < 0.5 && Math.Abs(moved.Y) < 0.5, moved.ToString());
@@ -131,31 +131,31 @@ public sealed partial class LocBindingTests
             // Directly as well: the empty row may have nothing at that point for the hit test to find.
             Assert.False(OverlayHit.GetInteractive(choice));
             Assert.False(view.IsInteractiveAt(Inside(choice)));
-            Assert.False(timer.IsDragArmed);
+            Assert.False(toast.IsDragArmed);
             Assert.True(view.UpdateDragArm(Inside(choice), controlDown: true));
             Assert.True(choice.IsDragArmed);
             Assert.False(choice.OffersLock);
 
             // Locked again from the tag's button: no frames, the panel lets clicks through.
-            Assert.True(view.UpdateDragArm(Inside(timer), controlDown: false));
+            Assert.True(view.UpdateDragArm(Inside(toast), controlDown: false));
             Settle();
             window.MouseDown(button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value, MouseButton.Left);
             window.MouseUp(button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value, MouseButton.Left);
-            Assert.False(timer.IsDragging);
+            Assert.False(toast.IsDragging);
             Assert.False(model.PanelsUnlocked);
             Assert.False(view.Settings.OverlayPanelsUnlocked);
             Assert.Equal((2, 2), (lockChanges, layoutChanges));
-            Assert.False(view.UpdateDragArm(Inside(timer), controlDown: false));
+            Assert.False(view.UpdateDragArm(Inside(toast), controlDown: false));
             Settle();
-            Assert.False(timer.IsDragArmed);
-            Assert.False(view.IsInteractiveAt(Inside(timer)));
-            Assert.False(Part<Rectangle>(timer, "Frame").IsVisible);
+            Assert.False(toast.IsDragArmed);
+            Assert.False(view.IsInteractiveAt(Inside(toast)));
+            Assert.False(Part<Rectangle>(toast, "Frame").IsVisible);
 
             // Layout mode keeps its own tools: no lock button there.
             model.LayoutEditing = true;
-            Assert.False(view.UpdateDragArm(Inside(timer), controlDown: false));
+            Assert.False(view.UpdateDragArm(Inside(toast), controlDown: false));
             Settle();
-            Assert.False(timer.OffersLock);
+            Assert.False(toast.OffersLock);
             Assert.False(button.IsEffectivelyVisible);
 
             // Where the layout puts it: the press shrinks the button to 98 % about its centre for a moment, and a slow run caught

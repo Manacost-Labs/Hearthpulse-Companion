@@ -27,12 +27,15 @@
                 </Style.Triggers>
             </Style>
 
-            <!-- The trophy's place, kept empty in the other rows; on a small page only a trophy takes it -->
-            <Style x:Key="ArenaTrophy" TargetType="Border">
-                <Setter Property="MinWidth" Value="32" />
+            <!-- The score of a run, as wide with a trophy as without one -->
+            <Style x:Key="ArenaRecord" TargetType="Grid">
+                <Setter Property="Grid.Column" Value="4" />
+                <Setter Property="MinWidth" Value="92" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Background" Value="Transparent" />
                 <Style.Triggers>
-                    <Trigger Property="i:PageWidth.IsSmall" Value="True">
-                        <Setter Property="MinWidth" Value="0" />
+                    <Trigger Property="i:PageWidth.IsNarrow" Value="True">
+                        <Setter Property="MinWidth" Value="84" />
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -216,12 +219,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <!-- Twelve wins: the trophy where a game has its place -->
-                                <Border Style="{StaticResource ArenaTrophy}">
-                                    <Image Source="/Hearthpulse;component/Assets/ModeIcons/mode-arena-trophy.png" Style="{StaticResource ModeArt}" Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                           Visibility="{Binding Perfect, Converter={StaticResource Vis}}" />
-                                </Border>
-                                <Border Grid.Column="1" Style="{StaticResource HomeRowPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
+                                <Border Grid.Column="1" Style="{StaticResource HomeRowPortraitFirst}" i:CardArt.Portrait="{Binding HeroCardId}" />
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
                                     <TextBlock Text="{Binding ClassName}" Style="{StaticResource HomeRowName}" />
                                     <TextBlock Text="{Binding Caption}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
@@ -264,20 +262,15 @@
                                                  Visibility="{Binding Table.HasCards, Converter={StaticResource Vis}}" />
                                     <TextBlock Text="{Binding Table.Missing}" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="{Binding Table.Missing, Converter={StaticResource Vis}}" />
                                 </Grid>
-                                <!-- 7 wins and more in gold, 2 and fewer dimmed -->
-                                <TextBlock Grid.Column="4" Text="{Binding Record}" TextAlignment="Right" VerticalAlignment="Center" ToolTip="{i:Loc Stats.Arena.RecordTip}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"
-                                           FontSize="{StaticResource FontSizeSubhead}" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="MinWidth" Value="92" />
-                                            <Style.Triggers>
-                                                <Trigger Property="i:PageWidth.IsNarrow" Value="True">
-                                                    <Setter Property="MinWidth" Value="64" />
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                                <!-- 7 wins and more in gold, 2 and fewer dimmed; twelve wins with a trophy -->
+                                <Grid Style="{StaticResource ArenaRecord}" ToolTip="{i:Loc Stats.Arena.RecordTip}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Image Source="/Hearthpulse;component/Assets/ModeIcons/mode-arena-trophy.png" Style="{StaticResource ModeArt}" Width="24" Height="24" VerticalAlignment="Center"
+                                               Visibility="{Binding Perfect, Converter={StaticResource Vis}}" />
+                                        <TextBlock Text="{Binding Record}" VerticalAlignment="Center" Margin="8,0,0,0" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"
+                                                   FontSize="{StaticResource FontSizeSubhead}" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
+                                    </StackPanel>
+                                </Grid>
                                 <ContentControl Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Content="{Binding Edit}" ContentTemplate="{StaticResource ArenaRewardsEditor}" Focusable="False" MaxWidth="480"
                                                 HorizontalAlignment="Left" Visibility="{Binding Editing, Converter={StaticResource Vis}}" />
                             </Grid>

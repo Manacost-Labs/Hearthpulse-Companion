@@ -27,18 +27,7 @@
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <Border Grid.Column="1" i:CardArt.Portrait="{Binding HeroCardId}" Visibility="{Binding HasHero, Converter={StaticResource Vis}}">
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource HomeRowPortrait}">
-                                    <Setter Property="Margin" Value="0,0,16,0" />
-                                    <Style.Triggers>
-                                        <Trigger Property="i:PageWidth.IsNarrow" Value="True">
-                                            <Setter Property="Margin" Value="0,0,12,0" />
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource HomeRowPortraitFirst}" i:CardArt.Portrait="{Binding HeroCardId}" Visibility="{Binding HasHero, Converter={StaticResource Vis}}" />
                         <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
                             <TextBlock Text="{Binding Title}" Style="{StaticResource HomeRowName}" ToolTip="{Binding Title}" />
                             <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding HasSubtitle, Converter={StaticResource Vis}}" />

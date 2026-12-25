@@ -100,7 +100,7 @@
   "Stats.Ct.FigureLosses": "loss|losses",
   "Stats.Ct.FigureInARow": "in a row",
   "Stats.Ct.FigureTurns": "turns on average",
-  "Stats.Ct.FigureLength": "about {0:0} min a game",
+  "Stats.Ct.FigureLength": "about {0:0} min a game",
   "Stats.Ct.FigureOnPlay": "win rate going first",
   "Stats.Ct.FigureOnCoin": "win rate on the coin",
   "Stats.Ct.RankHint": "Rank at the start of each ranked game",

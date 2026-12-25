@@ -100,7 +100,7 @@
   "Stats.Ct.FigureLosses": "поражение|поражения|поражений",
   "Stats.Ct.FigureInARow": "подряд",
   "Stats.Ct.FigureTurns": "ходов в среднем",
-  "Stats.Ct.FigureLength": "около {0:0} мин на игру",
+  "Stats.Ct.FigureLength": "около {0:0} мин на игру",
   "Stats.Ct.FigureOnPlay": "винрейт первым ходом",
   "Stats.Ct.FigureOnCoin": "винрейт с монеткой",
   "Stats.Ct.RankHint": "Ранг в начале каждой рейтинговой игры",

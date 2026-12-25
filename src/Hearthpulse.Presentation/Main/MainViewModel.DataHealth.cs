@@ -1,4 +1,5 @@
 using Hearthpulse.Core.Api;
+using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Localization;
 
 #if HEARTHPULSE_WPF

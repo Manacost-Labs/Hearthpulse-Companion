@@ -77,13 +77,13 @@ public sealed class KeyboardOrderAvaloniaTests(ITestOutputHelper output)
         view.ShowPage("Standard");
         MainTourAvalonia.Settle(window);
         var deck = model.DeckFamiliesShown[0].Key;
-        Assert.True(Rows<DeckRow>()[0].Focus(NavigationMethod.Tab));
+        Assert.True(Rows<HomeDeck>()[0].Focus(NavigationMethod.Tab));
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         Assert.True(model.DeckOpen);
         Assert.Equal("BackButton", Focused()?.Name);
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Assert.False(model.DeckOpen);
-        Assert.Equal(deck, (Focused()?.DataContext as DeckRow)?.Key);
+        Assert.Equal(deck, (Focused()?.DataContext as HomeDeck)?.Key);
 
         view.ShowPage("History");
         // The second game of the list: the focus comes back to it, not to the list's first.

@@ -43,14 +43,17 @@ public sealed partial class MainCompactLayoutTests
         // The games and the decks: a name keeps its room beside or over its table.
         var rows = Shown<Border>(page, "homeRow");
         Assert.Equal(model.HomeDays.Sum(d => d.Games.Count) + model.HomeDecks.Count, rows.Count);
-        foreach (var row in rows)
-        {
-            Inside(row, page);
-            var name = Shown<TextBlock>(row, "homeName").Single();
-            // In the compact window a name takes a second line.
-            Assert.True(name.Bounds.Width >= (name.TextWrapping == TextWrapping.Wrap ? 110 : 130), $"\"{name.Text}\" has {name.Bounds.Width} in a row of {row.Bounds.Width}");
-            Apart(((Grid)row.Child!).Children.Where(c => c.IsVisible).ToList(), row);
-        }
+        RowsKeepTheirNames(rows, page);
+    });
+
+    /// <summary>The rows of Home, of games or of decks: inside the page, their parts apart, room for the name.</summary>
+    private static void RowsKeepTheirNames(IEnumerable<Border> rows, Control page) => Assert.All(rows, row =>
+    {
+        Inside(row, page);
+        var name = Shown<TextBlock>(row, "homeName").Single();
+        // In the compact window a name takes a second line.
+        Assert.True(name.Bounds.Width >= (name.TextWrapping == TextWrapping.Wrap ? 110 : 130), $"\"{name.Text}\" has {name.Bounds.Width} in a row of {row.Bounds.Width}");
+        Apart(((Grid)row.Child!).Children.Where(c => c.IsVisible).ToList(), row);
     });
 
     /// <summary>The classes of the page's sizes, and that a page back at full width has neither.</summary>

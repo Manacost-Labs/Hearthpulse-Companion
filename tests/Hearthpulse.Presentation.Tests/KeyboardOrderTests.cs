@@ -83,11 +83,11 @@ public sealed class KeyboardOrderTests(ITestOutputHelper output)
         window.ShowPage("Standard");
         MainTour.Pump();
         var deck = model.DeckFamiliesShown[0].Key;
-        Open(Rows<DeckRow>()[0]);
+        Open(Rows<HomeDeck>()[0]);
         Assert.True(model.DeckOpen);
         Assert.Equal("BackButton", Focused()?.Name);
         Assert.True(model.GoBack("Standard"));
-        Assert.Equal(deck, (Focused()?.DataContext as DeckRow)?.Key);
+        Assert.Equal(deck, (Focused()?.DataContext as HomeDeck)?.Key);
 
         window.ShowPage("History");
         // The second game of the list: the focus comes back to it, not to the list's first.

@@ -83,7 +83,7 @@ public sealed partial class LocBindingTests
         Assert.True(view.PageBattlegrounds.BgStats.IsVisible && view.PageBattlegrounds.BgPeriodBar.IsVisible);
         view.ShowPage("Standard");
         var constructed = view.PageConstructed;
-        Assert.True(constructed.CtStats.IsVisible && constructed.DeckColumns.IsVisible && constructed.CtPeriodBar.IsVisible);
+        Assert.True(constructed.CtStats.IsVisible && constructed.MyDecksPanel.IsVisible && constructed.CtPeriodBar.IsVisible);
         foreach (var page in new Control[] { view.PageBattlegrounds, constructed })
         {
             var groups = page.GetLogicalDescendants().OfType<RadioButton>().Select(b => b.GroupName).ToHashSet(StringComparer.Ordinal);

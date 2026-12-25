@@ -106,9 +106,8 @@ public sealed partial class MainViewModel
 
     /// <summary>Puts the period's most played deck on the stage, or says why there is none.</summary>
     /// <param name="deck">The deck; null without one.</param>
-    /// <param name="format">The page's format.</param>
     /// <param name="any">There are decks of the format, only not in the period.</param>
-    private void ShowCtStage(DeckFamily? deck, string format, bool any)
+    private void ShowCtStage(DeckFamily? deck, bool any)
     {
         if (deck is null)
         {
@@ -116,8 +115,7 @@ public sealed partial class MainViewModel
             return;
         }
 
-        var archetype = ConstructedStats.ArchetypeOf(deck.Main.DeckCode, deck.PlayerClass, ConstructedMetaFor(format), _cards)?.Name ?? string.Empty;
-        CtBoard.Show(HomeDeck.StageOf(deck, _decks.First(d => d.Key == deck.Key), archetype), record: null);
+        CtBoard.Show(HomeDeck.StageOf(deck, _decks.First(d => d.Key == deck.Key)), record: null);
     }
 
     /// <summary>Opens the deck page of a family key.</summary>
@@ -369,7 +367,7 @@ public sealed partial class MainViewModel
         var (games, cards, format, period) = (_allGames, _cards, _ctFormat, _ctPeriod);
         try
         {
-            var data = await Task.Run(() =>
+            var data = await Background.RunAsync(() =>
             {
                 var versions = DeckFamilies.Versions(games);
                 var families = DeckFamilies.Build(versions, _history.DeckFamilies());
@@ -391,7 +389,7 @@ public sealed partial class MainViewModel
             _mergeSuggestions = data.Suggestions;
             _decksStale = false;
             Decks = HomeDeck.Latest(data.Shown, ClassHero, _cards, int.MaxValue, versions: true);
-            ShowCtStage(PageHeroes.SpotlightDeck(data.Shown, format), format, data.Any);
+            ShowCtStage(PageHeroes.SpotlightDeck(data.Shown, format), data.Any);
             HomeDecks = HomeDeck.Latest(data.Families, ClassHero, _cards);
             DeckSuggestions = data.ShownSuggestions.Select(s => new DeckSuggestionRow(
                     s.First.Key,

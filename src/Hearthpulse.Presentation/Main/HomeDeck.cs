@@ -113,7 +113,7 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
     /// The deck played most on the stage of Standard and Wild: its win rate where a game has its place, its record, its
     /// archetype when the format's meta places it, and the cards it is known by.
     /// </summary>
-    internal static HomeStage StageOf(DeckFamily family, HomeDeck deck, string archetype) => new(
+    internal static HomeStage StageOf(DeckFamily family, HomeDeck deck) => new(
         deck.Key,
         deck.WinRate,
         IsPlace: true,
@@ -121,7 +121,7 @@ public sealed record HomeDeck(string Key, string Name, string HeroCardId, string
         deck.HeroCardId,
         deck.Name,
         Loc.T("Stats.Ct.TopDeck"),
-        string.Join(", ", new[] { Loc.P("Stats.Games", family.Record.Games), $"{family.Record.Wins}–{family.Record.Losses}", archetype }.Where(s => s.Length > 0)),
+        $"{Loc.P("Stats.Games", family.Record.Games)}, {family.Record.Wins}–{family.Record.Losses}",
         string.Empty,
         0,
         new HomeTable([], deck.Cards, string.Empty, deck.Cards.Count > 0 ? string.Empty : Loc.T("Stats.Ct.NoCardList")),

@@ -45,34 +45,34 @@
                                   Visibility="{Binding CtOverview.Figures, Converter={StaticResource Vis}}" />
                     <!-- The decks, the last played first: the way into a deck's page -->
                     <StackPanel x:Name="MyDecksPanel" Margin="0,24,0,0">
-                    <!-- Decks that look like versions of one -->
-                    <ItemsControl ItemsSource="{Binding DeckSuggestions}" Focusable="False" Margin="0,0,0,8">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type dk:DeckSuggestionRow}">
-                                <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Margin="0,0,0,8">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="&#xF062C;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis"><Run Text="{i:Loc Main.Ct.SameDeck}" Foreground="{StaticResource Muted}" /><Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
-                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Main.Ct.Merge}" Padding="12,5" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,6,0" AutomationProperties.Name="{Binding MergeName}"
-                                                    Command="{Binding DataContext.MergeSuggested, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
-                                                    ToolTip="{i:Loc Main.Ct.MergeTip}" />
-                                            <Button Style="{StaticResource GhostButton}" Content="{i:Loc Main.Ct.NotSame}" Padding="10,5" FontSize="{StaticResource FontSizeLabel}" AutomationProperties.Name="{Binding NotSameName}"
-                                                    Command="{Binding DataContext.DismissSuggested, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                        <!-- Decks that look like versions of one -->
+                        <ItemsControl ItemsSource="{Binding DeckSuggestions}" Focusable="False" Margin="0,0,0,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type dk:DeckSuggestionRow}">
+                                    <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xF062C;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis"><Run Text="{i:Loc Main.Ct.SameDeck}" Foreground="{StaticResource Muted}" /><Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Main.Ct.Merge}" Padding="12,5" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,6,0" AutomationProperties.Name="{Binding MergeName}"
+                                                        Command="{Binding DataContext.MergeSuggested, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                                        ToolTip="{i:Loc Main.Ct.MergeTip}" />
+                                                <Button Style="{StaticResource GhostButton}" Content="{i:Loc Main.Ct.NotSame}" Padding="10,5" FontSize="{StaticResource FontSizeLabel}" AutomationProperties.Name="{Binding NotSameName}"
+                                                        Command="{Binding DataContext.DismissSuggested, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                         <StackPanel Visibility="{Binding Decks, Converter={StaticResource Vis}}">
                             <TextBlock Text="{i:Loc Main.Ct.Decks}" Style="{StaticResource H2}" Margin="0,0,0,8" />
                             <ItemsControl x:Name="CtDecks" ItemsSource="{Binding DecksShown}" ItemTemplate="{StaticResource HomeDeckTemplate}" Margin="-16,0" Focusable="False" />

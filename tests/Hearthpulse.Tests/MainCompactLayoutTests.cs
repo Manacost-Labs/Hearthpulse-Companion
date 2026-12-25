@@ -23,11 +23,10 @@ namespace Hearthpulse.Tests;
 /// narrowest wide window (900), at the WPF minimum (1040) and at the usual width (1280), in Russian and English: what a
 /// player reads there is not cut and does not run into its neighbour (bug-hunt #3, #4, #6, #7, #23-#25, #29, #30 and
 /// pixel-hunt #12, #13 of TASK-2026-11-25-polish; AC1 of TASK-2026-11-26-release-cleanup and its QA round). What adapts
-/// goes by its own width (i:Tight), not the window's, and gives it back when it widens: a deck row narrower than 560 puts
-/// its record and win rate under a wrapped name and meta line; two cards side by side stack below 760; a group row
-/// narrower than 400 drops its record and bar and wraps its name and games line, a wider one
-/// keeps its bar. The KPI captions wrap. Home: <c>MainCompactLayoutTests.Home.cs</c>, Battlegrounds:
-/// <c>MainCompactLayoutTests.Battlegrounds.cs</c>.
+/// goes by its own width (i:Tight), not the window's, and gives it back when it widens: two cards side by side stack below
+/// 760; a group row narrower than 400 drops its record and bar and wraps its name and games line, a wider one keeps its
+/// bar. The KPI captions wrap. Home: <c>MainCompactLayoutTests.Home.cs</c>, Battlegrounds: <c>.Battlegrounds.cs</c>,
+/// Standard: <c>.Constructed.cs</c>.
 /// </summary>
 [Collection(nameof(GlobalLanguage))]
 public sealed partial class MainCompactLayoutTests
@@ -38,8 +37,8 @@ public sealed partial class MainCompactLayoutTests
     /// <summary>The width under which a group row and its head are tight (StatsResources.axaml, i:Tight).</summary>
     private const double TightBelow = 400;
 
-    /// <summary>The widths under which a deck row and a pair of cards are tight.</summary>
-    private const double DeckRowBelow = 560, PairBelow = 760;
+    /// <summary>The width under which a pair of tables stands one over the other.</summary>
+    private const double PairBelow = 760;
 
     public MainCompactLayoutTests() => LocBindingTests.Headless.Run(() => Loc.Instance.SetLanguage(Loc.English));
 
@@ -53,46 +52,6 @@ public sealed partial class MainCompactLayoutTests
         { 1040, "en" },
         { 1280, "ru" },
     };
-
-    [Theory]
-    [MemberData(nameof(Widths))]
-    public void Standard_keeps_deck_names_group_rows_and_tile_captions_whole(double width, string language) => OnPage(width, language, "Standard", (view, model, compact) =>
-    {
-        // My stats: the deck name keeps its room; record and win rate under it in a tight row.
-        var deckRows = Shown<Grid>(view, "deckRow");
-        Assert.NotEmpty(deckRows);
-        foreach (var row in deckRows)
-        {
-            var tight = Tight(row, DeckRowBelow);
-            var title = Child<StackPanel>(row, "deckTitle");
-            Assert.True(title.Bounds.Width >= (tight ? row.Bounds.Width - 23 : 300), $"deck title {title.Bounds.Width} in {row.Bounds.Width}");
-            var record = Child<TextBlock>(row, "deckRecord");
-            var win = Child<Panel>(row, "deckWin");
-            Assert.Equal(tight, record.Bounds.Top >= title.Bounds.Bottom - 0.5);
-            Assert.Equal(tight, win.Bounds.Top >= title.Bounds.Bottom - 0.5);
-
-            // The name (with its tip) and the meta line: cut on a wide row, whole in a tight one.
-            var texts = title.Children.OfType<TextBlock>().Where(t => t.Classes.Contains("deckText") && t.IsEffectivelyVisible).ToList();
-            Assert.NotEmpty(texts);
-            Assert.Equal(texts[0].Text, ToolTip.GetTip(texts[0]));
-            Assert.All(texts, t => Assert.Equal(tight ? TextTrimming.None : TextTrimming.CharacterEllipsis, t.TextTrimming));
-            if (tight)
-            {
-                Assert.All(texts, Whole);
-            }
-            Assert.True(win.Bounds.Right <= row.Bounds.Width + 0.5, $"win rate ends at {win.Bounds.Right} in {row.Bounds.Width}");
-        }
-
-        // The KPI captions: whole, on as many lines as they need.
-        var details = Shown<TextBlock>(view, "tileDetail");
-        Assert.NotEmpty(details);
-        Assert.All(details, Whole);
-
-        // The rest of My stats: classes, opponents, archetypes, length, in pairs of cards.
-        Open(view, "CtMore");
-        PairsStackWhenNarrow(view);
-        GroupRowsKeepTheirText(view, model.CtClasses.Count + model.CtOpponents.Count + model.CtArchetypes.Count + model.CtLengths.Count);
-    });
 
     [Theory]
     [MemberData(nameof(Widths))]
@@ -122,35 +81,6 @@ public sealed partial class MainCompactLayoutTests
         Assert.Equal((!compact, compact), (mine.IsEffectivelyVisible, plain.IsEffectivelyVisible));
         TitleFits(compact ? plain : mine);
     });
-
-    /// <summary>The headline tiles flush under Standard's banner (Graphite), read by UI Automation (QA Q3 of P2).</summary>
-    [Theory]
-    [InlineData(1280)]
-    [InlineData(420)]
-    public void Standard_banner_holds_its_tiles(double width) => OnPage(width, "ru", "Standard", (view, model, _) =>
-    {
-        var page = view.GetVisualDescendants().OfType<Hearthpulse.UI.Main.Pages.ConstructedPageView>().Single();
-        Assert.NotEmpty(model.CtStatTiles);
-        Assert.Equal(Named<PageBanner>(page, "Banner").Bounds.Bottom - 1, Named<Border>(page, "TilesOverlap").Bounds.Top, 1);
-        Assert.Contains(model.CtStatTiles[0].Label, PeerNames(page));
-    });
-
-    /// <summary>Every name in the page's UI Automation tree.</summary>
-    private static List<string> PeerNames(Control page)
-    {
-        var names = new List<string>();
-        void Walk(Avalonia.Automation.Peers.AutomationPeer peer)
-        {
-            names.Add(peer.GetName());
-            foreach (var child in peer.GetChildren())
-            {
-                Walk(child);
-            }
-        }
-
-        Walk(Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(page));
-        return names;
-    }
 
     /// <summary>
     /// A heading as wide as its icon and title, or a little wider, shows the title whole; narrower, it is cut and carries
@@ -281,9 +211,6 @@ public sealed partial class MainCompactLayoutTests
 
                 view.ShowPage("Standard");
                 Settle(view);
-                var deckRows = Shown<Grid>(view, "deckRow");
-                Assert.NotEmpty(deckRows);
-                Assert.All(deckRows, r => Tight(r, DeckRowBelow));
                 PairsStackWhenNarrow(view);
                 GroupRowsKeepTheirText(view, model.CtClasses.Count + model.CtOpponents.Count + model.CtArchetypes.Count + model.CtLengths.Count);
             }

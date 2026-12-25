@@ -121,19 +121,6 @@ public sealed class OverlayDeclutterTests : IDisposable
         Assert.Equal([new("A", Place(3.9), true), new("C", Place(4.4), false)], Model(PickHints.Highlight).DiscoverBadges);
     }
 
-    [Theory]
-    [InlineData("Воин", "Воин", "10 нояб.")]
-    [InlineData("Жрец 2", "Жрец", "10 нояб.")]
-    [InlineData("Жрецы тьмы", "Жрец", "Жрец · 10 нояб.")]
-    [InlineData("Cycle Rogue", "Разбойник", "Разбойник · 10 нояб.")]
-    [InlineData("Warrior", "Warrior", "10 нояб.")]
-    public void A_deck_named_after_its_class_does_not_say_the_class_twice(string name, string className, string caption)
-    {
-        // G-2: "Warrior / Warrior · 10 Nov" in Your decks.
-        var row = new DeckRow("key", name, className, 3, "2–1", "67%", 0.67, "10 нояб.", null);
-        Assert.Equal(caption, row.Caption);
-    }
-
     /// <summary>
     /// O-20 with reading the client off (P5): the session panel's reason line takes the rating's place in both apps. A WPF
     /// binding with a wrong path fails silently; this pins the path and the swap.

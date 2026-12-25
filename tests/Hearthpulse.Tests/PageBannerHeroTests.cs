@@ -138,7 +138,7 @@ public sealed class PageBannerHeroTests
         }
 
         var banners = view.GetVisualDescendants().OfType<PageBanner>().ToList();
-        Assert.True(banners.Count >= 7, $"{banners.Count} banners");
+        Assert.True(banners.Count >= 6, $"{banners.Count} banners");
         model.BackgroundIntensity = 0.4;
         Assert.All(banners, b => Assert.Equal(model.BackgroundIntensity, PageBanner.GetHeroStrength(b)));
         Assert.All(banners, b => Assert.Equal(model.PageHero, PageBanner.GetHero(b)));

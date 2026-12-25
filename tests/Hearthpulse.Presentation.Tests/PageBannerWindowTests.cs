@@ -15,9 +15,8 @@ namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
 /// The page banners in the real WPF main window (TASK-2026-12-05-main-window-banner): every page's banner follows the
-/// window's page hero and its brightness through the content grid (review m2 of P2), and on Standard the headline
-/// tiles sit flush under the banner as a flat strip (Graphite; they used to rise 48 onto its floor) at every width and
-/// read to UI Automation (AC5).
+/// window's page hero and its brightness through the content grid (review m2 of P2). Standard has no banner: its
+/// stage, figures and decks read to UI Automation and fit the minimum window.
 /// </summary>
 public sealed class PageBannerWindowTests
 {
@@ -37,7 +36,7 @@ public sealed class PageBannerWindowTests
             // Every banner of the window, drawn or not: the match, deck and card pages stand in collapsed pages, out of
             // the visual tree until shown but in the logical one, and joined to the content grid all the same
             var banners = Tree(window).OfType<PageBanner>().ToList();
-            Assert.True(banners.Count >= 7, $"{banners.Count} banners");
+            Assert.True(banners.Count >= 6, $"{banners.Count} banners");
             model.BackgroundIntensity = 0.4;
             Assert.All(banners, b => Assert.Equal(model.BackgroundIntensity, PageBanner.GetHeroStrength(b)));
             Assert.All(banners, b => Assert.Equal(model.PageHero, PageBanner.GetHero(b)));
@@ -51,7 +50,7 @@ public sealed class PageBannerWindowTests
     });
 
     [Fact]
-    public void Standard_tiles_sit_flush_under_the_banner() => WpfThread.RunFresh(() =>
+    public void Standard_reads_out_the_deck_on_its_stage_its_figures_and_its_decks() => WpfThread.RunFresh(() =>
     {
         var history = HistoryStore.InMemory();
         for (var i = 0; i < 4; i++)
@@ -73,17 +72,17 @@ public sealed class PageBannerWindowTests
             window.ShowPage("Standard");
             Idle();
             var page = window.PageConstructed;
-            var (banner, overlap) = (page.Banner, page.TilesOverlap);
-            Assert.NotEmpty(model.CtStatTiles);
-            var label = model.CtStatTiles[0].Label;
-            Assert.Equal(Top(banner, page) + banner.ActualHeight - 1, Top(overlap, page), 1);
-            Assert.True(overlap.IsHitTestVisible);
-            Assert.Contains(label, PeerNames(page));
+            Assert.True(model.CtBoard.Game!.IsDeck);
+            string[] spoken = [model.CtBoard.Game.Name, .. model.CtOverview.Figures.Select(f => f.Spoken), .. model.DecksShown.Select(d => d.Spoken)];
+            var names = PeerNames(page);
+            Assert.All(spoken, name => Assert.Contains(name, names));
 
-            // The minimum window: the strip still sits flush under the banner.
+            // The minimum window: every figure still ends inside the page.
             window.Width = 1040;
             Idle();
-            Assert.Equal(Top(banner, page) + banner.ActualHeight - 1, Top(overlap, page), 1);
+            var figures = Visuals(page.CtFigures).OfType<FrameworkElement>().Where(e => e.DataContext is Hearthpulse.App.Main.Home.HomeFigure).ToList();
+            Assert.NotEmpty(figures);
+            Assert.All(figures, f => Assert.True(f.TranslatePoint(new Point(f.ActualWidth, 0), page).X <= page.ActualWidth));
         }
         finally
         {

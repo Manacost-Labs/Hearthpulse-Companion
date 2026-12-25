@@ -3,16 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:o="clr-namespace:Hearthpulse.App.Overlay"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
-             xmlns:c="clr-namespace:Hearthpulse.App.Controls">
+             xmlns:c="clr-namespace:Hearthpulse.App.Controls"
+             o:CardList.Look="{Binding DeckStyle}" o:CardList.Left="True">
     <!-- Content of the "opponent" overlay panel: the opponent's hero, hand and deck counts, the cards it played. Its hand is
          on the marks over its fanned cards (opponent-hand-fan), its Secrets on the game's own icons and the Secrets panel.
          Same tree as the Avalonia OpponentPanel.axaml. -->
     <UserControl.Resources>
         <ResourceDictionary Source="/Hearthpulse;component/Overlay/OverlayPanels.xaml" />
     </UserControl.Resources>
-    <Border Style="{StaticResource OverlayCard}" Width="214">
-        <StackPanel>
-            <Border Style="{StaticResource OverlayHeader}">
+    <Border Style="{StaticResource CardListPlate}" Width="{Binding (o:CardList.Across), RelativeSource={RelativeSource Self}}">
+        <!-- The numbers stay in sight and the rows take the height left: a large overlay makes them lower, then they scroll -->
+        <DockPanel>
+            <Border DockPanel.Dock="Top" Style="{StaticResource OverlayHeader}" Visibility="{Binding DeckAsList, Converter={StaticResource Vis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -30,34 +32,47 @@
                     </StackPanel>
                 </Grid>
             </Border>
-        <StackPanel Margin="12,0">
-            <!-- Hand and deck: the numbers first, a stats strip right under the header (its line is the strip's top) -->
-            <Border Style="{StaticResource OverlayStatPlate}" Margin="-12,0" BorderThickness="0,0,0,1">
-                <UniformGrid Columns="2">
-                    <Border Style="{StaticResource OverlayStatCell}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding OpponentHand}" Style="{StaticResource OverlayStatValue}" FontSize="17" />
-                            <TextBlock Text="{i:Loc Overlay.Opponent.Hand}" Style="{StaticResource OverlayStatLabel}" />
-                        </StackPanel>
+            <!-- The tiles' header: a large portrait, as over the player's own tiles -->
+            <Border DockPanel.Dock="Top" Height="84" Padding="12,0,14,0" Visibility="{Binding DeckAsTiles, Converter={StaticResource Vis}}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="60" Height="60" CornerRadius="30" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="2" Padding="1">
+                        <Border CornerRadius="28" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding OpponentHeroId}" />
                     </Border>
-                    <Border Style="{StaticResource OverlayStatCell}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding OpponentDeck}" Style="{StaticResource OverlayStatValue}" FontSize="17" />
-                            <TextBlock Text="{i:Loc Overlay.Opponent.Deck}" Style="{StaticResource OverlayStatLabel}" />
-                        </StackPanel>
-                    </Border>
-                </UniformGrid>
+                    <StackPanel VerticalAlignment="Center" Margin="10,0,0,0">
+                        <o:OutlinedText Text="{Binding OpponentTitle}" Size="18" Ink="{StaticResource Text}" />
+                        <o:OutlinedText Text="{Binding OpponentSubtitle}" Size="{StaticResource FontSizeBody}" Ink="{StaticResource Text}" Margin="0,2,0,0" Visibility="{Binding OpponentSubtitle, Converter={StaticResource Vis}}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <!-- Hand and deck: the numbers first, right under the header. A height of their own: without it a number that grew
+                 while the panel was fitted to the screen kept its old width in Avalonia -->
+            <Border DockPanel.Dock="Top" Height="46" Padding="14,8,14,4" Visibility="{Binding DeckAsList, Converter={StaticResource Vis}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding OpponentHand}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeStat}" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
+                    <TextBlock Text="{i:Loc Overlay.Opponent.Hand}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="6,0,18,5" />
+                    <TextBlock Text="{Binding OpponentDeck}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeStat}" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
+                    <TextBlock Text="{i:Loc Overlay.Opponent.Deck}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="6,0,0,5" />
+                </StackPanel>
+            </Border>
+            <Border DockPanel.Dock="Top" Height="42" Padding="12,0,14,8" Visibility="{Binding DeckAsTiles, Converter={StaticResource Vis}}">
+                <StackPanel Orientation="Horizontal">
+                    <o:OutlinedText Text="{Binding OpponentHand}" Display="True" Size="{StaticResource FontSizeStat}" Ink="{StaticResource Text}" />
+                    <o:OutlinedText Text="{i:Loc Overlay.Opponent.Hand}" Size="{StaticResource FontSizeBody}" Ink="{StaticResource Text}" VerticalAlignment="Bottom" Margin="4,0,16,5" />
+                    <o:OutlinedText Text="{Binding OpponentDeck}" Display="True" Size="{StaticResource FontSizeStat}" Ink="{StaticResource Text}" />
+                    <o:OutlinedText Text="{i:Loc Overlay.Opponent.Deck}" Size="{StaticResource FontSizeBody}" Ink="{StaticResource Text}" VerticalAlignment="Bottom" Margin="4,0,0,5" />
+                </StackPanel>
             </Border>
 
             <!-- Played: its own 10 below, so a panel without it ends on the strip's line -->
-            <StackPanel Margin="0,0,0,10" Visibility="{Binding Played, Converter={StaticResource Vis}}">
-                <ContentControl Style="{StaticResource OverlaySection}" Content="{i:Loc Overlay.Opponent.Played}" Margin="0,12,0,6" />
-                <ItemsControl ItemsSource="{Binding Played}" ItemTemplate="{StaticResource PlayedTemplate}" />
+            <DockPanel Margin="0,0,0,10" Visibility="{Binding Played, Converter={StaticResource Vis}}">
+                <ContentControl DockPanel.Dock="Top" Style="{StaticResource OverlaySection}" Content="{i:Loc Overlay.Opponent.Played}" Margin="14,12,0,6" Visibility="{Binding DeckAsList, Converter={StaticResource Vis}}" />
                 <!-- A long game: the oldest played cards fold into this line (named in its tip), so the panel ends above the counters -->
-                <TextBlock Text="{Binding PlayedEarlier}" ToolTip="{Binding PlayedEarlierTip}" Style="{StaticResource OverlayHeaderNote}" Margin="4,2,0,0"
-                           Background="Transparent" o:OverlayHit.Interactive="True" Visibility="{Binding PlayedEarlier, Converter={StaticResource Vis}}" />
-            </StackPanel>
-        </StackPanel>
-        </StackPanel>
+                <o:OutlinedText DockPanel.Dock="Bottom" Text="{Binding PlayedEarlier}" ToolTip="{Binding PlayedEarlierTip}" Size="{StaticResource FontSizeLabel}" Ink="{StaticResource Text}" Margin="12,3,0,0"
+                                o:OverlayHit.Interactive="True" Visibility="{Binding PlayedEarlier, Converter={StaticResource Vis}}" />
+                <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <ItemsControl Style="{StaticResource ListRows}" ItemsSource="{Binding Played}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
+                </o:RowScroll>
+            </DockPanel>
+        </DockPanel>
     </Border>
 </UserControl>

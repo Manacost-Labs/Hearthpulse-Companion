@@ -73,6 +73,11 @@ public partial class App
             await RenderArenaAsync(folder);
         }
 
+        if (RenderOnly("decklooks"))
+        {
+            await RenderDeckLooksAsync(folder);
+        }
+
         if (RenderOnly("arenapage"))
         {
             await RenderArenaPageAsync(folder);

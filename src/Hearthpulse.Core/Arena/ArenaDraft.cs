@@ -30,7 +30,11 @@ public sealed record ArenaPickOption(
     IReadOnlyList<string>? Package = null);
 
 /// <summary>One distinct card of the drafted deck.</summary>
-public sealed record ArenaDeckCard(string CardId, string Name, int Cost, int Count, double? Score, string? Tier);
+public sealed record ArenaDeckCard(string CardId, string Name, int Cost, int Count, double? Score, string? Tier)
+{
+    /// <summary>"RARE" and the like; empty for a card the database does not know.</summary>
+    public string Rarity { get; init; } = string.Empty;
+}
 
 /// <summary>A class with its community results, for the hero pick.</summary>
 /// <param name="Offered">The class is one of the three heroes on screen.</param>
@@ -288,7 +292,7 @@ public static class ArenaDraft
             {
                 var card = cards.Get(g.Key);
                 var score = meta.Score(g.Key);
-                return new ArenaDeckCard(g.Key, card?.Name ?? g.Key, card?.Cost ?? 0, g.Count(), score, ArenaMeta.TierOf(score));
+                return new ArenaDeckCard(g.Key, card?.Name ?? g.Key, card?.Cost ?? 0, g.Count(), score, ArenaMeta.TierOf(score)) { Rarity = card?.Rarity ?? string.Empty };
             })
             .OrderBy(c => c.Cost)
             .ThenBy(c => c.Name, StringComparer.CurrentCulture)

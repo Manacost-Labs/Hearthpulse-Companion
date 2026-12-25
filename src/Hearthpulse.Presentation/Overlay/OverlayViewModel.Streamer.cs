@@ -75,22 +75,21 @@ public sealed partial class OverlayViewModel
     }
 
     /// <summary>
-    /// The opponent panel's header. Streamer mode: the class (or "Opponent" before it is known) instead of the name or
-    /// BattleTag, and "Opponent" instead of "class · rank", so the line stays and the header keeps its height. The log's
-    /// stand-in name before the game names the opponent ("UNKNOWN HUMAN PLAYER") counts as no name: the class heads the
-    /// panel then, and the line under it does not say the class again.
+    /// The opponent panel's header: the class (or "Opponent" before it is known), since the opponent's deck has no name, and
+    /// under it who plays it: "name · rank". Streamer mode: "Opponent" instead of the name or BattleTag and the rank, so the
+    /// line stays and the header keeps its height. The log's stand-in name before the game names the opponent ("UNKNOWN
+    /// HUMAN PLAYER") counts as no name.
     /// </summary>
     private (string Title, string Subtitle) OpponentHeader(ConstructedView view)
     {
-        var className = ClassName(view.OpponentClass);
+        var opponent = Loc.T("Overlay.Common.Opponent");
+        var title = ClassName(view.OpponentClass) is { Length: > 0 } className ? className : opponent;
         if (StreamerMode)
         {
-            var opponent = Loc.T("Overlay.Common.Opponent");
-            return (className.Length > 0 ? className : opponent, opponent);
+            return (title, opponent);
         }
 
         var name = view.OpponentName is { Length: > 0 } named && named != GameState.UnknownPlayerName ? named : null;
-        return (name ?? className,
-            string.Join(" · ", new[] { name is null ? null : className, view.OpponentRank?.Display }.Where(s => !string.IsNullOrEmpty(s))));
+        return (title, string.Join(" · ", new[] { name, view.OpponentRank?.Display }.Where(s => !string.IsNullOrEmpty(s))));
     }
 }

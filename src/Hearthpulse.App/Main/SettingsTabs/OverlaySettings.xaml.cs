@@ -50,8 +50,18 @@ public partial class OverlaySettings : UserControl
         LookPreview.Margin = narrow ? new Thickness(0, 16, 0, 0) : default;
     }
 
-    /// <summary>The window saves the settings after a density preset (D5).</summary>
+    /// <summary>The window saves the settings after a density preset (D5) or a card list look.</summary>
     public event Action? DensityChanged;
+
+    /// <summary>The look of the card lists: the preview shows it at once.</summary>
+    private void OnDeckStyle(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel model && sender is RadioButton { Tag: string style })
+        {
+            model.ApplyDeckStyle(style);
+            DensityChanged?.Invoke();
+        }
+    }
 
     /// <summary>A density preset: the size and every panel's rows at once; the size slider and the preview follow.</summary>
     private void OnDensity(object sender, RoutedEventArgs e)

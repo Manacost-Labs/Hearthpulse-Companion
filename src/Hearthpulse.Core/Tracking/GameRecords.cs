@@ -163,7 +163,7 @@ public static class GameRecords
                 _ => "Unknown",
             },
             Turns = (game.Turn + 1) / 2,
-            DeckName = deck?.Name,
+            DeckName = deck is { Name.Length: > 0 } ? deck.Name : null,
             DeckCode = deck?.Code,
             Rank = rank,
             Source = source,
@@ -188,7 +188,7 @@ public static class GameRecords
         };
     }
 
-    private static (string Id, string Class) StartingHero(GameState game, Entity? player, CardDb cards)
+    internal static (string Id, string Class) StartingHero(GameState game, Entity? player, CardDb cards)
     {
         if (player is null)
         {

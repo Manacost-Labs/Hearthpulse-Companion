@@ -4,7 +4,8 @@
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.OpponentPanel"
-             x:DataType="o:OverlayViewModel">
+             x:DataType="o:OverlayViewModel"
+             o:CardList.Look="{Binding DeckStyle}" o:CardList.Left="True">
     <!-- Content of the "opponent" overlay panel: the opponent's hero, hand and deck counts, the cards it played. Its hand is
          on the marks over its fanned cards (opponent-hand-fan), its Secrets on the game's own icons and the Secrets panel.
          Same tree as the WPF OpponentPanel.xaml. -->
@@ -15,9 +16,10 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Border Classes="overlayCard" Width="214">
-        <StackPanel>
-            <Border Classes="overlayHeader">
+    <Border Classes="overlayCard" Classes.bareList="{Binding !DeckAsList}" Width="{Binding $self.(o:CardList.Across)}">
+        <!-- The numbers stay in sight and the rows take the height left: a large overlay makes them lower, then they scroll -->
+        <DockPanel>
+            <Border DockPanel.Dock="Top" Classes="overlayHeader" IsVisible="{Binding DeckAsList}">
                 <Grid ColumnDefinitions="Auto,*">
                     <!-- Portrait in a gold ring -->
                     <Border Width="34" Height="34" CornerRadius="17" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" Padding="1">
@@ -31,34 +33,47 @@
                     </StackPanel>
                 </Grid>
             </Border>
-        <StackPanel Margin="12,0">
-            <!-- Hand and deck: the numbers first, a stats strip right under the header (its line is the strip's top) -->
-            <Border Classes="statPlate" Margin="-12,0" BorderThickness="0,0,0,1">
-                <UniformGrid Columns="2">
-                    <Border Classes="statCell">
-                        <StackPanel>
-                            <TextBlock Text="{Binding OpponentHand}" Classes="statValue" FontSize="17" />
-                            <TextBlock Text="{i:Loc Overlay.Opponent.Hand}" Classes="statLabel" />
-                        </StackPanel>
+            <!-- The tiles' header: a large portrait, as over the player's own tiles -->
+            <Border DockPanel.Dock="Top" Height="84" Padding="12,0,14,0" IsVisible="{Binding DeckAsTiles}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="60" Height="60" CornerRadius="30" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="2" Padding="1">
+                        <Border CornerRadius="28" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding OpponentHeroId}" />
                     </Border>
-                    <Border Classes="statCell">
-                        <StackPanel>
-                            <TextBlock Text="{Binding OpponentDeck}" Classes="statValue" FontSize="17" />
-                            <TextBlock Text="{i:Loc Overlay.Opponent.Deck}" Classes="statLabel" />
-                        </StackPanel>
-                    </Border>
-                </UniformGrid>
+                    <StackPanel VerticalAlignment="Center" Margin="10,0,0,0">
+                        <o:OutlinedText Text="{Binding OpponentTitle}" Size="18" Ink="{StaticResource Text}" />
+                        <o:OutlinedText Text="{Binding OpponentSubtitle}" Size="{StaticResource FontSizeBody}" Ink="{StaticResource Text}" Margin="0,2,0,0" IsVisible="{Binding OpponentSubtitle, Converter={StaticResource Truthy}}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <!-- Hand and deck: the numbers first, right under the header. A height of their own: without it a number that grew
+                 while the panel was fitted to the screen kept its old width in Avalonia -->
+            <Border DockPanel.Dock="Top" Height="46" Padding="14,8,14,4" IsVisible="{Binding DeckAsList}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding OpponentHand}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeStat}" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
+                    <TextBlock Text="{i:Loc Overlay.Opponent.Hand}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="6,0,18,5" />
+                    <TextBlock Text="{Binding OpponentDeck}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeStat}" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
+                    <TextBlock Text="{i:Loc Overlay.Opponent.Deck}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="6,0,0,5" />
+                </StackPanel>
+            </Border>
+            <Border DockPanel.Dock="Top" Height="42" Padding="12,0,14,8" IsVisible="{Binding DeckAsTiles}">
+                <StackPanel Orientation="Horizontal">
+                    <o:OutlinedText Text="{Binding OpponentHand}" Display="True" Size="{StaticResource FontSizeStat}" Ink="{StaticResource Text}" />
+                    <o:OutlinedText Text="{i:Loc Overlay.Opponent.Hand}" Size="{StaticResource FontSizeBody}" Ink="{StaticResource Text}" VerticalAlignment="Bottom" Margin="4,0,16,5" />
+                    <o:OutlinedText Text="{Binding OpponentDeck}" Display="True" Size="{StaticResource FontSizeStat}" Ink="{StaticResource Text}" />
+                    <o:OutlinedText Text="{i:Loc Overlay.Opponent.Deck}" Size="{StaticResource FontSizeBody}" Ink="{StaticResource Text}" VerticalAlignment="Bottom" Margin="4,0,0,5" />
+                </StackPanel>
             </Border>
 
             <!-- Played: its own 10 below, so a panel without it ends on the strip's line -->
-            <StackPanel Margin="0,0,0,10" IsVisible="{Binding Played, Converter={StaticResource Truthy}}">
-                <ContentControl Classes="overlaySection" Content="{i:Loc Overlay.Opponent.Played}" Margin="0,12,0,6" />
-                <ItemsControl ItemsSource="{Binding Played}" ItemTemplate="{StaticResource PlayedTemplate}" />
+            <DockPanel Margin="0,0,0,10" IsVisible="{Binding Played, Converter={StaticResource Truthy}}">
+                <ContentControl DockPanel.Dock="Top" Classes="overlaySection" Content="{i:Loc Overlay.Opponent.Played}" Margin="14,12,0,6" IsVisible="{Binding DeckAsList}" />
                 <!-- A long game: the oldest played cards fold into this line (named in its tip), so the panel ends above the counters -->
-                <TextBlock Text="{Binding PlayedEarlier}" ToolTip.Tip="{Binding PlayedEarlierTip}" Classes="headerNote" Margin="4,2,0,0"
-                           Background="Transparent" o:OverlayHit.Interactive="True" IsVisible="{Binding PlayedEarlier, Converter={StaticResource Truthy}}" />
-            </StackPanel>
-        </StackPanel>
-        </StackPanel>
+                <o:OutlinedText DockPanel.Dock="Bottom" Text="{Binding PlayedEarlier}" ToolTip.Tip="{Binding PlayedEarlierTip}" Size="{StaticResource FontSizeLabel}" Ink="{StaticResource Text}" Margin="12,3,0,0"
+                                o:OverlayHit.Interactive="True" IsVisible="{Binding PlayedEarlier, Converter={StaticResource Truthy}}" />
+                <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <ItemsControl Classes="listRows" Classes.toEdge="{Binding !DeckAsList}" ItemsSource="{Binding Played}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
+                </o:RowScroll>
+            </DockPanel>
+        </DockPanel>
     </Border>
 </UserControl>

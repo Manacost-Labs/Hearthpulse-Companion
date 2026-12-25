@@ -7,6 +7,7 @@
          (Overlay/*Panel) that needs these keys includes it too. Same keys as the WPF OverlayPanels.xaml. -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://Hearthpulse.UI/Overlay/BgLook.axaml" />
+        <ResourceInclude Source="avares://Hearthpulse.UI/Overlay/CardLists.axaml" />
     </ResourceDictionary.MergedDictionaries>
     <i:Truthy x:Key="Truthy" />
     <i:KeyBrush x:Key="KeyBrush" />
@@ -14,26 +15,6 @@
     <i:FractionWidth x:Key="Fraction" />
     <i:LeftMargin x:Key="LeftMargin" />
     <i:ZoomTransform x:Key="ZoomTransform" />
-
-    <!-- Opponent's played card: hover shows the whole card beside the panel, as in the deck tracker (the full name too).
-         Graphite: the panel is narrow, so no art strip - the name gets the row up to the copies and the turn, plain muted text
-         on the flat row -->
-    <DataTemplate x:Key="PlayedTemplate" x:DataType="o:PlayedTile">
-        <Grid Classes="cardRow short" Margin="0,0,0,1" Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
-            <Border Classes="capsule">
-                <DockPanel Margin="1,0,6,0">
-                    <c:ManaCost Classes="cost short" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,0,6,0"
-                                   VerticalAlignment="Center" IsVisible="{Binding Count, Converter={StaticResource Truthy}}" />
-                        <TextBlock Text="{Binding Turn}" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"
-                                   Classes="tabular" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding Name}" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                </DockPanel>
-            </Border>
-        </Grid>
-    </DataTemplate>
 
     <!-- Counter tooltip strip: card art behind the name, count on the right; a part of a goal gets a done mark -->
     <DataTemplate x:Key="CounterCardTemplate" x:DataType="o:CounterTipCard">

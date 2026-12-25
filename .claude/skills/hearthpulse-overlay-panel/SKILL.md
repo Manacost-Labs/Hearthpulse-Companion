@@ -6,9 +6,9 @@ description: Use when adding or changing an in-game overlay panel in Hearthpulse
 # Adding or changing an overlay panel
 
 The overlay is a transparent, click-through window over the game. Every panel is a `MovablePanel` the player can
-drag, resize and reset in layout mode. Both UIs have the same panels with the same Ids. There are 29:
+drag, resize and reset in layout mode. Both UIs have the same panels with the same Ids. There are 32:
 `deck`, `opponent`, `opponent-archetype`, `ladder-session`, `turn-timer-opponent`, `turn-timer`, `opponent-hand-fan`,
-`secrets`, `graveyard`, `opponent-deck`, `counters`, `bg-counters`, `card-pool`, `card-pool-browser`, `mulligan-bars`,
+`deck-count`, `opponent-deck-count`, `opponent-hand-count`, `secrets`, `graveyard`, `opponent-deck`, `counters`, `bg-counters`, `card-pool`, `card-pool-browser`, `mulligan-bars`,
 `mulligan-summary`, `bg-hub`, `bg-lobby`, `hero-row`, `trinket-row`, `tavern-row`, `odds`, `choice-row`, `lobby-popup`,
 `arena-picks`, `arena-draft`, `session`, `lobby`, `toast`. The two surface files are authoritative; compare their
 `MovablePanel` Id sets after a change.
@@ -106,9 +106,12 @@ while the cross-platform test project continues to reference Avalonia UI.
 - Look per panel: `AppSettings.PanelLooks` (`PanelLook`: `Opacity` 0.3-1, `Compact`) by `Id`, apart from `Panels`.
   The tag's buttons (shown under the mouse in layout mode and with Ctrl in a game) step size, opacity, compact and
   reset; Shift+wheel fades, (Ctrl+)right-click resets everything. Opacity fades the content only (`Body`).
-  A panel with card lists sets `CanCompact="True"`; its row templates react to compact - WPF: a
-  `<Trigger SourceName="RowRoot" Property="o:MovablePanel.Compact" Value="True">` (inherited attached property),
-  Avalonia: `o|MovablePanel.compact Grid.cardRow` styles (heights in styles, not local values, or they never yield).
+  A panel with card lists sets `CanCompact="True"`. Card lists are `ItemsControl`s with `ItemTemplate` `CardRowTemplate`
+  and `ItemsPanel` `CardRows` over rows that implement `ICardRow`: `CardRow` draws the row in the look inherited from
+  `CardList.Look` (`AppSettings.DeckStyle`), compact included; sizes, wrapping and the way round End Turn are
+  `CardRowLayout` (Presentation). A long list goes into a `RowScroll`: it tells the rows their height, so they shrink
+  before they scroll. Text on the bare board is `OutlinedText`. In Avalonia give a line of numbers over such a list a
+  `Height`: numbers that change while the panel is being fitted otherwise keep their old widths.
 - Dragging snaps to the screen guides and to the edges of other shown panels (`PanelSnap.Snap` with neighbours).
 - A panel with clickable content that must also move from it (`bg-counters`): `DragsFromContent="True"` on the panel
   lets an armed press on its buttons wait - released within `PanelArming.DragDistance` (4 units) it is the button's

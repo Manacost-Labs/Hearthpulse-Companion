@@ -1,9 +1,39 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:c="clr-namespace:Hearthpulse.App.Controls">
+                    xmlns:c="clr-namespace:Hearthpulse.App.Controls"
+                    xmlns:o="clr-namespace:Hearthpulse.App.Overlay">
     <!-- Overlay-only look shared by the overlay window and its panels (Avalonia: Overlay/OverlayLook.axaml, same names as
          classes). Theme tokens only, no hex: the theme engine recolours Theme.xaml alone. Nothing here loops, blurs or casts a
          shadow: the overlay draws over the game. The one motion is the row flash, started once by the row template. -->
+
+    <!-- Every card list: one element a row, drawn in the look the player chose (CardList.Look), the rows sharing the height -->
+    <DataTemplate x:Key="CardRowTemplate">
+        <o:CardRow Row="{Binding}" />
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="CardRows">
+        <o:RowStack />
+    </ItemsPanelTemplate>
+
+    <!-- The panel behind a card list: only the list has one, the tiles and the capsules lie on the board by themselves -->
+    <Style x:Key="CardListPlate" TargetType="Border" BasedOn="{StaticResource OverlayCard}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding DeckAsList}" Value="False">
+                <Setter Property="Background" Value="{x:Null}" />
+                <Setter Property="BorderThickness" Value="0" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Under text with nothing behind it: no eye sees it, the mouse finds it between the letters too -->
+    <SolidColorBrush x:Key="UnderMouse" Color="{StaticResource BgColor}" Opacity="0.015" />
+    <!-- Parts of a list's panel that only some looks have -->
+    <Style x:Key="ListRows" TargetType="FrameworkElement">
+        <Setter Property="Margin" Value="8,0" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding DeckAsList}" Value="False">
+                <Setter Property="Margin" Value="0" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
 
     <!-- Panel header (Graphite): a flat bar one step lighter than the panel, a 1 px line under it -->
     <Style x:Key="OverlayHeader" TargetType="Border">
@@ -125,16 +155,6 @@
         <Setter Property="Padding" Value="5,0" />
         <Setter Property="Margin" Value="4,0,0,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-    <!-- Gold wash over a card row whose count just moved; the row template fades it out once (1.4 s), nothing loops -->
-    <Style x:Key="OverlayRowFlash" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
-        <Setter Property="Opacity" Value="0" />
-        <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
     <!-- The tier letter at the end of a list row (S to E, coloured by the row's tier through KeyBrush) -->

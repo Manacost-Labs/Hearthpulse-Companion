@@ -42,7 +42,7 @@ public static class SettingsGroups
         [Overlay] =
         [
             nameof(AppSettings.OverlayEnabled), nameof(AppSettings.OverlayScale), nameof(AppSettings.OverlayOpacity),
-            nameof(AppSettings.ShowDeckTracker), nameof(AppSettings.ShowDrawChance), nameof(AppSettings.ShowOpponentTracker),
+            nameof(AppSettings.ShowDeckTracker), nameof(AppSettings.ShowDrawChance), nameof(AppSettings.ShowOpponentTracker), nameof(AppSettings.DeckStyle),
             nameof(AppSettings.ShowCardPool), nameof(AppSettings.CardPoolHover), nameof(AppSettings.CardPoolOnDiscover),
             nameof(AppSettings.ShowArenaDraft), nameof(AppSettings.ShowGameToasts),
             nameof(AppSettings.ShowTurnTimer), nameof(AppSettings.ShowOpponentArchetype), nameof(AppSettings.ShowLadderSession),

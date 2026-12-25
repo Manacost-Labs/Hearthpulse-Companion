@@ -28,6 +28,7 @@ public sealed class AppSettingsTests : IDisposable
         {
             PickHints = hints,
             CardPoolHover = CardPoolHover.Ctrl,
+            DeckStyle = DeckStyle.Tiles,
             ShowHeroPick = true,
             Locale = "ruRU",
             Language = "ru",

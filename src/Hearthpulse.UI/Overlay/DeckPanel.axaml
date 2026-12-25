@@ -4,83 +4,55 @@
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.DeckPanel"
-             x:DataType="o:OverlayViewModel">
-    <!-- Your deck (MovablePanel "deck" and the OBS window "Hearthpulse — Deck", docs/streaming.md): the deck name and its
-         record (no line without one), a row per card (its draw chance in the hover card's caption), and the cards left in the deck. Row sizes,
-         compact and the empty row come from
-         OverlayLook (included by the overlay view and the OBS window's StreamView); compact needs a compact MovablePanel, so
-         the OBS window's rows stay full. DataContext: OverlayViewModel (inherited). Tokens only. -->
+             x:DataType="o:OverlayViewModel"
+             o:CardList.Look="{Binding DeckStyle}">
+    <!-- Your deck (MovablePanel "deck" and the OBS window "Hearthpulse — Deck", docs/streaming.md): the deck's name, whole
+         in its tip, and its record (no line without one), a CardRow per card in the look the player chose, the cards left.
+         Compact needs a compact MovablePanel, so the OBS window's rows stay full. DataContext: OverlayViewModel (inherited).
+         Tokens only. -->
     <UserControl.Resources>
-        <i:Truthy x:Key="Truthy" />
-        <i:KeyBrush x:Key="KeyBrush" />
-
-        <!-- Deck row (V3 "gold frame"): a capsule with the cost gem at its left end, the name over card art, the copy count
-             (or the legendary star) on a dark pill, and a rarity-lit edge. The draw chance sits in the hover card's caption;
-             its own column at the right only when the player turns it on (Settings, off by default), so the names keep the
-             width. A card with no copies left dims (art, gem, edge and name sink back, the capsule stays so the row
-             keeps its place); the row whose count just moved flashes once (OverlayLook: rowFlash). -->
-        <DataTemplate x:Key="DeckTileTemplate" x:DataType="o:DeckTile">
-            <Grid Classes="tileRow cardRow" Classes.empty="{Binding Empty}" Classes.changed="{Binding Changed}" Classes.legendary="{Binding Legendary}"
-                  Margin="0,0,0,1" ColumnDefinitions="*,Auto" Background="Transparent" c:CardPreview.CardId="{Binding CardId}" c:CardPreview.Caption="{Binding ChanceTip}">
-                <Border Classes="capsule">
-                    <!-- [gem][name running over the art] 4 [count chip column, 16 wide, kept even with no chip] - the art ends
-                         before the chip. The deck tile at its own shape (256x59: 113 wide at 26 high), as HSReplay's deck lists. -->
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="16" />
-                        </Grid.ColumnDefinitions>
-                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                        <Rectangle Classes="tileFade" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                        <!-- The chip: a bold number on a faint 16 square, no padding box (the shared countBadge look, sized down here) -->
-                        <Border Grid.Column="1" Classes="countBadge" Width="16" MinWidth="16" Height="16" Padding="0" Margin="0" HorizontalAlignment="Center" IsVisible="{Binding ShowCount}">
-                            <TextBlock Classes="countText tabular" Text="{Binding Count}" FontSize="{StaticResource FontSizeSmall}" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <DockPanel Margin="1,0,3,0">
-                            <c:ManaCost Classes="cost" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                            <TextBlock DockPanel.Dock="Left" Text="&#xF0674;" Classes="icon" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Accent}" Margin="0,0,4,0"
-                                       VerticalAlignment="Center" IsVisible="{Binding Created}" />
-                            <Panel Margin="0,0,4,0" VerticalAlignment="Center">
-                                <TextBlock Classes="tileShadow" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
-                                <TextBlock Classes="tileShadow nw" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
-                                <TextBlock Classes="tileShadow ne" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
-                                <TextBlock Classes="tileShadow sw" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
-                                <TextBlock Classes="tileName" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                            </Panel>
-                        </DockPanel>
-                        <Border Grid.ColumnSpan="2" Classes="rowFlash" />
-                    </Grid>
-                </Border>
-                <Border Classes="rarityEdge" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
-                <!-- The draw chance column, only with the setting on (ShowDrawChance): the row's right column, on the flat row surface right after the art -->
-                <Border Grid.Column="1" Background="{StaticResource Row}" Padding="4,0,4,0"
-                        IsVisible="{Binding $parent[ItemsControl].((o:OverlayViewModel)DataContext).ShowChance, FallbackValue=False}">
-                    <TextBlock Classes="tabular" Text="{Binding Chance}" Width="30" TextAlignment="Right" FontSize="{StaticResource FontSizeMicro}" Foreground="{StaticResource Muted}"
-                               VerticalAlignment="Center" />
-                </Border>
-            </Grid>
-        </DataTemplate>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Hearthpulse.UI/Overlay/CardLists.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <i:Truthy x:Key="Truthy" />
+        </ResourceDictionary>
     </UserControl.Resources>
 
-    <Border Classes="overlayCard" Width="252">
+    <Border Classes="overlayCard" Classes.bareList="{Binding !DeckAsList}" Width="{Binding $self.(o:CardList.Across)}">
         <!-- Header and footer stay in sight; when the overlay holds the panel to the screen (MovablePanel FitsHeight: a large
-             overlay scale, a 30-card list) only the list scrolls, and the panel keeps its bottom frame -->
+             overlay scale, a 30-card list) the rows give up height, and past their least height the list scrolls -->
         <DockPanel>
-            <Border DockPanel.Dock="Top" Classes="overlayHeader" Margin="0,0,0,6">
+            <Border DockPanel.Dock="Top" Classes="overlayHeader" Padding="14,12" Margin="0,0,0,8" IsVisible="{Binding DeckAsList}">
                 <StackPanel>
-                    <TextBlock Text="{Binding DeckName}" Classes="headerTitle" />
+                    <TextBlock Name="DeckTitle" Text="{Binding DeckName}" Classes="headerTitle" FontSize="17" FontWeight="Bold"
+                               Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckName}" />
                     <TextBlock Text="{Binding DeckRecord}" Classes="headerNote"
                                Background="Transparent" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckRecordTip}"
                                IsVisible="{Binding DeckRecord, Converter={StaticResource Truthy}}" />
                 </StackPanel>
             </Border>
-            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="12,7,12,9">
-                <TextBlock Text="{Binding DeckCounts}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" />
+            <!-- The tiles' header: the class portrait, the deck's name, and the cards left as the big number -->
+            <Border DockPanel.Dock="Top" Height="84" Padding="12,0,14,0" IsVisible="{Binding DeckAsTiles}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="60" Height="60" CornerRadius="30" BorderBrush="{StaticResource OverlayBorder}" BorderThickness="2" Padding="1" Margin="0,0,12,0"
+                            IsVisible="{Binding !$self.(o:CardList.Narrow)}">
+                        <Border CornerRadius="28" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding PlayerHeroId}" />
+                    </Border>
+                    <o:OutlinedText Name="DeckLeftNumber" DockPanel.Dock="Right" Text="{Binding DeckLeft}" Display="True" Size="42" Ink="{StaticResource Text}"
+                                    VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <StackPanel VerticalAlignment="Center" Background="{StaticResource UnderMouse}" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckTip}">
+                        <o:OutlinedText Name="DeckTileTitle" Text="{Binding DeckName}" Size="{StaticResource FontSizeTitle}" Lines="2" Ink="{StaticResource Text}" />
+                        <o:OutlinedText Text="{i:Loc Overlay.Deck.Left}" Size="{StaticResource FontSizeBody}" Ink="{StaticResource Text}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
             </Border>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="8,0,8,4" o:OverlayHit.Interactive="True">
-                <ItemsControl ItemsSource="{Binding Deck}" ItemTemplate="{StaticResource DeckTileTemplate}" />
-            </ScrollViewer>
+            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="14,8" Margin="0,8,0,0" IsVisible="{Binding DeckAsList}">
+                <TextBlock Text="{Binding DeckCounts}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Muted}" />
+            </Border>
+            <o:RowScroll x:Name="Rows" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Classes="listRows" Classes.toEdge="{Binding !DeckAsList}" o:OverlayHit.Interactive="True">
+                <ItemsControl ItemsSource="{Binding Deck}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
+            </o:RowScroll>
         </DockPanel>
     </Border>
 </UserControl>

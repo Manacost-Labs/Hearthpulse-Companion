@@ -1,4 +1,5 @@
 using Hearthpulse.Core.Cards;
+using Hearthpulse.Core.Secrets;
 
 namespace Hearthpulse.Core.Tracking;
 
@@ -69,6 +70,9 @@ public static class ConstructedStressScene
             .ToList();
 
         return new ConstructedView(11, "Жрец тьмы на воскрешениях и очень длинных комбинациях", true, "HERO_09", "PRIEST", "HERO_07", "WARLOCK",
-            "Чернокнижникисключительнодлинноеимя#12345", deck, deckCount, 6, played, hand, 9, hand.Count, 0, null, null);
+            "Чернокнижникисключительнодлинноеимя#12345", deck, deckCount, 6, played, hand, 9, hand.Count, 0, null, null)
+        {
+            Secrets = SecretsScene.Synthetic(cards)?.Secrets,
+        };
     }
 }

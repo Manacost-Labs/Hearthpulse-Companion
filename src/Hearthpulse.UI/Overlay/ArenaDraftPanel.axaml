@@ -4,14 +4,20 @@
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              x:Class="Hearthpulse.UI.Overlay.ArenaDraftPanel"
-             x:DataType="o:OverlayViewModel">
+             x:DataType="o:OverlayViewModel"
+             o:CardList.Look="{Binding DeckStyle}">
     <!-- Arena draft panel: the run's class and picks, the average ArenaSmith score, the mana curve, class win rates at
          the hero pick and the cards picked so far. Read-only: only the header takes the pointer, for the tier legend and the
          data source in its tooltip. DataContext: OverlayViewModel.
          Tokens only (hearthpulse-design). -->
     <UserControl.Resources>
-        <i:Truthy x:Key="Truthy" />
-        <i:KeyBrush x:Key="KeyBrush" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Hearthpulse.UI/Overlay/CardLists.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <i:Truthy x:Key="Truthy" />
+            <i:KeyBrush x:Key="KeyBrush" />
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <UserControl.Styles>
@@ -162,24 +168,9 @@
             <!-- Cards picked so far, by cost -->
             <DockPanel IsVisible="{Binding ArenaDeck, Converter={StaticResource Truthy}}">
                 <TextBlock DockPanel.Dock="Top" Text="{i:Loc Arena.Panel.Deck}" Classes="label section" />
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" o:OverlayHit.Interactive="True">
-                    <ItemsControl ItemsSource="{Binding ArenaDeck}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="o:ArenaDeckRow">
-                                <Grid Height="21" Margin="0,0,0,2" ColumnDefinitions="25,*,Auto,26,18">
-                                    <!-- A capsule behind the gem, name, copies and score (V3) -->
-                                    <Border Grid.ColumnSpan="5" Classes="capsule" />
-                                    <c:ManaCost Width="20" Height="20" Text="{Binding Cost}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="1,0,0,0" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11.5" Margin="7,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Column="2" Text="{Binding Copies}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="4,0,0,0" />
-                                    <TextBlock Grid.Column="3" Text="{Binding Score}" FontFamily="{DynamicResource DisplayFont}" FontSize="11.5" FontWeight="SemiBold" TextAlignment="Right"
-                                               VerticalAlignment="Center" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" />
-                                    <TextBlock Grid.Column="4" Text="{Binding Tier}" Classes="tierLetter" Foreground="{Binding Tier, Converter={StaticResource KeyBrush}}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" o:OverlayHit.Interactive="True">
+                    <ItemsControl ItemsSource="{Binding ArenaDeck}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
+                </o:RowScroll>
             </DockPanel>
         </DockPanel>
         </DockPanel>

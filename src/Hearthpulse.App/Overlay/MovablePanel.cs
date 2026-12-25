@@ -421,16 +421,26 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
     /// </summary>
     public bool FitsHeight { get; set; }
 
+    /// <summary>The panel is a card list End Turn may stand in: it narrows beside the button and its rows go round it (<see cref="CardRowLayout.HoleAt"/>).</summary>
+    public bool AvoidsEndTurn { get; set; }
+
+    /// <summary>The default spot moves toward the centre when the player's card list reaches it (a narrow screen, a large overlay).</summary>
+    public bool BesideList { get; set; }
+
     /// <summary>
     /// Id of the panel above this one in its column (the counters under the opponent): a fitted panel at its default
     /// spot at the bottom grows up to it, never over it.
     /// </summary>
     public string? StaysBelow { get; set; }
 
+    private RowScroll? _rows;
+    private RowHole _hole;
+    private double _overlayScale = 1;
+
     /// <summary>Holds a <see cref="FitsHeight"/> panel's content to its room; the overlay calls it after each layout pass.</summary>
     public void FitHeight(IEnumerable<MovablePanel> panels)
     {
-        if (!FitsHeight || Content is not FrameworkElement content || Surface is not { ActualHeight: > 0 } surface || !IsVisible || ActualHeight <= 0)
+        if (!FitsHeight || Content is not FrameworkElement content || Surface is not { ActualHeight: > 0 } surface || Visibility != Visibility.Visible || ActualHeight <= 0)
         {
             return;
         }
@@ -451,6 +461,33 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
         {
             content.MaxHeight = max;
         }
+
+        if (AvoidsEndTurn && (_rows ??= content.FindName("Rows") as RowScroll) is { ActualHeight: > 0 } rows)
+        {
+            var top = rows.TranslatePoint(new Point(0, 0), content).Y;
+            var hole = CardRowLayout.HoleAt(surface.ActualWidth, _overlayScale, origin.X, ActualWidth * _scale.ScaleX,
+                origin.Y + (top * _scale.ScaleY), _scale.ScaleY, content.ActualHeight - top - rows.ActualHeight);
+            GoRound(content, rows, top, hole);
+        }
+    }
+
+    private void GoRound(FrameworkElement content, RowScroll rows, double top, RowHole hole)
+    {
+        if (hole == _hole)
+        {
+            return;
+        }
+
+        _hole = hole;
+        rows.SetValue(CardList.HoleProperty, hole);
+        content.Clip = hole.IsNone ? null : new GeometryGroup
+        {
+            Children =
+            {
+                new RectangleGeometry(new Rect(-100, -100, 2000, top + hole.Top + 100)),
+                new RectangleGeometry(new Rect(-100, top + hole.Bottom, 2000, 4000)),
+            },
+        };
     }
 
     /// <summary>Places the panel from settings for the current surface size.</summary>
@@ -458,13 +495,18 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
     public void Apply(PanelPlacement? placement, Size surface, double overlayScale = 1)
     {
         CaptureDefaults();
+        _overlayScale = overlayScale;
+        var across = CardRowLayout.WidthAt(surface.Width, overlayScale);
+        CardList.SetAcross(this, AvoidsEndTurn && placement is null ? across : CardRowLayout.Width);
         if (placement is null)
         {
             _saved = null;
             HorizontalAlignment = _defaultHorizontal;
             VerticalAlignment = _defaultVertical;
             var divisor = PanelLayout.DefaultMarginDivisor(GameAnchored || GameSpot, overlayScale);
-            Margin = new Thickness(_defaultMargin.Left / divisor, _defaultMargin.Top / divisor, _defaultMargin.Right / divisor, _defaultMargin.Bottom / divisor);
+            var left = _defaultMargin.Left / divisor;
+            left = BesideList ? Math.Min(left, surface.Width - (2 * (across + 32))) : left;
+            Margin = new Thickness(left, _defaultMargin.Top / divisor, _defaultMargin.Right / divisor, _defaultMargin.Bottom / divisor);
             SetScale(1);
             return;
         }

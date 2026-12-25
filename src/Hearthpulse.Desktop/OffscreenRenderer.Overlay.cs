@@ -52,6 +52,8 @@ internal static partial class OffscreenRenderer
         view.Fit(1920, 1080);
     }
 
+    private static Avalonia.Media.Imaging.Bitmap? _board;
+
     /// <summary>The overlay on a game screen of <paramref name="width"/> x <paramref name="height"/>, over a stand-in for the game.</summary>
     private static (Window Overlay, OverlayView View) OpenOverlay(AppHost host, AppSettings settings, int width = 1920, int height = 1080)
     {
@@ -61,8 +63,10 @@ internal static partial class OffscreenRenderer
             Width = width,
             Height = height,
             Content = view,
-            // Stand-in for the game behind the transparent overlay.
-            Background = new RadialGradientBrush
+            // Stand-in for the game behind the transparent overlay; HEARTHPULSE_RENDER_BOARD: a picture of the game instead.
+            Background = Environment.GetEnvironmentVariable("HEARTHPULSE_RENDER_BOARD") is { Length: > 0 } picture
+                ? new ImageBrush(_board ??= new Avalonia.Media.Imaging.Bitmap(picture)) { Stretch = Stretch.UniformToFill }
+                : new RadialGradientBrush
             {
                 GradientStops = { new GradientStop(Color.FromRgb(0x4A, 0x3A, 0x2A), 0), new GradientStop(Color.FromRgb(0x1A, 0x13, 0x0D), 1) },
                 RadiusX = new RelativeScalar(0.8, RelativeUnit.Relative),

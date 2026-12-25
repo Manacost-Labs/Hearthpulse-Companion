@@ -120,14 +120,14 @@ public sealed class UxRound2MarkupTests
     [Fact]
     public void Compact_rows_keep_text_size_and_one_gem_size_in_both_uis()
     {
-        // WPF: the row templates' triggers (Overlay/OverlayPanels.xaml) on the panel's compact flag (the deck's rows live in their own panel control).
-        var setters = new[] { "src/Hearthpulse.App/Overlay/OverlayPanels.xaml", "src/Hearthpulse.App/Overlay/DeckPanel.xaml" }.SelectMany(f => Markup(f).Descendants())
+        // WPF: the row template's triggers on the panel's compact flag; the card lists' rows are CardRow (CardRowLayoutTests).
+        var setters = Markup("src/Hearthpulse.App/Overlay/GraveyardPanel.xaml").Descendants()
             .Where(e => e.Name.LocalName == "Trigger" && (string?)e.Attribute("Property") == "o:MovablePanel.Compact")
             .SelectMany(t => t.Elements().Where(e => e.Name.LocalName == "Setter")).ToList();
         Assert.NotEmpty(setters);
         Assert.DoesNotContain(setters, s => (string?)s.Attribute("Property") == "FontSize");
         var gem = setters.Where(s => (string?)s.Attribute("TargetName") == "Gem").ToList();
-        Assert.Equal(4, gem.Count);
+        Assert.Equal(2, gem.Count);
         Assert.All(gem, s => Assert.Equal("18", (string?)s.Attribute("Value")));
 
         // Avalonia: the styles under a compact panel (in OverlayLook, shared by the overlay and the OBS windows).
@@ -210,7 +210,7 @@ public sealed class UxRound2MarkupTests
 
         var wpf = Panels(WpfOverlay);
         var ava = Panels(AvaOverlay);
-        Assert.Equal(29, wpf.Count);
+        Assert.Equal(32, wpf.Count);
         Assert.Equal(wpf.Order(), ava.Order());
     }
 
@@ -261,7 +261,7 @@ public sealed class UxRound2MarkupTests
                 }
 
                 var card = content.DescendantsAndSelf().First(e => e.Name.LocalName == "Border"
-                    && ((string?)e.Attribute("Style") is "{StaticResource OverlayCard}" or "{StaticResource OverlayCardSolid}" || Classes(e).Contains("overlayCard")));
+                    && ((string?)e.Attribute("Style") is "{StaticResource OverlayCard}" or "{StaticResource OverlayCardSolid}" or "{StaticResource CardListPlate}" || Classes(e).Contains("overlayCard")));
                 var header = card.Descendants().First(e => e.Name.LocalName == "Border");
                 Assert.True(IsHeader(header), $"{overlay} {id}: the first border in the card is not the header band");
 
@@ -271,7 +271,8 @@ public sealed class UxRound2MarkupTests
                 {
                     var part = Part(text);
                     Assert.True(part is not null, $"{overlay} {id}: \"{(string?)text.Attribute("Text")}\" is not a header glyph, title, note or figure");
-                    Assert.True(part == "figure" || text.Attribute("FontSize") is null, $"{overlay} {id}: \"{(string?)text.Attribute("Text")}\" sizes itself");
+                    // The deck's name is the larger line of the approved list (owner, 2026-12-22)
+                    Assert.True(part == "figure" || id == "deck" || text.Attribute("FontSize") is null, $"{overlay} {id}: \"{(string?)text.Attribute("Text")}\" sizes itself");
                     parts.Add(part!);
                 }
 

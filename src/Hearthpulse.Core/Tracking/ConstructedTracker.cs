@@ -184,7 +184,7 @@ public sealed class ConstructedTracker : IPowerListener
         var strip = Mulligan.Build(game, cards, Deck, meta, playerClass, guide, Arena);
         var view = new ConstructedView(
             ToPlayerTurn(game.Turn),
-            Deck?.Name,
+            Deck is { Name.Length: > 0 } ? Deck.Name : null,
             Deck is not null,
             playerHero,
             playerClass,

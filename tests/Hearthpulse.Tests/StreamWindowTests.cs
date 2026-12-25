@@ -149,15 +149,15 @@ public sealed class StreamWindowTests
     }
 
     [Fact]
-    public void Streamer_mode_puts_the_class_for_the_opponents_name_and_drops_the_rank()
+    public void Streamer_mode_drops_the_opponents_name_and_rank()
     {
         var view = StreamScene.Constructed(CardDb.Empty);
         var priest = OverlayViewModel.ClassName("PRIEST");
         var rank = view.OpponentRank!.Display;
 
         var normal = Updated(Constructed(view));
-        Assert.Equal(StreamScene.OpponentBattleTag, normal.OpponentTitle);
-        Assert.Contains(priest, normal.OpponentSubtitle, StringComparison.Ordinal);
+        Assert.Equal(priest, normal.OpponentTitle);
+        Assert.Contains(StreamScene.OpponentBattleTag, normal.OpponentSubtitle, StringComparison.Ordinal);
         Assert.Contains(rank, normal.OpponentSubtitle, StringComparison.Ordinal);
 
         var settings = new AppSettings { StreamerMode = true };
@@ -176,7 +176,7 @@ public sealed class StreamWindowTests
         // Switched back on the next update: the name returns.
         settings.StreamerMode = false;
         streamer.Update(Constructed(view), CardDb.Empty, settings, null);
-        Assert.Equal(StreamScene.OpponentBattleTag, streamer.OpponentTitle);
+        Assert.Contains(StreamScene.OpponentBattleTag, streamer.OpponentSubtitle, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -228,10 +228,10 @@ public sealed class StreamWindowTests
         StreamRect[] areas = [primary, new StreamRect(1920, 0, 1920, 1040)];
 
         // Never moved: the default spots side by side at the top left of the primary work area.
-        Assert.Equal(new StreamRect(24, 24, 268, 720), StreamWindowLayout.Place(StreamWindowSpec.Deck, null, areas, primary));
+        Assert.Equal(new StreamRect(24, 24, 276, 720), StreamWindowLayout.Place(StreamWindowSpec.Deck, null, areas, primary));
         Assert.Equal(new StreamRect(308, 24, 246, 306), StreamWindowLayout.Place(StreamWindowSpec.Lobby, null, areas, primary));
         Assert.Equal(new StreamRect(570, 24, 436, 80), StreamWindowLayout.Place(StreamWindowSpec.Odds, null, areas, primary));
-        Assert.Equal(new StreamRect(124, 74, 268, 720), StreamWindowLayout.Place(StreamWindowSpec.Deck, null, areas, new StreamRect(100, 50, 1800, 1000)));
+        Assert.Equal(new StreamRect(124, 74, 276, 720), StreamWindowLayout.Place(StreamWindowSpec.Deck, null, areas, new StreamRect(100, 50, 1800, 1000)));
 
         // Saved on the second monitor: kept.
         var saved = new StreamWindowPlacement { X = 2500, Y = 100, Width = 400, Height = 900 };

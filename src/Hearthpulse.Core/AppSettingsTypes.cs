@@ -16,6 +16,19 @@ public sealed class PanelLook
     public bool IsDefault => !Compact && (Opacity >= 0.999 || !double.IsFinite(Opacity));
 }
 
+/// <summary>How the overlay draws a list of cards: the player's deck, the opponent's cards, the likely deck, the Arena picks.</summary>
+public enum DeckStyle
+{
+    /// <summary>A panel with a rarity bar at the row's left end and the copies in a column of their own.</summary>
+    List,
+
+    /// <summary>One solid list under the class portrait, the art to the row's edge, a rarity gem.</summary>
+    Tiles,
+
+    /// <summary>Capsules at the screen's edge with no panel behind them, edged by rarity.</summary>
+    Capsules,
+}
+
 /// <summary>The counts of a finished move from another tracker (<see cref="AppSettings.LastMigration"/>).</summary>
 public sealed class MigrationRecord
 {

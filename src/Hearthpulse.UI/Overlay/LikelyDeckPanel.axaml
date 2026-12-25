@@ -4,45 +4,18 @@
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              xmlns:c="using:Hearthpulse.UI.Controls"
              x:Class="Hearthpulse.UI.Overlay.LikelyDeckPanel"
-             x:DataType="o:OverlayViewModel">
+             x:DataType="o:OverlayViewModel"
+             o:CardList.Look="{Binding DeckStyle}">
     <!-- The "Likely deck" panel (MovablePanel "opponent-deck", docs/opponent-deck.md): the opponent's likely meta list,
-         the copies it played face up from its starting deck marked, the played cards off the list apart. Row sizes,
-         compact and the dimming of all-played rows come from the overlay's cardRow / tileRow.empty styles. Only the
+         the copies it played face up from its starting deck marked, the played cards off the list apart, a CardRow each. Only the
          rows, the chance (tooltip) and the scrolling list take the pointer. DataContext: OverlayViewModel. -->
     <UserControl.Resources>
-        <i:Truthy x:Key="Truthy" />
-        <i:KeyBrush x:Key="KeyBrush" />
-
-        <!-- A card of the list: cost gem, name over the art with its rarity strip, "1/2" or "★"; dimmed once all copies are played -->
-        <DataTemplate x:Key="LikelyRow" x:DataType="o:LikelyDeckTile">
-            <Grid Classes="tileRow cardRow short" Classes.empty="{Binding Done}" Margin="0,0,0,1" Background="Transparent"
-                  o:OverlayHit.Interactive="True" c:CardPreview.CardId="{Binding CardId}">
-                <Border Classes="capsule">
-                    <!-- The deck tracker's row (DeckPanel): [gem][outlined name running over the art] 4 [chip column, 24 wide,
-                         kept even with no chip]; the tile at its own shape (113 wide at 26 high) ends before the chip column -->
-                    <Grid ColumnDefinitions="*,24">
-                        <Image Classes="tileArt" i:CardArt.Tile="{Binding CardId}" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" />
-                        <Rectangle Classes="tileFade" Width="113" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                        <Border Classes="countBadge" Grid.Column="1" MinWidth="16" Height="16" Padding="3,0" Margin="0" HorizontalAlignment="Center"
-                                IsVisible="{Binding Mark, Converter={StaticResource Truthy}}">
-                            <TextBlock Classes="countText tabular" Text="{Binding Mark}" FontSize="{StaticResource FontSizeMicro}" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <DockPanel Margin="1,0,3,0">
-                            <c:ManaCost Classes="cost" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,4,0" />
-                            <Panel Margin="0,0,4,0" VerticalAlignment="Center">
-                                <TextBlock Classes="tileShadow" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
-                                <TextBlock Classes="tileShadow nw" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
-                                <TextBlock Classes="tileShadow ne" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
-                                <TextBlock Classes="tileShadow sw" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
-                                <TextBlock Classes="tileName" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                            </Panel>
-                        </DockPanel>
-                    </Grid>
-                </Border>
-                <Border Classes="rarityEdge" BorderBrush="{Binding Rarity, Converter={StaticResource KeyBrush}, ConverterParameter=edge}" />
-            </Grid>
-        </DataTemplate>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Hearthpulse.UI/Overlay/CardLists.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <i:Truthy x:Key="Truthy" />
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <UserControl.Styles>
@@ -52,7 +25,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Border Classes="overlayCard" Width="214" MaxHeight="{Binding LikelyDeckMaxHeight}">
+    <Border Classes="overlayCard" Width="260" MaxHeight="{Binding LikelyDeckMaxHeight}">
         <DockPanel>
             <Border DockPanel.Dock="Top" Classes="overlayHeader">
                 <StackPanel>
@@ -70,14 +43,14 @@
             <!-- Cards the opponent played that the list does not hold: always in sight under the list -->
             <StackPanel DockPanel.Dock="Bottom" Margin="12,0,12,10">
                 <ContentControl Classes="overlaySection" Content="{Binding LikelyDeckOffTitle}" Margin="0,10,0,6" IsVisible="{Binding LikelyDeckOffTitle, Converter={StaticResource Truthy}}" />
-                <ItemsControl ItemsSource="{Binding LikelyDeckOffList}" ItemTemplate="{StaticResource LikelyRow}" />
+                <ItemsControl ItemsSource="{Binding LikelyDeckOffList}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
                 <TextBlock Text="{Binding LikelyDeckOffMore}" Classes="sideNote" Margin="0,1,0,0" IsVisible="{Binding LikelyDeckOffMore, Converter={StaticResource Truthy}}" />
             </StackPanel>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="12,6,6,0"
+            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="12,6,6,0"
                           o:OverlayHit.Interactive="True">
                 <!-- Room for the overlay scroll bar, so it does not cover the marks (WPF: the viewer's Padding) -->
-                <ItemsControl ItemsSource="{Binding LikelyDeckRows}" ItemTemplate="{StaticResource LikelyRow}" Margin="0,0,6,0" />
-            </ScrollViewer>
+                <ItemsControl ItemsSource="{Binding LikelyDeckRows}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" Margin="0,0,6,0" />
+            </o:RowScroll>
         </DockPanel>
     </Border>
 </UserControl>

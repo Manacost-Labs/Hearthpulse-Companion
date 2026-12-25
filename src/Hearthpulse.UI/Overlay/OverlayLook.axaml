@@ -5,6 +5,19 @@
     <!-- Overlay-only look shared by the overlay view and its panels (WPF: Overlay/OverlayLook.xaml, same names as keys).
          Theme tokens only, no hex. Nothing here loops, blurs or casts a shadow: the overlay draws over the game. The one motion is the row flash below. -->
 
+    <!-- The panel behind a card list: none under the capsules, which lie on the board by themselves -->
+    <Style Selector="Border.bareList">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <!-- The rows stand 8 inside the list's panel; the tiles and the capsules take its whole width -->
+    <Style Selector=":is(Control).listRows">
+        <Setter Property="Margin" Value="8,0" />
+    </Style>
+    <Style Selector=":is(Control).listRows.toEdge">
+        <Setter Property="Margin" Value="0" />
+    </Style>
+
     <!-- Panel header (Graphite): a flat bar one step lighter than the panel, a 1 px line under it -->
     <Style Selector="Border.overlayHeader">
         <Setter Property="Background" Value="{StaticResource Surface2}" />
@@ -118,29 +131,6 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- Gold wash over a card row whose count just moved: fades out once (1.4 s) when the row gets the class, nothing loops;
-         only under "motion", which the overlay view sets when the system allows animations -->
-    <Style Selector="Border.rowFlash">
-        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-        <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
-        <Setter Property="Opacity" Value="0" />
-        <Setter Property="IsHitTestVisible" Value="False" />
-    </Style>
-    <Style Selector=".motion Grid.tileRow.changed Border.rowFlash">
-        <Style.Animations>
-            <Animation Duration="0:0:1.4" Easing="CubicEaseIn" FillMode="Forward">
-                <KeyFrame Cue="0%">
-                    <Setter Property="Opacity" Value="1" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="Opacity" Value="0" />
-                </KeyFrame>
-            </Animation>
-        </Style.Animations>
-    </Style>
-
     <!-- The tier letter at the end of a list row (S to E, coloured by the row's tier through KeyBrush) -->
     <Style Selector="TextBlock.tierLetter">
         <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
@@ -150,7 +140,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- Card rows (deck, opponent, graveyard...): gem and row sizes, compact lists and the empty deck row. Here, not in the
+    <!-- Card rows (deck, opponent, graveyard...): gem and row sizes, compact lists. Here, not in the
          overlay view, so the OBS windows (StreamView) size the deck panel's rows the same way. -->
     <Style Selector="c|ManaCost.cost">
         <Setter Property="Width" Value="22" />
@@ -165,41 +155,22 @@
     <Style Selector="Grid.cardRow">
         <Setter Property="Height" Value="26" />
     </Style>
-    <!-- Compact lists (the panel's tag button; Border.compactRows in the Settings preview): short rows without art. After the
-         full sizes, so these win. -->
-    <Style Selector="o|MovablePanel.compact Grid.cardRow, Border.compactRows Grid.cardRow">
+    <!-- Compact lists (the panel's tag button): short rows without art. After the full sizes, so these win. -->
+    <Style Selector="o|MovablePanel.compact Grid.cardRow">
         <Setter Property="Height" Value="18" />
     </Style>
-    <Style Selector="o|MovablePanel.compact Image.tileArt, Border.compactRows Image.tileArt">
+    <Style Selector="o|MovablePanel.compact Image.tileArt">
         <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="o|MovablePanel.compact Rectangle.tileFade, Border.compactRows Rectangle.tileFade">
+    <Style Selector="o|MovablePanel.compact Rectangle.tileFade">
         <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="o|MovablePanel.compact c|ManaCost.cost, Border.compactRows c|ManaCost.cost">
+    <Style Selector="o|MovablePanel.compact c|ManaCost.cost">
         <Setter Property="Width" Value="18" />
         <Setter Property="Height" Value="18" />
     </Style>
-    <Style Selector="Grid.tileRow.empty Image.tileArt">
-        <Setter Property="Opacity" Value="0.22" />
-    </Style>
-    <Style Selector="Grid.tileRow.empty c|ManaCost.cost">
-        <Setter Property="Opacity" Value="0.45" />
-    </Style>
     <Style Selector="TextBlock.countText">
         <Setter Property="Foreground" Value="{StaticResource Text}" />
-    </Style>
-    <Style Selector="Grid.tileRow.legendary TextBlock.tileName, Grid.tileRow.legendary TextBlock.countText">
-        <Setter Property="Foreground" Value="{StaticResource RarityLegendary}" />
-    </Style>
-    <Style Selector="Grid.tileRow.empty Border.rarityEdge">
-        <Setter Property="Opacity" Value="0.3" />
-    </Style>
-    <Style Selector="Grid.tileRow.empty Border.countBadge">
-        <Setter Property="Opacity" Value="0.55" />
-    </Style>
-    <Style Selector="Grid.tileRow.empty TextBlock.tileName">
-        <Setter Property="Foreground" Value="{StaticResource Faint}" />
     </Style>
 
     <!-- The rounded look (Settings, Appearance) gives the card rows and the count badges back their corners -->

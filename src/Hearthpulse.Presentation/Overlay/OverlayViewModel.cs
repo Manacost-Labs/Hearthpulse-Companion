@@ -324,6 +324,8 @@ public sealed partial class OverlayViewModel : Observable
         ShowConstructed = constructed is not null && settings.ShowDeckTracker && constructed.DeckKnown;
         ShowOpponent = constructed is not null && settings.ShowOpponentTracker;
         ShowChance = settings.ShowDrawChance;
+        FollowDeckStyle(settings);
+        UpdateDeckCounts();
         if (constructed is not null)
         {
             UpdateConstructed(constructed, deck);
@@ -420,12 +422,17 @@ public sealed partial class OverlayViewModel : Observable
 
     private void UpdateConstructed(ConstructedView view, DeckAggregate? deck)
     {
-        DeckName = view.DeckName ?? Loc.T("Overlay.Deck.Fallback");
+        // The name the player gave the deck; the class stands in only for a deck that is not known.
+        DeckName = view.DeckName is { Length: > 0 } name ? name
+            : ClassName(view.PlayerClass) is { Length: > 0 } className ? className : Loc.T("Overlay.Deck.Fallback");
         var (record, recordTip, _) = DeckHeader.Describe(deck, view.DeckMeta);
         DeckRecord = record;
         DeckRecordTip = recordTip;
+        DeckTip = record.Length > 0 ? DeckName + '\n' + record : DeckName;
         DeckCounts = Loc.F("Overlay.Deck.Counts", view.DeckCount);
-        Replace(nameof(Deck), view.Deck, r => $"{r.CardId}{r.Remaining}{r.Total}{r.DrawChance:0.00}", () =>
+        DeckLeft = view.DeckCount;
+        PlayerHeroId = view.PlayerHeroCardId;
+        Replace(nameof(Deck), view.Deck, r => $"{r.CardId}{r.Remaining}{r.Total}{r.DrawChance:0.00}{ShowChance}", () =>
         {
             var changed = DeckChanges(view.Deck);
             Sync(ref _deck, nameof(Deck), view.Deck
@@ -433,13 +440,15 @@ public sealed partial class OverlayViewModel : Observable
                 r.CardId,
                 r.Name,
                 r.Cost,
-                r.Rarity == "LEGENDARY" && r.Total == 1 ? "★" : r.Remaining.ToString(CultureInfo.InvariantCulture),
-                r.Total > 1 || r.Rarity == "LEGENDARY" || r.IsAdded,
                 r.Remaining == 0,
                 r.Rarity,
                 r.Remaining > 0 && view.DeckCount > 0 ? OverlayFormat.Percent(r.DrawChance) : string.Empty,
                 r.IsAdded,
-                changed.Contains(DeckKey(r))))
+                changed.Contains(DeckKey(r)))
+            {
+                Copies = r.Remaining,
+                Note = ShowChance && r.Remaining > 0 && view.DeckCount > 0 ? OverlayFormat.Percent(r.DrawChance) : string.Empty,
+            })
             .ToList());
         });
 
@@ -451,7 +460,11 @@ public sealed partial class OverlayViewModel : Observable
         PlayedEarlier = folded.Count > 0 ? Loc.F("Overlay.Opponent.PlayedEarlier", folded.Sum(p => p.Count)) : string.Empty;
         PlayedEarlierTip = string.Join('\n', folded.Select(p => p.Count > 1 ? $"{p.Name} ×{p.Count}" : p.Name));
         Replace(nameof(Played), listed, p => $"{p.CardId}{p.Count}", () => Sync(ref _played, nameof(Played), listed
-            .Select(p => new PlayedTile(p.CardId, p.Name, p.Cost, p.Count > 1 ? $"×{p.Count}" : string.Empty, Loc.F("Overlay.Turn.Short", p.FirstTurn), p.IsCreated))
+            .Select(p => new PlayedTile(p.CardId, p.Name, p.Cost, Loc.F("Overlay.Turn.Short", p.FirstTurn), p.IsCreated)
+            {
+                Copies = p.Count,
+                Rarity = _cards.Get(p.CardId)?.Rarity ?? string.Empty,
+            })
             .ToList()));
     }
 

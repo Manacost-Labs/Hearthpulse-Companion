@@ -1,89 +1,62 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
-using Avalonia.Markup.Xaml.Styling;
-using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Hearthpulse.Core;
+using Hearthpulse.Core.Localization;
+using Hearthpulse.UI.Controls;
 using Hearthpulse.UI.Overlay;
 
 namespace Hearthpulse.Tests;
 
-/// <summary>The Avalonia V3 deck row: the legendary colour, the drawn-out row and the rarity-lit edge.</summary>
+/// <summary>The rows of the card lists as the Avalonia overlay lays them out.</summary>
 public sealed partial class LocBindingTests
 {
-    /// <summary>
-    /// A legendary row draws its name and star in the legendary colour; a drawn-out row reads faint even when it is
-    /// legendary (OverlayLook's empty rule comes after the legendary one); the edge takes the rarity's own edge brush.
-    /// </summary>
-    [Fact]
-    public void Deck_row_colours_legendary_drawn_out_and_edge() => Headless.Run(() =>
-    {
-        var theme = Theme();
-        var look = new StyleInclude(new Uri("avares://Hearthpulse.UI/")) { Source = new Uri("avares://Hearthpulse.UI/Overlay/OverlayLook.axaml") };
-        Application.Current!.Styles.Add(look);
-        var template = Assert.IsAssignableFrom<IDataTemplate>(new DeckPanel().Resources["DeckTileTemplate"]);
-        var tiles = new[]
-        {
-            new DeckTile("EX1_383", "Tirion", 8, "★", true, false, "LEGENDARY", string.Empty, false),
-            new DeckTile("EX1_383", "Tirion", 8, "★", true, true, "LEGENDARY", string.Empty, false),
-            new DeckTile("CS2_029", "Fireball", 4, "2", true, false, "COMMON", string.Empty, false),
-        };
-        var rows = new StackPanel();
-        foreach (var tile in tiles)
-        {
-            var row = template.Build(tile)!;
-            row.DataContext = tile;
-            rows.Children.Add(row);
-        }
+    private const string LongName = "Исследовательница Света и Тьмы";
 
-        var window = new Window { Width = 260, Height = 200, Content = rows };
-        try
-        {
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            Color Resource(string key) => ((ISolidColorBrush)window.FindResource(key)!).Color;
-            Color Name(int row) => ((ISolidColorBrush)rows.Children[row].GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("tileName")).Foreground!).Color;
-            Color Edge(int row) => ((ISolidColorBrush)rows.Children[row].GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("rarityEdge")).BorderBrush!).Color;
-
-            Assert.Equal(new[] { true, true, false }, tiles.Select(t => t.Legendary));
-            Assert.Equal(Resource("RarityLegendary"), Name(0));
-            Assert.Equal(Resource("Faint"), Name(1));
-            Assert.NotEqual(Resource("RarityLegendary"), Name(2));
-            Assert.Equal(Resource("RarityLegendaryEdge"), Edge(0));
-            Assert.Equal(Resource("RarityCommonEdge"), Edge(2));
-        }
-        finally
-        {
-            window.Close();
-            Application.Current!.Styles.Remove(look);
-            Application.Current!.Styles.Remove(theme);
-            Dispatcher.UIThread.RunJobs();
-        }
-    });
+    private static DeckTile Tile(string name, int copies = 1, string rarity = "COMMON", string chance = "") =>
+        new("CS2_029", name, 4, copies == 0, rarity, chance, false) { Copies = copies };
 
     /// <summary>
-    /// The deck rows have no draw-chance column by default (the names keep the width): the hover card's caption carries
-    /// the chance, and a drawn-out card (no chance) shows the card alone.
+    /// The rows have no draw-chance column by default (the names keep the width): the hover card's caption carries the chance,
+    /// and a drawn-out card (no chance) shows the card alone.
     /// </summary>
     [Fact]
     public void Deck_row_puts_the_draw_chance_in_the_hover_caption() => Headless.Run(() =>
     {
-        var template = Assert.IsAssignableFrom<IDataTemplate>(new DeckPanel().Resources["DeckTileTemplate"]);
-        Control Row(DeckTile tile)
+        Loc.Instance.SetLanguage(Loc.English);
+        var row = new CardRow { Row = Tile("Fireball", 2, chance: "6 %") };
+        Assert.Equal(("CS2_029", Loc.F("Overlay.Deck.ChanceTip", "6 %")), (CardPreview.GetCardId(row), CardPreview.GetCaption(row)));
+        row.Row = Tile("Fireball", 0);
+        Assert.Null(CardPreview.GetCaption(row));
+        Assert.True(OverlayHit.GetInteractive(row));
+    });
+
+    [Theory]
+    [InlineData(DeckStyle.List)]
+    [InlineData(DeckStyle.Tiles)]
+    [InlineData(DeckStyle.Capsules)]
+    public void Forty_cards_fit_a_1080_screen_with_whole_names_in_every_look(DeckStyle look) => Headless.Run(() =>
+    {
+        var theme = Theme();
+        var rows = new ItemsControl { ItemsSource = Enumerable.Range(0, 40).Select(i => Tile(LongName + " " + i, i % 3)).ToList(), ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<ICardRow>((r, _) => new CardRow { Row = r }) };
+        rows.ItemsPanel = new Avalonia.Controls.Templates.FuncTemplate<Panel?>(() => new RowStack());
+        var window = new Window { Width = 260, Height = 900, Content = new RowScroll { Content = rows } };
+        CardList.SetLook(window, look);
+        try
         {
-            var row = template.Build(tile)!;
-            row.DataContext = tile;
-            return row;
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var stack = window.GetVisualDescendants().OfType<RowStack>().Single();
+            Assert.Equal(40, stack.Children.Count);
+            Assert.InRange(stack.Bounds.Height, 800, 901);
+            Assert.True(stack.RowHeight >= CardRowLayout.MinHeight);
         }
-
-        var drawable = new DeckTile("CS2_029", "Fireball", 4, "2", true, false, "COMMON", "6 %", false);
-        var caption = Hearthpulse.UI.Controls.CardPreview.GetCaption(Row(drawable));
-        Assert.Equal(drawable.ChanceTip, caption);
-        Assert.Contains("6 %", caption, StringComparison.Ordinal);
-
-        var drawnOut = new DeckTile("CS2_029", "Fireball", 4, "0", true, true, "COMMON", string.Empty, false);
-        Assert.Null(drawnOut.ChanceTip);
-        Assert.Null(Hearthpulse.UI.Controls.CardPreview.GetCaption(Row(drawnOut)));
+        finally
+        {
+            window.Close();
+            Application.Current!.Styles.Remove(theme);
+            Dispatcher.UIThread.RunJobs();
+        }
     });
 }

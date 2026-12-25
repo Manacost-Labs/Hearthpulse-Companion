@@ -55,7 +55,8 @@ public sealed partial class AccessibleNameTests
             foreach (var button in view.DescendantsAndSelf().Where(e => Buttons.Contains(e.Name.LocalName) && IconOnly(e)))
             {
                 var where = $"{Path.GetRelativePath(root, path)}:{((System.Xml.IXmlLineInfo)button).LineNumber}";
-                var words = button.Attributes().Where(a => a.Name.LocalName is "ToolTip" or "ToolTip.Tip" or "AutomationProperties.Name").ToList();
+                // A card's picture that opens the whole card under its name says it there: a tooltip would lie over the card
+                var words = button.Attributes().Where(a => a.Name.LocalName is "ToolTip" or "ToolTip.Tip" or "CardPreview.Caption" or "AutomationProperties.Name").ToList();
                 if (words.TrueForAll(a => a.Name.LocalName == "AutomationProperties.Name")
                     && !button.Elements().Any(e => e.Name.LocalName is "ToolTip.Tip" or "Button.ToolTip" or "ToggleButton.ToolTip")
                     && !tipStyles.Any(s => ((string?)button.Attribute("Style"))?.Contains($" {s}}}", StringComparison.Ordinal) == true))

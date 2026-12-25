@@ -31,17 +31,17 @@
                 <o:BgBadgesLayer />
 
                 <!-- ============ Constructed: your deck (right) ============ -->
-                <o:MovablePanel Id="deck" Title="{i:Loc Overlay.Panel.Deck}" CanCompact="True" FitsHeight="True" Shown="{Binding ShowConstructed}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,76,12,0">
+                <o:MovablePanel Id="deck" AvoidsEndTurn="True" Title="{i:Loc Overlay.Panel.Deck}" CanCompact="True" FitsHeight="True" Shown="{Binding ShowConstructed}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,76,0,0">
                     <o:DeckPanel />
                 </o:MovablePanel>
 
                 <!-- ============ Constructed: opponent (left) ============ -->
-                <o:MovablePanel Id="opponent" Title="{i:Loc Overlay.Common.Opponent}" CanCompact="True" Shown="{Binding ShowOpponent}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,76,0,0">
+                <o:MovablePanel Id="opponent" Title="{i:Loc Overlay.Common.Opponent}" CanCompact="True" FitsHeight="True" Shown="{Binding ShowOpponent}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,76,0,0">
                     <o:OpponentPanel />
                 </o:MovablePanel>
 
                 <!-- ============ Constructed: opponent's likely archetype (left, beside the opponent tracker and under the card pool; the right side holds the deck and secrets) ============ -->
-                <o:MovablePanel Id="opponent-archetype" Title="{i:Loc Widgets.Archetype.Panel}" Shown="{Binding ShowArchetype}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="248,520,0,0">
+                <o:MovablePanel Id="opponent-archetype" Title="{i:Loc Widgets.Archetype.Panel}" Shown="{Binding ShowArchetype}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="272,520,0,0">
                     <o:OpponentArchetypePanel />
                 </o:MovablePanel>
 
@@ -64,6 +64,17 @@
                 <o:MovablePanel Id="opponent-hand-fan" PlaceholderAlignment="Left" Title="{i:Loc Overlay.Panel.OpponentHand}" MinWidth="{x:Static o:OverlayViewModel.HandPanelWidth}" Shown="{Binding ShowHandMarks}"
                                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,0,0,0">
                     <o:OpponentHandPanel />
+                </o:MovablePanel>
+
+                <!-- With the capsules the lists have no header: the numbers stand on the stacks and by the opponent's hand (GameSpot) -->
+                <o:MovablePanel Id="deck-count" BesideList="True" Title="{i:Loc Overlay.Panel.DeckCount}" GameSpot="True" Shown="{Binding ShowDeckCount}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1332,619,0,0">
+                    <o:ValueToken Text="{Binding DeckLeft}" o:OverlayHit.Interactive="True" c:CardPreview.Caption="{Binding DeckTip}" />
+                </o:MovablePanel>
+                <o:MovablePanel Id="opponent-deck-count" BesideList="True" Title="{i:Loc Overlay.Panel.OpponentDeckCount}" GameSpot="True" Shown="{Binding ShowOpponentCounts}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="1328,321,0,0">
+                    <o:ValueToken Text="{Binding OpponentDeck}" />
+                </o:MovablePanel>
+                <o:MovablePanel Id="opponent-hand-count" Title="{i:Loc Overlay.Panel.OpponentHandCount}" GameSpot="True" Shown="{Binding ShowOpponentCounts}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="418,15,0,0">
+                    <o:ValueToken Text="{Binding OpponentHand}" />
                 </o:MovablePanel>
 
                 <!-- ============ Constructed and Arena: the opponent's Secrets (x 1180-1390 right of their Hero Power, above the board, folded to 4 rows; rows take clicks) ============ -->
@@ -161,8 +172,8 @@
                     <o:CardPoolPanel x:Name="CardPoolPopup" Anchored="True" IsVisible="{Binding ShowCardPoolPopup}" />
                 </Canvas>
 
-                <!-- ============ Constructed: mulligan bars over the offered cards (card row centred, card tops at ~310 of 1080; the panel hangs from 300 up) ============ -->
-                <o:MovablePanel Id="mulligan-bars" Title="{i:Loc Overlay.Panel.MulliganStrip}" GameAnchored="True" Shown="{Binding ShowMulliganBars}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="12,0,0,780">
+                <!-- ============ Constructed: mulligan bars over the offered cards (card row centred, card tops at ~310 of 1080; the panel hangs from 308 up, so a medal ends right over its card and takes no click from it) ============ -->
+                <o:MovablePanel Id="mulligan-bars" Title="{i:Loc Overlay.Panel.MulliganStrip}" GameAnchored="True" Shown="{Binding ShowMulliganBars}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="12,0,0,772">
                     <o:MulliganPanel />
                 </o:MovablePanel>
 

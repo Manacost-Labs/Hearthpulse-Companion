@@ -68,9 +68,23 @@
                      for the preview beside them, it goes under the controls (lookNarrow, OverlaySettings.axaml.cs). -->
                 <Grid Name="LookGrid" ColumnDefinitions="*,16,272" RowDefinitions="Auto,Auto">
                     <!-- One label column (LookLabel, as wide as the longest label) and one 264 control column on the right for
-                         the three rows: the density bar and both sliders' tracks start and end on the same lines, the value
+                         the four rows: the density bar and both sliders' tracks start and end on the same lines, the value
                          inside the column's last 44. Density keeps its choice row, so compact puts the bar under its label. -->
                     <StackPanel Classes="overlayLookControls" Grid.IsSharedSizeScope="True">
+                        <!-- How the card lists look: the deck, the opponent's cards, the likely deck and the Arena picks -->
+                        <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" MinHeight="32" Margin="0,0,0,12">
+                            <TextBlock Text="{i:Loc Settings.Overlay.DeckStyle}" Classes="settingLabel" TextWrapping="Wrap" ToolTip.Tip="{i:Loc Settings.Overlay.DeckStyleTip}" />
+                            <Border Name="DeckStyleChoice" Classes="segmentBar choice" Width="264" ToolTip.Tip="{i:Loc Settings.Overlay.DeckStyleTip}">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <RadioButton Name="DeckStyleListOption" Classes="segment" Content="{i:Loc Settings.Overlay.DeckStyle.List}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" GroupName="OverlayDeckStyle" Tag="List" Click="OnDeckStyle"
+                                                 IsChecked="{Binding $parent[UserControl].((m:MainViewModel)DataContext).DeckStyleList, Mode=OneWay}" />
+                                    <RadioButton Name="DeckStyleTilesOption" Classes="segment" Content="{i:Loc Settings.Overlay.DeckStyle.Tiles}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" GroupName="OverlayDeckStyle" Grid.Column="1" Tag="Tiles" Click="OnDeckStyle"
+                                                 IsChecked="{Binding $parent[UserControl].((m:MainViewModel)DataContext).DeckStyleTiles, Mode=OneWay}" />
+                                    <RadioButton Name="DeckStyleCapsulesOption" Classes="segment" Content="{i:Loc Settings.Overlay.DeckStyle.Capsules}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" GroupName="OverlayDeckStyle" Grid.Column="2" Tag="Capsules" Click="OnDeckStyle"
+                                                 IsChecked="{Binding $parent[UserControl].((m:MainViewModel)DataContext).DeckStyleCapsules, Mode=OneWay}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
                         <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" MinHeight="32" Margin="0,0,0,12">
                             <TextBlock Text="{i:Loc Settings.Overlay.Density}" Classes="settingLabel" TextWrapping="Wrap" ToolTip.Tip="{i:Loc Settings.Overlay.DensityTip}" />
                             <Border Name="DensityChoice" Classes="segmentBar choice" Width="264" ToolTip.Tip="{i:Loc Settings.Overlay.DensityTip}">
@@ -113,11 +127,11 @@
                         <!-- The board under the panel: a card's art, so the panel's opacity shows; the panel at the overlay's size
                              with 10 around it at 100 %, cut at the box's edge like a panel at the screen's edge when larger. The
                              tall host measures the panel whole, so its list is never squeezed into a half row. -->
-                        <Border Name="OverlayPreviewBox" Height="264" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Background="{StaticResource Surface4}"
+                        <Border Name="OverlayPreviewBox" Height="328" CornerRadius="{StaticResource RadiusMedium}" ClipToBounds="True" Background="{StaticResource Surface4}"
                                 i:CardArt.Splash="CS2_032" AutomationProperties.Name="{i:Loc Settings.Overlay.Preview}">
                             <Grid Height="1000" VerticalAlignment="Top">
                                 <LayoutTransformControl Name="OverlayPreviewScale" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" IsHitTestVisible="False">
-                                    <Border Classes.compactRows="{Binding $parent[UserControl].((m:MainViewModel)DataContext).PreviewCompact}">
+                                    <Border o:CardList.Compact="{Binding $parent[UserControl].((m:MainViewModel)DataContext).PreviewCompact}">
                                         <o:DeckPanel Name="OverlayPreviewPanel" DataContext="{Binding $parent[UserControl].((m:MainViewModel)DataContext).OverlayPreviewModel}" Focusable="False" />
                                     </Border>
                                 </LayoutTransformControl>

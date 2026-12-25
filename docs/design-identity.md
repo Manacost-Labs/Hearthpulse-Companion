@@ -5,6 +5,7 @@ control; the owner's decision of 2026-10-27, `LEGAL-Hearthpulse-claude-mana-asse
 of the mockups. Direction A "Hearth" was rejected earlier and reverted. The language: a thin bright gold panel edge, a
 header without a plate over a gold hairline, card rows as capsules with the gem in the left end and a rarity-lit edge
 (`Rarity*Edge` brushes through `KeyBrush` "edge"), counts on dark pills, legendary names in their rarity colour.
+Since the stage (Dec 2026, [home-table.md](home-table.md)) only Settings opens with the banner described here.
 The page's hero, direction B "Hero banner" (the owner's choice of 2026-12-05, TASK-2026-12-05-main-window-banner; it
 replaced direction A "Portrait" of 2026-11-05, the hero behind the whole page): the hero lives in one card at the top
 of each page, `PageBanner` - title, subtitle and actions on the left and top right, the hero in a box on the right

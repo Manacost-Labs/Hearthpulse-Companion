@@ -344,7 +344,7 @@ export class CaptureArchive {
         if (job) { job.stop(); await job.exited; }
         try { fs.rmSync(this.dir(id), { force: true, recursive: true }); } catch { /* retried below and on recovery */ }
       }
-      for (const row of this.db.prepare("SELECT key,generation FROM source_captures WHERE status='deleted'").all()) {
+      for (const row of this.db.prepare("SELECT key,generation FROM source_captures WHERE status='deleted'").iterate()) {
         try { fs.rmSync(this.dir(row), { force: true, recursive: true }); } catch {}
       }
       for (const row of this.db.prepare('SELECT generation FROM source_revoked WHERE cleaned=0').all()) await this.cleanGeneration(row.generation);

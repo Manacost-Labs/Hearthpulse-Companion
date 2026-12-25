@@ -15,11 +15,23 @@ public partial class HistoryPage : UserControl
     {
         InitializeComponent();
         LibraryView.SearchCleared += () => SearchBox.Focus();
-        SizeChanged += (_, e) =>
+    }
+
+    /// <summary>The page fits its width before it is measured: SizeChanged would lay it out twice, first in the old look.</summary>
+    protected override Size MeasureOverride(Size constraint)
+    {
+        if (double.IsFinite(constraint.Width))
         {
-            var side = PageWidth.Fit(this, e.NewSize.Width);
-            Body.Margin = new Thickness(side, 0, side, 0);
-        };
+            Fit(constraint.Width);
+        }
+
+        return base.MeasureOverride(constraint);
+    }
+
+    private void Fit(double width)
+    {
+        var side = PageWidth.Fit(this, width);
+        Body.Margin = new Thickness(side, 0, side, 0);
     }
 
     /// <summary>Ctrl+F: the search box takes the focus with its text selected.</summary>

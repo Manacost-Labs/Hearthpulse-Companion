@@ -55,9 +55,15 @@ public sealed partial class MovablePanel
 
     /// <summary>
     /// The panel stands left of the number of cards in the opponent's deck ("opponent-deck-count") while that shows, and
-    /// narrows by as much (<see cref="PanelLayout.LeftOfCount"/>).
+    /// narrows by as much (<see cref="PanelLayout.LeftOfCount"/>), and right of the opponent's Secrets where a list still
+    /// fits there (<see cref="PanelLayout.RightOfSecrets"/>).
     /// </summary>
     public bool ClearsCount { get; set; }
+
+    /// <summary>A <see cref="ClearsCount"/> panel with no room right of the Secrets hides while they show, instead of lying on them.</summary>
+    public bool YieldsToSecrets { get; set; }
+
+    private bool _yields;
 
     private RowScroll? _rows;
     private RowHole _hole;
@@ -102,19 +108,24 @@ public sealed partial class MovablePanel
         }
     }
 
-    /// <summary>Keeps a <see cref="ClearsCount"/> panel left of the opponent's count; the overlay calls it after each layout pass.</summary>
+    /// <summary>Keeps a <see cref="ClearsCount"/> panel between the opponent's Secrets and their count; the overlay calls it after each layout pass.</summary>
     public void ClearCount(IEnumerable<MovablePanel> panels)
     {
-        if (!ClearsCount || _saved is not null || !_defaultsCaptured || Surface is not { ActualWidth: > 0 } surface)
+        if (!ClearsCount || !_defaultsCaptured || Surface is not { ActualWidth: > 0 } surface)
         {
             return;
         }
 
-        var count = panels.FirstOrDefault(p => p.Id == "opponent-deck-count") is { Visibility: Visibility.Visible, Shown: true, ActualWidth: > 0 } other
-              && other.TranslatePoint(new Point(0, 0), surface) is { X: var x }
-            ? (x, x + (other.ActualWidth * other._scale.ScaleX))
-            : ((double, double)?)null;
-        var (right, width) = PanelLayout.LeftOfCount(_defaultMargin.Right, surface.ActualWidth, count);
+        if (_saved is not null)
+        {
+            Yield(false);
+            return;
+        }
+
+        var (right, width) = PanelLayout.LeftOfCount(_defaultMargin.Right, surface.ActualWidth, Edges("opponent-deck-count"));
+        var room = PanelLayout.RightOfSecrets(surface.ActualWidth - right, width, Edges("secrets"));
+        width = room ?? width;
+        Yield(YieldsToSecrets && room is null);
         if (Math.Abs(Margin.Right - right) > 0.5)
         {
             Margin = new Thickness(Margin.Left, Margin.Top, right, Margin.Bottom);
@@ -123,6 +134,20 @@ public sealed partial class MovablePanel
         if (Math.Abs(CardList.GetAcross(this) - width) > 0.5)
         {
             CardList.SetAcross(this, width);
+        }
+
+        (double Left, double Right)? Edges(string id) =>
+            panels.FirstOrDefault(p => p.Id == id) is { Visibility: Visibility.Visible, Shown: true, ActualWidth: > 0 } other && other.TranslatePoint(default, surface) is { X: var x }
+                ? (x, x + (other.ActualWidth * other._scale.ScaleX))
+                : null;
+    }
+
+    private void Yield(bool on)
+    {
+        if (_yields != on)
+        {
+            _yields = on;
+            UpdateState();
         }
     }
 

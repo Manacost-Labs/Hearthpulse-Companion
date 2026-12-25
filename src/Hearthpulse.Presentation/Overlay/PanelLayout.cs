@@ -172,6 +172,20 @@ public static class PanelLayout
         return (surfaceWidth - right, Math.Max(CardRowLayout.MinWidth, CardRowLayout.Width - (edge - right)));
     }
 
+    /// <summary>
+    /// The width that keeps such a list, <paramref name="width"/> wide up to <paramref name="right"/>, right of the
+    /// opponent's Secrets (<paramref name="secrets"/>, their left and right edges); null where that is less than a list needs.
+    /// </summary>
+    public static double? RightOfSecrets(double right, double width, (double Left, double Right)? secrets)
+    {
+        if (secrets is not { } box || box.Right + 6 <= right - width || box.Left - 6 >= right)
+        {
+            return width;
+        }
+
+        return right - box.Right - 6 is >= CardRowLayout.MinWidth and var room ? Math.Floor(room) : null;
+    }
+
     /// <summary>Space a fitted panel keeps from the screen's edge and from the panel it keeps clear of.</summary>
     public const double FitGap = 12;
 

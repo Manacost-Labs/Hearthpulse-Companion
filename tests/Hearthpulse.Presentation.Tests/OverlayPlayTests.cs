@@ -23,16 +23,35 @@ public sealed class OverlayPlayTests
     [MemberData(nameof(OverlayPlay.Screens), MemberType = typeof(OverlayPlay))]
     public void No_panel_of_a_full_game_lies_on_another_or_on_end_turn(int width, double scale, bool open, DeckStyle look) => WpfThread.RunThemed(() =>
     {
-        var (window, root) = Overlay(OverlayPlay.Constructed(), CardDb.Empty, OverlayPlay.Settings(scale, open, look), width);
-        var panels = Boxes(root);
-        Assert.Empty(new[] { "deck", "opponent", "counters", "counters-opponent", "turn-timer", "turn-timer-opponent", "graveyard", "secrets" }.Except(panels.Keys));
-        // The numbers stand apart from the lists in the capsules alone.
-        Assert.Equal(look == DeckStyle.Capsules, panels.ContainsKey("opponent-deck-count"));
-        // The opened Graveyard takes the likely deck's column.
-        Assert.Equal(!open, panels.ContainsKey("opponent-deck"));
-        // The deck's box goes round the button: its rows are checked by OverlayDeckLooksTests, the mouse here.
-        Assert.Equal(string.Empty, OverlayPlay.Meetings(panels));
-        Assert.All(OverlayPlay.Over(OverlayPlay.EndTurn(width)), p => Assert.Equal(MouseZone.None, window.ZoneAt(new Point(p.X, p.Y))));
+        foreach (var secrets in new[] { true, false })
+        {
+            var (window, root) = Overlay(OverlayPlay.Constructed(secrets), CardDb.Empty, OverlayPlay.Settings(scale, open, look), width);
+            var panels = Boxes(root);
+            Assert.Empty(new[] { "deck", "opponent", "counters", "counters-opponent", "turn-timer", "turn-timer-opponent", "graveyard" }.Except(panels.Keys));
+            Assert.Equal(secrets, panels.ContainsKey("secrets"));
+            // The numbers stand apart from the lists in the capsules alone.
+            Assert.Equal(look == DeckStyle.Capsules, panels.ContainsKey("opponent-deck-count"));
+            // The opened Graveyard takes the likely deck's column, and so do the Secrets where no list fits beside them.
+            Assert.Equal(!open && (!secrets || OverlayPlay.FitsBesideSecrets(width, scale)), panels.ContainsKey("opponent-deck"));
+
+            // The deck goes round End Turn and the timers row by row, the Graveyard is a token with a sheet under it.
+            Assert.True(panels.Remove("deck") && panels.Remove("graveyard"));
+            foreach (var row in Descendants<CardRow>(Panel(root, "deck")).Where(r => r.ActualHeight > 0))
+            {
+                panels[$"deck row {panels.Count}"] = BoxOf(row, root);
+            }
+
+            panels["graveyard token"] = BoxOf(Descendants<Button>(Panel(root, "graveyard")).First(), root);
+            // The sheet the player opened lies on the Secrets where there is no room beside them.
+            if (open && (!secrets || OverlayPlay.FitsBesideSecrets(width, scale)))
+            {
+                panels["graveyard sheet"] = BoxOf(Descendants<Border>(Panel(root, "graveyard")).Single(b => b.Name == "Details"), root);
+            }
+
+            var met = OverlayPlay.Meetings(panels);
+            Assert.True(met.Length == 0, met);
+            Assert.All(OverlayPlay.Over(OverlayPlay.EndTurn(width)), p => Assert.Equal(MouseZone.None, window.ZoneAt(new Point(p.X, p.Y))));
+        }
     });
 
     [Theory]
@@ -47,7 +66,7 @@ public sealed class OverlayPlayTests
         var (_, root) = Overlay(BgHubScenes.Crowded(cards), cards, settings, width);
         var panels = Boxes(root);
         Assert.Empty(new[] { "bg-hub", "bg-turn", "bg-counters", "odds" }.Except(panels.Keys));
-        Assert.Equal(string.Empty, OverlayPlay.Meetings(panels));
+        Assert.True(OverlayPlay.Meetings(panels) is { Length: 0 }, OverlayPlay.Meetings(panels));
 
         var left = LeaderboardGeometry.Left(width, 1080);
         var board = new OverlayPlay.Box(left, settings.LeaderboardTop * 1080, left + (settings.LeaderboardWidth * 1080), (settings.LeaderboardTop + (8 * settings.LeaderboardSlotHeight)) * 1080);

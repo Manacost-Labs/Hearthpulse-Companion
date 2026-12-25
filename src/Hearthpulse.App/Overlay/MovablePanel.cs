@@ -296,7 +296,7 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
         // Off with the Windows animation setting, like the main window's motion.
         var animate = IsEditing == _lastEditing && !IsEditing && IsLoaded && Infrastructure.Motion.On;
         _lastEditing = IsEditing;
-        SetVisible(Shown || IsEditing, animate);
+        SetVisible((Shown && !_yields) || IsEditing, animate);
         ShowPlaceholder = IsEditing && !Shown;
         IsFree = IsUnlocked && !IsEditing && !SitsOnGame;
         OverlayHit.SetInteractive(this, CanMove);

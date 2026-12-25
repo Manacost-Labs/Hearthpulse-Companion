@@ -251,7 +251,7 @@ public sealed partial class MovablePanel : ContentControl, IArmablePanel
         // Off with the Windows animation setting (and elsewhere), like the card pool's reveal.
         var animate = IsEditing == _lastEditing && !IsEditing && TopLevel.GetTopLevel(this) is not null && Infrastructure.Motion.On;
         _lastEditing = IsEditing;
-        SetVisible(Shown || IsEditing, animate);
+        SetVisible((Shown && !_yields) || IsEditing, animate);
         Classes.Set("editing", IsEditing);
         Classes.Set("placeholder", IsEditing && !Shown);
         Classes.Set("hinted", !string.IsNullOrEmpty(Hint));

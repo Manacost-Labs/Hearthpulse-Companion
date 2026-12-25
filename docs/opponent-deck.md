@@ -33,4 +33,6 @@ turned on. Design: `reference/tasks/TASK-2026-11-01-opponent-deck/design.md`.
   half transparent and a card the opponent showed is solid (`LikelyDeckTile.Guess`). The full card on hover. Default spot:
   right, top, `0,76,276,0` in 1920 × 1080 units, beside "Your deck"; where the number of the opponent's
   cards stands in the way, left of it (`PanelLayout.LeftOfCount`). It gives way to the Graveyard's open sheet.
+  Beside the opponent's Secrets it narrows (`PanelLayout.RightOfSecrets`); where less than 184 is left (4:3, a large
+  overlay) it hides while the Secrets show.
 - Render scenes: `overlay-likely-deck.png` (`LikelyDeckView.Sample`), `tokens-game.png`, `-tiles`, `-capsules`.

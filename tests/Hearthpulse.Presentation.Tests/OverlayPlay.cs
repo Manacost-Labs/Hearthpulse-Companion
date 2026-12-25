@@ -56,14 +56,15 @@ internal static class OverlayPlay
         OverlayScale = scale, DeckStyle = look, ShowGraveyard = true, ShowLikelyDeck = true, ShowTurnTimer = true, OpenDetails = open ? ["opponent-archetype", "graveyard"] : [],
     };
 
-    public static LiveSnapshot Constructed()
+    /// <param name="secrets">The opponent has a Secret: the likely deck and the Graveyard share the room beside it.</param>
+    public static LiveSnapshot Constructed(bool secrets = true)
     {
         var cards = Enumerable.Range(0, 32).Select(i => new DeckCardRow($"X_{i}", $"Исследовательница Света и Тьмы {i}", i / 3, i % 3, 2, "RARE", 0.1, false)).ToList();
         var view = DeckLooksScene.Build(CardDb.Empty, "Жрец тьмы") with
         {
             Deck = cards,
             OpponentPlayed = [.. Enumerable.Range(0, 21).Select(i => new PlayedCard($"P_{i}", $"Ледяная стрела {i}", i / 3, 1, 1 + i, false))],
-            Secrets = new SecretsView([new SecretSlot(70, "MAGE", 3, 3, null, null, 1)], [new SecretRow("EX1_287", "EX1_287", "Антимагия", 3, "MAGE", 1, false, false)]),
+            Secrets = !secrets ? null : new SecretsView([new SecretSlot(70, "MAGE", 3, 3, null, null, 1)], [new SecretRow("EX1_287", "EX1_287", "Антимагия", 3, "MAGE", 1, false, false)]),
             Graveyard = GraveyardView.Sample(CardDb.Empty),
             OpponentDeck = LikelyDeckView.Sample(CardDb.Empty),
         };
@@ -73,6 +74,9 @@ internal static class OverlayPlay
             Constructed = CrowdedScene.With(WidgetScene.InGame(view, null, CardDb.Empty, DateTime.Now, localRope: true), CardDb.Empty),
         };
     }
+
+    /// <summary>Whether a card list still fits between the Secrets and the player's deck.</summary>
+    public static bool FitsBesideSecrets(int width, double scale) => width == 1920 && scale == 1;
 
     /// <summary>The pairs of panels that lie on each other, or nothing.</summary>
     public static string Meetings(IReadOnlyDictionary<string, Box> panels) => string.Join("; ",

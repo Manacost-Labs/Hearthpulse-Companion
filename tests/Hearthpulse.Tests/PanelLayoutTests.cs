@@ -106,6 +106,15 @@ public sealed class PanelLayoutTests
         Assert.Equal((276, CardRowLayout.Width), PanelLayout.LeftOfCount(276, surface, (surface - 620, surface - 560)));
     }
 
+    [Fact]
+    public void A_list_right_of_the_secrets_narrows_and_gives_way_where_it_would_be_too_thin()
+    {
+        Assert.Equal(260, PanelLayout.RightOfSecrets(1644, 260, null));
+        Assert.Equal(260, PanelLayout.RightOfSecrets(1644, 260, (1100, 1300)));
+        Assert.Equal(248, PanelLayout.RightOfSecrets(1644, 260, (1180, 1390)));
+        Assert.Null(PanelLayout.RightOfSecrets(1164, 260, (940, 1150)));
+    }
+
     [Theory]
     [InlineData(1.0)]
     [InlineData(1.25)]

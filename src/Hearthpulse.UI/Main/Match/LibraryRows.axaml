@@ -40,7 +40,7 @@
         <StackPanel>
             <DockPanel Height="40" Margin="16,0" IsVisible="{Binding HasDay}">
                 <TextBlock Text="{Binding Day.Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Day.Summary}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Day.Summary}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Margin="12,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <Button Classes="bare libraryCard" Classes.busy="{Binding IsSiteBusy}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{i:Loc Library.CardTip}" AutomationProperties.Name="{Binding AccessibleName}"
                     Command="{Binding $parent[mt:ReplayLibraryView].((mt:ReplayLibraryViewModel)DataContext).Open}" CommandParameter="{Binding}">

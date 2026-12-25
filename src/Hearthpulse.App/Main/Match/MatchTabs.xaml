@@ -399,27 +399,25 @@
                         </StackPanel>
                     </StackPanel>
                 </Border>
-                <Grid DataContext="{Binding Round}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel>
+                <!-- The boards side by side at their own widths; the opponent's goes under yours where both do not fit -->
+                <WrapPanel DataContext="{Binding Round}">
+                    <StackPanel Margin="0,0,24,8">
                         <TextBlock Text="{i:Loc Match.View.YourBoard}" Style="{StaticResource Label}" Margin="0,0,0,6" />
                         <ItemsControl ItemsSource="{Binding Board}" ItemTemplate="{StaticResource BgMinion}" ItemsPanel="{StaticResource Wrap}" />
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center" Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}">
-                        <Border Width="44" Height="44" Style="{StaticResource StatsPortrait}" HorizontalAlignment="Center" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
-                                i:CardArt.Portrait="{Binding OpponentHeroCardId}" ToolTip="{Binding OpponentHero}" />
-                        <TextBlock Text="{i:Loc Match.View.Versus}" Style="{StaticResource Caption}" HorizontalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <StackPanel Margin="0,0,12,0" VerticalAlignment="Center" Visibility="{Binding OpponentHeroCardId, Converter={StaticResource Vis}}">
+                            <Border Width="44" Height="44" Style="{StaticResource StatsPortrait}" HorizontalAlignment="Center" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
+                                    i:CardArt.Portrait="{Binding OpponentHeroCardId}" ToolTip="{Binding OpponentHero}" />
+                            <TextBlock Text="{i:Loc Match.View.Versus}" Style="{StaticResource Caption}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{Binding OpponentHero}" Style="{StaticResource Label}" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding OpponentBoard}" ItemTemplate="{StaticResource BgMinion}" ItemsPanel="{StaticResource Wrap}" />
+                        </StackPanel>
                     </StackPanel>
-                    <StackPanel Grid.Column="2">
-                        <TextBlock Text="{Binding OpponentHero}" Style="{StaticResource Label}" Margin="0,0,0,6" />
-                        <ItemsControl ItemsSource="{Binding OpponentBoard}" ItemTemplate="{StaticResource BgMinion}" ItemsPanel="{StaticResource Wrap}" />
-                    </StackPanel>
-                </Grid>
-                <StackPanel Margin="0,10,0,0" DataContext="{Binding Round}" Visibility="{Binding Shop, Converter={StaticResource Vis}}">
+                </WrapPanel>
+                <StackPanel Margin="0,2,0,0" DataContext="{Binding Round}" Visibility="{Binding Shop, Converter={StaticResource Vis}}">
                     <TextBlock Text="{i:Loc Match.View.TavernOffers}" Style="{StaticResource Label}" Margin="0,0,0,6" />
                     <ItemsControl ItemsSource="{Binding Shop}" ItemTemplate="{StaticResource BgMinion}" ItemsPanel="{StaticResource Wrap}" />
                 </StackPanel>

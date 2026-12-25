@@ -108,7 +108,6 @@
   "Stats.Ct.YourClasses": "Your classes",
   "Stats.Ct.Archetypes": "Archetypes",
   "Stats.Ct.ArchetypesEmpty": "Decks with a saved deck code are matched to a meta archetype here.",
-  "Stats.Ct.ArchetypesWindowsOnly": "Archetypes need the Constructed community meta, which only the Windows app loads.",
   "Stats.Ct.GameLength": "Game length",
   "Stats.Ct.BestRank": "best {0}",
   "Stats.Ct.VsOpponent": "vs {0} · {1}",

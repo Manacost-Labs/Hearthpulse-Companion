@@ -119,7 +119,7 @@
                 </Grid>
                 <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
                     <TextBlock Text="{i:Loc Settings.Shape.Density}" Classes="settingLabel" />
-                    <Border Classes="segmentBar choice">
+                    <Border Classes="segmentBar quiet choice">
                         <WrapPanel>
                             <RadioButton Classes="segment" Content="{i:Loc Settings.Shape.Comfortable}" GroupName="Density" IsChecked="{Binding InterfaceComfortable, Mode=OneWay}"
                                          Command="{Binding ChooseAppearance}" CommandParameter="Density.Comfortable" />
@@ -130,7 +130,7 @@
                 </Grid>
                 <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
                     <TextBlock Text="{i:Loc Settings.Shape.Corners}" Classes="settingLabel" />
-                    <Border Classes="segmentBar choice">
+                    <Border Classes="segmentBar quiet choice">
                         <WrapPanel>
                             <RadioButton Classes="segment" Content="{i:Loc Settings.Shape.Rounded}" GroupName="Corners" IsChecked="{Binding CornersRounded, Mode=OneWay}"
                                          Command="{Binding ChooseAppearance}" CommandParameter="Corners.Rounded" />

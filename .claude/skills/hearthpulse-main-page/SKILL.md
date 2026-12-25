@@ -76,8 +76,8 @@ Navigation is hand-written lists, not data binding - a new page must be added to
    copy the nearest page: `Main/Pages/ArenaPageView`, `CollectionPage`, `AchievementsPage`). The page spans both rows of the content grid
    (`Grid.RowSpan="2"`): `StageLight` under a `Scroller` in its row 1, the sides by `PageWidth.Fit`, the light's reach by
    `StageLighting.Reach`. Headline numbers are `StatFigure`s, choices a quiet segment bar (`QuietSegment` /
-   `segmentBar quiet`), one filled button at most. Only Settings keeps the `PageBanner` (`PageBannerPagesTests`); a new page
-   gets none, and its busy line is the top bar's (`MainViewModel.PageHasBanner`). `Main/MainLook.xaml(.axaml)` has `TileCard`/`tile`
+   `segmentBar quiet`), one filled button at most. No page has a banner, and the busy line
+   is the top bar's (`MainViewModel.Busy`). `Main/MainLook.xaml(.axaml)` has `TileCard`/`tile`
    and the `EmptyState`/`emptyState` glyph + line. (History is the exception: a `Grid` with a virtualizing list.) A long list of equal-height rows inside such a page takes `ItemsPanel="{StaticResource PageRows}"`
    (`Controls/PageRowsPanel`: builds only the rows near the page's viewport; a plain or virtualizing StackPanel there
    builds every row). Rows of different heights (wrapping text, hidden lines) stay on a StackPanel.
@@ -150,10 +150,10 @@ The Settings page has a list of its sections on the left (`SettingsNavList`: `Se
 section scrolls, and becomes tiles over the section when the page has less than 800 px) and the search and the shown
 section on the right; the shown section is kept in `AppSettings.SettingsTab`, `ShowSettingsTab(tag)` on
 `MainWindow`/`MainView`. A section starts with a head (`SettingsHead` / `DockPanel.settingsHead`: its name, and its
-reset if it has a `SettingsGroups` entry), then one card per group (`SettingsCard` / `Border.card.settingsCard`): an
-`Ornament` title at Size 13, one `CardNote` line on what the card is for, then the rows, label left and control right.
-Sections: **General** (App with the language first, Shortcuts), **Appearance** (Theme, Accent colour, Interface, Page
-header hero), **Overlay** (In-game overlay; the deck tracker's switches with the Constructed and Arena panels under "More
+reset if it has a `SettingsGroups` entry), then one group with no frame each (`SettingsCard` / `Border.settingsCard`): an
+`Ornament` title at Size 15, one `CardNote` line on what the group is for, then the rows, label left and control right.
+Sections: **General** (App with the language first, Shortcuts), **Appearance** (Theme, Accent colour,
+Interface), **Overlay** (In-game overlay; the deck tracker's switches with the Constructed and Arena panels under "More
 panels"; Battlegrounds with its rarer panels under a disclosure; Panel layout + Leaderboard hover), **Tracker** (labelled
 Counters: In-game counters with each counter's mode under a disclosure; Mulligan with the overlay mulligan's rank
 `MulliganRanks`), **Stream** (Streamer mode, Twitch extension, Windows for OBS), **Account** (Hearthpulse account; Games

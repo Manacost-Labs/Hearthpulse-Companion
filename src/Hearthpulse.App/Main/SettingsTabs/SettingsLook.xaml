@@ -80,16 +80,17 @@
         </Setter>
     </Style>
 
-    <!-- A card of settings: an Ornament title (Size 13), one CardNote line (UxPolishContractTests), then the rows -->
-    <Style x:Key="SettingsCard" TargetType="Border" BasedOn="{StaticResource Card}">
-        <Setter Property="Margin" Value="0,0,0,16" />
+    <!-- A group of settings, no frame: an Ornament title (Size 15, as H2), one CardNote line (UxPolishContractTests), then the rows -->
+    <Style x:Key="SettingsCard" TargetType="Border">
+        <Setter Property="Margin" Value="0,0,0,40" />
     </Style>
 
     <Style x:Key="SettingsHead" TargetType="DockPanel">
         <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="Margin" Value="0,8,0,24" />
     </Style>
     <Style x:Key="SettingsHeadTitle" TargetType="TextBlock" BasedOn="{StaticResource H2}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSubhead}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
@@ -135,9 +136,12 @@
     </Style>
 
     <!-- "Сбросить" at the right of a section's head (or of the leaderboard's calibration): puts those settings back to their
-         defaults -->
+         defaults. Rarely wanted, so a quiet word until the pointer or the focus is on it. -->
     <Style x:Key="ResetButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
         <Setter Property="DockPanel.Dock" Value="Right" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />

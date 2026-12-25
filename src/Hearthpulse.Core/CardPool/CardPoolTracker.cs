@@ -23,7 +23,7 @@ public sealed class CardPoolTracker : IPowerListener
     /// <summary>Set by the host once the catalog is loaded; without it nothing is shown.</summary>
     public CardPoolEngine? Engine { get; set; }
 
-    /// <summary>The player's own Discover shows its pool by itself (the "During a Discover" setting); off, it shows none.</summary>
+    /// <summary>The player's own Discover shows its pool by itself (the "Pool during a Discover" setting); off, it shows none.</summary>
     public bool OnDiscover
     {
         get => _onDiscover;

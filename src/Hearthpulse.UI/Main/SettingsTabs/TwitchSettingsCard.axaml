@@ -13,9 +13,9 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Border Classes="card settingsCard">
+    <Border Classes="settingsCard">
         <StackPanel>
-            <c:Ornament Text="{i:Loc Twitch.Title}" Size="13" />
+            <c:Ornament Text="{i:Loc Twitch.Title}" Size="15" />
             <TextBlock Text="{i:Loc Twitch.Note}" Classes="caption cardNote" />
             <CheckBox Name="TwitchSetting" Classes="switch" Content="{i:Loc Twitch.Switch}" IsChecked="{Binding TwitchExtension}" Margin="0,0,0,4"
                       ToolTip.Tip="{i:Loc Twitch.SwitchTip}" />

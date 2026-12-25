@@ -41,9 +41,9 @@
             </Grid>
         </Border>
 
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Counters.Card}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Counters.Card}" Size="15" />
                 <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Counters.Note}" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Show}" IsChecked="{Binding Settings.ShowCounters}" Margin="0,0,0,4"
                           ToolTip.Tip="{i:Loc Settings.Counters.Caption}" />
@@ -57,7 +57,7 @@
                         <DataTemplate x:DataType="m:CounterSettingRow">
                             <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8" ToolTip.Tip="{Binding Description}">
                                 <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                <Border Grid.Column="1" Classes="segmentBar">
+                                <Border Grid.Column="1" Classes="segmentBar quiet">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Classes="segment" Content="{i:Loc Settings.Counters.Auto}" GroupName="{Binding Id}" IsChecked="{Binding IsAuto, Mode=OneWay}" AutomationProperties.Name="{Binding AutoName}"
                                                      Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).SetCounterMode}" CommandParameter="{Binding AutoKey}" />
@@ -80,7 +80,7 @@
                         <DataTemplate x:DataType="m:CounterSettingRow">
                             <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8" ToolTip.Tip="{Binding Description}">
                                 <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                <Border Grid.Column="1" Classes="segmentBar">
+                                <Border Grid.Column="1" Classes="segmentBar quiet">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Classes="segment" Content="{i:Loc Settings.Counters.Auto}" GroupName="{Binding Id}" IsChecked="{Binding IsAuto, Mode=OneWay}" AutomationProperties.Name="{Binding AutoName}"
                                                      Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).SetCounterMode}" CommandParameter="{Binding AutoKey}" />
@@ -98,19 +98,19 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Mulligan.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Mulligan.Title}" Size="15" />
                 <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Mulligan.Note}" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Counters.Mulligan}" IsChecked="{Binding Settings.ShowMulligan}" Margin="0,0,0,4"
                           ToolTip.Tip="{i:Loc Settings.Counters.MulliganTip}" />
-                <Grid Name="MulliganRankRow" ColumnDefinitions="*,Auto" ToolTip.Tip="{i:Loc Settings.Counters.MulliganRankTip}">
-                    <TextBlock Text="{i:Loc Settings.Counters.MulliganRank}" Classes="settingLabel" TextTrimming="CharacterEllipsis" />
-                    <Border Grid.Column="1" Classes="segmentBar">
+                <Grid Name="MulliganRankRow" Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ToolTip.Tip="{i:Loc Settings.Counters.MulliganRankTip}">
+                    <TextBlock Text="{i:Loc Settings.Counters.MulliganRank}" Classes="settingLabel" TextWrapping="Wrap" />
+                    <Border Classes="segmentBar quiet choice">
                         <ItemsControl ItemsSource="{Binding MulliganRanks}" AutomationProperties.Name="{i:Loc Settings.Counters.MulliganRank}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
+                                    <WrapPanel />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>

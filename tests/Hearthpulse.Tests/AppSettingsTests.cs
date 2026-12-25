@@ -172,11 +172,15 @@ public sealed class AppSettingsTests : IDisposable
             OverlayScale = 1.4, ShowCounters = false, StreamerMode = true, HearthstonePath = "game", PoolSecret = "key", PoolConsent = true,
             Panels = { ["deck"] = new() { X = 0.25, Y = 0.75, Scale = 1.2 } },
         };
+        File.WriteAllText(FilePath, kept.ToJson());
+        var without = AppSettings.Load(FilePath);
         File.WriteAllText(FilePath, old + kept.ToJson().TrimStart()[1..]);
 
         var loaded = AppSettings.Load(FilePath);
 
-        Assert.Equal(kept.ToJson(), loaded.ToJson());
+        Assert.Equal(without.ToJson(), loaded.ToJson());
+        Assert.Equal(("Void", "Rose", "ru", "key"), (loaded.Theme, loaded.ThemeAccent, loaded.Language, loaded.PoolSecret));
+        Assert.Equal((0.25, 0.75), (loaded.Panels["deck"].X, loaded.Panels["deck"].Y));
         loaded.HearthstonePath = "elsewhere";
         loaded.Save(FilePath);
         var saved = File.ReadAllText(FilePath);

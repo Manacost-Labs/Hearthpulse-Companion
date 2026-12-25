@@ -28,7 +28,7 @@
 
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel DataContext="{Binding Settings}">
-                <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Overlay.Note}" Style="{StaticResource CardNote}" />
                 <CheckBox x:Name="OverlaySetting" Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Enabled}" IsChecked="{Binding OverlayEnabled}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.EnabledTip}" />
@@ -74,18 +74,18 @@
                                 <ColumnDefinition Width="264" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{i:Loc Settings.Overlay.DeckStyle}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.DeckStyleTip}" />
-                            <Border Grid.Column="2" x:Name="DeckStyleChoice" Style="{StaticResource SegmentBar}" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DeckStyleTip}">
+                            <Border Grid.Column="2" x:Name="DeckStyleChoice" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DeckStyleTip}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <RadioButton x:Name="DeckStyleListOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.DeckStyle.List}" GroupName="OverlayDeckStyle" Tag="List" Click="OnDeckStyle"
+                                    <RadioButton x:Name="DeckStyleListOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Overlay.DeckStyle.List}" GroupName="OverlayDeckStyle" Tag="List" Click="OnDeckStyle"
                                                  IsChecked="{Binding DataContext.DeckStyleList, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                    <RadioButton x:Name="DeckStyleTilesOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.DeckStyle.Tiles}" GroupName="OverlayDeckStyle" Grid.Column="1" Tag="Tiles" Click="OnDeckStyle"
+                                    <RadioButton x:Name="DeckStyleTilesOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Overlay.DeckStyle.Tiles}" GroupName="OverlayDeckStyle" Grid.Column="1" Tag="Tiles" Click="OnDeckStyle"
                                                  IsChecked="{Binding DataContext.DeckStyleTiles, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                    <RadioButton x:Name="DeckStyleCapsulesOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.DeckStyle.Capsules}" GroupName="OverlayDeckStyle" Grid.Column="2" Tag="Capsules" Click="OnDeckStyle"
+                                    <RadioButton x:Name="DeckStyleCapsulesOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Overlay.DeckStyle.Capsules}" GroupName="OverlayDeckStyle" Grid.Column="2" Tag="Capsules" Click="OnDeckStyle"
                                                  IsChecked="{Binding DataContext.DeckStyleCapsules, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
                                 </Grid>
                             </Border>
@@ -97,18 +97,18 @@
                                 <ColumnDefinition Width="264" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{i:Loc Settings.Overlay.Density}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Overlay.DensityTip}" />
-                            <Border Grid.Column="2" x:Name="DensityChoice" Style="{StaticResource SegmentBar}" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DensityTip}">
+                            <Border Grid.Column="2" x:Name="DensityChoice" VerticalAlignment="Center" ToolTip="{i:Loc Settings.Overlay.DensityTip}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Compact}" GroupName="OverlayDensity" Tag="Compact" Click="OnDensity"
+                                    <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Overlay.Density.Compact}" GroupName="OverlayDensity" Tag="Compact" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityCompact, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Normal}" GroupName="OverlayDensity" Grid.Column="1" Tag="Normal" Click="OnDensity"
+                                    <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Overlay.Density.Normal}" GroupName="OverlayDensity" Grid.Column="1" Tag="Normal" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityNormal, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
-                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.Density.Large}" GroupName="OverlayDensity" Grid.Column="2" Tag="Large" Click="OnDensity"
+                                    <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Overlay.Density.Large}" GroupName="OverlayDensity" Grid.Column="2" Tag="Large" Click="OnDensity"
                                                  IsChecked="{Binding DataContext.DensityLarge, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" />
                                 </Grid>
                             </Border>
@@ -159,7 +159,7 @@
         <StackPanel x:Name="OverlayPanelSwitches" DataContext="{Binding Settings}">
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel x:Name="TrackerPanelSwitches">
-                <c:Ornament Text="{i:Loc Settings.Tracker.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Tracker.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Tracker.Note}" Style="{StaticResource CardNote}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Deck}" IsChecked="{Binding ShowDeckTracker}" Margin="0,0,0,4" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.DrawChance}" IsChecked="{Binding ShowDrawChance}" Margin="0,0,0,4" />
@@ -187,14 +187,14 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Tracker.CardPoolHover}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Tracker.CardPoolHoverTip}" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
+                    <Border Grid.Column="1" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="CardPoolHoverCtrlOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Tracker.CardPoolHover.Ctrl}" GroupName="CardPoolHover"
+                            <RadioButton x:Name="CardPoolHoverCtrlOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Tracker.CardPoolHover.Ctrl}" GroupName="CardPoolHover"
                                          IsChecked="{Binding CardPoolHoverCtrl}" ToolTip="{i:Loc Settings.Tracker.CardPoolHoverTip}" />
-                            <RadioButton x:Name="CardPoolHoverAlwaysOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Tracker.CardPoolHover.Always}" GroupName="CardPoolHover"
+                            <RadioButton x:Name="CardPoolHoverAlwaysOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Tracker.CardPoolHover.Always}" GroupName="CardPoolHover"
                                          IsChecked="{Binding CardPoolHoverAlways}" ToolTip="{i:Loc Settings.Tracker.CardPoolHoverTip}" />
                             <!-- Named apart from "Pick suggestions" Off further down this tab -->
-                            <RadioButton x:Name="CardPoolHoverOffOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Tracker.CardPoolHover.Off}" GroupName="CardPoolHover"
+                            <RadioButton x:Name="CardPoolHoverOffOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Tracker.CardPoolHover.Off}" GroupName="CardPoolHover"
                                          IsChecked="{Binding CardPoolHoverOff}" ToolTip="{i:Loc Settings.Tracker.CardPoolHoverTip}"
                                          AutomationProperties.Name="{i:Loc Settings.Tracker.CardPoolHover.OffName}" />
                         </StackPanel>
@@ -248,7 +248,7 @@
         <!-- Battlegrounds: the panels most players keep on, the others under their own disclosure -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Overlay.Battlegrounds}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Overlay.Battlegrounds}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Overlay.BattlegroundsNote}" Style="{StaticResource CardNote}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.Odds}" IsChecked="{Binding ShowCombatOdds}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Overlay.OddsTip}" />
@@ -259,13 +259,13 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Overlay.PickHints}" Style="{StaticResource SettingLabel}" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
+                    <Border Grid.Column="1" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="PickHintsHighlightOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.PickHintsHighlight}" GroupName="PickHints"
+                            <RadioButton x:Name="PickHintsHighlightOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Overlay.PickHintsHighlight}" GroupName="PickHints"
                                          IsChecked="{Binding PickHintsHighlight}" ToolTip="{i:Loc Settings.Overlay.PickHintsHighlightCaption}" />
-                            <RadioButton x:Name="PickHintsStatsOnlyOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.PickHintsStatsOnly}" GroupName="PickHints"
+                            <RadioButton x:Name="PickHintsStatsOnlyOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Overlay.PickHintsStatsOnly}" GroupName="PickHints"
                                          IsChecked="{Binding PickHintsStatsOnly}" ToolTip="{i:Loc Settings.Overlay.PickHintsStatsOnlyCaption}" />
-                            <RadioButton x:Name="PickHintsOffOption" Style="{StaticResource Segment}" Content="{i:Loc Settings.Overlay.PickHintsOff}" GroupName="PickHints"
+                            <RadioButton x:Name="PickHintsOffOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Overlay.PickHintsOff}" GroupName="PickHints"
                                          IsChecked="{Binding PickHintsOff}" ToolTip="{i:Loc Settings.Overlay.PickHintsOffCaption}" />
                         </StackPanel>
                     </Border>
@@ -299,7 +299,7 @@
 
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel DataContext="{Binding Settings}">
-                <c:Ornament Text="{i:Loc Settings.Layout.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Layout.Title}" Size="15" />
                 <TextBlock x:Name="MoveHintLine" Text="{i:Loc Overlay.Move.Settings}" Style="{StaticResource CardNote}" />
                 <CheckBox x:Name="PanelLockSetting" Style="{StaticResource Switch}" Content="{i:Loc Settings.Layout.Unlocked}" IsChecked="{Binding OverlayPanelsUnlocked}"
                           Margin="0,0,0,4" ToolTip="{i:Loc Settings.Layout.UnlockedCaption}" />

@@ -38,7 +38,7 @@
 
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Counters.Card}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Counters.Card}" Size="15" />
                 <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.Counters.Note}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Counters.Show}" IsChecked="{Binding Settings.ShowCounters}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Counters.Caption}" />
@@ -57,15 +57,15 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                <Border Grid.Column="1" Style="{StaticResource SegmentBar}">
+                                <Border Grid.Column="1">
                                     <StackPanel Orientation="Horizontal">
-                                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Counters.Auto}" GroupName="{Binding Id}" IsChecked="{Binding IsAuto, Mode=OneWay}" AutomationProperties.Name="{Binding AutoName}"
+                                        <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Counters.Auto}" GroupName="{Binding Id}" IsChecked="{Binding IsAuto, Mode=OneWay}" AutomationProperties.Name="{Binding AutoName}"
                                                      Command="{Binding DataContext.SetCounterMode, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                      CommandParameter="{Binding Id, StringFormat={}{0}|Auto}" />
-                                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Counters.Always}" GroupName="{Binding Id}" IsChecked="{Binding IsAlways, Mode=OneWay}" AutomationProperties.Name="{Binding AlwaysName}"
+                                        <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Counters.Always}" GroupName="{Binding Id}" IsChecked="{Binding IsAlways, Mode=OneWay}" AutomationProperties.Name="{Binding AlwaysName}"
                                                      Command="{Binding DataContext.SetCounterMode, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                      CommandParameter="{Binding Id, StringFormat={}{0}|Always}" />
-                                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Counters.Off}" GroupName="{Binding Id}" IsChecked="{Binding IsOff, Mode=OneWay}" AutomationProperties.Name="{Binding OffName}"
+                                        <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Counters.Off}" GroupName="{Binding Id}" IsChecked="{Binding IsOff, Mode=OneWay}" AutomationProperties.Name="{Binding OffName}"
                                                      Command="{Binding DataContext.SetCounterMode, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                      CommandParameter="{Binding Id, StringFormat={}{0}|Off}" />
                                     </StackPanel>
@@ -87,15 +87,15 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                <Border Grid.Column="1" Style="{StaticResource SegmentBar}">
+                                <Border Grid.Column="1">
                                     <StackPanel Orientation="Horizontal">
-                                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Counters.Auto}" GroupName="{Binding Id}" IsChecked="{Binding IsAuto, Mode=OneWay}" AutomationProperties.Name="{Binding AutoName}"
+                                        <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Counters.Auto}" GroupName="{Binding Id}" IsChecked="{Binding IsAuto, Mode=OneWay}" AutomationProperties.Name="{Binding AutoName}"
                                                      Command="{Binding DataContext.SetCounterMode, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                      CommandParameter="{Binding Id, StringFormat={}{0}|Auto}" />
-                                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Counters.Always}" GroupName="{Binding Id}" IsChecked="{Binding IsAlways, Mode=OneWay}" AutomationProperties.Name="{Binding AlwaysName}"
+                                        <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Counters.Always}" GroupName="{Binding Id}" IsChecked="{Binding IsAlways, Mode=OneWay}" AutomationProperties.Name="{Binding AlwaysName}"
                                                      Command="{Binding DataContext.SetCounterMode, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                      CommandParameter="{Binding Id, StringFormat={}{0}|Always}" />
-                                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Counters.Off}" GroupName="{Binding Id}" IsChecked="{Binding IsOff, Mode=OneWay}" AutomationProperties.Name="{Binding OffName}"
+                                        <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Counters.Off}" GroupName="{Binding Id}" IsChecked="{Binding IsOff, Mode=OneWay}" AutomationProperties.Name="{Binding OffName}"
                                                      Command="{Binding DataContext.SetCounterMode, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                      CommandParameter="{Binding Id, StringFormat={}{0}|Off}" />
                                     </StackPanel>
@@ -110,7 +110,7 @@
 
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Mulligan.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Mulligan.Title}" Size="15" />
                 <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.Mulligan.Note}" />
                 <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Counters.Mulligan}" IsChecked="{Binding Settings.ShowMulligan}" Margin="0,0,0,4"
                           ToolTip="{i:Loc Settings.Counters.MulliganTip}" />
@@ -120,7 +120,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Counters.MulliganRank}" Style="{StaticResource SettingLabel}" TextTrimming="CharacterEllipsis" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}">
+                    <Border Grid.Column="1">
                         <ItemsControl ItemsSource="{Binding MulliganRanks}" Focusable="False" AutomationProperties.Name="{i:Loc Settings.Counters.MulliganRank}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -129,7 +129,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type m:MetaChoice}">
-                                    <RadioButton Style="{StaticResource Segment}" Content="{Binding Label}" GroupName="MulliganRank" IsChecked="{Binding Selected, Mode=OneWay}"
+                                    <RadioButton Style="{StaticResource QuietSegment}" Content="{Binding Label}" GroupName="MulliganRank" IsChecked="{Binding Selected, Mode=OneWay}"
                                                  Command="{Binding DataContext.SetMulliganRank, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Key}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

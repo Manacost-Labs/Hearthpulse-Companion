@@ -31,9 +31,9 @@
             <TextBlock Text="{i:Loc Settings.Tab.Account}" Classes="h2 settingsHeadTitle" />
         </DockPanel>
 
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Account.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Account.Title}" Size="15" />
                 <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Account.Note}" />
                 <!-- Signed in -->
                 <StackPanel IsVisible="{Binding AccountShowProfile}">
@@ -160,9 +160,9 @@
         <!-- Signed in -->
         <StackPanel IsVisible="{Binding AccountShowProfile}">
             <!-- Games to the profile on the site ("My statistics") -->
-            <Border Classes="card settingsCard">
+            <Border Classes="settingsCard">
                 <StackPanel>
-                    <c:Ornament Text="{i:Loc Account.Center.Games}" Size="13" />
+                    <c:Ornament Text="{i:Loc Account.Center.Games}" Size="15" />
                     <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Account.GamesNote}" />
                     <CheckBox Classes="switch" Content="{i:Loc Upload.Switch}" IsChecked="{Binding UploadGames}" Margin="0,0,0,4">
                         <ToolTip.Tip>
@@ -187,10 +187,10 @@
                     </Border>
                     <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
                         <Button Classes="bare" Command="{Binding OpenPrivacy}" Margin="0,0,14,0">
-                            <TextBlock Text="{i:Loc Upload.Privacy}" Foreground="{StaticResource Accent}" TextDecorations="Underline" FontSize="{StaticResource FontSizeLabel}" />
+                            <TextBlock Text="{i:Loc Upload.Privacy}" TextWrapping="Wrap" Foreground="{StaticResource Accent}" TextDecorations="Underline" FontSize="{StaticResource FontSizeLabel}" />
                         </Button>
                         <Button Classes="bare" Command="{Binding OpenTrackerData}">
-                            <TextBlock Text="{i:Loc Upload.YourData}" Foreground="{StaticResource Accent}" TextDecorations="Underline" FontSize="{StaticResource FontSizeLabel}" />
+                            <TextBlock Text="{i:Loc Upload.YourData}" TextWrapping="Wrap" Foreground="{StaticResource Accent}" TextDecorations="Underline" FontSize="{StaticResource FontSizeLabel}" />
                         </Button>
                     </WrapPanel>
                     <StackPanel Margin="0,8,0,0" IsVisible="{Binding UploadGames}">
@@ -219,9 +219,9 @@
                 </StackPanel>
             </Border>
             <!-- Replays on the site -->
-            <Border Classes="card settingsCard">
+            <Border Classes="settingsCard">
                 <StackPanel>
-                    <c:Ornament Text="{i:Loc Account.Center.Replays}" Size="13" />
+                    <c:Ornament Text="{i:Loc Account.Center.Replays}" Size="15" />
                     <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Account.ReplaysNote}" />
                     <TextBlock Text="{Binding AccountReplaysText}" Classes="caption" TextWrapping="Wrap" />
                     <TextBlock Text="{i:Loc Account.Center.NotAvailable}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" IsVisible="{Binding AccountReplaysUnavailable}" />
@@ -234,9 +234,9 @@
                 </StackPanel>
             </Border>
             <!-- Subscription and limits: plan 3.1, the daily free limit of the pool's stats in a game -->
-            <Border Classes="card settingsCard">
+            <Border Classes="settingsCard">
                 <StackPanel>
-                    <c:Ornament Text="{i:Loc Account.Center.Limits}" Size="13" />
+                    <c:Ornament Text="{i:Loc Account.Center.Limits}" Size="15" />
                     <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Account.LimitsNote}" />
                     <TextBlock Text="{Binding AccountLimitsText}" Classes="caption" TextWrapping="Wrap"
                                IsVisible="{Binding AccountLimitsText, Converter={StaticResource Truthy}}" />
@@ -254,9 +254,9 @@
         </StackPanel>
 
         <!-- Crash reports: no sign-in needed, so shown in every state; the switch itself is in Settings, Data -->
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Account.Center.Crash}" Size="13" />
+                <c:Ornament Text="{i:Loc Account.Center.Crash}" Size="15" />
                 <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Account.CrashNote}" />
                 <TextBlock Text="{Binding AccountCrashText}" Classes="caption" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding AccountCrashWaiting}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"

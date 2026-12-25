@@ -32,9 +32,9 @@
             <TextBlock Text="{i:Loc Stream.Tab}" Classes="h2 settingsHeadTitle" />
         </DockPanel>
 
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Stream.Mode.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Stream.Mode.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Stream.Mode.Note}" Classes="caption cardNote" />
                 <CheckBox Name="StreamerModeSetting" Classes="switch" Content="{i:Loc Stream.Mode.Switch}" IsChecked="{Binding StreamerMode}" Margin="0,0,0,12"
                           ToolTip.Tip="{i:Loc Stream.Mode.SwitchTip}" />
@@ -56,9 +56,9 @@
         </Border>
 
         <st:TwitchSettingsCard IsVisible="{Binding ShowTwitchCard}" />
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Stream.Windows.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Stream.Windows.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Stream.Windows.Note}" Classes="caption cardNote" />
                 <TextBlock Text="{i:Loc Stream.Windows.Group}" Classes="label settingGroup" />
                 <CheckBox Name="StreamDeckSetting" Classes="switch" Content="{i:Loc Stream.Window.Deck}" IsChecked="{Binding StreamDeckWindow}" Margin="0,0,0,4"

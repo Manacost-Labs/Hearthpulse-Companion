@@ -56,8 +56,7 @@ WPF themes work by **rewriting hex literals inside Theme.xaml only**:
   drawing of the dictionary is frozen (`ThemeEngine.Freeze`).
   Windows resolve brushes when created, so the host (`App.Theme.cs` `ApplyTheme`) recreates windows after a change.
 - Settings: `AppSettings.Theme` (default `"Tavern"`), `ThemeAccentHue`, `ThemeBaseHue`, `ThemeBaseTint`, `ThemeAccent`,
-  `PageHeroes` + `BackgroundHero` + `BackgroundIntensity` (the hero in each page's banner: by page / one hero / off,
-  strength up to the banner's built-in opacity), `CornerStyle`, `Density`, `InterfaceScale`. Picker UI: Settings → Appearance
+  `CornerStyle`, `Density`, `InterfaceScale`. Picker UI: Settings → Appearance
   (`MainViewModel.Theme.cs`, `MainViewModel.Appearance.cs`; `ThemeChoice` previews use `ThemeEngine.Brush`).
   Corners/density (`Core/ThemeLook.cs`): WPF `ThemeEngine.Source(theme, look)` rewrites `Radius*`/`CardPadding` and plain
   template radii; Avalonia puts classes `sharp`/`dense` on windows (`ThemeEngine.ApplyLook`/`Dress`, styles at the end of
@@ -142,14 +141,6 @@ Buttons are rounded rectangles (r8), never stretched ovals; icon buttons stay ci
 - `Scallop` - Material 3 "cookie" (`Fill`, `Lobes` 9 cookie/4 clover/12 sunny, `Depth`, `Angle`), behind icons and as
   decoration.
 - `Ornament` - section heading (`Text`, `Size`, `Centered`, `Icon`).
-- `PageBanner` - the first block of Settings; every other page opens with its stage (`docs/home-table.md`) or its filters (History) (`Title`, `Subtitle`, `Actions`, `Glyph`, `Content`): a card
-  with the title on the left and the page's hero in a box on the right that fades in from the left, the page colour
-  rising from its bottom. The hero and its strength come from the attached `PageBanner.Hero` /
-  `HeroStrength`, set once by the window on its content grid (`PageHero`, `BackgroundIntensity`), which each banner finds when loaded and follows (a shared source, not inheritance: an inherited value walked the whole tree on every slider step); each banner swaps its
-  hero through its own `HeroSwap`. The code keeps the text column 8 clear of the art box (no text over art), and under
-  640 of its own width the banner is narrow (WPF `IsNarrow`, Avalonia `:tight`). The KPI row under it goes into
-  `BannerOverlap` / `bannerOverlap` (tiles `KpiTile` / `kpiTile`), segments in its actions into `BannerSegmentBar` /
-  `segmentBar banner` (the same groove as any segment bar). Look and tokens: [reference/tokens.md](reference/tokens.md).
 - `ManaCost` - every card cost badge: Hearthstone's mana gem `Assets/mana-gem.png` (`Resource` in App,
   `AvaloniaResource` in UI) with `Text` as a white digit in a thick dark outline, as in the game; empty `Text` = the gem alone (Match page
   mana pill). Set only `Width`/`Height` (gem fills the smaller side, digit scales with it); no Border, CornerRadius or
@@ -192,7 +183,7 @@ Buttons are rounded rectangles (r8), never stretched ovals; icon buttons stay ci
 - No bottom bar: the game's status is a card under the logo, the overlay switch and panel buttons a card at the sidebar's foot.
 - Settings content: `MaxWidth="780"` `HorizontalAlignment="Left"`.
 - Header: the page's stage on its light (`docs/home-table.md`), quiet choices above it, sections with `H2` heads and rows with no
-  frames below. Settings alone opens with a `PageBanner` over cards 24 apart under Ornament headings.
+  frames below. Settings: its title over the light, then groups with no frame, 40 apart, under Ornament headings (15).
 - Avalonia compact mode: `MainView` gets class `compact` below 900 px (`CompactWidth` in `MainView.axaml.cs`):
   icon-only nav, `.wide` elements hidden, choice rows stack. What must change in a narrow card at any window width
   (one of two cards side by side at 1040 is as narrow as compact) goes by its own width: `i:Tight.Below="<px>"`
@@ -240,5 +231,5 @@ no hex literals outside the theme files, new tokens in both theme files, animati
 - Not visible, but it changes where code goes: WPF builds most pages on first use (`MainWindow.Pages.cs`; Settings is
   `Pages/SettingsPage`, its shown tab first and the rest in the background), Avalonia keeps them in `MainView.axaml`
   ([hearthpulse-main-page](../hearthpulse-main-page/SKILL.md)).
-- Both UIs have the page banner with its hero, the overlay switch in the sidebar foot and in Settings → Overlay, and one game
+- Both UIs have the overlay switch in the sidebar foot and in Settings → Overlay, and one game
   status dot.

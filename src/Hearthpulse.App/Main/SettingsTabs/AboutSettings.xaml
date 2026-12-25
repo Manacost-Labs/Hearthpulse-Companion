@@ -23,7 +23,7 @@
         <!-- The version and updates first: what players come here for; the description and credits in the next card -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.About.UpdatesTitle}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.About.UpdatesTitle}" Size="15" />
                 <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.About.UpdatesNote}" />
                 <TextBlock Text="{Binding VersionText}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" />
                 <TextBlock x:Name="UpdateStatusLine" Text="{Binding UpdateStatus}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" Margin="0,2,0,0" TextWrapping="Wrap"
@@ -71,7 +71,7 @@
 
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.About.LegalTitle}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.About.LegalTitle}" Size="15" />
                 <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.About.LegalNote}" />
                 <TextBlock Text="{i:Loc Settings.About.Text}" TextWrapping="Wrap" Style="{StaticResource Caption}" />
                 <TextBlock Text="{i:Loc Settings.About.Fonts}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" Margin="0,8,0,0" TextWrapping="Wrap" />
@@ -87,7 +87,7 @@
         <!-- "Report a problem" (docs/report-a-problem.md); Avalonia twin: AboutSettings.axaml -->
         <Border x:Name="FeedbackCard" Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Report.Card.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Report.Card.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Report.Card.Text}" Style="{StaticResource CardNote}" />
                 <Button x:Name="ReportProblemButton" Style="{StaticResource GhostButton}" Content="{i:Loc Report.Open}" Click="OnReportProblem"
                         ToolTip="{i:Loc Report.OpenTip}" HorizontalAlignment="Left" />

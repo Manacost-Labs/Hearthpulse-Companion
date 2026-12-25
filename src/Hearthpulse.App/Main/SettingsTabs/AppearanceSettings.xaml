@@ -20,7 +20,7 @@
         <!-- Theme gallery: the preview follows the pointer and the keyboard, a click applies -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Gallery.Hint}" Style="{StaticResource CardNote}" />
                 <ContentControl x:Name="Preview" Content="{Binding PreviewTheme}" ContentTemplate="{StaticResource GalleryPreview}" Focusable="False" Margin="0,0,0,16"
                                 AutomationProperties.Name="{Binding PreviewTheme.PreviewName}" />
@@ -48,7 +48,7 @@
         <!-- Accent swatches over the theme -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Accent.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Accent.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Accent.Note}" Style="{StaticResource CardNote}" />
                 <ItemsControl ItemsSource="{Binding AccentChoices}" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained" Focusable="False">
                     <ItemsControl.ItemsPanel>
@@ -112,7 +112,7 @@
 
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Shape.Note}" Style="{StaticResource CardNote}" />
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
@@ -132,10 +132,10 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Shape.Density}" Style="{StaticResource SettingLabel}" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
+                    <Border Grid.Column="1" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Shape.Comfortable}" GroupName="Density" IsChecked="{Binding InterfaceComfortable}" />
-                            <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Shape.Compact}" GroupName="Density" IsChecked="{Binding InterfaceCompact}" />
+                            <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Shape.Comfortable}" GroupName="Density" IsChecked="{Binding InterfaceComfortable}" />
+                            <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Shape.Compact}" GroupName="Density" IsChecked="{Binding InterfaceCompact}" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -145,10 +145,10 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Shape.Corners}" Style="{StaticResource SettingLabel}" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
+                    <Border Grid.Column="1" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Shape.Rounded}" GroupName="Corners" IsChecked="{Binding CornersRounded}" />
-                            <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Shape.Sharp}" GroupName="Corners" IsChecked="{Binding CornersSharp}" />
+                            <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Shape.Rounded}" GroupName="Corners" IsChecked="{Binding CornersRounded}" />
+                            <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Shape.Sharp}" GroupName="Corners" IsChecked="{Binding CornersSharp}" />
                         </StackPanel>
                     </Border>
                 </Grid>

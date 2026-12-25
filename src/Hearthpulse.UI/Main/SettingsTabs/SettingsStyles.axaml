@@ -73,16 +73,17 @@
         <Setter Property="IsVisible" Value="False" />
     </Style>
 
-    <!-- A card of settings: an Ornament title (Size 13), one cardNote line (LocBindingTests.UxPolish), then the rows -->
-    <Style Selector="Border.card.settingsCard">
-        <Setter Property="Margin" Value="0,0,0,16" />
+    <!-- A group of settings, no frame: an Ornament title (Size 15, as h2), one cardNote line (LocBindingTests.UxPolish), then the rows -->
+    <Style Selector="Border.settingsCard">
+        <Setter Property="Margin" Value="0,0,0,40" />
     </Style>
 
     <Style Selector="DockPanel.settingsHead">
         <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="Margin" Value="0,8,0,24" />
     </Style>
     <Style Selector="TextBlock.settingsHeadTitle">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSubhead}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
@@ -110,7 +111,11 @@
     <Style Selector="ToggleButton.advanced:pointerover">
         <Setter Property="Foreground" Value="{StaticResource Text}" />
     </Style>
+    <!-- Rarely wanted, so a quiet word until the pointer or the focus is on it -->
     <Style Selector="Button.ghost.reset">
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="DockPanel.Dock" Value="Right" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="MinHeight" Value="32" />
@@ -131,6 +136,35 @@
     <Style Selector="m|MainView.compact TextBlock.lookLabel">
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="MaxWidth" Value="128" />
+    </Style>
+    <!-- Long keys ("Esc · Alt+← · кнопка «Назад» мыши") leave their row's name its words in compact -->
+    <Style Selector="m|MainView.compact TextBlock.keys">
+        <Setter Property="MaxWidth" Value="140" />
+    </Style>
+    <!-- A part of the data status: name, date and state on one line; compact: the name over the other two -->
+    <Style Selector="Grid.healthRow">
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="TextBlock.healthName">
+        <Setter Property="Margin" Value="0,0,12,0" />
+    </Style>
+    <Style Selector="TextBlock.healthDate">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Margin" Value="0,0,16,0" />
+    </Style>
+    <Style Selector="m|MainView.compact Grid.healthRow">
+        <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style Selector="m|MainView.compact TextBlock.healthName">
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="m|MainView.compact TextBlock.healthDate">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+    </Style>
+    <Style Selector="m|MainView.compact TextBlock.healthState">
+        <Setter Property="Grid.Row" Value="1" />
     </Style>
     <!-- The overlay's look block: the controls beside the preview; when there is no room for both (OverlaySettings.axaml.cs)
          the controls take the width and the preview goes under them -->

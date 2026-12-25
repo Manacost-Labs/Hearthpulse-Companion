@@ -573,6 +573,13 @@
                 </ScrollViewer>
 
                 <!-- ===== Settings: sections General / Appearance / Overlay / Tracker / Stream / Account / Data / About (the last one shown is kept in AppSettings.SettingsTab). Same tree as the WPF Pages/SettingsPage.xaml ===== -->
+                <!-- Its light as the match page's -->
+                <Panel Grid.RowSpan="2" IsHitTestVisible="False" IsVisible="{Binding #PageSettings.IsVisible}" Opacity="{Binding #PageSettings.Opacity}">
+                    <Panel.CacheMode>
+                        <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+                    </Panel.CacheMode>
+                    <Border Background="{StaticResource StageFill}" />
+                </Panel>
                 <ScrollViewer Name="PageSettings" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
                     <ScrollViewer.Styles>
                         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />

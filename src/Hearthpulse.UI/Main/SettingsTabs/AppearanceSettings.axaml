@@ -27,9 +27,9 @@
         </DockPanel>
 
         <!-- Theme gallery: the preview follows the pointer and the keyboard, a click applies -->
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Gallery.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Gallery.Hint}" Classes="caption cardNote" />
                 <ContentControl Name="Preview" Content="{Binding PreviewTheme}" ContentTemplate="{StaticResource GalleryPreview}" Focusable="False" Margin="0,0,0,16"
                                 Classes="wide" AutomationProperties.Name="{Binding PreviewTheme.PreviewName}" />
@@ -54,9 +54,9 @@
         </Border>
 
         <!-- Accent swatches over the theme -->
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Accent.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Accent.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Accent.Note}" Classes="caption cardNote" />
                 <ItemsControl ItemsSource="{Binding AccentChoices}" KeyboardNavigation.TabNavigation="Once" XYFocus.NavigationModes="Keyboard">
                     <ItemsControl.ItemsPanel>
@@ -106,9 +106,9 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Shape.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Shape.Note}" Classes="caption cardNote" />
                 <Grid ColumnDefinitions="180,*,56" Margin="0,0,0,12">
                     <TextBlock Text="{i:Loc Settings.Shape.Scale}" Classes="settingLabel" ToolTip.Tip="{i:Loc Settings.Shape.ScaleTip}" />

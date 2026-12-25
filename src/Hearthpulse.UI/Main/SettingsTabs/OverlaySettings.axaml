@@ -36,9 +36,9 @@
             <TextBlock Text="{i:Loc Settings.Tab.Overlay}" Classes="h2 settingsHeadTitle" />
         </DockPanel>
 
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel DataContext="{Binding Settings}" x:DataType="core:AppSettings">
-                <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Overlay.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Overlay.Note}" Classes="caption cardNote" />
                 <CheckBox Name="OverlaySetting" Classes="switch" Content="{i:Loc Settings.Overlay.Enabled}" IsChecked="{Binding OverlayEnabled}" Margin="0,0,0,4"
                           ToolTip.Tip="{i:Loc Settings.Overlay.EnabledTipWindows}" />
@@ -104,7 +104,7 @@
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="44" />
-                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="1000*" MaxWidth="220" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Name="SizeLabel" Text="{i:Loc Settings.Overlay.Size}" Classes="settingLabel lookLabel" TextWrapping="Wrap" ToolTip.Tip="{i:Loc Settings.Overlay.SizeTip}" />
                             <Slider Name="SizeSlider" Grid.Column="3" VerticalAlignment="Center" Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}" Value="{Binding OverlayScale}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" AutomationProperties.Name="{i:Loc Settings.Overlay.Size}" />
@@ -115,7 +115,7 @@
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="LookLabel" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="44" />
-                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="1000*" MaxWidth="220" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Name="OpacityLabel" Text="{i:Loc Settings.Overlay.Opacity}" Classes="settingLabel lookLabel" TextWrapping="Wrap" ToolTip.Tip="{i:Loc Settings.Overlay.OpacityTip}" />
                             <Slider Name="OpacitySlider" Grid.Column="3" VerticalAlignment="Center" Minimum="0.4" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True" TickFrequency="0.05" AutomationProperties.Name="{i:Loc Settings.Overlay.Opacity}" />
@@ -144,9 +144,9 @@
 
         <!-- The deck tracker's panels are overlay panels too: their card comes first here, not on a tab of its own (G-1) -->
         <StackPanel Name="OverlayPanelSwitches" DataContext="{Binding Settings}" x:DataType="core:AppSettings">
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel Name="TrackerPanelSwitches">
-                <c:Ornament Text="{i:Loc Settings.Tracker.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Tracker.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Tracker.Note}" Classes="caption cardNote" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Tracker.Deck}" IsChecked="{Binding ShowDeckTracker}" Margin="0,0,0,4" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Tracker.DrawChance}" IsChecked="{Binding ShowDrawChance}" Margin="0,0,0,4" />
@@ -217,9 +217,9 @@
         </Border>
 
         <!-- Battlegrounds: the panels most players keep on, the others under their own disclosure -->
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Overlay.Battlegrounds}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Overlay.Battlegrounds}" Size="15" />
                 <TextBlock Text="{i:Loc Settings.Overlay.BattlegroundsNote}" Classes="caption cardNote" />
                 <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.Odds}" IsChecked="{Binding ShowCombatOdds}" Margin="0,0,0,4"
                           ToolTip.Tip="{i:Loc Settings.Overlay.OddsTip}" />
@@ -266,9 +266,9 @@
         </Border>
         </StackPanel>
 
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel DataContext="{Binding Settings}" x:DataType="core:AppSettings">
-                <c:Ornament Text="{i:Loc Settings.Layout.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Layout.Title}" Size="15" />
                 <TextBlock Name="MoveHintLine" Text="{i:Loc Overlay.Move.SettingsWindows}" Classes="caption cardNote" />
                 <CheckBox Name="PanelLockSetting" Classes="switch" Content="{i:Loc Settings.Layout.Unlocked}" IsChecked="{Binding OverlayPanelsUnlocked}"
                           Margin="0,0,0,4" ToolTip.Tip="{i:Loc Settings.Layout.UnlockedCaption}" />

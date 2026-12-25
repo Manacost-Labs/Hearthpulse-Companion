@@ -95,15 +95,11 @@ Theme character (both files; `ThemeFileTests` keeps the colour, brush and geomet
 | `MotifBrush` | DrawingBrush, Uniform | the active theme's motif alone (lines in AccentLine, dots in Accent2) for a square decoration |
 | `ContentFill` | DrawingBrush, cached | content plate: lamplight top left, a second-accent wash and the motif carved faintly into the bottom right |
 
-Page banner (direction B, `PageBanner` in `Controls/` of both UIs, TASK-2026-12-05-main-window-banner): the page's hero
-lives in a card at the top of each page; the content plate has one frame (`ContentEdge`) and no art under the pages.
+The content plate has one frame (`ContentEdge`) and no hero art: the page's light is `StageFill` under its scroll area.
 
 | Key | Kind | Use |
 |---|---|---|
-| `BannerArtFade` | opacity mask, horizontal | the hero's box (the banner's right 52 %, at most 640; 44 % under 640) fades in from its left edge: 0 -> 0.5 at 25 % -> 1 at 50 %; the art at 0.9 times `BackgroundIntensity`, its own colours (`CardArt.Glow`, 0.5) under it; WPF caches the art layer as a bitmap |
-| `BannerShade` | vertical, `BgColor` | transparent to 45 %, 0.85 at the bottom over the whole banner: the KPI tiles overlap this floor |
-| `KpiShadow` | WPF `DropShadowEffect` in `Main/MainLook.xaml` (the theme has no effects: the overlay) / Avalonia `BoxShadows` in the theme | neutral black shadow of the KPI row over the banner: one effect on `BannerOverlap` (WPF), a box shadow per `kpiTile` inside `bannerOverlap` (Avalonia) |
-| `PageHeroFade` | opacity mask | the hero previews in Settings > Appearance (`SettingsLook`) dissolve to the left |
+| `PageHeroFade` | opacity mask | the theme gallery's hero previews in Settings > Appearance (`SettingsLook`) dissolve to the left |
 | `CardFill` | opaque | cards are solid: no hero lies under them |
 | `NavSelectedGlow` | radial gold | glow round the open page's sidebar icon (WPF `NavPill`, Avalonia `NavItem` "Selected") |
 | `GlyphGold`, `GlyphGoldFlat`, `GlyphGoldLit`, `GlyphGoldEdge`, `GlyphOutline`, `GlyphBevelLight`, `GlyphBevelDark`, `GlyphGloss` | gold | `Controls/GoldGlyph`: game-icons.net glyphs (`GameIcons`, path data in shared `GameIconData`) in engraved gold from 24 px, flat gold in a dark outline below; the sidebar (`Tag` = a `GameIcons` geometry) |
@@ -174,10 +170,6 @@ scale; there is no token per side. `CardPadding` is not a `Space*` alias: densit
 | `OverlayCard` | `Border.overlayCard` | `RadiusMedium` 8, 1px edge, `OverlayCardFill`/`OverlayEdge` |
 | `Pill` | `Border.pill` | Surface4, `RadiusSmall` 4, padding 8,2 |
 | `SegmentBar` | `Border.segmentBar` | groove track: `RadiusMedium` (sharp 2), padding 2, 1 px `GrooveEdge` on `GrooveFill` |
-| `BannerSegmentBar` (BasedOn SegmentBar) | `Border.segmentBar.banner` | the same groove (the class marks a `PageBanner`'s actions: segments and icons) |
-| implicit `c:PageBanner` in `Main/MainLook.xaml` (the theme file is parsed without the app's types) | `ControlTheme` `c:PageBanner` | `CardFill`/`CardEdge`, `RadiusLarge` (sharp 2), `CardPadding` (dense or narrow 16), `MinHeight` 200, 48 free at the bottom; title `Display` in `Text`, subtitle 14 `Muted`; parts `PART_GlowA/ArtA/GlowB/ArtB` (its `HeroSwap`), `PART_Text`, `PART_ArtBox`, `PART_Actions` |
-| `BannerOverlap` (Border, `Main/MainLook.xaml`) | `Border.bannerOverlap` | margin 24,-48,24,0, ZIndex 1: the KPI row overlapping the banner's floor |
-| `KpiTile` (BasedOn Card) | `Border.kpiTile` | `Surface2`, edge `Border`, `RadiusLarge`, padding 16,12, no gold rule |
 | `GhostButton` | `Button.ghost` | padding 18,9, SemiBold 13, template r8, OnSecondaryContainer text |
 | `PrimaryButton` (BasedOn GhostButton) | `Button.ghost.primary` (use both classes) | PrimaryFill gold, OnAccent text, Bold, top sheen |
 | `IconButton` | `Button.icon` | 32x32 circle, IconFont 17, Muted |

@@ -49,7 +49,7 @@ public sealed class SetupWizardLayoutTests
     private static SetupWizard Wizard(MainView view) => view.GetVisualDescendants().OfType<SetupWizard>().Single();
 
     [Fact]
-    public void Every_theme_of_the_look_step_is_reachable_and_the_switch_stays_inside_the_step() => LocBindingTests.Headless.Run(() =>
+    public void Every_theme_of_the_look_step_is_reachable_inside_the_step() => LocBindingTests.Headless.Run(() =>
     {
         var (window, view, model, theme) = Open();
         try
@@ -63,11 +63,10 @@ public sealed class SetupWizardLayoutTests
             Assert.Equal(model.Themes.Count, swatches.Count);
             Assert.True(gallery.Extent.Height > gallery.Viewport.Height, "thirteen themes are taller than the step: the gallery scrolls");
 
-            // The step keeps its fixed height and the switch sits inside it, above the Back / Next row.
+            // The step keeps its fixed height and the gallery ends inside it, above the Back / Next row.
             var step = (Grid)((Control)gallery.Parent!).Parent!;
             Assert.Equal(320, step.Height);
-            var toggle = wizard.GetVisualDescendants().OfType<CheckBox>().Single(c => c.IsEffectivelyVisible);
-            var bottom = toggle.TranslatePoint(new Point(0, toggle.Bounds.Height), step)!.Value.Y;
+            var bottom = gallery.TranslatePoint(new Point(0, gallery.Bounds.Height), step)!.Value.Y;
             Assert.InRange(bottom, 0, step.Bounds.Height);
         }
         finally

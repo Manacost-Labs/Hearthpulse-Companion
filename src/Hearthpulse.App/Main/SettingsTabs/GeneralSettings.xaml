@@ -25,7 +25,7 @@
 
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.App.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.App.Title}" Size="15" />
                 <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.App.Note}" />
                 <Grid DataContext="{Binding Settings}" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
@@ -33,11 +33,11 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Settings.Language.Label}" Style="{StaticResource SettingLabel}" ToolTip="{i:Loc Settings.Language.Caption}" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
+                    <Border Grid.Column="1" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource Segment}" Content="{i:Loc Settings.Language.System}" GroupName="Language" IsChecked="{Binding LanguageAuto}" />
-                            <RadioButton Style="{StaticResource Segment}" Content="English" GroupName="Language" IsChecked="{Binding LanguageEnglish}" />
-                            <RadioButton Style="{StaticResource Segment}" Content="Русский" GroupName="Language" IsChecked="{Binding LanguageRussian}" />
+                            <RadioButton Style="{StaticResource QuietSegment}" Content="{i:Loc Settings.Language.System}" GroupName="Language" IsChecked="{Binding LanguageAuto}" />
+                            <RadioButton Style="{StaticResource QuietSegment}" Content="English" GroupName="Language" IsChecked="{Binding LanguageEnglish}" />
+                            <RadioButton Style="{StaticResource QuietSegment}" Content="Русский" GroupName="Language" IsChecked="{Binding LanguageRussian}" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -58,7 +58,7 @@
         <!-- Every shortcut in one place (they were only in tips); the keys match App.Shell.cs and MainWindow.xaml.cs -->
         <Border x:Name="ShortcutsCard" Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Shortcuts.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Shortcuts.Title}" Size="15" />
                 <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.Shortcuts.Note}" />
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>

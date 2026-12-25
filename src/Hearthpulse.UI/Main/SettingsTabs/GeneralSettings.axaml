@@ -32,9 +32,9 @@
             <TextBlock Text="{i:Loc Settings.Tab.General}" Classes="h2 settingsHeadTitle" />
         </DockPanel>
 
-        <Border Classes="card settingsCard">
+        <Border Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.App.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.App.Title}" Size="15" />
                 <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.App.Note}" />
                 <!-- Each radio's Tag is applied in MainView.Settings.cs (ApplyChoice) -->
                 <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12" DataContext="{Binding Settings}" x:DataType="core:AppSettings">
@@ -66,9 +66,9 @@
 
         <!-- Every shortcut in one place (they were only in tips). The overlay's global ones show only once the host has
              registered them, with a note when another app holds the keys (MainView.UseShortcutTips). -->
-        <Border Name="ShortcutsCard" Classes="card settingsCard">
+        <Border Name="ShortcutsCard" Classes="settingsCard">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Shortcuts.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Shortcuts.Title}" Size="15" />
                 <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.Shortcuts.Note}" />
                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
                     <TextBlock Text="{i:Loc Settings.Shortcuts.Pages}" Classes="settingLabel" TextWrapping="Wrap" Margin="0,0,16,0" />
@@ -79,7 +79,7 @@
                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
                     <TextBlock Text="{i:Loc Settings.Shortcuts.Back}" Classes="settingLabel" TextWrapping="Wrap" Margin="0,0,16,0" />
                     <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center">
-                        <TextBlock Text="{i:Loc Settings.Shortcuts.BackKeys}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
+                        <TextBlock Classes="keys" Text="{i:Loc Settings.Shortcuts.BackKeys}" TextWrapping="Wrap" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" />
                     </Border>
                 </Grid>
                 <Grid Name="ShortcutHideRow" ColumnDefinitions="*,Auto" Margin="0,0,0,10">

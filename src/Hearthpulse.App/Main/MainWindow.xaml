@@ -461,6 +461,8 @@
 
                     <!-- ===== Settings: tabs General / Appearance / Overlay / Tracker / Stream / Account / Data / About (the last one shown is kept in AppSettings.SettingsTab) ===== -->
                     <!-- Its content (Pages/SettingsPage: tabs and search) is built on the first visit (MainWindow.SettingsView). -->
+                    <Border Grid.RowSpan="2" Background="{StaticResource StageFill}" IsHitTestVisible="False"
+                            Visibility="{Binding Visibility, ElementName=PageSettings}" Opacity="{Binding Opacity, ElementName=PageSettings}" />
                     <ScrollViewer x:Name="PageSettings" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" />
 
                     <!-- ===== Setup wizard (D4): over the whole page and the live bar while open; it opens by itself once for a new player ===== -->

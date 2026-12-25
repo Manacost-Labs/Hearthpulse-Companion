@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:Hearthpulse.UI.Main"
              xmlns:hm="using:Hearthpulse.UI.Main.Home"
              xmlns:o="using:Hearthpulse.UI.Overlay"
              xmlns:c="using:Hearthpulse.UI.Controls"
@@ -25,8 +26,14 @@
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,Auto" Margin="0,0,0,28" Classes.stageLoading="{Binding !Game}">
         <Panel HorizontalAlignment="Center" Margin="16,0">
-            <o:BoardStrip Name="StageBoard" Classes="stageBoard" Minions="{Binding Game.Table.Minions}" Margin="0,0,0,8" AutomationProperties.Name="{Binding Game.TableTitle}" AutomationProperties.HelpText="{Binding Game.Table.Spoken}"
-                          IsVisible="{Binding Game.Table.HasMinions, FallbackValue=False}" />
+            <!-- Kept as a picture until a minion is lifted: seven masked portraits took half of a scrolled frame -->
+            <Panel>
+                <Panel.CacheMode>
+                    <BitmapCache RenderAtScale="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).InterfaceScale, FallbackValue=1}" />
+                </Panel.CacheMode>
+                <o:BoardStrip Name="StageBoard" Classes="stageBoard" Minions="{Binding Game.Table.Minions}" Margin="0,0,0,8" AutomationProperties.Name="{Binding Game.TableTitle}" AutomationProperties.HelpText="{Binding Game.Table.Spoken}"
+                              IsVisible="{Binding Game.Table.HasMinions, FallbackValue=False}" />
+            </Panel>
             <DockPanel Margin="0,8,0,24" IsVisible="{Binding Game.Table.HasCards, FallbackValue=False}">
                 <TextBlock DockPanel.Dock="Right" Text="{Binding Game.Table.More}" Classes="h2" Foreground="{StaticResource Muted}" Margin="16,0,0,0" VerticalAlignment="Center" />
                 <c:CardStrip Classes="stageCards" Cards="{Binding Game.Table.Cards}" AutomationProperties.Name="{Binding Game.TableTitle}" AutomationProperties.HelpText="{Binding Game.Table.Spoken}" />

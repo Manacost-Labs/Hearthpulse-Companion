@@ -63,7 +63,7 @@
                     <TextBlock Text="{i:Loc Stats.Ct.Archetypes}" Classes="h2" Margin="0,0,0,8" />
                     <ContentControl Content="{i:Loc Stats.Table.Archetype}" Tag="{Binding CtArchetypesSort}" c:StickyHeader.IsEnabled="True" ContentTemplate="{StaticResource StatsTableHead}" IsVisible="{Binding CtArchetypes, Converter={StaticResource Truthy}}" />
                     <ItemsControl ItemsSource="{Binding CtArchetypes}" ItemTemplate="{StaticResource StatGroupRowTemplate}" />
-                    <ContentControl Classes="emptyState" Tag="&#xF0639;" Content="{i:Loc Stats.Ct.ArchetypesWindowsOnly}"
+                    <ContentControl Classes="emptyState" Tag="&#xF0639;" Content="{i:Loc Stats.Ct.ArchetypesEmpty}"
                                     IsVisible="{Binding CtArchetypes, Converter={StaticResource Truthy}, ConverterParameter=!}" />
                 </StackPanel>
                 <StackPanel Classes="statsRight" VerticalAlignment="Top">

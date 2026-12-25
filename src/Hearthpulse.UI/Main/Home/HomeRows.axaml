@@ -54,7 +54,7 @@
         <StackPanel>
             <DockPanel Height="40">
                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Summary}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Summary}" Classes="caption" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}" Margin="12,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <!-- A row reaches 16 past the page's column on both sides, so the plate under the pointer has air round the text -->
             <ItemsControl ItemsSource="{Binding Games}" ItemTemplate="{StaticResource HomeGameTemplate}" Margin="-16,0" />

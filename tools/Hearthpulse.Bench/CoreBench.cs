@@ -10,6 +10,7 @@ using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Hearthstone;
 using Hearthpulse.Core.Stats;
 using Hearthpulse.Core.Tracking;
+using Logix.Logs;
 using static Hearthpulse.Bench.Measure;
 
 namespace Hearthpulse.Bench;

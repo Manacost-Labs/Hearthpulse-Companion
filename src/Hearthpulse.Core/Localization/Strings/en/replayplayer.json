@@ -35,7 +35,6 @@
   "Match.Player.TurnTip": "Go to a turn (G)",
   "Match.Player.BookmarkAdd": "Bookmark this step (B)",
   "Match.Player.BookmarkRemove": "Remove the bookmark from this step (B)",
-  "Match.Player.Bookmarks": "Bookmarks",
   "Match.Player.BookmarksTip": "{0} bookmark: pick one to go there|{0} bookmarks: pick one to go there",
   "Match.Player.BookmarksEmpty": "No bookmarks yet. Press B to add one on this step.",
   "Match.Player.PreviousBookmark": "Previous bookmark ([)",

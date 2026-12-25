@@ -35,7 +35,6 @@
   "Match.Player.TurnTip": "Перейти к ходу (G)",
   "Match.Player.BookmarkAdd": "Поставить закладку на этом шаге (B)",
   "Match.Player.BookmarkRemove": "Убрать закладку с этого шага (B)",
-  "Match.Player.Bookmarks": "Закладки",
   "Match.Player.BookmarksTip": "{0} закладка: выберите, чтобы перейти|{0} закладки: выберите, чтобы перейти|{0} закладок: выберите, чтобы перейти",
   "Match.Player.BookmarksEmpty": "Закладок пока нет. B — поставить на текущем шаге.",
   "Match.Player.PreviousBookmark": "Предыдущая закладка ([)",

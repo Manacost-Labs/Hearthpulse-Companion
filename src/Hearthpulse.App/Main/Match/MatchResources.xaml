@@ -240,11 +240,11 @@
     <!-- A Battlegrounds hero offered at the start: a round portrait (as the hero line and the leaderboard) with the
          name under it; the picked one ringed in the accent, the others dimmed. No card frame, no cost. -->
     <DataTemplate x:Key="HeroChoiceCard" DataType="{x:Type r:MatchCardView}">
-        <StackPanel x:Name="Root" Width="124" Margin="2,0" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding ChoiceName}" Background="Transparent"
+        <StackPanel x:Name="Root" Width="108" Margin="2,0" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding ChoiceName}" Background="Transparent"
                     c:CardPreview.CardId="{Binding CardId}">
             <Grid Width="72" Height="72" HorizontalAlignment="Center">
                 <Ellipse x:Name="Ring" StrokeThickness="3" Stroke="{StaticResource Accent}" Visibility="Collapsed" />
-                <Border Margin="5" CornerRadius="{StaticResource RadiusLarge}" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1.5"
+                <Border Margin="5" CornerRadius="31" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1.5"
                         i:CardArt.Portrait="{Binding CardId}" />
             </Grid>
             <TextBlock x:Name="NameText" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center"
@@ -329,36 +329,84 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- A side's hero line: portrait with health, weapon, hero power, secrets, mana and deck -->
+    <ItemsPanelTemplate x:Key="CardRow">
+        <WrapPanel HorizontalAlignment="Center" />
+    </ItemsPanelTemplate>
+
+    <!-- A side's board: always one row, seven tokens wide at the least, so the tokens keep one size from step to step; more of
+         them shrink to the table's width instead of wrapping -->
+    <Style x:Key="BoardRow" TargetType="ItemsControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ItemsControl">
+                    <Viewbox MaxHeight="132">
+                        <Grid MinWidth="630" MinHeight="146">
+                            <ItemsPresenter />
+                        </Grid>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The same of the Battlegrounds table; what an empty one says is in the Tag -->
+    <Style x:Key="BgBoardRow" TargetType="ItemsControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ItemsControl">
+                    <Grid>
+                        <Viewbox MaxHeight="124">
+                            <Grid MinWidth="518" MinHeight="96">
+                                <ItemsPresenter />
+                            </Grid>
+                        </Viewbox>
+                        <TextBlock x:Name="Empty" Text="{TemplateBinding Tag}" Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="Empty" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A hand in the left half of its hero's row, next to the portrait -->
+    <Style x:Key="HandRow" TargetType="ItemsControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Margin" Value="0,0,20,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ItemsControl">
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Right">
+                        <ItemsPresenter />
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A side's hero line: the portrait exactly in the table's middle, the hand on its left, the weapon, hero power and secrets,
+         mana and deck on its right -->
     <DataTemplate x:Key="HeroLine" DataType="{x:Type mt:MatchTableSide}">
-        <Grid Margin="0,8">
+        <Grid Height="88">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0">
-                <ItemsControl ItemsSource="{Binding Secrets}" ItemTemplate="{StaticResource Chip}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-                <ContentControl Content="{Binding Weapon}" ContentTemplate="{StaticResource Chip}" Visibility="{Binding Weapon, Converter={StaticResource Vis}}" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal">
+            <ItemsControl ItemsSource="{Binding Hand}" Style="{StaticResource HandRow}" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" />
                 <!-- Plan R2: the portrait glows and is ringed when the hero acts or is aimed at, with its health change -->
-                <!-- An original hero frame drawn here (not the game's): the portrait under an arch, health on a gem at its
-                     corner and armor on a shield above it, apart ("30 + 5" read as a sum) -->
-                <Grid Width="84" Height="100" ToolTip="{Binding Hero}" mt:MatchArrowLayer.Ref="{Binding HeroRef}" mt:MatchArrowLayer.Anchor="Hero">
+                <!-- The portrait under an arch, health on a gem at its corner and armor on a shield above it, apart ("30 + 5" read as
+                     a sum) -->
+                <Grid Grid.Column="1" Width="72" Height="80" VerticalAlignment="Center" ToolTip="{Binding Hero}" mt:MatchArrowLayer.Ref="{Binding HeroRef}" mt:MatchArrowLayer.Anchor="Hero">
                     <Ellipse x:Name="HeroHalo" Margin="-10" Fill="{StaticResource Glow}" Visibility="Collapsed" />
-                    <Ellipse x:Name="HeroRing" Margin="-4" StrokeThickness="2.5" Stroke="{StaticResource Accent2}" Visibility="Collapsed" />
-                    <Border CornerRadius="42,42,10,10" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GlyphGold}" BorderThickness="3">
-                        <Border Margin="3" CornerRadius="38,38,7,7" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1"
-                                i:CardArt.Portrait="{Binding HeroCardId}" />
-                    </Border>
-                    <Border Width="34" Height="34" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-12,-8" Background="Transparent"
+                    <Path x:Name="HeroRing" Margin="-4" Stretch="Fill" Data="M0,40 A40,40 0 0 1 80,40 L80,76 A12,12 0 0 1 68,88 L12,88 A12,12 0 0 1 0,76 Z" StrokeThickness="2.5" Stroke="{StaticResource Accent2}" Visibility="Collapsed" />
+                    <Border CornerRadius="36,36,8,8" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Outline}" BorderThickness="2" i:CardArt.Portrait="{Binding HeroCardId}" />
+                    <Border Width="34" Height="34" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-12,-4" Background="Transparent"
                             ToolTip="{Binding HealthTip}" AutomationProperties.Name="{Binding HealthTip}">
                         <Grid>
                             <Ellipse Fill="{StaticResource PoolStatHealthBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="2" />
@@ -366,7 +414,7 @@
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                     </Border>
-                    <Grid Width="30" Height="32" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,26" Background="Transparent"
+                    <Grid Width="30" Height="32" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,28" Background="Transparent"
                           ToolTip="{Binding HealthTip}" Visibility="{Binding ArmorText, Converter={StaticResource Vis}}">
                         <Path Stretch="Fill" Data="M15,0 L30,5 L29,19 Q26,28 15,32 Q4,28 1,19 L0,5 Z" Fill="{StaticResource Surface4}" Stroke="{StaticResource KeywordTaunt}" StrokeThickness="2" />
                         <TextBlock Text="{Binding ArmorText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="13" Style="{StaticResource GemText}"
@@ -377,62 +425,64 @@
                         <TextBlock x:Name="HeroBadgeGlyph" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <Border MinWidth="30" Height="22" CornerRadius="11" Padding="6,0" BorderThickness="1.5" Background="{StaticResource OverlayBadgeShade}"
-                            BorderBrush="{Binding HealthChange, Converter={StaticResource SignBrush}}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,-12,0"
+                            BorderBrush="{Binding HealthChange, Converter={StaticResource SignBrush}}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-12,0"
                             ToolTip="{Binding HealthChangeTip}" AutomationProperties.Name="{Binding HealthChangeTip}"
                             Visibility="{Binding HealthChangeText, Converter={StaticResource Vis}}">
                         <TextBlock Text="{Binding HealthChangeText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeBody}"
                                    Foreground="{Binding HealthChange, Converter={StaticResource SignBrush}}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </Grid>
-                <ContentControl Content="{Binding HeroPower}" ContentTemplate="{StaticResource Chip}" Margin="14,0,0,0" VerticalAlignment="Center"
-                                Visibility="{Binding HeroPower, Converter={StaticResource Vis}}" />
-            </StackPanel>
-            <StackPanel Grid.Column="2" Margin="18,0,0,0" VerticalAlignment="Center">
-                <WrapPanel>
-                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Margin="0,0,8,0" VerticalAlignment="Center" />
-                    <Border Style="{StaticResource Pill}" Background="{StaticResource SecondaryContainer}" Margin="0,2,0,2" ToolTip="{i:Loc Match.View.ManaTip}">
-                        <StackPanel Orientation="Horizontal">
-                            <c:ManaCost Width="11" Height="11" Margin="0,0,5,0" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding Mana}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
+            <DockPanel Grid.Column="2" Margin="20,0,0,0" VerticalAlignment="Center">
+                <Viewbox DockPanel.Dock="Left" StretchDirection="DownOnly" MaxWidth="176" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <StackPanel Orientation="Horizontal">
+                        <ContentControl Content="{Binding HeroPower}" ContentTemplate="{StaticResource Chip}" Visibility="{Binding HeroPower, Converter={StaticResource Vis}}" Focusable="False" />
+                        <ContentControl Content="{Binding Weapon}" ContentTemplate="{StaticResource Chip}" Visibility="{Binding Weapon, Converter={StaticResource Vis}}" Focusable="False" />
+                        <ItemsControl ItemsSource="{Binding Secrets}" ItemTemplate="{StaticResource Chip}" ItemsPanel="{StaticResource RowPanel}" Focusable="False" />
+                    </StackPanel>
+                </Viewbox>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Label, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Background="Transparent" ToolTip="{i:Loc Match.View.ManaTip}">
+                        <c:ManaCost Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Mana}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <!-- The mana crystals: a lit gem for each to spend, an empty one for each spent -->
+                        <ItemsControl ItemsSource="{Binding Crystals}" VerticalAlignment="Center" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Path x:Name="Crystal" Width="12" Height="14" Margin="0,0,3,0" Stretch="Fill" Data="M6,0 L12,5 L9,14 L3,14 L0,5 Z"
+                                          Fill="{StaticResource ManaGem}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="1" />
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding}" Value="False">
+                                            <Setter TargetName="Crystal" Property="Fill" Value="{StaticResource Surface4}" />
+                                            <Setter TargetName="Crystal" Property="Stroke" Value="{StaticResource ManaGem}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <!-- Plan R2: deck, hand and Secrets as counters (the Secrets at zero too: one width for both sides) -->
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <StackPanel Orientation="Horizontal" Background="Transparent" ToolTip="{Binding DeckTip}" AutomationProperties.Name="{Binding DeckTip}">
+                            <TextBlock Text="&#xF0639;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                            <TextBlock Text="{Binding DeckCount}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </StackPanel>
-                    </Border>
-                </WrapPanel>
-                <!-- The mana crystals: a lit gem for each to spend, an empty one for each spent -->
-                <ItemsControl ItemsSource="{Binding Crystals}" Margin="0,4,0,0" ToolTip="{i:Loc Match.View.ManaTip}" Focusable="False">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Path x:Name="Crystal" Width="12" Height="14" Margin="0,0,3,0" Stretch="Fill" Data="M6,0 L12,5 L9,14 L3,14 L0,5 Z"
-                                  Fill="{StaticResource ManaGem}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="1" />
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding}" Value="False">
-                                    <Setter TargetName="Crystal" Property="Fill" Value="{StaticResource Surface4}" />
-                                    <Setter TargetName="Crystal" Property="Stroke" Value="{StaticResource ManaGem}" />
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <!-- Plan R2: deck, hand and Secrets as counters (the Secrets at zero too: one width for both sides) -->
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <StackPanel Orientation="Horizontal" Background="Transparent" ToolTip="{Binding DeckTip}" AutomationProperties.Name="{Binding DeckTip}">
-                        <TextBlock Text="&#xF0639;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,3,0" />
-                        <TextBlock Text="{Binding DeckCount}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Background="Transparent" Margin="10,0,0,0" ToolTip="{Binding HandTip}" AutomationProperties.Name="{Binding HandTip}">
-                        <TextBlock Text="&#xF0E47;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,3,0" />
-                        <TextBlock Text="{Binding HandCount}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Background="Transparent" Margin="10,0,0,0" ToolTip="{Binding SecretTip}" AutomationProperties.Name="{Binding SecretTip}">
-                        <TextBlock Text="&#xF078B;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,3,0" />
-                        <TextBlock Text="{Binding SecretCount}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Background="Transparent" Margin="10,0,0,0" ToolTip="{Binding HandTip}" AutomationProperties.Name="{Binding HandTip}">
+                            <TextBlock Text="&#xF0E47;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                            <TextBlock Text="{Binding HandCount}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Background="Transparent" Margin="10,0,0,0" ToolTip="{Binding SecretTip}" AutomationProperties.Name="{Binding SecretTip}">
+                            <TextBlock Text="&#xF078B;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                            <TextBlock Text="{Binding SecretCount}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
-            </StackPanel>
+            </DockPanel>
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding HeroActing}" Value="True">
@@ -485,79 +535,4 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- A side's hand or board: always one row; a full one shrinks to the table's width instead of wrapping -->
-    <Style x:Key="TableRow" TargetType="ItemsControl">
-        <Setter Property="Focusable" Value="False" />
-        <Setter Property="Focusable" Value="False" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ItemsControl">
-                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
-                        <ItemsPresenter />
-                    </Viewbox>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <ItemsPanelTemplate x:Key="CardRow">
-        <WrapPanel HorizontalAlignment="Center" />
-    </ItemsPanelTemplate>
-
-    <!-- The header's toolbar in the banner's actions, beside the hero art: one solid, square, framed strip of labelled
-         buttons (Graphite). All six stay visible. A disabled button is dimmed and its tooltip explains why. -->
-    <Style x:Key="HeaderActions" TargetType="Border">
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
-        <Setter Property="Background" Value="{StaticResource Surface}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="SnapsToDevicePixels" Value="True" />
-    </Style>
-    <!-- A toolbar button: icon and label, a hairline before it (none before the first), a flat hover; dimmed when disabled -->
-    <Style x:Key="HeaderTool" TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-        <Setter Property="BorderThickness" Value="1,0,0,0" />
-        <Setter Property="Padding" Value="10,0,12,0" />
-        <Setter Property="Height" Value="32" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeLabel}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid>
-                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                                SnapsToDevicePixels="True" />
-                        <Border x:Name="State" Background="{StaticResource Surface3}" Margin="{TemplateBinding BorderThickness}" Visibility="Collapsed" />
-                        <ContentPresenter x:Name="Content" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="State" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="State" Property="Background" Value="{StaticResource Pressed}" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Content" Property="Opacity" Value="0.45" />
-                            <Setter Property="Cursor" Value="Arrow" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-    <Style x:Key="HeaderToolFirst" TargetType="Button" BasedOn="{StaticResource HeaderTool}">
-        <Setter Property="BorderThickness" Value="0" />
-    </Style>
-    <!-- The toolbar button's icon: the theme's icon font, muted, a size under the default -->
-    <Style x:Key="HeaderToolIcon" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
-        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
-        <Setter Property="Margin" Value="0,0,6,0" />
-    </Style>
 </ResourceDictionary>

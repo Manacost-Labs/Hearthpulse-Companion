@@ -91,6 +91,7 @@ public sealed partial class MatchViewModel : Observable
             MatchFeedRow row => row.Frame,
             MatchFeedItem row => row.Frame,
             MatchActionItem action => action.Frame,
+            MatchRibbonItem turn => turn.Frame,
             int frame => frame,
             _ => Frame,
         });
@@ -389,7 +390,7 @@ public sealed partial class MatchViewModel : Observable
         _page = null;
         _tableTurns = null;
         Loading = false;
-        Header = null;
+        (Header, Stage) = (null, null);
         Missing = string.Empty;
         Step = null;
         Actions = [];
@@ -397,6 +398,7 @@ public sealed partial class MatchViewModel : Observable
         _turnsPage = null;
         _turnsCurrent = null;
         SetFeedRows([]);
+        Ribbon = [];
         LocalDeck = [];
         OpponentCards = [];
         OpponentPredicted = [];
@@ -455,6 +457,7 @@ public sealed partial class MatchViewModel : Observable
         _frame = Math.Clamp(_frame, 0, FrameMax);
         Loading = false;
         Header = Masked(page);
+        Stage = StageOf(page);
         Missing = page.Missing ?? string.Empty;
         LocalDeck = page.LocalDeck;
         LocalDeckNote = page.LocalDeckNote;
@@ -474,6 +477,7 @@ public sealed partial class MatchViewModel : Observable
         Analysis = page.Analysis;
         // The feed's texts once per game (another language builds the page again): -1 marks no row.
         SetFeedRows(page.HasBattlegroundsSteps ? [] : page.Feed(-1));
+        Ribbon = page.Ribbon.Select(turn => new MatchRibbonItem(turn)).ToList();
         ShowPlayer(page);
         Raise(nameof(IsConstructed));
         Raise(nameof(IsBattlegrounds));
@@ -555,6 +559,7 @@ public sealed partial class MatchViewModel : Observable
             Turns = _page.Turns.Select(t => new MatchTurnRow(t.FirstFrame, t.Label, t.Tooltip, t.Local, t.Mulligan, t == current)).ToList();
         }
         MoveNavigation();
+        MoveRibbon(_frame);
         Raise(nameof(Position));
     }
 
@@ -590,5 +595,6 @@ public sealed partial class MatchViewModel : Observable
         Raise(nameof(ShowLobby));
         MoveFightBadge();
         RaiseHeaderTools();
+        RaiseStage();
     }
 }

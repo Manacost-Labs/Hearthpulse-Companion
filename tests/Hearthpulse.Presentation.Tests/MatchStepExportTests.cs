@@ -98,7 +98,7 @@ public sealed class MatchStepExportTests
                 var element = view.ExportCard(model);
                 Assert.Equal(card, element.Name);
                 Assert.True(element.ActualHeight > 0);
-                AssertPicture(element, MatchView.Encode(element));
+                AssertPicture(element, MatchView.Encode(element, (System.Windows.Media.Brush)view.FindResource("StageFill")));
             }
         }
         finally
@@ -110,8 +110,8 @@ public sealed class MatchStepExportTests
     }
 
     /// <summary>
-    /// Twice the card's size; its fill drawn at the middle and near the bottom (below the window's edge); Graphite's square
-    /// card is drawn into its corners (the rounded look left them clear).
+    /// Twice the table's size, on the page's light: drawn at the middle, near the bottom (below the window's edge) and into its
+    /// corners.
     /// </summary>
     internal static void AssertPicture(double width, double height, byte[] png)
     {

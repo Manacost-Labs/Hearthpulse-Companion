@@ -118,7 +118,7 @@ public sealed partial class MatchViewModel
     public string SpeedText => Loc.F("Match.Player.Speed", _speed);
 
     /// <summary>"Which side at the bottom" is a Constructed choice; Battlegrounds always has ours at the bottom.</summary>
-    public bool ShowSide => IsConstructed;
+    public bool ShowSide => ShowConstructedTable && ShowReplay2D;
 
     /// <summary>A Battlegrounds file of format 3: rounds and lobby only, the note says why.</summary>
     public bool ShowBattlegroundsOldNote => IsBattlegrounds && !HasBattlegroundsSteps;

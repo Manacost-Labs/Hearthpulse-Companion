@@ -54,12 +54,11 @@ public sealed class KeptPicturesTests(ITestOutputHelper output)
     [Fact]
     public void The_line_answers_the_pointer_and_the_theme() => OnPage(1, (window, page) =>
     {
-        var calm = Capture(window);
+        var calm = Line(window, page);
         Chart(page).HoverIndex = 2;
-        var hovered = Capture(window);
-        Assert.NotEqual(calm, hovered);
+        Assert.NotEqual(calm, Line(window, page));
         Chart(page).HoverIndex = -1;
-        Assert.Equal(calm, Capture(window));
+        Assert.Equal(calm, Line(window, page));
 
         var app = Application.Current!;
         try
@@ -86,6 +85,16 @@ public sealed class KeptPicturesTests(ITestOutputHelper output)
         holders.ForEach(p => p.CacheMode = null);
         window.Content = view;
         return Capture(window);
+    }
+
+    /// <summary>The line's own pixels: elsewhere in the window a theme transition of the sidebar may still be ending.</summary>
+    private static int[] Line(Window window, Visual page)
+    {
+        var pixels = Capture(window);
+        var chart = Chart(page);
+        var area = new Rect(chart.Bounds.Size).TransformToAABB(chart.TransformToVisual(window)!.Value);
+        var width = (int)window.Bounds.Width;
+        return [.. pixels.Where((_, i) => area.Contains(new Point(i % width, i / width)))];
     }
 
     private static StatsLineChart Chart(Visual page) => page.GetVisualDescendants().OfType<StatsLineChart>().Single(c => c.Name == "RatingChart");

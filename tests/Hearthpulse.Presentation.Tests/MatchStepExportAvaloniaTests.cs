@@ -59,7 +59,7 @@ public sealed class MatchStepExportAvaloniaTests
                 Assert.True(model.CanExportStep);
                 var card = view.FindControl<Border>(name) ?? throw new InvalidOperationException(name + " is not in the view");
                 Assert.True(card.IsEffectivelyVisible && card.Bounds.Height > 0, name);
-                MatchStepExportTests.AssertPicture(card.Bounds.Width, card.Bounds.Height, AvaMatchView.Encode(card));
+                MatchStepExportTests.AssertPicture(card.Bounds.Width, card.Bounds.Height, AvaMatchView.Encode(card, view.FindResource("StageFill") as Avalonia.Media.IBrush));
             }
         }
         finally

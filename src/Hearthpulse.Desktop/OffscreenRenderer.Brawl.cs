@@ -309,6 +309,11 @@ internal static partial class OffscreenRenderer
             host.Main.MatchPage.Back.Execute(null);
         }
 
+        if (RenderOnly("matchpage"))
+        {
+            await RenderMatchWindowAsync(main, view, host, folder);
+        }
+
         if (RenderOnly("library"))
         {
             await RenderLibraryAsync(main, view, host, folder);

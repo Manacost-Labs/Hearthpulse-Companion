@@ -20,9 +20,10 @@ namespace Hearthpulse.Bench;
 /// History in the main window on the data copy's own games and replays: its cards built, the page opened for the first
 /// time, a mode filter there and back, the list scrolled to its end and back by 48 px, and the memory after each. One UI
 /// a process (HP_BENCH_UI=wpf, the default, or avalonia), as in <see cref="HomeBench"/>. HP_BENCH_PAGE=battlegrounds
-/// measures Battlegrounds instead: Duos for the filter, the whole page scrolled.
+/// measures Battlegrounds instead: Duos for the filter, the whole page scrolled. HP_BENCH_PAGE=match: a game's page
+/// (<c>LibraryBench.Match.cs</c>).
 /// </summary>
-internal static class LibraryBench
+internal static partial class LibraryBench
 {
     /// <summary>A UI's window to the measuring: <c>Turn</c> runs the queue and draws a frame, <c>Rest</c> with the background work
     /// (a row draws its table there the first time), <c>Idle</c> empties the queue.</summary>
@@ -67,6 +68,17 @@ internal static class LibraryBench
                 () => WpfBench.Pump(DispatcherPriority.Input), () => WpfBench.Pump(DispatcherPriority.Background), () => WpfBench.Pump(),
                 () => (Whole().VerticalOffset, Whole().ScrollableHeight, 0), y => Whole().ScrollToVerticalOffset(y)), "WPF", rounds);
             WpfBench.ImageCaches();
+            WpfBench.Close(main, settings);
+            GC.KeepAlive(app);
+            return;
+        }
+
+        if (OneMatch)
+        {
+            var scroller = (ScrollViewer)main.FindName("PageMatch");
+            RunMatch(new MatchSteps(vm.OpenMatchPageAsync, () => vm.MatchPage.Back.Execute(null), () => vm.MatchPage.FrameMax, f => vm.MatchPage.Frame = f), new Page(vm.RefreshAsync,
+                () => Task.CompletedTask, _ => Task.CompletedTask, () => main.ShowPage("History"), () => WpfBench.Pump(DispatcherPriority.Input), () => WpfBench.Pump(DispatcherPriority.Background),
+                () => WpfBench.Pump(), () => (scroller.VerticalOffset, scroller.ScrollableHeight, 0), y => scroller.ScrollToVerticalOffset(y)), history, "WPF", rounds);
             WpfBench.Close(main, settings);
             GC.KeepAlive(app);
             return;
@@ -126,6 +138,18 @@ internal static class LibraryBench
             Run(new Page(vm.RefreshAsync, () => Task.CompletedTask, f => Mode(vm, vm.SetBgMode, f), () => view.ShowPage("Battlegrounds"),
                 () => Frame(AvaloniaPriority.Input), () => Frame(AvaloniaPriority.Background), () => Frame(AvaloniaPriority.SystemIdle),
                 () => (Whole().Offset.Y, Whole().Extent.Height - Whole().Viewport.Height, 0), y => Whole().Offset = new global::Avalonia.Vector(0, y)), "Avalonia", rounds);
+            window.Close();
+            return;
+        }
+
+        if (OneMatch)
+        {
+            global::Avalonia.Controls.ScrollViewer? match = null;
+            global::Avalonia.Controls.ScrollViewer Whole() => match ??= view.GetVisualDescendants().OfType<global::Avalonia.Controls.ScrollViewer>().First(s => s.Name == "PageMatch");
+            RunMatch(new MatchSteps(vm.OpenMatchPageAsync, () => vm.MatchPage.Back.Execute(null), () => vm.MatchPage.FrameMax, f => vm.MatchPage.Frame = f), new Page(vm.RefreshAsync,
+                () => Task.CompletedTask, _ => Task.CompletedTask, () => view.ShowPage("History"), () => Frame(AvaloniaPriority.Input), () => Frame(AvaloniaPriority.Background),
+                () => Frame(AvaloniaPriority.SystemIdle), () => (Whole().Offset.Y, Whole().Extent.Height - Whole().Viewport.Height, 0),
+                y => Whole().Offset = new global::Avalonia.Vector(0, y)), history, "Avalonia", rounds);
             window.Close();
             return;
         }

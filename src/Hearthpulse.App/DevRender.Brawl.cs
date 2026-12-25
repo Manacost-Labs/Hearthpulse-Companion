@@ -267,6 +267,11 @@ public partial class App
             await RenderConstructedTableOnlyAsync(folder);
         }
 
+        if (RenderOnly("matchpage"))
+        {
+            await RenderMatchWindowAsync(folder);
+        }
+
         if (RenderOnly("replay3d"))
         {
             await RenderReplay3DAsync(folder);

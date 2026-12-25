@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i="using:Hearthpulse.UI.Infrastructure"
+             xmlns:mt="using:Hearthpulse.UI.Main.Match"
+             x:Class="Hearthpulse.UI.Main.Match.MatchHead"
+             x:DataType="mt:MatchViewModel">
+    <!-- The match page's head (docs/home-table.md): back, the place or the result, the game and its facts; the star, "Share"
+         and the one main action, the 3D board or the way back from it. Under it the header's status or a question.
+         DataContext: MatchViewModel; the sizes are the page's (MatchStyles.axaml). Same tree as the WPF MatchHead.xaml. -->
+    <UserControl.Resources>
+        <i:Truthy x:Key="Truthy" />
+        <i:KeyBrush x:Key="KeyBrush" />
+    </UserControl.Resources>
+    <StackPanel>
+        <Grid MinHeight="64" ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto">
+            <!-- The glyph stands on the page's column, the button's round reaches past it -->
+            <Button Name="BackButton" Classes="icon" Content="&#xF004D;" Command="{Binding Back}" Margin="-8,0,12,0" VerticalAlignment="Center"
+                    ToolTip.Tip="{Binding BackTip}" AutomationProperties.Name="{Binding BackText}" />
+            <TextBlock Name="HeadPlace" Grid.Column="1" Classes="headPlace" Classes.word="{Binding !Stage.IsPlace, FallbackValue=False}" Text="{Binding Stage.Place}" VerticalAlignment="Center"
+                       Foreground="{Binding Stage.ResultKey, Converter={StaticResource KeyBrush}}" IsVisible="{Binding Stage, Converter={StaticResource Truthy}}" />
+            <StackPanel Grid.Column="2" VerticalAlignment="Center" IsVisible="{Binding Stage, Converter={StaticResource Truthy}}">
+                <DockPanel HorizontalAlignment="Left">
+                    <!-- The game on the hearthpulse.net profile: sent, waiting, not sent and why (the tooltip) -->
+                    <Panel Name="HeadProfile" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding HeaderProfile.Tip}"
+                           AutomationProperties.Name="{Binding HeaderProfile.Tip}" IsVisible="{Binding HasHeaderProfile}">
+                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Positive}" IsVisible="{Binding HeaderProfile.IsOk}" />
+                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource InfoCaution}" IsVisible="{Binding HeaderProfile.IsCaution}" />
+                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Negative}" IsVisible="{Binding HeaderProfile.IsBad}" />
+                        <TextBlock Text="{Binding HeaderProfile.Glyph}" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Muted}" IsVisible="{Binding HeaderProfile.IsQuiet}" />
+                    </Panel>
+                    <TextBlock Name="HeadTitle" Text="{Binding Header.Title}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}" TextWrapping="Wrap" />
+                </DockPanel>
+                <TextBlock Name="HeadCaption" Text="{Binding StageCaption}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
+                <TextBlock Name="HeadDetails" Text="{Binding StageDetails}" Classes="caption" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StageDetails}" Margin="0,2,0,0"
+                           IsVisible="{Binding StageDetails, Converter={StaticResource Truthy}}" />
+            </StackPanel>
+            <StackPanel Name="HeadActions" Classes="headActions" Orientation="Horizontal" VerticalAlignment="Center" IsVisible="{Binding Stage, Converter={StaticResource Truthy}}">
+                <!-- The same star as the game's library card: filled and gold when the game is a favourite -->
+                <Button Name="HeadStar" Classes="icon headerStar" Classes.starred="{Binding HeaderStarred}" Content="{Binding HeaderStarGlyph}" Command="{Binding ToggleHeaderStar}" IsEnabled="{Binding CanStarHeader}" Margin="0,0,8,0"
+                        ToolTip.Tip="{Binding HeaderStarTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding HeaderStarLabel}" />
+                <!-- What the game can give away; an entry with nothing to act on stays dimmed and its tooltip says why -->
+                <Button Name="HeadShare" Classes="ghost" Margin="0,0,8,0" AutomationProperties.Name="{i:Loc Match.Tool.Share}">
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                            <MenuItem Name="ShareBoardItem" Header="{i:Loc Match.Tool.Board}" Click="OnBoardImage" IsEnabled="{Binding CanShareBoard}" ToolTip.Tip="{Binding ShareBoardTip}"
+                                      ToolTip.ShowOnDisabled="True" IsVisible="{Binding IsBattlegrounds}">
+                                <MenuItem.Icon><TextBlock Text="&#xF0976;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Name="ShareDeckItem" Header="{i:Loc Match.Tool.Deck}" Command="{Binding CopyDeckCode}" IsEnabled="{Binding CanCopyDeck}" ToolTip.Tip="{Binding CopyDeckTip}"
+                                      ToolTip.ShowOnDisabled="True" IsVisible="{Binding !IsBattlegrounds}">
+                                <MenuItem.Icon><TextBlock Text="&#xF018F;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" /></MenuItem.Icon>
+                            </MenuItem>
+                            <!-- The tab on screen as a PNG in Pictures\Hearthpulse: the step's table on Replay, else the tab -->
+                            <MenuItem Name="ShareScreenshotItem" Header="{i:Loc Match.Tool.Screenshot}" Click="OnScreenshot" IsEnabled="{Binding CanScreenshot}" ToolTip.Tip="{Binding ScreenshotTip}"
+                                      ToolTip.ShowOnDisabled="True">
+                                <MenuItem.Icon><TextBlock Text="&#xF0D5D;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Name="ShareFileItem" Header="{i:Loc Match.Tool.File}" Command="{Binding ShareHeader}" IsEnabled="{Binding CanShareHeader}" ToolTip.Tip="{Binding ShareHeaderTip}"
+                                      ToolTip.ShowOnDisabled="True">
+                                <MenuItem.Icon><TextBlock Text="&#xF0214;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" /></MenuItem.Icon>
+                            </MenuItem>
+                            <!-- The game's page on hearthpulse.net, uploaded first after the question below (docs/web-replays.md) -->
+                            <MenuItem Name="ShareSiteItem" Header="{Binding HeaderOpenLabel}" Command="{Binding ViewHeaderInBrowser}" IsEnabled="{Binding CanOpenHeader}" ToolTip.Tip="{Binding HeaderOpenTip}"
+                                      ToolTip.ShowOnDisabled="True">
+                                <MenuItem.Icon><TextBlock Text="{Binding HeaderBrowserGlyph}" Classes="icon" FontSize="{StaticResource FontSizeTitle}" /></MenuItem.Icon>
+                            </MenuItem>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xF0497;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
+                        <TextBlock Classes="shareWord wide" Text="{i:Loc Match.Tool.Share}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button Name="HeadWatch" Classes="ghost primary" Command="{Binding Watch3D}" ToolTip.Tip="{i:Loc Replay3D.ViewTip}" AutomationProperties.Name="{i:Loc Main.Home.Watch}" IsVisible="{Binding ShowWatch3D}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xF01A6;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource OnAccent}" Margin="0,0,8,0" />
+                        <TextBlock Text="{i:Loc Main.Home.Watch}" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Name="HeadBackToTable" Classes="ghost" Content="{i:Loc Match.Stage.BackToTable}" Command="{Binding BackToTable}" IsVisible="{Binding ShowBackToTable}" />
+            </StackPanel>
+        </Grid>
+        <!-- The header's status (star, Share, bookmark) or the "only copy" question: one slot, nothing when empty -->
+        <DockPanel Margin="0,8,0,0" IsVisible="{Binding HeaderStatus, Converter={StaticResource Truthy}}">
+            <TextBlock DockPanel.Dock="Left" Text="{Binding HeaderStatusGlyph}" Classes="icon" FontSize="{StaticResource FontSizeLead}" VerticalAlignment="Center"
+                       Foreground="{Binding HeaderStatusKey, Converter={StaticResource KeyBrush}}" />
+            <Button Name="HeaderStatusFolderLink" DockPanel.Dock="Right" Classes="bare" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding OpenHeaderStatusFolder}"
+                    IsVisible="{Binding HasHeaderStatusFolder}">
+                <TextBlock Text="{i:Loc Library.OpenFolder}" Classes="caption" Foreground="{StaticResource Accent}" TextDecorations="Underline" />
+            </Button>
+            <TextBlock Text="{Binding HeaderStatus}" Classes="caption" Margin="6,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </DockPanel>
+        <Border Margin="0,8,0,0" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Background="{StaticResource NegativeSoft}" BorderBrush="{StaticResource Negative}" BorderThickness="1"
+                IsVisible="{Binding HeaderConfirming}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="ghost" Padding="12,5" Margin="8,0,0,0" Content="{i:Loc Library.ConfirmNo}" Command="{Binding CancelHeader}" />
+                <Button DockPanel.Dock="Right" Classes="ghost" Padding="12,5" Foreground="{StaticResource Negative}" Content="{Binding HeaderCard.ConfirmLabel}"
+                        Command="{Binding ConfirmHeader}" />
+                <TextBlock Text="&#xF05D6;" Classes="icon" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding HeaderCard.ConfirmText, FallbackValue=''}" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

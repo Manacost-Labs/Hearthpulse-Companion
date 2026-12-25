@@ -21,7 +21,6 @@ public partial class OverviewPage : UserControl
     {
         InitializeComponent();
         Stage.Replay3DSetupRequested += () => Replay3DSetupRequested?.Invoke();
-        SizeChanged += (_, e) => Fit(e.NewSize.Width);
     }
 
     public bool OverlayOn { get => (bool)GetValue(OverlayOnProperty); set => SetValue(OverlayOnProperty, value); }
@@ -40,6 +39,17 @@ public partial class OverviewPage : UserControl
 
     /// <summary>The page's whole height, for a render that shows all of it.</summary>
     internal double FullHeight => TopBar + Scroller.ExtentHeight;
+
+    /// <summary>The page fits its width before it is measured: SizeChanged would lay it out twice, first in the old look.</summary>
+    protected override Size MeasureOverride(Size constraint)
+    {
+        if (double.IsFinite(constraint.Width))
+        {
+            Fit(constraint.Width);
+        }
+
+        return base.MeasureOverride(constraint);
+    }
 
     private void Fit(double width)
     {

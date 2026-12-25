@@ -549,24 +549,28 @@ takes them since 2026-12-22, so the upload sends them as recorded ([web-replays.
 
 History row (or a recent game on the Overview) -> match page (replaces the History list, "History" goes back):
 
-1. Title with the game's star, Share and "View in browser" on its right (the same actions as its History card, on the
-   same card: the star and the site link are one state on both; only when the replay file is there, the browser one not
-   for an imported game; `docs/web-replays.md`), a status line or the card's question under the subtitle; then the
-   header card: both heroes (a game recorded with only the classes shows their default heroes), names, rank/rating,
-   class, mode (Underground Arena by its name) and the format where the player picked one (Ranked, Casual, Friendly),
-   duration, first/coin, result.
-   Left of them, on the Replay tab of either mode, "Save the step as PNG" (plan R4, `MatchPlayer.Export.cs` and
-   `MatchView.Export.cs` in each UI): the playback stops, a save dialog (Pictures, "Hearthpulse Step 34 · turn 7.png")
-   takes the step's table card as the page shows it at twice its size (at most 4096 px a side), whole even when
-   scrolled partly out of view, corners transparent; the status line says "Saved: <file>" or that it failed. The card
-   holds no names, BattleTags or ranks, and only what the page may show after the game, so the picture carries no more
-   than the Share copy. No video or GIF (estimate in the R4 task card).
-   After them, "3D replay" (cube icon; a Constructed game or a Battlegrounds game with a format 4+ file, its file in
-   Recent or Saved, in an app built with the player): the game on the Hearthstone board in a window of its own, from
-   the step on screen; pressing it again brings up that window. See [replay-3d.md](replay-3d.md).
+The layout, its sizes and what it costs: [home-table.md](home-table.md#match). What each part does:
+
+1. The head (`MatchHead`): Back, the place or "Win" / "Loss", the hero or both classes (a game recorded with only the
+   classes shows their default heroes), the mode (Underground Arena by its name) and the format where the player picked
+   one (Ranked, Casual, Friendly), when, turns, how long; under it names and ranks. Then the star (the same state as on
+   the game's History card), "Share" and "Watch in 3D".
+   "Share" is a menu: a picture of the board, the deck code, the step as a PNG, the replay's file, and "View in
+   browser" ([web-replays.md](web-replays.md); not for an imported game). What the game has no data for is off, and its
+   tooltip says why. A status line or the site's question shows under the head.
+   The step as a PNG (plan R4, `MatchPlayer.Export.cs` and `MatchView.Export.cs` in each UI): the playback stops, a
+   save dialog (Pictures, "Hearthpulse Step 34 · turn 7.png") takes the step's table as the page shows it, on the
+   page's colour, at twice its size (at most 4096 px a side), whole even when scrolled partly out of view; the status
+   line says "Saved: <file>" or that it failed. The table holds no names, BattleTags or ranks, and only what the page
+   may show after the game, so the picture carries no more than the Share copy. No video or GIF (estimate in the R4
+   task card).
+   "Watch in 3D" (a Constructed game or a Battlegrounds game with a format 4+ file, its file in Recent or Saved, in an
+   app built with the player): the game on the Hearthstone board, from the step on screen; "Table of steps"
+   takes its place. See [replay-3d.md](replay-3d.md).
 2. Tabs: **Replay** | **Decks** | **Analysis** (Battlegrounds: **Rounds** | **Lobby**).
-3. Replay (Constructed, and Battlegrounds games with a format 4 file, where it opens first): a player card - the
-   whole-game timeline (`MatchPage.Timeline`: mulligan and turns, or tavern and combats coloured by the combat's
+3. Replay (Constructed, and Battlegrounds games with a format 4 file, where it opens first): the
+   table first, under it the ribbon of turns (`MatchRibbon`; a press goes to the turn's first step), then the player:
+   the whole-game timeline (`MatchPage.Timeline`: mulligan and turns, or tavern and combats coloured by the combat's
    result; event ticks from `MatchPage.Marks`, merged into at most 300 on long games; position by step, not time;
    click a tick or stretch, or drag to scrub; `MatchTimeline` panel in each UI) over the bar: turn / event / step
    back and forward around play-pause, speed x1/x2/x4 (a step a second / speed, pauses on the last step, stops on
@@ -592,7 +596,8 @@ History row (or a recent game on the Overview) -> match page (replaces the Histo
    and the header says so.
    Avalonia compact: "Turn" over the bookmarks, which drop their word.
    Battlegrounds: the step's table from `MatchBgStepView` (Bob's offer or the combat opponent on top, ours at the
-   bottom, the step bar, choices, hand; leaderboard and the tavern's or combat's events on the right); a format 3
+   bottom, the step bar, choices, hand; the lobby in a row over it, the tavern's or combat's events under the player or
+   beside the table); a format 3
    file keeps Rounds / Lobby with a note. Every Battlegrounds minion on the table (ours, Bob's offer with its tier
    shield, the combat opponent's, the Duos partner's) and on the Rounds tab is the token the game draws
    (`MinionToken` on `MinionFace`, [bg-minion-token.md](bg-minion-token.md)): 96 high in a 72 x 96 cell on the table,
@@ -642,8 +647,8 @@ History row (or a recent game on the Overview) -> match page (replaces the Histo
      Built once per game (`MatchViewModel.FeedRows`), each step only moves the marks in place. Only the rows near the
      feed's view are built (a whole game is 100-300 rows), so a screen reader sees those rows, not the whole game. A row
      goes to its step, a
-     header to its turn's first step; neither takes the focus. The feed is as tall as the table (at least 420) in a
-     260-320 column and scrolls on its own to keep the step's row in view (out of sight: a third of the way down; near
+     header to its turn's first step; neither takes the focus. The feed lies under the player, or beside the table from
+     1240 of the page's width, and scrolls on its own to keep the step's row in view (out of sight: a third of the way down; near
      an edge: just 40 off it; a turn's first action brings its header; `MatchFeedLayout`). Avalonia compact: under the
      table, 360 at most. It shows later steps too: this is the finished game's review, under the same reveal rule.
 4. Decks: deck-tracker tiles (cost, tile art, copies, as the overlay's deck) with a hover preview. Our list (deck code,

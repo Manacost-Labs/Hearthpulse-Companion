@@ -14,8 +14,6 @@ public sealed class PageBannerDetailsTests
     {
         { "src/Hearthpulse.App/Main/Decks/DeckDetailsView.xaml", "DeckBanner", "{Binding Name}", "{Binding Subtitle}" },
         { "src/Hearthpulse.UI/Main/Decks/DeckDetailsView.axaml", "DeckBanner", "{Binding Name}", "{Binding Subtitle}" },
-        { "src/Hearthpulse.App/Main/Match/MatchView.xaml", "MatchBanner", "{Binding Header.Title}", "{Binding Header.Subtitle}" },
-        { "src/Hearthpulse.UI/Main/Match/MatchView.axaml", "MatchBanner", "{Binding Header.Title}", "{Binding Header.Subtitle}" },
         { "src/Hearthpulse.App/Main/Cards/CardPageView.xaml", "CardBanner", "{Binding Name}", null },
         { "src/Hearthpulse.UI/Main/Cards/CardPageView.axaml", "CardBanner", "{Binding Name}", null },
     };
@@ -33,14 +31,12 @@ public sealed class PageBannerDetailsTests
         var head = banner.Parent!.Name.LocalName == "Grid" ? banner.Parent : banner;
         Assert.Equal("0,0,0,24", (string?)head.Attribute("Margin"));
 
-        // The page's panel: the back button first, then (the match waits for its replay: a loading line, then the loaded
-        // part) the banner as the first thing shown.
+        // The page's panel: the back button first, then the banner as the first thing shown.
         var page = root.Elements().Single(e => e.Name.LocalName == "StackPanel");
         var children = Significant(page).ToList();
         Assert.Equal("Button", children[0].Name.LocalName);
         Assert.Equal("{Binding Back}", (string?)children[0].Attribute("Command"));
-        var first = children[1].Name.LocalName == "ContentControl" ? Significant(children[2]).First() : children[1];
-        Assert.Same(head, first);
+        Assert.Same(head, children[1]);
 
         // No old heading left: no title style, no gold rule, no Display title of its own.
         var text = root.ToString();
@@ -116,24 +112,27 @@ public sealed class PageBannerDetailsTests
     }
 
     [Theory]
-    [InlineData("src/Hearthpulse.App/Main/Match/MatchView.xaml")]
-    [InlineData("src/Hearthpulse.UI/Main/Match/MatchView.axaml")]
-    public void The_match_keeps_its_header_bar_in_the_banner_and_its_status_under_it(string file)
+    [InlineData("src/Hearthpulse.App/Main/Match/MatchHead.xaml")]
+    [InlineData("src/Hearthpulse.UI/Main/Match/MatchHead.axaml")]
+    public void The_match_has_a_head_on_the_table_with_a_star_one_share_menu_and_the_3D_board(string file)
     {
+        // The game's page opens with its table, not with a banner (docs/home-table.md): Back, the place, the game, its actions.
         var root = Load(file);
-        var banner = root.Descendants().Single(e => e.Name.LocalName == "PageBanner");
-        var bar = Actions(banner).Single();
-        Assert.True((string?)bar.Attribute("Style") == "{StaticResource HeaderActions}" || (string?)bar.Attribute("Classes") == "headerActions", bar.ToString());
-        var actions = bar.Descendants().Where(e => e.Name.LocalName == "Button")
-            .Select(b => (string?)b.Attribute("Click") ?? (string?)b.Attribute("Command")).ToList();
-        // The toolbar (owner, 2026-12-17): Screenshot, Deck (its code), Favourite, Share, Open; the deck's picture went to the Decks tab.
-        // Board, the final board's picture, joined it after Share (owner, 2026-12-21).
-        Assert.Equal(["OnExportStep", "{Binding CopyDeckCode}", "{Binding ToggleHeaderStar}", "{Binding ShareHeader}", "OnBoardImage", "{Binding ViewHeaderInBrowser}"], actions);
+        Assert.DoesNotContain(root.Descendants(), e => e.Name.LocalName is "PageBanner" or "Ornament" or "Wave");
+        var buttons = root.Descendants().Where(e => e.Name.LocalName == "Button").ToList();
+        Assert.Equal(["BackButton", "HeadStar", "HeadShare", "HeadWatch", "HeadBackToTable"], buttons.Take(5).Select(NameOf));
+        Assert.Equal("{Binding Watch3D}", (string?)buttons[3].Attribute("Command"));
 
-        // The status line and the "only copy" question come right after the banner, before the players' card.
-        var after = Significant(banner.Parent!).SkipWhile(e => e != banner).Skip(1).Take(2).ToList();
-        Assert.Contains(after[0].Attributes(), a => a.Value.StartsWith("{Binding HeaderStatus", StringComparison.Ordinal));
-        Assert.Contains(after[1].Attributes(), a => a.Value.StartsWith("{Binding HeaderConfirming", StringComparison.Ordinal));
+        // The six buttons of the old toolbar but the star are the menu's entries: Board or Deck by the mode, Screenshot, File, the site.
+        var menu = root.Descendants().Where(e => e.Name.LocalName == "MenuItem").ToList();
+        Assert.Equal(["OnBoardImage", "{Binding CopyDeckCode}", "OnScreenshot", "{Binding ShareHeader}", "{Binding ViewHeaderInBrowser}"],
+            menu.Select(i => (string?)i.Attribute("Click") ?? (string?)i.Attribute("Command")));
+        Assert.All(menu, i => Assert.Contains(i.Attributes(), a => a.Name.LocalName == "IsEnabled"));
+
+        // The status line, then the "only copy" question, under the head's row.
+        var text = root.ToString();
+        Assert.True(text.IndexOf("{Binding HeaderStatus,", StringComparison.Ordinal) is > 0 and var status
+            && text.IndexOf("{Binding HeaderConfirming", StringComparison.Ordinal) > status);
     }
 
     [Theory]

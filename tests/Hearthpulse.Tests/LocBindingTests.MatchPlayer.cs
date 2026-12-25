@@ -228,15 +228,13 @@ public sealed partial class LocBindingTests
                 window.UpdateLayout();
                 var step = model.BattlegroundsStep!;
                 Assert.Contains(step.Title, table.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
-                var bar = table.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("bgStep"));
-                Assert.Equal(step.Phase == MatchPhase.Combat, bar.Classes.Contains("combat"));
 
                 // Every list on screen: one container per item, each showing its item, none left over.
                 var lists = table.GetVisualDescendants().OfType<ItemsControl>().Where(i => i.IsEffectivelyVisible && i.ItemsPanelRoot is not null).ToList();
                 Assert.Equal(step.Board, model.BgTable.Board.Select(c => c.View));
                 Assert.Contains(lists, i => ReferenceEquals(i.ItemsSource, model.BgTable.Board));
                 Assert.Contains(lists, i => ReferenceEquals(i.ItemsSource, model.Leaders));
-                Assert.Contains(lists, i => ReferenceEquals(i.ItemsSource, model.ActionRows));
+                Assert.True(ReferenceEquals(view.FindControl<ItemsControl>("BgActions")!.ItemsSource, model.ActionRows));
                 foreach (var list in lists)
                 {
                     var items = list.Items.Cast<object>().ToList();
@@ -408,9 +406,6 @@ public sealed partial class LocBindingTests
             Assert.Contains(table.GetVisualDescendants().OfType<Border>(), b => Equals(ToolTip.GetTip(b), step.Hero.HealthTip));
             Assert.Equal(Loc.F("Match.Player.HealthArmorTip", 24, 3), step.Hero.HealthTip);
             Assert.Contains("Bartendotron", texts);
-            var bar = table.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("bgStep"));
-            Assert.Contains("combat", bar.Classes);
-            Assert.True(bar.Bounds.Width > 0);
 
             // The leaderboard rows (from the view model) and the hand's template on contract records.
             // FindResource: the template lives in MatchResources.axaml, merged into the view.

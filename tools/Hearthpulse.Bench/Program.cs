@@ -41,7 +41,7 @@ internal static class Program
           diskrefresh   what a start writes when every cached answer is stale (network), again with the same answers, and
                     with fresh copies
           library   History in the main window: its cards built, first opening, a filter, scroll by 48 px, memory
-                    (HP_BENCH_UI=wpf|avalonia; HP_BENCH_PAGE=battlegrounds: that page instead)
+                    (HP_BENCH_UI=wpf|avalonia; HP_BENCH_PAGE=battlegrounds or match: that page instead)
           history   history store and My Stats queries on 1 000 / 5 000 (/ --games) synthetic games; one more saved game and
                     an imported game's match against them, wall and CPU (HP_BENCH_HISTORY_KEEP=1: the filled histories kept in
                     the temp folder and reused by the next run)

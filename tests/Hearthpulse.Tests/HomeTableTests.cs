@@ -78,6 +78,14 @@ public sealed class HomeTableTests
     }
 
     [Fact]
+    public void A_board_shown_under_a_title_names_its_hero_and_day_on_one_line()
+    {
+        var game = Game("Battlegrounds", new DateTime(2026, 12, 9, 18, 0, 0), place: 2) with { FinalBoard = Board(3) };
+        var stage = HomeGames.StageOf(game, Cards, today: null, "The strongest board");
+        Assert.Equal(("The strongest board", GameWords.Join(["Genn", new DateTime(2026, 12, 9).ToString("d MMMM", Loc.DateCulture)])), (stage.Name, stage.Caption));
+    }
+
+    [Fact]
     public void A_ranked_and_an_arena_game_show_the_result_in_words_and_no_board_to_share()
     {
         var ranked = Game("Ranked", Today.AddDays(-1)) with { PlayerClass = "MAGE", OpponentClass = "WARRIOR", DeckName = "Quest", Format = "FT_STANDARD", Rank = "Diamond 5" };

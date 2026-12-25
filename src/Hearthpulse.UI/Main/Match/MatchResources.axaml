@@ -9,8 +9,17 @@
     <!-- Templates and converters of the match page (MatchView.axaml includes this dictionary; its styles are in
          MatchStyles.axaml). Theme tokens only; the WPF twin is Main/Match/MatchResources.xaml. -->
     <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://Hearthpulse.UI/Main/Stats/StatsResources.axaml" />
+        <ResourceInclude Source="avares://Hearthpulse.UI/Main/Match/MatchRows.axaml" />
     </ResourceDictionary.MergedDictionaries>
+
+    <!-- A row of the "Turn" list: the stretch's marker and its text -->
+    <DataTemplate x:Key="JumpItem" x:DataType="mt:MatchJumpRow">
+        <DockPanel ToolTip.Tip="{Binding Tooltip}" Background="Transparent">
+            <Border DockPanel.Dock="Left" Classes="marker" Classes.mine="{Binding MarkMine}" Classes.theirs="{Binding MarkTheirs}"
+                    Classes.won="{Binding MarkWon}" Classes.lost="{Binding MarkLost}" Width="3" Height="14" CornerRadius="1.5" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Text}" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Text}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+    </DataTemplate>
 
     <!-- A card back: the card's shape in the theme, used for every card the game never showed -->
     <ControlTemplate x:Key="CardBack" TargetType="ContentControl">
@@ -31,7 +40,12 @@
                    c:CardPreview.CardId="{Binding CardId}" mt:MatchArrowLayer.Ref="{Binding Ref}" mt:MatchArrowLayer.Anchor="Minion">
                 <Ellipse Classes="halo" Margin="-6,-2,-6,10" Fill="{StaticResource Glow}" />
                 <Panel Classes="body">
-                    <o:MinionToken Face="{Binding Face}" Height="117" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Panel>
+                        <Panel.CacheMode>
+                            <BitmapCache RenderAtScale="{Binding $parent[m:MainView].((m:MainViewModel)DataContext).InterfaceScale, FallbackValue=1}" />
+                        </Panel.CacheMode>
+                        <o:MinionToken Face="{Binding Face}" Height="117" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Panel>
                     <ContentControl Template="{StaticResource CardBack}" Margin="6,10" IsVisible="{Binding CardBack}" />
                 </Panel>
                 <Border Classes="frame act" Margin="-2,3,-2,-1" CornerRadius="40" BorderThickness="2.5" ToolTip.Tip="{i:Loc Match.Mark.Actor}" />
@@ -115,11 +129,11 @@
     <!-- A Battlegrounds hero offered at the start: a round portrait (as the hero line and the leaderboard) with the
          name under it; the picked one ringed in the accent, the others dimmed. No card frame, no cost. -->
     <DataTemplate x:Key="HeroChoiceCard" x:DataType="r:MatchCardView">
-        <StackPanel Classes="heroChoice" Classes.dimmed="{Binding Dimmed}" Classes.picked="{Binding Picked}" Width="124" Margin="2,0" Background="Transparent"
+        <StackPanel Classes="heroChoice" Classes.dimmed="{Binding Dimmed}" Classes.picked="{Binding Picked}" Width="108" Margin="2,0" Background="Transparent"
                     ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding ChoiceName}" c:CardPreview.CardId="{Binding CardId}">
             <Panel Width="72" Height="72" HorizontalAlignment="Center">
                 <Ellipse StrokeThickness="3" Stroke="{StaticResource Accent}" IsVisible="{Binding Picked}" />
-                <Border Margin="5" CornerRadius="{StaticResource RadiusLarge}" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1.5"
+                <Border Margin="5" CornerRadius="31" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1.5"
                         ClipToBounds="True" i:CardArt.Portrait="{Binding CardId}" />
             </Panel>
             <TextBlock Classes="heroName" Text="{Binding Name}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center"
@@ -163,375 +177,88 @@
     <ItemsPanelTemplate x:Key="CardRow">
         <WrapPanel HorizontalAlignment="Center" />
     </ItemsPanelTemplate>
-    <ItemsPanelTemplate x:Key="Wrap">
-        <WrapPanel />
-    </ItemsPanelTemplate>
 
-    <!-- A side's hero line: portrait with health, weapon, hero power, secrets, mana and deck -->
+    <!-- A side's hero line: the portrait exactly in the table's middle, the hand on its left, the weapon, hero power and secrets,
+         mana and deck on its right -->
     <DataTemplate x:Key="HeroLine" x:DataType="mt:MatchTableSide">
-        <Grid Classes="heroLine" Margin="0,8" ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0">
-                <ItemsControl ItemsSource="{Binding Secrets}" ItemTemplate="{StaticResource Chip}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-                <ContentControl Content="{Binding Weapon}" ContentTemplate="{StaticResource Chip}" IsVisible="{Binding Weapon, Converter={StaticResource Truthy}}" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <!-- Plan R2: the portrait glows and is ringed when the hero acts or is aimed at, with its health change -->
-                <!-- An original hero frame drawn here (not the game's): the portrait under an arch, health on a gem at its
-                     corner and armor on a shield above it, apart ("30 + 5" read as a sum) -->
-                <Panel Classes="mark" Classes.acting="{Binding HeroActing}" Classes.targeted="{Binding HeroTargeted}" Width="84" Height="100" ToolTip.Tip="{Binding Hero}"
-                       mt:MatchArrowLayer.Ref="{Binding HeroRef}" mt:MatchArrowLayer.Anchor="Hero">
-                    <Ellipse Classes="halo" Margin="-10" Fill="{StaticResource Glow}" />
-                    <Ellipse Classes="ring act" Margin="-4" StrokeThickness="2.5" />
-                    <Ellipse Classes="ring hit" Margin="-4" StrokeThickness="3" />
-                    <Ellipse Classes="ring aim" Margin="-4" StrokeThickness="2" StrokeDashArray="3,2" />
-                    <Border CornerRadius="42,42,10,10" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GlyphGold}" BorderThickness="3">
-                        <Border Margin="3" CornerRadius="38,38,7,7" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" ClipToBounds="True"
-                                i:CardArt.Portrait="{Binding HeroCardId}" />
-                    </Border>
-                    <Border Width="34" Height="34" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-12,-8" Background="Transparent"
-                            ToolTip.Tip="{Binding HealthTip}" AutomationProperties.Name="{Binding HealthTip}">
-                        <Panel>
-                            <Ellipse Fill="{StaticResource PoolStatHealthBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="2" />
-                            <TextBlock Classes="gem" Text="{Binding HealthText}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Panel>
-                    </Border>
-                    <Panel Width="30" Height="32" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,26" Background="Transparent"
-                           ToolTip.Tip="{Binding HealthTip}" IsVisible="{Binding ArmorText, Converter={StaticResource Truthy}}">
-                        <Path Stretch="Fill" Data="M15,0 L30,5 L29,19 Q26,28 15,32 Q4,28 1,19 L0,5 Z" Fill="{StaticResource Surface4}" Stroke="{StaticResource KeywordTaunt}" StrokeThickness="2" />
-                        <TextBlock Classes="gem" Text="{Binding ArmorText}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   Margin="0,0,0,2" />
-                    </Panel>
-                    <Border Classes="badge attacker" Margin="-8,-6,0,0" HorizontalAlignment="Left" ToolTip.Tip="{i:Loc Match.Mark.Attacker}" AutomationProperties.Name="{i:Loc Match.Mark.Attacker}">
-                        <TextBlock Text="&#xF04E5;" Classes="icon" />
-                    </Border>
-                    <Border Classes="badge hit" Margin="-8,-6,0,0" HorizontalAlignment="Left" ToolTip.Tip="{i:Loc Match.Mark.AttackTarget}" AutomationProperties.Name="{i:Loc Match.Mark.AttackTarget}">
-                        <TextBlock Text="&#xF04FE;" Classes="icon" />
-                    </Border>
-                    <Border Classes="badge aim" Margin="-8,-6,0,0" HorizontalAlignment="Left" ToolTip.Tip="{i:Loc Match.Mark.PlayTarget}" AutomationProperties.Name="{i:Loc Match.Mark.PlayTarget}">
-                        <TextBlock Text="&#xF0068;" Classes="icon" />
-                    </Border>
-                    <Border Classes="change" BorderBrush="{Binding HealthChange, Converter={StaticResource SignBrush}}" HorizontalAlignment="Right" Margin="0,-8,-12,0"
-                            ToolTip.Tip="{Binding HealthChangeTip}" AutomationProperties.Name="{Binding HealthChangeTip}"
-                            IsVisible="{Binding HealthChangeText, Converter={StaticResource Truthy}}">
-                        <TextBlock Text="{Binding HealthChangeText}" Foreground="{Binding HealthChange, Converter={StaticResource SignBrush}}" />
-                    </Border>
-                </Panel>
-                <ContentControl Content="{Binding HeroPower}" ContentTemplate="{StaticResource Chip}" Margin="14,0,0,0" VerticalAlignment="Center"
-                                IsVisible="{Binding HeroPower, Converter={StaticResource Truthy}}" />
-            </StackPanel>
-            <!-- Column and margin from the styles (StackPanel.sideInfo): at phone width it goes under the portrait -->
-            <StackPanel Classes="sideInfo" VerticalAlignment="Center">
-                <WrapPanel>
-                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Margin="0,0,8,0" VerticalAlignment="Center" />
-                    <Border Classes="pill" Background="{StaticResource SecondaryContainer}" Margin="0,2,0,2" ToolTip.Tip="{i:Loc Match.View.ManaTip}">
-                        <StackPanel Orientation="Horizontal">
-                            <c:ManaCost Width="11" Height="11" Margin="0,0,5,0" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding Mana}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
-                        </StackPanel>
-                    </Border>
-                </WrapPanel>
-                <!-- The mana crystals: a lit gem for each to spend, an empty one for each spent -->
-                <ItemsControl ItemsSource="{Binding Crystals}" Margin="0,4,0,0" ToolTip.Tip="{i:Loc Match.View.ManaTip}" Focusable="False">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="x:Boolean">
-                            <Path Classes="crystal" Classes.lit="{Binding}" Width="12" Height="14" Margin="0,0,3,0" Stretch="Fill" Data="M6,0 L12,5 L9,14 L3,14 L0,5 Z" StrokeThickness="1" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <!-- Plan R2: deck, hand and Secrets as counters (the Secrets at zero too: one width for both sides) -->
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <StackPanel Classes="counter" ToolTip.Tip="{Binding DeckTip}" AutomationProperties.Name="{Binding DeckTip}">
-                        <TextBlock Text="&#xF0639;" Classes="icon" />
-                        <TextBlock Text="{Binding DeckCount}" />
-                    </StackPanel>
-                    <StackPanel Classes="counter" Margin="10,0,0,0" ToolTip.Tip="{Binding HandTip}" AutomationProperties.Name="{Binding HandTip}">
-                        <TextBlock Text="&#xF0E47;" Classes="icon" />
-                        <TextBlock Text="{Binding HandCount}" />
-                    </StackPanel>
-                    <StackPanel Classes="counter" Margin="10,0,0,0" ToolTip.Tip="{Binding SecretTip}" AutomationProperties.Name="{Binding SecretTip}">
-                        <TextBlock Text="&#xF078B;" Classes="icon" />
-                        <TextBlock Text="{Binding SecretCount}" />
-                    </StackPanel>
-                </StackPanel>
-            </StackPanel>
-        </Grid>
-    </DataTemplate>
-
-    <!-- An action of the turn: clicking it shows its step. Your actions carry the gold accent, the opponent's the
-         second accent (edge + icon disc); a key card's biggest swing is starred, with why in the tooltip. -->
-    <DataTemplate x:Key="ActionRow" x:DataType="mt:MatchActionItem">
-        <Button Classes="bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,3" AutomationProperties.Name="{Binding Text}"
-                ToolTip.Tip="{Binding KeyReason}"
-                Command="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).GoFrame}" CommandParameter="{Binding}">
-            <Border Classes="row step" Classes.current="{Binding Current}" Classes.key="{Binding Key}" BorderThickness="1" BorderBrush="Transparent" Padding="10,6">
-                <Panel>
-                    <Border Classes="edge" Classes.mine="{Binding Local}" Width="3" CornerRadius="1.5" Margin="-10,-2,0,-2" HorizontalAlignment="Left" />
-                    <DockPanel Margin="2,0,0,0">
-                        <Panel DockPanel.Dock="Left" Width="26" Height="26" Margin="0,0,10,0" VerticalAlignment="Top">
-                            <Border Classes="disc" Classes.mine="{Binding Local}" CornerRadius="13" />
-                            <TextBlock Text="{Binding Icon}" Classes="icon glyph" Classes.mine="{Binding Local}" FontSize="{StaticResource FontSizeLead}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Panel>
-                        <TextBlock DockPanel.Dock="Right" Text="&#xF04CE;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent}"
-                                   VerticalAlignment="Top" Margin="6,5,0,0" IsVisible="{Binding Key}" />
-                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    </DockPanel>
-                </Panel>
-            </Border>
-        </Button>
-    </DataTemplate>
-
-    <!-- A row of the game's event feed (plan R2): a turn's header (a marker in the turn's colour, its text, a rule; the
-         turn on screen in the text colour; a click goes to its first step), or an action as the turn's action row.
-         Neither takes the focus: the player keeps its keys. -->
-    <DataTemplate x:Key="FeedRow" x:DataType="mt:MatchFeedItem">
-        <Panel>
-            <Button Classes="bare feedHeader" Classes.first="{Binding Frame, Converter={StaticResource Truthy}, ConverterParameter=!}" Focusable="False"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Height="26" Padding="2,0" IsVisible="{Binding Header}"
-                    ToolTip.Tip="{Binding Text}" AutomationProperties.Name="{Binding Text}"
-                    Command="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).GoFrame}" CommandParameter="{Binding}">
-                <DockPanel>
-                    <Border Classes="marker" Classes.mine="{Binding Local}" Classes.neutral="{Binding Mulligan}" DockPanel.Dock="Left" Width="3" Height="14" CornerRadius="1.5"
-                            VerticalAlignment="Center" />
-                    <TextBlock Classes="feedTurn" Classes.current="{Binding Current}" DockPanel.Dock="Left" Text="{Binding Text}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold"
-                               Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    <Border Height="1" Background="{StaticResource Border}" VerticalAlignment="Center" />
-                </DockPanel>
-            </Button>
-            <Button Classes="bare" Focusable="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,3" IsVisible="{Binding !Header}"
-                    ToolTip.Tip="{Binding KeyReason}" AutomationProperties.Name="{Binding Text}"
-                    Command="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).GoFrame}" CommandParameter="{Binding}">
-                <Border Classes="row step" Classes.current="{Binding Current}" Classes.key="{Binding Key}" BorderThickness="1" BorderBrush="Transparent" Padding="10,6">
+        <Grid Height="88" ColumnDefinitions="*,Auto,*">
+            <ItemsControl ItemsSource="{Binding Hand}" Classes="handRow" ItemTemplate="{StaticResource HandCard}" ItemsPanel="{StaticResource CardRow}" />
+            <!-- Plan R2: the portrait glows and is ringed when the hero acts or is aimed at, with its health change. The portrait
+                 under an arch, health on a gem at its corner and armor on a shield above it, apart ("30 + 5" read as a sum) -->
+            <Panel Grid.Column="1" Classes="mark" Classes.acting="{Binding HeroActing}" Classes.targeted="{Binding HeroTargeted}" Width="72" Height="80" VerticalAlignment="Center" ToolTip.Tip="{Binding Hero}"
+                   mt:MatchArrowLayer.Ref="{Binding HeroRef}" mt:MatchArrowLayer.Anchor="Hero">
+                <Ellipse Classes="halo" Margin="-10" Fill="{StaticResource Glow}" />
+                <Path Classes="ring act" Margin="-4" Stretch="Fill" Data="M0,40 A40,40 0 0 1 80,40 L80,76 A12,12 0 0 1 68,88 L12,88 A12,12 0 0 1 0,76 Z" StrokeThickness="2.5" />
+                <Path Classes="ring hit" Margin="-4" Stretch="Fill" Data="M0,40 A40,40 0 0 1 80,40 L80,76 A12,12 0 0 1 68,88 L12,88 A12,12 0 0 1 0,76 Z" StrokeThickness="3" />
+                <Path Classes="ring aim" Margin="-4" Stretch="Fill" Data="M0,40 A40,40 0 0 1 80,40 L80,76 A12,12 0 0 1 68,88 L12,88 A12,12 0 0 1 0,76 Z" StrokeThickness="2" StrokeDashArray="3,2" />
+                <Border CornerRadius="36,36,8,8" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Outline}" BorderThickness="2" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
+                <Border Width="34" Height="34" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-12,-4" Background="Transparent"
+                        ToolTip.Tip="{Binding HealthTip}" AutomationProperties.Name="{Binding HealthTip}">
                     <Panel>
-                        <Border Classes="edge" Classes.mine="{Binding Local}" Width="3" CornerRadius="1.5" Margin="-10,-2,0,-2" HorizontalAlignment="Left" />
-                        <DockPanel Margin="2,0,0,0">
-                            <Panel DockPanel.Dock="Left" Width="26" Height="26" Margin="0,0,10,0" VerticalAlignment="Top">
-                                <Border Classes="disc" Classes.mine="{Binding Local}" CornerRadius="13" />
-                                <TextBlock Text="{Binding Icon}" Classes="icon glyph" Classes.mine="{Binding Local}" FontSize="{StaticResource FontSizeLead}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Panel>
-                            <TextBlock DockPanel.Dock="Right" Text="&#xF04CE;" Classes="icon" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent}"
-                                       VerticalAlignment="Top" Margin="6,5,0,0" IsVisible="{Binding Key}" />
-                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        </DockPanel>
+                        <Ellipse Fill="{StaticResource PoolStatHealthBar}" Stroke="{StaticResource KeywordStatOutline}" StrokeThickness="2" />
+                        <TextBlock Classes="gem" Text="{Binding HealthText}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Panel>
                 </Border>
-            </Button>
-        </Panel>
-    </DataTemplate>
-
-    <!-- A deck list row on one line (Graphite, after HSReplay; the Constructed deck list's tile): the cost gem, the name over
-         the deck tile at its own shape (256x59: 139 wide at 32 high) with the fade, the copies on a flat chip after the art.
-         Its right column holds the short marks: our deck's drawn and played copies (icon and count, two fixed slots so they
-         line up), or the turn the opponent's card came to light ("Turn 4"), muted. The whole sentence is the marks' tooltip;
-         a card of ours that never came to hand dims. The full card shows on hover over the tile. -->
-    <DataTemplate x:Key="DeckRow" x:DataType="r:MatchDeckRow">
-        <StackPanel Classes.unusedTile="{Binding !Used}" Margin="0,0,0,2" Background="Transparent">
-            <Grid Height="32" ColumnDefinitions="*,Auto">
-                <Border Background="{StaticResource Row}" CornerRadius="{StaticResource RadiusMedium}" Padding="4,0,0,0" c:CardPreview.CardId="{Binding CardId}">
-                    <Grid ColumnDefinitions="*,20">
-                        <Image i:CardArt.Tile="{Binding CardId}" Width="139" Margin="0,0,4,0" HorizontalAlignment="Right" Stretch="UniformToFill" ClipToBounds="True" />
-                        <Rectangle Width="139" Margin="0,0,4,0" HorizontalAlignment="Right" Fill="{StaticResource TileArtFade}" />
-                        <Border Grid.Column="1" Width="20" Height="20" CornerRadius="{StaticResource RadiusSmall}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                Background="{StaticResource Surface3}" IsVisible="{Binding Count, Converter={StaticResource Truthy}}">
-                            <TextBlock Text="{Binding Count}" FontWeight="Bold" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Text}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <DockPanel Margin="1,0,4,0">
-                            <c:ManaCost Width="26" Height="26" Text="{Binding Cost}" DockPanel.Dock="Left" Margin="0,0,6,0" VerticalAlignment="Center" />
-                            <Panel VerticalAlignment="Center" TextElement.FontSize="{StaticResource FontSizeLabel}" TextElement.FontWeight="SemiBold">
-                                <TextBlock Classes="tileShadow" Text="{Binding Name}" />
-                                <TextBlock Classes="tileShadow nw" Text="{Binding Name}" />
-                                <TextBlock Classes="tileShadow ne" Text="{Binding Name}" />
-                                <TextBlock Classes="tileShadow sw" Text="{Binding Name}" />
-                                <TextBlock Classes="deckRowName" Classes.legendary="{Binding Legendary}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                            </Panel>
-                        </DockPanel>
-                    </Grid>
+                <Panel Width="30" Height="32" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,28" Background="Transparent"
+                       ToolTip.Tip="{Binding HealthTip}" IsVisible="{Binding ArmorText, Converter={StaticResource Truthy}}">
+                    <Path Stretch="Fill" Data="M15,0 L30,5 L29,19 Q26,28 15,32 Q4,28 1,19 L0,5 Z" Fill="{StaticResource Surface4}" Stroke="{StaticResource KeywordTaunt}" StrokeThickness="2" />
+                    <TextBlock Classes="gem" Text="{Binding ArmorText}" FontFamily="{DynamicResource DisplayFont}" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Margin="0,0,0,2" />
+                </Panel>
+                <Border Classes="badge attacker" Margin="-8,-6,0,0" HorizontalAlignment="Left" ToolTip.Tip="{i:Loc Match.Mark.Attacker}" AutomationProperties.Name="{i:Loc Match.Mark.Attacker}">
+                    <TextBlock Text="&#xF04E5;" Classes="icon" />
                 </Border>
-                <!-- Our deck: drawn (cards) and played (play) copies, each slot 30 wide, empty when none -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0" Background="Transparent" ToolTip.Tip="{Binding Note}" IsVisible="{Binding Tracked}">
-                    <Panel Width="30">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsVisible="{Binding Drawn, Converter={StaticResource Truthy}}">
-                            <TextBlock Text="&#xF063A;" Classes="icon deckRowGlyph" />
-                            <TextBlock Text="{Binding Drawn}" Classes="deckRowMark" />
-                        </StackPanel>
-                    </Panel>
-                    <Panel Width="30">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsVisible="{Binding Played, Converter={StaticResource Truthy}}">
-                            <TextBlock Text="&#xF040A;" Classes="icon deckRowGlyph played" />
-                            <TextBlock Text="{Binding Played}" Classes="deckRowMark played" />
-                        </StackPanel>
-                    </Panel>
-                </StackPanel>
-                <!-- The opponent's card: the turn it came to light, a glyph before it for a created card (or one shown, on the likely deck) -->
-                <Panel Grid.Column="1" Margin="6,0,0,0" MinWidth="54" Background="Transparent" ToolTip.Tip="{Binding Note}" IsVisible="{Binding !Tracked}">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <TextBlock Text="{Binding MarkGlyph}" Classes="icon deckRowGlyph" IsVisible="{Binding MarkGlyph, Converter={StaticResource Truthy}}" />
-                        <TextBlock Text="{Binding Mark}" Classes="deckRowMark" />
-                    </StackPanel>
-                </Panel>
-            </Grid>
-        </StackPanel>
-    </DataTemplate>
-
-    <!-- A Battlegrounds minion of a round: the token as the game draws it (MinionToken, design.md section 5); a spell
-         offered in the round is its round portrait. The full card rises out of it on hover. -->
-    <DataTemplate x:Key="BgMinion" x:DataType="r:MatchCardView">
-        <Panel Width="56" Height="76" ToolTip.Tip="{Binding Tooltip}" AutomationProperties.Name="{Binding Tooltip}" Background="Transparent"
-               c:CardPreview.CardId="{Binding CardId}" c:CardPreview.Battlegrounds="True" c:CardPreview.Rise="True">
-            <o:MinionToken Face="{Binding Face}" Height="76" HorizontalAlignment="Center" />
-            <Border Name="Spell" Classes="bgSpell" Width="46" Height="60" CornerRadius="23" VerticalAlignment="Center"
-                    IsVisible="{Binding Face, Converter={x:Static ObjectConverters.IsNull}}" i:CardArt.Portrait="{Binding, Converter={x:Static mt:SpellCard.Id}}" />
-        </Panel>
-    </DataTemplate>
-
-    <ItemsPanelTemplate x:Key="RowPanel">
-        <StackPanel Orientation="Horizontal" />
-    </ItemsPanelTemplate>
-
-    <!-- A minion of the Battlegrounds table (our board, Bob's offer, the combat opponent's board, the partner's): the
-         token as the game draws it (MinionToken: art, effects, stats, the offer's tier), a halo under it (styles
-         Ellipse.bgHalo.*) and the step's badge on top for its state (design.md section 4.2); one dying in the step fades
-         under a skull (Panel.bgArt.dying). A spell in Bob's offer is its round portrait (Border.bgSpell) under the token's
-         tier shield. The full card rises out of the cell on hover; the cell is named by its tooltip for a screen reader
-         (the token's numbers are drawn, not text). -->
-    <DataTemplate x:Key="BgBoardMinion" x:DataType="mt:MatchBgCardItem">
-        <Panel Classes="bgCell" Width="72" Height="96" Margin="1,0" ToolTip.Tip="{Binding Tooltip}" AutomationProperties.Name="{Binding Tooltip}" Background="Transparent"
-               c:CardPreview.CardId="{Binding CardId}" c:CardPreview.Battlegrounds="True" c:CardPreview.Rise="True">
-            <Panel Classes="bgArt" Classes.dying="{Binding Dying}">
-                <Ellipse Classes="bgHalo" Classes.frozen="{Binding Frozen}" Classes.acting="{Binding Acting}" Classes.defending="{Binding Defending}"
-                         Classes.attacking="{Binding Attacking}" Width="66" Height="86" Margin="0,7,0,0" HorizontalAlignment="Center" VerticalAlignment="Top" />
-                <o:MinionToken Face="{Binding Face}" Height="96" HorizontalAlignment="Center" />
-                <Panel IsVisible="{Binding Face, Converter={x:Static ObjectConverters.IsNull}}">
-                    <Border Name="Spell" Classes="bgSpell" Width="58" Height="76" CornerRadius="29" Margin="0,10,0,0" VerticalAlignment="Top"
-                            i:CardArt.Portrait="{Binding, Converter={x:Static mt:SpellCard.Id}}" />
-                    <Image Name="SpellTier" Width="20" Height="24" HorizontalAlignment="Center" VerticalAlignment="Top"
-                           Source="{Binding, Converter={x:Static mt:SpellCard.Tier}}" />
-                </Panel>
+                <Border Classes="badge hit" Margin="-8,-6,0,0" HorizontalAlignment="Left" ToolTip.Tip="{i:Loc Match.Mark.AttackTarget}" AutomationProperties.Name="{i:Loc Match.Mark.AttackTarget}">
+                    <TextBlock Text="&#xF04FE;" Classes="icon" />
+                </Border>
+                <Border Classes="badge aim" Margin="-8,-6,0,0" HorizontalAlignment="Left" ToolTip.Tip="{i:Loc Match.Mark.PlayTarget}" AutomationProperties.Name="{i:Loc Match.Mark.PlayTarget}">
+                    <TextBlock Text="&#xF0068;" Classes="icon" />
+                </Border>
+                <Border Classes="change" BorderBrush="{Binding HealthChange, Converter={StaticResource SignBrush}}" HorizontalAlignment="Right" Margin="0,-2,-12,0"
+                        ToolTip.Tip="{Binding HealthChangeTip}" AutomationProperties.Name="{Binding HealthChangeTip}"
+                        IsVisible="{Binding HealthChangeText, Converter={StaticResource Truthy}}">
+                    <TextBlock Text="{Binding HealthChangeText}" Foreground="{Binding HealthChange, Converter={StaticResource SignBrush}}" />
+                </Border>
             </Panel>
-            <Border Width="32" Height="32" CornerRadius="16" Margin="0,34,0,0" Background="{StaticResource OverlayBadgeShade}" HorizontalAlignment="Center" VerticalAlignment="Top"
-                    IsVisible="{Binding Dying}">
-                <TextBlock Text="&#xF0BC8;" Classes="icon" FontSize="{StaticResource FontSizeHeadline}" Foreground="{StaticResource Negative}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-            <Border Classes="bgBadge" BorderBrush="{StaticResource Info}" IsVisible="{Binding Frozen}">
-                <TextBlock Text="&#xF0717;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Info}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-            <Border Classes="bgBadge" BorderBrush="{StaticResource Negative}" IsVisible="{Binding Defending}">
-                <TextBlock Text="&#xF04FE;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Negative}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-            <Border Classes="bgBadge" BorderBrush="{StaticResource Accent}" IsVisible="{Binding Attacking}">
-                <TextBlock Text="&#xF04E5;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-        </Panel>
-    </DataTemplate>
-
-    <!-- A card in our Battlegrounds hand: the full card render; the full card shows on hover -->
-    <DataTemplate x:Key="BgHandCard" x:DataType="mt:MatchBgCardItem">
-        <Panel Width="66" Height="100" Margin="1,0" ToolTip.Tip="{Binding Tooltip}" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
-            <Border Margin="4,8,4,4" CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Border}" BorderThickness="1">
-                <TextBlock Text="{Binding Name}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" TextWrapping="Wrap" TextAlignment="Center" Margin="4" VerticalAlignment="Center" />
-            </Border>
-            <Image i:CardArt.Card="{Binding CardId}" Stretch="Uniform" />
-        </Panel>
-    </DataTemplate>
-
-    <!-- A Battlegrounds hero power or trinket: a small round card -->
-    <DataTemplate x:Key="BgChip" x:DataType="mt:MatchBgCardItem">
-        <Panel Width="40" Height="40" Margin="4,0,0,0" ToolTip.Tip="{Binding Tooltip}" Background="Transparent" c:CardPreview.CardId="{Binding CardId}">
-            <Border CornerRadius="20" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1.5" ClipToBounds="True"
-                    i:CardArt.Portrait="{Binding CardId}" />
-        </Panel>
-    </DataTemplate>
-
-    <!-- A Battlegrounds hero line (as the Constructed one): trinkets, the portrait with health and its hero powers,
-         the hero's name, tavern tier and, in the tavern, our gold. A Tag on the host rims the portrait in the
-         opponent's accent. -->
-    <DataTemplate x:Key="BgHeroLine" x:DataType="mt:MatchBgTableHero">
-        <Grid Margin="0,8" ColumnDefinitions="*,Auto,*">
-            <ItemsControl ItemsSource="{Binding Trinkets}" ItemTemplate="{StaticResource BgChip}" ItemsPanel="{StaticResource RowPanel}" HorizontalAlignment="Right"
-                          VerticalAlignment="Center" Margin="0,0,14,0" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Panel Width="62" Height="62" ToolTip.Tip="{Binding Name}">
-                    <Border Classes="portrait" Classes.theirs="{Binding $parent[ContentControl].Tag, Converter={StaticResource Truthy}}" CornerRadius="31"
-                            Background="{StaticResource Surface4}" BorderThickness="2" ClipToBounds="True" i:CardArt.Portrait="{Binding HeroCardId}" />
-                    <!-- Health by a heart and armor by a shield, apart: "30 + 15" read as a sum -->
-                    <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" Padding="5,1,6,1"
-                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="-20,0,-20,-8" ToolTip.Tip="{Binding HealthTip}"
-                            AutomationProperties.Name="{Binding HealthTip}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xF02D1;" Classes="icon" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" Margin="0,0,2,0" />
-                            <TextBlock Text="{Binding HealthText}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
-                            <TextBlock Text="&#xF0498;" Classes="icon" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="6,0,2,0"
-                                       IsVisible="{Binding ArmorText, Converter={StaticResource Truthy}}" />
-                            <TextBlock Text="{Binding ArmorText}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
-                                       IsVisible="{Binding ArmorText, Converter={StaticResource Truthy}}" />
+            <DockPanel Grid.Column="2" Margin="20,0,0,0" VerticalAlignment="Center">
+                <Viewbox Classes="heroChips" StretchDirection="DownOnly">
+                    <StackPanel Orientation="Horizontal">
+                        <ContentControl Content="{Binding HeroPower}" ContentTemplate="{StaticResource Chip}" IsVisible="{Binding HeroPower, Converter={StaticResource Truthy}}" />
+                        <ContentControl Content="{Binding Weapon}" ContentTemplate="{StaticResource Chip}" IsVisible="{Binding Weapon, Converter={StaticResource Truthy}}" />
+                        <ItemsControl ItemsSource="{Binding Secrets}" ItemTemplate="{StaticResource Chip}" ItemsPanel="{StaticResource RowPanel}" />
+                    </StackPanel>
+                </Viewbox>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Background="Transparent" ToolTip.Tip="{i:Loc Match.View.ManaTip}">
+                        <c:ManaCost Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Mana}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <!-- The mana crystals: a lit gem for each to spend, an empty one for each spent -->
+                        <ItemsControl Classes="crystals" ItemsSource="{Binding Crystals}" ItemsPanel="{StaticResource RowPanel}" VerticalAlignment="Center" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:Boolean">
+                                    <Path Classes="crystal" Classes.lit="{Binding}" Width="12" Height="14" Margin="0,0,3,0" Stretch="Fill" Data="M6,0 L12,5 L9,14 L3,14 L0,5 Z" StrokeThickness="1" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <!-- Plan R2: deck, hand and Secrets as counters (the Secrets at zero too: one width for both sides) -->
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <StackPanel Classes="counter" ToolTip.Tip="{Binding DeckTip}" AutomationProperties.Name="{Binding DeckTip}">
+                            <TextBlock Text="&#xF0639;" Classes="icon" />
+                            <TextBlock Text="{Binding DeckCount}" />
                         </StackPanel>
-                    </Border>
-                </Panel>
-                <ItemsControl ItemsSource="{Binding HeroPowers}" ItemTemplate="{StaticResource BgChip}" ItemsPanel="{StaticResource RowPanel}" Margin="10,0,0,0"
-                              VerticalAlignment="Center" />
-            </StackPanel>
-            <StackPanel Grid.Column="2" Margin="18,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <Border Classes="pill" Background="{StaticResource SecondaryContainer}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{i:Loc Match.Player.Table.Tavern}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                            <TextBlock Text="{Binding Tier}" FontFamily="{DynamicResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
+                        <StackPanel Classes="counter" Margin="10,0,0,0" ToolTip.Tip="{Binding HandTip}" AutomationProperties.Name="{Binding HandTip}">
+                            <TextBlock Text="&#xF0E47;" Classes="icon" />
+                            <TextBlock Text="{Binding HandCount}" />
                         </StackPanel>
-                    </Border>
-                    <Border Classes="pill" Background="{StaticResource AccentContainer}" Margin="8,0,0,0"
-                            IsVisible="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).BgTable.Gold, Converter={StaticResource Truthy}}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{i:Loc Match.Player.Table.Gold}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                            <TextBlock Text="{Binding $parent[mt:MatchView].((mt:MatchViewModel)DataContext).BgTable.Gold}" FontFamily="{DynamicResource DisplayFont}"
-                                       FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" VerticalAlignment="Center" />
+                        <StackPanel Classes="counter" Margin="10,0,0,0" ToolTip.Tip="{Binding SecretTip}" AutomationProperties.Name="{Binding SecretTip}">
+                            <TextBlock Text="&#xF078B;" Classes="icon" />
+                            <TextBlock Text="{Binding SecretCount}" />
                         </StackPanel>
-                    </Border>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
+            </DockPanel>
         </Grid>
-    </DataTemplate>
-
-    <!-- A leaderboard row: place, hero portrait and name (never a player's), tier, health. Ours in the accent; the
-         combat opponent on a soft plate; heroes out of the game faded (styles Border.leader.*). -->
-    <DataTemplate x:Key="LeaderRow" x:DataType="mt:MatchLeaderLine">
-        <Border Classes="leader" Classes.fighting="{Binding Fighting}" Classes.dead="{Binding Dead}" Height="34" CornerRadius="{StaticResource RadiusMedium}" Padding="6,0" Margin="0,0,0,2"
-                ToolTip.Tip="{Binding Tooltip}">
-            <Grid ColumnDefinitions="18,Auto,*,Auto,Auto">
-                <TextBlock Classes="place" Classes.you="{Binding Local}" Text="{Binding Place}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeBody}"
-                           VerticalAlignment="Center" />
-                <Border Grid.Column="1" Width="26" Height="26" CornerRadius="13" Margin="6,0,8,0" Background="{StaticResource Surface4}" ClipToBounds="True"
-                        i:CardArt.Portrait="{Binding HeroCardId}" />
-                <TextBlock Grid.Column="2" Classes.you="{Binding Local}" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <!-- The tier plate stays empty space before the first tavern (no tier 0) -->
-                <Panel Grid.Column="3" Width="20" Height="20" Margin="8,0">
-                    <Border CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}" IsVisible="{Binding Tier, Converter={StaticResource Truthy}}">
-                        <TextBlock Text="{Binding Tier}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                </Panel>
-                <!-- Health, then armor by a shield; the tooltip says both in words -->
-                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding HealthTip}"
-                            AutomationProperties.Name="{Binding HealthTip}">
-                    <TextBlock Text="{Binding Health}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
-                    <TextBlock Text="&#xF0498;" Classes="icon" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="5,0,2,0"
-                               IsVisible="{Binding Armor, Converter={StaticResource Truthy}}" />
-                    <TextBlock Text="{Binding Armor}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}"
-                               VerticalAlignment="Center" IsVisible="{Binding Armor, Converter={StaticResource Truthy}}" />
-                </StackPanel>
-            </Grid>
-        </Border>
     </DataTemplate>
 </ResourceDictionary>

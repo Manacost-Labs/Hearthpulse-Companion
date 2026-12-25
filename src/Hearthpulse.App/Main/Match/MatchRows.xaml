@@ -235,6 +235,10 @@
         <WrapPanel />
     </ItemsPanelTemplate>
 
+    <ItemsPanelTemplate x:Key="RibbonPanel">
+        <mt:MatchRibbon />
+    </ItemsPanelTemplate>
+
     <ItemsPanelTemplate x:Key="RowPanel">
         <StackPanel Orientation="Horizontal" />
     </ItemsPanelTemplate>
@@ -331,58 +335,45 @@
         </Grid>
     </DataTemplate>
 
-    <!-- A Battlegrounds hero line (as the Constructed one): trinkets, the portrait with health and its hero powers,
-         the hero's name, tavern tier and, in the tavern, our gold. Tag="Opponent" on the host rims the portrait in
-         the opponent's accent. -->
+    <!-- A Battlegrounds hero line: the portrait exactly in the table's middle, under it (or over it) its board; the hero powers
+         and trinkets, the name, health and armor, the tavern tier and, in the tavern, our gold on its right. The left half is
+         free: our hand is there. Tag="Opponent" on the host rims the portrait in the opponent's accent. -->
     <DataTemplate x:Key="BgHeroLine" DataType="{x:Type mt:MatchBgTableHero}">
-        <Grid Margin="0,8">
+        <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <ItemsControl ItemsSource="{Binding Trinkets}" ItemTemplate="{StaticResource BgChip}" ItemsPanel="{StaticResource RowPanel}" HorizontalAlignment="Right"
-                          VerticalAlignment="Center" Margin="0,0,14,0" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Grid Width="62" Height="62" ToolTip="{Binding Name}">
-                    <Border x:Name="Portrait" CornerRadius="31" Background="{StaticResource Surface4}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="2"
-                            i:CardArt.Portrait="{Binding HeroCardId}" />
-                    <!-- Health by a heart and armor by a shield, apart: "30 + 15" read as a sum -->
-                    <Border CornerRadius="{StaticResource RadiusMedium}" Background="{StaticResource Surface3}" BorderBrush="{StaticResource GoldTrim}" BorderThickness="1" Padding="5,1,6,1"
-                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="-40,0,-40,-8" ToolTip="{Binding HealthTip}"
-                            AutomationProperties.Name="{Binding HealthTip}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xF02D1;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" Margin="0,0,2,0" />
-                            <TextBlock Text="{Binding HealthText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
-                            <TextBlock Text="&#xF0498;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="6,0,2,0"
-                                       Visibility="{Binding ArmorText, Converter={StaticResource Vis}}" />
-                            <TextBlock Text="{Binding ArmorText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center"
-                                       Visibility="{Binding ArmorText, Converter={StaticResource Vis}}" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-                <ItemsControl ItemsSource="{Binding HeroPowers}" ItemTemplate="{StaticResource BgChip}" ItemsPanel="{StaticResource RowPanel}" Margin="10,0,0,0"
-                              VerticalAlignment="Center" />
-            </StackPanel>
-            <StackPanel Grid.Column="2" Margin="18,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <Border Style="{StaticResource Pill}" Background="{StaticResource SecondaryContainer}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{i:Loc Match.Player.Table.Tavern}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                            <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Pill}" Background="{StaticResource AccentContainer}" Margin="8,0,0,0"
-                            Visibility="{Binding DataContext.BgTable.Gold, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Vis}}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{i:Loc Match.Player.Table.Gold}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                            <TextBlock Text="{Binding DataContext.BgTable.Gold, RelativeSource={RelativeSource AncestorType=UserControl}}" FontFamily="{StaticResource DisplayFont}"
-                                       FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Border>
+            <Border x:Name="Portrait" Grid.Column="1" Width="62" Height="62" CornerRadius="31" VerticalAlignment="Center" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Outline}" BorderThickness="2"
+                    ToolTip="{Binding Name}" i:CardArt.Portrait="{Binding HeroCardId}" />
+            <DockPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                <Viewbox DockPanel.Dock="Left" StretchDirection="DownOnly" MaxWidth="132" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <StackPanel Orientation="Horizontal">
+                        <ItemsControl ItemsSource="{Binding HeroPowers}" ItemTemplate="{StaticResource BgChip}" ItemsPanel="{StaticResource RowPanel}" Focusable="False" />
+                        <ItemsControl ItemsSource="{Binding Trinkets}" ItemTemplate="{StaticResource BgChip}" ItemsPanel="{StaticResource RowPanel}" Focusable="False" />
+                    </StackPanel>
+                </Viewbox>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                    <WrapPanel Margin="0,4,0,0">
+                        <!-- Health by a heart and armor by a shield, apart: "30 + 15" read as a sum -->
+                        <Border Background="Transparent" ToolTip="{Binding HealthTip}" AutomationProperties.Name="{Binding HealthTip}" Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xF02D1;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Negative}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                <TextBlock Text="{Binding HealthText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="&#xF0498;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,4,0"
+                                           Visibility="{Binding ArmorText, Converter={StaticResource Vis}}" />
+                                <TextBlock Text="{Binding ArmorText}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                           Visibility="{Binding ArmorText, Converter={StaticResource Vis}}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0"><Run Text="{i:Loc Match.Player.Table.Tavern}" /><Run Text=" " /><Run Text="{Binding Tier, Mode=OneWay}" /></TextBlock>
+                        <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" Foreground="{StaticResource Accent}"
+                                   Visibility="{Binding DataContext.BgTable.Gold, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Vis}}"><Run Text="{i:Loc Match.Player.Table.Gold}" /><Run Text=" " /><Run Text="{Binding DataContext.BgTable.Gold, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" /></TextBlock>
+                    </WrapPanel>
                 </StackPanel>
-            </StackPanel>
+            </DockPanel>
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentControl}}" Value="Opponent">
@@ -391,53 +382,93 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- A leaderboard row: place, hero portrait and name (never a player's), tier, health. Ours in the accent; the
-         combat opponent on a soft plate; heroes out of the game faded. -->
+    <!-- A hero of the lobby beside the table: place, portrait with the tavern tier, health and armor; its name (never a player's) in the
+         tooltip. Ours ringed in the accent, the combat opponent in the second accent; heroes out of the game faded. On a small
+         page the portrait alone, its numbers in the tooltip. -->
     <DataTemplate x:Key="LeaderRow" DataType="{x:Type mt:MatchLeaderLine}">
-        <Border x:Name="Row" Height="34" CornerRadius="{StaticResource RadiusMedium}" Padding="6,0" Margin="0,0,0,2" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
-                ToolTip="{Binding Tooltip}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="18" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock x:Name="Place" Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Muted}"
-                           VerticalAlignment="Center" />
-                <Border Grid.Column="1" Width="26" Height="26" Margin="6,0,8,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
-                <TextBlock x:Name="Name" Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <!-- The tier plate stays empty space before the first tavern (no tier 0) -->
-                <Grid Grid.Column="3" Width="20" Height="20" Margin="8,0">
-                    <Border CornerRadius="{StaticResource RadiusSmall}" Background="{StaticResource Surface3}" Visibility="{Binding Tier, Converter={StaticResource Vis}}">
-                        <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                </Grid>
-                <!-- Health, then armor by a shield; the tooltip says both in words -->
-                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding HealthTip}"
-                            AutomationProperties.Name="{Binding HealthTip}">
-                    <TextBlock Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
-                    <TextBlock Text="&#xF0498;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="5,0,2,0"
-                               Visibility="{Binding Armor, Converter={StaticResource Vis}}" />
-                    <TextBlock Text="{Binding Armor}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}"
-                               VerticalAlignment="Center" Visibility="{Binding Armor, Converter={StaticResource Vis}}" />
+        <Grid x:Name="Row" Height="50" Background="Transparent" ToolTip="{Binding Tooltip}" AutomationProperties.Name="{Binding Tooltip}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="Place" Text="{Binding Place}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+            <Border x:Name="Face" Grid.Column="1" Width="42" Height="42" CornerRadius="21" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Outline}" BorderThickness="1" i:CardArt.Portrait="{Binding HeroCardId}" />
+            <!-- No tier before the first tavern -->
+            <Border Grid.Column="1" MinWidth="18" Height="18" CornerRadius="9" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,0" Background="{StaticResource Surface3}" BorderBrush="{StaticResource Outline}" BorderThickness="1"
+                    Visibility="{Binding Tier, Converter={StaticResource Vis}}">
+                <TextBlock Text="{Binding Tier}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <!-- Health, then armor by a shield; the tooltip says both in words -->
+            <StackPanel x:Name="Numbers" Grid.Column="2" Width="48" Margin="12,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding HealthTip}" AutomationProperties.Name="{Binding HealthTip}">
+                <TextBlock Text="{Binding Health}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" />
+                <StackPanel Orientation="Horizontal" Visibility="{Binding Armor, Converter={StaticResource Vis}}">
+                    <TextBlock Text="&#xF0498;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <TextBlock Text="{Binding Armor}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
                 </StackPanel>
-            </Grid>
-        </Border>
+            </StackPanel>
+        </Grid>
         <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Local}" Value="True">
-                <Setter TargetName="Name" Property="FontWeight" Value="Bold" />
-                <Setter TargetName="Name" Property="Foreground" Value="{StaticResource Accent}" />
-                <Setter TargetName="Place" Property="Foreground" Value="{StaticResource Accent}" />
-            </DataTrigger>
+            <Trigger Property="i:PageWidth.IsSmall" Value="True">
+                <Setter TargetName="Numbers" Property="Visibility" Value="Collapsed" />
+            </Trigger>
             <DataTrigger Binding="{Binding Fighting}" Value="True">
-                <Setter TargetName="Row" Property="Background" Value="{StaticResource AccentSoft}" />
-                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource AccentLine}" />
+                <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Accent2}" />
+                <Setter TargetName="Face" Property="BorderThickness" Value="2" />
+                <Setter TargetName="Place" Property="Foreground" Value="{StaticResource Text}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Local}" Value="True">
+                <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Accent}" />
+                <Setter TargetName="Face" Property="BorderThickness" Value="2" />
+                <Setter TargetName="Place" Property="Foreground" Value="{StaticResource Accent}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Dead}" Value="True">
                 <Setter TargetName="Row" Property="Opacity" Value="0.35" />
             </DataTrigger>
         </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- A turn of the ribbon under the table: its number, who was fought (or the turn's main card), the health it changed. The turn
+         on screen stands on a plate; there a loss is read by its sign, red on the plate would be under 4.5:1. -->
+    <DataTemplate x:Key="RibbonTurn" DataType="{x:Type mt:MatchRibbonItem}">
+        <Button x:Name="Turn" Padding="0" Focusable="False" Command="{Binding DataContext.GoFrame, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}" Cursor="Hand">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Plate" CornerRadius="{StaticResource RadiusSmall}" Background="Transparent" Padding="0,8">
+                        <StackPanel>
+                            <TextBlock x:Name="Label" Text="{Binding Label}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" />
+                            <Border x:Name="Face" Width="36" Height="36" CornerRadius="18" Margin="0,4" Background="{StaticResource Surface4}" BorderBrush="{StaticResource Outline}" BorderThickness="1" i:CardArt.Portrait="{Binding CardId}" />
+                            <TextBlock x:Name="Swing" Text="{Binding Swing}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" MinHeight="16" HorizontalAlignment="Center" Foreground="{StaticResource Muted}" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding ResultKey}" Value="Win">
+                            <Setter TargetName="Swing" Property="Foreground" Value="{StaticResource Positive}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ResultKey}" Value="Loss">
+                            <Setter TargetName="Swing" Property="Foreground" Value="{StaticResource Negative}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Local}" Value="True">
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Accent}" />
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Plate" Property="Background" Value="{StaticResource Hover}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding Current}" Value="True">
+                            <Setter TargetName="Plate" Property="Background" Value="{StaticResource Surface3}" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Text}" />
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Current}" Value="True" />
+                                <Condition Binding="{Binding ResultKey}" Value="Loss" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="Swing" Property="Foreground" Value="{StaticResource Text}" />
+                        </MultiDataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
     </DataTemplate>
 </ResourceDictionary>

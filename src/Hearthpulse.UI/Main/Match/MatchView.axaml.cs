@@ -43,7 +43,11 @@ public partial class MatchView : UserControl
                 FocusPlayer();
             }
         }, RoutingStrategies.Tunnel);
+        // The page takes the focus only for the keys: it does not scroll itself into view, as a control with the focus does.
+        AddHandler(RequestBringIntoViewEvent, (_, e) => e.Handled |= ReferenceEquals(e.TargetObject, this));
         DataContextChanged += (_, _) => Watch(DataContext as MatchViewModel);
+        // The only button of the Decks tab: the deck's picture.
+        ShotDecks.AddHandler(Button.ClickEvent, OnDeckImage);
         // The feed brings a row that is not built into its own view (ScrollIntoView): the request stops at the feed, or
         // the page's scroll viewer would follow it and the page would jump under the player.
         FeedScroll.AddHandler(RequestBringIntoViewEvent, (_, e) => e.Handled |= _feedBringsRow);
@@ -73,6 +77,20 @@ public partial class MatchView : UserControl
                 FocusPlayer();
             }
         };
+    }
+
+    /// <summary>The head's way back: where the opened page puts the keyboard.</summary>
+    internal Button BackButton => Head.BackButton;
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (double.IsFinite(availableSize.Width))
+        {
+            var side = PageWidth.Fit(Body, availableSize.Width);
+            Body.Margin = new Thickness(side, 0, side, 64);
+        }
+
+        return base.MeasureOverride(availableSize);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -116,7 +134,7 @@ public partial class MatchView : UserControl
     /// </summary>
     private void OnInline3DWindow(object? sender, int step) => OpenInline3DWindowAsync(step).Forget("3D replay window from the board");
 
-    /// <summary>The window button by the switch: the board's view reads its step first.</summary>
+    /// <summary>The window button over the board: the board's view reads its step first.</summary>
     private void OnInline3DWindowButton(object? sender, RoutedEventArgs e) => Inline3D.RequestWindow();
 
     private async Task OpenInline3DWindowAsync(int step)
@@ -347,17 +365,16 @@ public partial class MatchView : UserControl
         }
     }
 
-    /// <summary>The feed's least height beside the table (its list scrolls instead of stretching the row).</summary>
+    /// <summary>The feed's least height (its list scrolls inside it).</summary>
     private const double FeedMinHeight = 420;
 
     /// <summary>
-    /// The feed is as tall as the table (at least <see cref="FeedMinHeight"/>), so its list scrolls instead of stretching
-    /// the row; at phone width it sits under the table at its own height (the styles cap its list at 360).
+    /// Beside the table (a wide page) the feed is as tall as the table and at least <see cref="FeedMinHeight"/>, so its
+    /// list scrolls instead of stretching the row; under the player it keeps the least height.
     /// </summary>
     private void SizeFeed()
     {
-        var compact = this.FindAncestorOfType<MainView>()?.Classes.Contains("compact") == true;
-        var height = compact ? double.NaN : Math.Max(FeedMinHeight, TableCard.Bounds.Height);
+        var height = Body.Classes.Contains("homeWide") ? Math.Max(FeedMinHeight, TableCard.Bounds.Height) : FeedMinHeight;
         // A shorter feed may cut the step's row off: it is kept in view only if it was there (the player may have
         // scrolled the feed away from it), and a taller feed is left alone.
         var follow = height < FeedCard.Height && StepRowInView();

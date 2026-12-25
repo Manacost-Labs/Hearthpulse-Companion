@@ -537,12 +537,25 @@
                 <pg:ConstructedPageView Name="PageConstructed" Grid.RowSpan="2" IsVisible="False" />
 
                 <!-- ===== Deck page (Main/Decks): replaces the Constructed page while a deck is open ===== -->
-                <ScrollViewer Name="PageDeck" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
+                <!-- Its light as the match page's -->
+                <Panel Grid.RowSpan="2" IsHitTestVisible="False" IsVisible="{Binding #PageDeck.IsVisible}" Opacity="{Binding #PageDeck.Opacity}">
+                    <Panel.CacheMode>
+                        <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+                    </Panel.CacheMode>
+                    <Border Background="{StaticResource StageFill}" />
+                </Panel>
+                <ScrollViewer Name="PageDeck" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="False">
                     <dk:DeckDetailsView Name="DeckDetails" DataContext="{Binding DeckPage}" />
                 </ScrollViewer>
 
                 <!-- ===== Card page (Main/Cards): replaces the Constructed or deck page while a card is open ===== -->
-                <ScrollViewer Name="PageCard" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
+                <Panel Grid.RowSpan="2" IsHitTestVisible="False" IsVisible="{Binding #PageCard.IsVisible}" Opacity="{Binding #PageCard.Opacity}">
+                    <Panel.CacheMode>
+                        <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+                    </Panel.CacheMode>
+                    <Border Background="{StaticResource StageFill}" />
+                </Panel>
+                <ScrollViewer Name="PageCard" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="False">
                     <cd:CardPageView Name="CardDetails" DataContext="{Binding CardPage}" />
                 </ScrollViewer>
 

@@ -314,7 +314,7 @@
   "Hearthpulse.Tests.OwnStats.OwnDecksTests": 0.14,
   "Hearthpulse.Tests.OwnStats.OwnMulliganTests": 2.92,
   "Hearthpulse.Tests.OwnStats.OwnStatsClientTests": 3.94,
-  "Hearthpulse.Tests.PageBannerDetailsTests": 0.05,
+  "Hearthpulse.Tests.PageHeadTests": 0.05,
   "Hearthpulse.Tests.PageBannerHeroTests": 8.11,
   "Hearthpulse.Tests.PageBannerPagesTests": 0.1,
   "Hearthpulse.Tests.PageBannerTests": 1.02,

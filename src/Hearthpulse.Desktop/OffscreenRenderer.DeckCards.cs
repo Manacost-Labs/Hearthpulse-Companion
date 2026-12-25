@@ -140,6 +140,6 @@ internal static partial class OffscreenRenderer
         }
     }
 
-    private static Border? TablesCard(MainView view) =>
-        view.GetVisualDescendants().OfType<DeckDetailsView>().FirstOrDefault()?.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "DeckTables");
+    private static StackPanel? TablesCard(MainView view) =>
+        view.GetVisualDescendants().OfType<DeckDetailsView>().FirstOrDefault()?.GetVisualDescendants().OfType<StackPanel>().FirstOrDefault(b => b.Name == "DeckTables");
 }

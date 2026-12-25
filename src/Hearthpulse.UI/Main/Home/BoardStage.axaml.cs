@@ -21,6 +21,9 @@ public partial class BoardStage : UserControl
         StageWelcome.ColumnDefinitions[2].Width = small ? GridLength.Auto : GridLength.Star;
     }
 
+    /// <summary>The page's own buttons on the stage (the deck page), after the stage's.</summary>
+    internal void AddActions(Control actions) => StageActions.Children.Add(actions);
+
     private void OnShare(object? sender, RoutedEventArgs e)
     {
         if (DataContext is StageViewModel model && model.BoardShare() is { } share)

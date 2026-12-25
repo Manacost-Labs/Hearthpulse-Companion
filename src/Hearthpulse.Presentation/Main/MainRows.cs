@@ -97,4 +97,8 @@ internal static class RowKeys
     };
 }
 
-public sealed record StatTile(string Label, string Value, string Detail, int Sign = 0, int DetailSign = 0, bool Missing = false) : IImmutableView;
+public sealed record StatTile(string Label, string Value, string Detail, int Sign = 0, int DetailSign = 0, bool Missing = false) : IImmutableView
+{
+    /// <summary>What the number counts, where its two lines do not say it all.</summary>
+    public string? Tip { get; init; }
+}

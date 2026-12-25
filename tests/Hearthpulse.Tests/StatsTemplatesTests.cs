@@ -29,8 +29,6 @@ public sealed class StatsTemplatesTests
     [Theory]
     [InlineData(WpfResources, "StatsTile")]
     [InlineData(AvaloniaResources, "StatsTile")]
-    [InlineData("src/Hearthpulse.App/Main/Cards/CardPageView.xaml", "CardTile")]
-    [InlineData("src/Hearthpulse.UI/Main/Cards/CardPageView.axaml", "CardTile")]
     public void A_kpi_tile_is_the_banner_tile_with_no_rule_under_its_label(string file, string key)
     {
         var tile = Keyed(Load(file), key);

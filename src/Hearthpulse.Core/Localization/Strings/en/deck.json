@@ -7,6 +7,7 @@
   "Deck.VersionCount": "{0} version|{0} versions",
   "Deck.LastPlayed": "Last played {0}",
   "Deck.Games": "{0:N0} game|{0:N0} games",
+  "Deck.Minutes": "{0:0}\u00a0min",
 
   "Deck.Tile.WinRate": "Win rate",
   "Deck.WinRate.NoGames": "No games with this deck yet",

@@ -224,7 +224,7 @@
                                        Visibility="{Binding Recap.HasAchievementsNote, Converter={StaticResource Vis}}" />
                             <StackPanel Visibility="{Binding Recap.HasAchievements, Converter={StaticResource Vis}}">
                                 <WrapPanel Margin="0,0,0,8">
-                                    <TextBlock Text="{Binding Recap.AchievementsCount}" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHeadline}"
+                                    <TextBlock Text="{Binding Recap.AchievementsCount}" TextWrapping="Wrap" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}"
                                                Foreground="{StaticResource StatText}" VerticalAlignment="Bottom" Margin="0,0,16,0" />
                                     <TextBlock Text="{Binding Recap.AchievementsPoints}" Style="{StaticResource Label}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
                                 </WrapPanel>

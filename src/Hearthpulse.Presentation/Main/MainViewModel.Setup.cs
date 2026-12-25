@@ -127,22 +127,6 @@ public sealed partial class MainViewModel
     /// <summary>The fix can be pressed: Hearthstone was found, something is missing and no fix runs.</summary>
     public bool SetupCanFixLogs => Settings.HearthstonePath is not null && !SetupLogsOk && !_setupLogsFixing;
 
-    /// <summary>The "Background characters" switch on the look step; the page's hero follows it at once.</summary>
-    public bool SetupPageHeroes
-    {
-        get => Settings.PageHeroes;
-        set
-        {
-            if (Settings.PageHeroes != value)
-            {
-                Settings.PageHeroes = value;
-                SaveSetupSettings();
-                Raise(nameof(SetupPageHeroes));
-                RaisePageHero();
-            }
-        }
-    }
-
     /// <summary>Opens the wizard on its first step.</summary>
     public RelayCommand OpenSetup => _openSetup ??= new RelayCommand(_ => ShowSetup(0));
 
@@ -241,7 +225,6 @@ public sealed partial class MainViewModel
                  {
                      nameof(SetupStep), nameof(SetupOnLogs), nameof(SetupOnMigration), nameof(SetupOnLayout), nameof(SetupOnLook),
                      nameof(SetupOnDone), nameof(SetupCanGoBack), nameof(SetupLogsOk), nameof(SetupLogsStatus), nameof(SetupCanFixLogs),
-                     nameof(SetupPageHeroes),
                  })
         {
             Raise(name);

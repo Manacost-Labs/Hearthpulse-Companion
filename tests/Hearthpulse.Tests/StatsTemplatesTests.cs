@@ -14,8 +14,7 @@ using Hearthpulse.UI.Overlay;
 namespace Hearthpulse.Tests;
 
 /// <summary>
-/// The My Stats templates after the page banner (TASK-2026-12-05-main-window-banner, P3), in both UIs: a KPI tile is the
-/// banner's KpiTile with no gold rule under its label, and a place of "Where you finish" nobody finished on keeps its row
+/// The My Stats templates in both UIs: a place of "Where you finish" nobody finished on keeps its row
 /// whole - a visible empty track, the place and a "—" in Muted - with its tip. The headline rows live on the pages now,
 /// not in the Battlegrounds and Arena stats views. The Avalonia templates are built headless; the WPF ones are read from
 /// their XAML (StatsTemplatesWpfTests in the Windows suite builds them).
@@ -25,21 +24,6 @@ public sealed class StatsTemplatesTests
     private const string WpfResources = "src/Hearthpulse.App/Main/Stats/StatsResources.xaml";
     private const string AvaloniaResources = "src/Hearthpulse.UI/Main/Stats/StatsResources.axaml";
     private const string AvaloniaStyles = "src/Hearthpulse.UI/Main/Stats/StatsStyles.axaml";
-
-    [Theory]
-    [InlineData(WpfResources, "StatsTile")]
-    [InlineData(AvaloniaResources, "StatsTile")]
-    public void A_kpi_tile_is_the_banner_tile_with_no_rule_under_its_label(string file, string key)
-    {
-        var tile = Keyed(Load(file), key);
-        var plate = tile.Elements().Single(e => e.Name.LocalName == "Border");
-        Assert.True((string?)plate.Attribute("Style") == "{DynamicResource KpiTile}" || (string?)plate.Attribute("Classes") == "kpiTile",
-            $"{file}: the tile is {plate}");
-
-        // No 2-px gold rule, no gold at all, inside the tile.
-        Assert.DoesNotContain(tile.Descendants(), e => (string?)e.Attribute("Height") == "2");
-        Assert.DoesNotContain("AccentLine", tile.ToString(), StringComparison.Ordinal);
-    }
 
     /// <summary>
     /// The charts that draw round grid lines say so in their markup: the MMR chart a number, the deck's win rate a

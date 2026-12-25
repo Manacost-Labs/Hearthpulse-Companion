@@ -142,49 +142,5 @@
                 <CheckBox Classes="switch" Content="{i:Loc Settings.App.ReduceMotion}" IsChecked="{Binding Settings.ReduceMotion}" ToolTip.Tip="{i:Loc Settings.App.ReduceMotionTip}" />
             </StackPanel>
         </Border>
-
-        <Border Classes="card settingsCard">
-            <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Background.Title}" Size="13" />
-                <TextBlock Text="{i:Loc Settings.Background.Note}" Classes="caption cardNote" />
-                <Grid Classes="choiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
-                    <TextBlock Text="{i:Loc Settings.Background.Choice}" Classes="settingLabel" />
-                    <Border Classes="segmentBar choice">
-                        <WrapPanel>
-                            <RadioButton Classes="segment" Content="{i:Loc Settings.Background.Auto}" GroupName="Background" IsChecked="{Binding BackgroundAuto, Mode=OneWay}"
-                                         ToolTip.Tip="{i:Loc Settings.Background.AutoTip}" Command="{Binding ChooseAppearance}" CommandParameter="Background.Auto" />
-                            <RadioButton Classes="segment" Content="{i:Loc Settings.Background.Chosen}" GroupName="Background" IsChecked="{Binding BackgroundChosen, Mode=OneWay}"
-                                         Command="{Binding ChooseAppearance}" CommandParameter="Background.Chosen" />
-                            <RadioButton Classes="segment" Content="{i:Loc Settings.Background.Off}" GroupName="Background" IsChecked="{Binding BackgroundOff, Mode=OneWay}"
-                                         Command="{Binding ChooseAppearance}" CommandParameter="Background.Off" />
-                        </WrapPanel>
-                    </Border>
-                </Grid>
-                <ItemsControl ItemsSource="{Binding BackgroundHeroes}" KeyboardNavigation.TabNavigation="Once" XYFocus.NavigationModes="Keyboard" Margin="0,0,0,4" IsVisible="{Binding BackgroundChosen}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="m:BackgroundHeroChoice">
-                            <Button Classes="themeSwatch" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}" CommandParameter="{Binding CardId}"
-                                    Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).SelectBackgroundHero}">
-                                <Panel Width="44" Height="44">
-                                    <Border Margin="2" CornerRadius="20" i:CardArt.Portrait="{Binding CardId}" Background="{StaticResource Surface3}" ClipToBounds="True" />
-                                    <Ellipse Stroke="{StaticResource Accent}" StrokeThickness="2" IsVisible="{Binding Selected}" />
-                                </Panel>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <Grid ColumnDefinitions="180,*,56" IsVisible="{Binding !BackgroundOff}">
-                    <TextBlock Text="{i:Loc Settings.Background.Strength}" Classes="settingLabel" />
-                    <Slider Grid.Column="1" Minimum="{x:Static core:AppSettings.MinBackgroundIntensity}" Maximum="1" Value="{Binding BackgroundIntensity}"
-                            SmallChange="0.05" LargeChange="0.25" AutomationProperties.Name="{i:Loc Settings.Background.Strength}" />
-                    <TextBlock Grid.Column="2" Text="{Binding BackgroundIntensityText}" Classes="caption" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                </Grid>
-            </StackPanel>
-        </Border>
     </StackPanel>
 </UserControl>

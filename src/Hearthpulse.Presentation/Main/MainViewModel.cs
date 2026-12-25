@@ -110,13 +110,7 @@ public sealed partial class MainViewModel : Observable
     public string Busy
     {
         get => _busy;
-        set
-        {
-            if (Set(ref _busy, value))
-            {
-                RaiseBusyPlace();
-            }
-        }
+        set => Set(ref _busy, value);
     }
 
     // ---- history-derived ------------------------------------------------------------------
@@ -147,7 +141,6 @@ public sealed partial class MainViewModel : Observable
             if (Set(ref _recent, value))
             {
                 OnRecentChanged();
-                RaisePageHero();
             }
         }
     }
@@ -164,7 +157,6 @@ public sealed partial class MainViewModel : Observable
         _historyGames = games;
         _historyRows = null;
         Raise(nameof(HistoryRows));
-        RaisePageHero();
         RefreshMatchNeighbours();
     }
     public IReadOnlyList<StatTile> OverviewTiles { get => _overviewTiles; private set => Set(ref _overviewTiles, value); }

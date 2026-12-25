@@ -311,15 +311,13 @@
             <!-- ================= Content ================= -->
             <Border Grid.Column="1" Background="{StaticResource ContentFill}" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1,0,0,0" CornerRadius="{StaticResource RadiusLarge}"
                     Margin="-1,0,0,0" ClipToBounds="True">
-                <!-- The page's hero (MainViewModel.PageHero), its strength and the busy line reach every page's PageBanner from
-                     here: each banner finds this grid when loaded and follows it (not inherited: AC13). Same as the Avalonia MainView. -->
-                <Grid c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}" c:PageBanner.Busy="{Binding BannerBusy}" KeyboardNavigation.TabNavigation="Local">
+                <Grid KeyboardNavigation.TabNavigation="Local">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="52" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
+                    <!-- Top bar: what runs in the background on the left (only while something does), the update and the site link on the right -->
                     <!-- Over Home's light, and still the first to Tab: WPF walks children by their z-order -->
                     <Grid x:Name="TopBar" Panel.ZIndex="1" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0">
                         <Grid.ColumnDefinitions>
@@ -327,7 +325,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <DockPanel x:Name="BusyLine" Margin="40,0,8,0" ClipToBounds="True" VerticalAlignment="Center" Visibility="{Binding BusyInTopBar, Converter={StaticResource Vis}}">
+                        <DockPanel x:Name="BusyLine" Margin="40,0,8,0" ClipToBounds="True" VerticalAlignment="Center" Visibility="{Binding Busy, Converter={StaticResource Vis}}">
                             <DockPanel.ToolTip>
                                 <StackPanel MaxWidth="420">
                                     <TextBlock Text="{Binding Busy}" TextWrapping="Wrap" />

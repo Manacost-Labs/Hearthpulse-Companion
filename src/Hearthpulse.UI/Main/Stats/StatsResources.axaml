@@ -11,36 +11,6 @@
     <i:SignBrush x:Key="SignBrush" />
     <i:FractionWidth x:Key="Fraction" />
 
-    <!-- KPI cards in one row, two columns in compact (Main/Stats/StatsStyles.axaml) -->
-    <ItemsPanelTemplate x:Key="StatsKpiPanel">
-        <c:TilesPanel Classes="kpis" />
-    </ItemsPanelTemplate>
-    <ItemsPanelTemplate x:Key="StatsTilesPanel3">
-        <UniformGrid Classes="fixed tiles3" />
-    </ItemsPanelTemplate>
-
-    <!-- A KPI card (Border.kpiTile, Themes/Theme.axaml): label, big value (green or red with its sign), caption; no rule under
-         the label. Cells of one strip (1 px overlap, no gap): the ItemsControl takes Margin="0,0,1,1" plus the space under it.
-         Under the banner the row goes into Border.bannerOverlap. -->
-    <DataTemplate x:Key="StatsTile" x:DataType="m:StatTile">
-        <Border Classes="kpiTile" Margin="0,0,-1,-1" ToolTip.Tip="{Binding Detail}">
-            <StackPanel>
-                <TextBlock Text="{Binding Label}" Classes="label" TextTrimming="CharacterEllipsis" />
-                <!-- The value scales down (never up) to the card's width instead of being cut ("8 ч 32 мин" in a quarter of the
-                     narrowest wide page), as in WPF; the unseen copy keeps its line's height -->
-                <Grid Margin="0,4,0,2">
-                    <TextBlock Text="0" Classes="stat statsValue" Opacity="0" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
-                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Value}" Classes="stat statsValue"
-                                   Foreground="{Binding Sign, Converter={StaticResource SignBrush}, ConverterParameter=text}" />
-                    </Viewbox>
-                </Grid>
-                <!-- On as many lines as it needs: StatsStyles.axaml -->
-                <TextBlock Text="{Binding Detail}" Classes="caption tileDetail" />
-            </StackPanel>
-        </Border>
-    </DataTemplate>
-
     <!-- Column heads over a StatGroupRowTemplate table: ContentControl.Content names the first column, its Tag is the
          table's TableSort (none: plain heads); a hairline under them. The ContentControl sits first in a panel of the
          head and the rows and takes c:StickyHeader.IsEnabled, so it stays in view. -->

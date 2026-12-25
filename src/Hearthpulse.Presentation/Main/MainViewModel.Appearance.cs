@@ -17,9 +17,6 @@ namespace Hearthpulse.UI.Main;
 /// <summary>An accent swatch as Settings shows it: its colour in the current theme. An empty key is the theme's own accent.</summary>
 public sealed record AccentChoice(string Key, string Name, Brush Fill, bool Selected);
 
-/// <summary>A hero the page background can show instead of the one picked by page: its card id and name.</summary>
-public sealed record BackgroundHeroChoice(string CardId, string Name, bool Selected);
-
 /// <summary>
 /// Settings → Appearance (hearthpulse-design skill, "Rule 1"): the theme gallery with a live preview of the tile under the pointer or the
 /// keyboard, the accent swatch, the page background (by page, one hero, or none, and how strongly), corners, density and
@@ -28,13 +25,9 @@ public sealed record BackgroundHeroChoice(string CardId, string Name, bool Selec
 /// </summary>
 public sealed partial class MainViewModel
 {
-    private static readonly string[] HeroClasses =
-        ["WARRIOR", "SHAMAN", "ROGUE", "PALADIN", "HUNTER", "DRUID", "WARLOCK", "MAGE", "PRIEST", "DEMONHUNTER", "DEATHKNIGHT"];
-
     private ThemeChoice? _previewTheme;
     private RelayCommand? _previewThemeCommand;
     private RelayCommand? _selectAccent;
-    private RelayCommand? _selectBackgroundHero;
     private RelayCommand? _chooseAppearance;
 
     /// <summary>The large preview over the gallery: the tile the pointer or focus is on, else the theme in use.</summary>
@@ -83,59 +76,6 @@ public sealed partial class MainViewModel
         }
     });
 
-    // Page background: by page and mode (auto), one hero, or none. The three radios bind to these.
-    public bool BackgroundAuto
-    {
-        get => Settings.PageHeroes && Settings.BackgroundHero.Length == 0;
-        set => SetBackground(value, on: true, hero: string.Empty);
-    }
-
-    public bool BackgroundChosen
-    {
-        get => Settings.PageHeroes && Settings.BackgroundHero.Length > 0;
-        set => SetBackground(value, on: true, hero: Settings.BackgroundHero.Length > 0 ? Settings.BackgroundHero : CurrentTheme.Hero);
-    }
-
-    public bool BackgroundOff
-    {
-        get => !Settings.PageHeroes;
-        set => SetBackground(value, on: false, hero: Settings.BackgroundHero);
-    }
-
-    /// <summary>The heroes "one hero" can show: every class's default hero, the innkeeper and Bob.</summary>
-    public IReadOnlyList<BackgroundHeroChoice> BackgroundHeroes =>
-        HeroClasses.Select(c => (Id: ClassHero(c), Name: Loc.T("Core.Class." + c)))
-            .Append((Id: PageHeroes.Innkeeper, Name: Loc.T("Settings.Background.Innkeeper")))
-            .Append((Id: PageHeroes.Bob, Name: Loc.T("Settings.Background.Bob")))
-            .Select(h => new BackgroundHeroChoice(h.Id, h.Name, string.Equals(h.Id, Settings.BackgroundHero, StringComparison.Ordinal)))
-            .ToList();
-
-    public RelayCommand SelectBackgroundHero => _selectBackgroundHero ??= new RelayCommand(p =>
-    {
-        if (p is string id && BackgroundHeroes.Any(h => h.CardId == id))
-        {
-            SetBackground(true, on: true, hero: id);
-        }
-    });
-
-    /// <summary>How strongly the page art shows (a share of its built-in opacity).</summary>
-    public double BackgroundIntensity
-    {
-        get => Settings.BackgroundIntensity;
-        set
-        {
-            var bounded = Math.Clamp(value, AppSettings.MinBackgroundIntensity, 1);
-            if (Math.Abs(bounded - Settings.BackgroundIntensity) > 0.001)
-            {
-                Settings.BackgroundIntensity = bounded;
-                Raise();
-                Raise(nameof(BackgroundIntensityText));
-            }
-        }
-    }
-
-    public string BackgroundIntensityText => Percent(Settings.BackgroundIntensity);
-
     /// <summary>The main window's size, for its layout transform (0.9-1.2).</summary>
     public double InterfaceScale
     {
@@ -163,7 +103,7 @@ public sealed partial class MainViewModel
     public bool InterfaceCompact { get => Settings.DensityCompact; set => SetShape(value, () => Settings.Density = ThemeLook.Compact); }
 
     /// <summary>
-    /// One choice of the Appearance tab's segmented rows by name ("Corners.Sharp", "Density.Compact", "Background.Off"...):
+    /// One choice of the Appearance tab's segmented rows by name ("Corners.Sharp", "Density.Compact"...):
     /// the Avalonia radios use it, as a two-way binding there stops writing back once the group unchecks an option.
     /// </summary>
     public RelayCommand ChooseAppearance => _chooseAppearance ??= new RelayCommand(p =>
@@ -174,9 +114,6 @@ public sealed partial class MainViewModel
             case "Corners.Sharp": CornersSharp = true; break;
             case "Density.Comfortable": InterfaceComfortable = true; break;
             case "Density.Compact": InterfaceCompact = true; break;
-            case "Background.Auto": BackgroundAuto = true; break;
-            case "Background.Chosen": BackgroundChosen = true; break;
-            case "Background.Off": BackgroundOff = true; break;
         }
     });
 
@@ -184,23 +121,6 @@ public sealed partial class MainViewModel
     public ThemeLook CurrentLook => ThemeLook.FromSettings(Settings);
 
     private static string Percent(double share) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Math.Round(share * 100):0} %");
-
-    private void SetBackground(bool value, bool on, string hero)
-    {
-        if (!value || (Settings.PageHeroes == on && Settings.BackgroundHero == hero))
-        {
-            return;
-        }
-
-        Settings.PageHeroes = on;
-        Settings.BackgroundHero = hero;
-        Raise(nameof(BackgroundAuto));
-        Raise(nameof(BackgroundChosen));
-        Raise(nameof(BackgroundOff));
-        Raise(nameof(BackgroundHeroes));
-        Raise(nameof(SetupPageHeroes));
-        RaisePageHero();
-    }
 
     private void SetShape(bool value, Action write)
     {
@@ -221,9 +141,8 @@ public sealed partial class MainViewModel
     private void RaiseAppearance()
     {
         foreach (var name in (string[])[nameof(PreviewTheme), nameof(AccentChoices), nameof(CornersRounded), nameof(CornersSharp),
-                     nameof(InterfaceComfortable), nameof(InterfaceCompact), nameof(BackgroundAuto), nameof(BackgroundChosen), nameof(BackgroundOff),
-                     nameof(BackgroundHeroes), nameof(BackgroundIntensity), nameof(BackgroundIntensityText), nameof(InterfaceScale),
-                     nameof(InterfaceScaleText), nameof(PageHero)])
+                     nameof(InterfaceComfortable), nameof(InterfaceCompact), nameof(InterfaceScale),
+                     nameof(InterfaceScaleText)])
         {
             Raise(name);
         }

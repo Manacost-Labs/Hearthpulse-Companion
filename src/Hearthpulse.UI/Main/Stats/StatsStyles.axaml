@@ -37,17 +37,6 @@
         <Setter Property="BorderBrush" Value="{StaticResource AccentLine}" />
     </Style>
 
-    <!-- A row of KPI cards (StatsKpiPanel): one line, two columns in compact; an odd last card takes its line -->
-    <Style Selector="m|MainView.compact c|TilesPanel.kpis">
-        <Setter Property="Columns" Value="2" />
-    </Style>
-    <!-- A KPI card's caption (StatsTile) wraps where the card is narrow - a half-width card in compact, a quarter of the
-         narrowest wide page - rather than being cut ("9 мин, 8,7 хода за игру", bug-hunt #24); the row's cards keep one
-         height -->
-    <Style Selector="TextBlock.tileDetail">
-        <Setter Property="TextWrapping" Value="Wrap" />
-    </Style>
-
     <!-- Group rows (StatGroupRowTemplate) -->
     <StyleInclude Source="avares://Hearthpulse.UI/Main/Stats/StatRowStyles.axaml" />
 

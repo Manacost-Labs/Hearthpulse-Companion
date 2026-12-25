@@ -385,11 +385,10 @@ public sealed partial class MainViewModel
             }
 
             _deckFamilies = data.Families;
-            RaisePageHero();
             _mergeSuggestions = data.Suggestions;
             _decksStale = false;
             Decks = HomeDeck.Latest(data.Shown, ClassHero, _cards, int.MaxValue, versions: true);
-            ShowCtStage(PageHeroes.SpotlightDeck(data.Shown, format), data.Any);
+            ShowCtStage(ConstructedPage.SpotlightDeck(data.Shown, format), data.Any);
             HomeDecks = HomeDeck.Latest(data.Families, ClassHero, _cards);
             DeckSuggestions = data.ShownSuggestions.Select(s => new DeckSuggestionRow(
                     s.First.Key,

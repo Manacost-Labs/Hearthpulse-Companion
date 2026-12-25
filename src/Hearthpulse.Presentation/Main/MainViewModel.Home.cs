@@ -70,7 +70,7 @@ public sealed partial class MainViewModel
     public StageViewModel BgBoard => _bgBoard ??= new StageViewModel(this);
 
     /// <summary>The Standard and Wild pages' stage: the deck played most in the chosen period.</summary>
-    public StageViewModel CtBoard => _ctBoard ??= new StageViewModel(this, PageHeroes.Innkeeper);
+    public StageViewModel CtBoard => _ctBoard ??= new StageViewModel(this, StageHosts.Innkeeper);
 
     private void ShowHomeStage()
     {

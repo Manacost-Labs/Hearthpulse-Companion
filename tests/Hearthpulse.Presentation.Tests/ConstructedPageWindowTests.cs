@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
@@ -14,41 +13,10 @@ using WpfWindow = Hearthpulse.App.Main.MainWindow;
 namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
-/// The page banners in the real WPF main window (TASK-2026-12-05-main-window-banner): the banner follows the
-/// window's page hero and its brightness through the content grid (review m2 of P2). Standard has no banner: its
-/// stage, figures and decks read to UI Automation and fit the minimum window.
+/// Standard in the real WPF main window: its stage, figures and decks read to UI Automation and fit the minimum window.
 /// </summary>
-public sealed class PageBannerWindowTests
+public sealed class ConstructedPageWindowTests
 {
-    [Fact]
-    public void Every_banner_of_the_window_follows_the_page_hero_and_its_brightness() => WpfThread.RunFresh(() =>
-    {
-        var model = new WpfMain(HistoryStore.InMemory(), new AppSettings(), TestApp.Data);
-        var window = Open(model, 1260);
-        try
-        {
-            foreach (var page in new[] { "Battlegrounds", "Standard", "Arena", "Brawl", "History", "Collection", "Achievements", "Wrapped", "Settings", "Overview" })
-            {
-                window.ShowPage(page);
-                Idle();
-            }
-
-            // Settings is the one page that opens with a banner; it stands in a collapsed page here, out of the visual tree
-            // but in the logical one, and joined to the content grid all the same
-            var banners = Tree(window).OfType<PageBanner>().ToList();
-            Assert.Single(banners);
-            model.BackgroundIntensity = 0.4;
-            Assert.All(banners, b => Assert.Equal(model.BackgroundIntensity, PageBanner.GetHeroStrength(b)));
-            Assert.All(banners, b => Assert.Equal(model.PageHero, PageBanner.GetHero(b)));
-            var host = Visuals(window).OfType<Grid>().Single(g => g.ReadLocalValue(PageBanner.HeroProperty) != DependencyProperty.UnsetValue);
-            Assert.Equal(banners.Count, PageBanner.Hosted(host));
-        }
-        finally
-        {
-            window.CloseForReal();
-        }
-    });
-
     [Fact]
     public void Standard_reads_out_the_deck_on_its_stage_its_figures_and_its_decks() => WpfThread.RunFresh(() =>
     {
@@ -57,7 +25,7 @@ public sealed class PageBannerWindowTests
         {
             Assert.True(history.Add(new GameRecord
             {
-                Key = "banner-ct-" + i,
+                Key = "page-ct-" + i,
                 StartedAt = DateTime.Now.AddMinutes(-90 + (i * 10)),
                 EndedAt = DateTime.Now.AddMinutes(-82 + (i * 10)),
                 Mode = "Ranked", GameType = "GT_RANKED", Format = "FT_STANDARD", PlayerClass = "MAGE", OpponentClass = "PRIEST", DeckName = "Tempo Mage", Result = i == 0 ? "Loss" : "Win", Turns = 8,
@@ -103,8 +71,6 @@ public sealed class PageBannerWindowTests
         return window;
     }
 
-    private static double Top(UIElement element, UIElement page) => element.TranslatePoint(default, page).Y;
-
     private static List<string> PeerNames(UIElement page)
     {
         var names = new List<string>();
@@ -119,36 +85,6 @@ public sealed class PageBannerWindowTests
 
         Walk(UIElementAutomationPeer.CreatePeerForElement(page));
         return names;
-    }
-
-    /// <summary>Everything under <paramref name="root"/> in the visual tree and in the logical one, once each.</summary>
-    private static HashSet<DependencyObject> Tree(DependencyObject root)
-    {
-        var seen = new HashSet<DependencyObject>();
-        var stack = new Stack<DependencyObject>([root]);
-        while (stack.TryPop(out var node))
-        {
-            if (!seen.Add(node))
-            {
-                continue;
-            }
-
-            foreach (var child in LogicalTreeHelper.GetChildren(node).OfType<DependencyObject>())
-            {
-                stack.Push(child);
-            }
-
-            if (node is Visual)
-            {
-                for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
-                {
-                    stack.Push(VisualTreeHelper.GetChild(node, i));
-                }
-            }
-        }
-
-        seen.Remove(root);
-        return seen;
     }
 
     private static IEnumerable<DependencyObject> Visuals(DependencyObject root)

@@ -27,15 +27,12 @@ public sealed partial class UxPolishContractTests
     public void Busy_line_ends_in_an_ellipsis_and_its_tip_carries_the_whole_message() => Sta(() =>
     {
         var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
-        // The narrowest window: the line has the least room in the banner's text column.
+        // The narrowest window: the line has the least room in the top bar.
         var (window, root) = Open(model, "Settings", width: 1040);
-        model.Busy = Loc.T("Host.Busy.GameNotFound");
+        model.Busy = string.Join(' ', Enumerable.Repeat(Loc.T("Host.Busy.GameNotFound"), 3));
         Settle(root);
 
-        // The page has a hero banner: the line is the banner's muted line under its subtitle, the top bar's stays hidden.
-        Assert.Equal(Visibility.Collapsed, Named<DockPanel>(window, "BusyLine").Visibility);
-        var banner = Descendants<Hearthpulse.App.Controls.PageBanner>(root).Single(b => b.ActualWidth > 0);
-        var line = Assert.IsType<DockPanel>(banner.Template.FindName("PART_Busy", banner));
+        var line = Named<DockPanel>(window, "BusyLine");
         Assert.Equal(Visibility.Visible, line.Visibility);
         var shown = line.Children.OfType<TextBlock>().Last();
         Assert.Equal(model.Busy, shown.Text);
@@ -56,13 +53,12 @@ public sealed partial class UxPolishContractTests
         Settle(root);
         Assert.Equal(Visibility.Collapsed, line.Visibility);
 
-        // Every other page opens with its stage or filters, not a banner: there the line is the top bar's.
         model.Busy = Loc.T("Host.Busy.GameNotFound");
-        foreach (var page in WpfMain.NavPages.Where(p => p != "Settings"))
+        foreach (var page in WpfMain.NavPages)
         {
             window.ShowPage(page);
             Settle(root);
-            Assert.True(Named<DockPanel>(window, "BusyLine").Visibility == Visibility.Visible, page);
+            Assert.True(line.Visibility == Visibility.Visible, page);
         }
 
         window.Close();
@@ -75,7 +71,7 @@ public sealed partial class UxPolishContractTests
     private static readonly string[] CardNotes =
     [
         "Settings.App.Note", "Settings.Shortcuts.Note",
-        "Settings.Gallery.Hint", "Settings.Accent.Note", "Settings.Shape.Note", "Settings.Background.Note",
+        "Settings.Gallery.Hint", "Settings.Accent.Note", "Settings.Shape.Note",
         "Settings.Overlay.Note", "Settings.Tracker.Note", "Settings.Overlay.BattlegroundsNote", "Overlay.Move.Settings", "Settings.Leaderboard.Caption",
         "Settings.Counters.Note", "Settings.Mulligan.Note",
         "Stream.Mode.Note", "Twitch.Note", "Stream.Windows.Note",

@@ -32,7 +32,7 @@ public sealed partial class MainViewModel
     private RelayCommand? _toggleAllArenaRuns;
 
     /// <summary>The page's stage: the best run of the chosen Arena and period.</summary>
-    public StageViewModel ArenaBoard => _arenaBoard ??= new StageViewModel(this, PageHeroes.Innkeeper);
+    public StageViewModel ArenaBoard => _arenaBoard ??= new StageViewModel(this, StageHosts.Innkeeper);
 
     public ArenaOverview ArenaOverview { get => _arenaOverview; private set => Set(ref _arenaOverview, value); }
 

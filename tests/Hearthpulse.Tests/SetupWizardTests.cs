@@ -199,17 +199,4 @@ public sealed class SetupWizardTests : IDisposable
         Assert.True(vm.SetupCanFixLogs);
         Assert.False(vm.SetupSteps[0].Done);
     }
-
-    [Fact]
-    public void The_background_characters_switch_turns_the_page_hero_off()
-    {
-        var settings = new AppSettings { MigrationOffered = true };
-        var vm = Vm(settings);
-        Assert.NotNull(vm.PageHero);
-
-        vm.SetupPageHeroes = false;
-
-        Assert.False(settings.PageHeroes);
-        Assert.Null(vm.PageHero);
-    }
 }

@@ -31,31 +31,6 @@ public sealed partial class MainViewModel
         Busy = text?.Invoke() ?? string.Empty;
     }
 
-    /// <summary>
-    /// Whether the shown page's first block is a hero banner (PageBanner): Settings alone, every other page opens with its
-    /// stage or its filters. The busy line there is the banner's own muted line under the subtitle.
-    /// </summary>
-    private bool PageHasBanner => _shownPage == "Settings";
-
-    /// <summary>
-    /// The busy line in the top bar, over the page: only on a page without a hero banner. A banner carries it as its own
-    /// muted line (<see cref="BannerBusy"/>), so it does not float detached above the banner's art.
-    /// </summary>
-    public bool BusyInTopBar => Busy.Length > 0 && !PageHasBanner;
-
-    /// <summary>Whether the shown page's banner carries the busy line under its subtitle; the top bar's is hidden then.</summary>
-    public bool BusyInBanner => Busy.Length > 0 && PageHasBanner;
-
-    /// <summary>The busy text the banners show under their subtitle (PageBanner.Busy, set on the window's content grid); empty for none.</summary>
-    public string BannerBusy => BusyInBanner ? Busy : string.Empty;
-
-    private void RaiseBusyPlace()
-    {
-        Raise(nameof(BusyInTopBar));
-        Raise(nameof(BusyInBanner));
-        Raise(nameof(BannerBusy));
-    }
-
     private void ReshowBusy()
     {
         if (_busyText is not null)

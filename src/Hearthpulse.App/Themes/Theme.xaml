@@ -118,7 +118,7 @@
     <SolidColorBrush x:Key="WindowFill" Color="#140D08" />
     <SolidColorBrush x:Key="ContentEdge" Color="#3D2A19" />
     <!-- Plates are lit on top: a lighter band fades into the body -->
-    <!-- Opaque: no hero lies under the cards any more (it lives in the PageBanner), a see-through card only blurred the motif -->
+    <!-- Opaque: a see-through card only blurred the motif -->
     <SolidColorBrush x:Key="CardFill" Color="#21160E" />
     <!-- Home's stage behind the last game's board: lit in the middle, Surface at the edges, no frame -->
     <RadialGradientBrush x:Key="StageFill" Center="0.5,0.46" GradientOrigin="0.5,0.46" RadiusX="0.58" RadiusY="0.72">
@@ -252,18 +252,6 @@
         </DrawingBrush.Drawing>
     </DrawingBrush>
 
-    <!-- ===== Page banner (PageBanner, TASK-2026-12-05-main-window-banner): the page's hero lives in one card at the top of the page ===== -->
-    <!-- The hero's art fades in from the left edge of its box (an opacity mask: only the alpha counts) -->
-    <LinearGradientBrush x:Key="BannerArtFade" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#00000000" Offset="0" />
-        <GradientStop Color="#80000000" Offset="0.25" />
-        <GradientStop Color="#FF000000" Offset="0.5" />
-    </LinearGradientBrush>
-    <!-- The banner's lower half sinks into the page colour (BgColor): the KPI tiles that overlap it stand on this -->
-    <LinearGradientBrush x:Key="BannerShade" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#00140D08" Offset="0.45" />
-        <GradientStop Color="#D9140D08" Offset="1" />
-    </LinearGradientBrush>
     <!-- A hero's art dissolves towards the text on the left (an opacity mask: only the alpha counts; the theme previews in Settings) -->
     <LinearGradientBrush x:Key="PageHeroFade" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#00000000" Offset="0" />
@@ -609,13 +597,6 @@
         <Setter Property="Background" Value="{StaticResource GrooveFill}" />
         <Setter Property="MinHeight" Value="64" />
         <Setter Property="Padding" Value="16,8" />
-    </Style>
-    <!-- A KPI cell (Graphite, the mockup's KPI strip): the card surface with a 1 px line; the templates overlap neighbours by
-         1 (Margin 0,0,-1,-1), so a row of them reads as one strip divided by lines. Label, number and line (StatsTile). -->
-    <Style x:Key="KpiTile" TargetType="Border" BasedOn="{StaticResource Card}">
-        <Setter Property="Background" Value="{StaticResource CardFill}" />
-        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
-        <Setter Property="Padding" Value="16,12" />
     </Style>
     <Style x:Key="OverlayCard" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource OverlayCardFill}" />
@@ -1216,9 +1197,6 @@
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="2" />
     </Style>
-    <!-- Segments and icons in a PageBanner's actions: the same opaque groove, never on the art -->
-    <Style x:Key="BannerSegmentBar" TargetType="Border" BasedOn="{StaticResource SegmentBar}" />
-
     <!-- ===== Switch: a slim pill track (radius half its height: WPF draws a larger one as an oval), a round knob that slides;
          the accent with a light knob when on, dark with a muted knob when off. No tick: the side says it. Graphite (owner,
          round 10; review 11 took the settings pass's look into the theme): one switch everywhere, a 36x20 track with a 1 px

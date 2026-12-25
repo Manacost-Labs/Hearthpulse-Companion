@@ -56,8 +56,8 @@ public sealed class GalleryPanel : Panel
             // A short last row keeps the column width (like the WPF UniformGrid), it does not stretch its tiles
             for (var i = start; i < end; i++)
             {
-                var left = TilesPanel.Edge(i - start, columns, finalSize.Width, scale);
-                var right = TilesPanel.Edge(i - start + 1, columns, finalSize.Width, scale);
+                var left = Edge(i - start, columns, finalSize.Width, scale);
+                var right = Edge(i - start + 1, columns, finalSize.Width, scale);
                 tiles[i].Arrange(new Rect(left, top, right - left, tallest));
             }
 
@@ -66,6 +66,10 @@ public sealed class GalleryPanel : Panel
 
         return finalSize;
     }
+
+    // Tiles end on whole device pixels, each where the next begins: a fractional one (929 / 4) ran past the right edge.
+    private static double Edge(int index, int count, double width, double scale) =>
+        index >= count ? width : Math.Round(index * width / count * scale) / scale;
 
     private List<Control> Shown() => Children.Where(c => c.IsVisible).ToList();
 }

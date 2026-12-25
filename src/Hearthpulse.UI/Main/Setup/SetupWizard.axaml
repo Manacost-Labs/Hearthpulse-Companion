@@ -211,8 +211,6 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             </ScrollViewer>
-                            <CheckBox Grid.Row="3" Classes="switch" Content="{i:Loc Settings.Theme.PageHeroes}" IsChecked="{Binding SetupPageHeroes}"
-                                      ToolTip.Tip="{i:Loc Settings.Theme.PageHeroesTip}" />
                         </Grid>
 
                         <!-- 5. Done: what happens next, the steps as a checklist; a celebration beside -->

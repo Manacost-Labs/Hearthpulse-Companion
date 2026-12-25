@@ -107,8 +107,6 @@ public sealed partial class MainViewModel
         {
             toggle.Refresh();
         }
-
-        RaisePageHero();
     }
 
     private IReadOnlyList<PanelToggle> BuildPanelToggles()

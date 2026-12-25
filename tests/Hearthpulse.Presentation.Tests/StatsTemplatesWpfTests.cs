@@ -10,36 +10,24 @@ using Hearthpulse.Core.Battlegrounds;
 namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
-/// The WPF twins of the headless cases in StatsTemplatesTests (TASK-2026-12-05-main-window-banner, P3), built with the
-/// theme: a KPI tile is the KpiTile plate with no 2-px gold rule under its label, and a place nobody finished on shows
+/// The WPF twins of the headless cases in StatsTemplatesTests, built with the theme: a place nobody finished on shows
 /// an empty lane, its place and a "—" in Muted.
 /// </summary>
 public sealed class StatsTemplatesWpfTests
 {
     [Fact]
-    public void Wpf_kpi_tile_has_no_rule_and_an_empty_place_keeps_its_lane() => WpfThread.RunThemed(() =>
+    public void Wpf_empty_place_keeps_its_lane() => WpfThread.RunThemed(() =>
     {
         var view = new BattlegroundsStatsView();
-        var tiles = new ItemsControl
-        {
-            ItemsSource = new[] { new StatTile("Highest MMR", "1 180", "+214 this period", 1) },
-            ItemTemplate = (DataTemplate)view.FindResource("StatsTile"),
-        };
         var places = new ItemsControl
         {
             ItemsSource = new[] { new BgPlaceRow("1st", "50 %", 1, true, "tip one"), new BgPlaceRow("5th", "0 %", 0, false, "tip five") },
             ItemTemplate = (DataTemplate)view.FindResource("BgPlaceRowTemplate"),
         };
-        var host = new StackPanel { Width = 600, Children = { tiles, places } };
+        var host = new StackPanel { Width = 600, Children = { places } };
         host.Measure(new Size(600, 800));
         host.Arrange(new Rect(0, 0, 600, 800));
         host.UpdateLayout();
-
-        var plate = Descendants<Border>(tiles).First(b => b.DataContext is StatTile);
-        Assert.Same(Application.Current.FindResource("KpiTile"), plate.Style);
-        Assert.DoesNotContain(Descendants<Border>(plate), b => b.Height == 2);
-        // Graphite: a KPI tile is a cell of the flat strip, on the card fill (was the raised Surface2)
-        Assert.Equal(Color(Application.Current.FindResource("CardFill")), Color(plate.Background));
 
         var muted = Color(Application.Current.FindResource("Muted"));
         var rows = Descendants<Grid>(places).Where(g => g.DataContext is BgPlaceRow && VisualTreeHelper.GetParent(g) is ContentPresenter).ToList();

@@ -29,6 +29,10 @@ public sealed partial class DeckPageTests
         Assert.All(ConstructedPage.Suggestions(suggestions, standard), s => Assert.Equal("FT_STANDARD", s.Second.Format));
         Assert.Equal("FT_WILD", Assert.Single(ConstructedPage.Suggestions(suggestions, wild)).Second.Format);
 
+        // The deck on the page's stage: the one played most there, and a deck without a class never.
+        Assert.Equal("Wild DK 1", ConstructedPage.SpotlightDeck(families.Select(f => f.Name == "Wild DK 1" ? f with { Record = new(6, 5, 1) } : f), wild)?.Name);
+        Assert.Null(ConstructedPage.SpotlightDeck(families.Select(f => f with { PlayerClass = "" }), wild));
+
         // My stats count the page's format only.
         Assert.Equal(["s1", "s2"], games.Where(g => StatsFilter.IsConstructed(g, standard)).Select(g => g.Key));
         Assert.Equal(["w1", "w2"], games.Where(g => StatsFilter.IsConstructed(g, wild)).Select(g => g.Key));

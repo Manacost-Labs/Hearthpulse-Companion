@@ -307,23 +307,11 @@
         </Style>
 
         <!-- My Stats (Main/Stats): filters drop under the title, side-by-side cards stack, the hero table loses its charts. -->
-        <Style Selector="TextBlock.statsValue">
-            <Setter Property="FontSize" Value="25" />
-        </Style>
-        <Style Selector="m|MainView.compact TextBlock.statsValue">
-            <Setter Property="FontSize" Value="19" />
-        </Style>
         <Style Selector=":is(Control).statsRight">
             <Setter Property="Grid.Column" Value="2" />
         </Style>
-        <Style Selector="UniformGrid.tiles3">
-            <Setter Property="Columns" Value="3" />
-        </Style>
         <Style Selector=":is(Control).narrow">
             <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="m|MainView.compact UniformGrid.tiles3">
-            <Setter Property="Columns" Value="2" />
         </Style>
         <Style Selector="m|MainView.compact :is(Control).narrow">
             <Setter Property="IsVisible" Value="True" />
@@ -474,12 +462,10 @@
         </Panel>
         <Border Grid.Column="1" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1,0,0,0" CornerRadius="{StaticResource RadiusLarge}"
                 Margin="-1,0,0,0" ClipToBounds="True">
-            <!-- The page's hero (MainViewModel.PageHero) and its strength reach every page's PageBanner from here: each
-                 banner finds this grid when attached and follows it (not inherited: AC13). Same as the WPF MainWindow. -->
-            <Grid Name="ContentArea" i:Tight.Below="480" RowDefinitions="52,*" c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}" c:PageBanner.Busy="{Binding BannerBusy}">
-                <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
+            <Grid Name="ContentArea" i:Tight.Below="480" RowDefinitions="52,*">
+                <!-- Top bar: what runs in the background on the left (only while something does), the update and the site link on the right -->
                 <Grid Name="TopBar" ZIndex="1" ColumnDefinitions="*,Auto" i:Tight.Below="900" Classes.updating="{Binding UpdateBannerShown}">
-                    <DockPanel Name="BusyLine" Margin="16,0,8,0" ClipToBounds="True" VerticalAlignment="Center" IsVisible="{Binding BusyInTopBar}">
+                    <DockPanel Name="BusyLine" Margin="16,0,8,0" ClipToBounds="True" VerticalAlignment="Center" IsVisible="{Binding Busy, Converter={StaticResource Truthy}}">
                         <ToolTip.Tip>
                             <StackPanel MaxWidth="420">
                                 <TextBlock Text="{Binding Busy}" TextWrapping="Wrap" />
@@ -592,7 +578,7 @@
                         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
                     </ScrollViewer.Styles>
                     <StackPanel>
-                    <c:PageBanner Title="{i:Loc Settings.Title}" Subtitle="{i:Loc Banner.Settings.Subtitle}" Margin="0,0,0,24" />
+                    <TextBlock Name="SettingsTitle" Text="{i:Loc Settings.Title}" Classes="display" AutomationProperties.HeadingLevel="1" Margin="0,0,0,24" />
 
                     <!-- The sections' list left of the open one, kept in view while it scrolls; on a narrow page
                          (MainView.Settings.cs) the list becomes tiles over it -->

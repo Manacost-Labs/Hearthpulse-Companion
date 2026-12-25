@@ -237,7 +237,7 @@ public sealed class MatchHeaderToolsTests : IDisposable
     }
 
     [Fact]
-    public async Task An_unknown_local_hero_never_borrows_the_last_games_banner()
+    public async Task An_unknown_local_hero_stays_unknown()
     {
         var main = Main();
         main.PageShown("History");
@@ -247,7 +247,6 @@ public sealed class MatchHeaderToolsTests : IDisposable
         };
         main.History.Add(game);
         Assert.True(await main.OpenMatchPageAsync(game.Key));
-        Assert.Equal("HERO_03cd", main.PageHero);
         Assert.Empty(main.MatchPage.Header!.Local.HeroCardId);
     }
 

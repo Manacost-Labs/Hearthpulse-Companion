@@ -91,19 +91,8 @@ public static partial class CardArt
     public static readonly AttachedProperty<string?> SplashProperty =
         AvaloniaProperty.RegisterAttached<Control, string?>("Splash", typeof(CardArt));
 
-    /// <summary>
-    /// A border's background in the hero's colours: a small patch of its splash art magnified across the border, which
-    /// smooths into a soft wash (the page backdrop's coloured light; no blur effect).
-    /// </summary>
-    public static readonly AttachedProperty<string?> GlowProperty =
-        AvaloniaProperty.RegisterAttached<Control, string?>("Glow", typeof(CardArt));
-
-    /// <summary>The patch of the art the glow magnifies: round the middle, where a hero's face and colours sit.</summary>
-    private static readonly RelativeRect GlowPatch = new(0.36, 0.22, 0.12, 0.12, RelativeUnit.Relative);
-
     static CardArt()
     {
-        GlowProperty.Changed.AddClassHandler<Control>((c, e) => ApplyGlowAsync(c, e.NewValue as string).Forget("Card art glow"));
         TileProperty.Changed.AddClassHandler<Control>((c, e) => Apply(c, ArtKind.Tile, e.NewValue as string));
         PortraitProperty.Changed.AddClassHandler<Control>((c, e) => Apply(c, ArtKind.Portrait, e.NewValue as string));
         BattlegroundsCardProperty.Changed.AddClassHandler<Control>((c, e) => Apply(c, ArtKind.BattlegroundsCard, e.NewValue as string));
@@ -122,8 +111,6 @@ public static partial class CardArt
     public static void SetCard(Control c, string? value) => c.SetValue(CardProperty, value);
     public static string? GetBattlegroundsZoom(Control c) => c.GetValue(BattlegroundsZoomProperty);
     public static void SetBattlegroundsZoom(Control c, string? value) => c.SetValue(BattlegroundsZoomProperty, value);
-    public static string? GetGlow(Control c) => c.GetValue(GlowProperty);
-    public static void SetGlow(Control c, string? value) => c.SetValue(GlowProperty, value);
     public static string? GetSplash(Control c) => c.GetValue(SplashProperty);
     public static void SetSplash(Control c, string? value) => c.SetValue(SplashProperty, value);
 
@@ -187,43 +174,6 @@ public static partial class CardArt
                 }
             }
         });
-    }
-
-    private static async Task ApplyGlowAsync(Control target, string? cardId)
-    {
-        if (target is not Border border)
-        {
-            return;
-        }
-
-        // No card, or the cache holds its art: the wash is drawn at once, on this thread, as any cached art.
-        Bitmap? cached = null;
-        if (string.IsNullOrEmpty(cardId) || Memory.TryGetValue(Key(ArtKind.Splash, cardId), out cached))
-        {
-            DrawGlow(border, cardId, cached);
-            return;
-        }
-
-        var image = await GetAsync(ArtKind.Splash, cardId);
-        await Dispatcher.UIThread.InvokeAsync(() =>
-        {
-            if (DrawGlow(border, cardId, image))
-            {
-                FadeIn(border);
-            }
-        });
-    }
-
-    /// <summary>The wash of <paramref name="image"/> on the border, if it still asks for that card; true when drawn.</summary>
-    private static bool DrawGlow(Border border, string? cardId, Bitmap? image)
-    {
-        if (!Equals(border.GetValue(GlowProperty), cardId))
-        {
-            return false;
-        }
-
-        border.Background = image is null ? null : new ImageBrush(image) { SourceRect = GlowPatch, Stretch = Stretch.Fill };
-        return image is not null;
     }
 
     /// <summary>

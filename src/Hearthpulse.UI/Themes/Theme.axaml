@@ -227,7 +227,7 @@
             <SolidColorBrush x:Key="StatText" Color="#F4E7C9" />
             <SolidColorBrush x:Key="WindowFill" Color="#140D08" />
             <SolidColorBrush x:Key="ContentEdge" Color="#3D2A19" />
-            <!-- Opaque: no hero lies under the cards any more (it lives in the PageBanner), a see-through card only blurred the motif -->
+            <!-- Opaque: a see-through card only blurred the motif -->
             <SolidColorBrush x:Key="CardFill" Color="#21160E" />
             <!-- Home's stage behind the last game's board: lit in the middle, Surface at the edges, no frame -->
             <RadialGradientBrush x:Key="StageFill" Center="50%,46%" GradientOrigin="50%,46%" RadiusX="58%" RadiusY="72%">
@@ -351,19 +351,7 @@
                 </DrawingBrush.Drawing>
             </DrawingBrush>
 
-            <!-- ===== Page banner (PageBanner, TASK-2026-12-05-main-window-banner): the page's hero lives in one card at the top of the page ===== -->
-            <!-- The hero's art fades in from the left edge of its box (an opacity mask: only the alpha counts) -->
-            <LinearGradientBrush x:Key="BannerArtFade" StartPoint="0%,0%" EndPoint="100%,0%">
-                <GradientStop Color="#00000000" Offset="0" />
-                <GradientStop Color="#80000000" Offset="0.25" />
-                <GradientStop Color="#FF000000" Offset="0.5" />
-            </LinearGradientBrush>
-            <!-- The banner's lower half sinks into the page colour (BgColor): the KPI tiles that overlap it stand on this -->
-            <LinearGradientBrush x:Key="BannerShade" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#00140D08" Offset="0.45" />
-                <GradientStop Color="#D9140D08" Offset="1" />
-            </LinearGradientBrush>
-            <!-- A hero's art dissolves towards the text on the left (an opacity mask: only the alpha counts; the theme previews in Settings) -->
+            <!-- A hero's art dissolves towards the text on the left (an opacity mask; the theme previews in Settings) -->
             <LinearGradientBrush x:Key="PageHeroFade" StartPoint="0%,0%" EndPoint="100%,0%">
                 <GradientStop Color="#00000000" Offset="0" />
                 <GradientStop Color="#B3000000" Offset="0.3" />
@@ -504,131 +492,6 @@
             <FontFamily x:Key="UiFont">avares://Hearthpulse.UI/Assets/Fonts#Manrope</FontFamily>
             <FontFamily x:Key="DisplayFont">avares://Hearthpulse.UI/Assets/Fonts#Rubik</FontFamily>
             <FontFamily x:Key="IconFont">avares://Hearthpulse.UI/Assets/Fonts#Material Design Icons</FontFamily>
-
-            <!-- ===== Page banner (PageBanner, docs/design-identity.md): the first block of every main-window page. The title,
-                 subtitle and actions on the left and top right; the page's hero in a box on the right (52 %, at most 640) that
-                 fades in from the left; the page colour rising from the bottom, where the KPI tiles overlap the banner
-                 (Border.bannerOverlap). The control keeps the text column clear of the box, so the text reads in every theme.
-                 Narrower than 640 it is :tight. Same parts in the WPF Main/MainLook.xaml. ===== -->
-            <ControlTheme x:Key="{x:Type c:PageBanner}" TargetType="c:PageBanner">
-                <Setter Property="Background" Value="{StaticResource CardFill}" />
-                <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
-                <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
-                <Setter Property="Padding" Value="{StaticResource CardPadding}" />
-                <Setter Property="MinHeight" Value="136" />
-                <Setter Property="Focusable" Value="False" />
-                <Setter Property="Template">
-                    <ControlTemplate>
-                        <!-- Rounded like the plate: the art is clipped to its corners -->
-                        <Border Name="PART_Plate" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" ClipToBounds="True">
-                            <Panel>
-                                <Panel Name="PART_Layers" IsHitTestVisible="False">
-                                    <Grid Name="PART_Art">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="48*" />
-                                            <ColumnDefinition Width="52*" MaxWidth="640" />
-                                        </Grid.ColumnDefinitions>
-                                        <Panel Name="PART_ArtBox" Grid.Column="1" ClipToBounds="True" Opacity="0.9" OpacityMask="{StaticResource BannerArtFade}">
-                                            <Panel Opacity="{Binding $parent[c:PageBanner].(c:PageBanner.HeroStrength)}">
-                                                <!-- The hero's own colours where its art fades, under the art (CardArt.Glow) -->
-                                                <Panel Opacity="0.5">
-                                                    <Border Name="PART_GlowA" />
-                                                    <Border Name="PART_GlowB" />
-                                                </Panel>
-                                                <!-- A canvas: the art squares, taller than the banner, never make it taller -->
-                                                <Canvas>
-                                                    <Border Name="PART_ArtA" Canvas.Right="0" RenderOptions.BitmapInterpolationMode="HighQuality" />
-                                                    <Border Name="PART_ArtB" Canvas.Right="0" RenderOptions.BitmapInterpolationMode="HighQuality" />
-                                                </Canvas>
-                                            </Panel>
-                                        </Panel>
-                                    </Grid>
-                                    <Border Background="{StaticResource BannerShade}" />
-                                </Panel>
-                                <!-- Graphite: the KPI strip sits under the banner, not over it, so no floor is kept for it -->
-                                <Grid Margin="{TemplateBinding Padding}">
-                                    <!-- The actions keep their whole width (Auto); the text column gives way to them (PageBanner.Fit) -->
-                                    <Grid Name="PART_Body" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                                        <StackPanel Name="PART_Text" HorizontalAlignment="Left">
-                                            <DockPanel>
-                                                <TextBlock Name="PART_Glyph" Classes="icon" Text="{TemplateBinding Glyph}" FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource Accent}"
-                                                           Margin="0,0,12,0" VerticalAlignment="Top" IsVisible="{TemplateBinding Glyph, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                                <!-- The banner itself is the level 1 heading (its automation peer): the drawn title stays out of the tree -->
-                                                <TextBlock Name="PART_Title" Text="{TemplateBinding Title}" TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw" />
-                                            </DockPanel>
-                                            <TextBlock Name="PART_Subtitle" TextWrapping="Wrap" Margin="0,4,0,0" />
-                                            <ContentPresenter Name="PART_SubtitleContent" Margin="0,4,0,0" />
-                                            <!-- What runs in the background ("Loading card data…", MainViewModel.BannerBusy shared from the
-                                                 view's grid): a small muted line under the subtitle, not floating in the top bar over the art.
-                                                 The tip carries a long message whole. Hidden while nothing runs. -->
-                                            <!-- Its data is the banner itself: the tip, built apart from the tree, reads the line from it -->
-                                            <DockPanel Name="PART_Busy" Margin="0,8,0,0" Background="Transparent" AutomationProperties.LiveSetting="Polite"
-                                                       DataContext="{Binding $parent[c:PageBanner]}" x:DataType="c:PageBanner"
-                                                       IsVisible="{Binding (c:PageBanner.Busy), Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                                <ToolTip.Tip>
-                                                    <StackPanel MaxWidth="420">
-                                                        <TextBlock Text="{Binding (c:PageBanner.Busy)}" TextWrapping="Wrap" />
-                                                        <TextBlock Text="{i:Loc Main.Busy.Tip}" Classes="caption" Margin="0,4,0,0" />
-                                                    </StackPanel>
-                                                </ToolTip.Tip>
-                                                <TextBlock Text="&#xF04E6;" Classes="icon" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Accent2}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                                <TextBlock Text="{Binding (c:PageBanner.Busy)}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                            </DockPanel>
-                                            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Margin="0,12,0,0"
-                                                              IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        </StackPanel>
-                                        <ContentPresenter Name="PART_Actions" Content="{TemplateBinding Actions}" VerticalAlignment="Top"
-                                                          IsVisible="{TemplateBinding Actions, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    </Grid>
-                                </Grid>
-                            </Panel>
-                        </Border>
-                    </ControlTemplate>
-                </Setter>
-                <!-- The type and the actions' place are set here, not on the parts: a value on a part, or a global class such as
-                     TextBlock.display, would outrank the :tight styles below -->
-                <Style Selector="^ /template/ TextBlock#PART_Title">
-                    <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
-                    <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
-                    <Setter Property="FontWeight" Value="SemiBold" />
-                    <Setter Property="Foreground" Value="{StaticResource Text}" />
-                </Style>
-                <Style Selector="^ /template/ TextBlock#PART_Subtitle">
-                    <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />
-                    <Setter Property="Foreground" Value="{StaticResource Muted}" />
-                </Style>
-                <Style Selector="^ /template/ ContentPresenter#PART_Actions">
-                    <Setter Property="Grid.Column" Value="1" />
-                    <Setter Property="HorizontalAlignment" Value="Right" />
-                    <Setter Property="Margin" Value="8,4,0,0" />
-                </Style>
-                <!-- Low: no tiles overlap it, no floor kept for them -->
-                <Style Selector="^:low">
-                    <Setter Property="MinHeight" Value="0" />
-                </Style>
-                <Style Selector="^:low /template/ Grid#PART_Body">
-                    <Setter Property="Margin" Value="0" />
-                </Style>
-                <!-- Narrow (own width under 640): a smaller title, padding and line -->
-                <Style Selector="^:tight">
-                    <Setter Property="Padding" Value="{StaticResource Space16}" />
-                </Style>
-                <Style Selector="^:tight /template/ TextBlock#PART_Title">
-                    <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
-                </Style>
-                <Style Selector="^:tight /template/ TextBlock#PART_Subtitle">
-                    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
-                </Style>
-                <!-- Narrow, or actions too wide to sit beside the text: the actions under the subtitle -->
-                <Style Selector="^:below /template/ ContentPresenter#PART_Actions">
-                    <Setter Property="Grid.Row" Value="1" />
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="HorizontalAlignment" Value="Left" />
-                    <Setter Property="Margin" Value="0,12,0,0" />
-                </Style>
-            </ControlTheme>
         </ResourceDictionary>
     </Styles.Resources>
 
@@ -749,21 +612,6 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="Padding" Value="2" />
-    </Style>
-    <!-- The row of KPI tiles under a PageBanner (Graphite, the mockup's KPI strip): flush under the banner, sharing its
-         bottom line, the banner's full width, no shadow -->
-    <Style Selector="Border.bannerOverlap">
-        <Setter Property="Margin" Value="0,-1,0,0" />
-        <Setter Property="ZIndex" Value="1" />
-    </Style>
-    <!-- A KPI cell (Graphite): the card surface with a 1 px line; the templates overlap neighbours by 1 (Margin 0,0,-1,-1), so
-         a row of them reads as one strip divided by lines. Label, number and line (the StatsTile template). -->
-    <Style Selector="Border.kpiTile">
-        <Setter Property="Background" Value="{StaticResource CardFill}" />
-        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
-        <Setter Property="Padding" Value="16,12" />
     </Style>
 
     <!-- ===== Buttons: framed rectangles, gold for the primary action. States fade in (0.12 s) and a press
@@ -1472,12 +1320,6 @@
     <Style Selector=".rounded TextBox">
         <Setter Property="CornerRadius" Value="8" />
     </Style>
-    <Style Selector=".rounded c|PageBanner">
-        <Setter Property="CornerRadius" Value="12" />
-    </Style>
-    <Style Selector=".rounded Border.kpiTile">
-        <Setter Property="CornerRadius" Value="12" />
-    </Style>
     <Style Selector=".rounded Border.segmentBar">
         <Setter Property="CornerRadius" Value="8" />
     </Style>
@@ -1485,9 +1327,6 @@
         <Setter Property="CornerRadius" Value="5" />
     </Style>
     <Style Selector=".dense Border.card">
-        <Setter Property="Padding" Value="{StaticResource Space12}" />
-    </Style>
-    <Style Selector=".dense c|PageBanner">
         <Setter Property="Padding" Value="{StaticResource Space12}" />
     </Style>
 </Styles>

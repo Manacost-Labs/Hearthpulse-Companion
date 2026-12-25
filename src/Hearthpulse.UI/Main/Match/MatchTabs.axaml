@@ -85,13 +85,13 @@
                 <ItemsControl.ItemTemplate>
                     <!-- As HomeFigureTemplate: the number and two short lines of what it counts -->
                     <DataTemplate x:DataType="r:AnalysisTile">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,40,8">
-                            <TextBlock Text="{Binding Value}" Classes="stat" VerticalAlignment="Center" />
+                        <DockPanel Margin="0,0,40,8">
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Value}" Classes="stat" VerticalAlignment="Center" />
                             <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Label}" Classes="caption" />
-                                <TextBlock Text="{Binding Detail}" Classes="caption" IsVisible="{Binding Detail, Converter={StaticResource Truthy}}" />
+                                <TextBlock Text="{Binding Label}" Classes="caption" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Detail, Converter={StaticResource Truthy}}" />
                             </StackPanel>
-                        </StackPanel>
+                        </DockPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -270,18 +270,18 @@
                             <TextBlock Text="{Binding TodayNote}" Foreground="{Binding TodayKey, Converter={StaticResource KeyBrush}}" Cursor="Help"
                                        ToolTip.Tip="{Binding TodayTip}" IsVisible="{Binding TodayNote, Converter={StaticResource Truthy}}" />
                         </WrapPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <WrapPanel Margin="0,8,0,-8">
                             <!-- The Replay tab at the start of this combat; off, with the reason, without its steps -->
-                            <Button Classes="ghost" Command="{Binding ShowInReplay}" Content="{i:Loc Match.Fight.ShowInReplay}" Padding="10,5" Margin="0,0,8,0"
+                            <Button Classes="ghost" Command="{Binding ShowInReplay}" Content="{i:Loc Match.Fight.ShowInReplay}" Padding="10,5" Margin="0,0,8,8"
                                     AutomationProperties.Name="{Binding CombatLinkName}"
                                     IsEnabled="{Binding CanShowInReplay}" ToolTip.Tip="{Binding ShowInReplayTip}" ToolTip.ShowOnDisabled="True" />
-                            <Button Classes="ghost" Command="{Binding Recompute}" Content="{Binding RecomputeLabel}" Padding="10,5"
+                            <Button Classes="ghost" Command="{Binding Recompute}" Content="{Binding RecomputeLabel}" Padding="10,5" Margin="0,0,8,8"
                                     ToolTip.Tip="{i:Loc Match.Fight.RecomputeTip}" />
-                            <Button Classes="ghost" Command="{Binding ToggleSteps}" Content="{Binding StepsLabel}" Padding="10,5" Margin="8,0,0,0"
+                            <Button Classes="ghost" Command="{Binding ToggleSteps}" Content="{Binding StepsLabel}" Padding="10,5" Margin="0,0,8,8"
                                     ToolTip.Tip="{i:Loc Match.Fight.StepsTip}" IsVisible="{Binding CanReplay}" />
-                            <TextBlock Text="{Binding NoReplayNote}" Classes="caption" Margin="12,0,0,0" VerticalAlignment="Center"
+                            <TextBlock Text="{Binding NoReplayNote}" Classes="caption" TextWrapping="Wrap" Margin="4,0,0,8" VerticalAlignment="Center"
                                        IsVisible="{Binding NoReplayNote, Converter={StaticResource Truthy}}" />
-                        </StackPanel>
+                        </WrapPanel>
                         <StackPanel Name="FightSteps" Margin="0,12,0,0" IsVisible="{Binding StepsShown}">
                             <TextBlock Text="{Binding StepsSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
                             <TextBlock Text="{i:Loc Match.Fight.StepsNote}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,8" />

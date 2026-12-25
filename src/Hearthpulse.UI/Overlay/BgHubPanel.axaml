@@ -14,6 +14,8 @@
                 <ResourceInclude Source="avares://Hearthpulse.UI/Overlay/OverlayPanels.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <i:CardCrop x:Key="CardCrop" />
+
             <!-- A tavern tier: a toggle whose state is the view model's (ChoiceToggle). Its shield, on an accent plate while
                  listed (any number are); a thin frame round the player's own tier; a tier the lobby does not reach (7) faint,
                  its minions browsable -->
@@ -22,14 +24,14 @@
                                 Command="{Binding $parent[UserControl].((o:OverlayViewModel)DataContext).ShowHubTier}" CommandParameter="{Binding Tier}"
                                 HorizontalAlignment="Stretch" Focusable="False" Cursor="Hand" AutomationProperties.Name="{Binding Name}"
                                 ToolTip.Tip="{Binding Tip}" ToolTip.ServiceEnabled="{Binding Tip, Converter={StaticResource Truthy}}">
-                    <Border Name="Plate" Height="42" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1">
+                    <Border Name="Plate" Height="38" Margin="1,0" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1">
                         <o:BgIcon Name="Shield" Tier="{Binding Tier}" Size="{Binding $parent[UserControl].((o:OverlayViewModel)DataContext).LibraryShield}"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </o:ChoiceToggle>
             </DataTemplate>
 
-            <!-- A minion or tavern spell as its whole card, without the picture's empty margins (225 x 315 of 256 x 388); larger beside
+            <!-- A minion or tavern spell as its whole card, without the picture's empty margins (LibraryLayout.CardMargin); larger beside
                  the panel under the mouse. Until the picture is there, and for good without one, its name and tier. The pin shows
                  under the mouse and stays on a pinned card -->
             <DataTemplate x:Key="HubCardTemplate" x:DataType="o:BrowserCard">
@@ -45,7 +47,7 @@
                         </Border>
                         <Viewbox Stretch="Uniform">
                             <Panel Width="225" Height="315" ClipToBounds="True">
-                                <Image Name="Art" Width="256" Height="388" Margin="-10,-32,-21,-41" i:CardArt.BattlegroundsCard="{Binding CardId}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                <Image Name="Art" Stretch="Fill" Margin="{Binding $self.Source, Converter={StaticResource CardCrop}}" i:CardArt.BattlegroundsCard="{Binding CardId}" RenderOptions.BitmapInterpolationMode="HighQuality" />
                             </Panel>
                         </Viewbox>
                     </Panel>

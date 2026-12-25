@@ -53,10 +53,17 @@ public static class LibraryLayout
             : (Narrow, Math.Max(PanelLayout.FitFloor, (EndTurnTop * unit) - HubTop - UnderButtons), true);
     }
 
+    /// <summary>
+    /// How far a card's picture reaches past the 225 x 315 of the card itself: the two sources leave different margins,
+    /// HearthstoneJSON's renders (256 x 388) wide ones, the site's (256 x 352) narrow ones.
+    /// </summary>
+    public static (double Left, double Top, double Right, double Bottom) CardMargin(double pixelWidth, double pixelHeight) =>
+        pixelHeight > pixelWidth * 1.45 ? (10, 32, 21, 41) : (5.5, 4.6, 4.6, 3.7);
+
     /// <summary>The padding round the Library's content: less in a narrow panel.</summary>
     public static double Padding(double width) => width < Wide ? 8 : 12;
 
     /// <summary>A tier shield in a row of <paramref name="tiers"/> across the panel, with room for the chosen one's plate.</summary>
     public static double Shield(double width, int tiers) =>
-        Math.Clamp(Math.Floor((width - (2 * Padding(width))) / Math.Max(1, tiers) * 0.76), 14, 28);
+        Math.Clamp(Math.Floor((width - (2 * Padding(width))) / Math.Max(1, tiers) * 0.8), 14, 28);
 }

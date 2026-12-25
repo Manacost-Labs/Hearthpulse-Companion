@@ -308,8 +308,8 @@
                 <o:ArenaPicksPanel />
             </o:MovablePanel>
 
-            <!-- ============ Battlegrounds: session at the hero pick (top-right, under the tab strip's spot and the deck's) ============ -->
-            <o:MovablePanel Id="session" Title="{i:Loc Overlay.Session.Title}" Shown="{Binding ShowSession}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,124,12,0">
+            <!-- ============ Battlegrounds: session at the hero pick (the rating as a token at the top right) ============ -->
+            <o:MovablePanel Id="session" Title="{i:Loc Overlay.Session.Title}" Shown="{Binding ShowSession}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,30,12,0" PlaceholderMargin="0,94,0,0">
                 <o:SessionPanel />
             </o:MovablePanel>
 

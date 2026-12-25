@@ -69,7 +69,6 @@ public sealed class BgPoolPanelTests : IDisposable
         Assert.Equal(["Demons", "Beasts", "All tribes", "Neutral"], groups.Select(g => (string)g.Title));
         Assert.Equal([true, true, true, false], groups.Select(g => (bool)g.HasTribe));
         Assert.Equal(["BG_DEMON_0", "BG_DEMON_3"], Ids((object)groups[0]));
-        // One tier: the rows carry no shield of their own.
         // No minion of a tribe outside the lobby.
         Assert.DoesNotContain(groups, g => (string)g.Tribe == "MURLOC");
 

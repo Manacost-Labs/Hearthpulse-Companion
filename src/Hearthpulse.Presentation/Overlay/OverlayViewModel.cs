@@ -392,6 +392,7 @@ public sealed partial class OverlayViewModel : Observable
         // rating blocks do (P5).
         var notRead = !GameMemorySupported || !settings.ReadGameMemory;
         SessionOffReason = notRead && !_sessionRated ? Loc.T(GameMemorySupported ? "Overlay.Session.ReadingOff" : "Overlay.Session.Unsupported") : string.Empty;
+        SessionTip = SessionOffReason.Length > 0 ? SessionOffReason : $"{Loc.T("Overlay.Session.Mmr")} {SessionRating}";
         ShowSession = bg is { IsHeroSelection: true } && settings.ShowSessionPanel && (_sessionRated || notRead);
 
         UpdateBgBadges(overlayBg, settings);

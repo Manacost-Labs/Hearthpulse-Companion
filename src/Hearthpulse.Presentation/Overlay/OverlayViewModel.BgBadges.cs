@@ -147,11 +147,11 @@ public sealed partial class OverlayViewModel
 
     private void ShowOrHideBgBadges() => ShowBgBadges = _bgBadgesPlaced && !_leaderboardHovered;
 
-    /// <summary>The most a badge is wide, in overlay units: the tier shield (26), a gap (4) and the tribe medallion (28).</summary>
+    /// <summary>The most a badge is wide, in overlay units: the tier shield (30), a gap (4) and the tribe medallion (28).</summary>
     public const double BgBadgeLabelWidth = 64;
 
-    /// <summary>The most a badge is high, in overlay units: the tier shield (31); never more than its tile's strip.</summary>
-    public const double BgBadgeLabelHeight = 32;
+    /// <summary>The most a badge is high, in overlay units: the tier shield (33); never more than its tile's strip.</summary>
+    public const double BgBadgeLabelHeight = 34;
 
     /// <summary>The room kept between a label and a trinket badge, in overlay units.</summary>
     public const double BgBadgeClearance = 6;

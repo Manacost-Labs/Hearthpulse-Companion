@@ -101,7 +101,7 @@ public sealed partial class AppSettings
 
     private void Migrate()
     {
-        // One switch used to turn every pick hint on or off: off stays off, on becomes the "stats only" default.
+        // One switch used to turn every pick hint on or off: off stays off, on becomes "stats only".
         if (ShowHeroPick is { } showPicks)
         {
             if (!showPicks)

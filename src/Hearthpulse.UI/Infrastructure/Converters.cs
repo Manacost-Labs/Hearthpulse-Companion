@@ -2,7 +2,9 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Hearthpulse.UI.Main.Match;
+using Hearthpulse.UI.Overlay;
 
 namespace Hearthpulse.UI.Infrastructure;
 
@@ -124,6 +126,23 @@ public sealed class LeftMargin : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         new Thickness(value is IConvertible c ? c.ToDouble(CultureInfo.InvariantCulture) : 0, 0, 0, 0);
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>A card picture to the margins that leave its card alone in a 225 x 315 box (<see cref="LibraryLayout.CardMargin"/>).</summary>
+public sealed class CardCrop : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not Bitmap { PixelSize.Width: > 0 } picture)
+        {
+            return default(Thickness);
+        }
+
+        var (left, top, right, bottom) = LibraryLayout.CardMargin(picture.PixelSize.Width, picture.PixelSize.Height);
+        return new Thickness(-left, -top, -right, -bottom);
+    }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }

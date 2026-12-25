@@ -187,12 +187,15 @@ public sealed partial class AppSettings
 
     public bool ShowOpponentBoards { get; set; } = true;
 
-    /// <summary>How pick suggestions are shown. Settings files written before it held <see cref="ShowHeroPick"/> instead.</summary>
-    public PickHints PickHints { get; set; } = PickHints.StatsOnly;
+    /// <summary>
+    /// How pick suggestions are shown: a new install marks the best option (owner, 2026-12-25). A settings file without
+    /// it is from before (<see cref="ShowHeroPick"/>) and keeps what it showed, <see cref="PickHints.StatsOnly"/>.
+    /// </summary>
+    public PickHints PickHints { get; set; } = PickHints.Highlight;
 
     /// <summary>
     /// Legacy on/off switch for every pick hint, only read from older settings files: <see cref="Migrate"/> turns false
-    /// into <see cref="PickHints.Off"/> (true becomes the default) and clears it, so it is never written again.
+    /// into <see cref="PickHints.Off"/> (true becomes <see cref="PickHints.StatsOnly"/>) and clears it, so it is never written again.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ShowHeroPick { get; set; }
@@ -544,6 +547,11 @@ public sealed partial class AppSettings
     public static AppSettings FromJson(string json)
     {
         var settings = AppSettingsJsonContext.Read(json) ?? new AppSettings();
+        if (!json.Contains($"\"{nameof(PickHints)}\"", StringComparison.Ordinal))
+        {
+            settings.PickHints = PickHints.StatsOnly;
+        }
+
         settings.Normalize();
         settings.Migrate();
         return settings;

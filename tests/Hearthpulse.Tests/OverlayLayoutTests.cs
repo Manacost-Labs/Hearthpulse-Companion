@@ -109,7 +109,7 @@ public sealed class OverlayLayoutTests
                 var height = SurfaceHeight / scale;
                 var at = $"{file} {screenWidth}x1080 at {scale}";
                 var badges = (X: (width - (height * 4 / 3)) / 2, Y: AppSettings.DefaultLeaderboardTop * height,
-                    W: ((AppSettings.DefaultLeaderboardWidth + 0.012) * height) + OverlayViewModel.BgBadgeLabelWidth, H: AppSettings.DefaultLeaderboardSlotHeight * 8 * height);
+                    W: ((AppSettings.DefaultLeaderboardWidth + LeaderboardGeometry.Gap) * height) + OverlayViewModel.BgBadgeLabelWidth, H: AppSettings.DefaultLeaderboardSlotHeight * 8 * height);
 
                 var row = Box(panels["bg-hub"], ButtonRowWidth, ButtonRowHeight, width, height);
                 Assert.True(row.X >= 0, $"{at}: buttons {row} off the side of {width}");

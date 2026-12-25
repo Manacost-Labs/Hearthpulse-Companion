@@ -13,6 +13,8 @@
                 <ResourceDictionary Source="/Hearthpulse;component/Overlay/OverlayPanels.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <i:CardCrop x:Key="CardCrop" />
+
             <!-- A button of the row: its glyph (Tag) and name on the tokens' dark plate, in the accent while its panel is open -->
             <Style x:Key="HubTab" TargetType="ToggleButton">
                 <Setter Property="Cursor" Value="Hand" />
@@ -71,7 +73,7 @@
                     </o:ChoiceToggle.Style>
                     <o:ChoiceToggle.Template>
                         <ControlTemplate TargetType="o:ChoiceToggle">
-                            <Border x:Name="Plate" Height="42" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+                            <Border x:Name="Plate" Height="38" Margin="1,0" CornerRadius="{StaticResource RadiusMedium}" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
                                 <o:BgIcon x:Name="Shield" Tier="{Binding Tier}" Size="{Binding DataContext.LibraryShield, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -96,7 +98,7 @@
                 </o:ChoiceToggle>
             </DataTemplate>
 
-            <!-- A minion or tavern spell as its whole card, without the picture's empty margins (225 x 315 of 256 x 388); larger beside
+            <!-- A minion or tavern spell as its whole card, without the picture's empty margins (LibraryLayout.CardMargin); larger beside
                  the panel under the mouse. Until the picture is there, and for good without one, its name and tier. The pin shows
                  under the mouse and stays on a pinned card -->
             <DataTemplate x:Key="HubCardTemplate" DataType="{x:Type o:BrowserCard}">
@@ -112,7 +114,7 @@
                         </Border>
                         <Viewbox Stretch="Uniform">
                             <Grid Width="225" Height="315" ClipToBounds="True">
-                                <Image x:Name="Art" Width="256" Height="388" Margin="-10,-32,-21,-41" i:CardArt.BattlegroundsCard="{Binding CardId}" RenderOptions.BitmapScalingMode="HighQuality" />
+                                <Image x:Name="Art" Stretch="Fill" Margin="{Binding Source, RelativeSource={RelativeSource Self}, Converter={StaticResource CardCrop}}" i:CardArt.BattlegroundsCard="{Binding CardId}" RenderOptions.BitmapScalingMode="HighQuality" />
                             </Grid>
                         </Viewbox>
                     </Grid>

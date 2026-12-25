@@ -308,12 +308,14 @@ export function forget(db, iid) {
   const upsert = db.prepare(UPSERT);
   const head = db.prepare('SELECT last_row, built FROM snap WHERE mode = ?');
   const withdrawn = [];
-  for (const index of db.prepare(`SELECT mode, built, body FROM snap WHERE mode LIKE '${IN}%' ORDER BY mode`).all()) {
+  const bodyOf = db.prepare('SELECT body FROM snap WHERE mode = ?');
+  // One index in memory at a time: each holds a key per installation. A list of names, as the loop writes to `snap`.
+  for (const index of db.prepare(`SELECT mode, built FROM snap WHERE mode LIKE '${IN}%' ORDER BY mode`).all()) {
     const view = index.mode.slice(IN.length);
     // An index of another snapshot than the one served (or of none) withdraws nothing: nothing served is made of it.
     if (head.get(rowOf(view))?.built !== index.built) continue;
     let keys = null;
-    try { keys = JSON.parse(index.body); } catch { /* unreadable: below */ }
+    try { keys = JSON.parse(bodyOf.get(index.mode).body); } catch { /* unreadable: below */ }
     const unreadable = !Array.isArray(keys);
     if (unreadable) {
       db.prepare('DELETE FROM snap WHERE mode = ?').run(index.mode);

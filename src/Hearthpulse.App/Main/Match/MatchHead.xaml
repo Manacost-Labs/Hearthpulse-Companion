@@ -63,7 +63,7 @@
                                TextWrapping="Wrap" />
                 </DockPanel>
                 <TextBlock x:Name="HeadCaption" Text="{Binding StageCaption}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                <TextBlock x:Name="HeadDetails" Text="{Binding StageDetails}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StageDetails}" Margin="0,2,0,0"
+                <TextBlock x:Name="HeadDetails" Text="{Binding StageDetails}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
                            Visibility="{Binding StageDetails, Converter={StaticResource Vis}}" />
             </StackPanel>
             <StackPanel x:Name="HeadActions" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding Stage, Converter={StaticResource Vis}}">

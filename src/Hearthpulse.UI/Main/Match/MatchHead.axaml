@@ -31,7 +31,7 @@
                     <TextBlock Name="HeadTitle" Text="{Binding Header.Title}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeSubhead}" TextWrapping="Wrap" />
                 </DockPanel>
                 <TextBlock Name="HeadCaption" Text="{Binding StageCaption}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
-                <TextBlock Name="HeadDetails" Text="{Binding StageDetails}" Classes="caption" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StageDetails}" Margin="0,2,0,0"
+                <TextBlock Name="HeadDetails" Text="{Binding StageDetails}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"
                            IsVisible="{Binding StageDetails, Converter={StaticResource Truthy}}" />
             </StackPanel>
             <StackPanel Name="HeadActions" Classes="headActions" Orientation="Horizontal" VerticalAlignment="Center" IsVisible="{Binding Stage, Converter={StaticResource Truthy}}">

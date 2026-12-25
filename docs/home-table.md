@@ -1,7 +1,8 @@
-# Home and Battlegrounds: a table on the stage
+# Home, Battlegrounds and a match: a table on the stage
 
 Direction A "Table" of the December 2026 design refresh. Home opens with the board the last game ended on, not with a
-banner; Battlegrounds opens with the player's strongest one ([below](#battlegrounds)). History shows its games in the same
+banner; Battlegrounds opens with the player's strongest one ([below](#battlegrounds)). A match opens on its
+own table ([below](#match)). History shows its games in the same
 rows ([replay-library.md](replay-library.md), "Screens"). Both UIs draw the same tree: `Main/Pages/OverviewPage`, `Main/Home/BoardStage`,
 `Main/Home/HomeRows`; the models are shared (`src/Hearthpulse.Presentation/Main/Home`, `MainViewModel.Home.cs`).
 
@@ -75,6 +76,26 @@ Avalonia's compact window has no table of all columns.
 Render group `battlegrounds` (both UIs): `main-battlegrounds`, `-full` (the whole page), `-columns` (the table), `-lane`
 (the card of a hero on a lane).
 
+## Match
+
+`Main/Match/MatchView`, `MatchHead`, `MatchRibbon`, `MatchTabs`. What the replay may show and how it plays:
+[match-replay.md](match-replay.md).
+
+| Block | Content |
+|---|---|
+| Head | Back, the place or the result, the hero or the classes, when and how long; the star, "Share" (a menu), "Watch in 3D" |
+| Tabs | Replay, Decks, Analysis; Battlegrounds Replay, Rounds, Lobby. On the Replay tab also the previous and the next game, and whose side is at the bottom |
+| Table | The step on the page's own light, no card round it. Battlegrounds has the lobby in a row over it |
+| Turns (`MatchRibbon`) | A portrait a turn: the hero fought, the result under it. Rows of equal length, 58 a turn at most and 40 at least (`MatchRibbonLayout`) |
+| Player, events | The timeline, the buttons, bookmarks; then what happened, line by line |
+
+At 1260 x 840 the table starts right under the tabs and is whole on the screen. By the page's own width: events stand
+beside the table from 1240; between 720 and 950 "Share" keeps only its icon; under 720 the head's buttons get a line of
+their own. A click on the table or a turn leaves the page scrolled where it was.
+
+Render group `matchpage` (both UIs, at `HEARTHPULSE_RENDER_WIDTH` / `HEIGHT`): `main-match-page-ct`, `-ct-decks`,
+`-ct-analysis`, `-bg-heroes`, `-bg-tavern`, `-bg-attack`, `-bg-death`, `-bg-duos`, `-bg-rounds`, `-bg-lobby`, `-nofile`.
+
 ## Cost
 
 `tools/Hearthpulse.Bench`, Release, 3 runs each beside the Home before it (da8c2ac7), run in turns, 2026-12-22. `home`
@@ -107,5 +128,10 @@ opening of History 252-278 ms and 185-198 ms; Home again 3-4 ms in both.
   Battlegrounds page keeps as pictures (`BitmapCache`) what is dear to draw: the stage's light, the strongest board (Home's
   too), the rating line, each hero's portrait. Not the text, which a picture smooths in grey. `KeptPicturesTests` compares
   the pictures with what they keep. A cached `BgPlaceLanes` brought nothing.
+- A match, `library` with `HP_BENCH_PAGE=match`, 3 runs, milliseconds (93077424 / the new page, 2026-12-25).
+  Battlegrounds opened: WPF 783-866 / 427-471, Avalonia 558-651 / 519-610. A step, median: WPF 3.7-4.1 / 3.1-3.5,
+  Avalonia 13.8-16.3 / 17.1-19.5 (the whole table is on the screen now, half of it was under the fold). A Constructed or
+  Arena step: WPF about 6 in both, Avalonia 38-40 / 15-16. Scrolled, median: WPF 0.4 / 0.3-1.1, Avalonia 10.8-13.9 /
+  7.2-8.8. In Avalonia the portraits of the lobby and the turns and each minion are kept as pictures.
 - Tried and dropped: `PageRowsPanel` for the ten rows saves 0.2 s, but keeps the tallest row's height when the page turns
   narrow.

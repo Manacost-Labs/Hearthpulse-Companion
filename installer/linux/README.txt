@@ -42,7 +42,7 @@ says how to allow them and what that costs.
 Community stats: Hearthpulse data (api.kolodahearthstone.com; the Battlegrounds tier tabs read the site's open
 statistics service, bg.hs-manacost.ru: that server sees your IP address and the time of the request, and gets no
 account data, no cookie and nothing about your games). Russian archetype names: the Hearthpulse archetype
-dictionary (api.blizzcore.ru). Card images: Manacost (api.hs-manacost.ru). Card data and fallback images,
+dictionary (api.decks.hs-manacost.ru). Card images: Manacost (api.hs-manacost.ru). Card data and fallback images,
 including English renders: HearthstoneJSON. Additional Battlegrounds card details: hsbg.cards.
 The Brawl page's article: hs-manacost.ru (its "Потасовка" posts and cover
 pictures, opened in the browser).

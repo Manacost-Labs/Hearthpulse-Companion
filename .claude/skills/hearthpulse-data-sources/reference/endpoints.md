@@ -106,7 +106,7 @@ Approval page shows the client name "Manacost Tracker"; `/connect?user_code=` pr
 
 ## Hearthpulse archetype dictionary (blizzcore)
 
-`GET https://api.blizzcore.ru/archetypes?limit=1000` -> `{"count", "success", "items": [{"id", "name_en", "name_ru",
+`GET https://api.decks.hs-manacost.ru/archetypes?limit=1000` -> `{"count", "success", "items": [{"id", "name_en", "name_ru",
 "created_at", "updated_at"}]}`, sorted by `name_en`. Checked Oct 2026: without `limit` it answers 200 items (`count` is
 the size of the answer, not the total - 253 existed); `offset`, `skip`, `page`, `per_page` are ignored, so ask for one
 big page (`ArchetypeTranslations.Limit`; an answer that long is logged as possibly cut). Some `name_en` use

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Time.Testing;
 namespace Hearthpulse.Tests;
 
 /// <summary>
-/// Russian archetype names from api.blizzcore.ru: matching by English name, the fallback to built-in labels and English,
+/// Russian archetype names from api.decks.hs-manacost.ru: matching by English name, the fallback to built-in labels and English,
 /// the request (one, with a limit above the default 200), the disk cache and the offline fallback. No network: a fake
 /// handler answers.
 /// </summary>
@@ -79,7 +79,7 @@ public sealed class ArchetypeTranslationsTests : IDisposable
         Assert.Equal(3, first.Count);
         Assert.Equal(3, second.Count);
         var request = Assert.Single(server.Requests);
-        Assert.Equal("https://api.blizzcore.ru/archetypes?limit=1000", request);
+        Assert.Equal("https://api.decks.hs-manacost.ru/archetypes?limit=1000", request);
         Assert.True(File.Exists(Path.Combine(_cache, "blizzcore-archetypes.json")));
     }
 

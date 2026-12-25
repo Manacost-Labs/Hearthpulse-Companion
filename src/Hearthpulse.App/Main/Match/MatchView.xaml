@@ -442,13 +442,7 @@
             <ContentControl x:Name="ShotAnalysis" i:Motion.RevealOnShow="True" Content="{Binding}" ContentTemplate="{StaticResource AnalysisTab}" Focusable="False"
                             Visibility="{Binding ShowAnalysis, Converter={StaticResource Vis}}" />
             <ItemsControl x:Name="ShotRounds" i:Motion.RevealOnShow="True" ItemsSource="{Binding Rounds}" ItemTemplate="{StaticResource RoundRow}" Visibility="{Binding ShowRounds, Converter={StaticResource Vis}}" />
-            <Border x:Name="ShotLobby" Style="{StaticResource Card}" i:Motion.RevealOnShow="True" Visibility="{Binding ShowLobby, Converter={StaticResource Vis}}">
-                <StackPanel>
-                    <c:Ornament Text="{i:Loc Match.View.TabLobby}" Icon="&#xF0849;" Size="13" Margin="0,0,0,8" />
-                    <ItemsControl ItemsSource="{Binding Lobby}" ItemTemplate="{StaticResource LobbyRow}">
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
+            <ItemsControl x:Name="ShotLobby" i:Motion.RevealOnShow="True" ItemsSource="{Binding Lobby}" ItemTemplate="{StaticResource LobbyRow}" Visibility="{Binding ShowLobby, Converter={StaticResource Vis}}" />
         </StackPanel>
     </StackPanel>
 </UserControl>

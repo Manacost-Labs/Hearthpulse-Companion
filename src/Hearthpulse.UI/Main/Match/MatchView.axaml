@@ -323,12 +323,7 @@
             <ContentControl Name="ShotDecks" Content="{Binding}" ContentTemplate="{StaticResource DecksTab}" Focusable="False" IsVisible="{Binding ShowDecks}" i:Motion.RevealOnShow="True" />
             <ContentControl Name="ShotAnalysis" Content="{Binding}" ContentTemplate="{StaticResource AnalysisTab}" Focusable="False" IsVisible="{Binding ShowAnalysis}" i:Motion.RevealOnShow="True" />
             <ItemsControl Name="ShotRounds" ItemsSource="{Binding Rounds}" ItemTemplate="{StaticResource RoundRow}" IsVisible="{Binding ShowRounds}" i:Motion.RevealOnShow="True" />
-            <Border Name="ShotLobby" Classes="card" IsVisible="{Binding ShowLobby}" i:Motion.RevealOnShow="True">
-                <StackPanel>
-                    <c:Ornament Text="{i:Loc Match.View.TabLobby}" Icon="&#xF0849;" Size="13" Margin="0,0,0,8" />
-                    <ItemsControl ItemsSource="{Binding Lobby}" ItemTemplate="{StaticResource LobbyRow}" />
-                </StackPanel>
-            </Border>
+            <ItemsControl Name="ShotLobby" ItemsSource="{Binding Lobby}" ItemTemplate="{StaticResource LobbyRow}" IsVisible="{Binding ShowLobby}" i:Motion.RevealOnShow="True" />
         </StackPanel>
     </Grid>
 </UserControl>

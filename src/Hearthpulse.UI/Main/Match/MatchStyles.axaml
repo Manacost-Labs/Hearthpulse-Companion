@@ -9,7 +9,7 @@
          Main/Match/MatchResources.xaml. -->
     <!-- A round's fight on the Rounds tab; outlined when the Replay tab's badge opened it (RoundFightViewModel.Focused) -->
     <Style Selector="Border.roundFight">
-        <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="Border.roundFight.focused">
         <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
@@ -294,16 +294,6 @@
     <Style Selector="Button.bookmark.on, Button.headerStar.starred">
         <Setter Property="Foreground" Value="{StaticResource Accent}" />
     </Style>
-    <Style Selector="m|MainView.compact Border.second">
-        <Setter Property="Grid.Row" Value="1" />
-        <Setter Property="Grid.Column" Value="0" />
-        <Setter Property="Grid.ColumnSpan" Value="3" />
-        <Setter Property="Margin" Value="0,24,0,0" />
-    </Style>
-    <Style Selector="m|MainView.compact Border.first">
-        <Setter Property="Grid.ColumnSpan" Value="3" />
-    </Style>
-
     <!-- ===== The page's own width (PageWidth on Grid.matchPage): narrow, small (the compact window), wide ===== -->
     <!-- The head: a place is a figure, a result a word; one line box, so the page under the head does not move between games -->
     <Style Selector="TextBlock.headPlace">

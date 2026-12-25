@@ -9,270 +9,249 @@
          WPF twin: Main/Match/MatchTabs.xaml. -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://Hearthpulse.UI/Main/Match/MatchResources.axaml" />
+        <ResourceInclude Source="avares://Hearthpulse.UI/Main/Home/HomeFigure.axaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <!-- Your deck and what the opponent showed, each card's header with its summary and the marks' legend, then the one-line
+    <!-- Your deck and what the opponent showed, each list's header with its summary and the marks' legend, then the one-line
          rows (DeckRow). The deck's picture is opened by the host (its Click). -->
     <DataTemplate x:Key="DecksTab" x:DataType="mt:MatchViewModel">
-        <Grid ColumnDefinitions="*,24,*" RowDefinitions="Auto,Auto">
-            <Border Classes="card first" VerticalAlignment="Top">
+        <Grid Classes="statsPair" i:Tight.Below="760" ColumnDefinitions="*,24,*" RowDefinitions="Auto,Auto">
+            <StackPanel Classes="statsLeft" VerticalAlignment="Top">
+                <DockPanel MinHeight="28" Margin="0,0,0,4">
+                    <!-- The deck as a picture (proposal C1): a list or a 16:9 cover -->
+                    <Button Name="DeckImageButton" DockPanel.Dock="Right" Classes="ghost" Padding="8,3" Margin="12,0,0,0"
+                            VerticalAlignment="Center" ToolTip.Tip="{i:Loc Growth.Deck.ButtonTip}" AutomationProperties.Name="{i:Loc Match.Deck.Image}"
+                            IsVisible="{Binding CanShareDeck}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xF0976;" Classes="icon deckRowGlyph" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{i:Loc Match.Deck.Image}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="{i:Loc Match.View.YourDeck}" Classes="h2" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Name="LocalDeckSummary" Text="{Binding LocalDeckSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding LocalDeckNote}" Classes="caption" Margin="0,0,0,4" TextWrapping="Wrap" />
+                <!-- The marks' legend: drawn, played, and what a dimmed row means -->
+                <WrapPanel Margin="0,0,0,10" IsVisible="{Binding LocalDeck, Converter={StaticResource Truthy}}">
+                    <TextBlock Text="&#xF063A;" Classes="icon deckRowGlyph" VerticalAlignment="Center" />
+                    <TextBlock Text="{i:Loc Match.Deck.LegendDrawn}" Classes="caption" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Text="&#xF040A;" Classes="icon deckRowGlyph played" VerticalAlignment="Center" />
+                    <TextBlock Text="{i:Loc Match.Deck.LegendPlayed}" Classes="caption" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Text="{i:Loc Match.Deck.LegendDim}" Classes="caption" VerticalAlignment="Center" />
+                </WrapPanel>
+                <ItemsControl ItemsSource="{Binding LocalDeck}" ItemTemplate="{StaticResource DeckRow}" />
+            </StackPanel>
+            <StackPanel Classes="statsRight" VerticalAlignment="Top">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,4">
-                        <!-- The deck as a picture (proposal C1): a list or a 16:9 cover -->
-                        <Button Name="DeckImageButton" DockPanel.Dock="Right" Classes="ghost" Padding="8,3" Margin="12,0,0,0"
-                                VerticalAlignment="Center" ToolTip.Tip="{i:Loc Growth.Deck.ButtonTip}" AutomationProperties.Name="{i:Loc Match.Deck.Image}"
-                                IsVisible="{Binding CanShareDeck}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xF0976;" Classes="icon deckRowGlyph" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                <TextBlock Text="{i:Loc Match.Deck.Image}" FontSize="{StaticResource FontSizeLabel}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <TextBlock Name="LocalDeckSummary" Classes="wide" DockPanel.Dock="Right" Text="{Binding LocalDeckSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                        <c:Ornament Text="{i:Loc Match.View.YourDeck}" Icon="&#xF0638;" Size="13" HorizontalAlignment="Left" />
+                    <DockPanel MinHeight="28" Margin="0,0,0,4">
+                        <TextBlock Text="{i:Loc Match.View.OpponentCards}" Classes="h2" HorizontalAlignment="Left" VerticalAlignment="Center" />
                     </DockPanel>
-                    <TextBlock Text="{Binding LocalDeckNote}" Classes="caption" Margin="0,0,0,4" TextWrapping="Wrap" />
-                    <!-- The marks' legend: drawn, played, and what a dimmed row means -->
-                    <WrapPanel Margin="0,0,0,10" IsVisible="{Binding LocalDeck, Converter={StaticResource Truthy}}">
-                        <TextBlock Text="&#xF063A;" Classes="icon deckRowGlyph" VerticalAlignment="Center" />
-                        <TextBlock Text="{i:Loc Match.Deck.LegendDrawn}" Classes="caption" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <TextBlock Text="&#xF040A;" Classes="icon deckRowGlyph played" VerticalAlignment="Center" />
-                        <TextBlock Text="{i:Loc Match.Deck.LegendPlayed}" Classes="caption" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <TextBlock Text="{i:Loc Match.Deck.LegendDim}" Classes="caption" VerticalAlignment="Center" />
+                    <TextBlock Name="OpponentCardsSummary" Text="{Binding OpponentCardsSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding OpponentCardsNote}" Classes="caption" Margin="0,0,0,4" TextWrapping="Wrap" />
+                    <!-- The order (one rule: as they came to light) and the created mark -->
+                    <WrapPanel Margin="0,0,0,10" IsVisible="{Binding OpponentCards, Converter={StaticResource Truthy}}">
+                        <TextBlock Text="{i:Loc Match.Deck.OpponentOrder}" Classes="caption" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBlock Text="&#xF0674;" Classes="icon deckRowGlyph" VerticalAlignment="Center" />
+                        <TextBlock Text="{i:Loc Match.Deck.LegendCreated}" Classes="caption" VerticalAlignment="Center" />
                     </WrapPanel>
-                    <ItemsControl ItemsSource="{Binding LocalDeck}" ItemTemplate="{StaticResource DeckRow}" />
+                    <ItemsControl ItemsSource="{Binding OpponentCards}" ItemTemplate="{StaticResource DeckRow}" />
+                    <ContentControl Classes="emptyState" Tag="&#xF06D0;" Content="{Binding OpponentCardsEmpty}"
+                                    IsVisible="{Binding OpponentCards, Converter={StaticResource Truthy}, ConverterParameter=!}" />
                 </StackPanel>
-            </Border>
-            <Border Grid.Column="2" Classes="second" VerticalAlignment="Top">
-                <StackPanel>
-                    <Border Classes="card">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,4">
-                                <TextBlock Name="OpponentCardsSummary" Classes="wide" DockPanel.Dock="Right" Text="{Binding OpponentCardsSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                                <c:Ornament Text="{i:Loc Match.View.OpponentCards}" Icon="&#xF06D0;" Size="13" HorizontalAlignment="Left" />
-                            </DockPanel>
-                            <TextBlock Text="{Binding OpponentCardsNote}" Classes="caption" Margin="0,0,0,4" TextWrapping="Wrap" />
-                            <!-- The order (one rule: as they came to light) and the created mark -->
-                            <WrapPanel Margin="0,0,0,10" IsVisible="{Binding OpponentCards, Converter={StaticResource Truthy}}">
-                                <TextBlock Text="{i:Loc Match.Deck.OpponentOrder}" Classes="caption" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                <TextBlock Text="&#xF0674;" Classes="icon deckRowGlyph" VerticalAlignment="Center" />
-                                <TextBlock Text="{i:Loc Match.Deck.LegendCreated}" Classes="caption" VerticalAlignment="Center" />
-                            </WrapPanel>
-                            <ItemsControl ItemsSource="{Binding OpponentCards}" ItemTemplate="{StaticResource DeckRow}" />
-                            <ContentControl Classes="emptyState" Tag="&#xF06D0;" Content="{Binding OpponentCardsEmpty}"
-                                            IsVisible="{Binding OpponentCards, Converter={StaticResource Truthy}, ConverterParameter=!}" />
-                        </StackPanel>
-                    </Border>
-                    <!-- The archetype's most played meta list: a guess, and says so -->
-                    <Border Classes="card" Margin="0,24,0,0" IsVisible="{Binding OpponentPredicted, Converter={StaticResource Truthy}}">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,4">
-                                <Border DockPanel.Dock="Right" Classes="pill" Background="{StaticResource SecondaryContainer}" VerticalAlignment="Center">
-                                    <TextBlock Text="{i:Loc Match.View.PredictedBadge}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
-                                </Border>
-                                <TextBlock Name="OpponentPredictedSummary" DockPanel.Dock="Right" Text="{Binding OpponentPredictedSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,8,0" />
-                                <c:Ornament Text="{i:Loc Match.View.Predicted}" Icon="&#xF0638;" Size="13" HorizontalAlignment="Left" />
-                            </DockPanel>
-                            <TextBlock Text="{Binding OpponentPredictedNote}" Classes="caption" Margin="0,0,0,4" TextWrapping="Wrap" />
-                            <WrapPanel Margin="0,0,0,10">
-                                <TextBlock Text="&#xF06D0;" Classes="icon deckRowGlyph" VerticalAlignment="Center" />
-                                <TextBlock Text="{i:Loc Match.Predicted.Legend}" Classes="caption" VerticalAlignment="Center" />
-                            </WrapPanel>
-                            <ItemsControl ItemsSource="{Binding OpponentPredicted}" ItemTemplate="{StaticResource DeckRow}" />
-                        </StackPanel>
-                    </Border>
+                <!-- The archetype's most played meta list: a guess, and says so -->
+                <StackPanel Margin="0,24,0,0" IsVisible="{Binding OpponentPredicted, Converter={StaticResource Truthy}}">
+                    <DockPanel MinHeight="28" Margin="0,0,0,4">
+                        <Border DockPanel.Dock="Right" Classes="pill" Background="{StaticResource SecondaryContainer}" VerticalAlignment="Center">
+                            <TextBlock Text="{i:Loc Match.View.PredictedBadge}" FontSize="{StaticResource FontSizeLabel}" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
+                        </Border>
+                        <TextBlock Text="{i:Loc Match.View.Predicted}" Classes="h2" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Name="OpponentPredictedSummary" Text="{Binding OpponentPredictedSummary}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLabel}" Foreground="{StaticResource Text}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding OpponentPredictedNote}" Classes="caption" Margin="0,0,0,4" TextWrapping="Wrap" />
+                    <WrapPanel Margin="0,0,0,10">
+                        <TextBlock Text="&#xF06D0;" Classes="icon deckRowGlyph" VerticalAlignment="Center" />
+                        <TextBlock Text="{i:Loc Match.Predicted.Legend}" Classes="caption" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <ItemsControl ItemsSource="{Binding OpponentPredicted}" ItemTemplate="{StaticResource DeckRow}" />
                 </StackPanel>
-            </Border>
+            </StackPanel>
         </Grid>
     </DataTemplate>
 
     <!-- The Analysis tab (Core MatchAnalysis) -->
     <DataTemplate x:Key="AnalysisTab" x:DataType="mt:MatchViewModel">
         <StackPanel>
-            <Border Classes="card" Margin="0,0,0,24">
-                <ItemsControl ItemsSource="{Binding Analysis.Tiles}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="r:AnalysisTile">
-                            <StackPanel Width="200" Margin="0,0,18,8" ToolTip.Tip="{Binding Detail}">
-                                <TextBlock Text="{Binding Label}" Classes="label" />
-                                <TextBlock Text="{Binding Value}" Classes="stat" FontSize="25" Margin="0,6,0,2" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Detail}" Classes="caption" TextTrimming="CharacterEllipsis" />
+            <ItemsControl ItemsSource="{Binding Analysis.Tiles}" ItemsPanel="{StaticResource FiguresPanel}" Focusable="False" Margin="0,0,0,16">
+                <ItemsControl.ItemTemplate>
+                    <!-- As HomeFigureTemplate: the number and two short lines of what it counts -->
+                    <DataTemplate x:DataType="r:AnalysisTile">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,40,8">
+                            <TextBlock Text="{Binding Value}" Classes="stat" VerticalAlignment="Center" />
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Label}" Classes="caption" />
+                                <TextBlock Text="{Binding Detail}" Classes="caption" IsVisible="{Binding Detail, Converter={StaticResource Truthy}}" />
                             </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Border>
-
-            <Grid ColumnDefinitions="*,24,*" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
-                <Border Classes="card first">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Match.View.HealthChart}" Icon="&#xF02D1;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,10"
-                                    ToolTip.Tip="{i:Loc Match.View.HealthChartNote}" />
-                        <c:Sparkline Height="140" Values="{Binding Analysis.LocalHealth}" Compare="{Binding Analysis.OpponentHealth}" Maximum="{Binding Analysis.HealthMaximum}" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Classes="card second">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Match.View.BoardChart}" Icon="&#xF0787;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,10"
-                                    ToolTip.Tip="{i:Loc Match.View.BoardChartNote}" />
-                        <c:Sparkline Height="140" Values="{Binding Analysis.LocalBoard}" Compare="{Binding Analysis.OpponentBoard}" Maximum="{Binding Analysis.BoardMaximum}" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <Grid ColumnDefinitions="*,24,*" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
-                <Border Classes="card first" VerticalAlignment="Top">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Match.View.KeyCards}" Icon="&#xF01A5;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,10"
-                                    ToolTip.Tip="{i:Loc Match.View.KeyCardsNote}" />
-                        <ItemsControl ItemsSource="{Binding Analysis.KeyCards}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="r:KeyCardRow">
-                                    <Border Classes="row" Padding="10,6">
-                                        <Grid ColumnDefinitions="Auto,*,Auto">
-                                            <Border Width="30" Height="30" CornerRadius="15" Margin="0,0,10,0" Background="{StaticResource Surface4}" ClipToBounds="True"
-                                                    VerticalAlignment="Center" i:CardArt.Portrait="{Binding CardId}" />
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding Reason}" Classes="caption" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                            <TextBlock Grid.Column="2" Text="{i:Loc Match.You}" Classes="you" VerticalAlignment="Center" Margin="8,0,0,0" IsVisible="{Binding Local}" />
-                                            <TextBlock Grid.Column="2" Text="{i:Loc Match.Opponent}" Classes="caption" VerticalAlignment="Center" Margin="8,0,0,0" IsVisible="{Binding !Local}" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <ContentControl Classes="emptyState" Tag="&#xF01A5;" Content="{i:Loc Match.View.NoKeyCards}"
-                                        IsVisible="{Binding Analysis.KeyCards, Converter={StaticResource Truthy}, ConverterParameter=!}" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Classes="card second" VerticalAlignment="Top">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Match.View.Mulligan}" Icon="&#xF0450;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,4" />
-                        <TextBlock Text="{Binding Analysis.MulliganNote}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8" />
-                        <Grid ColumnDefinitions="*,86,64,58" Margin="10,0,10,4">
-                            <TextBlock Grid.Column="1" Text="{i:Loc Match.You}" Classes="label" />
-                            <TextBlock Grid.Column="2" Text="{i:Loc Match.View.MetaKeep}" Classes="label" HorizontalAlignment="Right" ToolTip.Tip="{i:Loc Match.View.MetaKeepTip}" />
-                            <TextBlock Grid.Column="3" Text="{i:Loc Match.View.HeldWinRate}" Classes="label" HorizontalAlignment="Right" ToolTip.Tip="{i:Loc Match.View.HeldWinRateTip}" />
-                        </Grid>
-                        <ItemsControl ItemsSource="{Binding Analysis.Mulligan}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="r:MulliganCardRow">
-                                    <Border Classes="row" Padding="10,6">
-                                        <Grid ColumnDefinitions="Auto,*,86,64,58">
-                                            <Border Width="26" Height="26" CornerRadius="13" Margin="0,0,10,0" Background="{StaticResource Surface4}" ClipToBounds="True"
-                                                    VerticalAlignment="Center" i:CardArt.Portrait="{Binding CardId}" />
-                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <TextBlock Text="&#xF012C;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Positive}" Margin="0,0,4,0" VerticalAlignment="Center"
-                                                           IsVisible="{Binding Agrees}" />
-                                                <TextBlock Text="&#xF0026;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Negative}" Margin="0,0,4,0" VerticalAlignment="Center"
-                                                           IsVisible="{Binding Differs}" />
-                                                <TextBlock Text="{Binding Choice}" FontWeight="SemiBold" Classes.replaced="{Binding !Kept}" />
-                                            </StackPanel>
-                                            <TextBlock Grid.Column="3" Text="{Binding MetaKeep}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="4" Text="{Binding MetaWinRate}" HorizontalAlignment="Right" VerticalAlignment="Center" Classes="caption" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Classes="caption" Margin="0,8,0,0" TextWrapping="Wrap" IsVisible="{Binding Analysis.MulliganReceived, Converter={StaticResource Truthy}}">
-                            <Run Text="{i:Loc Match.View.CameInstead}" /><Run Text="{Binding Analysis.MulliganReceivedText, Mode=OneWay}" />
-                        </TextBlock>
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <Grid ColumnDefinitions="*,24,*" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
-                <Border Classes="card first" VerticalAlignment="Top">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Match.View.ManaChart}" Icon="&#xF05E0;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,10"
-                                    ToolTip.Tip="{i:Loc Match.View.ManaChartNote}" />
-                        <c:MiniBars Height="80" Values="{Binding Analysis.LocalMana}" Compare="{Binding Analysis.ManaFull}" ShowLabels="True" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Classes="card second" VerticalAlignment="Top">
-                    <StackPanel>
-                        <c:Ornament Text="{i:Loc Match.View.AgainstMeta}" Icon="&#xF012A;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,8" />
-                        <ItemsControl ItemsSource="{Binding Analysis.Meta}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="r:MatchFact">
-                                    <StackPanel Margin="0,0,0,8">
-                                        <TextBlock Text="{Binding Label}" Classes="label" />
-                                        <TextBlock Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Text="{Binding Analysis.MetaNote}" Classes="caption" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <Border Classes="card">
-                <StackPanel>
-                    <c:Ornament Text="{i:Loc Match.View.TurnByTurn}" Icon="&#xF0467;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,8" />
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                        <StackPanel MinWidth="640">
-                            <Grid ColumnDefinitions="120,70,70,86,86,60,*" Margin="10,0,10,4">
-                                <TextBlock Text="{i:Loc Match.View.ColTurn}" ToolTip.Tip="{i:Loc Match.View.ColTurnTip}" Classes="label" />
-                                <TextBlock Grid.Column="1" Text="{i:Loc Match.View.ColYourHp}" ToolTip.Tip="{i:Loc Match.View.ColYourHpTip}" Classes="label" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                <TextBlock Grid.Column="2" Text="{i:Loc Match.View.ColTheirHp}" ToolTip.Tip="{i:Loc Match.View.ColTheirHpTip}" Classes="label" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                <TextBlock Grid.Column="3" Text="{i:Loc Match.View.YourBoard}" ToolTip.Tip="{i:Loc Match.View.ColYourBoardTip}" Classes="label" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                <TextBlock Grid.Column="4" Text="{i:Loc Match.View.ColTheirBoard}" ToolTip.Tip="{i:Loc Match.View.ColTheirBoardTip}" Classes="label" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                <TextBlock Grid.Column="5" Text="{i:Loc Match.View.ColMana}" ToolTip.Tip="{i:Loc Match.View.ColManaTip}" Classes="label" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                <TextBlock Grid.Column="6" Text="{i:Loc Match.View.ColPlayed}" ToolTip.Tip="{i:Loc Match.View.ColPlayedTip}" Classes="label" Margin="6,0,0,0" />
-                            </Grid>
-                            <ItemsControl ItemsSource="{Binding Analysis.TurnRows}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="r:AnalysisTurnRow">
-                                        <Border Classes="row" Padding="10,5">
-                                            <Grid ColumnDefinitions="120,70,70,86,86,60,*">
-                                                <TextBlock Text="{Binding Label}" Classes="turnLabel" Classes.you="{Binding Local}" />
-                                                <TextBlock Grid.Column="1" Text="{Binding LocalHealth}" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                                <TextBlock Grid.Column="2" Text="{Binding OpponentHealth}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                                <TextBlock Grid.Column="3" Text="{Binding LocalBoard}" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                                <TextBlock Grid.Column="4" Text="{Binding OpponentBoard}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                                <TextBlock Grid.Column="5" Text="{Binding Mana}" HorizontalAlignment="Right" Margin="0,0,14,0" />
-                                                <TextBlock Grid.Column="6" Text="{Binding Played}" Classes="caption" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Played}" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
                         </StackPanel>
-                    </ScrollViewer>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid Classes="statsPair" i:Tight.Below="760" ColumnDefinitions="*,24,*" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
+                <StackPanel Classes="statsLeft">
+                    <TextBlock Text="{i:Loc Match.View.HealthChart}" Classes="h2" HorizontalAlignment="Left" Margin="0,0,0,8"
+                               ToolTip.Tip="{i:Loc Match.View.HealthChartNote}" />
+                    <c:Sparkline Height="140" Values="{Binding Analysis.LocalHealth}" Compare="{Binding Analysis.OpponentHealth}" Maximum="{Binding Analysis.HealthMaximum}" />
                 </StackPanel>
-            </Border>
+                <StackPanel Classes="statsRight">
+                    <TextBlock Text="{i:Loc Match.View.BoardChart}" Classes="h2" HorizontalAlignment="Left" Margin="0,0,0,8"
+                               ToolTip.Tip="{i:Loc Match.View.BoardChartNote}" />
+                    <c:Sparkline Height="140" Values="{Binding Analysis.LocalBoard}" Compare="{Binding Analysis.OpponentBoard}" Maximum="{Binding Analysis.BoardMaximum}" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Classes="statsPair" i:Tight.Below="760" ColumnDefinitions="*,24,*" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
+                <StackPanel Classes="statsLeft" VerticalAlignment="Top">
+                    <TextBlock Text="{i:Loc Match.View.KeyCards}" Classes="h2" HorizontalAlignment="Left" Margin="0,0,0,8"
+                               ToolTip.Tip="{i:Loc Match.View.KeyCardsNote}" />
+                    <ItemsControl ItemsSource="{Binding Analysis.KeyCards}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="r:KeyCardRow">
+                                <Border Classes="row" Padding="10,6">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Width="30" Height="30" CornerRadius="15" Margin="0,0,10,0" Background="{StaticResource Surface4}" ClipToBounds="True"
+                                                VerticalAlignment="Center" i:CardArt.Portrait="{Binding CardId}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Reason}" Classes="caption" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{i:Loc Match.You}" Classes="you" VerticalAlignment="Center" Margin="8,0,0,0" IsVisible="{Binding Local}" />
+                                        <TextBlock Grid.Column="2" Text="{i:Loc Match.Opponent}" Classes="caption" VerticalAlignment="Center" Margin="8,0,0,0" IsVisible="{Binding !Local}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ContentControl Classes="emptyState" Tag="&#xF01A5;" Content="{i:Loc Match.View.NoKeyCards}"
+                                    IsVisible="{Binding Analysis.KeyCards, Converter={StaticResource Truthy}, ConverterParameter=!}" />
+                </StackPanel>
+                <StackPanel Classes="statsRight" VerticalAlignment="Top">
+                    <TextBlock Text="{i:Loc Match.View.Mulligan}" Classes="h2" HorizontalAlignment="Left" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding Analysis.MulliganNote}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <Grid ColumnDefinitions="*,86,64,58" Margin="10,0,10,4">
+                        <TextBlock Grid.Column="1" Text="{i:Loc Match.You}" Classes="label" />
+                        <TextBlock Grid.Column="2" Text="{i:Loc Match.View.MetaKeep}" Classes="label" HorizontalAlignment="Right" ToolTip.Tip="{i:Loc Match.View.MetaKeepTip}" />
+                        <TextBlock Grid.Column="3" Text="{i:Loc Match.View.HeldWinRate}" Classes="label" HorizontalAlignment="Right" ToolTip.Tip="{i:Loc Match.View.HeldWinRateTip}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Analysis.Mulligan}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="r:MulliganCardRow">
+                                <Border Classes="row" Padding="10,6">
+                                    <Grid ColumnDefinitions="Auto,*,86,64,58">
+                                        <Border Width="26" Height="26" CornerRadius="13" Margin="0,0,10,0" Background="{StaticResource Surface4}" ClipToBounds="True"
+                                                VerticalAlignment="Center" i:CardArt.Portrait="{Binding CardId}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="&#xF012C;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Positive}" Margin="0,0,4,0" VerticalAlignment="Center"
+                                                       IsVisible="{Binding Agrees}" />
+                                            <TextBlock Text="&#xF0026;" Classes="icon" FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource Negative}" Margin="0,0,4,0" VerticalAlignment="Center"
+                                                       IsVisible="{Binding Differs}" />
+                                            <TextBlock Text="{Binding Choice}" FontWeight="SemiBold" Classes.replaced="{Binding !Kept}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Text="{Binding MetaKeep}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Text="{Binding MetaWinRate}" HorizontalAlignment="Right" VerticalAlignment="Center" Classes="caption" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="caption" Margin="0,8,0,0" TextWrapping="Wrap" IsVisible="{Binding Analysis.MulliganReceived, Converter={StaticResource Truthy}}">
+                        <Run Text="{i:Loc Match.View.CameInstead}" /><Run Text="{Binding Analysis.MulliganReceivedText, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+
+            <Grid Classes="statsPair" i:Tight.Below="760" ColumnDefinitions="*,24,*" RowDefinitions="Auto,Auto" Margin="0,0,0,24">
+                <StackPanel Classes="statsLeft" VerticalAlignment="Top">
+                    <TextBlock Text="{i:Loc Match.View.ManaChart}" Classes="h2" HorizontalAlignment="Left" Margin="0,0,0,8"
+                               ToolTip.Tip="{i:Loc Match.View.ManaChartNote}" />
+                    <c:MiniBars Height="80" Values="{Binding Analysis.LocalMana}" Compare="{Binding Analysis.ManaFull}" ShowLabels="True" />
+                </StackPanel>
+                <StackPanel Classes="statsRight" VerticalAlignment="Top">
+                    <TextBlock Text="{i:Loc Match.View.AgainstMeta}" Classes="h2" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Analysis.Meta}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="r:MatchFact">
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding Label}" Classes="label" />
+                                    <TextBlock Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Analysis.MetaNote}" Classes="caption" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+
+            <StackPanel>
+                <TextBlock Text="{i:Loc Match.View.TurnByTurn}" Classes="h2" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel MinWidth="640">
+                        <Grid ColumnDefinitions="120,70,70,86,86,60,*" Margin="10,0,10,4">
+                            <TextBlock Text="{i:Loc Match.View.ColTurn}" ToolTip.Tip="{i:Loc Match.View.ColTurnTip}" Classes="label" />
+                            <TextBlock Grid.Column="1" Text="{i:Loc Match.View.ColYourHp}" ToolTip.Tip="{i:Loc Match.View.ColYourHpTip}" Classes="label" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="2" Text="{i:Loc Match.View.ColTheirHp}" ToolTip.Tip="{i:Loc Match.View.ColTheirHpTip}" Classes="label" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="3" Text="{i:Loc Match.View.YourBoard}" ToolTip.Tip="{i:Loc Match.View.ColYourBoardTip}" Classes="label" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="4" Text="{i:Loc Match.View.ColTheirBoard}" ToolTip.Tip="{i:Loc Match.View.ColTheirBoardTip}" Classes="label" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="5" Text="{i:Loc Match.View.ColMana}" ToolTip.Tip="{i:Loc Match.View.ColManaTip}" Classes="label" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="6" Text="{i:Loc Match.View.ColPlayed}" ToolTip.Tip="{i:Loc Match.View.ColPlayedTip}" Classes="label" Margin="6,0,0,0" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Analysis.TurnRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="r:AnalysisTurnRow">
+                                    <Border Classes="row" Padding="10,5">
+                                        <Grid ColumnDefinitions="120,70,70,86,86,60,*">
+                                            <TextBlock Text="{Binding Label}" Classes="turnLabel" Classes.you="{Binding Local}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding LocalHealth}" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding OpponentHealth}" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                                            <TextBlock Grid.Column="3" Text="{Binding LocalBoard}" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                                            <TextBlock Grid.Column="4" Text="{Binding OpponentBoard}" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                                            <TextBlock Grid.Column="5" Text="{Binding Mana}" HorizontalAlignment="Right" Margin="0,0,14,0" />
+                                            <TextBlock Grid.Column="6" Text="{Binding Played}" Classes="caption" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Played}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </StackPanel>
         </StackPanel>
     </DataTemplate>
 
     <!-- A Battlegrounds round: its tavern and its fight -->
     <DataTemplate x:Key="RoundRow" x:DataType="mt:MatchRoundItem">
-        <Border Classes="card" Margin="0,0,0,12" Padding="20,14">
+        <Border BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1" Padding="0,16">
             <StackPanel>
-                <Panel DataContext="{Binding Round}">
-                <DockPanel Margin="0,0,0,10" x:DataType="r:MatchRoundView">
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding Result}" FontWeight="Bold" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding Detail}" Classes="caption" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <DockPanel Margin="0,0,0,4">
+                    <Button DockPanel.Dock="Right" Classes="ghost" Command="{Binding ShowCombat}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{Binding CombatLinkName}"
+                            Content="{i:Loc Match.Fight.ShowInReplay}" Padding="12,4" Margin="16,0,0,0"
+                            IsVisible="{Binding ShowCombatLink}" />
+                    <Panel DataContext="{Binding Round}">
+                        <DockPanel x:DataType="r:MatchRoundView">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Result}" FontWeight="Bold" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            <TextBlock Text="{Binding Title}" Classes="h2" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Panel>
                 </DockPanel>
+                <Panel DataContext="{Binding Round}">
+                    <TextBlock x:DataType="r:MatchRoundView" Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12" />
                 </Panel>
-                <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding ShowCombat}"
-                        AutomationProperties.Name="{Binding CombatLinkName}"
-                        Content="{i:Loc Match.Fight.ShowInReplay}" Padding="10,5" Margin="0,0,0,10"
-                        IsVisible="{Binding ShowCombatLink}" />
                 <!-- The round's fight: the forecast the app showed against what happened (MatchRoundItem.Fight) -->
                 <Panel IsVisible="{Binding Fight, Converter={StaticResource Truthy}}">
                 <Panel DataContext="{Binding Fight}">
                 <Border Name="Fight" x:DataType="mt:RoundFightViewModel" Classes="roundFight" Classes.focused="{Binding Focused}"
-                        Margin="0,0,0,12" Padding="14,10" Background="{StaticResource Surface2}" BorderThickness="1">
+                        Margin="-12,0,-12,12" Padding="12,8" BorderThickness="1">
                     <StackPanel>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Verdict}" FontWeight="SemiBold" Margin="12,0,0,0" Cursor="Help"

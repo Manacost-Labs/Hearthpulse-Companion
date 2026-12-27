@@ -112,6 +112,16 @@ test('complement suppression withholds totals and shares in every window, day an
   assert.deepEqual([w.installs, w.byVersion['1.0.0'], w.newestShare], [null, '<5', null]);
 });
 
+test('four populated versions cannot be combined with a total below five to identify four singletons', t => {
+  const { play, report } = pool(t);
+  for (let i = 1; i <= 4; i++) play(i, 1, 0, `1.0.${i}`);
+  const r = report(1);
+  for (const row of [r.windows[0], r.daily[0]]) {
+    assert.equal(row.installs, null);
+    assert.deepEqual(Object.values(row.byVersion), Array(4).fill('<5'));
+  }
+});
+
 test('a larger window minus a day or shorter window cannot give a suppressed version count', t => {
   const { play, report } = pool(t);
   play(1, 5, 0, NEW);

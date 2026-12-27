@@ -9,7 +9,7 @@ const USAGE = 'node server/pool/node/installs.mjs --data <POOL_DATA_DIR> [--days
 const DAY = 86_400_000;
 const date = day => new Date(day * DAY).toISOString().slice(0, 10);
 const UNKNOWN = 'unknown';
-const small = n => n > 0 && n < MIN_INSTALLS;
+const SMALL = shown(1);
 
 // A live pool needs the normal WAL reader, including commits still in the WAL. Even a read-only
 // SQLite open can create sidecars on a stopped pool. Only use immutable for a standalone file.
@@ -68,7 +68,7 @@ function remember(history, v, n) {
 }
 
 function differenceHidden(previous, n) {
-  if (!previous?.has(shown(1))) return false;
+  if (!previous?.has(SMALL)) return false;
   for (let delta = 1; delta < MIN_INSTALLS; delta++) {
     if (previous.has(n - delta)) return true;
   }
@@ -84,7 +84,9 @@ function summarize(counts, installs, history) {
     byVersion[v] = value;
   }
   // Withhold both the total and its ratio: either could give the missing bucket by subtraction.
-  return { installs: hidden && !small(installs) ? null : shown(installs), byVersion };
+  // Even "<5" as a total would force four populated buckets to be singletons.
+  const safeSmallTotal = installs < MIN_INSTALLS && counts.size < MIN_INSTALLS - 1;
+  return { installs: hidden && !safeSmallTotal ? null : shown(installs), byVersion };
 }
 
 export function buildInstalls(db, { today, days }) {
@@ -109,7 +111,7 @@ export function buildInstalls(db, { today, days }) {
     const length = today - day + 1;
     if (spans.includes(length)) {
       const summary = summarize(latest, seen.size, history);
-      const newestShare = newest && typeof summary.installs === 'number' ? (latest.get(newest) ?? 0) / seen.size : null;
+      const newestShare = newest !== null && typeof summary.installs === 'number' ? (latest.get(newest) ?? 0) / seen.size : null;
       windows.push({ days: length, from: date(day), ...summary, newest, newestShare });
     }
     for (const v of counts.keys()) remember(history, v, latest.get(v) ?? 0);

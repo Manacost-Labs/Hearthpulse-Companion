@@ -450,7 +450,7 @@ public sealed partial class LocBindingTests
     });
 
     /// <summary>The main view over a fresh view model with the theme applied, in English.</summary>
-    private static void WithMainView(Action<MainView, MainViewModel> body, AppSettings? settings = null, MainViewModel? model = null)
+    private static void WithMainView(Action<MainView, MainViewModel> body, AppSettings? settings = null, MainViewModel? model = null, bool deferPages = false)
     {
         Loc.Instance.SetLanguage(Loc.English);
         var theme = new StyleInclude(new Uri("avares://Hearthpulse.UI/"))
@@ -463,7 +463,13 @@ public sealed partial class LocBindingTests
         model ??= new MainViewModel(TestHistory.At(Path.Combine(AppPaths.Root, $"hp-ux-polish-{Guid.NewGuid():N}.db")), settings ?? new AppSettings(), TestDataFolder.App);
         try
         {
-            var view = new MainView { DataContext = model };
+            var view = new MainView();
+            if (deferPages)
+            {
+                view.DeferHiddenPages();
+            }
+
+            view.DataContext = model;
             window.Content = view;
             Dispatcher.UIThread.RunJobs();
             body(view, model);

@@ -13,6 +13,30 @@ namespace Hearthpulse.Tests;
 /// </summary>
 public sealed partial class LocBindingTests
 {
+    [Fact]
+    public void Desktop_attaches_pages_once_and_keeps_settings_live() => Headless.Run(() => WithMainView((view, model) =>
+    {
+        var grid = view.FindControl<Grid>("ContentArea")!;
+        var history = view.FindControl<UserControl>("PageHistory")!;
+        Assert.Null(history.Parent);
+        Assert.Same(grid, view.FindControl<ScrollViewer>("PageSettings")!.Parent);
+        for (var pass = 0; pass < 2; pass++)
+        {
+            foreach (var page in MainViewModel.NavPages)
+            {
+                view.ShowPage(page);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(page, view.CurrentPage);
+                if (page == "History")
+                {
+                    Assert.Same(grid, history.Parent);
+                    Assert.Same(model, history.DataContext);
+                    Assert.True(history.IsVisible);
+                }
+            }
+        }
+    }, deferPages: true));
+
     /// <summary>A game opened from the Overview's recent games moves the nav to History and its page stays open.</summary>
     [Fact]
     public void A_game_opened_off_the_history_page_stays_open() => Headless.Run(() =>

@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     public MainWindow(AppHost host) : this()
     {
         _host = host;
+        View.DeferHiddenPages();
         View.DataContext = host.Main;
         View.SettingsChanged += host.OnSettingsChanged;
         View.ReimportRequested += () => host.ImportLogsAsync(force: true).Forget("Log import");

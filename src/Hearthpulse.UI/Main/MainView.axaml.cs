@@ -233,12 +233,12 @@ public partial class MainView : UserControl
         ApplyTheme();
         SyncOverlaySwitch();
         ShowSettingsTab(_viewModel.Settings.SettingsTab);
-        foreach (var box in this.GetLogicalDescendantsOfType<CheckBox>())
+        foreach (var box in AllControls<CheckBox>())
         {
             box.IsCheckedChanged += (_, _) => OnSettingChanged(box);
         }
 
-        foreach (var slider in this.GetLogicalDescendantsOfType<Slider>())
+        foreach (var slider in AllControls<Slider>())
         {
             slider.ValueChanged += (_, _) => SettingsChanged?.Invoke();
         }
@@ -259,6 +259,29 @@ public partial class MainView : UserControl
             };
         }
     }
+
+    private Control[] Pages =>
+    [
+        PageOverview, PageBattlegrounds, PageConstructed, PageDeck, PageCard, PageArena, PageBrawl,
+        PageHistory, PageMatch, PageCollection, PageAchievements, PageWrapped, PageSettings,
+    ];
+
+    /// <summary>Before binding the desktop window, defer styling hidden pages until their first visit.
+    /// Keep Settings live for the two-way switches shared with the sidebar and the setup wizard.</summary>
+    public void DeferHiddenPages()
+    {
+        foreach (var page in Pages)
+        {
+            if (!page.IsVisible && page != PageSettings)
+            {
+                ContentArea.Children.Remove(page);
+            }
+        }
+    }
+
+    private IEnumerable<T> AllControls<T>() where T : Control =>
+        this.GetLogicalDescendantsOfType<T>().Concat(Pages.Where(p => p.Parent is null)
+            .SelectMany(p => p.GetLogicalDescendantsOfType<T>()));
 
     /// <summary>Opens a page by name ("Overview", "Battlegrounds", "Standard", "Wild", ...); the old "Constructed" opens Standard.</summary>
     public void ShowPage(string page) => PageButtons[MainViewModel.NavIndex(MainViewModel.NavPages, ConstructedPage.Migrate(page))].IsChecked = true;
@@ -422,7 +445,13 @@ public partial class MainView : UserControl
         // The old page fades out under the new one, which comes in once it has been laid out, as in the WPF app
         // (PageSwitch; instant with motion off).
         var page = PageToShow();
-        _pages.Show(page, [PageOverview, PageBattlegrounds, PageConstructed, PageDeck, PageCard, PageArena, PageBrawl, PageHistory, PageMatch, PageCollection, PageAchievements, PageWrapped, PageSettings]);
+        if (page.Parent is null)
+        {
+            ContentArea.Children.Add(page);
+            UpdateTilePanels();
+        }
+
+        _pages.Show(page, Pages);
 
         // Panels of a page that was hidden are created on its first layout.
         Dispatcher.UIThread.Post(UpdateTilePanels, DispatcherPriority.Loaded);

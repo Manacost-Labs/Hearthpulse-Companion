@@ -59,8 +59,9 @@ Duos: the API has `/api/bg/heroes/duos` (top 50%), but the app's meta has no Duo
 - Hearthpulse's own hero statistics (the pool's snapshot `/v2/analytics/bg/heroes`, [analytics-api.md](analytics-api.md))
   are never blended with the external lists. The main window shows neither since 2026-12-06 (its Battlegrounds page
   is the player's own stats).
-- When the stats pool is set up (`PoolClient.Available`), `PoolClient.OverlayAsync` loads the pool's own meta
-  (`/v1/meta` + `/v1/stats`) and lays it over the API meta: hero and card numbers blend by sample size **only when the
+- When the stats pool is set up (`PoolClient.Available`), the client loads `/v1/meta` and `/v1/stats` in parallel.
+  With the [hero fallback](#pool-hero-fallback), only `/v1/stats` is laid over the direct API meta. For legacy
+  documents the client still lays the combined pool meta over the API meta. In both cases, hero and card numbers blend by sample size **only when the
   API row has one** (API heroes have none, so their numbers stay HSReplay's; heroes the API lacks come from the pool
   once they reach `PoolClient.MinGames`); card turn results, tribes and percentiles come from the pool when the API
   has none. The pool's comps join the external ones; a pool trinket with 50 picks or more goes in front of the
@@ -75,6 +76,40 @@ Duos: the API has `/api/bg/heroes/duos` (top 50%), but the app's meta has no Duo
   log line and asks again after 1, 2, 4, 8, 16 and then every 24 hours (`BgCardRetry`, kept between starts). Settings →
   Data status shows the date of the copy in use. A certificate the system refuses is such a failure: the check is never
   relaxed (since 22.12.2026 the site has answered with another name's certificate).
+
+### Pool hero fallback
+
+The optional [Node importer](../server/pool/node/import-meta.mjs) checks the same eight public responses as the
+client. It adds no new metric. Its value is a second route to the solo hero list when the app cannot get any
+hero slice directly or from disk but can still reach the pool. A fully disconnected app cannot fetch it.
+The other fields listed in section 1 describe what the client can **read** from other pool documents.
+
+| Field | Decision for this import |
+|---|---|
+| `heroes` | Solo top 50/20/5/1, current patch. Each compact row is `[id,0,10000,pickBasisPoints,avgPlacement,top4Share,firstShare]`. Zero means unknown hero sample. `pickUnit: "basisPoints"` makes slots 2 and 3 a fixed-point ratio, e.g. 2614/10000 for 26.14%. Neither slot counts actual offers or picks. Use the published mean and eight-place distribution. Skip a withheld placement. |
+| `cards` and turn rows | Omit. The app already weights normal minions by their real sample. Repeating that sample would give the shared games less weight. There is no bulk by-turn result. |
+| `trinkets` | Omit. The site's sample is a lower bound. Imported trinkets would be treated as counted player picks. |
+| `comps`, `guides` | Omit. Hero compositions are conditional final-board families. The site gives neither overall placements nor samples for guides. A guide without a matching comp is ignored. |
+| `percentiles`, tribe impacts | Omit. A slice label gives no rating floor. Composition outcomes do not measure lobby tribe effects. Shared games still supply both. |
+| `updated`, `source`, `slices` | Oldest included hero timestamp in UTC, HSReplay list id, and per-input source, UTC time, row count and usable count (for compositions, heroes and family rows). These counts measure coverage only. |
+
+The scheduled top 50% list names `hsreplay_battlegrounds_heroes`. The three on-demand slices have no separate
+registered ids. Each must match that run's allowed provider, the HSReplay JSON backend, exact solo API origin/path,
+MMR and period. Minions and hero compositions must name their own HSReplay ids. The importer refuses a mention of
+Firestone or zerotoheroes even inside an unused row. It does not request the site's mixed lists.
+
+The pool answers `/v1/meta?fallback=heroes` with the compact document. With **any** direct hero slice the app
+uses the original shared totals alone for the overlay, preserving the direct API's date, brackets, distribution
+and attribution when there are no shared rows. Without direct data a shared hero meeting the existing 20-game
+threshold takes precedence over the fallback in the matching bracket. Other fallback heroes retain an unknown
+sample. The imported numbers are credited to Hearthpulse data.
+
+Clients such as 0.16.1 identify themselves with `Hearthpulse/` and request plain `/v1/meta`. They would label a
+mirror as shared games and might hide a shared hero absent from the direct list. For these requests the Node
+service wraps **only** this mirror in `{"fallback": ...}` after its cache lookup. Their parser finds no top-level
+heroes and keeps its usual direct API and shared games. Plain requests from tools still see the compact document.
+Keep the User-Agent and query string intact through the proxy. The bare rows carry no hero weights or card
+samples even if a proxy drops the User-Agent.
 
 ## 3. What the server could add (not done; the server is not changed from here)
 

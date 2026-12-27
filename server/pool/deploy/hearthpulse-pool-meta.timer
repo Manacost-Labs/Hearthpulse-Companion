@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Battlegrounds meta after the 04:00 UTC record publication
+
+[Timer]
+OnCalendar=*-*-* 04:45:00 UTC
+Persistent=true
+Unit=hearthpulse-pool-meta.service
+
+[Install]
+WantedBy=timers.target

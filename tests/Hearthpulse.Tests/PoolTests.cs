@@ -674,6 +674,87 @@ public sealed class PoolTests
     }
 
     [Fact]
+    public async Task Imported_heroes_are_a_fallback_and_shared_samples_are_counted_once()
+    {
+        // Generated and byte-checked by server/pool/test/meta-fixture.mjs and import-meta.test.mjs.
+        var body = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "BgMeta", "pool-base.json"));
+        using var doc = JsonDocument.Parse(body);
+        var fallback = PoolClient.ParseMeta(doc.RootElement)!;
+        using var wrapped = JsonDocument.Parse(JsonSerializer.Serialize(new { fallback = doc.RootElement }));
+        Assert.Null(PoolClient.ParseMeta(wrapped.RootElement));
+        Assert.False(fallback.FromPool);
+        Assert.Equal([50, 20, 5, 1], fallback.HeroBrackets);
+        var hero = PoolClient.Overlay(null, fallback)!.Hero("BG_HERO_1", 50)!;
+        Assert.Equal(0, hero.DataPoints);
+        Assert.Equal(4.1, hero.AveragePosition);
+        Assert.Equal(0.2614, hero.PickRate);
+        Assert.Equal(0.6, hero.Top4Rate);
+        Assert.Equal(0.2, hero.FirstRate);
+        Assert.Empty(fallback.CardsByBracket);
+        Assert.Empty(fallback.Trinkets);
+        Assert.Empty(fallback.Comps);
+        Assert.Empty(fallback.Percentiles);
+        Assert.Empty(hero.TribeImpact);
+
+        var api = ApiMeta();
+        var cards = new Dictionary<string, MetaCard> { ["BG_CARD_0"] = new("BG_CARD_0", 1000, 4, new Dictionary<int, (int, double)>()) };
+        var downloaded = new BattlegroundsMeta(api.HeroesByBracket, [], [], api.Trinkets,
+            new Dictionary<int, IReadOnlyDictionary<string, MetaCard>> { [100] = cards, [50] = cards }, api.Updated);
+        Assert.Same(downloaded, PoolClient.Overlay(downloaded, fallback));
+
+        const string stats = """
+            {"games":300,"heroes":[{"hero":"BG_HERO_1","games":200,"avgPlacement":3.2},
+               {"hero":"BG_HERO_2","games":80,"avgPlacement":3.5},{"hero":"NEW","games":20,"avgPlacement":4.3}],
+             "heroTribes":[{"hero":"BG_HERO_1","tribe":"MURLOC","games":150,"avgPlacement":3.0}],
+             "cards":[{"card":"BG_CARD_0","games":100,"avgPlacement":2.9}]}
+            """;
+        using var shared = JsonDocument.Parse(stats);
+        var pool = PoolClient.Parse(shared.RootElement)!;
+        // The same two Merge calls as 0.16.1, even if a proxy loses its User-Agent.
+        using var unmarked = JsonDocument.Parse(JsonSerializer.Serialize(new { heroes = doc.RootElement.GetProperty("heroes") }));
+        var legacy = PoolClient.Merge(downloaded, PoolClient.Merge(PoolClient.ParseMeta(unmarked.RootElement)!, pool));
+        Assert.Equal(4, legacy.Hero("BG_HERO_1", 50)!.AveragePosition);
+        Assert.Equal(1100, legacy.Card("BG_CARD_0")!.DataPoints);
+        Assert.Equal(3.9, legacy.Card("BG_CARD_0")!.AveragePlacement, 6);
+        Assert.Equal(20, legacy.Hero("NEW", 50)!.DataPoints);
+
+        using var handler = new ImportedMetaHandler(body, stats);
+        using var http = new HttpClient(handler);
+        var combined = await PoolClient.LoadMetaAsync(http, "https://pool.test");
+        var offline = PoolClient.Overlay(null, combined)!;
+        Assert.Equal(200, offline.Hero("BG_HERO_1", 50)!.DataPoints);
+        Assert.Equal(3.2, offline.Hero("BG_HERO_1", 50)!.AveragePosition);
+        Assert.Equal(4.1, offline.Hero("BG_HERO_3", 50)!.AveragePosition);
+        Assert.Equal(100, offline.Card("BG_CARD_0")!.DataPoints);
+        var online = PoolClient.Overlay(downloaded, combined)!;
+        Assert.Equal(300, online.SharedGames);
+        Assert.Equal(4, online.Hero("BG_HERO_1", 50)!.AveragePosition);
+        Assert.Equal(0.3, online.Hero("BG_HERO_1", 50)!.PickRate);
+        Assert.Equal(-0.1, Assert.Single(online.Hero("BG_HERO_1", 50)!.TribeImpact).Value);
+        Assert.Equal(80, online.Hero("BG_HERO_2", 50)!.DataPoints);
+        Assert.Null(online.Hero("BG_HERO_3", 50));
+        foreach (var bracket in new[] { 100, 50 })
+        {
+            Assert.Equal(1100, online.CardsByBracket[bracket]["BG_CARD_0"].DataPoints);
+            Assert.Equal(3.9, online.CardsByBracket[bracket]["BG_CARD_0"].AveragePlacement, 6);
+        }
+    }
+
+    private sealed class ImportedMetaHandler(string body, string stats) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var json = request.RequestUri!.PathAndQuery switch
+            {
+                "/v1/meta?fallback=heroes" => body,
+                "/v1/stats?mode=solo" => stats,
+                _ => throw new InvalidOperationException(),
+            };
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(json) });
+        }
+    }
+
+    [Fact]
     public async Task A_pool_without_base_stats_still_gives_its_shared_totals()
     {
         // The deployed pool ships no base stats: /v1/meta answers 503 by design. That is absence, never a failed load.

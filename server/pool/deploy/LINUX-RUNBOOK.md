@@ -438,3 +438,74 @@ sudo -u hearthpulse-pool /opt/hearthpulse-pool/runtime/node-v24.19.0-linux-x64/b
 ```
 
 Add `--format json` for the machine form.
+
+## Daily hero fallback
+
+This optional job refreshes a [solo hero mirror](../../../docs/bg-meta-sources.md#pool-hero-fallback) at 04:45 UTC,
+after the scheduled 04:00 records pass. A missed run catches up at boot. It uses the running Node 24 service,
+its operator token and its existing SQLite table. Leave the public proxy unchanged. Its allow list excludes
+`/stats/v1/operator/meta` and passes User-Agent and the query string on `/stats/v1/meta`.
+
+After installing the reviewed checkout at the path above, check `POOL_DATA_DIR=/var/lib/hearthpulse-pool`,
+`POOL_PORT=3181` and a configured `POOL_OPERATOR_TOKEN` in the root-owned environment file. Do not print the token.
+Run the dry check from the checkout. The command makes eight sequential GETs to api.kolodahearthstone.com.
+Without `--out` it prints the report only. With it, a valid document goes to a new file.
+
+```sh
+cd /opt/hearthpulse-pool/app
+node24=/opt/hearthpulse-pool/runtime/node-v24.19.0-linux-x64/bin/node
+stage=$(sudo -u hearthpulse-pool mktemp -d)
+sudo -u hearthpulse-pool "$node24" server/pool/node/import-meta.mjs --out "$stage/base.json"
+```
+
+Proceed on exit 0. Check the source times, counts and bytes. A stale flag, cached result after failure, timestamp
+older than 48 hours or over five minutes ahead, missing slice, unexpected source, truncated list or invalid row
+fails the run. The first run requires at least 30 heroes and 10 usable rows per hero slice, 100 usable minions per
+slice and the same hero roster for compositions as for top 50%. On apply each timestamp must also be at least
+the last publication's and each total and usable count at least 80% of its previous value. Check the source after
+a refusal. Do not clear the last good publication to work around a refusal. A reported candidate byte count on
+a failed check is diagnostic only. The next daily run tries again.
+
+Install the units once. Restart the pool once to load the new operator route and compatibility handling.
+Subsequent refreshes require no restart. Use a shell with `set -e` for the activation steps so a failed first
+run stops before enabling the timer.
+
+```sh
+set -e
+cd /opt/hearthpulse-pool/app
+sudo install -m 0644 server/pool/deploy/hearthpulse-pool-meta.service server/pool/deploy/hearthpulse-pool-meta.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl restart hearthpulse-pool.service
+curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:3181/healthz
+sudo systemctl start hearthpulse-pool-meta.service
+sudo journalctl -u hearthpulse-pool-meta.service -n 10 --no-pager
+curl -fsS http://127.0.0.1:3181/v1/meta | jq -e '{updated, slices, rows: (.heroes | map_values(length))}'
+curl -fsS 'https://api.kolodahearthstone.com/stats/v1/meta?fallback=heroes' | jq -e '.heroes["50"] | length > 0'
+curl -fsS -A Hearthpulse/0.16.1 https://api.kolodahearthstone.com/stats/v1/meta | jq -e '(.heroes == null) and (.fallback.heroes != null)'
+sudo systemctl enable --now hearthpulse-pool-meta.timer
+systemctl list-timers hearthpulse-pool-meta.timer
+```
+
+The oneshot runs `node server/pool/node/import-meta.mjs --apply --data /var/lib/hearthpulse-pool` with the unit's
+environment. It fetches fresh input independently of the dry run. It posts the validated document only to
+`http://127.0.0.1:$POOL_PORT/v1/operator/meta`. The service checks the token, loopback and exact data root, then
+revalidates in its queue. No second process opens SQLite. The service holds `instance.lock.sqlite`, uses WAL and
+a 5 s busy timeout. One `BEGIN IMMEDIATE` transaction compares the previous document and replaces its rows with
+ordered 16 KiB chunks. Identical bytes leave the table alone. A changed commit clears the Node response cache.
+Downstream copies already served can last 30 minutes. The app normally reloads every six hours. If a connection
+drops during apply, verify the live timestamp and rerun the job to confirm the result.
+
+**Rollback to an empty table** stops the timer and any running importer, then clears only `meta` through the same
+operator route. Keep the new pool running until the clear completes. The following check should return 503 with
+`{"error":"meta not imported"}`. The shared totals should still answer 200.
+
+```sh
+sudo systemctl disable --now hearthpulse-pool-meta.timer
+sudo systemctl stop hearthpulse-pool-meta.service
+sudo systemd-run --wait --collect --pipe --uid=hearthpulse-pool --gid=hearthpulse-pool \
+  --property=EnvironmentFile=/etc/hearthpulse-pool/pool.env \
+  /opt/hearthpulse-pool/runtime/node-v24.19.0-linux-x64/bin/node \
+  /opt/hearthpulse-pool/app/server/pool/node/import-meta.mjs --apply --data /var/lib/hearthpulse-pool --clear
+curl -si http://127.0.0.1:3181/v1/meta
+curl -fsS 'http://127.0.0.1:3181/v1/stats?mode=solo' -o /dev/null -w '%{http_code}\n'
+```

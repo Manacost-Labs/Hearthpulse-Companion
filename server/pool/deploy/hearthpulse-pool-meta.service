@@ -1,0 +1,31 @@
+[Unit]
+Description=Refresh the Hearthpulse Battlegrounds hero fallback
+Wants=network-online.target
+Requires=hearthpulse-pool.service
+After=network-online.target hearthpulse-pool.service
+
+[Service]
+Type=oneshot
+User=hearthpulse-pool
+Group=hearthpulse-pool
+WorkingDirectory=/opt/hearthpulse-pool/app
+EnvironmentFile=/etc/hearthpulse-pool/pool.env
+ExecStart=/opt/hearthpulse-pool/runtime/node-v24.19.0-linux-x64/bin/node server/pool/node/import-meta.mjs --apply --data ${POOL_DATA_DIR}
+TimeoutStartSec=7min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=384M
+TasksMax=32
+CPUQuota=100%
+StandardOutput=journal
+StandardError=journal

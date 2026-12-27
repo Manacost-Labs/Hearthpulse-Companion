@@ -45,8 +45,8 @@ sending them (TASK-2026-11-26-pro-collection C4), the rows age out in 60 days, a
 `constructed-choices` record view instead. It is built to stay inside
 Cloudflare's free plan.
 
-It can also serve **base Battlegrounds statistics** (heroes, cards, trinkets and comp guides) from D1 at `/v1/meta`.
-Hearthpulse ships that table empty: third-party statistics are not part of this repository. Fill it only from a source you are allowed to redistribute.
+Both entrypoints can serve [base Battlegrounds statistics](#base-stats) at `/v1/meta`. The table ships empty.
+The optional Node importer publishes a solo hero fallback from the permitted Hearthpulse data API.
 
 What a shared game contains: a game id (an HMAC of the game made with a key that never leaves the player's PC), the day it was played, solo or duos, the rating rounded down to 500,
 the heroes offered and picked, the placement, and the game details listed in the app.
@@ -119,14 +119,23 @@ To move an existing pool to a new version, run the new file in `migrations/` wit
 
 ## Base stats
 
-`migrations/0004_meta.sql` creates the `meta` table, empty. The body is one compact JSON document (heroes per MMR
-bracket, cards per bracket with their turn results, trinkets per MMR, comps with their MMR and hero placement, comp
-guides) split into numbered rows small enough for a D1 statement. Until rows are added, `/v1/meta` answers 503 and
-the app keeps its own base stats, with the shared games blended in. Create the table with:
+The Node service creates `meta(seq,body)` at startup. An empty table returns 503 `meta not imported`.
+The app still reads the public API and shared games. The optional [importer](node/import-meta.mjs) needs Node 24
+and no packages. From the repository root, the default is a read-only check. `--out` requires a new file.
 
+```sh
+node server/pool/node/import-meta.mjs --out /tmp/hero-base.json
+# On the host with POOL_OPERATOR_TOKEN and POOL_PORT from the service environment
+node server/pool/node/import-meta.mjs --apply --data /var/lib/hearthpulse-pool
 ```
-npx wrangler d1 execute hearthpulse-pool --remote --file=migrations/0004_meta.sql --yes
-```
+
+All eight public slices must be healthy. Only the four hero slices contribute numbers. An API minion sample
+would be counted twice, and the other lists lack required counts or placements.
+[Field decisions and client compatibility](../../docs/bg-meta-sources.md#pool-hero-fallback) cover the wire format.
+The pool's single writer validates and replaces all chunks together and clears its cache. A rejected import
+exits nonzero and leaves the previous publication in place. See the [Linux runbook](deploy/LINUX-RUNBOOK.md#daily-hero-fallback)
+for setup, verification and removal. This importer does not administer Cloudflare D1. For a legacy D1 database,
+`npx wrangler d1 execute hearthpulse-pool --remote --file=migrations/0004_meta.sql --yes` creates the empty table.
 
 ## API
 

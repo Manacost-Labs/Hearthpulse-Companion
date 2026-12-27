@@ -24,6 +24,10 @@ on:
         description: Trial runs only - stand in a previous release with a manifest, so the delta package is built and checked
         type: boolean
         default: false
+      verify_beta_signing:
+        description: Rehearse production Beta signing and Apple notarization on main without publishing
+        type: boolean
+        default: false
       sign_selftest:
         description: Trial runs only - sign with throwaway keys (Authenticode throwaway CA and .pfx, Ed25519 for SHA256SUMS.txt) and show the result
         type: boolean
@@ -140,10 +144,20 @@ jobs:
         id: v
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          VERIFY_SIGNING: ${{ inputs.verify_beta_signing }}
+          PREVIEW_CHANNEL: ${{ inputs.channel }}
           SIMULATE: ${{ inputs.simulate_previous }}
           SELFTEST: ${{ inputs.sign_selftest }}
           PUBLISH: ${{ inputs.publish }}
         run: |
+          if [[ "$VERIFY_SIGNING" == true && ( "$PREVIEW_CHANNEL" != Beta || "$PUBLISH" != false ) ]]; then
+            echo "::error::verify_beta_signing requires Beta and publish=false"; exit 1
+          fi
+          if [[ "$PREVIEW_CHANNEL" == Beta && ( "$PUBLISH" == true || "$VERIFY_SIGNING" == true ) ]]; then
+            if [[ "$GITHUB_REF" != refs/heads/main || "$SELFTEST" == true ]]; then
+              echo "::error::Production beta signing requires main and no selftest"; exit 1
+            fi
+          fi
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then v="$GITHUB_REF_NAME"; else v="$INPUT_VERSION"; fi
           v="${v#v}"
           [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::The version must look like 0.2.0 (got '$v')"; exit 1; }
@@ -173,25 +187,40 @@ jobs:
           fi
       - name: Build
         env:
+          REQUIRE_BETA_SIGNATURES: ${{ inputs.channel == 'Beta' && (inputs.publish || inputs.verify_beta_signing) }}
           V: ${{ steps.v.outputs.version }}
           APPIMAGE_EXTRACT_AND_RUN: "1"
           # installer/windows/previous.sh asks for the previous release's manifest (delta package).
           GH_TOKEN: ${{ github.token }}
           SIMULATE_PREVIOUS: ${{ inputs.simulate_previous }}
           # A publishing run (tag or publish=true) fails on any signing problem when signing secrets are set.
-          PUBLISHING: ${{ github.event_name == 'push' || inputs.publish }}
+          PUBLISHING: ${{ github.event_name == 'push' || inputs.publish || inputs.verify_beta_signing }}
           # Authenticode (installer/windows/sign.sh): a .pfx, else Azure Trusted Signing, else unsigned with a warning.
           # Only the Windows jobs see the secrets.
           SIGN_SELFTEST: ${{ startsWith(matrix.id, 'windows') && inputs.sign_selftest || '' }}
-          WINDOWS_SIGN_PFX: ${{ startsWith(matrix.id, 'windows') && secrets.WINDOWS_SIGN_PFX || '' }}
-          WINDOWS_SIGN_PFX_PASSWORD: ${{ startsWith(matrix.id, 'windows') && secrets.WINDOWS_SIGN_PFX_PASSWORD || '' }}
-          AZURE_SIGNING_ENDPOINT: ${{ startsWith(matrix.id, 'windows') && secrets.AZURE_SIGNING_ENDPOINT || '' }}
-          AZURE_SIGNING_ACCOUNT: ${{ startsWith(matrix.id, 'windows') && secrets.AZURE_SIGNING_ACCOUNT || '' }}
-          AZURE_SIGNING_PROFILE: ${{ startsWith(matrix.id, 'windows') && secrets.AZURE_SIGNING_PROFILE || '' }}
-          AZURE_TENANT_ID: ${{ startsWith(matrix.id, 'windows') && secrets.AZURE_TENANT_ID || '' }}
-          AZURE_CLIENT_ID: ${{ startsWith(matrix.id, 'windows') && secrets.AZURE_CLIENT_ID || '' }}
-          AZURE_CLIENT_SECRET: ${{ startsWith(matrix.id, 'windows') && secrets.AZURE_CLIENT_SECRET || '' }}
+          WINDOWS_SIGN_PFX: ${{ startsWith(matrix.id, 'windows') && !inputs.sign_selftest && secrets.WINDOWS_SIGN_PFX || '' }}
+          WINDOWS_SIGN_PFX_PASSWORD: ${{ startsWith(matrix.id, 'windows') && !inputs.sign_selftest && secrets.WINDOWS_SIGN_PFX_PASSWORD || '' }}
+          AZURE_SIGNING_ENDPOINT: ${{ startsWith(matrix.id, 'windows') && !inputs.sign_selftest && secrets.AZURE_SIGNING_ENDPOINT || '' }}
+          AZURE_SIGNING_ACCOUNT: ${{ startsWith(matrix.id, 'windows') && !inputs.sign_selftest && secrets.AZURE_SIGNING_ACCOUNT || '' }}
+          AZURE_SIGNING_PROFILE: ${{ startsWith(matrix.id, 'windows') && !inputs.sign_selftest && secrets.AZURE_SIGNING_PROFILE || '' }}
+          AZURE_TENANT_ID: ${{ startsWith(matrix.id, 'windows') && !inputs.sign_selftest && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ startsWith(matrix.id, 'windows') && !inputs.sign_selftest && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ startsWith(matrix.id, 'windows') && !inputs.sign_selftest && secrets.AZURE_CLIENT_SECRET || '' }}
+        if: matrix.id != 'macos' || inputs.channel != 'Beta' || (!inputs.publish && !inputs.verify_beta_signing)
         run: ${{ matrix.build }}
+      - name: Sign and notarize Mac beta
+        if: matrix.id == 'macos' && github.ref == 'refs/heads/main' && inputs.channel == 'Beta' && (inputs.publish || inputs.verify_beta_signing)
+        env:
+          V: ${{ steps.v.outputs.version }}
+          REQUIRE_BETA_SIGNATURES: "true"
+          MAC_APP_IDENTITY: ${{ vars.MAC_APP_IDENTITY }}
+          MAC_INSTALLER_IDENTITY: ${{ vars.MAC_INSTALLER_IDENTITY }}
+          MAC_NOTARY_KEY_ID: ${{ vars.MAC_NOTARY_KEY_ID }}
+          MAC_NOTARY_ISSUER: ${{ vars.MAC_NOTARY_ISSUER }}
+          MAC_SIGN_P12: ${{ secrets.MAC_SIGN_P12 }}
+          MAC_SIGN_PASSWORD: ${{ secrets.MAC_SIGN_PASSWORD }}
+          MAC_NOTARY_P8: ${{ secrets.MAC_NOTARY_P8 }}
+        run: bash installer/macos/sign-ci.sh "$V" arm64 x64
       - name: Start the built Mac apps
         # The Hearthpulse.app the zip ships (the dmg and pkg hold the same bundle), as a player starts it: the signature
         # holds, it starts, loads the cards and registers its shortcuts. Intel runs under Rosetta where the runner has it.
@@ -240,11 +269,11 @@ jobs:
             dist/work/delta-previous.txt
 
   # The setup on a real Windows: over the latest published release, then a start, the tray icon and the removal
-  # (installer/windows/check_install.ps1). Trial runs only: a flaky desktop must not hold a release back.
+  # (installer/windows/check_install.ps1). Also required for public Beta releases.
   windows-upgrade:
     name: Upgrade from the previous release
     needs: build
-    if: github.event_name != 'push' && !inputs.publish
+    if: github.event_name != 'push' && (!inputs.publish || inputs.channel == 'Beta')
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -255,6 +284,29 @@ jobs:
         with:
           name: windows-app
           path: new
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: inputs.channel == 'Beta' && (inputs.publish || inputs.verify_beta_signing)
+        with:
+          name: windows-preview
+          path: new
+      - name: Check Windows trust and timestamps for public Beta
+        if: inputs.channel == 'Beta' && (inputs.publish || inputs.verify_beta_signing)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @((Get-Item new/Hearthpulse-Setup-*.exe).FullName)
+          foreach ($kind in 'Portable','Preview') {
+            $folder = Join-Path $env:RUNNER_TEMP $kind
+            Expand-Archive -LiteralPath (Get-Item "new/Hearthpulse-$kind-*.zip").FullName -DestinationPath $folder
+            $files += (Get-Item "$folder/Hearthpulse/Hearthpulse.exe").FullName
+          }
+          if ($files.Count -ne 3) { throw 'Expected setup, portable and preview' }
+          foreach ($file in $files) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $file
+            if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) {
+              throw "Missing trusted signature or timestamp on $file"
+            }
+          }
       - name: Install, upgrade, start, uninstall
         shell: pwsh
         env:
@@ -279,7 +331,11 @@ jobs:
     name: Publish the release
     env:
       CHANNEL: ${{ inputs.channel || 'Stable' }}
-    needs: [tests, build]
+    needs: [tests, build, windows-upgrade]
+    if: >-
+      !cancelled() && needs.tests.result == 'success' && needs.build.result == 'success' &&
+      (needs.windows-upgrade.result == 'success' ||
+       (needs.windows-upgrade.result == 'skipped' && inputs.channel != 'Beta'))
     runs-on: ubuntu-latest
     permissions:
       contents: write

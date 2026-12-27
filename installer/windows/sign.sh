@@ -126,6 +126,10 @@ prepare() {
   chmod 700 "$SIGN_DIR" 2>/dev/null || true
   local mode
   mode="$(pick_mode)"
+  if [[ "${REQUIRE_BETA_SIGNATURES:-}" == true && "$mode" != pfx && "$mode" != azure ]]; then
+    echo "A public beta requires production Authenticode signing" >&2
+    exit 1
+  fi
   case "$mode" in
     none)
       echo none > "$SIGN_DIR/mode"

@@ -11,16 +11,12 @@ if [ ! -w "$DEST" ]; then
   mkdir -p "$DEST"
 fi
 
+codesign --verify --deep --strict "$HERE/$APP"
 echo "Installing Hearthpulse into $DEST…"
 osascript -e 'quit app "Hearthpulse"' >/dev/null 2>&1 || true
 pkill -x Hearthpulse >/dev/null 2>&1 || true
 rm -rf "$DEST/$APP"
 ditto "$HERE/$APP" "$DEST/$APP"
-
-# Downloaded apps are quarantined; Hearthpulse is not notarized, so clear the flag and sign it locally
-# (Apple silicon only runs signed code; an ad-hoc signature made on this Mac is enough).
-xattr -dr com.apple.quarantine "$DEST/$APP" >/dev/null 2>&1 || true
-codesign --force --deep --sign - "$DEST/$APP" >/dev/null 2>&1 || true
 
 # Desktop shortcut.
 rm -rf "$HOME/Desktop/Hearthpulse"

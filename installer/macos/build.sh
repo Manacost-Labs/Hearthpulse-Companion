@@ -15,10 +15,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 git -C "$ROOT" submodule update --init --recursive -- external/Logix
 HERE="$ROOT/installer/macos"
 ASSETS="$ROOT/installer/assets"
-DIST="$ROOT/dist"
+DIST="${HEARTHPULSE_MAC_DIST:-$ROOT/dist}"
 mkdir -p "$DIST"
 ON_MAC=0
 [ "$(uname -s)" = "Darwin" ] && ON_MAC=1
+source "$HERE/sign.sh"
 PIDS=()
 
 for ARCH in "${ARCHS[@]}"; do
@@ -38,8 +39,8 @@ for ARCH in "${ARCHS[@]}"; do
   printf 'APPL????' > "$APP/Contents/PkgInfo"
 
   if [ "$ON_MAC" -eq 1 ]; then
-    # Apple silicon only runs signed code: an ad-hoc signature (no Apple account) is enough to launch.
-    codesign --force --deep --sign - "$APP"
+    cp "$HERE/Uninstall Hearthpulse.command" "$APP/Contents/Resources/"
+    sign_app "$APP"
   fi
 
   # This architecture's packages are built while the next one publishes (one after another, the packages of both took
@@ -72,7 +73,7 @@ for ARCH in "${ARCHS[@]}"; do
     > "$PORT/Hearthpulse/Hearthpulse.app/Contents/MacOS/portable.txt"
   if [ "$ON_MAC" -eq 1 ]; then
     # The added file changes the bundle, so it is signed again.
-    codesign --force --deep --sign - "$PORT/Hearthpulse/Hearthpulse.app"
+    sign_app "$PORT/Hearthpulse/Hearthpulse.app"
   fi
   PZIP="$DIST/Hearthpulse-Portable-$VERSION-macOS-$ARCH.zip"
   rm -f "$PZIP"
@@ -100,6 +101,10 @@ for ARCH in "${ARCHS[@]}"; do
   # being made at the same time): one more try.
   hdiutil create -volname "Hearthpulse" -srcfolder "$DMGROOT" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null \
     || { sleep 5; hdiutil create -volname "Hearthpulse" -srcfolder "$DMGROOT" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null; }
+  if [ "$SIGNED_MAC" = 1 ]; then
+    codesign --force --timestamp --sign "$MAC_APP_IDENTITY" "$DMG"
+    notarize "$DMG" "$DMG"
+  fi
   echo "wrote $DMG"
 
   # ---- .pkg setup wizard -----------------------------------------------------------------------
@@ -109,10 +114,7 @@ for ARCH in "${ARCHS[@]}"; do
   cp -R "$APP" "$PKGROOT/Applications/"
   cat > "$WORK/scripts/postinstall" <<'SH'
 #!/bin/bash
-# Runs as root after the files are in place: clear quarantine, sign locally, Desktop shortcut for the signed-in user.
-APP="/Applications/Hearthpulse.app"
-xattr -dr com.apple.quarantine "$APP" >/dev/null 2>&1 || true
-codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
+# Leave the app signature and macOS trust checks intact.
 user="$(stat -f%Su /dev/console)"
 if [ -n "$user" ] && [ "$user" != "root" ]; then
   home="$(dscl . -read "/Users/$user" NFSHomeDirectory | awk '{print $2}')"
@@ -133,9 +135,7 @@ fi
 exit 0
 SH
   chmod +x "$WORK/scripts/postinstall"
-  # Ship the uninstaller inside the bundle so the postinstall can hand it to the user.
-  cp "$HERE/Uninstall Hearthpulse.command" "$PKGROOT/Applications/Hearthpulse.app/Contents/Resources/"
-  codesign --force --deep --sign - "$PKGROOT/Applications/Hearthpulse.app"
+  codesign --verify --deep --strict "$PKGROOT/Applications/Hearthpulse.app"
 
   cp "$ASSETS/icons/hearthpulse-256.png" "$WORK/resources/background.png"
   cat > "$WORK/resources/welcome.html" <<HTML
@@ -184,7 +184,13 @@ XML
   pkgbuild --root "$PKGROOT" --component-plist "$COMPONENTS" --identifier app.hearthpulse.desktop --version "$VERSION" \
     --install-location / --scripts "$WORK/scripts" "$WORK/component.pkg" >/dev/null
   OUT_PKG="$DIST/Hearthpulse-$VERSION-macOS-$ARCH.pkg"
-  productbuild --distribution "$WORK/distribution.xml" --resources "$WORK/resources" --package-path "$WORK" "$OUT_PKG" >/dev/null
+  if [ "$SIGNED_MAC" = 1 ]; then
+    productbuild --sign "$MAC_INSTALLER_IDENTITY" --timestamp --distribution "$WORK/distribution.xml" --resources "$WORK/resources" --package-path "$WORK" "$OUT_PKG" >/dev/null
+    notarize "$OUT_PKG" "$OUT_PKG"
+    spctl --assess --type install "$OUT_PKG"
+  else
+    productbuild --distribution "$WORK/distribution.xml" --resources "$WORK/resources" --package-path "$WORK" "$OUT_PKG" >/dev/null
+  fi
   echo "wrote $OUT_PKG"
   ) & PIDS+=("$!")
 done

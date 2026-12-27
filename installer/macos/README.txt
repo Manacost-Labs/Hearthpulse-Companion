@@ -11,8 +11,9 @@ licence agreement in LICENSE.txt, which comes with the app.
 INSTALL
 Double-click "Install Hearthpulse". It copies Hearthpulse to Applications, puts a
 shortcut on your Desktop and starts it.
-If macOS says the file "cannot be opened": right-click it, choose Open, then Open
-again. Hearthpulse is not notarized by Apple, so macOS asks once.
+Public betas require a Developer ID signature and Apple notarization. Development
+builds may be ad-hoc signed. If macOS rejects a package, check its origin and
+contact the team before installing.
 (From the .dmg you can also drag Hearthpulse into Applications; from the .pkg just
 follow the setup wizard.)
 

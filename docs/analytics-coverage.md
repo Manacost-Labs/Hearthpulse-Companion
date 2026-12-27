@@ -116,3 +116,44 @@ arena            kind x class (runs)           6      6      2             1    
 When to run it: after each pool deploy of the program (its report goes into the task's journal) and whenever the
 owner asks. Wave 3 (F1) moves the thresholds and the MMR ranges, copied here from the record views' rules, to the
 views' own module so both read one copy.
+
+## Active installations by app version
+
+To check update adoption on the pool host, run the owner report off-peak as the service account.
+
+```sh
+cd /opt/hearthpulse-pool/app
+sudo -u hearthpulse-pool /opt/hearthpulse-pool/runtime/node-v24.19.0-linux-x64/bin/node \
+  server/pool/node/installs.mjs --data /var/lib/hearthpulse-pool
+```
+
+An **active installation** has at least one tracked game in the pool during the window. This measures neither
+downloads nor total users. One player on two PCs can count twice. It misses installations with no tracked game,
+players who switched sending off and offline machines. Queued uploads and pending deletions can change past days.
+The report reads existing [game records](game-stats.md) under the Settings → Data switch, 180-day retention and
+forget path. A committed forget takes effect on the next run. There is no new telemetry, stored report or HTTP route.
+
+- The default windows are 1, 7 and 30 UTC days including today. `--days N` selects just one window (1–180).
+  The client's day of play decides inclusion. Future days and `arena_run` summaries are excluded.
+- Each installation counts once per window under its latest game's `app`, even after a downgrade. Within a day
+  the highest numeric major.minor.patch wins (0.16.1 beats 0.9.0). Missing versions count as `unknown`, last in a tie.
+- `--format json` adds `daily` in date order. Each row gives the UTC `day`, distinct `installs` and `byVersion`
+  for that day alone. Avoid adding days to get a window total.
+- Each window and day shows 0 for no active installations, `<5` for 1–4 and the exact total from 5 up.
+  Below 5 the version map is empty. Otherwise versions with 1–4 installations go into one `other` row.
+  If that row still has fewer than 5, it also takes the smallest listed version. Ties keep the newer version
+  visible. The same rules apply to `unknown`. The rows always add up to the exact total. For example, counts
+  of 14, 5, 3 and 1 give 23 active installations, 14 on the first version and 9 in `other`.
+- `newest` names the highest version seen in any game in the window, even when grouped. This reveals that
+  at least one installation played on it. The group size can bound its count. For example, if `other` holds
+  exactly 5 and includes `newest`, only 1–4 can be on that version.
+- `newestShare` divides the number assigned to `newest` by all active installations, including unknowns.
+  It can be zero after downgrades. A dash (JSON `null`) replaces the share when the total is below 5,
+  no version is known or `other` includes the newest version.
+- Both formats omit identifiers. Grouping applies to each period independently. Comparing overlapping windows,
+  days or successive runs can reveal small counts. For example, totals of 12 over three days and 10 over the
+  last two show that two installations were active only on the earliest day. Keep this owner-only report on the host.
+- One read-only query streams games newest day first. `EXPLAIN QUERY PLAN` on the test schema uses a single
+  `e_by_day` range search without a sort. The checkpoint caveat above applies. Use the live pool with both WAL
+  sidecars or a standalone, fully checkpointed file that stays unchanged during the run. The latter opens as
+  immutable to avoid creating sidecars. An incomplete pair or a pending rollback journal gives `pool_incomplete`.

@@ -11,6 +11,7 @@ internal sealed record UpdateContext(string StateDirectory, Func<DateTimeOffset>
 {
     /// <summary>The fallback feed asked when the GitHub API cannot be (<see cref="UpdateManifest"/>); tests pass their own.</summary>
     public ReleaseFeed Feed { get; init; } = ReleaseFeed.GitHub;
+    public Func<PreviewChannel> Preview { get; init; } = static () => PreviewChannel.Stable;
 
     public static UpdateContext Default() =>
         new(Path.Combine(AppPaths.Root, "update-state"), () => DateTimeOffset.UtcNow, UpdateSignature.EmbeddedKeys);

@@ -36,7 +36,7 @@ public static class SettingsGroups
         [General] =
         [
             nameof(AppSettings.Language), nameof(AppSettings.MinimizeToTray), nameof(AppSettings.StartMinimized),
-            nameof(AppSettings.StartWithWindows), nameof(AppSettings.AutoUpdate),
+            nameof(AppSettings.StartWithWindows), nameof(AppSettings.AutoUpdate), nameof(AppSettings.PreviewChannel),
         ],
         // The Overlay card holds the deck tracker's switches too (G-1), so its reset puts them back with the rest.
         [Overlay] =

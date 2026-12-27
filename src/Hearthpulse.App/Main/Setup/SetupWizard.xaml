@@ -4,6 +4,7 @@
              xmlns:m="clr-namespace:Hearthpulse.App.Main"
              xmlns:c="clr-namespace:Hearthpulse.App.Controls"
              xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
+             xmlns:core="clr-namespace:Hearthpulse.Core;assembly=Hearthpulse.Core"
              xmlns:mg="clr-namespace:Hearthpulse.App.Main.Migration"
              xmlns:o="clr-namespace:Hearthpulse.App.Overlay">
     <!-- The setup wizard (D4, MainViewModel.Setup.cs) over the page (Graphite): a flat card with a bar per step, the step's
@@ -102,6 +103,12 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="{i:Loc Setup.Logs.Title}" Style="{StaticResource SetupStepTitle}" />
+                            <WrapPanel Margin="0,6,0,8">
+                                <RadioButton Style="{StaticResource Segment}" GroupName="SetupLanguage" Content="{i:Loc Settings.Language.System}" IsChecked="{Binding SetupSystem, Mode=TwoWay}" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="SetupLanguage" Content="English" IsChecked="{Binding SetupEnglish, Mode=TwoWay}" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="SetupLanguage" Content="Русский" IsChecked="{Binding SetupRussian, Mode=TwoWay}" />
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource Caption}" Text="{Binding LanguageRestartHint}" TextWrapping="Wrap" />
                             <TextBlock Text="{i:Loc Setup.Logs.Text}" Style="{StaticResource SetupStepText}" />
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                                 <TextBlock Text="&#xF05E0;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Positive}" Margin="0,0,8,0"
@@ -135,6 +142,15 @@
                         <StackPanel>
                             <TextBlock Text="{i:Loc Setup.Layout.Title}" Style="{StaticResource SetupStepTitle}" />
                             <TextBlock Text="{i:Loc Setup.Layout.Text}" Style="{StaticResource SetupStepText}" />
+                            <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Deck}" IsChecked="{Binding SetupDeck, Mode=TwoWay}" Margin="0,0,0,8" />
+                            <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.BgHub}" IsChecked="{Binding SetupBattlegrounds, Mode=TwoWay}" Margin="0,0,0,8" />
+                            <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Arena.Settings.Show}" IsChecked="{Binding SetupArena, Mode=TwoWay}" Margin="0,0,0,8" />
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Text="{i:Loc Settings.Overlay.Size}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <Slider Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}"
+                                        Value="{Binding SetupScale, Mode=TwoWay}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True"
+                                        TickFrequency="0.05" AutomationProperties.Name="{i:Loc Settings.Overlay.Size}" />
+                            </DockPanel>
                             <Button x:Name="ArrangeButton" Style="{StaticResource PrimaryButton}" Click="OnArrange" HorizontalAlignment="Left">
                                 <TextBlock Text="{i:Loc Settings.Layout.Arrange}" TextWrapping="Wrap" TextAlignment="Center" />
                             </Button>
@@ -142,9 +158,14 @@
                         <!-- The art a little taller than the step on both ends, so the splash's light edges fall outside the clip -->
                         <Border Grid.Column="1" Style="{StaticResource ArtPanel}" AutomationProperties.Name="{i:Loc Settings.Overlay.Preview}">
                             <Border Height="400" Margin="0,-40,0,0" VerticalAlignment="Top" Background="{StaticResource Surface4}" i:CardArt.Splash="CS2_032">
-                                <o:DeckPanel DataContext="{Binding DataContext.OverlayPreviewModel, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                             o:MovablePanel.Compact="{Binding DataContext.PreviewCompact, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                             HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,52,0,0" IsHitTestVisible="False" Focusable="False" />
+                                <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,52,0,0" RenderTransformOrigin="0.5,0">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform ScaleX="{Binding PreviewScale}" ScaleY="{Binding PreviewScale}" />
+                                    </Border.RenderTransform>
+                                    <o:DeckPanel DataContext="{Binding DataContext.OverlayPreviewModel, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                 o:MovablePanel.Compact="{Binding DataContext.PreviewCompact, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False" Focusable="False" />
+                                </Border>
                             </Border>
                         </Border>
                         </Grid>

@@ -46,6 +46,28 @@ public sealed class SetupWizardTests : IDisposable
     }
 
     [Fact]
+    public void Setup_panel_choices_are_independent_and_only_changes_refresh_the_overlay()
+    {
+        var vm = Vm();
+        var refreshes = 0;
+        vm.SetupOverlayChanged += () => refreshes++;
+        Assert.False(vm.SetupArena);
+        vm.SetupDeck = false;
+        vm.SetupDeck = false;
+        vm.SetupBattlegrounds = false;
+        vm.SetupArena = true;
+        Assert.False(vm.Settings.ShowDeckTracker);
+        Assert.False(vm.Settings.ShowBgHub);
+        Assert.True(vm.Settings.ShowArenaDraft);
+        Assert.Equal(3, refreshes);
+        vm.SetupScale = 1.25;
+        Assert.Equal(1.25, vm.PreviewScale);
+        vm.SetupScale = double.NaN;
+        Assert.Equal(1.25, vm.PreviewScale);
+        Assert.Equal(4, refreshes);
+    }
+
+    [Fact]
     public void Steps_go_forward_and_back_and_stop_at_both_ends()
     {
         var vm = Vm();

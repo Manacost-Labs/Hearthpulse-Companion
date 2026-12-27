@@ -111,7 +111,7 @@ public sealed partial class MainViewModel
     private string? SetupLogConfigPath => SetupLogConfigFile ?? HearthstoneInstall.LogConfigPathFor(Settings.HearthstonePath);
 
     /// <summary>Hearthstone's folder is known and its log settings need nothing.</summary>
-    public bool SetupLogsOk => Settings.HearthstonePath is not null && _setupLogsMissing.Count == 0;
+    public bool SetupLogsOk => Settings.HearthstonePath is not null && _setupLogsMissing is { Count: 0 };
 
     /// <summary>The logs step's status line in plain words: ready, not all on, or that Hearthstone was not found.</summary>
     public string SetupLogsStatus => Settings.HearthstonePath is null ? Loc.T("Setup.Logs.NotFound")
@@ -119,13 +119,84 @@ public sealed partial class MainViewModel
         : Loc.T("Setup.Logs.Missing");
 
     /// <summary>log.config's missing sections, read when the logs step opens and after the fix.</summary>
-    private IReadOnlyList<string> _setupLogsMissing = [];
+    private IReadOnlyList<string>? _setupLogsMissing;
 
     /// <summary>Shown after the fix: done (and whether Hearthstone must restart), or why it failed.</summary>
     public string SetupLogsNote { get => _setupLogsNote; private set => Set(ref _setupLogsNote, value); }
 
     /// <summary>The fix can be pressed: Hearthstone was found, something is missing and no fix runs.</summary>
     public bool SetupCanFixLogs => Settings.HearthstonePath is not null && !SetupLogsOk && !_setupLogsFixing;
+
+    public event Action? SetupOverlayChanged;
+
+    public bool SetupEnglish { get => Settings.LanguageEnglish; set => ChooseSetupLanguage(value, Loc.English); }
+    public bool SetupRussian { get => Settings.LanguageRussian; set => ChooseSetupLanguage(value, Loc.Russian); }
+    public bool SetupSystem { get => Settings.LanguageAuto; set => ChooseSetupLanguage(value, Loc.Auto); }
+
+    private void ChooseSetupLanguage(bool selected, string language)
+    {
+        if (!selected || Settings.Language == language)
+        {
+            return;
+        }
+
+        Settings.Language = language;
+        SavePreference();
+        Loc.Instance.SetLanguage(Settings.InterfaceLanguage());
+        Raise(nameof(SetupSystem));
+        Raise(nameof(SetupEnglish));
+        Raise(nameof(SetupRussian));
+    }
+
+    public double SetupScale
+    {
+        get => Settings.OverlayScale;
+        set
+        {
+            var scale = AppSettings.ClampScale(value);
+            if (!double.IsFinite(value) || Math.Abs(scale - Settings.OverlayScale) < 0.0001)
+            {
+                return;
+            }
+
+            Settings.OverlayScale = scale;
+            Raise(nameof(SetupScale));
+            Raise(nameof(PreviewScale));
+            SetupOverlayChanged?.Invoke();
+        }
+    }
+
+    public bool SetupDeck
+    {
+        get => Settings.ShowDeckTracker;
+        set => SetSetupPanel(Settings.ShowDeckTracker, value, () => Settings.ShowDeckTracker = value, nameof(SetupDeck));
+    }
+
+    public bool SetupBattlegrounds
+    {
+        get => Settings.ShowBgHub;
+        set => SetSetupPanel(Settings.ShowBgHub, value, () => Settings.ShowBgHub = value, nameof(SetupBattlegrounds));
+    }
+
+    public bool SetupArena
+    {
+        get => Settings.ShowArenaDraft;
+        set => SetSetupPanel(Settings.ShowArenaDraft, value, () => Settings.ShowArenaDraft = value, nameof(SetupArena));
+    }
+
+    private void SetSetupPanel(bool current, bool enabled, Action apply, string property)
+    {
+        if (current == enabled)
+        {
+            return;
+        }
+
+        apply();
+        SavePreference();
+        Raise(property);
+        RefreshPanelToggles();
+        SetupOverlayChanged?.Invoke();
+    }
 
     /// <summary>The "Background characters" switch on the look step; the page's hero follows it at once.</summary>
     public bool SetupPageHeroes
@@ -136,7 +207,7 @@ public sealed partial class MainViewModel
             if (Settings.PageHeroes != value)
             {
                 Settings.PageHeroes = value;
-                SaveSetupSettings();
+                SavePreference();
                 Raise(nameof(SetupPageHeroes));
                 RaisePageHero();
             }
@@ -153,7 +224,7 @@ public sealed partial class MainViewModel
         if (!Settings.SetupDone)
         {
             Settings.SetupDone = true;
-            SaveSetupSettings();
+            SavePreference();
         }
     });
 
@@ -241,7 +312,7 @@ public sealed partial class MainViewModel
                  {
                      nameof(SetupStep), nameof(SetupOnLogs), nameof(SetupOnMigration), nameof(SetupOnLayout), nameof(SetupOnLook),
                      nameof(SetupOnDone), nameof(SetupCanGoBack), nameof(SetupLogsOk), nameof(SetupLogsStatus), nameof(SetupCanFixLogs),
-                     nameof(SetupPageHeroes),
+                     nameof(SetupPageHeroes), nameof(SetupScale), nameof(SetupDeck), nameof(SetupBattlegrounds), nameof(SetupArena),
                  })
         {
             Raise(name);
@@ -295,28 +366,28 @@ public sealed partial class MainViewModel
         }
     }
 
-    private IReadOnlyList<string> ReadLogsMissing()
+    private IReadOnlyList<string>? ReadLogsMissing()
     {
         try
         {
-            return SetupLogConfigPath is { } path ? LogConfig.MissingSectionsIn(path) : [];
+            return SetupLogConfigPath is { } path ? LogConfig.MissingSectionsIn(path) : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Diag.Error("Setup wizard: log.config not readable", ex);
-            return [];
+            return null;
         }
     }
 
-    private void SaveSetupSettings()
+    private void SavePreference()
     {
         try
         {
-            Settings.Save();
+            SaveSettings(Settings);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Diag.Error("Saving the settings from the setup wizard failed", ex);
+            Diag.Error("Saving a user preference failed", ex);
         }
     }
 }

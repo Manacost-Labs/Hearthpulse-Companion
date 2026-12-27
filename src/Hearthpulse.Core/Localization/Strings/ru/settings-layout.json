@@ -32,6 +32,9 @@
   "Settings.Data.ClientNote": "Рейтинг, коллекция и всё, чего нет в логах игры.",
   "Settings.About.UpdatesTitle": "Версия и обновления",
   "Settings.About.UpdatesNote": "Какая у вас версия и есть ли новая.",
+  "Settings.About.ChannelFailed": "Не удалось проверить тестовую сборку. Повторите проверку позже.",
+  "Settings.About.PreviewLabel": "Уведомления об обновлениях",
+  "Settings.About.ChannelNote": "Сначала проверяем стабильную версию. Для Beta и Nightly приходят только уведомления. Тестируйте их в отдельной портативной копии. Чтобы отключить уведомления о тестовых сборках, выберите Stable.",
   "Settings.About.LegalTitle": "Источники и лицензии",
   "Settings.About.LegalNote": "Откуда приложение берёт данные и на каких условиях работает."
 }

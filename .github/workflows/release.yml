@@ -11,10 +11,15 @@ on:
         description: Version to build and publish (for example 0.2.0)
         required: true
         default: "0.16.1"
+      channel:
+        description: Preview releases use a unique numeric installer version and never replace Latest
+        type: choice
+        options: [Stable, Beta, Nightly]
+        default: Stable
       publish:
         description: Publish the GitHub Release (off - a trial run - builds and checks every installer, publishes nothing)
         type: boolean
-        default: true
+        default: false
       simulate_previous:
         description: Trial runs only - stand in a previous release with a manifest, so the delta package is built and checked
         type: boolean
@@ -272,6 +277,8 @@ jobs:
 
   release:
     name: Publish the release
+    env:
+      CHANNEL: ${{ inputs.channel || 'Stable' }}
     needs: [tests, build]
     runs-on: ubuntu-latest
     permissions:
@@ -350,6 +357,16 @@ jobs:
           V: ${{ steps.v.outputs.version }}
           REPO: ${{ github.repository }}
         run: |
+          case "$CHANNEL" in
+            Stable) ;;
+            Beta|Nightly)
+              printf '## Hearthpulse %s %s\n\nТестовая версия. Распакуйте Portable в отдельную папку. Сохраните копию профиля.\n\nPreview build. Extract Portable into a separate folder. Back up your profile first.\n\n' "$CHANNEL" "$V" > "$RUNNER_TEMP/preview.md"
+              cat installer/PREVIEW_NOTES.md >> "$RUNNER_TEMP/preview.md"
+              sed -n '/^### Known issues/,$p' installer/RELEASE_NOTES.md >> "$RUNNER_TEMP/preview.md"
+              cp "$RUNNER_TEMP/preview.md" installer/RELEASE_NOTES.md
+              ;;
+            *) echo "::error::Unsupported release channel"; exit 1 ;;
+          esac
           python3 -I installer/release-manifest.py dist "$V" "$REPO" installer/RELEASE_NOTES.md
           n=$(find dist -maxdepth 1 -type f | wc -l)
           [ "$n" -eq $((expected + 1)) ] || { echo "::error::$n release files with latest.json, expected $((expected + 1))"; exit 1; }
@@ -394,7 +411,13 @@ jobs:
             echo "Deleting the draft of $tag left by an earlier run"
             gh release delete "$tag" --yes
           fi
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Hearthpulse $V" \
+          title="Hearthpulse $V"
+          flags=()
+          if [ "$CHANNEL" != Stable ]; then
+            title="Hearthpulse $CHANNEL $V"
+            flags+=(--prerelease)
+          fi
+          gh release create "$tag" --draft "${flags[@]}" --target "$GITHUB_SHA" --title "$title" \
             --notes-file installer/RELEASE_NOTES.md
           gh release upload "$tag" --clobber dist/* \
             || { sleep 15; gh release upload "$tag" --clobber dist/*; }
@@ -427,6 +450,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
           V: ${{ steps.v.outputs.version }}
         run: |
+          if [ "$CHANNEL" != Stable ]; then
+            gh release edit "v$V" --draft=false --prerelease --latest=false
+            test "$(gh release view "v$V" --json isPrerelease --jq .isPrerelease)" = true
+            test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" != "v$V"
+            exit 0
+          fi
           gh release edit "v$V" --draft=false --latest
           latest="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"
           [ "$latest" = "v$V" ] || echo "::warning::the latest release is $latest, not v$V: clients are not offered v$V"

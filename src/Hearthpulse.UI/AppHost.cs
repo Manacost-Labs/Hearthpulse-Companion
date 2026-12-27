@@ -87,6 +87,7 @@ public sealed partial class AppHost : IDisposable
             OnSettingsChanged();
         };
         Main.CountersChanged += OnSettingsChanged;
+        Main.SetupOverlayChanged += OnSettingsChanged;
         Session.SetCompFocus(Settings.CompFocus);
         // Plan 2.4: the mulligan's rank filter in the settings; the overlay's guide follows it.
         Main.LoadCardStats = new HearthpulseData(Api).LoadCardStatsAsync;

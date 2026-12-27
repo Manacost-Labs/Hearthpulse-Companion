@@ -240,6 +240,12 @@ public static partial class UpdateService
         CancellationToken cancellationToken, bool repair = false)
     {
         var api = await CheckApiAsync(http, target, context, cancellationToken, repair).ConfigureAwait(false);
+        // Stable always takes priority. A preview is an invitation to try a separate copy.
+        if (!repair && api.Outcome == UpdateCheckOutcome.UpToDate && context.Preview() is PreviewChannel.Beta or PreviewChannel.Nightly)
+        {
+            return await CheckPreviewAsync(http, target, context, api, cancellationToken).ConfigureAwait(false);
+        }
+
         if (api.Outcome != UpdateCheckOutcome.Failed)
         {
             return api;

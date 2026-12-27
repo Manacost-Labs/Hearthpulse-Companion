@@ -32,6 +32,9 @@
   "Settings.Data.ClientNote": "Rating, collection and everything the game's logs leave out.",
   "Settings.About.UpdatesTitle": "Version and updates",
   "Settings.About.UpdatesNote": "Which version you have and whether a newer one is out.",
+  "Settings.About.ChannelFailed": "Could not verify the preview build. Check again later.",
+  "Settings.About.PreviewLabel": "Update notifications",
+  "Settings.About.ChannelNote": "Stable updates take priority. Beta and Nightly only notify you. Use a separate portable copy to try them. Choose Stable to stop preview notifications.",
   "Settings.About.LegalTitle": "Sources and licences",
   "Settings.About.LegalNote": "Where the app gets its data and the terms it runs under."
 }

@@ -526,6 +526,10 @@ public sealed partial class AppSettings
     /// </summary>
     public bool AutoUpdate { get; set; } = true;
 
+    /// <summary>Optional preview notifications. Stable updates are always checked first.</summary>
+    public Updates.PreviewChannel PreviewChannel { get; set; }
+
+
     public bool HistoryImported { get; set; }
 
     /// <summary>

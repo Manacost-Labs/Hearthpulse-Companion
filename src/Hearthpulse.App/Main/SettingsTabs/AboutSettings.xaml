@@ -25,6 +25,13 @@
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.About.UpdatesTitle}" Size="13" />
                 <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.About.UpdatesNote}" />
+                <TextBlock Text="{i:Loc Settings.About.PreviewLabel}" TextWrapping="Wrap" />
+                <WrapPanel Margin="0,6,0,6">
+                    <RadioButton Style="{StaticResource Segment}" GroupName="PreviewChannel" Content="Stable" IsChecked="{Binding StableChannel, Mode=TwoWay}" />
+                    <RadioButton Style="{StaticResource Segment}" GroupName="PreviewChannel" Content="Beta" IsChecked="{Binding BetaChannel, Mode=TwoWay}" />
+                    <RadioButton Style="{StaticResource Segment}" GroupName="PreviewChannel" Content="Nightly" IsChecked="{Binding NightlyChannel, Mode=TwoWay}" />
+                </WrapPanel>
+                <TextBlock Style="{StaticResource Caption}" Text="{i:Loc Settings.About.ChannelNote}" TextWrapping="Wrap" Margin="0,0,0,12" />
                 <TextBlock Text="{Binding VersionText}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" />
                 <TextBlock x:Name="UpdateStatusLine" Text="{Binding UpdateStatus}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" Margin="0,2,0,0" TextWrapping="Wrap"
                            AutomationProperties.LiveSetting="Polite" />

@@ -42,6 +42,12 @@ public partial class App
             // installed copy with automatic updates off.
             Available: info =>
             {
+                if (info.IsPreview)
+                {
+                    Notify(Loc.T("Host.Update.AvailableTitle"), Loc.F("Host.Update.AvailablePortable", $"{info.Channel} {info.Version}"));
+                    return;
+                }
+
                 _ = Dispatcher.BeginInvoke(() =>
                 {
                     _mainViewModel.SetReleaseNotes(info.Version, info.Notes, info.PageUrl);
@@ -86,7 +92,7 @@ public partial class App
                 _mainViewModel.UpdateCheckRefused(_updateTrigger.RefusalMessage);
             }
         };
-        _updateLoop.Start(stop => UpdateService.WatchAsync(_http, AppPaths.IsPortable, () => _settings.AutoUpdate, callbacks, _updateTrigger, stop));
+        _updateLoop.Start(stop => UpdateService.WatchAsync(_http, AppPaths.IsPortable, () => _settings.AutoUpdate, callbacks, _updateTrigger, () => _settings.PreviewChannel, stop));
     }
 
     /// <summary>Stops the update loop and waits for it (bounded) before a staged update is installed: a download still

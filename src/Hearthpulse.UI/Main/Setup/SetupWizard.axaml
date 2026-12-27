@@ -3,6 +3,7 @@
              xmlns:m="using:Hearthpulse.UI.Main"
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
+             xmlns:core="using:Hearthpulse.Core"
              xmlns:mg="using:Hearthpulse.UI.Main.Migration"
              xmlns:o="using:Hearthpulse.UI.Overlay"
              x:Class="Hearthpulse.UI.Main.Setup.SetupWizard"
@@ -148,6 +149,12 @@
                         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SetupOnLogs}">
                         <StackPanel>
                             <TextBlock Text="{i:Loc Setup.Logs.Title}" Classes="stepTitle" AutomationProperties.HeadingLevel="2" />
+                            <WrapPanel Margin="0,6,0,8">
+                                <RadioButton Classes="segment" GroupName="SetupLanguage" Content="{i:Loc Settings.Language.System}" IsChecked="{Binding SetupSystem, Mode=TwoWay}" />
+                                <RadioButton Classes="segment" GroupName="SetupLanguage" Content="English" IsChecked="{Binding SetupEnglish, Mode=TwoWay}" />
+                                <RadioButton Classes="segment" GroupName="SetupLanguage" Content="Русский" IsChecked="{Binding SetupRussian, Mode=TwoWay}" />
+                            </WrapPanel>
+                            <TextBlock Classes="caption" Text="{Binding LanguageRestartHint}" TextWrapping="Wrap" />
                             <TextBlock Text="{i:Loc Setup.Logs.Text}" Classes="stepText" />
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                                 <TextBlock Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Positive}" Margin="0,0,8,0" IsVisible="{Binding SetupLogsOk}" />
@@ -175,6 +182,15 @@
                         <StackPanel>
                             <TextBlock Text="{i:Loc Setup.Layout.Title}" Classes="stepTitle" AutomationProperties.HeadingLevel="2" />
                             <TextBlock Text="{i:Loc Setup.Layout.Text}" Classes="stepText" />
+                            <CheckBox Classes="switch" Content="{i:Loc Settings.Tracker.Deck}" IsChecked="{Binding SetupDeck, Mode=TwoWay}" Margin="0,0,0,8" />
+                            <CheckBox Classes="switch" Content="{i:Loc Settings.Overlay.BgHub}" IsChecked="{Binding SetupBattlegrounds, Mode=TwoWay}" Margin="0,0,0,8" />
+                            <CheckBox Classes="switch" Content="{i:Loc Arena.Settings.Show}" IsChecked="{Binding SetupArena, Mode=TwoWay}" Margin="0,0,0,8" />
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Text="{i:Loc Settings.Overlay.Size}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <Slider Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}"
+                                        Value="{Binding SetupScale, Mode=TwoWay}" SmallChange="0.05" LargeChange="0.1" IsSnapToTickEnabled="True"
+                                        TickFrequency="0.05" AutomationProperties.Name="{i:Loc Settings.Overlay.Size}" />
+                            </DockPanel>
                             <Button Name="ArrangeButton" Classes="ghost primary" Click="OnArrange" HorizontalAlignment="Left">
                                 <TextBlock Text="{i:Loc Settings.Layout.Arrange}" TextWrapping="Wrap" TextAlignment="Center" />
                             </Button>
@@ -182,8 +198,13 @@
                         <!-- The art a little taller than the step on both ends, so the splash's light edges fall outside the clip -->
                         <Border Grid.Column="1" Classes="artPanel" AutomationProperties.Name="{i:Loc Settings.Overlay.Preview}">
                             <Border Height="400" Margin="0,-40,0,0" VerticalAlignment="Top" Background="{StaticResource Surface4}" i:CardArt.Splash="CS2_032">
-                                <Border o:CardList.Compact="{Binding PreviewCompact}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,52,0,0" IsHitTestVisible="False">
-                                    <o:DeckPanel DataContext="{Binding OverlayPreviewModel}" Focusable="False" />
+                                <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,52,0,0" RenderTransformOrigin="50%,0%">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform ScaleX="{Binding PreviewScale}" ScaleY="{Binding PreviewScale}" />
+                                    </Border.RenderTransform>
+                                    <Border o:CardList.Compact="{Binding PreviewCompact}" HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False">
+                                        <o:DeckPanel DataContext="{Binding OverlayPreviewModel}" Focusable="False" />
+                                    </Border>
                                 </Border>
                             </Border>
                         </Border>

@@ -48,6 +48,13 @@
             <StackPanel>
                 <c:Ornament Text="{i:Loc Settings.About.UpdatesTitle}" Size="13" />
                 <TextBlock Classes="caption cardNote" Text="{i:Loc Settings.About.UpdatesNote}" />
+                <TextBlock Text="{i:Loc Settings.About.PreviewLabel}" TextWrapping="Wrap" />
+                <WrapPanel Margin="0,6,0,6">
+                    <RadioButton Classes="segment" GroupName="PreviewChannel" Content="Stable" IsChecked="{Binding StableChannel, Mode=TwoWay}" />
+                    <RadioButton Classes="segment" GroupName="PreviewChannel" Content="Beta" IsChecked="{Binding BetaChannel, Mode=TwoWay}" />
+                    <RadioButton Classes="segment" GroupName="PreviewChannel" Content="Nightly" IsChecked="{Binding NightlyChannel, Mode=TwoWay}" />
+                </WrapPanel>
+                <TextBlock Classes="caption" Text="{i:Loc Settings.About.ChannelNote}" TextWrapping="Wrap" Margin="0,0,0,12" />
                 <TextBlock Text="{Binding VersionText}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" />
                 <TextBlock x:Name="UpdateStatusLine" Text="{Binding UpdateStatus}" Classes="caption" FontSize="{StaticResource FontSizeSmall}" Margin="0,2,0,0" TextWrapping="Wrap"
                            AutomationProperties.LiveSetting="Polite" />

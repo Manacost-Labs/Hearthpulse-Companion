@@ -27,6 +27,40 @@ public sealed partial class MainViewModel
     /// <summary>The player asked to install a downloaded update right away (the app installs it and restarts).</summary>
     public event Action? UpdateRequested;
 
+    public bool StableChannel { get => Settings.PreviewChannel == PreviewChannel.Stable; set => ChooseChannel(value, PreviewChannel.Stable); }
+    public bool BetaChannel { get => Settings.PreviewChannel == PreviewChannel.Beta; set => ChooseChannel(value, PreviewChannel.Beta); }
+    public bool NightlyChannel { get => Settings.PreviewChannel == PreviewChannel.Nightly; set => ChooseChannel(value, PreviewChannel.Nightly); }
+
+    private void ChooseChannel(bool selected, PreviewChannel channel)
+    {
+        if (!selected || Settings.PreviewChannel == channel)
+        {
+            return;
+        }
+
+        Settings.PreviewChannel = channel;
+        SavePreference();
+        Raise(nameof(StableChannel));
+        Raise(nameof(BetaChannel));
+        Raise(nameof(NightlyChannel));
+        Raise(nameof(UpdateChannelText));
+        ClearPreview();
+    }
+
+    private bool _previewShown;
+
+    private void ClearPreview()
+    {
+        if (_previewShown)
+        {
+            _previewShown = false;
+            SetUpdateDownload(null, null);
+            SetReleaseNotes(string.Empty, null, null);
+            SetUpdateStatus(string.Empty);
+        }
+    }
+
+
     /// <summary>The player pressed "Check now"; the host asks the update loop and reports back with
     /// <see cref="UpdateCheckRefused"/> or <see cref="UpdateCheckFinished"/>.</summary>
     public event Action? UpdateCheckRequested;
@@ -409,6 +443,17 @@ public sealed partial class MainViewModel
     /// <summary>A check finished with its outcome and time: the sentence, the phase and "Last check".</summary>
     public void UpdateCheckFinished(UpdateCheck check)
     {
+        if (check.Update is { IsPreview: true } preview && preview.Channel == Settings.PreviewChannel && !UpdateReady)
+        {
+            _previewShown = true;
+            SetReleaseNotes(preview.Version, preview.Notes, preview.PageUrl);
+            SetUpdateDownload(preview.Version, preview.PageUrl);
+        }
+        else
+        {
+            ClearPreview();
+        }
+
         _flow.Checked(check.Outcome, check.CheckedAt);
         UpdateCheckFinished(check.Text);
         RaiseFlow();
@@ -428,8 +473,13 @@ public sealed partial class MainViewModel
         ? Loc.F("Settings.About.LastCheck", at.ToLocalTime().ToString("g", Loc.DateCulture))
         : Loc.T("Settings.About.LastCheckNever");
 
-    /// <summary>"Channel: stable": releases come from GitHub's latest stable release.</summary>
-    public string UpdateChannelText => Loc.F("Settings.About.Channel", Loc.T("Settings.About.ChannelStable"));
+    /// <summary>The selected notification channel. Stable updates are checked first.</summary>
+    public string UpdateChannelText => Loc.F("Settings.About.Channel", Settings.PreviewChannel switch
+    {
+        PreviewChannel.Beta => "Beta",
+        PreviewChannel.Nightly => "Nightly",
+        _ => Loc.T("Settings.About.ChannelStable"),
+    });
 
     /// <summary>"Retry" shows: the last round failed and no update waits.</summary>
     public bool UpdateRetryShown => UpdateCheckSupported && _flow.Phase == UpdatePhase.Failed && !UpdateChecking;

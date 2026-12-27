@@ -210,12 +210,14 @@ public static partial class UpdateService
     /// The loop never ends: a newer release replaces a staged one (its file is deleted only once the new one is in
     /// place), and a version already reported is not reported again.
     /// </summary>
+    /// <param name="preview">Optional notification channel, read on each check. Preview builds never install automatically.</param>
     /// <param name="autoInstall">AutoUpdate, read before each automatic round, so switching it needs no restart.</param>
     /// <param name="cancellationToken">Stops the loop: a wait, check or download in progress ends, and no callback follows.</param>
     public static Task WatchAsync(HttpClient http, bool notifyOnly, Func<bool> autoInstall, UpdateCallbacks callbacks, UpdateTrigger trigger,
-        CancellationToken cancellationToken = default) =>
+        Func<PreviewChannel>? preview = null, CancellationToken cancellationToken = default) =>
         WatchAsync(http, notifyOnly, autoInstall, callbacks, trigger, new WatchOptions(
-            TimeSpan.FromSeconds(20), CheckInterval, DetectTarget(), AppContext.BaseDirectory, File.Exists, UpdateContext.Default()), cancellationToken);
+            TimeSpan.FromSeconds(20), CheckInterval, DetectTarget(), AppContext.BaseDirectory, File.Exists,
+            preview is null ? UpdateContext.Default() : UpdateContext.Default() with { Preview = preview }), cancellationToken);
 
     /// <summary>
     /// The old overload's test entry: first wait, target and folder passed in. It trusts no key, so the delta and
@@ -405,7 +407,7 @@ public static partial class UpdateService
                 return check;
             }
 
-            if (notifyOnly || !install || !InstallsItself(options.Target, options.AppDirectory, options.Exists))
+            if (info.IsPreview || notifyOnly || !install || !InstallsItself(options.Target, options.AppDirectory, options.Exists))
             {
                 // Switched off after this version was downloaded: it still installs at exit, nothing to tell.
                 if (_staged != info.Version && _available != info.Version)

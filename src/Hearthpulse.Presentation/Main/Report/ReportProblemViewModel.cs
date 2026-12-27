@@ -26,6 +26,8 @@ public sealed record ReportFileRow(string Name, string Description, string Size)
 /// </summary>
 public sealed class ReportProblemViewModel : Observable
 {
+    public Hearthpulse.Core.Updates.PreviewChannel Channel { get; init; }
+
     private readonly string _dataFolder;
     private readonly string? _configuredInstall;
     private readonly string _version;
@@ -188,7 +190,7 @@ public sealed class ReportProblemViewModel : Observable
         var find = FindGameLogs;
         var install = _configuredInstall;
         var gameLogs = await Background.RunAsync(() => find(install));
-        _bundle = new DiagnosticsBundle(_dataFolder, gameLogs, new DiagnosticsContext(_version, _ui, Loc.Instance.Language, displays, windowScale));
+        _bundle = new DiagnosticsBundle(_dataFolder, gameLogs, new DiagnosticsContext(_version, _ui, Loc.Instance.Language, displays, windowScale) { Channel = Channel });
         var bundle = _bundle;
         GameLogsAvailable = await Background.RunAsync(() => bundle.HasGameLogs);
         _gameLogs = gameLogs;

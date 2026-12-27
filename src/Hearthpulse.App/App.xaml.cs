@@ -181,6 +181,7 @@ public partial class App : Application
             OnSettingsChanged();
         };
         _mainViewModel.CountersChanged += OnSettingsChanged;
+        _mainViewModel.SetupOverlayChanged += OnSettingsChanged;
         _session.SetCompFocus(_settings.CompFocus);
 
         _mainViewModel.ThemeChanged += OnThemeChanged;

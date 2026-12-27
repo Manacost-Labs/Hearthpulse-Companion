@@ -48,6 +48,12 @@ public sealed partial class AppHost
             // does any copy with automatic updates off.
             Available: info =>
             {
+                if (info.IsPreview)
+                {
+                    Notification?.Invoke(Loc.T("Host.Update.AvailableTitle"), Loc.F("Host.Update.AvailablePortable", $"{info.Channel} {info.Version}"));
+                    return;
+                }
+
                 Dispatcher.UIThread.Post(() =>
                 {
                     Main.SetReleaseNotes(info.Version, info.Notes, info.PageUrl);
@@ -96,7 +102,7 @@ public sealed partial class AppHost
                 Main.UpdateCheckRefused(_updateTrigger.RefusalMessage);
             }
         };
-        _updateLoop.Start(stop => UpdateService.WatchAsync(Http, UpdateService.NotifyOnly, () => Settings.AutoUpdate, callbacks, _updateTrigger, stop));
+        _updateLoop.Start(stop => UpdateService.WatchAsync(Http, UpdateService.NotifyOnly, () => Settings.AutoUpdate, callbacks, _updateTrigger, () => Settings.PreviewChannel, stop));
     }
 
     /// <summary>The "Update ready" chip: install the downloaded update now. Windows, a Linux AppImage and a writable

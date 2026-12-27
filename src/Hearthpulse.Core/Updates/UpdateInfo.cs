@@ -39,6 +39,8 @@ public sealed record UpdateInfo(string Version, string AssetName, string Downloa
 {
     /// <summary>Release body as plain text (markdown stripped), at most 1500 chars cut at a line end with "…"; null when empty.</summary>
     public string? Notes { get; init; }
+    public PreviewChannel Channel { get; init; }
+    public bool IsPreview => Channel != PreviewChannel.Stable;
 
     /// <summary>The release page, only when it starts with https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/ (or its former name); else null.</summary>
     public Uri? PageUrl { get; init; }

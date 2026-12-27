@@ -19,7 +19,10 @@ public sealed record DisplayInfo(int Width, int Height, double Scale, bool Prima
 /// <param name="Language">The interface language (<c>Loc.Language</c>).</param>
 /// <param name="Displays">The monitors, as the UI framework reports them.</param>
 /// <param name="WindowScale">The main window's scale (1.5 = 150 %); 0 when unknown.</param>
-public sealed record DiagnosticsContext(string Version, string Ui, string Language, IReadOnlyList<DisplayInfo> Displays, double WindowScale);
+public sealed record DiagnosticsContext(string Version, string Ui, string Language, IReadOnlyList<DisplayInfo> Displays, double WindowScale)
+{
+    public PreviewChannel Channel { get; init; }
+}
 
 /// <summary>What a file of the archive is, for its line in the preview.</summary>
 public enum DiagnosticsPart
@@ -348,6 +351,7 @@ public sealed partial class DiagnosticsBundle(string dataFolder, GameLogsLookup 
         text.AppendLine("Hearthpulse diagnostics");
         Line(text, "Created", UtcNow().ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture));
         Line(text, "Version", context.Version);
+        Line(text, "Update notifications", context.Channel.ToString());
         Line(text, "Interface", context.Ui);
         Line(text, "OS", $"{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})");
         Line(text, "Runtime", $"{RuntimeInformation.FrameworkDescription} ({RuntimeInformation.ProcessArchitecture})");

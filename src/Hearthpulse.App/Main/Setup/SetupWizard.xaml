@@ -122,7 +122,12 @@
                             <TextBlock Text="{Binding SetupLogsNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"
                                        Visibility="{Binding SetupLogsNote, Converter={StaticResource Vis}}" />
                         </StackPanel>
-                        <Border Grid.Column="1" Style="{StaticResource ArtPanel}" i:CardArt.Splash="TB_BaconShopBob" />
+                        <Border Grid.Column="1" Style="{StaticResource ArtPanel}">
+                            <Grid>
+                                <Image Source="{StaticResource HearthpulseLogo}" Width="88" Height="88" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Border CornerRadius="{StaticResource RadiusMedium}" i:CardArt.Splash="TB_BaconShopBob" />
+                            </Grid>
+                        </Border>
                         </Grid>
 
                         <!-- 2. Moving from HDT or Firestone: the existing migration card, as in Settings > Data -->
@@ -239,7 +244,12 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
-                        <Border Grid.Column="1" Style="{StaticResource ArtPanel}" i:CardArt.Splash="GIFT_01" />
+                        <Border Grid.Column="1" Style="{StaticResource ArtPanel}">
+                            <Grid>
+                                <Image Source="{StaticResource HearthpulseLogo}" Width="88" Height="88" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Border CornerRadius="{StaticResource RadiusMedium}" i:CardArt.Splash="GIFT_01" />
+                            </Grid>
+                        </Border>
                         </Grid>
                     </Grid>
 

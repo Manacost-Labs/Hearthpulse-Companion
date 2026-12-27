@@ -48,17 +48,14 @@
         </Style.Triggers>
     </Style>
 
-    <!-- ===== Page banner (PageBanner, docs/design-identity.md): the first block of every main-window page. The title,
-         subtitle and actions on the left and top right; the page's hero in a box on the right (52 %, at most 640) that fades
-         in from the left; the page colour rising from the bottom, where the KPI tiles overlap the banner (BannerOverlap). The
-         control keeps the text column clear of the box, so the text reads in every theme. Same parts in Theme.axaml (Avalonia).
-         Here, not in Theme.xaml: the theme is parsed without the app's types (ThemeFileTests). ===== -->
+    <!-- A compact page heading on the stage surface. The hero fades at all four edges.
+         Actions move below the title on narrow pages. PageBanner.Fit keeps text clear of the art. -->
     <Style TargetType="c:PageBanner">
-        <Setter Property="Background" Value="{StaticResource CardFill}" />
-        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
+        <Setter Property="Background" Value="{StaticResource StageFill}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />
-        <Setter Property="MinHeight" Value="136" />
+        <Setter Property="MinHeight" Value="112" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -70,7 +67,7 @@
                         <Grid>
                             <!-- Rounded like the plate (RoundClip from PageBanner); never takes the mouse -->
                             <Grid x:Name="PART_Layers" IsHitTestVisible="False">
-                                <Grid x:Name="PART_Art">
+                                <Grid x:Name="PART_Art" OpacityMask="{StaticResource BannerVerticalFade}">
                                     <!-- Static while the page scrolls: cached as a bitmap instead of re-blending the masks on every frame -->
                                     <Grid.CacheMode>
                                         <BitmapCache SnapsToDevicePixels="True" />
@@ -94,11 +91,10 @@
                                         </Grid>
                                     </Grid>
                                 </Grid>
-                                <Border Background="{StaticResource BannerShade}" />
                             </Grid>
                             <Grid Margin="{TemplateBinding Padding}">
                                 <!-- Graphite: the KPI strip sits under the banner, not over it, so no floor is kept for it -->
-                                <Grid x:Name="PART_Body">
+                                <Grid x:Name="PART_Body" VerticalAlignment="Center">
                                     <Grid.ColumnDefinitions>
                                         <!-- The actions keep their whole width (Auto); the text column gives way to them (PageBanner.Fit) -->
                                         <ColumnDefinition Width="*" />

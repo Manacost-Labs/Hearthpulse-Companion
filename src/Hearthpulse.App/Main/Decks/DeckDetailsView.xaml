@@ -258,12 +258,17 @@
         <!-- Matchup filter -->
         <Border Style="{StaticResource Pill}" Background="{StaticResource SecondaryContainer}" Padding="12,4" Margin="0,0,0,12" HorizontalAlignment="Left"
                 Visibility="{Binding FilterText, Converter={StaticResource Vis}}">
-            <StackPanel Orientation="Horizontal">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
                 <TextBlock Text="&#xF0233;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}" Margin="0,0,8,0" />
-                <TextBlock Text="{Binding FilterText}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
-                <Button Style="{StaticResource IconButton}" Content="&#xF0156;" Width="24" Height="24" FontSize="{StaticResource FontSizeLead}" Margin="8,0,0,0"
+                <TextBlock Grid.Column="1" Text="{Binding FilterText}" TextWrapping="Wrap" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}" />
+                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xF0156;" Width="24" Height="24" FontSize="{StaticResource FontSizeLead}" Margin="8,0,0,0"
                         Command="{Binding ClearMatchup}" ToolTip="{i:Loc Deck.ClearFilterTip}" AutomationProperties.Name="{i:Loc Deck.ClearFilterTip}" />
-            </StackPanel>
+            </Grid>
         </Border>
 
         <!-- The rest of the summary, closed until asked for: going first / on the coin, win rate over time, results by length -->
@@ -277,7 +282,7 @@
                     <ColumnDefinition Width="24" />
                     <ColumnDefinition Width="2*" />
                 </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource Card}">
+                <Border Style="{StaticResource PageSection}">
                     <DockPanel>
                         <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                             <c:Ornament Text="{i:Loc Deck.Chart.Title}" Icon="&#xF012A;" Size="13" HorizontalAlignment="Left" />
@@ -312,7 +317,7 @@
                         </c:StatsLineChart>
                     </DockPanel>
                 </Border>
-                <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Border Grid.Column="2" Style="{StaticResource PageSection}">
                     <DockPanel>
                         <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                             <c:Ornament Text="{i:Loc Deck.Length.Title}" Icon="&#xF0128;" Size="13" HorizontalAlignment="Left" />
@@ -333,7 +338,7 @@
                 <ColumnDefinition Width="2*" MinWidth="280" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <Border Style="{StaticResource Card}" Margin="0,0,0,24">
+                <Border Style="{StaticResource PageSection}" Margin="0,0,0,24">
                     <StackPanel>
                         <c:Ornament Text="{i:Loc Deck.Matchups.Title}" Icon="&#xF04E5;" Size="13" HorizontalAlignment="Left" Margin="0,0,0,8"
                                     ToolTip="{i:Loc Deck.Matchups.Hint}" />
@@ -398,7 +403,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border x:Name="VersionsCard" Style="{StaticResource Card}">
+                <Border x:Name="VersionsCard" Style="{StaticResource PageSection}">
                     <StackPanel>
                         <!-- Renamed from the banner's pencil, which opens the box below -->
                         <c:Ornament Text="{i:Loc Deck.Versions.Title}" Icon="&#xF062C;" Size="13" Margin="0,0,0,8" />
@@ -647,7 +652,7 @@
             </StackPanel>
 
             <!-- The main version: mana curve and the list as the tracker shows it -->
-            <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+            <Border Grid.Column="2" Style="{StaticResource PageSection}" VerticalAlignment="Top">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,4">
                         <!-- An icon, as in the match page's header: a worded button left the heading «Списо…» at 1040 -->
@@ -692,7 +697,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MaxWidth="780" />
             </Grid.ColumnDefinitions>
-            <Border x:Name="DeckTables" Style="{StaticResource Card}">
+            <Border x:Name="DeckTables" Style="{StaticResource PageSection}">
                 <StackPanel>
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
@@ -860,7 +865,7 @@
         </Grid>
 
         <!-- Recent games -->
-        <Border Style="{StaticResource Card}" Margin="0,0,0,24">
+        <Border Style="{StaticResource PageSection}" Margin="0,0,0,24">
             <StackPanel>
                 <c:Ornament Text="{i:Loc Deck.Recent.Title}" Icon="&#xF02DA;" Size="13" Margin="0,0,0,8" />
                 <ItemsControl ItemsSource="{Binding Games}">

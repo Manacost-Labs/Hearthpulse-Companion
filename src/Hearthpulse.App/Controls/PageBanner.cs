@@ -234,7 +234,11 @@ public sealed class PageBanner : ContentControl
 
     private static void OnStrengthChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        if (d is not PageBanner)
+        if (d is PageBanner banner)
+        {
+            banner.Fit();
+        }
+        else
         {
             Share(d, HeroStrengthProperty, e.NewValue);
         }
@@ -322,7 +326,7 @@ public sealed class PageBanner : ContentControl
         });
     }
 
-    /// <summary>The page's hero in the art box (null: the box is gone and the banner is a plain card with a dark floor).</summary>
+    /// <summary>The page's hero in the art box (without art the heading uses the full row).</summary>
     private void Present(bool animate)
     {
         var hero = GetHero(this);
@@ -331,6 +335,7 @@ public sealed class PageBanner : ContentControl
             _art.Visibility = hero is null ? Visibility.Collapsed : Visibility.Visible;
         }
 
+        Fit();
         _moving = animate;
         _swap?.Show(hero);
     }
@@ -410,7 +415,9 @@ public sealed class PageBanner : ContentControl
         var inner = width - BorderThickness.Left - BorderThickness.Right;
         var box = Math.Min(grid.ColumnDefinitions[1].MaxWidth, inner * art / (text + art));
         // The actions' own width: their column is Auto, so it is never cut to the room left beside the text.
-        var (column, below) = PageBannerLayout.Fit(inner - box - ArtGap - Padding.Left, inner - Padding.Left - Padding.Right,
+        var body = inner - Padding.Left - Padding.Right;
+        var room = GetHero(this) is not null && GetHeroStrength(this) > 0 ? inner - box - ArtGap - Padding.Left : body;
+        var (column, below) = PageBannerLayout.Fit(room, body,
             _actions is { Visibility: Visibility.Visible } actions ? actions.DesiredSize.Width - actions.Margin.Left - actions.Margin.Right : 0, narrow);
         SetValue(ActionsBelowKey, below);
         if (_text is not null)

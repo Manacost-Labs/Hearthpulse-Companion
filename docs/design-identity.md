@@ -1,5 +1,16 @@
 # Visual identity
 
+## Graphite page layout (2026-12-27)
+
+Settings, Achievements, Collection, Recap, card and deck details use a 112 px minimum heading on
+`StageFill`. The hero fades at all four edges. Its column is released when the image is off or
+brightness reaches zero. The heading grows with wrapped text, busy messages and actions.
+The deck KPI strip stays attached. Sections below share the page background and are separated by a
+single top rule (`PageSection` in WPF, `card pageSection` in Avalonia). Collection tiles retain their
+own boundaries. Settings use the same rule with a tighter gap between groups.
+
+## Earlier visual decisions
+
 Status (2026-11-05): **V3 "Gold frame" chosen**, with the game's own mana gem (`Assets/mana-gem.png`, the `ManaCost`
 control; the owner's decision of 2026-10-27, `LEGAL-Hearthpulse-claude-mana-assets.md`) in place of the drawn crystal
 of the mockups. Direction A "Hearth" was rejected earlier and reverted. The language: a thin bright gold panel edge, a

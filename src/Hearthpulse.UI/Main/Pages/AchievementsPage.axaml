@@ -247,7 +247,7 @@
                     HorizontalAlignment="Left" Margin="0,8,0,0" IsVisible="{Binding AchievementsFailed}" />
 
             <StackPanel Name="AchievementsContent" i:Motion.RevealOnShow="True" IsVisible="{Binding AchievementsShown}">
-                <Border Name="SummaryCard" Classes="card" Margin="0,0,0,24">
+                <Border Name="SummaryCard" Classes="card pageSection" Margin="0,0,0,24">
                     <StackPanel>
                         <Grid Classes="summaryHead" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
                             <Image Grid.RowSpan="2" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-achievements.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
@@ -289,7 +289,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Name="TrackedCard" Classes="card" Margin="0,0,0,24" IsVisible="{Binding TrackedAchievementsShown}">
+                <Border Name="TrackedCard" Classes="card pageSection" Margin="0,0,0,24" IsVisible="{Binding TrackedAchievementsShown}">
                     <StackPanel>
                         <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
                             <c:Ornament Name="TrackedHead" Text="{i:Loc Achievements.Tracked.Title}" Icon="&#xF04CE;" Size="13" HorizontalAlignment="Left" />
@@ -301,7 +301,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Name="BrowseCard" Classes="card">
+                <Border Name="BrowseCard" Classes="card pageSection">
                     <StackPanel>
                         <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
                             <c:Ornament Text="{i:Loc Achievements.Browse.Title}" Icon="&#xF0538;" Size="13" HorizontalAlignment="Left" />

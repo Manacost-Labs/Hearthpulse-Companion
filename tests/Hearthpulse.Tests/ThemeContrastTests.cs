@@ -176,7 +176,7 @@ public sealed class ThemeContrastTests
     /// The title and the subtitle in a PageBanner's left column read at the window's narrowest plate (790), the default
     /// (1010) and a wide one (1500): the brightest art (white) at the art box's opacity, faded by BannerArtFade across the
     /// box (the right 52 % of the banner, at most 640; 44 % when the banner is narrower than 640), over every stop of
-    /// CardFill, then BannerShade rising from the bottom. The text column ends 8 before the box, so the art never lies under
+    /// both endpoints of StageFill. The text column ends 8 before the box, so the art never lies under
     /// it; this checks that the column and the box stay apart as PageBanner lays them out.
     /// </summary>
     [Theory]
@@ -187,7 +187,7 @@ public sealed class ThemeContrastTests
         var theme = Theme(preset);
         var root = XDocument.Load(RepoFile("src/Hearthpulse.App/Themes/Theme.xaml")).Root!;
         var fade = Stops(root, "BannerArtFade");
-        var shade = Stops(root, "BannerShade");
+        var vertical = Stops(root, "BannerVerticalFade");
         var colours = Colours();
         var failures = new List<string>();
         foreach (var plate in new[] { 790.0, 1010.0, 1500.0 })
@@ -197,7 +197,7 @@ public sealed class ThemeContrastTests
             var narrow = plate - 80 < 640;
             var share = narrow ? 44 / 100.0 : artShare / (textShare + artShare);
             var box = Math.Min(max, inner * share);
-            var padding = narrow ? 16.0 : 24.0;
+            const double padding = 16.0;
             var column = inner - box - 8 - padding;
             Assert.True(column > 200, $"a {plate} plate leaves the banner's text {column:0}");
             for (var x = padding; x <= padding + column; x += column / 10)
@@ -206,10 +206,9 @@ public sealed class ThemeContrastTests
                 var art = inBox < 0 ? 0 : opacity * At(fade, inBox / box);
                 for (var y = 0.0; y <= 1.0; y += 0.05)
                 {
-                    foreach (var stop in colours["CardFill"])
+                    foreach (var stop in colours["StageFill"])
                     {
-                        var back = Over(0xFFFFFFFF, ThemePalette.Map(stop, theme), art);
-                        back = Over(ThemePalette.Map(shade[^1].Color, theme), back, At(shade, y));
+                        var back = Over(0xFFFFFFFF, ThemePalette.Map(stop, theme), art * At(vertical, y));
                         foreach (var text in new[] { "Text", "Muted" })
                         {
                             var ratio = Contrast(ThemePalette.Map(colours[text][0], theme), back);

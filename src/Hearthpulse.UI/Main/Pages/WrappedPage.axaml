@@ -126,7 +126,7 @@
             </c:PageBanner>
 
             <!-- The hero card: the period with its arrows, one big number, the comparison, then three numbers; the recap's art in the corner -->
-            <Border Name="HeroCard" Classes="card" Padding="32,24" Margin="0,0,0,24" ClipToBounds="True">
+            <Border Name="HeroCard" Classes="card pageSection" Margin="0,0,0,24" ClipToBounds="True">
                 <Panel>
                     <!-- The recap's art in the corner; not in compact, where it would lie under the period and the number -->
                     <Image Classes="modeArt wide" Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-star.png" RenderOptions.BitmapInterpolationMode="HighQuality"
@@ -156,12 +156,12 @@
                                     <TextBlock Name="HeroNumber" Text="{Binding Recap.Number}" FontFamily="{DynamicResource DisplayFont}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeHero}"
                                                Foreground="{StaticResource StatText}" Margin="0,16,0,0" />
                                     <TextBlock Text="{Binding Recap.Caption}" FontSize="{StaticResource FontSizeSubhead}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Background="Transparent" ToolTip.Tip="{Binding Recap.DeltaTip}" IsVisible="{Binding Recap.HasDelta}">
+                                    <Grid ColumnDefinitions="Auto,*" Margin="0,8,0,0" Background="Transparent" ToolTip.Tip="{Binding Recap.DeltaTip}" IsVisible="{Binding Recap.HasDelta}">
                                         <TextBlock Text="{Binding Recap.DeltaGlyph}" Classes="icon" FontSize="{StaticResource FontSizeTitle}" VerticalAlignment="Center" Margin="0,0,4,0"
                                                    Foreground="{Binding Recap.DeltaSign, Converter={StaticResource SignBrush}}" />
-                                        <TextBlock Text="{Binding Recap.Delta}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"
+                                        <TextBlock Grid.Column="1" Text="{Binding Recap.Delta}" FontSize="{StaticResource FontSizeLead}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"
                                                    Foreground="{Binding Recap.DeltaSign, Converter={StaticResource SignBrush}}" />
-                                    </StackPanel>
+                                    </Grid>
                                 </StackPanel>
                             </Panel>
                             <StackPanel IsVisible="{Binding Recap.HasGames}">
@@ -194,7 +194,7 @@
             <StackPanel Name="Slides" i:Motion.RevealOnShow="True" IsVisible="{Binding HasRecap}">
                 <StackPanel IsVisible="{Binding Recap.HasGames}">
                     <!-- Favourites: class, deck, Battlegrounds hero -->
-                    <Border Classes="card" Margin="0,0,0,24" IsVisible="{Binding Recap.HasFavourites}">
+                    <Border Classes="card pageSection" Margin="0,0,0,24" IsVisible="{Binding Recap.HasFavourites}">
                         <StackPanel>
                             <c:Ornament Text="{i:Loc Wrapped.Fav.Title}" Icon="&#xF02D1;" Size="13" Margin="0,0,0,12" />
                             <ItemsControl ItemsSource="{Binding Recap.Favourites}" Margin="0,0,-12,0">
@@ -224,7 +224,7 @@
                     </Border>
 
                     <!-- Modes: the most played one, then each mode's games against the most played, time and wins–losses (only in the tip in compact) -->
-                    <Border Classes="card" Margin="0,0,0,24">
+                    <Border Classes="card pageSection" Margin="0,0,0,24">
                         <StackPanel>
                             <c:Ornament Text="{i:Loc Wrapped.Modes.Title}" Icon="&#xF0128;" Size="13" Margin="0,0,0,12" />
                             <TextBlock Text="{i:Loc Wrapped.Modes.Top}" Classes="label" />
@@ -253,7 +253,7 @@
                     </Border>
 
                     <!-- When you play: the busiest day and hour with their charts (one under the other in compact), then the longest game -->
-                    <Border Classes="card" Margin="0,0,0,24">
+                    <Border Classes="card pageSection" Margin="0,0,0,24">
                         <StackPanel>
                             <c:Ornament Text="{i:Loc Wrapped.When.Title}" Icon="&#xF0150;" Size="13" Margin="0,0,0,12" />
                             <Grid RowDefinitions="Auto,Auto">
@@ -304,7 +304,7 @@
                 </StackPanel>
 
                 <!-- Achievements completed in the period: how many, their points, the latest ten -->
-                <Border Classes="card">
+                <Border Classes="card pageSection">
                     <StackPanel>
                         <c:Ornament Text="{i:Loc Achievements.Title}" Icon="&#xF0538;" Size="13" Margin="0,0,0,12" />
                         <TextBlock Text="{Binding Recap.AchievementsNote}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Recap.HasAchievementsNote}" />

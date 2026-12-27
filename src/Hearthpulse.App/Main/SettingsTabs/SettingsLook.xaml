@@ -38,7 +38,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="Glyph" Text="{TemplateBinding st:SettingsNav.Glyph}" Style="{StaticResource Icon}" HorizontalAlignment="Left" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" TextWrapping="Wrap" />
                                 <TextBlock x:Name="Note" Text="{TemplateBinding st:SettingsNav.Note}" Style="{StaticResource Caption}" FontWeight="Normal" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                             </StackPanel>
                         </Grid>
@@ -81,7 +81,7 @@
     </Style>
 
     <!-- A card of settings: an Ornament title (Size 13), one CardNote line (UxPolishContractTests), then the rows -->
-    <Style x:Key="SettingsCard" TargetType="Border" BasedOn="{StaticResource Card}">
+    <Style x:Key="SettingsCard" TargetType="Border" BasedOn="{StaticResource PageSection}">
         <Setter Property="Margin" Value="0,0,0,16" />
     </Style>
 

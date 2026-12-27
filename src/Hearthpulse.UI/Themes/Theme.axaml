@@ -355,13 +355,16 @@
             <!-- The hero's art fades in from the left edge of its box (an opacity mask: only the alpha counts) -->
             <LinearGradientBrush x:Key="BannerArtFade" StartPoint="0%,0%" EndPoint="100%,0%">
                 <GradientStop Color="#00000000" Offset="0" />
-                <GradientStop Color="#80000000" Offset="0.25" />
-                <GradientStop Color="#FF000000" Offset="0.5" />
+                <GradientStop Color="#85000000" Offset="0.23" />
+                <GradientStop Color="#FF000000" Offset="0.47" />
+                <GradientStop Color="#FF000000" Offset="0.66" />
+                <GradientStop Color="#00000000" Offset="1" />
             </LinearGradientBrush>
-            <!-- The banner's lower half sinks into the page colour (BgColor): the KPI tiles that overlap it stand on this -->
-            <LinearGradientBrush x:Key="BannerShade" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#00140D08" Offset="0.45" />
-                <GradientStop Color="#D9140D08" Offset="1" />
+            <LinearGradientBrush x:Key="BannerVerticalFade" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#00000000" Offset="0" />
+                <GradientStop Color="#FF000000" Offset="0.24" />
+                <GradientStop Color="#FF000000" Offset="0.62" />
+                <GradientStop Color="#00000000" Offset="1" />
             </LinearGradientBrush>
             <!-- A hero's art dissolves towards the text on the left (an opacity mask: only the alpha counts; the theme previews in Settings) -->
             <LinearGradientBrush x:Key="PageHeroFade" StartPoint="0%,0%" EndPoint="100%,0%">
@@ -505,18 +508,15 @@
             <FontFamily x:Key="DisplayFont">avares://Hearthpulse.UI/Assets/Fonts#Rubik</FontFamily>
             <FontFamily x:Key="IconFont">avares://Hearthpulse.UI/Assets/Fonts#Material Design Icons</FontFamily>
 
-            <!-- ===== Page banner (PageBanner, docs/design-identity.md): the first block of every main-window page. The title,
-                 subtitle and actions on the left and top right; the page's hero in a box on the right (52 %, at most 640) that
-                 fades in from the left; the page colour rising from the bottom, where the KPI tiles overlap the banner
-                 (Border.bannerOverlap). The control keeps the text column clear of the box, so the text reads in every theme.
-                 Narrower than 640 it is :tight. Same parts in the WPF Main/MainLook.xaml. ===== -->
+            <!-- A compact page heading on the stage surface. The hero fades at all four edges.
+                 Actions move below the title on narrow pages. PageBanner.Fit keeps text clear of the art. -->
             <ControlTheme x:Key="{x:Type c:PageBanner}" TargetType="c:PageBanner">
-                <Setter Property="Background" Value="{StaticResource CardFill}" />
-                <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
+                <Setter Property="Background" Value="{StaticResource StageFill}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
                 <Setter Property="Padding" Value="{StaticResource CardPadding}" />
-                <Setter Property="MinHeight" Value="136" />
+                <Setter Property="MinHeight" Value="112" />
                 <Setter Property="Focusable" Value="False" />
                 <Setter Property="Template">
                     <ControlTemplate>
@@ -525,7 +525,7 @@
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" ClipToBounds="True">
                             <Panel>
                                 <Panel Name="PART_Layers" IsHitTestVisible="False">
-                                    <Grid Name="PART_Art">
+                                    <Grid Name="PART_Art" OpacityMask="{StaticResource BannerVerticalFade}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="48*" />
                                             <ColumnDefinition Width="52*" MaxWidth="640" />
@@ -545,12 +545,11 @@
                                             </Panel>
                                         </Panel>
                                     </Grid>
-                                    <Border Background="{StaticResource BannerShade}" />
                                 </Panel>
                                 <!-- Graphite: the KPI strip sits under the banner, not over it, so no floor is kept for it -->
                                 <Grid Margin="{TemplateBinding Padding}">
                                     <!-- The actions keep their whole width (Auto); the text column gives way to them (PageBanner.Fit) -->
-                                    <Grid Name="PART_Body" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                    <Grid Name="PART_Body" VerticalAlignment="Center" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                                         <StackPanel Name="PART_Text" HorizontalAlignment="Left">
                                             <DockPanel>
                                                 <TextBlock Name="PART_Glyph" Classes="icon" Text="{TemplateBinding Glyph}" FontSize="{StaticResource FontSizeDisplay}" Foreground="{StaticResource Accent}"
@@ -707,6 +706,12 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+    </Style>
+    <!-- Page sections share the page surface. A single rule separates consecutive groups. -->
+    <Style Selector="Border.card.pageSection">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="CornerRadius" Value="0" />
     </Style>
     <!-- A promo strip (Graphite): one line on the card surface, about 44 high - a glyph in the accent, the text, a button at
          the right end - for an offer that should not push the page's content down (migration, year in review) -->

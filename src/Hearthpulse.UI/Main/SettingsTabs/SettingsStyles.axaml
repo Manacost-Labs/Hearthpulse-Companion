@@ -37,7 +37,7 @@
                     <Grid ColumnDefinitions="28,*" Margin="12,8" DataContext="{Binding $parent[RadioButton]}" x:DataType="RadioButton">
                         <TextBlock Name="Glyph" Classes="icon" Text="{Binding (st:SettingsNav.Glyph)}" HorizontalAlignment="Left" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <ContentPresenter Content="{TemplateBinding Content}" TextTrimming="CharacterEllipsis" />
+                            <ContentPresenter Content="{TemplateBinding Content}" TextWrapping="Wrap" />
                             <TextBlock Name="Note" Classes="caption" Text="{Binding (st:SettingsNav.Note)}" FontWeight="Normal" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
@@ -75,6 +75,9 @@
 
     <!-- A card of settings: an Ornament title (Size 13), one cardNote line (LocBindingTests.UxPolish), then the rows -->
     <Style Selector="Border.card.settingsCard">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Margin" Value="0,0,0,16" />
     </Style>
 

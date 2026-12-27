@@ -184,10 +184,22 @@ public sealed class PageBannerTests
             PageRowsPanelAvaloniaTests.Settle(window);
             Assert.Equal(0.5, Assert.Single(box.Children).Opacity);
 
+            var column = Named<StackPanel>(banner, "PART_Text");
+            var illustrated = column.Width;
+            PageBanner.SetHeroStrength(grid, 0);
+            PageRowsPanelAvaloniaTests.Settle(window);
+            var full = column.Width;
+            Assert.Equal(banner.Bounds.Width - 2 - 2 * banner.Padding.Left, full);
+            Assert.True(full > illustrated);
+            PageBanner.SetHeroStrength(grid, 1);
+            PageRowsPanelAvaloniaTests.Settle(window);
+            Assert.Equal(illustrated, column.Width);
+
             var height = banner.Bounds.Height;
             PageBanner.SetHero(grid, null);
             PageRowsPanelAvaloniaTests.Settle(window);
             Assert.Null(banner.Swap?.Hero);
+            Assert.Equal(full, column.Width);
             Assert.False(box.IsEffectivelyVisible);
             Assert.True(banner.IsEffectivelyVisible);
             Assert.Equal(height, banner.Bounds.Height);
@@ -202,7 +214,7 @@ public sealed class PageBannerTests
 
     /// <summary>
     /// The text column ends 8 before the art box at every width, so the title and the subtitle never lie on the art; the
-    /// banner is at least 136 high (Graphite: a denser page head, the KPI strip under it rather than over its floor); under 640 of its own width it is narrow (:tight): padding 16, a 24 title, the actions
+    /// banner is at least 112 high (Graphite: a denser page head, the KPI strip under it rather than over its floor); under 640 of its own width it is narrow (:tight): padding 16, a 24 title, the actions
     /// under the subtitle on the left.
     /// </summary>
     [Theory]
@@ -226,7 +238,7 @@ public sealed class PageBannerTests
 
             var narrow = width < 640;
             Assert.Equal(narrow, banner.IsNarrow);
-            Assert.True(banner.Bounds.Height >= 136);
+            Assert.True(banner.Bounds.Height >= 112);
             var (textRight, boxLeft) = Gap(banner);
             Assert.True(textRight <= boxLeft - 8 + 0.5, $"text ends at {textRight:0.0}, the art box starts at {boxLeft:0.0}");
             Assert.True(Named<Panel>(banner, "PART_ArtBox").Bounds.Width <= 640 + 0.5);
@@ -343,7 +355,7 @@ public sealed class PageBannerTests
 
     /// <summary>
     /// The dense look is a class switched on the window at run time: the padding changes at the same size (the banner's
-    /// 136 minimum holds it), and the text column follows, 8 before the art box, both ways.
+    /// 112 minimum holds it), and the text column follows, 8 before the art box, both ways.
     /// </summary>
     [Fact]
     public void The_text_column_follows_the_dense_look_switched_on_the_fly() => LocBindingTests.Headless.Run(() =>

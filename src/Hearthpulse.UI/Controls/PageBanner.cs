@@ -193,7 +193,7 @@ public sealed class PageBanner : ContentControl
             Announce(AutomationElementIdentifiers.NameProperty, change);
             FitTitle();
         }
-        else if (change.Property == PaddingProperty || change.Property == BorderThicknessProperty)
+        else if (change.Property == PaddingProperty || change.Property == BorderThicknessProperty || change.Property == HeroStrengthProperty)
         {
             // The dense look changes the padding on the fly at the same size: the text column follows it.
             Fit(Bounds.Size);
@@ -330,7 +330,7 @@ public sealed class PageBanner : ContentControl
         }, DispatcherPriority.Loaded);
     }
 
-    /// <summary>The page's hero in the art box (null: the box is gone and the banner is a plain card with a dark floor).</summary>
+    /// <summary>The page's hero in the art box (without art the heading uses the full row).</summary>
     private void Present(bool animate)
     {
         var hero = GetHero(this);
@@ -339,6 +339,7 @@ public sealed class PageBanner : ContentControl
             _art.IsVisible = hero is not null;
         }
 
+        Fit(Bounds.Size);
         _moving = animate;
         _swap?.Show(hero);
     }
@@ -378,7 +379,9 @@ public sealed class PageBanner : ContentControl
         var inner = size.Width - BorderThickness.Left - BorderThickness.Right;
         var box = Math.Min(grid.ColumnDefinitions[1].MaxWidth, inner * art / (text + art));
         // The actions' own width: their column is Auto, so it is never cut to the room left beside the text.
-        var (column, below) = PageBannerLayout.Fit(inner - box - ArtGap - Padding.Left, inner - Padding.Left - Padding.Right,
+        var body = inner - Padding.Left - Padding.Right;
+        var room = GetHero(this) is not null && GetHeroStrength(this) > 0 ? inner - box - ArtGap - Padding.Left : body;
+        var (column, below) = PageBannerLayout.Fit(room, body,
             _actions is { IsVisible: true } actions ? actions.DesiredSize.Width - actions.Margin.Left - actions.Margin.Right : 0, narrow);
         PseudoClasses.Set(":below", below);
         if (_text is not null)

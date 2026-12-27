@@ -49,7 +49,7 @@ public sealed class PageBannerWpfTests
 
             var narrow = width < 640;
             Assert.Equal(narrow, banner.IsNarrow);
-            Assert.True(banner.ActualHeight >= 136); // Graphite's shorter banner (was 200)
+            Assert.True(banner.ActualHeight >= 112); // Graphite's shorter banner (was 200)
             var text = Part<StackPanel>(banner, "PART_Text");
             var textRight = text.TranslatePoint(new Point(text.ActualWidth, 0), banner).X;
             var boxLeft = box.TranslatePoint(default, banner).X;
@@ -63,6 +63,14 @@ public sealed class PageBannerWpfTests
             var under = subtitle.TranslatePoint(new Point(0, subtitle.ActualHeight), banner).Y;
             Assert.True(narrow ? corner.Y >= under && Math.Abs(corner.X - 17) < 1 : corner.X >= boxLeft && corner.Y < under,
                 $"{width}: actions at {corner}, subtitle ends at {under:0.0}");
+
+            var illustrated = text.ActualWidth;
+            PageBanner.SetHeroStrength(host, 0);
+            Layout(host, width);
+            Assert.True(text.ActualWidth > illustrated);
+            PageBanner.SetHeroStrength(host, 1);
+            Layout(host, width);
+            Assert.Equal(illustrated, text.ActualWidth, 1);
         }
     });
 

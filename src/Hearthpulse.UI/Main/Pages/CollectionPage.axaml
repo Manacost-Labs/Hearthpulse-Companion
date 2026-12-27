@@ -417,7 +417,7 @@
                     </ItemsControl>
                 </Border>
                 <TextBlock Text="{Binding CollectionSkinsOwned}" Classes="caption" Margin="0,8,0,16" />
-                <Border Classes="card">
+                <Border Classes="card pageSection">
                     <StackPanel>
                         <ContentControl Content="{Binding CollectionSkinGroup}" ContentTemplate="{StaticResource CollectionGroupHead}" Focusable="False" />
                         <ItemsControl ItemsSource="{Binding CollectionSkins}" ItemTemplate="{StaticResource CollectionSkinTile}">
@@ -436,7 +436,7 @@
                 <TextBlock Text="{Binding CollectionCoinsOwned}" Classes="caption" />
                 <ProgressBar Classes="flat" Value="{Binding CollectionCoinsOwnedFraction, Mode=OneWay}" Margin="0,8,0,16" Opacity="{Binding CollectionArtOpacity}"
                              AutomationProperties.Name="{Binding CollectionCoinsOwned}" />
-                <Border Classes="card">
+                <Border Classes="card pageSection">
                     <ItemsControl ItemsSource="{Binding CollectionCoins}" ItemTemplate="{StaticResource CollectionCoinTile}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -462,7 +462,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </Border>
-                <Border Classes="card">
+                <Border Classes="card pageSection">
                     <StackPanel>
                         <ContentControl Content="{Binding CollectionBackGroup}" ContentTemplate="{StaticResource CollectionGroupHead}" Focusable="False" />
                         <ItemsControl ItemsSource="{Binding CollectionBacks}" ItemTemplate="{StaticResource CollectionBackTile}">

@@ -10,7 +10,7 @@ def blockers(report):
     missing = []
     for key in ("install_upgrade_restore", "onboarding", "constructed_accuracy",
                 "bg_accuracy", "diagnostics_consent", "update_channels",
-                "graphite", "download_page", "authenticode", "notarization"):
+                "graphite", "download_page", "update_integrity", "unsigned_install_notice"):
         if report.get(key) is not True:
             missing.append(key)
 

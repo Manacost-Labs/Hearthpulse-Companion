@@ -13,26 +13,25 @@ class BetaSigning(unittest.TestCase):
         return subprocess.run(["bash", "-eu", "-c", command], cwd=ROOT, capture_output=True,
                               text=True, env={"PATH": os.environ["PATH"], **env})
 
-    def test_mac_rejects_missing_or_partial_config(self):
-        cmd = 'ON_MAC=1; source installer/macos/sign.sh; echo "$SIGNED_MAC"'
-        self.assertEqual(self.run_script(cmd).stdout.strip(), "0")
-        for options in (dict(REQUIRE_BETA_SIGNATURES="true"), dict(MAC_APP_IDENTITY="partial")):
-            result = self.run_script(cmd, **options)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Missing Developer ID", result.stderr)
-        result = self.run_script(cmd, MAC_APP_IDENTITY="Developer ID Application: Example",
-                                 MAC_INSTALLER_IDENTITY="Developer ID Installer: Example",
-                                 MAC_NOTARY_PROFILE="test")
-        self.assertEqual(result.stdout.strip(), "1")
-
-    def test_no_unsigned_or_test_windows_beta(self):
+    def test_windows_publish_without_publisher_certificate(self):
         with tempfile.TemporaryDirectory() as folder:
-            for test_signing in ("true", "false"):
-                result = self.run_script("bash installer/windows/sign.sh --prepare",
-                                         HEARTHPULSE_SIGN_DIR=folder + "/sign",
-                                         REQUIRE_BETA_SIGNATURES="true", SIGN_SELFTEST=test_signing)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("production Authenticode", result.stderr)
+            result = self.run_script(
+                "bash installer/windows/sign.sh --prepare && bash installer/windows/sign.sh --mode",
+                HEARTHPULSE_SIGN_DIR=folder + "/sign", PUBLISHING="true")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip().splitlines()[-1], "none")
+
+    def test_beta_uses_update_key_but_no_paid_signing_credentials(self):
+        workflow = (ROOT / ".github/workflows/release.yml").read_text()
+        credentials = [line for line in workflow.splitlines()
+                       if "secrets.WINDOWS_SIGN_" in line or "secrets.AZURE_" in line]
+        self.assertTrue(credentials)
+        for line in credentials:
+            self.assertIn("inputs.channel != 'Beta'", line)
+        self.assertNotIn("MAC_SIGN_P12", workflow)
+        self.assertIn("secrets.UPDATE_SIGNING_KEY", workflow)
+        self.assertIn("installer/BETA_NOTES.md", workflow)
+        self.assertIn("codesign --verify --deep --strict", (ROOT / "installer/macos/build.sh").read_text())
 
     def test_installer_preserves_mac_signature(self):
         mac = ROOT / "installer/macos"

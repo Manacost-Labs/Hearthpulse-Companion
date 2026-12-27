@@ -19,7 +19,11 @@ DIST="${HEARTHPULSE_MAC_DIST:-$ROOT/dist}"
 mkdir -p "$DIST"
 ON_MAC=0
 [ "$(uname -s)" = "Darwin" ] && ON_MAC=1
-source "$HERE/sign.sh"
+# Apple silicon requires a local ad-hoc signature. It does not certify the publisher.
+sign_app() {
+  codesign --force --deep --sign - "$1"
+  codesign --verify --deep --strict "$1"
+}
 PIDS=()
 
 for ARCH in "${ARCHS[@]}"; do
@@ -101,10 +105,6 @@ for ARCH in "${ARCHS[@]}"; do
   # being made at the same time): one more try.
   hdiutil create -volname "Hearthpulse" -srcfolder "$DMGROOT" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null \
     || { sleep 5; hdiutil create -volname "Hearthpulse" -srcfolder "$DMGROOT" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null; }
-  if [ "$SIGNED_MAC" = 1 ]; then
-    codesign --force --timestamp --sign "$MAC_APP_IDENTITY" "$DMG"
-    notarize "$DMG" "$DMG"
-  fi
   echo "wrote $DMG"
 
   # ---- .pkg setup wizard -----------------------------------------------------------------------
@@ -184,13 +184,7 @@ XML
   pkgbuild --root "$PKGROOT" --component-plist "$COMPONENTS" --identifier app.hearthpulse.desktop --version "$VERSION" \
     --install-location / --scripts "$WORK/scripts" "$WORK/component.pkg" >/dev/null
   OUT_PKG="$DIST/Hearthpulse-$VERSION-macOS-$ARCH.pkg"
-  if [ "$SIGNED_MAC" = 1 ]; then
-    productbuild --sign "$MAC_INSTALLER_IDENTITY" --timestamp --distribution "$WORK/distribution.xml" --resources "$WORK/resources" --package-path "$WORK" "$OUT_PKG" >/dev/null
-    notarize "$OUT_PKG" "$OUT_PKG"
-    spctl --assess --type install "$OUT_PKG"
-  else
-    productbuild --distribution "$WORK/distribution.xml" --resources "$WORK/resources" --package-path "$WORK" "$OUT_PKG" >/dev/null
-  fi
+  productbuild --distribution "$WORK/distribution.xml" --resources "$WORK/resources" --package-path "$WORK" "$OUT_PKG" >/dev/null
   echo "wrote $OUT_PKG"
   ) & PIDS+=("$!")
 done

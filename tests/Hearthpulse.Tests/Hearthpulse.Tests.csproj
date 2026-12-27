@@ -42,6 +42,8 @@
     <Compile Include="..\..\tools\Hearthpulse.Bench\Memory\*.cs" Link="Memory\%(Filename)%(Extension)" />
     <!-- The simulator's measurement (Bench simcover): its sample, scores and statistics, shared the same way. -->
     <Compile Include="..\..\tools\Hearthpulse.Bench\Sim\*.cs" Link="Sim\Measurement\%(Filename)%(Extension)" />
+    <!-- The desktop host is not referenced; this reader decides whether the overlay finds the game on macOS. -->
+    <Compile Include="..\..\src\Hearthpulse.Desktop\Platform\MacText.cs" Link="Desktop\MacText.cs" />
   </ItemGroup>
 
 </Project>

@@ -82,7 +82,7 @@ internal sealed class MacOverlayPlatform : IOverlayPlatform
                 }
 
                 // The list is ordered front to back: the first normal window belongs to the active app.
-                var isGame = Text(CFDictionaryGetValue(info, _ownerName)) == "Hearthstone";
+                var isGame = MacText.Read(CFDictionaryGetValue(info, _ownerName)) == "Hearthstone";
                 if (!frontmostSeen)
                 {
                     frontmostSeen = true;
@@ -178,19 +178,6 @@ internal sealed class MacOverlayPlatform : IOverlayPlatform
         return false;
     }
 
-    private static string? Text(IntPtr cfString)
-    {
-        if (cfString == IntPtr.Zero)
-        {
-            return null;
-        }
-
-        var length = CFStringGetLength(cfString);
-        var buffer = new char[length];
-        CFStringGetCharacters(cfString, new CFRange { Location = 0, Length = length }, buffer);
-        return new string(buffer);
-    }
-
     private static void Send(IntPtr receiver, string selector, bool value) => SendBool(receiver, sel_registerName(selector), value);
 
     private static void Send(IntPtr receiver, string selector, nint value) => SendInteger(receiver, sel_registerName(selector), value);
@@ -207,12 +194,6 @@ internal sealed class MacOverlayPlatform : IOverlayPlatform
     private struct CGPoint
     {
         public double X, Y;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct CFRange
-    {
-        public nint Location, Length;
     }
 
     [DllImport(CoreGraphics)] private static extern IntPtr CGWindowListCopyWindowInfo(uint option, uint relativeToWindow);
@@ -242,8 +223,6 @@ internal sealed class MacOverlayPlatform : IOverlayPlatform
     [return: MarshalAs(UnmanagedType.I1)]
     private static extern bool CFNumberGetValue(IntPtr number, int type, out int value);
 
-    [DllImport(CoreFoundation)] private static extern nint CFStringGetLength(IntPtr s);
-    [DllImport(CoreFoundation)] private static extern void CFStringGetCharacters(IntPtr s, CFRange range, [Out] char[] buffer);
     [DllImport(CoreFoundation)] private static extern void CFRelease(IntPtr value);
     [DllImport(ObjC)] private static extern IntPtr sel_registerName(string name);
     [DllImport(ObjC, EntryPoint = "objc_msgSend")] private static extern void SendBool(IntPtr receiver, IntPtr selector, [MarshalAs(UnmanagedType.I1)] bool value);

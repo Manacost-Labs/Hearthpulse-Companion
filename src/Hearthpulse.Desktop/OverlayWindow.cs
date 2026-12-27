@@ -23,7 +23,13 @@ internal sealed class OverlayWindow : Window
 
     private readonly AppHost _host;
     private readonly IOverlayPlatform _platform;
-    private readonly OverlayView _view;
+
+    /// <summary>
+    /// The panels, about 15 MB of controls and styles: built when the overlay first shows over the game, let go once the
+    /// game's window has been gone for a minute (<see cref="OverlayViewLife"/>), as the WPF app lets go of its overlay.
+    /// </summary>
+    private OverlayView? _view;
+    private readonly OverlayViewLife _life = new();
     private readonly DispatcherTimer _timer;
     private PixelRect? _lastArea;
     private bool _shown;
@@ -45,11 +51,7 @@ internal sealed class OverlayWindow : Window
         Width = 1;
         Height = 1;
 
-        _view = new OverlayView { DataContext = host.Overlay, Settings = host.Settings, IsVisible = false };
         UI.Infrastructure.ThemeEngine.Dress(this);
-        _view.LayoutChanged += host.OnSettingsChanged;
-        Content = _view;
-
         _timer = new DispatcherTimer(ActiveTick, DispatcherPriority.Render, (_, _) => Tick());
         Opened += (_, _) =>
         {
@@ -67,7 +69,32 @@ internal sealed class OverlayWindow : Window
     private void SetTitle() => Title = Loc.T("Pool.OverlayWindow.Title");
 
     /// <summary>Raised when the player locked or unlocked the panels on the overlay, so Settings shows it too.</summary>
-    public event Action? PanelLockChanged { add => _view.PanelLockChanged += value; remove => _view.PanelLockChanged -= value; }
+    public event Action? PanelLockChanged;
+
+    private OverlayView BuildView()
+    {
+        var view = new OverlayView { DataContext = _host.Overlay, Settings = _host.Settings, IsVisible = false };
+        view.LayoutChanged += _host.OnSettingsChanged;
+        view.PanelLockChanged += () => PanelLockChanged?.Invoke();
+        UI.Infrastructure.ThemeEngine.Dress(this);
+        Content = view;
+        return view;
+    }
+
+    /// <summary>The panels go; the overlay's view model lives on with the app, so the view stops listening to it first.</summary>
+    private void ReleaseView()
+    {
+        if (_view is not { } view)
+        {
+            return;
+        }
+
+        _view = null;
+        Content = null;
+        view.DataContext = null;
+        Diag.Info("Overlay panels let go: the game is closed");
+        _host.Session.RequestMemoryTrimWhenWindowAway(windowLetGo: true);
+    }
 
     /// <summary>Temporarily hides the overlay (hotkey or tray) without changing settings.</summary>
     public bool Suppressed { get; set; }
@@ -111,7 +138,7 @@ internal sealed class OverlayWindow : Window
         {
             if (_shown)
             {
-                _view.IsVisible = false;
+                _view!.IsVisible = false;
                 _shown = false;
                 vm.HoverLeaderboard(0);
             }
@@ -125,13 +152,21 @@ internal sealed class OverlayWindow : Window
                 Height = 1;
             }
 
-            _platform.SetClickThrough(!_view.TakeMouse(null, held: false));
-            _view.UpdateCardPoolPointer(null);
+            _platform.SetClickThrough(_view?.TakeMouse(null, held: false) != true);
+            _view?.UpdateCardPoolPointer(null);
             // Ctrl held in another window is not meant for the game: no card pool read for it.
             vm.UpdateCardPoolKeys(false);
+            // A game minimized mid-match (no area on some platforms) keeps its panels as the player left them.
+            if (_life.ReleaseDue(area is not null || _host.Main.InGame, DateTime.UtcNow))
+            {
+                ReleaseView();
+            }
+
             return;
         }
 
+        _life.ReleaseDue(gameWindow: true, DateTime.UtcNow);
+        _view ??= BuildView();
         var r = area!.Value;
         if (!_shown)
         {

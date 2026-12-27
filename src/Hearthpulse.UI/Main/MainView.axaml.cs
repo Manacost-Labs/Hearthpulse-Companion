@@ -240,7 +240,14 @@ public partial class MainView : UserControl
 
         foreach (var slider in AllControls<Slider>())
         {
-            slider.ValueChanged += (_, _) => SettingsChanged?.Invoke();
+            slider.ValueChanged += (_, _) =>
+            {
+                if (!_syncingSettings)
+                {
+                    WriteBack(slider, RangeBase.ValueProperty);
+                    SettingsChanged?.Invoke();
+                }
+            };
         }
 
         // Segmented choices on the settings page ("Pick suggestions", "Game plan comp"): each radio's Tag names the value
@@ -266,17 +273,38 @@ public partial class MainView : UserControl
         PageHistory, PageMatch, PageCollection, PageAchievements, PageWrapped, PageSettings,
     ];
 
-    /// <summary>Before binding the desktop window, defer styling hidden pages until their first visit.
-    /// Keep Settings live for the two-way switches shared with the sidebar and the setup wizard.</summary>
+    /// <summary>
+    /// Before binding the desktop window, defer styling hidden pages until their first visit. Settings reads
+    /// <see cref="AppSettings"/> when it joins (<see cref="Attach"/>), so a switch changed elsewhere before that shows right.
+    /// </summary>
     public void DeferHiddenPages()
     {
         foreach (var page in Pages)
         {
-            if (!page.IsVisible && page != PageSettings)
+            if (!page.IsVisible)
             {
                 ContentArea.Children.Remove(page);
             }
         }
+    }
+
+    /// <summary>
+    /// A deferred page joins the view on its first visit. Its two-way switches and sliders take their values from the
+    /// settings then: that is not the player changing them, so nothing is saved or applied.
+    /// </summary>
+    private void Attach(Control page)
+    {
+        _syncingSettings = true;
+        try
+        {
+            ContentArea.Children.Add(page);
+        }
+        finally
+        {
+            _syncingSettings = false;
+        }
+
+        UpdateTilePanels();
     }
 
     private IEnumerable<T> AllControls<T>() where T : Control =>
@@ -447,8 +475,7 @@ public partial class MainView : UserControl
         var page = PageToShow();
         if (page.Parent is null)
         {
-            ContentArea.Children.Add(page);
-            UpdateTilePanels();
+            Attach(page);
         }
 
         _pages.Show(page, Pages);

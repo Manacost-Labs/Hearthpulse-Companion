@@ -14,12 +14,12 @@ namespace Hearthpulse.Tests;
 public sealed partial class LocBindingTests
 {
     [Fact]
-    public void Desktop_attaches_pages_once_and_keeps_settings_live() => Headless.Run(() => WithMainView((view, model) =>
+    public void Desktop_attaches_each_page_once_on_its_first_visit() => Headless.Run(() => WithMainView((view, model) =>
     {
         var grid = view.FindControl<Grid>("ContentArea")!;
         var history = view.FindControl<UserControl>("PageHistory")!;
         Assert.Null(history.Parent);
-        Assert.Same(grid, view.FindControl<ScrollViewer>("PageSettings")!.Parent);
+        Assert.Null(view.FindControl<ScrollViewer>("PageSettings")!.Parent);
         for (var pass = 0; pass < 2; pass++)
         {
             foreach (var page in MainViewModel.NavPages)

@@ -111,11 +111,22 @@ public partial class MainView
         if (_viewModel is not null)
         {
             OverlaySwitch.IsChecked = _viewModel.Settings.OverlayEnabled;
-            SettingsOverlay.OverlaySetting.IsChecked = _viewModel.Settings.OverlayEnabled;
             // The panel tiles draw an on panel without the accent while the overlay is off.
             _viewModel.RefreshPanelToggles();
-            // The overlay's own lock button changes this one too.
-            SettingsOverlay.PanelLockSetting.IsChecked = _viewModel.Settings.OverlayPanelsUnlocked;
+            SyncOverlaySettings(_viewModel.Settings);
+        }
+    }
+
+    /// <summary>
+    /// The Overlay tab's switches follow the live bar, the tray and the overlay's own lock button. A Settings page that has
+    /// not joined the view yet has no bindings to write through and reads the settings when it does.
+    /// </summary>
+    private void SyncOverlaySettings(AppSettings settings)
+    {
+        if (PageSettings.Parent is not null)
+        {
+            SettingsOverlay.OverlaySetting.IsChecked = settings.OverlayEnabled;
+            SettingsOverlay.PanelLockSetting.IsChecked = settings.OverlayPanelsUnlocked;
         }
     }
 
@@ -126,8 +137,8 @@ public partial class MainView
             return;
         }
 
-        // Avalonia writes the switch back to AppSettings only after IsCheckedChanged: the bar re-reads it once it has.
-        Dispatcher.UIThread.Post(_viewModel.RefreshPanelToggles);
+        WriteBack(box, ToggleButton.IsCheckedProperty);
+        _viewModel.RefreshPanelToggles();
 
         if (box == SettingsOverlay.OverlaySetting)
         {
@@ -137,6 +148,13 @@ public partial class MainView
         SettingsChanged?.Invoke();
     }
 
+    /// <summary>
+    /// Avalonia writes a two-way binding back to AppSettings only after the control's own event, but the host applies the
+    /// settings in that event: without this the session, the overlay and autostart got the value from before the click.
+    /// </summary>
+    private static void WriteBack(Control control, AvaloniaProperty property) =>
+        BindingOperations.GetBindingExpressionBase(control, property)?.UpdateSource();
+
     private void OnOverlaySwitch(object? sender, RoutedEventArgs e)
     {
         if (_viewModel is null)
@@ -145,7 +163,7 @@ public partial class MainView
         }
 
         _viewModel.Settings.OverlayEnabled = OverlaySwitch.IsChecked == true;
-        SettingsOverlay.OverlaySetting.IsChecked = _viewModel.Settings.OverlayEnabled;
+        SyncOverlaySettings(_viewModel.Settings);
         _viewModel.RefreshPanelToggles();
         SettingsChanged?.Invoke();
     }
@@ -258,7 +276,8 @@ public partial class MainView
         _syncingSettings = true;
         try
         {
-            foreach (var box in PageSettings.GetLogicalDescendants().OfType<ToggleButton>())
+            // Nothing to follow in a page that has not joined the view: it reads the settings when it does.
+            foreach (var box in PageSettings.Parent is null ? [] : PageSettings.GetLogicalDescendants().OfType<ToggleButton>())
             {
                 BindingOperations.GetBindingExpressionBase(box, ToggleButton.IsCheckedProperty)?.UpdateTarget();
             }

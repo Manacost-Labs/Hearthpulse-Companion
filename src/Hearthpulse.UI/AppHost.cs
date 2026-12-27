@@ -285,12 +285,13 @@ public sealed partial class AppHost : IDisposable
                 Notification?.Invoke(Loc.T("Host.Notify.RestartTitle"), Loc.T("Host.Notify.LogSettingsChanged"));
             }
 
+            // The updater has its own startup delay. A slow stats provider must not postpone it.
+            StartUpdateChecks();
             await LoadMetaAsync();
             _metaRefresh.Start();
             // Cards, the catch-up and the meta leave their parsing garbage behind; it is collected once things are quiet.
             Session.RequestMemoryTrim();
             _services.PoolSharing.ShareHistoryAsync().Forget("Sharing earlier games");
-            StartUpdateChecks();
         }
         catch (Exception ex)
         {

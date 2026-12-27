@@ -187,6 +187,52 @@ public sealed class BgMetaApiTests : IDisposable
         Assert.Contains($"Hearthpulse data · top {0.5.ToString("P0", System.Globalization.CultureInfo.CurrentCulture)} ·", advice.MetaSource, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Pool_and_api_reads_overlap_and_shared_stats_survive_a_missing_base()
+    {
+        using var server = new PendingApi();
+        using var http = new HttpClient(server);
+        var data = new HearthpulseData(new HearthpulseApi(http, HearthpulseApi.DefaultBaseUrl), _cache);
+        var load = BattlegroundsMeta.LoadCommunityAsync(data, http, new AppSettings { PoolEndpoint = "https://pool.test" }, null, null);
+        try
+        {
+            await Task.WhenAll(server.ApiStarted.Task, server.StatsStarted.Task).WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        finally
+        {
+            server.Resume.TrySetResult();
+        }
+
+        Assert.Equal(124, (await load)?.SharedGames);
+    }
+
+    private sealed class PendingApi : HttpMessageHandler
+    {
+        public TaskCompletionSource ApiStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource StatsStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Resume { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var uri = request.RequestUri!;
+            if (uri.Host != "pool.test")
+            {
+                ApiStarted.TrySetResult();
+                await Resume.Task.WaitAsync(cancellationToken);
+                return new(HttpStatusCode.NotFound);
+            }
+
+            if (uri.AbsolutePath == "/v1/meta")
+            {
+                return new(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("""{"error":"meta not imported"}""") };
+            }
+
+            StatsStarted.TrySetResult();
+            await Resume.Task.WaitAsync(cancellationToken);
+            return new(HttpStatusCode.OK) { Content = new StringContent("""{"mode":"solo","games":124,"heroes":[],"cards":[]}""") };
+        }
+    }
+
     private HearthpulseData Data(FixtureServer server) =>
         new(new HearthpulseApi(new HttpClient(server), HearthpulseApi.DefaultBaseUrl), _cache);
 

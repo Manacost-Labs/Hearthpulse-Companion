@@ -338,7 +338,8 @@ public sealed partial class BattlegroundsMeta
     {
         // The settings belong to the UI thread: read them before the first await moves on to the pool.
         var endpoint = PoolClient.Endpoint(settings);
-        var poolAvailable = PoolClient.Available(settings);
+        // These public reads are independent of the API and external lists. Merge only after both are ready.
+        var poolTask = PoolClient.Available(settings) ? PoolClient.LoadMetaAsync(http, endpoint) : null;
         BattlegroundsMeta? meta = null;
         try
         {
@@ -364,11 +365,11 @@ public sealed partial class BattlegroundsMeta
             }
         }
 
-        if (poolAvailable)
+        if (poolTask is not null)
         {
             try
             {
-                meta = await PoolClient.OverlayAsync(http, endpoint, meta).ConfigureAwait(false);
+                meta = PoolClient.Overlay(meta, await poolTask.ConfigureAwait(false));
             }
             catch (Exception ex)
             {

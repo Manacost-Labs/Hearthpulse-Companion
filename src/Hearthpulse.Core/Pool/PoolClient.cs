@@ -202,8 +202,11 @@ public static partial class PoolClient
     public static async Task<BattlegroundsMeta?> OverlayAsync(HttpClient http, string endpoint, BattlegroundsMeta? downloaded, CancellationToken cancellationToken = default)
     {
         var pool = await LoadMetaAsync(http, endpoint, cancellationToken).ConfigureAwait(false);
-        return downloaded is null ? pool : pool is null ? downloaded : Merge(downloaded, pool);
+        return Overlay(downloaded, pool);
     }
+
+    internal static BattlegroundsMeta? Overlay(BattlegroundsMeta? downloaded, BattlegroundsMeta? pool) =>
+        downloaded is null ? pool : pool is null ? downloaded : Merge(downloaded, pool);
 
     private static async Task<BattlegroundsMeta?> LoadBaseMetaAsync(HttpClient http, string endpoint, CancellationToken cancellationToken)
     {

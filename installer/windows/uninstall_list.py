@@ -46,7 +46,7 @@ with open(out, "w", encoding="utf-8") as f:
 print(f"uninstall list: {len(files)} files, {len(dirs)} folders, {len(retired)} retired files")
 # A later full setup replaces this uninstaller. Remember these names like delta updates remember
 # their additions, so even a future uninstaller can remove the old bundles without using wildcards.
-player = r"replay-player\\assets\\(?:app-[A-Za-z0-9_-]+\.(?:js|css)|decode\.worker-[A-Za-z0-9_-]+\.js)"
+player = r"replay-player\\assets\\(?:app-[A-Za-z0-9_-]+\.(?:js|css)|(?:boot|decode\.worker)-[A-Za-z0-9_-]+\.js)"
 with open(out + ".player", "w", encoding="utf-8") as receipt:
     for name in sorted(files):
         if re.fullmatch(player, name) or re.fullmatch(r"mscordaccore_amd64_amd64_\d+\.\d+\.\d+\.\d+\.dll", name):

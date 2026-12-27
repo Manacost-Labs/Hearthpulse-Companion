@@ -8,15 +8,15 @@
 
 **A Hearthstone deck tracker and in-game overlay with a mulligan guide, Battlegrounds combat odds, meta tiers for your rank and your own game history.**
 
-[![Latest release](https://img.shields.io/github/v/release/Zulut30/Hearthpulse-Companion?label=release&color=d4a24c)](https://github.com/Zulut30/Hearthpulse-Companion/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Zulut30/Hearthpulse-Companion/total?color=d4a24c)](https://github.com/Zulut30/Hearthpulse-Companion/releases)
-[![CI](https://github.com/Zulut30/Hearthpulse-Companion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Zulut30/Hearthpulse-Companion/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Manacost-Labs/Hearthpulse-Companion?label=release&color=d4a24c)](https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Manacost-Labs/Hearthpulse-Companion/total?color=d4a24c)](https://github.com/Manacost-Labs/Hearthpulse-Companion/releases)
+[![CI](https://github.com/Manacost-Labs/Hearthpulse-Companion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manacost-Labs/Hearthpulse-Companion/actions/workflows/ci.yml)
 [![License: proprietary](https://img.shields.io/badge/license-proprietary-555)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-8a6a3c)](#install)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 ![Status: beta](https://img.shields.io/badge/status-beta-orange)
 
-[Website](https://hearthpulse.net) · [Download](https://github.com/Zulut30/Hearthpulse-Companion/releases/latest) · [Release notes](installer/RELEASE_NOTES.md) · [Report a bug](https://github.com/Zulut30/Hearthpulse-Companion/issues)
+[Website](https://hearthpulse.net) · [Download](https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/latest) · [Release notes](installer/RELEASE_NOTES.md) · [Report a bug](https://github.com/Manacost-Labs/Hearthpulse-Companion/issues)
 
 </div>
 
@@ -101,7 +101,7 @@ preview and settings search. English and Russian interface.
 | **macOS** (Intel and Apple Silicon) | `.dmg`, `.pkg` or `.zip` for `x64` / `arm64` |
 | **Linux** (x64 and arm64) | `.deb`, `.rpm`, `.AppImage` or `.tar.gz` |
 
-All files are in the [latest release](https://github.com/Zulut30/Hearthpulse-Companion/releases/latest). On the
+All files are in the [latest release](https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/latest). On the
 first start Hearthpulse turns on the Hearthstone logs it needs; restart the game once after that.
 
 <details>
@@ -173,7 +173,7 @@ Feature specs and data contracts: [docs/README.md](docs/README.md).
 ## Contributing
 
 Hearthpulse is in beta. Bug reports and ideas are welcome in
-[issues](https://github.com/Zulut30/Hearthpulse-Companion/issues) or through the [website](https://hearthpulse.net).
+[issues](https://github.com/Manacost-Labs/Hearthpulse-Companion/issues) or through the [website](https://hearthpulse.net).
 Before sending code, open an issue first: the licence does not allow publishing changed copies without permission.
 
 ## License

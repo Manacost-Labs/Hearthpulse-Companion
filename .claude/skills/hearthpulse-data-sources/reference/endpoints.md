@@ -106,14 +106,14 @@ Approval page shows the client name "Manacost Tracker"; `/connect?user_code=` pr
 
 ## Hearthpulse archetype dictionary (blizzcore)
 
-`GET https://api.blizzcore.ru/archetypes?limit=1000` -> `{"count", "success", "items": [{"id", "name_en", "name_ru",
+`GET https://api.decks.hs-manacost.ru/archetypes?limit=1000` -> `{"count", "success", "items": [{"id", "name_en", "name_ru",
 "created_at", "updated_at"}]}`, sorted by `name_en`. Checked Oct 2026: without `limit` it answers 200 items (`count` is
 the size of the answer, not the total - 253 existed); `offset`, `skip`, `page`, `per_page` are ignored, so ask for one
 big page (`ArchetypeTranslations.Limit`; an answer that long is logged as possibly cut). Some `name_en` use
 typographic apostrophes (`Mecha’thun Druid`) and a few are Russian - matching ignores case, spacing and apostrophe
 style. Our own service (deckview on the owner's server), so no third-party attribution; the installer notice names it as
 a Hearthpulse service. `ArchetypeTranslations` (12 h cache in `cache/api/blizzcore-archetypes.json`, stale copy
-offline, 5 s timeout, 1 MB answer limit, failed fetches back off 1, 2, 4, 6 h via `blizzcore-archetypes.failed`, never
+offline, 5 s timeout, 1 MB answer limit, failed fetches back off 1, 2, 4, 6 h via `decks-archetypes.failed`, never
 throws; `name_ru` cut to 40 characters, markup/control characters/no letters dropped);
 labels fall back to the built-in `ArchetypeNames.RussianLabel`, then the English name. Tests:
 `ArchetypeTranslationsTests` (fake handler).
@@ -174,4 +174,4 @@ rule 6). A slice that is not listed, or that the service does not answer for, is
 
 ## GitHub
 
-`https://api.github.com/repos/Zulut30/Hearthpulse-Companion/releases/latest` - see `hearthpulse-release`.
+`https://api.github.com/repos/Manacost-Labs/Hearthpulse-Companion/releases/latest` - see `hearthpulse-release`.

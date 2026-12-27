@@ -16,7 +16,7 @@ namespace Hearthpulse.Presentation.Tests;
 /// </summary>
 public sealed class FeedbackContractTests : IDisposable
 {
-    private const string Form = "https://github.com/Zulut30/Hearthpulse-Companion/issues/new/choose";
+    private const string Form = "https://github.com/Manacost-Labs/Hearthpulse-Companion/issues/new/choose";
     private static readonly DateTime At = new(2026, 12, 21, 18, 0, 0, DateTimeKind.Utc);
     private readonly string _root = Directory.CreateTempSubdirectory("hp-feedback-").FullName;
     private readonly List<FeedbackMessage> _sent = [];

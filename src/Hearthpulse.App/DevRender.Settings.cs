@@ -132,10 +132,10 @@ public partial class App
         model.UpdateCheckFinished(() => Core.Localization.Loc.F("Core.Update.UpToDate", UpdateService.CurrentVersion));
         await SaveAboutAsync(folder, "latest");
         model.SetUpdateStatus(() => Core.Localization.Loc.F("Core.Update.Unsigned", "0.15.0"));
-        model.SetUpdateDownload("0.15.0", new Uri("https://github.com/Zulut30/Hearthpulse-Companion/releases/tag/v0.15.0"));
+        model.SetUpdateDownload("0.15.0", new Uri("https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/tag/v0.15.0"));
         await SaveAboutAsync(folder, "download");
         model.SetUpdateReady("0.15.0", () => Core.Localization.Loc.F("Core.Update.ReadyAtExit", "0.15.0"));
-        model.SetReleaseNotes("0.15.0", SampleReleaseNotes, new Uri("https://github.com/Zulut30/Hearthpulse-Companion/releases/tag/v0.15.0"));
+        model.SetReleaseNotes("0.15.0", SampleReleaseNotes, new Uri("https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/tag/v0.15.0"));
         await SaveAboutAsync(folder, "notes");
         model.ToggleReleaseNotes.Execute(null);
         await SaveAboutAsync(folder, "notes-open");

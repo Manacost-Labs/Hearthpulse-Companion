@@ -18,7 +18,7 @@ namespace Hearthpulse.Presentation.Tests;
 /// </summary>
 public sealed class ReportProblemContractTests : IDisposable
 {
-    private const string Form = "https://github.com/Zulut30/Hearthpulse-Companion/issues/new/choose";
+    private const string Form = "https://github.com/Manacost-Labs/Hearthpulse-Companion/issues/new/choose";
     private readonly string _root = Directory.CreateTempSubdirectory("hp-report-").FullName;
     private readonly List<Uri> _browsed = [];
     private readonly List<string> _revealed = [];

@@ -9,7 +9,7 @@ body:
 
         Быстрее всего поможет архив диагностики: **Настройки → О программе → Сообщить о проблеме → Сохранить архив…**, затем перетащите `.zip` в поле ниже. Паролей, ключей и токенов в нём нет. Логи игры попадают в архив, только если включить «Приложить логи игры»; BattleTag и номера аккаунтов Battle.net в них заменяются условными. Этот issue видят все, а приложенный файл остаётся доступен по ссылке. Архив используем только для разбора этой проблемы.
 
-        A security problem? Don't post it here: see [SECURITY.md](https://github.com/Zulut30/Hearthpulse-Companion/blob/main/SECURITY.md). / Уязвимость? Не пишите о ней здесь: см. SECURITY.md.
+        A security problem? Don't post it here: see [SECURITY.md](https://github.com/Manacost-Labs/Hearthpulse-Companion/blob/main/SECURITY.md). / Уязвимость? Не пишите о ней здесь: см. SECURITY.md.
   - type: input
     id: version
     attributes:

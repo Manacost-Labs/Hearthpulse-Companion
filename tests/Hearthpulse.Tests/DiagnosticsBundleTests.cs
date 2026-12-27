@@ -629,7 +629,7 @@ public sealed class DiagnosticsBundleTests : IDisposable
     [Fact]
     public void The_form_is_the_repositorys_template_chooser_and_the_file_name_carries_the_time()
     {
-        Assert.Equal("https://github.com/Zulut30/Hearthpulse-Companion/issues/new/choose", DiagnosticsBundle.IssueFormUrl);
+        Assert.Equal("https://github.com/Manacost-Labs/Hearthpulse-Companion/issues/new/choose", DiagnosticsBundle.IssueFormUrl);
         Assert.Equal("hearthpulse-diagnostics-2026-11-26-0905.zip", DiagnosticsBundle.FileName(new DateTime(2026, 11, 26, 9, 5, 0, DateTimeKind.Local)));
         Assert.Equal(25L * 1024 * 1024, DiagnosticsBundle.AttachmentLimit);
     }

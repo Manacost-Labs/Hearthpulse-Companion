@@ -6,7 +6,7 @@ using Microsoft.Extensions.Time.Testing;
 namespace Hearthpulse.Tests;
 
 /// <summary>
-/// Russian archetype names from api.blizzcore.ru: matching by English name, the fallback to built-in labels and English,
+/// Russian archetype names from api.decks.hs-manacost.ru: matching by English name, the fallback to built-in labels and English,
 /// the request (one, with a limit above the default 200), the disk cache and the offline fallback. No network: a fake
 /// handler answers.
 /// </summary>
@@ -73,13 +73,16 @@ public sealed class ArchetypeTranslationsTests : IDisposable
         var server = new FakeServer(HttpStatusCode.OK, Answer);
         using var http = new HttpClient(server);
 
+        // A DNS failure on the retired host must not delay the first request to the replacement.
+        Directory.CreateDirectory(_cache);
+        await File.WriteAllTextAsync(Path.Combine(_cache, "blizzcore-archetypes.failed"), "1");
         var first = await ArchetypeTranslations.LoadAsync(http, _cache);
         var second = await ArchetypeTranslations.LoadAsync(http, _cache);
 
         Assert.Equal(3, first.Count);
         Assert.Equal(3, second.Count);
         var request = Assert.Single(server.Requests);
-        Assert.Equal("https://api.blizzcore.ru/archetypes?limit=1000", request);
+        Assert.Equal("https://api.decks.hs-manacost.ru/archetypes?limit=1000", request);
         Assert.True(File.Exists(Path.Combine(_cache, "blizzcore-archetypes.json")));
     }
 
@@ -140,7 +143,7 @@ public sealed class ArchetypeTranslationsTests : IDisposable
         Assert.Single(offline.Requests);
 
         // An hour after the first failure the wait is over; the second failure doubles it.
-        var marker = Path.Combine(_cache, "blizzcore-archetypes.failed");
+        var marker = Path.Combine(_cache, "decks-archetypes.failed");
         File.SetLastWriteTimeUtc(marker, DateTime.UtcNow - TimeSpan.FromMinutes(61));
         await ArchetypeTranslations.LoadAsync(http, _cache);
         Assert.Equal(2, offline.Requests.Count);

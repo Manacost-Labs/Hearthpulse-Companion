@@ -17,7 +17,9 @@ namespace Hearthpulse.Core.Updates;
 /// </summary>
 public static partial class UpdateService
 {
-    public const string RepoOwner = "Zulut30";
+    public const string RepoOwner = "Manacost-Labs";
+
+    internal const string FormerOwner = "Zulut30";
 
     public const string RepoName = "Hearthpulse-Companion";
 

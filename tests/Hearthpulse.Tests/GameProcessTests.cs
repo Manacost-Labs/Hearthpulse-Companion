@@ -141,6 +141,17 @@ public sealed class GameProcessTests
             else
             {
                 File.Copy(windows ? Path.Combine(Environment.SystemDirectory, "PING.EXE") : "/bin/sleep", copy);
+                if (OperatingSystem.IsMacOS())
+                {
+                    // macOS can kill a copied system binary before it starts. Sign only the temporary stand-in.
+                    using var signer = Process.Start(new ProcessStartInfo("/usr/bin/codesign")
+                    {
+                        ArgumentList = { "--force", "--sign", "-", copy },
+                        UseShellExecute = false,
+                    })!;
+                    signer.WaitForExit();
+                    Assert.Equal(0, signer.ExitCode);
+                }
             }
         }
 

@@ -9,7 +9,7 @@ import stat
 
 
 class PlayerPage(HTMLParser):
-    """The embedded host serves one module and one stylesheet from the same directory."""
+    """The embedded host serves the boot and app modules and one stylesheet from the same directory."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -25,17 +25,27 @@ class PlayerPage(HTMLParser):
             raise ValueError("the player must use relative paths")
         if tag not in {"script", "link"}:
             return
-        attribute, suffix = ("src", ".js") if tag == "script" else ("href", ".css")
-        marker, required = ("type", "module") if tag == "script" else ("rel", "stylesheet")
-        if [value for key, value in attrs if key == marker] != [required]:
-            raise ValueError(f"expected {marker}={required} for {tag}")
+        attribute = "src" if tag == "script" else "href"
+        marker = "type" if tag == "script" else "rel"
+        kinds = [value for key, value in attrs if key == marker]
         urls = [value for key, value in attrs if key == attribute]
-        if len(urls) != 1 or tag in self.entries:
-            raise ValueError(f"expected a single {tag} entry")
+        if len(urls) != 1 or len(kinds) != 1:
+            raise ValueError(f"expected a single {marker} and {attribute} for {tag}")
         url = urls[0] or ""
-        if not re.fullmatch(r"\./assets/app-[\w-]+\.(js|css)", url) or not url.endswith(suffix):
-            raise ValueError(f"expected local {tag} entry")
-        self.entries[tag] = url[2:]
+        if tag == "script" and kinds == ["module"]:
+            role = "boot" if url.startswith("./assets/boot-") else "app"
+            prefix, suffix = role, "js"
+        elif tag == "link" and kinds == ["modulepreload"]:
+            role, prefix, suffix = "preload", "boot", "js"
+        elif tag == "link" and kinds == ["stylesheet"]:
+            role, prefix, suffix = "style", "app", "css"
+        else:
+            raise ValueError(f"unexpected {tag} type")
+        if role in self.entries or not re.fullmatch(rf"\./assets/{prefix}-[A-Za-z0-9_-]+\.{suffix}", url):
+            raise ValueError(f"expected one local {role} entry")
+        if role == "boot" and [v for k, v in attrs if k == "referrerpolicy"] != ["no-referrer"]:
+            raise ValueError("the boot module must omit the referrer")
+        self.entries[role] = url[2:]
 
 
 def build_directory(root: Path, configured: str | None) -> Path:
@@ -77,9 +87,12 @@ def check(directory: Path, expected: Path | None = None) -> None:
     page.feed((directory / "app.html").read_text(encoding="utf-8"))
     page.close()
     entries = set(page.entries.values())
-    if page.hosts != 1 or len(entries) != 2 or not entries <= files:
-        raise ValueError("the page must link to the packaged script and stylesheet")
-    script = (directory / page.entries["script"]).read_text(encoding="utf-8")
+    if page.hosts != 1 or set(page.entries) != {"app", "style", "boot", "preload"} or not entries <= files:
+        raise ValueError("the page must link to both modules, preload and stylesheet")
+    script = (directory / page.entries["app"]).read_text(encoding="utf-8")
+    boot = page.entries["boot"]
+    if page.entries["preload"] != boot or f'from"./{Path(boot).name}"' not in script:
+        raise ValueError("the app must import the preloaded boot module")
     workers = {s for s in files if s.startswith("assets/decode.worker-") and s.endswith(".js")}
     # Vite resolves the worker relative to the script URL in assets/, not the containing HTML page.
     if len(workers) != 1:

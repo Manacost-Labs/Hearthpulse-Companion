@@ -8,15 +8,15 @@
 
 **Трекер колоды и оверлей для Hearthstone: гайд по муллигану, шансы в бою на Полях сражений, мета под ваш ранг и история ваших игр.**
 
-[![Последний релиз](https://img.shields.io/github/v/release/Zulut30/Hearthpulse-Companion?label=релиз&color=d4a24c)](https://github.com/Zulut30/Hearthpulse-Companion/releases/latest)
-[![Загрузки](https://img.shields.io/github/downloads/Zulut30/Hearthpulse-Companion/total?label=загрузки&color=d4a24c)](https://github.com/Zulut30/Hearthpulse-Companion/releases)
-[![CI](https://github.com/Zulut30/Hearthpulse-Companion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Zulut30/Hearthpulse-Companion/actions/workflows/ci.yml)
+[![Последний релиз](https://img.shields.io/github/v/release/Manacost-Labs/Hearthpulse-Companion?label=релиз&color=d4a24c)](https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/latest)
+[![Загрузки](https://img.shields.io/github/downloads/Manacost-Labs/Hearthpulse-Companion/total?label=загрузки&color=d4a24c)](https://github.com/Manacost-Labs/Hearthpulse-Companion/releases)
+[![CI](https://github.com/Manacost-Labs/Hearthpulse-Companion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manacost-Labs/Hearthpulse-Companion/actions/workflows/ci.yml)
 [![Лицензия: проприетарная](https://img.shields.io/badge/лицензия-проприетарная-555)](LICENSE)
 [![Платформы](https://img.shields.io/badge/платформы-Windows%20%7C%20macOS%20%7C%20Linux-8a6a3c)](#установка)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 ![Статус: бета](https://img.shields.io/badge/статус-бета-orange)
 
-[Сайт](https://hearthpulse.net) · [Скачать](https://github.com/Zulut30/Hearthpulse-Companion/releases/latest) · [Что нового](installer/RELEASE_NOTES.md) · [Сообщить об ошибке](https://github.com/Zulut30/Hearthpulse-Companion/issues)
+[Сайт](https://hearthpulse.net) · [Скачать](https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/latest) · [Что нового](installer/RELEASE_NOTES.md) · [Сообщить об ошибке](https://github.com/Manacost-Labs/Hearthpulse-Companion/issues)
 
 </div>
 
@@ -100,7 +100,7 @@ Hearthpulse читает журнал Hearthstone во время игры и п
 | **macOS** (Intel и Apple Silicon) | `.dmg`, `.pkg` или `.zip` для `x64` / `arm64` |
 | **Linux** (x64 и arm64) | `.deb`, `.rpm`, `.AppImage` или `.tar.gz` |
 
-Все файлы лежат в [последнем релизе](https://github.com/Zulut30/Hearthpulse-Companion/releases/latest). При первом
+Все файлы лежат в [последнем релизе](https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/latest). При первом
 запуске Hearthpulse сам включит нужные журналы Hearthstone, после этого игру нужно один раз перезапустить.
 
 <details>
@@ -160,7 +160,7 @@ dotnet test tests/Hearthpulse.Tests
 
 ## Участие
 
-Hearthpulse в бете. Ошибки и идеи присылайте в [issues](https://github.com/Zulut30/Hearthpulse-Companion/issues)
+Hearthpulse в бете. Ошибки и идеи присылайте в [issues](https://github.com/Manacost-Labs/Hearthpulse-Companion/issues)
 или через [сайт](https://hearthpulse.net). Прежде чем присылать код, откройте issue: лицензия не разрешает
 публиковать изменённые копии без разрешения.
 

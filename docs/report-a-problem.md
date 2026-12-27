@@ -86,7 +86,7 @@ built from the same contract): not verified here.
 3. **Save archive…**: the system's save dialog, `hearthpulse-diagnostics-<yyyy-MM-dd-HHmm>.zip`. The archive is built
    then, from the files as they are at that moment.
 4. After the save: the file name and size, with "Open the form on GitHub" (`issues/new/choose` of
-   `Zulut30/Hearthpulse-Companion`) and "Open folder" (the file selected, where the system can). Over 25 MB (GitHub's
+   `Manacost-Labs/Hearthpulse-Companion`) and "Open folder" (the file selected, where the system can). Over 25 MB (GitHub's
    limit for an attachment) the line says to turn the game logs off and save again. A failed save says so in the
    error colour and removes the partial file.
 

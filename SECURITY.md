@@ -6,7 +6,7 @@
 
 Report security problems privately through GitHub's private vulnerability reporting: open this repository's
 **Security** tab and choose **Report a vulnerability**
-([direct link](https://github.com/Zulut30/Hearthpulse-Companion/security/advisories/new)). Don't open a public issue,
+([direct link](https://github.com/Manacost-Labs/Hearthpulse-Companion/security/advisories/new)). Don't open a public issue,
 discussion or pull request about it, and don't publish the details until a fixed release is out.
 
 A useful report has:
@@ -47,7 +47,7 @@ updates on.
 
 Об уязвимостях сообщайте закрыто, через private vulnerability reporting на GitHub: вкладка **Security** этого
 репозитория → **Report a vulnerability**
-([прямая ссылка](https://github.com/Zulut30/Hearthpulse-Companion/security/advisories/new)). Не пишите о них в открытых
+([прямая ссылка](https://github.com/Manacost-Labs/Hearthpulse-Companion/security/advisories/new)). Не пишите о них в открытых
 issue, обсуждениях и pull request и не публикуйте подробности, пока не вышла версия с исправлением.
 
 Укажите версию Hearthpulse (Настройки → О программе) и систему, что может сделать атакующий и что ему для этого нужно,

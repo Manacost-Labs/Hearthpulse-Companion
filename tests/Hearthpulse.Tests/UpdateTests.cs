@@ -688,6 +688,9 @@ public sealed class UpdateTests
     }
 
     [Theory]
+    [InlineData("https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/tag/v0.16.0", true)]
+    [InlineData("https://github.com/Manacost-Labs/Hearthpulse-Companion-Fork/releases/tag/v0.16.0", false)]
+    [InlineData("https://github.com/Manacost-Labs/Hearthpulse_App/releases/tag/v0.16.0", false)]
     [InlineData("https://github.com/Zulut30/Hearthpulse-Companion/releases/tag/v0.15.0", true)]
     [InlineData("https://github.com/Zulut30/Hearthpulse_App/releases/tag/v0.15.0", true)]
     [InlineData("https://github.com/Zulut30/Hearthpulse-Companion-Fork/releases/tag/v0.15.0", false)]

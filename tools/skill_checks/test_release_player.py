@@ -23,9 +23,13 @@ class PlayerPublishTests(unittest.TestCase):
             (root / "assets").mkdir(parents=True)
             (root / "ui").mkdir()
             (root / "app.html").write_text(
+                '<script type="module" src="./assets/boot-hash.js" referrerpolicy="no-referrer"></script>'
+                '<link rel="modulepreload" href="./assets/boot-hash.js">'
                 '<script type="module" src="./assets/app-hash.js"></script>'
                 '<link rel="stylesheet" href="./assets/app-hash.css"><div id="app"></div>', encoding="utf-8")
+            (root / "assets/boot-hash.js").write_text("export const ready = true;", encoding="utf-8")
             (root / "assets/app-hash.js").write_text(
+                'import{ready}from"./boot-hash.js";'
                 'new Worker(new URL(new URL("decode.worker-hash.js",import.meta.url).href,import.meta.url))', encoding="utf-8")
             (root / "assets/app-hash.css").write_text("body {}", encoding="utf-8")
             (root / "assets/decode.worker-hash.js").write_text("self.onmessage = () => {};", encoding="utf-8")
@@ -48,8 +52,8 @@ class PlayerPublishTests(unittest.TestCase):
             self.assertNotIn('Delete "$INSTDIR', removes)
             self.assertNotIn("RMDir ", removes)
             receipt = Path(str(out) + ".player").read_text(encoding="utf-8").splitlines()
-            self.assertEqual(len(receipt), 3)
-            for name in ("app-hash.js", "app-hash.css", "decode.worker-hash.js"):
+            self.assertEqual(len(receipt), 4)
+            for name in ("boot-hash.js", "app-hash.js", "app-hash.css", "decode.worker-hash.js"):
                 self.assertIn(f'  FileWrite $0 "replay-player\\assets\\{name}$\\r$\\n"', receipt)
 
     def test_full_upgrades_remember_the_versioned_runtime_file_without_wildcards(self):
@@ -148,6 +152,22 @@ class PlayerPublishTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     player.check(self.publish)
 
+    def test_boot_module_must_match_preload_and_import(self):
+        page = self.publish / "app.html"
+        html = page.read_text(encoding="utf-8")
+        for changed in (html.replace('referrerpolicy="no-referrer"', ''),
+                        html.replace('rel="modulepreload"', 'rel="stylesheet"'),
+                        html.replace('href="./assets/boot-', 'href="./assets/other-'),
+                        html + '<link rel="modulepreload" href="./assets/boot-hash.js">'):
+            page.write_text(changed, encoding="utf-8")
+            with self.assertRaises(ValueError):
+                player.check(self.publish)
+        page.write_text(html, encoding="utf-8")
+        js = self.publish / "assets/app-hash.js"
+        js.write_text(js.read_text(encoding="utf-8").replace("boot-hash", "boot-old"), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "import"):
+            player.check(self.publish)
+
     def test_invalid_decoder_paths(self):
         js = self.publish / "assets/app-hash.js"
         legitimate = js.read_text(encoding="utf-8")
@@ -181,7 +201,7 @@ class PlayerPublishTests(unittest.TestCase):
         self.assertEqual(folder, player.build_directory(self.publish, ""))
 
     def test_incomplete_or_unexpected_package(self):
-        for file in ("app.html", "ui/logo.svg", "assets/app-hash.js", "assets/app-hash.css", "assets/decode.worker-hash.js"):
+        for file in ("app.html", "ui/logo.svg", "assets/boot-hash.js", "assets/app-hash.js", "assets/app-hash.css", "assets/decode.worker-hash.js"):
             with self.subTest(file=file):
                 path = self.publish / file
                 original = path.read_bytes()

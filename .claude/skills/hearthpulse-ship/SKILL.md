@@ -144,8 +144,8 @@ background commands that wake you when they end (the runs appear a few seconds a
 (without it `gh` guesses the repository from the checkout's remotes):
 
 ```powershell
-gh run list --repo Zulut30/Hearthpulse-Companion --commit (git rev-parse HEAD) --json databaseId,workflowName
-gh run watch <id> --repo Zulut30/Hearthpulse-Companion --exit-status   # one background command per run
+gh run list --repo Manacost-Labs/Hearthpulse-Companion --commit (git rev-parse HEAD) --json databaseId,workflowName
+gh run watch <id> --repo Manacost-Labs/Hearthpulse-Companion --exit-status   # one background command per run
 ```
 
 Green: nothing to tell the owner. Red: find the cause, fix it (an S fix in a worktree of your own, as in 1), push,

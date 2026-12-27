@@ -182,7 +182,7 @@ Two independent signatures; both scripts run in trial runs too, so a trial run s
   "Check for updates" (and "Retry" after a failed round, which may ask at once) calls `UpdateTrigger.Request()` (works with AutoUpdate off; refused while a check runs, within 60 s of
   the last one, or before `RetryAfter`, with the reason in `RefusalMessage`); "What's new" shows the release body as
   plain text (at most 1500 chars, so the notes' first 1500 characters must carry the important part) and links the
-  release page. About also shows the last check (`update-state/last-check.txt`), the channel (stable), the download
+  release page. About also shows the last check (`update-state/last-check.txt`), the notification channel (Stable by default, see [preview checks](../hearthpulse-update-channels/SKILL.md)), the download
   progress, "Restart now" and "Install on exit"; the state machine both UIs share is `UpdateFlow.cs`. Applied on exit
   or from the "Update ready - restart" chip, which has "What's new" (opens About with the notes unfolded) and can be
   dismissed until a newer version. WPF `App.Updates.cs` `StartUpdateChecks`;

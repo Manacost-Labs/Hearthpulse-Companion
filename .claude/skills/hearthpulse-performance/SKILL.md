@@ -83,3 +83,7 @@ History of what was measured, changed and deliberately left alone, with numbers:
 Lead with the measured result: scenario, command, before, after, spread. Then findings ranked by measured cost, each
 with `file:line`, the pattern, and the fix; mark every finding that was not measured as "by reading, not measured".
 State what could not be measured here (no Battlegrounds logs, no live game, not Windows) rather than leaving it out.
+
+## Beta measurements
+
+Compare the same published Release build, OS, architecture, card count and profile copy. Record the time from process start to the first successful startup line in --smoke-test. Separate uncached network starts from warm data. Sample the live process with the window visible for 20 seconds after settling. Report CPU as a percentage of one core and RSS in MiB separately from managed heap. Repeat with the window in the tray and during BG combat. The [beta targets](../../../BETA_ROADMAP.md) apply to the measured scenario only.

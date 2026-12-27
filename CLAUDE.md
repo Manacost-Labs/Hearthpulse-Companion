@@ -24,6 +24,11 @@ brief you write for a session or subagent names the skills it loads first: a fre
 | Task | Skill |
 |---|---|
 | Project map, data flow, build, conventions | `hearthpulse-dev` |
+| Beta readiness and go or hold decision | `hearthpulse-beta-readiness` |
+| First launch, language and overlay setup | `hearthpulse-onboarding` |
+| Live game and replay acceptance | `hearthpulse-live-qa` |
+| Crash reports, feedback and diagnostic archives | `hearthpulse-diagnostics` |
+| Stable, Beta and Nightly delivery | `hearthpulse-update-channels` |
 | Graphite redesign, compact layouts and main-window polish | `hearthpulse-graphite` |
 | Colours, tokens, fonts, styles, theme presets | `hearthpulse-design` |
 | Hearthstone rules, Power.log, card ids | `hearthstone-context` |

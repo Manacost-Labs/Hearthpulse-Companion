@@ -30,6 +30,8 @@ Run `node --test` itself from the repository root, as `npm test` does: tests tha
 the worker stand-in of `capture-fixture.mjs`) resolve `server/pool/…` from the working directory and, started in this
 folder, hang until their timeouts.
 
+For [active installations by app version](../../docs/analytics-coverage.md#active-installations-by-app-version), run on the host off-peak `sudo -u hearthpulse-pool /opt/hearthpulse-pool/runtime/node-v24.19.0-linux-x64/bin/node /opt/hearthpulse-pool/app/server/pool/node/installs.mjs --data /var/lib/hearthpulse-pool` (owner only, add `--format json` for daily counts).
+
 The Node service also computes Hearthpulse's own numbers from the game records by HSReplay's rules (balance patch
 and the last 7 and 30 days, rank buckets, MMR ranges, 5 installations behind every number, an interval with every
 value) and serves them at `GET /v2/analytics/records/<view>`, published once a day at 04:00 UTC: the pass in

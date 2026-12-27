@@ -178,7 +178,7 @@ SHORTCUTS
 DATA AND CREDITS
 - Community statistics: Hearthpulse data (api.kolodahearthstone.com) and the
   Hearthpulse stats pool (api.kolodahearthstone.com/stats). Russian
-  archetype names: the Hearthpulse archetype dictionary (api.blizzcore.ru).
+  archetype names: the Hearthpulse archetype dictionary (api.decks.hs-manacost.ru).
   Opponents' MMR: Blizzard's public Battlegrounds leaderboard (8000 and
   up), through Hearthpulse data.
 - The Battlegrounds tier tabs (heroes, comps, trinkets, cards): the open

@@ -433,7 +433,7 @@ jobs:
       - name: Sign the checksums
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-          PUBLISHING: ${{ github.event_name == 'push' || inputs.publish }}
+          PUBLISHING: ${{ github.event_name == 'push' || inputs.publish || inputs.verify_beta_signing }}
           SIGN_SELFTEST: ${{ inputs.sign_selftest }}
         run: |
           # Once Core embeds the key file (Hearthpulse.Core.csproj names it), a publishing run without the file fails:

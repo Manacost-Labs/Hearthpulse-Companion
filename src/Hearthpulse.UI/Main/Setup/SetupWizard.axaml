@@ -156,11 +156,11 @@
                             </WrapPanel>
                             <TextBlock Classes="caption" Text="{Binding LanguageRestartHint}" TextWrapping="Wrap" />
                             <TextBlock Text="{i:Loc Setup.Logs.Text}" Classes="stepText" />
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                                <TextBlock Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Positive}" Margin="0,0,8,0" IsVisible="{Binding SetupLogsOk}" />
-                                <TextBlock Text="&#xF0028;" Classes="icon" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Accent}" Margin="0,0,8,0" IsVisible="{Binding !SetupLogsOk}" />
+                            <DockPanel Margin="0,0,0,16">
+                                <TextBlock DockPanel.Dock="Left" Text="&#xF05E0;" Classes="icon" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Positive}" Margin="0,0,8,0" IsVisible="{Binding SetupLogsOk}" />
+                                <TextBlock DockPanel.Dock="Left" Text="&#xF0028;" Classes="icon" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Accent}" Margin="0,0,8,0" IsVisible="{Binding !SetupLogsOk}" />
                                 <TextBlock Text="{Binding SetupLogsStatus}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            </StackPanel>
+                            </DockPanel>
                             <Button Name="FixLogsButton" Classes="ghost primary" Content="{i:Loc Setup.Logs.Fix}" Command="{Binding FixLogs}" HorizontalAlignment="Left"
                                     IsVisible="{Binding SetupCanFixLogs}" />
                             <TextBlock Text="{Binding SetupLogsNote}" Classes="caption" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"

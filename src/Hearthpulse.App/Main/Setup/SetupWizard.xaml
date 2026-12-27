@@ -110,13 +110,13 @@
                             </WrapPanel>
                             <TextBlock Style="{StaticResource Caption}" Text="{Binding LanguageRestartHint}" TextWrapping="Wrap" />
                             <TextBlock Text="{i:Loc Setup.Logs.Text}" Style="{StaticResource SetupStepText}" />
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                                <TextBlock Text="&#xF05E0;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Positive}" Margin="0,0,8,0"
+                            <DockPanel Margin="0,0,0,16">
+                                <TextBlock DockPanel.Dock="Left" Text="&#xF05E0;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Positive}" Margin="0,0,8,0"
                                            Visibility="{Binding SetupLogsOk, Converter={StaticResource Vis}}" />
-                                <TextBlock Text="&#xF0028;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Accent}" Margin="0,0,8,0"
+                                <TextBlock DockPanel.Dock="Left" Text="&#xF0028;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeIcon}" Foreground="{StaticResource Accent}" Margin="0,0,8,0"
                                            Visibility="{Binding SetupLogsOk, Converter={StaticResource Vis}, ConverterParameter=!}" />
                                 <TextBlock Text="{Binding SetupLogsStatus}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            </StackPanel>
+                            </DockPanel>
                             <Button x:Name="FixLogsButton" Style="{StaticResource PrimaryButton}" Content="{i:Loc Setup.Logs.Fix}" Command="{Binding FixLogs}" HorizontalAlignment="Left"
                                     Visibility="{Binding SetupCanFixLogs, Converter={StaticResource Vis}}" />
                             <TextBlock Text="{Binding SetupLogsNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"

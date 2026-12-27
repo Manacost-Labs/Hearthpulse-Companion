@@ -12,7 +12,8 @@ import * as records from './records/index.mjs';
 import { loadModules } from './records/loader.mjs';
 import { readPatches } from './records/periods.mjs';
 import { openDatabase, ResponseCache, SerialQueue } from './sqlite.mjs';
-import { CaptureError, fail, MiB, int, parseJson } from './validation.mjs';
+import { replaceMeta } from './base-meta.mjs';
+import { CaptureError, exact, fail, MiB, int, parseJson } from './validation.mjs';
 
 // Views of the record pass (docs/analytics-records.md): GET only, served from the published snapshot.
 const RECORDS_ROUTE = '/v2/analytics/records/';
@@ -131,6 +132,18 @@ export async function startPool({ dataDir, host = '127.0.0.1', port = 3181, oper
       } else if (route.startsWith('/v2/')) {
         // nginx passes the whole /v2/analytics/ prefix: anything else under /v2 is not found, without the write queue.
         fail(404, 'not_found');
+      } else if (route === '/v1/operator/meta') {
+        if (req.method !== 'POST') fail(405, 'method_not_allowed');
+        if (!operator(req, operatorToken)) fail(403, 'operator_only');
+        const body = parseJson((await bodyBytes(req, 512 * 1024)).toString('utf8'));
+        if (!exact(body, ['dataDir', 'action', 'doc']) || body.dataDir !== path.resolve(dataDir)
+          || body.action !== (body.doc === null ? 'clear' : 'replace')) fail(400, 'invalid_meta_request');
+        response = await queue.run(() => {
+          if (body.doc !== null) archive.rowPressure(512 * 1024);
+          const result = replaceMeta(store.sqlite, body.doc);
+          if (result.changed) cache.clear();
+          return json({ ok: true, ...result });
+        });
       } else if (route.startsWith('/v1/captures/')) {
         if (req.method !== 'POST') fail(405, 'method_not_allowed');
         if (OPERATOR_ROUTES.includes(route) && !operator(req, operatorToken)) fail(403, 'operator_only');

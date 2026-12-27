@@ -72,8 +72,16 @@ public sealed class HistoryFilterViewModelTests : IDisposable
     {
         var vm = new MainViewModel(_history, new AppSettings(), TestDataFolder.App);
         await vm.RefreshAsync();
+        Assert.Equal(["ranked-2", "bg-1", "ranked-1"], vm.HistoryRows.Select(r => r.Key));
         var changes = 0;
-        vm.PropertyChanged += (_, e) => changes += e.PropertyName == nameof(MainViewModel.HistoryRows) ? 1 : 0;
+        // An unrelated notification must never write an old count back over the filter change.
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.HistoryRows))
+            {
+                Interlocked.Increment(ref changes);
+            }
+        };
 
         vm.SetHistoryFilter.Execute("Ranked");
 

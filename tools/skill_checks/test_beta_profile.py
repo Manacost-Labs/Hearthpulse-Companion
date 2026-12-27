@@ -1,10 +1,11 @@
+import runpy
 import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
 
-from tools.dev.beta_profile import snapshot
+snapshot = runpy.run_path(str(Path(__file__).resolve().parents[1] / "dev/beta_profile.py"))["snapshot"]
 
 
 class ProfileTests(unittest.TestCase):
@@ -24,14 +25,18 @@ class ProfileTests(unittest.TestCase):
             db.commit()
 
     def test_round_trip(self):
-        snapshot(self.src, self.dst)
+        with closing(sqlite3.connect(self.src / "history.db")) as db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("update games set id=43")
+            db.commit()
+            snapshot(self.src, self.dst)
         restored = self.root / "restored"
         snapshot(self.dst, restored)
         self.assertEqual((restored / "replays/game.hpr").read_bytes(), b"game")
         self.assertFalse((restored / "hearthpulse.log").exists())
         self.assertEqual((restored / "settings.json").read_bytes(), (self.src / "settings.json").read_bytes())
         with closing(sqlite3.connect(restored / "history.db")) as db:
-            self.assertEqual(db.execute("select id from games").fetchone(), (42,))
+            self.assertEqual(db.execute("select id from games").fetchone(), (43,))
 
     def test_no_overwrite_or_recursive_copy(self):
         self.dst.mkdir()

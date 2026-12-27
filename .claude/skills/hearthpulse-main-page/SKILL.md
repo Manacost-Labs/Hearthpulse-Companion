@@ -11,6 +11,7 @@ one visible page; the sidebar also holds the game's status card and the overlay 
 models, and the language switches live (Settings -> General). Recipe, conventions and glossary:
 `docs/localization.md`. The data source is named "Hearthpulse data", never HSReplay/HSGuru.
 
+For compact headings and section layout use [hearthpulse-graphite](../hearthpulse-graphite/SKILL.md).
 Look and tokens: [hearthpulse-design](../hearthpulse-design/SKILL.md). PNG proof:
 [hearthpulse-visual-check](../hearthpulse-visual-check/SKILL.md). Overlay panels are a different recipe:
 [hearthpulse-overlay-panel](../hearthpulse-overlay-panel/SKILL.md).
@@ -79,7 +80,7 @@ Navigation is hand-written lists, not data binding - a new page must be added to
    `<c:PageBanner.Actions>` on `BannerSegmentBar` / `Border.segmentBar.banner`. No title `TextBlock`, glyph or gold
    rule of the page's own (`PageBannerPagesTests`). A page with headline numbers puts them under the banner: a `Grid`
    of two `Auto` rows, the banner in row 0, `Border Style="{StaticResource BannerOverlap}"` (`Classes="bannerOverlap"`)
-   in row 1 around the tiles' `ItemsControl` (`Margin="0,0,-12,-12"`), the grid's `Margin="0,0,0,24"`. Then `Border Style="{StaticResource Card}"` sections with
+   in row 1 around the tiles' `ItemsControl` (`Margin="0,0,-12,-12"`), the grid's `Margin="0,0,0,24"`. Then `PageSection` / `card pageSection` groups with
    `c:Ornament` headings, `Margin="0,0,0,24"` between cards. `Main/MainLook.xaml(.axaml)` also has `TileCard`/`tile`
    and the `EmptyState`/`emptyState` glyph + line. (History is the exception: a `Grid` with a virtualizing list.) A long list of equal-height rows inside such a page takes `ItemsPanel="{StaticResource PageRows}"`
    (`Controls/PageRowsPanel`: builds only the rows near the page's viewport; a plain or virtualizing StackPanel there

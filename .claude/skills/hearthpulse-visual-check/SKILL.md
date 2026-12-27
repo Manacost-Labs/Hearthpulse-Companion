@@ -180,7 +180,7 @@ unavailable log moment may be explicitly reported as skipped; do not turn a mand
 
 ## Visual baselines (CI)
 
-`tools/visual/visual_check.py` keeps the baseline frames under watch: both UIs, Tavern / Frost / Shadow, main pages with
+`tools/visual/visual_check.py` keeps the baseline frames under watch: both UIs, Graphite / Tavern / Frost / Shadow, main pages with
 three made-up games and the overlay over two made-up moments on 16:9, 16:10 and 4:3 screens (render group `baseline`,
 `VisualBaseline` in Core). It renders on the fixture data folder `tests/visual/data`, isolated
 (`HEARTHPULSE_ISOLATED=1`: no network, no Hearthstone install, fixed text fonts, one day: `Isolation.Now`), and compares with
@@ -190,8 +190,8 @@ WPF theme (`--ui wpf --theme Tavern`, ...) and one for Avalonia, artifacts `visu
 (both UIs)" joins them into `visual-renders` (renders and diff sheets) on any difference and on a manual run.
 
 - Baselines are taken on the CI runner only. A wanted change: the session adds the changed scenes to `PENDING`; after
-  the push `python -B -I tools/visual/visual_check.py accept-ci <run-id>` downloads `visual-renders`, lists its `diff/`
-  sheets (Read them), stores the baselines and takes the scenes out of `PENDING`; commit both. Steps and local use:
+  the push `python -B -I tools/visual/visual_check.py accept-ci <run-id> --repo Manacost-Labs/Hearthpulse-Companion --scene <frame>` downloads `visual-renders`, lists its `diff/`
+  sheets and stores baselines. Repeat `--scene` for each intended theme and frame. Review the sheets and confirm both UIs were stored before committing the baselines and cleared `PENDING` entry. Steps and local use:
   `tests/visual/README.md`.
 - Screens in `PENDING` (being redesigned) are reported, never failed.
 

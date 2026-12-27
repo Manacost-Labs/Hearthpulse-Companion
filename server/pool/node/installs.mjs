@@ -9,7 +9,6 @@ const USAGE = 'node server/pool/node/installs.mjs --data <POOL_DATA_DIR> [--days
 const DAY = 86_400_000;
 const date = day => new Date(day * DAY).toISOString().slice(0, 10);
 const UNKNOWN = 'unknown';
-const SMALL = shown(1);
 
 // A live pool needs the normal WAL reader, including commits still in the WAL. Even a read-only
 // SQLite open can create sidecars on a stopped pool. Only use immutable for a standalone file.
@@ -59,34 +58,28 @@ function add(counts, v) {
   counts.set(v, (counts.get(v) ?? 0) + 1);
 }
 
-// Remember all shorter suffixes, even if they would need a separate --days invocation.
-// A small day's count can also leak via a larger version count minus a shorter one.
-function remember(history, v, n) {
-  if (n === 0) return;
-  if (!history.has(v)) history.set(v, new Set());
-  history.get(v).add(shown(n));
-}
-
-function differenceHidden(previous, n) {
-  if (!previous?.has(SMALL)) return false;
-  for (let delta = 1; delta < MIN_INSTALLS; delta++) {
-    if (previous.has(n - delta)) return true;
-  }
-  return false;
-}
-
-function summarize(counts, installs, history) {
-  let hidden = false;
+// Group each day or window independently. Comparing overlapping periods can still reveal small changes.
+function summarize(counts, installs) {
   const byVersion = {};
+  if (installs < MIN_INSTALLS) return { installs: shown(installs), byVersion };
+
+  let other = 0;
+  let smallest;
   for (const [v, n] of [...counts].sort(([a], [b]) => order(b) - order(a))) {
-    const value = differenceHidden(history?.get(v), n) ? null : shown(n);
-    if (value !== n) hidden = true;
-    byVersion[v] = value;
+    if (n < MIN_INSTALLS) {
+      other += n;
+    } else {
+      byVersion[v] = n;
+      if (smallest === undefined || n <= byVersion[smallest]) smallest = v;
+    }
   }
-  // Withhold both the total and its ratio: either could give the missing bucket by subtraction.
-  // Even "<5" as a total would force four populated buckets to be singletons.
-  const safeSmallTotal = installs < MIN_INSTALLS && counts.size < MIN_INSTALLS - 1;
-  return { installs: hidden && !safeSmallTotal ? null : shown(installs), byVersion };
+  // One listed version always suffices. On ties keep the newer version visible.
+  if (other > 0 && other < MIN_INSTALLS) {
+    other += byVersion[smallest];
+    delete byVersion[smallest];
+  }
+  if (other) byVersion.other = other;
+  return { installs, byVersion };
 }
 
 export function buildInstalls(db, { today, days }) {
@@ -95,7 +88,6 @@ export function buildInstalls(db, { today, days }) {
   const daily = [];
   const seen = new Set();
   const latest = new Map();
-  const history = new Map();
   let newest = null;
   for (const { day, winners } of daysOf(db, today - spans.at(-1) + 1, today)) {
     const counts = new Map();
@@ -107,14 +99,14 @@ export function buildInstalls(db, { today, days }) {
       add(latest, v);
     }
     daily.push({ day: date(day), ...summarize(counts, winners.size) });
-    for (const [v, n] of counts) remember(history, v, n);
     const length = today - day + 1;
     if (spans.includes(length)) {
-      const summary = summarize(latest, seen.size, history);
-      const newestShare = newest !== null && typeof summary.installs === 'number' ? (latest.get(newest) ?? 0) / seen.size : null;
+      const summary = summarize(latest, seen.size);
+      // A downgrade can leave zero on newest. A folded count is missing from byVersion, not zero.
+      const assigned = latest.has(newest) ? summary.byVersion[newest] : 0;
+      const newestShare = newest !== null && seen.size >= MIN_INSTALLS && assigned !== undefined ? assigned / seen.size : null;
       windows.push({ days: length, from: date(day), ...summary, newest, newestShare });
     }
-    for (const v of counts.keys()) remember(history, v, latest.get(v) ?? 0);
   }
   return { v: 1, through: date(today), windows, daily: daily.reverse() };
 }
@@ -122,12 +114,12 @@ export function buildInstalls(db, { today, days }) {
 export function renderText(report) {
   const lines = [
     `Hearthpulse active installations through ${report.through} UTC (tracked games only)`,
-    '<5 means 1 to 4. A dash means withheld or unavailable.',
+    '<5 means 1 to 4. Share is - for totals under 5, an unknown newest version or one folded into other.',
   ];
   for (const w of report.windows) {
     const share = w.newestShare === null ? '-' : (100 * w.newestShare).toFixed(1) + '%';
-    lines.push('', `${w.days}d from ${w.from}   active ${w.installs ?? '-'}   newest ${w.newest ?? '-'}   share ${share}`);
-    for (const [v, count] of Object.entries(w.byVersion)) lines.push(`  ${v.padEnd(12)}  ${count ?? '-'}`);
+    lines.push('', `${w.days}d from ${w.from}   active ${w.installs}   newest ${w.newest ?? '-'}   share ${share}`);
+    for (const [v, count] of Object.entries(w.byVersion)) lines.push(`  ${v.padEnd(12)}  ${count}`);
   }
   return lines.join('\n') + '\n';
 }

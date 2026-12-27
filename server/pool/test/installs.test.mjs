@@ -14,7 +14,7 @@ const OLD = '0.9.0';
 const NEW = '0.16.1';
 const cli = fileURLToPath(new URL('../node/installs.mjs', import.meta.url));
 const command = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 30_000 });
-const iid = n => n.toString(16).padStart(32, 'a');
+const iid = n => 'a' + n.toString(16).padStart(31, '0');
 
 function folder(t) {
   const dir = fs.mkdtempSync(path.join(tmpdir(), 'hp-installs-'));
@@ -31,7 +31,7 @@ function pool(t, today = T) {
   let serial = 0;
   function play(first, count, age, app, mode = 'ranked') {
     for (let n = first; n < first + count; n++) {
-      const id = (++serial).toString(16).padStart(32, 'b');
+      const id = (++serial).toString(16).padStart(32, '0');
       const game = { id, day: today - age, app, mode, res: 'W', deck: 'AAECAf0EHiddenDeck' };
       if (mode === 'arena_run') game.run = { kind: 'arena', cls: 'MAGE', wins: 3, losses: 3 };
       const row = validateEvent(game, today);
@@ -93,47 +93,100 @@ test('only tracked games in the selected UTC days count, including Arena games b
   assert.deepEqual(report(1).windows[0], { days: 1, from: '2026-11-26', installs: 0, byVersion: {}, newest: null, newestShare: null });
 });
 
-test('complement suppression withholds totals and shares in every window, day and text output', t => {
+test('other takes the smallest listed version only when the small counts together fall short', t => {
   const { play, report } = pool(t);
-  play(1, 8, 0, NEW);
-  play(9, 1, 0, OLD);
+  play(1, 14, 0, NEW);
+  play(15, 5, 0, OLD);
+  play(20, 3, 0, '0.8.0');
+  play(23, 1, 0, undefined);
   const r = report();
-  for (const w of [...r.windows, r.daily.at(-1)]) {
-    assert.equal(w.installs, null);
-    assert.deepEqual(w.byVersion, { [NEW]: 8, [OLD]: '<5' });
+  for (const row of [...r.windows, r.daily.at(-1)]) {
+    assert.equal(row.installs, 23);
+    assert.deepEqual(Object.entries(row.byVersion), [[NEW, 14], ['other', 9]]);
   }
-  for (const w of r.windows) assert.equal(w.newestShare, null);
-  const text = renderText(r);
-  assert.equal(text.match(/active - +newest 0\.16\.1 +share -/g).length, 3);
-  assert.match(text, /0\.9\.0 +<5/);
-  assert.doesNotMatch(text, /active 9|%/);
-  play(10, 4, 0, '1.0.0');
+  for (const w of r.windows) assert.equal(w.newestShare, 14 / 23);
+  assert.match(renderText(r), /active 23 +newest 0\.16\.1 +share 60\.9%\n +0\.16\.1 +14\n +other +9/);
+
+  play(24, 1, 0, '1.0.0');
   const w = report(1).windows[0];
-  assert.deepEqual([w.installs, w.byVersion['1.0.0'], w.newestShare], [null, '<5', null]);
+  assert.deepEqual(Object.entries(w.byVersion), [[NEW, 14], [OLD, 5], ['other', 5]]);
+  assert.equal(w.newest, '1.0.0');
+  assert.equal(w.newestShare, null);
 });
 
-test('four populated versions cannot be combined with a total below five to identify four singletons', t => {
+test('a folded newest version keeps its name but no share even when it has five installs', t => {
   const { play, report } = pool(t);
-  for (let i = 1; i <= 4; i++) play(i, 1, 0, `1.0.${i}`);
+  play(1, 5, 0, NEW);
+  play(6, 6, 0, undefined);
+  play(12, 1, 0, OLD);
   const r = report(1);
-  for (const row of [r.windows[0], r.daily[0]]) {
-    assert.equal(row.installs, null);
-    assert.deepEqual(Object.values(row.byVersion), Array(4).fill('<5'));
+  assert.deepEqual(r.windows[0].byVersion, { unknown: 6, other: 6 });
+  assert.equal(r.windows[0].newestShare, null);
+  const text = renderText(r);
+  assert.match(text, /active 12 +newest 0\.16\.1 +share -/);
+  assert.match(text, /folded into other/);
+  assert.doesNotMatch(text, /0\.9\.0|%/);
+
+  play(13, 1, 0, NEW);
+  const tie = report(1).windows[0];
+  assert.deepEqual(tie.byVersion, { [NEW]: 6, other: 7 });
+  assert.equal(tie.newestShare, 6 / 13);
+});
+
+test('one to four installations show only a small total and no version counts or shares', t => {
+  const { play, report } = pool(t);
+  for (let i = 1; i <= 4; i++) {
+    play(i, 1, 0, `1.0.${i}`);
+    const r = report(1);
+    for (const row of [r.windows[0], r.daily[0]]) {
+      assert.equal(row.installs, '<5');
+      assert.deepEqual(row.byVersion, {});
+    }
+    assert.equal(r.windows[0].newest, `1.0.${i}`);
+    assert.equal(r.windows[0].newestShare, null);
   }
 });
 
-test('a larger window minus a day or shorter window cannot give a suppressed version count', t => {
+test('overlapping windows and individual days group independently', t => {
   const { play, report } = pool(t);
   play(1, 5, 0, NEW);
   play(6, 5, 1, NEW);
   play(11, 2, 2, NEW);
   const r = report(3);
   assert.deepEqual(r.daily.map(d => d.installs), ['<5', 5, 5]);
-  assert.deepEqual(r.daily[0].byVersion, { [NEW]: '<5' });
+  assert.deepEqual(r.daily[0].byVersion, {});
   assert.equal(report(2).windows[0].installs, 10);
-  assert.deepEqual(r.windows[0], { days: 3, from: '2026-11-24', installs: null, byVersion: { [NEW]: null },
-    newest: NEW, newestShare: null });
-  assert.equal(report().windows[1].installs, null);
+  assert.deepEqual(r.windows[0], { days: 3, from: '2026-11-24', installs: 12, byVersion: { [NEW]: 12 },
+    newest: NEW, newestShare: 1 });
+  assert.equal(report().windows[1].installs, 12);
+});
+
+test('generated daily and window counts sum to each exact total with every row at least five', t => {
+  const { play, report } = pool(t);
+  const sizes = [0, 1, 4, 5, 6];
+  const totals = [];
+  // Each day uses the first N installs, so a window contains exactly its largest daily population.
+  for (const a of sizes) for (const b of sizes) for (const c of sizes) {
+    const age = totals.length;
+    play(1, a, age, NEW);
+    play(1 + a, b, age, OLD);
+    play(1 + a + b, c, age, undefined);
+    totals.push(a + b + c);
+  }
+  function check(row, total) {
+    if (total > 0 && total < 5) {
+      assert.equal(row.installs, '<5');
+      assert.deepEqual(row.byVersion, {});
+      return;
+    }
+    assert.equal(row.installs, total);
+    const counts = Object.values(row.byVersion);
+    assert.ok(counts.every(n => Number.isInteger(n) && n >= 5));
+    assert.equal(counts.reduce((sum, n) => sum + n, 0), total);
+  }
+  const r = report(totals.length);
+  r.daily.forEach((row, i) => check(row, totals.at(-1 - i)));
+  for (const w of [...report().windows, ...r.windows]) check(w, Math.max(...totals.slice(0, w.days)));
 });
 
 test('a committed forget removes that installation from the next report including older days', async t => {
@@ -175,10 +228,12 @@ test('both CLI formats read committed WAL games only, with no identifiers or oth
   const r = JSON.parse(json.stdout);
   assert.equal(r.daily.length, 5);
   assert.equal(r.windows.length, 1);
-  assert.equal(r.windows[0].installs, null);
-  assert.deepEqual(r.windows[0].byVersion, { [NEW]: 8, [OLD]: '<5' });
+  assert.equal(r.windows[0].installs, 9);
+  assert.deepEqual(r.windows[0].byVersion, { other: 9 });
+  assert.equal(r.windows[0].newestShare, null);
   assert.equal(text.stdout.match(/d from /g).length, 3);
-  assert.match(text.stdout, /0\.9\.0 +<5/);
+  assert.match(text.stdout, /active 9 +newest 0\.16\.1 +share -\n +other +9/);
+  assert.doesNotMatch(text.stdout, /0\.9\.0/);
 });
 
 test('live and stopped connections reject writes and leave no new files', t => {

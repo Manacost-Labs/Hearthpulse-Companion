@@ -24,6 +24,8 @@ Hearthpulse reads the Hearthstone log while you play and shows your deck, mullig
 odds and game counters right over the game. After the game it keeps the match in your history as a turn-by-turn
 replay. It runs on Windows, macOS and Linux, in English and Russian.
 
+[Beta testing, profile backup and return to Stable (Russian)](docs/beta-testing.md)
+
 ## Features
 
 - 🎯 **In-game overlay.** Deck tracker, mulligan advice, card pool for Discover and random effects, counters, the

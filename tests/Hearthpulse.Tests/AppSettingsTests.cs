@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Hearthpulse.Core;
+using Hearthpulse.Core.Updates;
 
 namespace Hearthpulse.Tests;
 
@@ -27,6 +28,7 @@ public sealed class AppSettingsTests : IDisposable
         var settings = new AppSettings
         {
             PickHints = hints,
+            PreviewChannel = PreviewChannel.Beta,
             CardPoolHover = CardPoolHover.Ctrl,
             DeckStyle = DeckStyle.Tiles,
             ShowHeroPick = true,
@@ -278,11 +280,12 @@ public sealed class AppSettingsTests : IDisposable
     public void Invalid_enums_and_geometry_recover_to_supported_values()
     {
         var settings = AppSettings.FromJson("""
-            {"PickHints":999,"CompMode":999,"OverlayScale":-10,"OverlayOpacity":2,
+            {"PickHints":999,"CompMode":999,"PreviewChannel":999,"OverlayScale":-10,"OverlayOpacity":2,
              "CardPoolBrowserWidth":99999,"LadderSessionBreakHours":0,"ThemeBaseTint":-5,
              "Panels":{"deck":{"X":-1,"Y":2,"Scale":100}}}
             """);
 
+        Assert.Equal(PreviewChannel.Stable, settings.PreviewChannel);
         Assert.Equal(PickHints.StatsOnly, settings.PickHints);
         Assert.Equal((0.6, 1.0, 640.0, 1.0, 0.0),
             (settings.OverlayScale, settings.OverlayOpacity, settings.CardPoolBrowserWidth, settings.LadderSessionBreakHours, settings.ThemeBaseTint));

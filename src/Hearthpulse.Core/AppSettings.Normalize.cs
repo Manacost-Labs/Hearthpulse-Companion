@@ -25,6 +25,7 @@ public sealed partial class AppSettings
             NormalizeOverrides();
         }
 
+        if (!Enum.IsDefined(PreviewChannel)) PreviewChannel = Updates.PreviewChannel.Stable;
         if (!Enum.IsDefined(PickHints)) PickHints = PickHints.StatsOnly;
         if (!Enum.IsDefined(DeckStyle)) DeckStyle = DeckStyle.List;
         if (!Enum.IsDefined(CardPoolHover)) CardPoolHover = CardPoolHover.Always;

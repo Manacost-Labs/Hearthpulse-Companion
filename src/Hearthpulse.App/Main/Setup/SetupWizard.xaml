@@ -142,9 +142,15 @@
                         <StackPanel>
                             <TextBlock Text="{i:Loc Setup.Layout.Title}" Style="{StaticResource SetupStepTitle}" />
                             <TextBlock Text="{i:Loc Setup.Layout.Text}" Style="{StaticResource SetupStepText}" />
-                            <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Tracker.Deck}" IsChecked="{Binding SetupDeck, Mode=TwoWay}" Margin="0,0,0,8" />
-                            <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Settings.Overlay.BgHub}" IsChecked="{Binding SetupBattlegrounds, Mode=TwoWay}" Margin="0,0,0,8" />
-                            <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Arena.Settings.Show}" IsChecked="{Binding SetupArena, Mode=TwoWay}" Margin="0,0,0,8" />
+                            <CheckBox Style="{StaticResource Switch}" AutomationProperties.Name="{i:Loc Settings.Tracker.Deck}" IsChecked="{Binding SetupDeck, Mode=TwoWay}" Margin="0,0,0,8">
+                                <TextBlock Text="{i:Loc Settings.Tracker.Deck}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <CheckBox Style="{StaticResource Switch}" AutomationProperties.Name="{i:Loc Settings.Overlay.BgHub}" IsChecked="{Binding SetupBattlegrounds, Mode=TwoWay}" Margin="0,0,0,8">
+                                <TextBlock Text="{i:Loc Settings.Overlay.BgHub}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <CheckBox Style="{StaticResource Switch}" AutomationProperties.Name="{i:Loc Arena.Settings.Show}" IsChecked="{Binding SetupArena, Mode=TwoWay}" Margin="0,0,0,8">
+                                <TextBlock Text="{i:Loc Arena.Settings.Show}" TextWrapping="Wrap" />
+                            </CheckBox>
                             <DockPanel Margin="0,0,0,8">
                                 <TextBlock Text="{i:Loc Settings.Overlay.Size}" VerticalAlignment="Center" Margin="0,0,12,0" />
                                 <Slider Minimum="{x:Static core:AppSettings.MinScale}" Maximum="{x:Static core:AppSettings.MaxScale}"

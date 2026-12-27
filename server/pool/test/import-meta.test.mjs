@@ -152,3 +152,17 @@ test('operator only, matching data root and strict revalidation at the writer', 
   assert.equal((await post(payload, token)).status, 422);
   assert.deepEqual(chunks(f), []);
 });
+
+test('older apps cannot mistake the fallback for player data, even on a cache hit', async t => {
+  const f = await start(t);
+  await run(apply(f), local(f, slices(Date.now())));
+  const url = f.pool.url + '/v1/meta';
+  const client = { headers: { 'user-agent': 'Hearthpulse/0.16.1' } };
+  const doc = await (await fetch(url)).json();
+  const old = await fetch(url, client);
+  assert.equal(old.status, 200);
+  assert.equal(old.headers.get('vary'), 'User-Agent');
+  assert.deepEqual(await old.json(), { fallback: doc });
+  assert.deepEqual(await (await fetch(url + '?fallback=heroes', client)).json(), doc);
+  assert.deepEqual(await (await fetch(url)).json(), doc);
+});

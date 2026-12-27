@@ -98,7 +98,13 @@ public static partial class PoolClient
                 ? parsedDate
                 : DateTime.UtcNow;
 
-        return new BattlegroundsMeta(heroes, percentiles, comps, trinkets, cards, updated) { Source = BattlegroundsMeta.PoolAttribution };
+        // The importer mirrors the public hero API. A copy delivered by the pool is still external data.
+        var fallback = Text(root, "source") == "hsreplay_battlegrounds_heroes" && Text(root, "pickUnit") == "basisPoints";
+        return new BattlegroundsMeta(heroes, percentiles, comps, trinkets, cards, updated)
+        {
+            IsHeroFallback = fallback,
+            Source = fallback ? BattlegroundsMeta.Attribution : BattlegroundsMeta.PoolAttribution,
+        };
     }
 
     private static int? Bracket(string name) =>

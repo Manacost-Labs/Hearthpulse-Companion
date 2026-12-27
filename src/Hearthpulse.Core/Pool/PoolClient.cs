@@ -205,14 +205,26 @@ public static partial class PoolClient
         return Overlay(downloaded, pool);
     }
 
-    internal static BattlegroundsMeta? Overlay(BattlegroundsMeta? downloaded, BattlegroundsMeta? pool) =>
-        downloaded is null ? pool : pool is null ? downloaded : Merge(downloaded, pool);
+    internal static BattlegroundsMeta? Overlay(BattlegroundsMeta? downloaded, BattlegroundsMeta? pool)
+    {
+        if (downloaded is null)
+        {
+            return pool;
+        }
+
+        if (pool?.IsHeroFallback == true)
+        {
+            pool = pool.SharedWithoutFallback;
+        }
+
+        return pool is null ? downloaded : Merge(downloaded, pool);
+    }
 
     private static async Task<BattlegroundsMeta?> LoadBaseMetaAsync(HttpClient http, string endpoint, CancellationToken cancellationToken)
     {
         try
         {
-            using var response = await http.GetAsync(new Uri(endpoint + "/v1/meta"), HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            using var response = await http.GetAsync(new Uri(endpoint + "/v1/meta?fallback=heroes"), HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
             if (response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
             {
                 // Only this application response means absence. A proxy outage or another 503 remains an error.

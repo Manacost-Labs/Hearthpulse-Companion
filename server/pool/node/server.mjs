@@ -181,6 +181,15 @@ export async function startPool({ dataDir, host = '127.0.0.1', port = 3181, oper
             return answer;
           } catch (e) { store.sqlite.exec('ROLLBACK'); cache.clear(); throw e; } finally { withdrawal = null; eventsWithdrawn = false; }
         });
+        // Pre-fallback apps label every base as shared games and can mask a shared hero missing from the
+        // direct API. Keep the mirror out of their ParseMeta. Adapt AFTER the URL-only cache, never in it.
+        if (route === '/v1/meta' && response.ok && url.searchParams.get('fallback') !== 'heroes') {
+          if (/^Hearthpulse\//i.test(req.headers['user-agent'] ?? '')) {
+            const base = await response.clone().json();
+            if (base.source === 'hsreplay_battlegrounds_heroes') response = json({ fallback: base });
+          }
+          response.headers.set('vary', 'User-Agent');
+        }
       }
     } catch (e) {
       const code = e instanceof CaptureError ? e.status : 503;

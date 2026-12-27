@@ -41,7 +41,10 @@ public static partial class PoolClient
             : pool.SharedHeroRows.Count > 0
                 ? new Dictionary<int, IReadOnlyDictionary<string, MetaHero>> { [100] = pool.SharedHeroRows }
                 : pool.HeroesByBracket;
-        var heroes = MergeBrackets(baseMeta.HeroesByBracket, poolHeroes, (a, b) => Blend(a, b), h => h.DataPoints >= MinGames);
+        // A fallback must not hide a publishable shared hero missing from the direct API. Overlay uses the
+        // original shared rows if the direct API loaded, even if only one of its brackets arrived.
+        var heroes = MergeBrackets(baseMeta.HeroesByBracket, poolHeroes,
+            (a, b) => baseMeta.IsHeroFallback && b.DataPoints >= MinGames ? b : Blend(a, b), h => h.DataPoints >= MinGames);
         var cards = MergeBrackets(baseMeta.CardsByBracket, pool.CardsByBracket, (a, b) => Blend(a, b), _ => true);
 
         // External rows (a lower bound for a sample) are never blended with the pool's own: the pool's row goes in
@@ -76,6 +79,8 @@ public static partial class PoolClient
             updated)
         {
             Tribes = pool.Tribes.Count > 0 ? pool.Tribes : baseMeta.Tribes,
+            IsHeroFallback = baseMeta.IsHeroFallback,
+            SharedWithoutFallback = baseMeta.IsHeroFallback ? pool : null,
             SharedGames = pool.SharedGames,
             Source = baseMeta.StoredSource == pool.StoredSource ? baseMeta.StoredSource : $"{baseMeta.StoredSource} + {BattlegroundsMeta.PoolName}",
             HeroComps = baseMeta.HeroComps,

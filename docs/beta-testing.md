@@ -18,7 +18,20 @@
 ```sh
 python3 tools/dev/beta_profile.py "$PROFILE" "$BACKUP"
 python3 tools/dev/beta_profile.py "$BACKUP" "$RESTORED"
+# Для запуска без сети нужны локальные данные карт.
+mkdir "$RESTORED/cache"
+cp "$PROFILE"/cache/*.json.gz "$RESTORED/cache/"
 HEARTHPULSE_DATA="$RESTORED" HEARTHPULSE_ISOLATED=1 "$APP" --smoke-test
 ```
 
-Утилита копирует settings.json, историю через SQLite backup и локальные папки replays и library. Кэш, журналы, отдельные документы и прочие файлы она не переносит. Сохраните исходные данные до проверки результата. Не включайте копии в Git и диагностические архивы.
+Утилита копирует settings.json, историю через SQLite backup и локальные папки replays и library. Если в исходном профиле ещё нет файлов карт, сначала подготовьте кэш на тестовом профиле. Кэш, журналы, отдельные документы и прочие файлы она не переносит. Сохраните исходные данные до проверки результата. Не включайте копии в Git и диагностические архивы.
+
+## English quick start
+
+Keep the [stable installation](https://github.com/Manacost-Labs/Hearthpulse-Companion/releases/latest) and its data. Close the tracker from the tray, back up your profile and separately save the replay library in Documents. Unpack a trusted Portable build in a new directory. Check the detected game folder, log permissions, language, panel placement and scale. Restart Hearthstone if logging changed.
+
+Settings → About checks Stable first. Beta and Nightly add notifications for public previews of the selected channel. Download a preview manually into a separate directory. For a closed test, use only the build provided by the team. To roll back, close Portable and reopen the original installation. Changing the channel alone does not downgrade the app.
+
+Record the build, OS, mode, turn and expected and actual results. Inspect the local diagnostics archive before sharing. Leave game logs out unless necessary. Never share a profile backup.
+
+For an offline recovery rehearsal, use the commands above with an existing profile, two new private directories and the executable path. The helper copies settings, SQLite history and local replay folders. The offline smoke test also needs cached card data. Keep the original until the restored history has been checked.

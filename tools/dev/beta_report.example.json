@@ -1,0 +1,20 @@
+{
+  "install_upgrade_restore": null,
+  "onboarding": null,
+  "constructed_accuracy": null,
+  "bg_accuracy": null,
+  "diagnostics_consent": null,
+  "update_channels": null,
+  "graphite": null,
+  "download_page": null,
+  "authenticode": null,
+  "notarization": null,
+  "constructed_games": null,
+  "bg_games": null,
+  "sessions": null,
+  "crash_free_sessions": null,
+  "open_critical": null,
+  "cold_seconds": null,
+  "idle_cpu_percent": null,
+  "idle_rss_mib": null
+}

@@ -278,7 +278,7 @@ class VisualBaselineTests(unittest.TestCase):
         pending = {"main-overview": "V4 home", "main-history": "V4 history"}
         with patch.object(visual, "BASELINES", baselines), patch.object(visual, "__file__", str(script)), \
                 patch.object(visual, "frames", lambda: ["Tavern-main-overview", "Tavern-main-history"]), \
-                patch.object(visual, "uis", lambda which: ["wpf", "ava"]), patch.object(visual, "PENDING", pending):
+                patch.object(visual.sys, "platform", "darwin"), patch.object(visual, "PENDING", pending):
             code, printed, _ = self.accept("42", download, ("--scene", "Tavern-main-overview"))
         self.assertEqual(0, code)
         self.assertIn("diff/ava/Tavern-main-overview.png", printed.replace("\\", "/"))

@@ -221,7 +221,7 @@
             </StackPanel>
         </Button>
         <Grid RowDefinitions="Auto,Auto" Margin="0,0,0,24">
-            <c:PageBanner Name="DeckBanner" Title="{Binding Name}" Subtitle="{Binding Subtitle}">
+            <c:PageBanner Name="DeckBanner" HideArtWhenNarrow="True" Title="{Binding Name}" Subtitle="{Binding Subtitle}">
                 <c:PageBanner.Actions>
                     <Border Classes="segmentBar banner">
                         <Button Classes="icon" Content="&#xF03EB;" Click="OnRename"

@@ -136,8 +136,14 @@ public sealed class CardPageLayoutTests
             var text = Named<TextBlock>("CardText");
             var frame = Named<Panel>("CardFrame");
             Assert.Equal(vm.Name, banner.Title);
+            Assert.True(banner.HideArtWhenNarrow);
             Assert.Equal(new Size(200, 290), frame.Bounds.Size);
             var (bannerAt, textAt, frameAt) = (banner.TranslatePoint(default, page)!.Value, text.TranslatePoint(default, page)!.Value, frame.TranslatePoint(default, page)!.Value);
+            if (compact)
+            {
+                Assert.InRange(Math.Abs(frameAt.X + frame.Bounds.Width / 2 - (bannerAt.X + banner.Bounds.Width / 2)), 0, 1);
+            }
+
             Assert.True(frameAt.Y >= bannerAt.Y + banner.Bounds.Height - 0.5, $"{language} {width}: banner {bannerAt}, card {frameAt}");
             Assert.True(compact == textAt.Y >= frameAt.Y + frame.Bounds.Height - 0.5, $"{language} {width}: text {textAt}, card {frameAt}");
             Assert.True(compact || textAt.X >= frameAt.X + frame.Bounds.Width, $"{language} {width}: text {textAt}, card {frameAt}");

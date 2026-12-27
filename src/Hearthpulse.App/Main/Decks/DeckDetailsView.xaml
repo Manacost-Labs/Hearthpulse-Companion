@@ -241,7 +241,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <c:PageBanner x:Name="DeckBanner" Title="{Binding Name}" Subtitle="{Binding Subtitle}">
+            <c:PageBanner x:Name="DeckBanner" HideArtWhenNarrow="True" Title="{Binding Name}" Subtitle="{Binding Subtitle}">
                 <c:PageBanner.Actions>
                     <Border Style="{StaticResource BannerSegmentBar}">
                         <Button Style="{StaticResource IconButton}" Content="&#xF03EB;" Click="OnRename"

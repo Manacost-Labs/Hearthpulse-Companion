@@ -30,6 +30,9 @@ public sealed class PageBanner : ContentControl
     /// <summary>The star shares of the text side and the art box, wide and narrow.</summary>
     private static readonly (double Text, double Art) WideShares = (48, 52), NarrowShares = (56, 44);
 
+    public static readonly DependencyProperty HideArtWhenNarrowProperty = DependencyProperty.Register(
+        nameof(HideArtWhenNarrow), typeof(bool), typeof(PageBanner), new FrameworkPropertyMetadata(false, (d, _) => ((PageBanner)d).Fit()));
+
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
         nameof(Title), typeof(string), typeof(PageBanner), new FrameworkPropertyMetadata(string.Empty, (d, e) => ((PageBanner)d).Announce(AutomationElementIdentifiers.NameProperty, e)));
 
@@ -132,6 +135,9 @@ public sealed class PageBanner : ContentControl
     /// <summary>An MDI glyph before the title ("" for none, the default: the sidebar shows the page's icon).</summary>
     public string Glyph { get => (string)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
 
+    /// <summary>Give long deck names and card facts the whole row on small screens.</summary>
+    public bool HideArtWhenNarrow { get => (bool)GetValue(HideArtWhenNarrowProperty); set => SetValue(HideArtWhenNarrowProperty, value); }
+
     /// <summary>Whether the banner is narrower than <see cref="NarrowWidth"/>.</summary>
     public bool IsNarrow => (bool)GetValue(IsNarrowProperty);
 
@@ -200,7 +206,6 @@ public sealed class PageBanner : ContentControl
         Join();
         Present(animate: false);
         ShowSubtitle();
-        Fit();
     }
 
     /// <summary>
@@ -416,7 +421,9 @@ public sealed class PageBanner : ContentControl
         var box = Math.Min(grid.ColumnDefinitions[1].MaxWidth, inner * art / (text + art));
         // The actions' own width: their column is Auto, so it is never cut to the room left beside the text.
         var body = inner - Padding.Left - Padding.Right;
-        var room = GetHero(this) is not null && GetHeroStrength(this) > 0 ? inner - box - ArtGap - Padding.Left : body;
+        var showArt = GetHero(this) is not null && GetHeroStrength(this) > 0 && !(narrow && HideArtWhenNarrow);
+        grid.Visibility = showArt ? Visibility.Visible : Visibility.Collapsed;
+        var room = showArt ? inner - box - ArtGap - Padding.Left : body;
         var (column, below) = PageBannerLayout.Fit(room, body,
             _actions is { Visibility: Visibility.Visible } actions ? actions.DesiredSize.Width - actions.Margin.Left - actions.Margin.Right : 0, narrow);
         SetValue(ActionsBelowKey, below);

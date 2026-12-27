@@ -19,7 +19,7 @@
                     Visibility="{Binding SettingsSearching, Converter={StaticResource Vis}}" />
         </Grid>
 
-        <Border Style="{StaticResource Card}" i:Motion.RevealOnShow="True" Visibility="{Binding SettingsSearching, Converter={StaticResource Vis}}" MinWidth="420" HorizontalAlignment="Left" Margin="0,0,0,24">
+        <Border Style="{StaticResource PageSection}" i:Motion.RevealOnShow="True" Visibility="{Binding SettingsSearching, Converter={StaticResource Vis}}" MinWidth="420" HorizontalAlignment="Left" Margin="0,0,0,24">
         <StackPanel>
             <ItemsControl x:Name="Hits" ItemsSource="{Binding SettingsHits}" Focusable="False" AutomationProperties.Name="{i:Loc Settings.Search.Results}">
                 <ItemsControl.ItemTemplate>
@@ -27,11 +27,16 @@
                         <Button Style="{StaticResource BareRow}" Command="{Binding DataContext.JumpToSetting, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 CommandParameter="{Binding}" AutomationProperties.Name="{Binding Path}">
                             <Border Style="{StaticResource RowBorder}" Padding="16,8" Margin="0,0,0,4">
-                                <StackPanel Orientation="Horizontal">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
                                     <TextBlock Text="{Binding TabTitle}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
-                                    <TextBlock Text="&#xF0142;" Style="{StaticResource Icon}" Foreground="{StaticResource Muted}" Margin="4,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Base}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="&#xF0142;" Style="{StaticResource Icon}" Foreground="{StaticResource Muted}" Margin="4,0" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Label}" Style="{StaticResource Base}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </Grid>
                             </Border>
                         </Button>
                     </DataTemplate>

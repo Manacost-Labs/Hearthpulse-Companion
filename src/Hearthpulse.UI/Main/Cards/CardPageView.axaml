@@ -93,6 +93,10 @@
             <Setter Property="Width" Value="88" />
         </Style>
         <!-- The card's text stands beside the card; under it in compact, where it keeps the page's width -->
+        <Style Selector="m|MainView.compact Panel#CardFrame">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
         <Style Selector="StackPanel.cardIntro">
             <Setter Property="Grid.Column" Value="1" />
             <Setter Property="Margin" Value="24,0,0,0" />
@@ -114,8 +118,8 @@
                 <TextBlock Text="{i:Loc Card.Back}" VerticalAlignment="Center" />
             </StackPanel>
         </Button>
-        <c:PageBanner Name="CardBanner" Title="{Binding Name}" Margin="0,0,0,24">
-            <ItemsControl Name="CardFacts" ItemsSource="{Binding Facts}">
+        <c:PageBanner Name="CardBanner" HideArtWhenNarrow="True" Title="{Binding Name}" Margin="0,0,0,24">
+            <ItemsControl Name="CardFacts" ItemsSource="{Binding Facts}" Margin="0,0,0,-8">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel />
@@ -132,7 +136,7 @@
         </c:PageBanner>
         <Grid Margin="0,0,0,24" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
             <!-- The frame keeps the card's room while its art loads (or is missing), so the text does not jump -->
-            <Panel Name="CardFrame" Width="200" Height="290" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Panel Name="CardFrame" Width="200" Height="290" VerticalAlignment="Top">
                 <Image Name="CardImage" Stretch="Uniform" i:CardArt.Card="{Binding CardId}" AutomationProperties.Name="{Binding Name}" />
             </Panel>
             <StackPanel Classes="cardIntro" VerticalAlignment="Center">

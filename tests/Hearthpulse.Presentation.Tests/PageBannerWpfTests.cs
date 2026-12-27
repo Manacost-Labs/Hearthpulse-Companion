@@ -71,6 +71,10 @@ public sealed class PageBannerWpfTests
             PageBanner.SetHeroStrength(host, 1);
             Layout(host, width);
             Assert.Equal(illustrated, text.ActualWidth, 1);
+            banner.HideArtWhenNarrow = true;
+            Layout(host, width);
+            Assert.Equal(narrow, art.Visibility == Visibility.Collapsed);
+            Assert.Equal(narrow, text.ActualWidth > illustrated);
         }
     });
 

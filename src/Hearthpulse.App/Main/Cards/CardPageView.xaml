@@ -57,8 +57,8 @@
                 <TextBlock Text="{i:Loc Card.Back}" VerticalAlignment="Center" />
             </StackPanel>
         </Button>
-        <c:PageBanner x:Name="CardBanner" Title="{Binding Name}" Margin="0,0,0,24">
-            <ItemsControl ItemsSource="{Binding Facts}" Focusable="False">
+        <c:PageBanner x:Name="CardBanner" HideArtWhenNarrow="True" Title="{Binding Name}" Margin="0,0,0,24">
+            <ItemsControl ItemsSource="{Binding Facts}" Margin="0,0,0,-8" Focusable="False">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel />

@@ -71,7 +71,7 @@ THEMES = {
     "Shadow": ["main-overview", "main-settings", "overlay-counters-16x9"],
 }
 # Screens being redesigned: compared and reported, never failed, until their baselines are taken again (README).
-PENDING: dict[str, str] = {"main-settings": "Graphite heading and settings sections"}
+PENDING: dict[str, str] = {}
 # Areas left out of the comparison (left, top, right, bottom), by scene prefix: the app version under the sidebar
 # changes with every release.
 MASKS = {
@@ -94,8 +94,12 @@ def scene_of(frame: str) -> str:
     return frame.split("-", 1)[1]
 
 
+def selected_uis(which: str) -> list[str]:
+    return ["wpf", "ava"] if which == "both" else [which]
+
+
 def uis(which: str) -> list[str]:
-    chosen = ["wpf", "ava"] if which == "both" else [which]
+    chosen = selected_uis(which)
     if sys.platform != "win32" and "wpf" in chosen:
         print("wpf: skipped (Windows only)")
         chosen.remove("wpf")
@@ -259,7 +263,8 @@ def compare(out: Path, which: str, themes: list[str] | None = None) -> int:
 def store(out: Path, which: str, only: list[str]) -> tuple[list[str], list[str]]:
     """Writes the rendered frames as baselines; returns the frames written and those not rendered (as <ui>/<frame>)."""
     written, missing = [], []
-    for ui in uis(which):
+    # CI renders both UIs on Windows. Storing their PNGs needs no local WPF runtime.
+    for ui in selected_uis(which):
         (BASELINES / ui).mkdir(parents=True, exist_ok=True)
         for frame in frames():
             if only and frame not in only:

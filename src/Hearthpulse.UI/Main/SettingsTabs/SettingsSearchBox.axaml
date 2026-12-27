@@ -29,7 +29,7 @@
                     IsVisible="{Binding SettingsSearching}" />
         </Panel>
 
-        <Border Classes="card searchHits" IsVisible="{Binding SettingsSearching}" i:Motion.RevealOnShow="True" Margin="0,0,0,24">
+        <Border Classes="card pageSection searchHits" IsVisible="{Binding SettingsSearching}" i:Motion.RevealOnShow="True" Margin="0,0,0,24">
             <StackPanel>
                 <ItemsControl Name="Hits" ItemsSource="{Binding SettingsHits}" AutomationProperties.Name="{i:Loc Settings.Search.Results}">
                     <ItemsControl.ItemTemplate>
@@ -37,11 +37,11 @@
                             <Button Classes="bare" Command="{Binding $parent[ItemsControl].((m:MainViewModel)DataContext).JumpToSetting}"
                                     CommandParameter="{Binding}" AutomationProperties.Name="{Binding Path}" HorizontalAlignment="Stretch">
                                 <Border Classes="row" Padding="16,8" Margin="0,0,0,4">
-                                    <StackPanel Orientation="Horizontal">
+                                    <Grid ColumnDefinitions="Auto,Auto,*">
                                         <TextBlock Text="{Binding TabTitle}" Classes="caption" VerticalAlignment="Center" />
-                                        <TextBlock Text="&#xF0142;" Classes="icon" Foreground="{StaticResource Muted}" Margin="4,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="&#xF0142;" Classes="icon" Foreground="{StaticResource Muted}" Margin="4,0" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    </Grid>
                                 </Border>
                             </Button>
                         </DataTemplate>

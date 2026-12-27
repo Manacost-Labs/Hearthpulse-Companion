@@ -36,6 +36,8 @@ public sealed class PageBanner : ContentControl
     /// <summary>The star shares of the text side and the art box, wide and narrow.</summary>
     private static readonly (double Text, double Art) WideShares = (48, 52), NarrowShares = (56, 44);
 
+    public static readonly StyledProperty<bool> HideArtWhenNarrowProperty = AvaloniaProperty.Register<PageBanner, bool>(nameof(HideArtWhenNarrow));
+
     public static readonly StyledProperty<string> TitleProperty = AvaloniaProperty.Register<PageBanner, string>(nameof(Title), string.Empty);
 
     public static readonly StyledProperty<object?> SubtitleProperty = AvaloniaProperty.Register<PageBanner, object?>(nameof(Subtitle));
@@ -111,6 +113,9 @@ public sealed class PageBanner : ContentControl
     /// <summary>An MDI glyph before the title ("" for none, the default: the sidebar shows the page's icon).</summary>
     public string Glyph { get => GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
 
+    /// <summary>Give long deck names and card facts the whole row on small screens.</summary>
+    public bool HideArtWhenNarrow { get => GetValue(HideArtWhenNarrowProperty); set => SetValue(HideArtWhenNarrowProperty, value); }
+
     /// <summary>Whether the banner is narrower than <see cref="NarrowWidth"/> (pseudo-class <c>:tight</c>).</summary>
     public bool IsNarrow => PseudoClasses.Contains(":tight");
 
@@ -173,7 +178,6 @@ public sealed class PageBanner : ContentControl
             : null;
         Present(animate: false);
         ShowSubtitle();
-        Fit(Bounds.Size);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -193,7 +197,8 @@ public sealed class PageBanner : ContentControl
             Announce(AutomationElementIdentifiers.NameProperty, change);
             FitTitle();
         }
-        else if (change.Property == PaddingProperty || change.Property == BorderThicknessProperty || change.Property == HeroStrengthProperty)
+        else if (change.Property == PaddingProperty || change.Property == BorderThicknessProperty ||
+                 change.Property == HeroStrengthProperty || change.Property == HideArtWhenNarrowProperty)
         {
             // The dense look changes the padding on the fly at the same size: the text column follows it.
             Fit(Bounds.Size);
@@ -380,7 +385,9 @@ public sealed class PageBanner : ContentControl
         var box = Math.Min(grid.ColumnDefinitions[1].MaxWidth, inner * art / (text + art));
         // The actions' own width: their column is Auto, so it is never cut to the room left beside the text.
         var body = inner - Padding.Left - Padding.Right;
-        var room = GetHero(this) is not null && GetHeroStrength(this) > 0 ? inner - box - ArtGap - Padding.Left : body;
+        var showArt = GetHero(this) is not null && GetHeroStrength(this) > 0 && !(narrow && HideArtWhenNarrow);
+        grid.IsVisible = showArt;
+        var room = showArt ? inner - box - ArtGap - Padding.Left : body;
         var (column, below) = PageBannerLayout.Fit(room, body,
             _actions is { IsVisible: true } actions ? actions.DesiredSize.Width - actions.Margin.Left - actions.Margin.Right : 0, narrow);
         PseudoClasses.Set(":below", below);

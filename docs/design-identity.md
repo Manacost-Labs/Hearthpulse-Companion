@@ -4,7 +4,8 @@
 
 Settings, Achievements, Collection, Recap, card and deck details use a 112 px minimum heading on
 `StageFill`. The hero fades at all four edges. Its column is released when the image is off or
-brightness reaches zero. The heading grows with wrapped text, busy messages and actions.
+brightness reaches zero. Below 640 px, cards and decks also release that column for names and facts.
+The heading grows with wrapped text, busy messages and actions.
 The deck KPI strip stays attached. Sections below share the page background and are separated by a
 single top rule (`PageSection` in WPF, `card pageSection` in Avalonia). Collection tiles retain their
 own boundaries. Settings use the same rule with a tighter gap between groups.

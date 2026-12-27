@@ -297,9 +297,15 @@ public sealed class PageBannerTests
             Assert.All(title.TextLayout.TextLines, l => Assert.True(l.FirstTextSourceIndex == 0 || text[l.FirstTextSourceIndex - 1] == ' ', $"a line starts at {l.FirstTextSourceIndex}"));
             Assert.True(title.Bounds.Width <= column.Width + 0.5, $"title {title.Bounds.Width:0.0} in {column.Width:0.0}");
 
-            // Wider again: the style's size comes back.
+            banner.HideArtWhenNarrow = true;
+            PageRowsPanelAvaloniaTests.Settle(window);
+            Assert.False(Named<Panel>(banner, "PART_ArtBox").IsEffectivelyVisible);
+            Assert.Equal(banner.Bounds.Width - 2 - 2 * banner.Padding.Left, column.Width);
+
+            // Wider again: the style's size and the illustration come back.
             window.Width = 1010;
             PageRowsPanelAvaloniaTests.Settle(window);
+            Assert.True(Named<Panel>(banner, "PART_ArtBox").IsEffectivelyVisible);
             Assert.Equal(32, title.FontSize);
             window.Close();
         }

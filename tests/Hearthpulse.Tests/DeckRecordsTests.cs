@@ -65,6 +65,24 @@ public sealed class DeckRecordsTests
         };
 
     [Fact]
+    public void Repeated_codes_across_games_do_not_allocate_a_decoded_deck_per_game()
+    {
+        var games = Enumerable.Range(0, 512)
+            .Select(i => Game(i.ToString(CultureInfo.InvariantCulture), Day.ToDateTime(TimeOnly.MinValue), "ROGUE",
+                code: i % 2 == 0 ? RogueCode : HunterCode))
+            .ToArray();
+        _ = DeckRecords.Matching(games, null, RogueCode, "ROGUE");
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var matches = DeckRecords.Matching(games, null, RogueCode, "ROGUE");
+        var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Equal(games.Where((_, i) => i % 2 == 0), matches);
+        // Two decoded lists and the result fit easily. Decoding the 512 rows separately used over 3 MB.
+        Assert.True(bytes < 256 * 1024, $"Allocated {bytes} bytes");
+    }
+
+    [Fact]
     public void Decks_log_blocks_are_read_with_their_time_and_kind()
     {
         var entries = DecksLog.Parse(SessionLines, Day);

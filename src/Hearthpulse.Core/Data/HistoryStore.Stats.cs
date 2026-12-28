@@ -36,7 +36,7 @@ public sealed partial class HistoryStore
     /// <summary>Constructed results grouped per deck (deck code when known, otherwise name and class).</summary>
     public IReadOnlyList<DeckAggregate> DeckStats() =>
         Query($"{ListSelect} WHERE mode NOT IN ('Battlegrounds','Duos','Mercenaries') AND deck_name IS NOT NULL AND result <> 'Abandoned';", null)
-            .GroupBy(DeckRecords.DeckKey)
+            .GroupBy(new DeckRecords.DeckKeys().ForGame)
             .Select(g =>
             {
                 var latest = g.MaxBy(x => x.StartedAt)!;

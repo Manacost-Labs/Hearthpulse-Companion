@@ -140,26 +140,11 @@ public static class BattlegroundsStats
 
     public static IReadOnlyList<BgBoardMinion> FinalBoard(GameRecord game)
     {
-        if (string.IsNullOrEmpty(game.FinalBoard))
-        {
-            return [];
-        }
+        if (string.IsNullOrEmpty(game.FinalBoard)) return [];
 
-        try
-        {
-            using var doc = JsonDocument.Parse(game.FinalBoard);
-            return doc.RootElement.ValueKind != JsonValueKind.Array
-                ? []
-                : doc.RootElement.EnumerateArray()
-                    .Where(m => m.ValueKind == JsonValueKind.Object)
-                    .Select(m => new BgBoardMinion(Str(m, "id"), Int(m, "atk"), Int(m, "hp"), m.TryGetProperty("gold", out var g) && g.ValueKind == JsonValueKind.True, Marks(m)))
-                    .Where(m => m.CardId.Length > 0)
-                    .ToList();
-        }
-        catch (JsonException)
-        {
-            return [];
-        }
+        var minions = new List<BgBoardMinion>(7);
+        ReadBoard(game.FinalBoard, minions);
+        return minions;
     }
 
     // A mode or period switch reuses immutable history rows. Cache only two numbers for the lifetime of a row.
@@ -167,11 +152,39 @@ public static class BattlegroundsStats
 
     private static readonly ConditionalWeakTable<GameRecord, BoardSummary> Boards = new();
 
-    private static BoardSummary? BoardOf(GameRecord game) => string.IsNullOrEmpty(game.FinalBoard) ? null : Boards.GetValue(game, static g =>
+    private static BoardSummary? BoardOf(GameRecord game) =>
+        string.IsNullOrEmpty(game.FinalBoard) ? null : Boards.GetValue(game, static g => ReadBoard(g.FinalBoard!, null));
+
+    // The strongest board and the chart need the same valid minions. Only a visible board needs ids, marks and faces.
+    private static BoardSummary ReadBoard(string json, List<BgBoardMinion>? minions)
     {
-        var board = FinalBoard(g);
-        return new BoardSummary(board.Count, board.Sum(m => (long)m.Attack + m.Health));
-    });
+        var count = 0;
+        long strength = 0;
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array) return new BoardSummary(0, 0);
+
+            foreach (var m in doc.RootElement.EnumerateArray())
+            {
+                if (m.ValueKind != JsonValueKind.Object || !m.TryGetProperty("id"u8, out var id)
+                    || id.ValueKind != JsonValueKind.String || id.ValueEquals(""u8)) continue;
+
+                var attack = Int(m, "atk");
+                var health = Int(m, "hp");
+                count++;
+                strength += (long)attack + health;
+                minions?.Add(new BgBoardMinion(id.GetString()!, attack, health,
+                    m.TryGetProperty("gold"u8, out var gold) && gold.ValueKind == JsonValueKind.True, Marks(m)));
+            }
+        }
+        catch (JsonException)
+        {
+            return new BoardSummary(0, 0);
+        }
+
+        return new BoardSummary(count, strength);
+    }
 
     public static int BoardSize(GameRecord game) => BoardOf(game)?.Count ?? 0;
 

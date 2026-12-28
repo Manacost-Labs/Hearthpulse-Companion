@@ -51,6 +51,26 @@ public sealed class BattlegroundsPageTests
     }
 
     [Fact]
+    public void The_board_score_counts_only_minions_that_can_appear_on_the_chart()
+    {
+        var mixed = Game("mixed", 1, 1) with
+        {
+            FinalBoard = """
+                [null, 1, {}, {"id":false,"atk":99}, {"id":"","atk":99}, {"id":"M1","hp":4,"gold":true},
+                 {"id":"M2","atk":3,"hp":"unknown","marks":["TAUNT"]}]
+                """,
+        };
+        var stronger = Game("stronger", 2, 1, board: [(4, 4)]);
+
+        Assert.Same(stronger, BattlegroundsStats.StrongestBoard([mixed, stronger]));
+        Assert.Same(mixed, BattlegroundsStats.StrongestBoard([mixed, Game("weaker", 2, 1, board: [(3, 3)])]));
+        Assert.Equal(2, BattlegroundsStats.BoardSize(mixed));
+        var minions = BattlegroundsStats.FinalBoard(mixed);
+        Assert.Equal([("M1", 0, 4, true), ("M2", 3, 0, false)], minions.Select(m => (m.CardId, m.Attack, m.Health, m.Golden)));
+        Assert.Equal(0, BattlegroundsStats.BoardSize(mixed with { FinalBoard = "{}" }));
+    }
+
+    [Fact]
     public void Chart_boards_skip_invalid_recordings_and_reuse_minions_on_the_next_hover() => LocBindingTests.Headless.Run(() =>
     {
         var game = Game("saved", 3, 1, rating: 6100, board: [(3, 4), (5, 6)]);

@@ -70,7 +70,7 @@ public sealed partial class LocBindingTests
     }
 
     [Fact]
-    public void Main_view_takes_the_page_banners_and_empty_state_styles() => Headless.Run(MainLookStyles);
+    public void The_empty_deck_list_takes_the_empty_state_look() => Headless.Run(MainLookStyles);
 
     private static void MainLookStyles()
     {
@@ -83,7 +83,8 @@ public sealed partial class LocBindingTests
         var window = new Window { Width = 1260, Height = 840 };
         try
         {
-            var view = new MainView();
+            // The deck page comes to the main view when a deck opens (MainView.Details)
+            var view = new Hearthpulse.UI.Main.Decks.DeckDetailsView();
             // Styles and templates only: the window is not shown, so nothing measures text (the headless run has no fonts).
             window.Content = view;
             Dispatcher.UIThread.RunJobs();

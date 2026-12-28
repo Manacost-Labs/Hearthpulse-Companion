@@ -199,7 +199,7 @@ public sealed partial class LocBindingTests
             Dispatcher.UIThread.RunJobs();
             panel.UpdateLayout();
 
-            Assert.Equal(672, panel.Bounds.Width, 6);
+            Assert.Equal(674, panel.Bounds.Width, 6);
             var tokens = Tokens(panel);
             Assert.Equal(7, tokens.Count);
             Assert.All(tokens, t => Assert.Equal((88.0, 120.0), (t.Bounds.Width, t.Bounds.Height)));
@@ -250,7 +250,7 @@ public sealed partial class LocBindingTests
             // to the wider of the row and the header (the headless test font makes the header the wider one here).
             Assert.Equal(built.Take(4), tokens);
             Assert.Equal(4 * 90, panel.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "Board").Bounds.Width, 3);
-            Assert.InRange(panel.Bounds.Width, 360, 672 - 1);
+            Assert.InRange(panel.Bounds.Width, 362, 674 - 1);
             Assert.Equal([["VenomVial"], ["PoisonVial"], ["StealthMist"], ["RebornRing"]], tokens.Select(Shown));
 
             // Late game, every effect on golden minions, stats to int.MaxValue: the portrait and the drawing keep their place

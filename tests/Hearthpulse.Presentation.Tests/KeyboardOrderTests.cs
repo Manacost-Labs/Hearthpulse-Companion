@@ -96,16 +96,19 @@ public sealed class KeyboardOrderTests(ITestOutputHelper output)
         var frame = Assert.IsType<ScrollViewer>(window.FindName("PageMatch"));
         Assert.Null(frame.Content);
         FocusManager.SetFocusedElement(window, card);
-        MainTour.Wait(model.OpenMatchPageAsync(game));
-        var details = Assert.IsType<MatchView>(frame.Content);
-        Assert.Same(model.MatchPage, details.DataContext);
-        Assert.True(Focused() is { Name: "BackButton" or "MatchDetails" });
-        Assert.True(model.GoBack("History"));
-        Assert.Equal(game, (Focused()?.DataContext as LibraryCard)?.HistoryKey);
-
-        MainTour.Wait(model.OpenMatchPageAsync(game));
-        Assert.Same(details, frame.Content);
-        Assert.True(model.GoBack("History"));
+        MatchView? details = null;
+        for (var visit = 0; visit < 2; visit++)
+        {
+            MainTour.Wait(model.OpenMatchPageAsync(game));
+            // Inline loading can finish before WPF binds the new control. Focused pumps the dispatcher.
+            Assert.True(Focused() is { Name: "BackButton" or "MatchDetails" });
+            var current = Assert.IsType<MatchView>(frame.Content);
+            Assert.Same(model.MatchPage, current.DataContext);
+            details ??= current;
+            Assert.Same(details, current);
+            Assert.True(model.GoBack("History"));
+            Assert.Equal(game, (Focused()?.DataContext as LibraryCard)?.HistoryKey);
+        }
 
         // The wizard's opener takes the focus back; a player who had none lands on the page's sidebar button.
         window.ShowPage("Arena");

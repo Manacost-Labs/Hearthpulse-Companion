@@ -109,8 +109,12 @@ public partial class App : Application
         }
 
         Loc.Instance.SetLanguage(_settings.InterfaceLanguage());
+        // Until the window is bound, the settings are read-only. Open the history and prepare the session
+        // on the pool while WPF builds the theme. Only the dispatcher creates or binds any controls.
+        var version = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.1";
+        var preparing = Task.Run(() => new AppServices(_settings, version, () => _cards));
         ApplyTheme();
-        Diag.Info($"Hearthpulse {UpdateService.CurrentVersion} (app {typeof(App).Assembly.GetName().Version?.ToString(3)}) starting on "
+        Diag.Info($"Hearthpulse {UpdateService.CurrentVersion} (app {version}) starting on "
                   + $"{System.Runtime.InteropServices.RuntimeInformation.OSDescription}, {Environment.ProcessorCount} CPUs, "
                   + $"{GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024 * 1024):N0} MB RAM, software rendering {(_settings.OverlaySoftwareRendering ? "on" : "off")}");
         if (_settings.OverlaySoftwareRendering)
@@ -119,7 +123,38 @@ public partial class App : Application
             // so the overlay is invisible; software rendering is the known workaround.
             RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         }
-        var services = new AppServices(_settings, typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.1", () => _cards);
+
+        StartHostAsync(preparing).Forget("Starting the WPF host");
+    }
+
+    private async Task StartHostAsync(Task<AppServices> preparing)
+    {
+        try
+        {
+            StartHost(await preparing);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // With explicit shutdown, a failed launch must not leave a windowless process holding the mutex.
+            const string where = "Start-up";
+            CrashLog.Record(where, ex);
+            try
+            {
+                if (_renderDir is null)
+                {
+                    var sent = _crashReporter?.OnError(where, ex, fatal: true) ?? false;
+                    CrashDialog.Show(ex, fatal: true, _crashReporter, where, sent);
+                }
+            }
+            finally
+            {
+                Shutdown(1);
+            }
+        }
+    }
+
+    private void StartHost(AppServices services)
+    {
         (_http, _api, _prefetch, _history, _memory, _session, _mulliganGuide, _account, _uploader, _usage) =
             (services.Http, services.Api, services.Prefetch, services.History, services.Memory, services.Session, services.MulliganGuide, services.Account,
                 services.Uploader, services.Usage);

@@ -312,6 +312,11 @@ public partial class MainWindow : Window
         }
 
         var page = PageToShow(cardOpen);
+        if (page == PageMatch)
+        {
+            _ = MatchDetails;
+        }
+
         var wasShown = ReferenceEquals(page, _pages.Current);
         // The old page fades out under the new one, which comes in once it has been laid out (PageSwitch); the pill
         // glides with it, so a page that lays out long the first time eats neither motion.

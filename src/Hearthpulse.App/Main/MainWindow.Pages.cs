@@ -8,7 +8,7 @@ using St = Hearthpulse.App.Main.SettingsTabs;
 
 namespace Hearthpulse.App.Main;
 
-/// <summary>The pages built on first use (Battlegrounds, Standard/Wild, Arena, Tavern Brawl, History, the library pages, a deck) and the tabs inside them.</summary>
+/// <summary>The pages built on first use (Battlegrounds, Standard/Wild, Arena, Tavern Brawl, History, the library pages, a deck, a card, a match) and the tabs inside them.</summary>
 public partial class MainWindow
 {
     private Pages.BattlegroundsPage? _battlegrounds;
@@ -220,6 +220,9 @@ public partial class MainWindow
     public Cards.CardPageView CardDetailsPage => _card ??= Fill(PageCard, new Cards.CardPageView(), nameof(MainViewModel.CardPage));
 
     private Cards.CardPageView? _card;
+
+    /// <summary>The replay controls and their model are needed only when a game is opened.</summary>
+    internal Match.MatchView MatchDetails => field ??= Fill(PageMatch, new Match.MatchView { Name = nameof(MatchDetails) }, nameof(MainViewModel.MatchPage));
 
     /// <summary>True while the card page closes: the page under it keeps its scroll position.</summary>
     private bool _cardClosing;

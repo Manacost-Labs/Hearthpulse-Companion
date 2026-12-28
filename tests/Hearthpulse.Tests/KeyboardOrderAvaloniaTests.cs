@@ -89,8 +89,12 @@ public sealed class KeyboardOrderAvaloniaTests(ITestOutputHelper output)
         // The second game of the list: the focus comes back to it, not to the list's first.
         var card = Rows<LibraryCard>()[1];
         var game = ((LibraryCard)card.DataContext!).HistoryKey!;
+        var frame = Assert.IsType<ScrollViewer>(view.FindControl<ScrollViewer>("PageMatch"));
+        Assert.Null(frame.Content);
         Assert.True(card.Focus(NavigationMethod.Tab));
         MainTourAvalonia.Wait(window, model.OpenMatchPageAsync(game));
+        var details = Assert.IsType<MatchView>(frame.Content);
+        Assert.Same(model.MatchPage, details.DataContext);
         Assert.True(Focused() is { Name: "BackButton" or "MatchDetails" });
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Assert.Equal(game, (Focused()?.DataContext as LibraryCard)?.HistoryKey);

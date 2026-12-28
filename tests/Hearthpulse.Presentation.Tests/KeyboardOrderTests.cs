@@ -93,11 +93,19 @@ public sealed class KeyboardOrderTests(ITestOutputHelper output)
         // The second game of the list: the focus comes back to it, not to the list's first.
         var card = Rows<LibraryCard>()[1];
         var game = ((LibraryCard)card.DataContext).HistoryKey!;
+        var frame = Assert.IsType<ScrollViewer>(window.FindName("PageMatch"));
+        Assert.Null(frame.Content);
         FocusManager.SetFocusedElement(window, card);
         MainTour.Wait(model.OpenMatchPageAsync(game));
+        var details = Assert.IsType<MatchView>(frame.Content);
+        Assert.Same(model.MatchPage, details.DataContext);
         Assert.True(Focused() is { Name: "BackButton" or "MatchDetails" });
         Assert.True(model.GoBack("History"));
         Assert.Equal(game, (Focused()?.DataContext as LibraryCard)?.HistoryKey);
+
+        MainTour.Wait(model.OpenMatchPageAsync(game));
+        Assert.Same(details, frame.Content);
+        Assert.True(model.GoBack("History"));
 
         // The wizard's opener takes the focus back; a player who had none lands on the page's sidebar button.
         window.ShowPage("Arena");

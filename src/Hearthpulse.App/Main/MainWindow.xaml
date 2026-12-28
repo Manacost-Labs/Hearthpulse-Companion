@@ -6,7 +6,6 @@
         xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
         xmlns:mg="clr-namespace:Hearthpulse.App.Main.Migration"
         xmlns:cs="clr-namespace:Hearthpulse.Core.Stats;assembly=Hearthpulse.Core"
-        xmlns:mt="clr-namespace:Hearthpulse.App.Main.Match"
         xmlns:pg="clr-namespace:Hearthpulse.App.Main.Pages"
         xmlns:st="clr-namespace:Hearthpulse.App.Main.SettingsTabs"
         xmlns:su="clr-namespace:Hearthpulse.App.Main.Setup"
@@ -455,9 +454,7 @@
                     <!-- Its light: the whole page's height, under the window's buttons too; it stays while the page scrolls -->
                     <Border x:Name="MatchLight" Grid.RowSpan="2" Background="{StaticResource StageFill}" IsHitTestVisible="False"
                             Visibility="{Binding Visibility, ElementName=PageMatch}" Opacity="{Binding Opacity, ElementName=PageMatch}" />
-                    <ScrollViewer x:Name="PageMatch" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-                        <mt:MatchView x:Name="MatchDetails" DataContext="{Binding MatchPage}" />
-                    </ScrollViewer>
+                    <ScrollViewer x:Name="PageMatch" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" />
 
                     <!-- ===== Settings: tabs General / Appearance / Overlay / Tracker / Stream / Account / Data / About (the last one shown is kept in AppSettings.SettingsTab) ===== -->
                     <!-- Its content (Pages/SettingsPage: tabs and search) is built on the first visit (MainWindow.SettingsView). -->

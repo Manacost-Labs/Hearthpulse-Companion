@@ -7,11 +7,41 @@ using Hearthpulse.Core;
 
 namespace Hearthpulse.App;
 
-/// <summary>What the host gives back while the app waits in the tray and no game runs: the overlay window, decoded art and the graphics device.</summary>
+/// <summary>The overlay follows the game's window. With both windows gone the host can release art and graphics resources.</summary>
 public partial class App
 {
     /// <summary>The overlay hidden with Ctrl+Shift+H, kept while there is no overlay window.</summary>
     private bool _overlaySuppressed;
+
+    private void CheckGameWindow()
+    {
+        if (_waitForGame.IsEnabled && Native.FindHearthstoneWindow() != IntPtr.Zero)
+        {
+            ShowOverlay();
+        }
+    }
+
+    private void ShowOverlay()
+    {
+        if (_overlay is null)
+        {
+            _waitForGame.Stop();
+            _overlay = CreateOverlay();
+            _overlay.Show();
+        }
+    }
+
+    private OverlayWindow CreateOverlay()
+    {
+        EnsureTheme();
+        var overlay = new OverlayWindow(_overlayViewModel, _settings);
+        overlay.LayoutChanged += OnSettingsChanged;
+        overlay.PanelLockChanged += () => _main?.SyncOverlaySwitch();
+        overlay.HoveredHero = _session.HoveredLeaderboardHero;
+        overlay.Suppressed = _overlaySuppressed;
+        overlay.GameGone += () => ReleaseOverlay(overlay);
+        return overlay;
+    }
 
     /// <summary>
     /// The game's window has been gone for a minute: the overlay window goes with every panel it built, and is built

@@ -529,36 +529,6 @@ public partial class App : Application
         }
     }
 
-    private void CheckGameWindow()
-    {
-        if (_waitForGame.IsEnabled && Native.FindHearthstoneWindow() != IntPtr.Zero)
-        {
-            ShowOverlay();
-        }
-    }
-
-    private void ShowOverlay()
-    {
-        if (_overlay is null)
-        {
-            _waitForGame.Stop();
-            _overlay = CreateOverlay();
-            _overlay.Show();
-        }
-    }
-
-    private OverlayWindow CreateOverlay()
-    {
-        EnsureTheme();
-        var overlay = new OverlayWindow(_overlayViewModel, _settings);
-        overlay.LayoutChanged += OnSettingsChanged;
-        overlay.PanelLockChanged += () => _main?.SyncOverlaySwitch();
-        overlay.HoveredHero = _session.HoveredLeaderboardHero;
-        overlay.Suppressed = _overlaySuppressed;
-        overlay.GameGone += () => ReleaseOverlay(overlay);
-        return overlay;
-    }
-
     private void OnSettingsChanged()
     {
         _settingsDebounce.Kick();

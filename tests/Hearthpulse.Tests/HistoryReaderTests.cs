@@ -40,7 +40,7 @@ public sealed class HistoryReaderTests
 
             Assert.Equal(2, history.Recent().Count);
             Assert.Equal(new DeckAggregate("Test", null, "MAGE", 1, 1, 0, start), Assert.Single(history.DeckStats()));
-            Assert.Equal(new RatingPoint(bg.EndedAt, 6530), Assert.Single(history.RatingHistory()));
+            Assert.Equal(new RatingPoint(bg.EndedAt, 6530, 6500), Assert.Single(history.RatingHistory()));
             Assert.Equal(new HeroAggregate("base", 1, 2, 1, 0, 30), Assert.Single(history.HeroStats(_ => "base")));
             var before = GC.GetAllocatedBytesForCurrentThread();
             _ = history.HeroStats(id => id);

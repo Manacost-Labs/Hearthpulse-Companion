@@ -28,7 +28,8 @@ The checkout can use a read-only `PROMETEUSZ_TOKEN` for a private repository.
 The job runs Node 22 and `npm ci --ignore-scripts`, builds once, launches the built page
 in Chromium and checks that its worker decodes an image before sharing the files with installers. No signing key is needed for this job.
 A missing build fails the workflow. Each installer runs `installer/check_player.py`
-against the published directory. It checks the page, its modules, preload, styles, decoder and logo,
+against the published directory. It checks the page, its modules, preload, styles, decoder, logo
+and fonts (the ones its stylesheet names, by their hashes, with their licence),
 rejects unexpected files or links, and compares the bytes to the selected build. Windows setup records
 the four hashed bundle names (boot, app, stylesheet and decoder) in the delta uninstaller list. A newer uninstaller can then remove
 the previous version’s files without matching unrelated names.

@@ -1,18 +1,18 @@
-## Hearthpulse 0.16.5
+## Hearthpulse 0.16.6
 
 ### Что изменилось
-- На Windows окно открывается быстрее. Пока загружается история, приложение уже создаёт окно. При запуске в трей оформление загружается при первом открытии окна, меню или оверлея. Первое открытие окна из трея из-за этого может занять чуть больше времени.
-- При загрузке главной страницы, истории и статистики приложение создаёт меньше временных копий данных. Это особенно заметно при большой истории матчей.
-- В статистике новых партий на Полях сражений теперь сохраняются аберрации. Ранее отправленные партии остаются без изменений.
+- Просмотр повторов в 3D получил новый вид в стиле приложения: панель управления, шкала ходов, список ходов, настройки и справка.
+- В повторе ваше заклинание уходит со стола со свечением и вспышкой, как в игре. У замороженного героя появились туман и осколки льда.
+- После новой партии главная страница обновляется быстрее при большой истории матчей. Статистика загружается только для открытого раздела.
 
 У приложения нет платной подписи издателя для Windows и нотариализации Apple. Загружайте пакеты с официальной страницы релиза. Встроенное обновление проверяет подписанный список контрольных сумм.
 
-### Faster
-- Windows builds the main window while loading history. Starting in the tray defers theme loading until the first menu, overlay or window opens. This can make the first window opened from the tray take a little longer.
-- The dashboard and history allocate less memory while reading matches. Loading online statistics also creates fewer temporary copies.
+### What's new
+- The 3D replay player has a new look that matches the app: the control bar, the timeline, the list of turns, settings and help.
+- In replays, your spells now leave the table with the game's glow and burst, and a frozen hero has its mist and ice shards.
 
-### Fixes
-- New Battlegrounds matches now include Aberrations in the minion types sent to your profile when sharing is enabled. Previously uploaded matches are unchanged.
+### Faster
+- With a large history, the dashboard refreshes faster after a new match. Statistics load only for the section you open.
 
 ### Known issues
 - Unsigned Windows builds may trigger SmartScreen. Get the installer from the official release page and check the published SHA-256 digest before running it.

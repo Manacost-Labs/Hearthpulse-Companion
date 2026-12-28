@@ -53,6 +53,8 @@ mscordaccore.dll
 mscordaccore_amd64_amd64_10.0.1626.57010.dll
 mscordbi.dll
 msquic.dll
+replay-player/assets/app-CC8n4o-p.js
+replay-player/assets/app-Rrnz0Gzb.css
 ru/Microsoft.VisualBasic.Forms.resources.dll
 ru/System.Windows.Forms.Design.resources.dll
 ru/System.Windows.Forms.Primitives.resources.dll

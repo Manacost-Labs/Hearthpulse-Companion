@@ -33,6 +33,8 @@ and fonts (the ones its stylesheet names, by their hashes, with their licence),
 rejects unexpected files or links, and compares the bytes to the selected build. Windows setup records
 the four hashed bundle names (boot, app, stylesheet and decoder) in the delta uninstaller list. A newer uninstaller can then remove
 the previous version’s files without matching unrelated names.
+When the pin moves, add the bundle names of the last release that are not in the new build to
+`installer/windows/retired_files.txt`: a full setup then deletes them on upgrade (a delta update does so by itself).
 For local installers build Prometeusz first (`npm ci`, `npm run build -w @hearthpulse/player`).
 Set `HpReplayPlayerDist` to the absolute path of its `packages/player/dist` in a separate worktree.
 

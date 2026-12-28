@@ -1,16 +1,19 @@
-## Hearthpulse 0.16.3
+## Hearthpulse 0.16.4
 
 ### Что изменилось
-- При запуске Hearthpulse быстрее читает базу карт и расходует меньше памяти на повторяющиеся названия классов, рас и механик.
-- Главная показывает последние матчи и полные результаты трёх последних колод. Расчёт статистики по режимам начинается при открытии нужного раздела. В первый раз данные могут появиться с небольшой задержкой.
-- Пока Hearthstone работает, а оверлей скрыт, приложение реже проверяет, пора ли его показать. Частота обновления видимого оверлея осталась прежней.
+- На Windows окно открывается быстрее. Приложение готовит игровую сессию во время загрузки оформления, а элементы просмотра повторов создаёт при первом открытии.
+- На macOS и Linux история и библиотека загружаются при первом переходе к ним.
+- Первая загрузка карт и обновление базы требуют меньше памяти. При чтении большой истории приложение повторно использует одинаковые названия колод и режимов.
+- Исправили подсчёт завершённых забегов и средних побед. Обычная Арена заканчивается на 5 победах или 2 поражениях, Подпольная — на 12 победах или 3 поражениях. Для игр до 2 июня 2025 года сохранены прежние правила.
 
 У приложения нет платной подписи издателя для Windows и нотариализации Apple. Загружайте пакеты с официальной страницы релиза. Встроенное обновление проверяет подписанный список контрольных сумм.
 
 ### Faster
-- Hearthpulse reads the card database in a single pass and shares repeated names of classes, tribes and mechanics.
-- The dashboard keeps the full results of your three most recent decks. Each game mode calculates its stats in the background when you first open it, so there may be a short wait on the first visit.
-- With Hearthstone running, the hidden overlay checks for focus less often. The visible overlay keeps the same refresh interval.
+- Windows prepares the session while loading the theme and creates replay controls on demand. On macOS and Linux, history and library views load when opened.
+- Card downloads use less memory. Large histories reuse repeated labels.
+
+### Fixes
+- Arena run completion, trophies and average wins now follow the rules for the mode and date of play. A new run without a deck ID starts with a fresh score after the previous run ends.
 
 ### Known issues
 - Unsigned Windows builds may trigger SmartScreen. Get the installer from the official release page and check the published SHA-256 digest before running it.

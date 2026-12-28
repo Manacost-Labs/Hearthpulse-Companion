@@ -153,7 +153,7 @@ and so do games brought over from HDT or Firestone (`docs/migration.md`).
 | `duos` | `mode == "Duos"` | |
 | `ratingBefore`, `ratingAfter` | `rating_before`, `rating_after` | null outside 0-30 000 |
 | `anomalyCardId` | `anomaly` | |
-| `races` | `races` (`"BEAST,DEMON,..."`) | upper case, only the site's ten tribes (ABERRATION is left out until the site adds it), at most 6 |
+| `races` | `races` (`"BEAST,DEMON,..."`) | up to 6 distinct uppercase lobby tribes, including `ABERRATION` since site commit `a8a3c8dc`. Unknown tribes are omitted. Event IDs and settled uploads stay unchanged |
 | `tavernTier` | `tavern_tier` | left out outside 1-7 |
 | `finalBoard.minions` | `final_board` `[{id, atk, hp, gold}]` | `{cardId, attack, health, golden}`, first 7, stats clamped to 0-100 000 |
 | `combats` | `combat_results` `[{turn, result, opponent, taken, dealt}]` | `{turn, result, damageDealt, damageTaken, opponentHeroCardId}`, turns 1-60, damage clamped to 0-200, at most 60 |

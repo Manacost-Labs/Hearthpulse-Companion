@@ -234,6 +234,19 @@ public sealed class ProfileEventsContractTests
     }
 
     [Fact]
+    public void Lobby_tribes_are_normalized_without_changing_the_event_id()
+    {
+        var game = BattlegroundsExample();
+        var e = ProfileEvents.ForGame(game with { Races = "aberration,ABERRATION,FUTURE_TRIBE" })!;
+        Assert.Equal(ProfileEvents.GameEventId(game), e.EventId);
+        Assert.Equal("ABERRATION", (string)Assert.Single(e.Payload["races"]!.AsArray())!);
+        Assert.Null(ProfileEventSchema.Validate(e.Type, e.Payload));
+
+        e.Payload["races"]!.AsArray().Add("FUTURE_TRIBE");
+        Assert.NotNull(ProfileEventSchema.Validate(e.Type, e.Payload));
+    }
+
+    [Fact]
     public void Out_of_range_values_are_fitted_to_the_contract()
     {
         var bg = BattlegroundsExample() with
@@ -245,7 +258,7 @@ public sealed class ProfileEventsContractTests
             Turns = 250,
             TavernTier = 0,
             RatingAfter = 40_000,
-            Races = "BEAST,ABERRATION,beast,MURLOC",
+            Races = "BEAST,ABERRATION,beast,unknown,MURLOC",
             AnomalyCardId = "BG27_Anomaly_100",
             FinalBoard = """[{"id":"A1","atk":1,"hp":1},{"id":"A2","atk":-5,"hp":200000},{"id":"bad id"},{"id":"A3"},{"id":"A4"},{"id":"A5"},{"id":"A6"},{"id":"A7"},{"id":"A8"}]""",
             CombatResults = """[{"turn":0,"result":"Win"},{"turn":3,"result":"Loss","opponent":"TB_BaconShop_HERO_08","taken":500,"dealt":2},{"turn":4,"result":"Unknown"}]""",
@@ -261,7 +274,7 @@ public sealed class ProfileEventsContractTests
         Assert.False(p.ContainsKey("turns"));
         Assert.False(p.ContainsKey("tavernTier"));
         Assert.Null(p["ratingAfter"]);
-        Assert.Equal(["BEAST", "MURLOC"], p["races"]!.AsArray().Select(r => (string)r!));
+        Assert.Equal(["BEAST", "ABERRATION", "MURLOC"], p["races"]!.AsArray().Select(r => (string)r!));
         Assert.Equal("BG27_Anomaly_100", (string)p["anomalyCardId"]!);
         var minions = p["finalBoard"]!["minions"]!.AsArray();
         Assert.Equal(7, minions.Count);

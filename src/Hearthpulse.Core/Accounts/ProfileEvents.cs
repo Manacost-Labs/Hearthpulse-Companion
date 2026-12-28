@@ -45,10 +45,6 @@ public static partial class ProfileEvents
     private static readonly HashSet<string> Classes =
         ["DEATHKNIGHT", "DEMONHUNTER", "DRUID", "HUNTER", "MAGE", "PALADIN", "PRIEST", "ROGUE", "SHAMAN", "WARLOCK", "WARRIOR"];
 
-    // The site's list of lobby tribes; ABERRATION and the like are not on it yet and are left out.
-    private static readonly HashSet<string> BgRaces =
-        ["BEAST", "DEMON", "DRAGON", "ELEMENTAL", "MECHANICAL", "MURLOC", "NAGA", "PIRATE", "QUILBOAR", "UNDEAD"];
-
     // Fixed namespace of the name-based event ids (RFC 4122 version 5): the same game gives the same id on every
     // install, so a backfill after a reinstall is acknowledged by the site instead of counted twice.
     private static readonly Guid Namespace = new("6f1d2c1e-4b5a-4f0e-9a51-3c7b8d2e9f10");
@@ -234,7 +230,7 @@ public static partial class ProfileEvents
             payload["anomalyCardId"] = anomaly;
         }
 
-        var races = Split(game.Races).Select(r => r.ToUpperInvariant()).Where(BgRaces.Contains).Distinct().Take(6).ToList();
+        var races = Split(game.Races).Select(r => r.ToUpperInvariant()).Where(ProfileEventSchema.IsLobbyRace).Distinct().Take(6).ToList();
         if (races.Count > 0)
         {
             payload["races"] = Strings(races);

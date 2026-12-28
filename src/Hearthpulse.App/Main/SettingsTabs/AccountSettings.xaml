@@ -24,7 +24,7 @@
 
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Settings.Account.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Settings.Account.Title}" Size="15" />
                 <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.Account.Note}" />
                 <!-- Signed in -->
                 <StackPanel Visibility="{Binding AccountShowProfile, Converter={StaticResource Vis}}">
@@ -158,7 +158,7 @@
             <!-- Games to the profile on the site ("My statistics") -->
             <Border Style="{StaticResource SettingsCard}">
                 <StackPanel>
-                    <c:Ornament Text="{i:Loc Account.Center.Games}" Size="13" />
+                    <c:Ornament Text="{i:Loc Account.Center.Games}" Size="15" />
                     <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.Account.GamesNote}" />
                     <CheckBox Style="{StaticResource Switch}" Content="{i:Loc Upload.Switch}" IsChecked="{Binding UploadGames}" Margin="0,0,0,4">
                         <CheckBox.ToolTip>
@@ -214,7 +214,7 @@
             <!-- Replays on the site -->
             <Border Style="{StaticResource SettingsCard}">
                 <StackPanel>
-                    <c:Ornament Text="{i:Loc Account.Center.Replays}" Size="13" />
+                    <c:Ornament Text="{i:Loc Account.Center.Replays}" Size="15" />
                     <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.Account.ReplaysNote}" />
                     <TextBlock Text="{Binding AccountReplaysText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                     <TextBlock Text="{i:Loc Account.Center.NotAvailable}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
@@ -228,7 +228,7 @@
             <!-- Subscription and limits: plan 3.1, the daily free limit of the pool's stats in a game -->
             <Border Style="{StaticResource SettingsCard}">
                 <StackPanel>
-                    <c:Ornament Text="{i:Loc Account.Center.Limits}" Size="13" />
+                    <c:Ornament Text="{i:Loc Account.Center.Limits}" Size="15" />
                     <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.Account.LimitsNote}" />
                     <TextBlock Text="{Binding AccountLimitsText}" Style="{StaticResource Caption}" TextWrapping="Wrap"
                                Visibility="{Binding AccountLimitsText, Converter={StaticResource Vis}}" />
@@ -247,7 +247,7 @@
         <!-- Crash reports: no sign-in needed, so shown in every state; the switch itself is in Settings, Data -->
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Account.Center.Crash}" Size="13" />
+                <c:Ornament Text="{i:Loc Account.Center.Crash}" Size="15" />
                 <TextBlock Style="{StaticResource CardNote}" Text="{i:Loc Settings.Account.CrashNote}" />
                 <TextBlock Text="{Binding AccountCrashText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding AccountCrashWaiting}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"

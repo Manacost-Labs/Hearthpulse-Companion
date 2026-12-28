@@ -61,17 +61,7 @@ public sealed partial class MainViewModel
     public DeckDetailsViewModel DeckPage => _deckPage ??= new DeckDetailsViewModel(this);
 
     /// <summary>True while the deck page replaces the Constructed page.</summary>
-    public bool DeckOpen
-    {
-        get => _deckOpen;
-        private set
-        {
-            if (Set(ref _deckOpen, value))
-            {
-                RaiseBusyPlace();
-            }
-        }
-    }
+    public bool DeckOpen { get => _deckOpen; private set => Set(ref _deckOpen, value); }
 
     /// <summary>Decks that look like versions of one, for the Decks card.</summary>
     public IReadOnlyList<DeckSuggestionRow> DeckSuggestions { get => _deckSuggestions; private set => Set(ref _deckSuggestions, value); }
@@ -395,11 +385,10 @@ public sealed partial class MainViewModel
             }
 
             _deckFamilies = data.Families;
-            RaisePageHero();
             _mergeSuggestions = data.Suggestions;
             _decksStale = false;
             Decks = HomeDeck.Latest(data.Shown, ClassHero, _cards, int.MaxValue, versions: true);
-            ShowCtStage(PageHeroes.SpotlightDeck(data.Shown, format), data.Any);
+            ShowCtStage(ConstructedPage.SpotlightDeck(data.Shown, format), data.Any);
             HomeDecks = HomeDeck.Latest(data.Families, ClassHero, _cards);
             DeckSuggestions = data.ShownSuggestions.Select(s => new DeckSuggestionRow(
                     s.First.Key,

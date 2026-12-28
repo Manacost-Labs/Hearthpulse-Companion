@@ -50,7 +50,7 @@ public sealed class CollectionCardBrowserTests
         Assert.Equal(Loc.P("CollectionPage.Cards.Sum.Missing", 1), vm.CollectionCardSum[0].Detail);
         Assert.Equal(2000.ToString("N0", CultureInfo.CurrentCulture), vm.CollectionCardSum[1].Value);
         Assert.Equal(string.Empty, vm.CollectionCardSum[1].Detail);
-        Assert.All(vm.CollectionCardSum, t => Assert.NotEmpty(t.Tip));
+        Assert.All(vm.CollectionCardSum, t => Assert.False(string.IsNullOrEmpty(t.Tip)));
         Assert.Equal(0.75, vm.CollectionCardSumFraction);
         Assert.Equal(Loc.P("CollectionPage.Cards.Count", 4), vm.CollectionCardCount);
 

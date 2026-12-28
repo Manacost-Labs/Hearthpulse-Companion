@@ -39,7 +39,7 @@ public sealed record CtOverview(string Played, IReadOnlyList<HomeFigure> Figures
         return new CtOverview(
             summary.TimePlayed > TimeSpan.Zero ? $"{played}, {MainViewModel.Hours(summary.TimePlayed)}" : played,
             [.. FiguresOf(summary, games)],
-            [.. TurnsOf(summary)]);
+            [.. TurnsOf(summary.OnPlay, summary.OnCoin)]);
     }
 
     private static IEnumerable<HomeFigure> FiguresOf(ConstructedSummary summary, IReadOnlyList<GameRecord> games)
@@ -60,23 +60,29 @@ public sealed record CtOverview(string Played, IReadOnlyList<HomeFigure> Figures
             yield return new HomeFigure(streak.ToString(CultureInfo.CurrentCulture), Loc.P(result == "Win" ? "Stats.Ct.FigureWins" : "Stats.Ct.FigureLosses", streak), Loc.T("Stats.Ct.FigureInARow"));
         }
 
-        if (summary.AverageTurns is { } turns)
+        if (LengthOf(summary.AverageTurns, summary.AverageDuration) is { } length)
         {
-            yield return new HomeFigure(turns.ToString("0.0", CultureInfo.CurrentCulture), Loc.T("Stats.Ct.FigureTurns"),
-                summary.AverageDuration is { } length ? Loc.F("Stats.Ct.FigureLength", length.TotalMinutes) : string.Empty);
+            yield return length;
         }
     }
 
-    private static IEnumerable<HomeFigure> TurnsOf(ConstructedSummary summary)
+    /// <summary>The average game in turns, with its minutes; null when no game tells its turns.</summary>
+    internal static HomeFigure? LengthOf(double? turns, TimeSpan? duration) => turns is { } average
+        ? new HomeFigure(average.ToString("0.0", CultureInfo.CurrentCulture), Loc.T("Stats.Ct.FigureTurns"),
+            duration is { } length ? Loc.F("Stats.Ct.FigureLength", length.TotalMinutes) : string.Empty)
+        : null;
+
+    /// <summary>The win rate going first and on the coin.</summary>
+    internal static IEnumerable<HomeFigure> TurnsOf(WinLoss onPlay, WinLoss onCoin)
     {
-        if (summary.OnPlay.WinRate is { } first)
+        if (onPlay.WinRate is { } first)
         {
-            yield return new HomeFigure(first.ToString("P0", CultureInfo.CurrentCulture), Loc.T("Stats.Ct.FigureOnPlay"), RecordOf(summary.OnPlay));
+            yield return new HomeFigure(first.ToString("P0", CultureInfo.CurrentCulture), Loc.T("Stats.Ct.FigureOnPlay"), RecordOf(onPlay));
         }
 
-        if (summary.OnCoin.WinRate is { } coin)
+        if (onCoin.WinRate is { } coin)
         {
-            yield return new HomeFigure(coin.ToString("P0", CultureInfo.CurrentCulture), Loc.T("Stats.Ct.FigureOnCoin"), RecordOf(summary.OnCoin));
+            yield return new HomeFigure(coin.ToString("P0", CultureInfo.CurrentCulture), Loc.T("Stats.Ct.FigureOnCoin"), RecordOf(onCoin));
         }
     }
 

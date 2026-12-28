@@ -373,7 +373,7 @@ public partial class App
 
     /// <summary>
     /// <c>main-brawl.png</c>: this week's classes (the API or its cache) and the data copy's Brawl games;
-    /// <c>main-brawl-busy.png</c>: the same with the start-up busy line, which the Brawl banner carries under its subtitle.
+    /// <c>main-brawl-busy.png</c>: the same with the start-up busy line, in the top bar.
     /// </summary>
     private async Task RenderBrawlAsync(string folder)
     {

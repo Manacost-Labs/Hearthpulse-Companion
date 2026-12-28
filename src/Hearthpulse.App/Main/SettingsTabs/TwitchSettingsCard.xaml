@@ -9,7 +9,7 @@
     </UserControl.Resources>
     <Border Style="{StaticResource SettingsCard}">
         <StackPanel>
-            <c:Ornament Text="{i:Loc Twitch.Title}" Size="13" />
+            <c:Ornament Text="{i:Loc Twitch.Title}" Size="15" />
             <TextBlock Text="{i:Loc Twitch.Note}" Style="{StaticResource CardNote}" />
             <CheckBox x:Name="TwitchSetting" Style="{StaticResource Switch}" Content="{i:Loc Twitch.Switch}" IsChecked="{Binding TwitchExtension}" Margin="0,0,0,4"
                       ToolTip="{i:Loc Twitch.SwitchTip}" />

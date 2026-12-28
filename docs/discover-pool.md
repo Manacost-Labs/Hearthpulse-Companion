@@ -192,7 +192,7 @@ nothing appears without the player asking, nothing follows the hand around (TASK
 `CardPoolTracker` (an `IPowerListener`) picks the pool, in priority order:
 
 1. **Discover choice open** (`OnChoices`, GENERAL choice with a known source card) until the pick (`OnChoiceMade`), when
-   the setting "During a Discover" is on (`AppSettings.CardPoolOnDiscover`, on by default; `CardPoolTracker.OnDiscover`).
+   the setting "Pool during a Discover" is on (`AppSettings.CardPoolOnDiscover`, on by default; `CardPoolTracker.OnDiscover`).
    Off, the Discover shows no pool (and no pick hint). It comes from the log: nothing is read from the game for it.
 2. **Requested**: `GameSession.ShowCardPool(cardId)` / `ShowCardPool(null)` opens the browser for a card. It is the hook
    for deck rows; nothing calls it yet (the render scenes build their views with `CardPoolEngine.Build`).
@@ -204,8 +204,8 @@ hides everything and reads nothing):
 
 | Setting | `AppSettings` | Default | A card in hand |
 |---|---|---|---|
-| "When you point at a card in hand": With Ctrl · Always · Off | `CardPoolHover` (`Ctrl`, `Always`, `Off`) | `Always` (since 2026-12-04; `OverlayDefaultsVersion` 2 moves a stored `Ctrl` over once) | Ctrl: only while Ctrl is held over it; Always: on any hover; Off: never |
-| "During a Discover" | `CardPoolOnDiscover` | on | - |
+| "Pool when you point at a card in hand": With Ctrl · Always · Off | `CardPoolHover` (`Ctrl`, `Always`, `Off`) | `Always` (since 2026-12-04; `OverlayDefaultsVersion` 2 moves a stored `Ctrl` over once) | Ctrl: only while Ctrl is held over it; Always: on any hover; Off: never |
+| "Pool during a Discover" | `CardPoolOnDiscover` | on | - |
 
 Both rows are disabled (the choice row dimmed) while "Card pool" is off. With "Read data from the game client" off
 (Settings → Data, `AppSettings.ReadGameMemory`, docs/adr/0006) the card under the mouse is never read: the hover row is

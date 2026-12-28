@@ -10,22 +10,6 @@
     <i:SignBrush x:Key="SignBrush" />
     <i:FractionWidth x:Key="Fraction" />
 
-    <!-- A headline tile of Home under the banner (bannerOverlap): label, number, line, the anatomy of StatsTile -->
-    <DataTemplate x:Key="StatTileTemplate" x:DataType="m:StatTile">
-        <Border Classes="kpiTile" Margin="0,0,-1,0" ToolTip.Tip="{Binding Detail}">
-            <StackPanel>
-                <TextBlock Text="{Binding Label}" Classes="label" />
-                <!-- Colour only for a result: the value by Sign, the line under it by DetailSign (a change); a figure with
-                     nothing behind it (Missing) is a muted "—" over its hint -->
-                <TextBlock Text="{Binding Value}" Classes="stat" FontSize="{StaticResource FontSizeHeadline}" Margin="0,4,0,4" TextTrimming="CharacterEllipsis"
-                           IsVisible="{Binding !Missing}" Foreground="{Binding Sign, Converter={StaticResource SignBrush}, ConverterParameter=text}" />
-                <TextBlock Text="{Binding Value}" Classes="stat" FontSize="{StaticResource FontSizeHeadline}" Margin="0,4,0,4" TextTrimming="CharacterEllipsis"
-                           IsVisible="{Binding Missing}" Foreground="{StaticResource Muted}" />
-                <TextBlock Text="{Binding Detail}" Classes="caption" TextTrimming="CharacterEllipsis" Foreground="{Binding DetailSign, Converter={StaticResource SignBrush}}" />
-            </StackPanel>
-        </Border>
-    </DataTemplate>
-
     <!-- A recent game (Graphite, HSReplay's dense table): one 44 px row (Border.tableRow.dense, Theme.axaml) with the hero's
          portrait, its name over the mode and the deck (or the tavern tier), then fixed cells: the opponent's class as its
          hero's portrait, the rank, the turns (the number alone), the rating change (a muted "—" without one), the date (muted) and the result on a tinted pill (its
@@ -104,9 +88,6 @@
                 Content="{Binding}" ContentTemplate="{StaticResource GameRowTemplate}" />
     </DataTemplate>
 
-    <ItemsPanelTemplate x:Key="TilesPanel">
-        <UniformGrid Rows="1" />
-    </ItemsPanelTemplate>
 
     <!-- Theme picker: each theme is a small window in its own colours - its backdrop, a sidebar whose first
          item is lit, a page plate with a title line, a button in its accent and a gem of its second accent.

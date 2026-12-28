@@ -11,7 +11,6 @@ one visible page; the sidebar also holds the game's status card and the overlay 
 models, and the language switches live (Settings -> General). Recipe, conventions and glossary:
 `docs/localization.md`. The data source is named "Hearthpulse data", never HSReplay/HSGuru.
 
-For compact headings and section layout use [hearthpulse-graphite](../hearthpulse-graphite/SKILL.md).
 Look and tokens: [hearthpulse-design](../hearthpulse-design/SKILL.md). PNG proof:
 [hearthpulse-visual-check](../hearthpulse-visual-check/SKILL.md). Overlay panels are a different recipe:
 [hearthpulse-overlay-panel](../hearthpulse-overlay-panel/SKILL.md).
@@ -73,15 +72,12 @@ Navigation is hand-written lists, not data binding - a new page must be added to
    `<RadioButton x:Name="NavFoo" Style="{StaticResource NavItem}" Content="Foo" Tag="&#xF0xxx;" GroupName="Nav" Checked="OnNavigate" ToolTip="..." />`
 2. Page in the content grid (Row 1), collapsed:
    `<ScrollViewer x:Name="PageFoo" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">`
-   -> `<StackPanel Margin="40,0,40,120">` -> first block the banner (since Dec 2026, `docs/design-identity.md`):
-   `<c:PageBanner Title="{i:Loc ...}" Subtitle="{i:Loc Banner.Foo.Subtitle}" Margin="0,0,0,24" />` (same tag in
-   Avalonia; subtitle keys in `Strings/{en,ru}/banner.json`). The banner draws the page's hero (the shared
-   `PageBanner.Hero` from the window), the title as the level 1 heading, and takes a mode switch or buttons in
-   `<c:PageBanner.Actions>` on `BannerSegmentBar` / `Border.segmentBar.banner`. No title `TextBlock`, glyph or gold
-   rule of the page's own (`PageBannerPagesTests`). A page with headline numbers puts them under the banner: a `Grid`
-   of two `Auto` rows, the banner in row 0, `Border Style="{StaticResource BannerOverlap}"` (`Classes="bannerOverlap"`)
-   in row 1 around the tiles' `ItemsControl` (`Margin="0,0,-12,-12"`), the grid's `Margin="0,0,0,24"`. Then `PageSection` / `card pageSection` groups with
-   `c:Ornament` headings, `Margin="0,0,0,24"` between cards. `Main/MainLook.xaml(.axaml)` also has `TileCard`/`tile`
+   -> first block the page's stage, then sections with `H2` / `h2` heads and rows with no frames (`docs/home-table.md`;
+   copy the nearest page: `Main/Pages/ArenaPageView`, `CollectionPage`, `AchievementsPage`). The page spans both rows of the content grid
+   (`Grid.RowSpan="2"`): `StageLight` under a `Scroller` in its row 1, the sides by `PageWidth.Fit`, the light's reach by
+   `StageLighting.Reach`. Headline numbers are `StatFigure`s, choices a quiet segment bar (`QuietSegment` /
+   `segmentBar quiet`), one filled button at most. No page has a banner, and the busy line
+   is the top bar's (`MainViewModel.Busy`). `Main/MainLook.xaml(.axaml)` has `TileCard`/`tile`
    and the `EmptyState`/`emptyState` glyph + line. (History is the exception: a `Grid` with a virtualizing list.) A long list of equal-height rows inside such a page takes `ItemsPanel="{StaticResource PageRows}"`
    (`Controls/PageRowsPanel`: builds only the rows near the page's viewport; a plain or virtualizing StackPanel there
    builds every row). Rows of different heights (wrapping text, hidden lines) stay on a StackPanel.
@@ -154,10 +150,10 @@ The Settings page has a list of its sections on the left (`SettingsNavList`: `Se
 section scrolls, and becomes tiles over the section when the page has less than 800 px) and the search and the shown
 section on the right; the shown section is kept in `AppSettings.SettingsTab`, `ShowSettingsTab(tag)` on
 `MainWindow`/`MainView`. A section starts with a head (`SettingsHead` / `DockPanel.settingsHead`: its name, and its
-reset if it has a `SettingsGroups` entry), then one card per group (`SettingsCard` / `Border.card.settingsCard`): an
-`Ornament` title at Size 13, one `CardNote` line on what the card is for, then the rows, label left and control right.
-Sections: **General** (App with the language first, Shortcuts), **Appearance** (Theme, Accent colour, Interface, Page
-header hero), **Overlay** (In-game overlay; the deck tracker's switches with the Constructed and Arena panels under "More
+reset if it has a `SettingsGroups` entry), then one group with no frame each (`SettingsCard` / `Border.settingsCard`): an
+`Ornament` title at Size 15, one `CardNote` line on what the group is for, then the rows, label left and control right.
+Sections: **General** (App with the language first, Shortcuts), **Appearance** (Theme, Accent colour,
+Interface), **Overlay** (In-game overlay; the deck tracker's switches with the Constructed and Arena panels under "More
 panels"; Battlegrounds with its rarer panels under a disclosure; Panel layout + Leaderboard hover), **Tracker** (labelled
 Counters: In-game counters with each counter's mode under a disclosure; Mulligan with the overlay mulligan's rank
 `MulliganRanks`), **Stream** (Streamer mode, Twitch extension, Windows for OBS), **Account** (Hearthpulse account; Games
@@ -209,7 +205,7 @@ ones silently - list them in [hearthpulse-design](../hearthpulse-design/SKILL.md
   Build both hosts and run the Windows presentation contract suite as well as the cross-platform tests. Use
   Headless for Avalonia bindings and the nonparallel `GlobalLanguage` collection in the existing suite for tests
   that change the process-wide language.
-- [ ] Layout: 40/120 page margins, `PageBanner` first with a `banner.json` subtitle (ru + en), cards 24 apart,
-  Ornament headings, empty state text, compact mode (Avalonia).
+- [ ] Layout: the sides by `PageWidth`, the stage first, sections with no frames, empty state text, 1040x660 at 120 %,
+  compact mode (Avalonia).
 - [ ] Tokens only; WPF rendered with one non-default theme.
 - [ ] Render scene added; PNGs of both UIs inspected side by side.

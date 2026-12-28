@@ -25,6 +25,10 @@ public static class ConstructedPage
     public static IReadOnlyList<DeckFamily> Decks(IEnumerable<DeckFamily> families, string formatType) =>
         families.Where(f => PageOf(f.Format) == PageOf(formatType)).ToList();
 
+    /// <summary>The deck that stands on a page's stage: the one played most in the format, with a class; null without one.</summary>
+    public static DeckFamily? SpotlightDeck(IEnumerable<DeckFamily> families, string formatType) =>
+        Decks(families, formatType).Where(f => f.Record.Games > 0 && f.PlayerClass.Length > 0).MaxBy(f => f.Record.Games);
+
     /// <summary>The merge suggestions a page lists (both decks of a pair always share their format).</summary>
     public static IReadOnlyList<MergeSuggestion> Suggestions(IEnumerable<MergeSuggestion> suggestions, string formatType) =>
         suggestions.Where(s => PageOf(s.First.Format) == PageOf(formatType)).ToList();

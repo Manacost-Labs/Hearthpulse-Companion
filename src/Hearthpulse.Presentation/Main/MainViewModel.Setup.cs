@@ -198,22 +198,6 @@ public sealed partial class MainViewModel
         SetupOverlayChanged?.Invoke();
     }
 
-    /// <summary>The "Background characters" switch on the look step; the page's hero follows it at once.</summary>
-    public bool SetupPageHeroes
-    {
-        get => Settings.PageHeroes;
-        set
-        {
-            if (Settings.PageHeroes != value)
-            {
-                Settings.PageHeroes = value;
-                SavePreference();
-                Raise(nameof(SetupPageHeroes));
-                RaisePageHero();
-            }
-        }
-    }
-
     /// <summary>Opens the wizard on its first step.</summary>
     public RelayCommand OpenSetup => _openSetup ??= new RelayCommand(_ => ShowSetup(0));
 
@@ -312,7 +296,7 @@ public sealed partial class MainViewModel
                  {
                      nameof(SetupStep), nameof(SetupOnLogs), nameof(SetupOnMigration), nameof(SetupOnLayout), nameof(SetupOnLook),
                      nameof(SetupOnDone), nameof(SetupCanGoBack), nameof(SetupLogsOk), nameof(SetupLogsStatus), nameof(SetupCanFixLogs),
-                     nameof(SetupPageHeroes), nameof(SetupScale), nameof(SetupDeck), nameof(SetupBattlegrounds), nameof(SetupArena),
+                     nameof(SetupScale), nameof(SetupDeck), nameof(SetupBattlegrounds), nameof(SetupArena),
                  })
         {
             Raise(name);

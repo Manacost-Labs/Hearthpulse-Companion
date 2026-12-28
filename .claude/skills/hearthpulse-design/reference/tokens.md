@@ -95,13 +95,11 @@ Theme character (both files; `ThemeFileTests` keeps the colour, brush and geomet
 | `MotifBrush` | DrawingBrush, Uniform | the active theme's motif alone (lines in AccentLine, dots in Accent2) for a square decoration |
 | `ContentFill` | DrawingBrush, cached | content plate: lamplight top left, a second-accent wash and the motif carved faintly into the bottom right |
 
-Graphite page headers use `PageBanner` in both UIs.
+The content plate has one frame (`ContentEdge`) and no hero art: the page's light is `StageFill` under its scroll area.
 
 | Key | Kind | Use |
 |---|---|---|
-| `BannerArtFade` | horizontal opacity mask | fades both sides of the art box, up to 640 px wide, with full opacity from 47% to 66% |
-| `BannerVerticalFade` | vertical opacity mask | fades the top and bottom of the art layer, with full opacity from 24% to 62% |
-| `PageHeroFade` | opacity mask | the hero previews in Settings > Appearance (`SettingsLook`) dissolve to the left |
+| `PageHeroFade` | opacity mask | the theme gallery's hero previews in Settings > Appearance (`SettingsLook`) dissolve to the left |
 | `CardFill` | opaque | cards are solid: no hero lies under them |
 | `NavSelectedGlow` | radial gold | glow round the open page's sidebar icon (WPF `NavPill`, Avalonia `NavItem` "Selected") |
 | `GlyphGold`, `GlyphGoldFlat`, `GlyphGoldLit`, `GlyphGoldEdge`, `GlyphOutline`, `GlyphBevelLight`, `GlyphBevelDark`, `GlyphGloss` | gold | `Controls/GoldGlyph`: game-icons.net glyphs (`GameIcons`, path data in shared `GameIconData`) in engraved gold from 24 px, flat gold in a dark outline below; the sidebar (`Tag` = a `GameIcons` geometry) |
@@ -172,11 +170,6 @@ scale; there is no token per side. `CardPadding` is not a `Space*` alias: densit
 | `OverlayCard` | `Border.overlayCard` | `RadiusMedium` 8, 1px edge, `OverlayCardFill`/`OverlayEdge` |
 | `Pill` | `Border.pill` | Surface4, `RadiusSmall` 4, padding 8,2 |
 | `SegmentBar` | `Border.segmentBar` | groove track: `RadiusMedium` (sharp 2), padding 2, 1 px `GrooveEdge` on `GrooveFill` |
-| `BannerSegmentBar` (BasedOn SegmentBar) | `Border.segmentBar.banner` | the same groove (the class marks a `PageBanner`'s actions: segments and icons) |
-| implicit `c:PageBanner` in `Main/MainLook.xaml` | `ControlTheme` `c:PageBanner` | `StageFill`, transparent edge, normal minimum height 112, `CardPadding`, centered body |
-| `PageSection` | `Border.card.pageSection` | transparent group with a single top divider |
-| `BannerOverlap` | `Border.bannerOverlap` | margin 0,-1,0,0, ZIndex 1, flush with the heading |
-| `KpiTile` | `Border.kpiTile` | `CardFill`, `CardEdge`, padding 16,12 |
 | `GhostButton` | `Button.ghost` | padding 18,9, SemiBold 13, template r8, OnSecondaryContainer text |
 | `PrimaryButton` (BasedOn GhostButton) | `Button.ghost.primary` (use both classes) | PrimaryFill gold, OnAccent text, Bold, top sheen |
 | `IconButton` | `Button.icon` | 32x32 circle, IconFont 17, Muted |

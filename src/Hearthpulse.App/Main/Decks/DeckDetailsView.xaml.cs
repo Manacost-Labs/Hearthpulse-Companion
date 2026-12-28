@@ -1,117 +1,52 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Media;
+using System.Windows.Data;
 using Hearthpulse.App.Infrastructure;
 
 namespace Hearthpulse.App.Main.Decks;
 
+/// <summary>The deck page (its data: <see cref="DeckDetailsViewModel"/>). Same tree as the Avalonia page.</summary>
 public partial class DeckDetailsView : UserControl
 {
-    /// <summary>The card diffs (of a version, of a merge suggestion) open when their rows were last built.</summary>
-    private readonly HashSet<string> _openDiffs = new(StringComparer.Ordinal);
-
     public DeckDetailsView()
     {
         InitializeComponent();
+        ((Panel)Content).Children.Remove(DeckActions);
+        // On the stage they would read its game
+        DeckActions.SetBinding(DataContextProperty, new Binding(nameof(DataContext)) { Source = this });
+        Stage.AddActions(DeckActions);
     }
-
-    /// <summary>
-    /// A row's card diff was built: a diff toggled builds every row of its list anew. The one just opened comes in with a
-    /// reveal (before its first frame: Loaded runs ahead of the render); the ones open before stay as they were.
-    /// </summary>
-    private void OnDiffLoaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement diff || DiffKey(diff.DataContext) is not { } key)
-        {
-            return;
-        }
-
-        if (diff.Visibility != Visibility.Visible)
-        {
-            _openDiffs.Remove(key);
-        }
-        else if (_openDiffs.Add(key))
-        {
-            Motion.Reveal(diff, Motion.TabRise);
-        }
-    }
-
-    private static string? DiffKey(object? row) => row switch
-    {
-        DeckVersionRow version => "version:" + version.Key,
-        DeckSuggestionRow suggestion => "suggestion:" + suggestion.SecondKey,
-        _ => null,
-    };
 
     /// <summary>The win-rate chart, so the UI render check can show a hover card.</summary>
     public Controls.StatsLineChart Chart => WinRateChart;
 
-    /// <summary>Opens or closes «Подробнее» (the charts and first / coin), so the UI render check can show the chart.</summary>
+    /// <summary>Opens or closes «Подробнее» (the charts), so the UI render check can show the chart.</summary>
     public void ShowMore(bool open) => DeckMore.IsChecked = open;
 
-    /// <summary>The Versions card, so the UI render check can crop it.</summary>
-    public FrameworkElement Versions => VersionsCard;
+    /// <summary>The versions, so the UI render check can crop them.</summary>
+    public DeckVersionsView Versions => VersionsBlock;
 
-    /// <summary>Opens the ⋯ menu of the last version row (UI render check: not the main one when there are several); null without one.</summary>
-    public ContextMenu? OpenLastVersionMenu()
+    /// <summary>The page takes its look from its width in the same layout.</summary>
+    protected override Size MeasureOverride(Size constraint)
     {
-        if (MoreButtons(VersionsCard).LastOrDefault() is not { ContextMenu: { } menu } button)
+        if (double.IsFinite(constraint.Width))
         {
-            return null;
+            var side = PageWidth.Fit(this, constraint.Width);
+            Stage.Fit(PageWidth.GetIsNarrow(this), PageWidth.GetIsSmall(this), side);
+            BackButton.Margin = new Thickness(side - 8, 0, 0, 0);
+            Body.Margin = new Thickness(side, 0, side, 64);
         }
 
-        OpenMenu(button, menu);
-        return menu;
+        return base.MeasureOverride(constraint);
     }
 
-    /// <summary>A version row's ⋯ button: its context menu opens under it on a left click too.</summary>
-    private void OnMore(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button { ContextMenu: { } menu } button)
-        {
-            OpenMenu(button, menu);
-        }
-    }
-
-    private static void OpenMenu(Button button, ContextMenu menu)
-    {
-        menu.PlacementTarget = button;
-        menu.Placement = PlacementMode.Bottom;
-        menu.IsOpen = true;
-    }
-
-    /// <summary>The header's pencil: opens the name box in the Versions card and focuses it.</summary>
+    /// <summary>The stage's pencil: opens the name box over the versions and focuses it.</summary>
     private void OnRename(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not DeckDetailsViewModel page)
+        if (DataContext is DeckDetailsViewModel page)
         {
-            return;
-        }
-
-        page.StartRename.Execute(null);
-        VersionsCard.BringIntoView();
-        _ = Dispatcher.BeginInvoke(() =>
-        {
-            NameBox.Focus();
-            NameBox.SelectAll();
-        });
-    }
-
-    private static IEnumerable<Button> MoreButtons(DependencyObject node)
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
-        {
-            var child = VisualTreeHelper.GetChild(node, i);
-            if (child is Button { ContextMenu: not null, IsVisible: true } button)
-            {
-                yield return button;
-            }
-
-            foreach (var found in MoreButtons(child))
-            {
-                yield return found;
-            }
+            page.StartRename.Execute(null);
+            VersionsBlock.FocusName();
         }
     }
 }

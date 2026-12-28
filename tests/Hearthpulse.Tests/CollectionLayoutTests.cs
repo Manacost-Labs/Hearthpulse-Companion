@@ -95,7 +95,7 @@ public sealed partial class CollectionLayoutTests
     });
 
     /// <summary>The text is laid out whole (no ellipsis, no line wider than the block) and the block lies inside the card's content.</summary>
-    private static void Whole(TextBlock block, Border card, double room, string what)
+    private static void Whole(TextBlock block, Control card, double room, string what)
     {
         Assert.True(block.TextTrimming == TextTrimming.None, $"{what}: trimming is on");
         var layout = block.TextLayout;
@@ -104,10 +104,10 @@ public sealed partial class CollectionLayoutTests
         InCard(block, card, room, what);
     }
 
-    private static void InCard(Control control, Border card, double room, string what)
+    private static void InCard(Control control, Control card, double room, string what)
     {
         var left = control.TranslatePoint(default, card)!.Value.X;
-        var inner = card.Padding.Left + card.BorderThickness.Left;
+        var inner = card is Border framed ? framed.Padding.Left + framed.BorderThickness.Left : 0;
         // 1 over the room is let through: Avalonia measures a card in a 3* : 2* split at its unrounded width and arranges it at
         // the rounded one, so a block in it can come out 1 wider than the card's inner room (at 1280 since Graphite's content
         // plate lost its 10 px frame). The card's 16 padding takes that pixel; trimmed or wrapped text is checked above.

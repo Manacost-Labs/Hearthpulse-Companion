@@ -194,10 +194,6 @@ public sealed partial class MainViewModel
 
         MatchPage.Show(page, keepPosition, keepTab);
         MatchPage.SetFights(fights, cards, Background);
-        // An empty banner id would show the last game's hero, even from a different mode.
-        _openMatchHero = page.Header.Local.HeroCardId is { Length: > 0 } hero ? hero
-            : page.Header.Opponent.HeroCardId is { Length: > 0 } opponent ? opponent : PageHeroes.Innkeeper;
-        RaisePageHero();
         var (replay, card, built) = MatchReplayOf(key, page.Game);
         // The shelf can still be reading headers when the page has already loaded the recording.
         if (card is not null)
@@ -276,9 +272,7 @@ public sealed partial class MainViewModel
     {
         _matchLoad++;
         _openMatchKey = null;
-        _openMatchHero = null;
         MatchOpen = false;
-        RaisePageHero();
         RefreshMatchProfile();
         _matchPage?.Clear();
         _matchPage?.SetNeighbours(null, null, string.Empty);

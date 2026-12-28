@@ -30,7 +30,7 @@ public static class SettingsGroups
         [Appearance] =
         [
             nameof(AppSettings.Theme), nameof(AppSettings.ThemeAccentHue), nameof(AppSettings.ThemeBaseHue), nameof(AppSettings.ThemeBaseTint),
-            nameof(AppSettings.ThemeAccent), nameof(AppSettings.PageHeroes), nameof(AppSettings.BackgroundHero), nameof(AppSettings.BackgroundIntensity),
+            nameof(AppSettings.ThemeAccent),
             nameof(AppSettings.CornerStyle), nameof(AppSettings.Density), nameof(AppSettings.InterfaceScale), nameof(AppSettings.ReduceMotion),
         ],
         [General] =

@@ -225,82 +225,11 @@ public sealed class ArtMotionTests
         }
     });
 
-    [Fact]
-    public void The_page_hero_cross_fades_and_settles_on_the_last_hero() => OnUiThread(() =>
-    {
-        var (window, panel) = Stage();
-        try
-        {
-            var layers = Enumerable.Range(0, 4).Select(_ => new Border()).ToArray();
-            var cell = Add(panel, new Grid { Height = 100 });
-            foreach (var layer in layers)
-            {
-                cell.Children.Add(layer);
-            }
-
-            var hero = new HeroSwap(layers[0], layers[1], layers[2], layers[3], motion: () => true);
-            var (first, second) = (Card(ArtKind.Splash), Card(ArtKind.Splash));
-            hero.Show(first);
-            Arrive(ArtKind.Splash, first, () => hero.Front == first);
-            Pump(DispatcherPriority.Background);
-            Assert.Equal(first, hero.Front);
-            Settle(hero, first);
-            AssertSettled(hero, first);
-
-            // A hero in memory: the cross-fade starts after the layout, both slots moving.
-            Arrive(ArtKind.Splash, second);
-            hero.Show(second);
-            Assert.Equal(first, hero.Front);
-            Pump(DispatcherPriority.Background);
-            Assert.Equal(second, hero.Front);
-            Assert.All(layers, l => Assert.True(l.HasAnimatedProperties));
-            Settle(hero, second);
-            AssertSettled(hero, second);
-
-            // Back and forth mid-fade: the slots settle on the last hero, whole, the other slot empty.
-            hero.Show(first);
-            Pump(DispatcherPriority.Background);
-            MidFade(hero, first);
-            hero.Show(second);
-            Pump(DispatcherPriority.Background);
-            MidFade(hero, second);
-            hero.Show(first);
-            Pump(DispatcherPriority.Background);
-            Settle(hero, first);
-            AssertSettled(hero, first);
-
-            // With motion off the hero changes on the call.
-            var still = new HeroSwap(layers[0], layers[1], layers[2], layers[3], motion: () => false);
-            still.Show(second);
-            AssertSettled(still, second);
-            Assert.All(layers, l => Assert.False(l.HasAnimatedProperties));
-        }
-        finally
-        {
-            window.Close();
-        }
-    });
-
     /// <summary>
     /// Runs <paramref name="body"/> on a WPF thread as the app's own code runs: with the dispatcher's synchronization
     /// context (<see cref="WpfThread.Run"/>), so an awaiting load comes back to the UI thread.
     /// </summary>
     private static void OnUiThread(Action body) => WpfThread.RunFresh(body);
-
-    /// <summary>The hero shown whole in one slot, the other slot transparent and empty.</summary>
-    private static void AssertSettled(HeroSwap hero, string shown)
-    {
-        Assert.Equal(shown, hero.Front);
-        var slots = hero.Slots;
-        Assert.Single(slots, s => s.Hero == shown && s.Opacity == 1);
-        Assert.Single(slots, s => s.Hero is null && s.Opacity == 0);
-    }
-
-    /// <summary>Whether the hero is shown whole in one slot and the other slot is transparent and empty.</summary>
-    private static bool Settled(HeroSwap hero, string shown) =>
-        hero.Front == shown
-        && hero.Slots.Count(s => s.Hero == shown && s.Opacity == 1) == 1
-        && hero.Slots.Count(s => s.Hero is null && s.Opacity == 0) == 1;
 
     /// <summary>Whether the hover card shows the art the memory cache holds for <paramref name="cardId"/>.</summary>
     private static bool Shows(CardPreviewHost host, string cardId) =>
@@ -416,16 +345,6 @@ public sealed class ArtMotionTests
         Pump(DispatcherPriority.ApplicationIdle);
         return (window, panel);
     }
-
-    /// <summary>Lets a cross-fade finish (its layout, its fades and their completions) on <paramref name="shown"/>.</summary>
-    private static void Settle(HeroSwap hero, string shown) => Until(() => Settled(hero, shown));
-
-    /// <summary>
-    /// Lets the cross-fade to <paramref name="hero"/> take its first step, so the next change lands mid-fade: its slot
-    /// partly in. A machine too slow to show a step settles first, and the next change starts from there.
-    /// </summary>
-    private static void MidFade(HeroSwap swap, string hero) =>
-        Until(() => swap.Slots.Any(s => s.Hero == hero && s.Opacity is > 0 and < 1) || Settled(swap, hero));
 
     /// <summary>
     /// Runs the dispatcher (layout, render, animation ticks, timers) until <paramref name="done"/> holds, checked on every

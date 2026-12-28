@@ -17,6 +17,22 @@ public sealed class WidthBelow : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>
+/// An angle in degrees to a frozen turn. A binding on a RotateTransform inside a template has no element to read its data
+/// from while the template is built, and WPF logs an error for it.
+/// </summary>
+public sealed class Turned : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var turn = new RotateTransform(value is double angle ? angle : 0);
+        turn.Freeze();
+        return turn;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 /// <summary>Visible when the value is truthy: true, non-zero, non-empty, non-null. Parameter "!" inverts.</summary>
 public sealed class VisibleWhen : IValueConverter
 {

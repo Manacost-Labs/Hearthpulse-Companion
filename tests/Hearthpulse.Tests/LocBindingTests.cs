@@ -88,16 +88,6 @@ public sealed partial class LocBindingTests
             window.Content = view;
             Dispatcher.UIThread.RunJobs();
 
-            // Each page but Home, Battlegrounds, Standard, Wild, Arena, Tavern Brawl and History, which open with their stage or filters, opens with its banner and its look (Theme.axaml).
-            // The deck, card and match pages have their own.
-            var banners = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>()
-                .Where(b => b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Decks.DeckDetailsView>() is null
-                    && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Cards.CardPageView>() is null).ToList();
-            Assert.Equal(4, banners.Count);
-            Assert.All(banners, b => Assert.Equal(112, b.MinHeight));
-            Assert.DoesNotContain(view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.Wave>(), w => w.Classes.Contains("pageRule")
-                && w.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null);
-
             // An empty list shows its glyph beside the localized line, not the content's type name; in Graphite on a flat
             // compact box (the emptyBox) rather than the old scallop cookie.
             var empty = view.GetLogicalDescendants().OfType<ContentControl>().Single(c => c.Classes.Contains("emptyState") && Equals(c.Content, Loc.T("Deck.List.Empty")));

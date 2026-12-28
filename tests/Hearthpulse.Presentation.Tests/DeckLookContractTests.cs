@@ -10,7 +10,7 @@ using AvaMain = Hearthpulse.UI.Main.MainViewModel;
 namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
-/// The deck page header (one subtitle line, one row of key facts), the main version's curve and tracker-style list,
+/// The deck page's head (the deck on the stage, the figures under it), the main version's curve and tracker-style list,
 /// and "Where you finish" on the Battlegrounds stats, in both compiled versions of the shared source.
 /// </summary>
 public sealed class DeckLookContractTests
@@ -38,7 +38,7 @@ public sealed class DeckLookContractTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Deck_header_shows_one_row_of_key_facts_and_the_main_list_with_its_curve(bool wpf)
+    public async Task The_deck_stands_on_the_stage_over_its_figures_and_the_main_list_has_its_curve(bool wpf)
     {
         var code = Code((1001, 2), (1002, 2), (1003, 1), (1004, 1));
         var games = new[] { Game(0, "Win", code), Game(1, "Win", code), Game(2, "Loss", code), Game(3, "Win", code) };
@@ -54,22 +54,20 @@ public sealed class DeckLookContractTests
         var families = DeckFamilies.Build(DeckFamilies.Versions(games), []);
         await Changed((INotifyPropertyChanged)model, "Games", () => model.Show(families.Single(), families, Array.Empty<MergeSuggestion>(), null, Cards));
 
-        // One row of key facts leads the page: the win rate (green from 53 %) with its record, games, average game (no
-        // meta loaded here, so no tile against it); going first / on the coin wait under «Подробнее», and both tables start with
-        // their essential columns.
-        var tiles = ((IEnumerable<object>)model.Tiles).Cast<dynamic>().ToList();
-        Assert.Equal(new[] { Loc.T("Deck.Tile.WinRate"), Loc.T("Deck.Tile.Games"), Loc.T("Deck.Tile.AvgGame") },
-            tiles.Select(t => (string)t.Label));
-        Assert.Equal(0.75.ToString("P0", System.Globalization.CultureInfo.CurrentCulture), (string)tiles[0].Value);
-        Assert.Equal("3–1", (string)tiles[0].Detail);
-        Assert.Equal(1, (int)tiles[0].Sign);
-        Assert.Equal(new[] { Loc.T("Deck.Tile.OnPlay"), Loc.T("Deck.Tile.OnCoin") },
-            ((IEnumerable<object>)model.MoreTiles).Cast<dynamic>().Select(t => (string)t.Label));
-        // The line under the name: no class (the name "Curve Mage" has none at its start, so it leads), the format,
-        // when it was last played; one line instead of chips.
-        string subtitle = model.Subtitle;
-        Assert.StartsWith(Hearthpulse.App.Overlay.OverlayViewModel.ClassName("MAGE") + " · ", subtitle);
-        Assert.Contains(Loc.F("Deck.LastPlayed", string.Empty).Trim(), subtitle);
+        // The stage: the cards the list is known by, the win rate where a game has its place (muted for a few games), the name
+        // and the record; under the name what the name does not say (the class, the format) and when it was last played.
+        var stage = model.Stage.Game;
+        Assert.Equal(0.75.ToString("P0", System.Globalization.CultureInfo.CurrentCulture), (string)stage.Place);
+        Assert.Equal("Few", (string)stage.ResultKey);
+        Assert.Equal("Curve Mage", (string)stage.Name);
+        Assert.EndsWith(", 3–1", (string)stage.Rating);
+        Assert.True((bool)stage.Table.HasCards);
+        Assert.False((bool)model.Stage.OpenShown);
+        string caption = stage.Caption;
+        Assert.StartsWith(Hearthpulse.App.Overlay.OverlayViewModel.ClassName("MAGE") + ", ", caption);
+        Assert.Contains("\n" + Loc.F("Deck.LastPlayed", string.Empty).Trim(), caption);
+        // No turns, no coin and no meta in these games: no figure makes them up.
+        Assert.Empty((IEnumerable<object>)model.Figures);
         Assert.False((bool)model.MulliganAllColumns);
 
         // Six cards: 0 at cost 0, 2 at cost 1, 3 at cost 2, the 9-drop in 7+ (the tallest bar is 1.0).

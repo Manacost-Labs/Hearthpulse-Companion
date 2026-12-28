@@ -50,6 +50,15 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <!-- In a row without a place or a result before it: the portrait stands on the page's column -->
+    <Style x:Key="HomeRowPortraitFirst" TargetType="Border" BasedOn="{StaticResource HomeRowPortrait}">
+        <Setter Property="Margin" Value="0,0,16,0" />
+        <Style.Triggers>
+            <Trigger Property="i:PageWidth.IsNarrow" Value="True">
+                <Setter Property="Margin" Value="0,0,12,0" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="HomeRowName" TargetType="TextBlock" BasedOn="{StaticResource Base}">
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeLead}" />

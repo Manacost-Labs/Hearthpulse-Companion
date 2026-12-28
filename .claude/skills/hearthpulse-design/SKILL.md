@@ -1,12 +1,11 @@
 ---
 name: hearthpulse-design
-description: Use when changing how Hearthpulse looks - colours and design tokens, theme presets (Graphite/Tavern/Frost/Fel/Arcane/Ember/Tide/Shadow/Grove/Void/Bloodsteel/Sands/Midnight/Mech), the Appearance tab (gallery, accent swatches, corners, density, interface size), fonts, MDI icons, styles and classes, custom controls (Scallop, Ornament, Wave, charts, CardPreview), page layout rules, motion, or any XAML/AXAML styling in the WPF app or Avalonia preview. Triggers - "тема оформления", "новый пресет", "стиль", "внешний вид", "вкладка Оформление". Also the reference for "no hex in views" and the list of accepted WPF/Avalonia gaps. For the step-by-step recipes use hearthpulse-overlay-panel, hearthpulse-main-page and hearthpulse-visual-check.
+description: Use when changing how Hearthpulse looks - colours and design tokens, theme presets (Tavern/Frost/Fel/Arcane/Ember/Tide/Shadow/Grove/Void/Bloodsteel/Sands/Midnight/Mech), the Appearance tab (gallery, accent swatches, corners, density, interface size), fonts, MDI icons, styles and classes, custom controls (Scallop, Ornament, Wave, charts, CardPreview), page layout rules, motion, or any XAML/AXAML styling in the WPF app or Avalonia preview. Triggers - "тема оформления", "новый пресет", "стиль", "внешний вид", "вкладка Оформление". Also the reference for "no hex in views" and the list of accepted WPF/Avalonia gaps. For the step-by-step recipes use hearthpulse-overlay-panel, hearthpulse-main-page and hearthpulse-visual-check.
 ---
 
 # Hearthpulse visual design
 
-New profiles use [Graphite](../hearthpulse-graphite/SKILL.md), with neutral surfaces and a blue accent.
-Tavern supplies the base colours for theme mapping. Both UIs use the same tokens.
+Look: Hearthstone menus - dark wood and leather surfaces, parchment text, gold trim. Two UIs share the look:
 
 | UI | Project | Theme file | Main view | Overlay |
 |---|---|---|---|---|
@@ -36,7 +35,7 @@ theme/focus and Avalonia compact differences remain intentional. See `src/Hearth
 WPF themes work by **rewriting hex literals inside Theme.xaml only**:
 
 - `src/Hearthpulse.Core/ThemePalette.cs`: `ThemeSpec(Name, AccentHue, BaseHue, BaseTint, SecondaryHue, AccentLift,
-  SurfaceLift, Motif, Hero, Depth)`. Presets include `Graphite` (new profiles), `Tavern` (source palette, gold 42 + patina teal 168 on wood 28, tint 1.0), `Frost`, `Fel`,
+  SurfaceLift, Motif, Hero, Depth)`. Presets: `Tavern` (default: gold 42 + patina teal 168 on wood 28, tint 1.0), `Frost`, `Fel`,
   `Arcane`, `Ember`, `Tide`, `Shadow`, `Grove`, `Void`, `Bloodsteel`, `Sands`, `Midnight` (OLED black), `Mech`, each with its
   own accent, second accent, surface lightness, backdrop motif and hero (card id: Settings backdrop, gallery tile);
   `Depth` sinks only tones darker than 0.2 (Midnight, Void) so `Faint` keeps 3:1. `ThemePalette.Accents` are curated
@@ -44,7 +43,7 @@ WPF themes work by **rewriting hex literals inside Theme.xaml only**:
   every preset+swatch pair. A real light theme is not possible with `Map` alone: the meaning colours are tuned for dark
   surfaces and must not change;
   anything else resolves to `Custom` (`ThemePalette.Resolve`: the second accent keeps Tavern's spacing, the motif is the
-  nearest preset's). `Map(argb, theme)` returns the colour unchanged for Tavern and, after checking explicit Graphite mappings, for low saturation
+  nearest preset's). `Map(argb, theme)` returns the colour unchanged for the default theme and for low saturation
   (s < 0.08). Teals at 150-186 deg (chroma >= 0.15) are the second accent and turn to `SecondaryHue`; other hues
   outside 15-60 deg stay. Inside 15-60, saturated mid tones (chroma >= 0.3) are gold accents, shifted to `AccentHue`
   and lightened by `AccentLift`; dull/dark/light tones are wood and parchment, shifted to `BaseHue` with saturation
@@ -57,8 +56,7 @@ WPF themes work by **rewriting hex literals inside Theme.xaml only**:
   drawing of the dictionary is frozen (`ThemeEngine.Freeze`).
   Windows resolve brushes when created, so the host (`App.Theme.cs` `ApplyTheme`) recreates windows after a change.
 - Settings: `AppSettings.Theme` (default `"Graphite"`), `ThemeAccentHue`, `ThemeBaseHue`, `ThemeBaseTint`, `ThemeAccent`,
-  `PageHeroes` + `BackgroundHero` + `BackgroundIntensity` (the hero in each page's banner: by page / one hero / off,
-  strength up to the banner's built-in opacity), `CornerStyle`, `Density`, `InterfaceScale`. Picker UI: Settings → Appearance
+  `CornerStyle`, `Density`, `InterfaceScale`. Picker UI: Settings → Appearance
   (`MainViewModel.Theme.cs`, `MainViewModel.Appearance.cs`; `ThemeChoice` previews use `ThemeEngine.Brush`).
   Corners/density (`Core/ThemeLook.cs`): WPF `ThemeEngine.Source(theme, look)` rewrites `Radius*`/`CardPadding` and plain
   template radii; Avalonia puts classes `sharp`/`dense` on windows (`ThemeEngine.ApplyLook`/`Dress`, styles at the end of
@@ -143,14 +141,6 @@ Buttons are rounded rectangles (r8), never stretched ovals; icon buttons stay ci
 - `Scallop` - Material 3 "cookie" (`Fill`, `Lobes` 9 cookie/4 clover/12 sunny, `Depth`, `Angle`), behind icons and as
   decoration.
 - `Ornament` - section heading (`Text`, `Size`, `Centered`, `Icon`).
-- `PageBanner` uses `StageFill` and a hero that fades on all four sides. The heading uses the full width when
-  art is off or brightness is zero. Card and deck details also release the art column below 640 px.
-  The hero and its strength come from the attached `PageBanner.Hero` /
-  `HeroStrength`, set once by the window on its content grid (`PageHero`, `BackgroundIntensity`), which each banner finds when loaded and follows (a shared source, not inheritance: an inherited value walked the whole tree on every slider step); each banner swaps its
-  hero through its own `HeroSwap`. The code keeps the text column 8 clear of the art box (no text over art), and under
-  640 of its own width the banner is narrow (WPF `IsNarrow`, Avalonia `:tight`). The KPI row under it goes into
-  `BannerOverlap` / `bannerOverlap` (tiles `KpiTile` / `kpiTile`), segments in its actions into `BannerSegmentBar` /
-  `segmentBar banner` (the same groove as any segment bar). Look and tokens: [reference/tokens.md](reference/tokens.md).
 - `ManaCost` - every card cost badge: Hearthstone's mana gem `Assets/mana-gem.png` (`Resource` in App,
   `AvaloniaResource` in UI) with `Text` as a white digit in a thick dark outline, as in the game; empty `Text` = the gem alone (Match page
   mana pill). Set only `Width`/`Height` (gem fills the smaller side, digit scales with it); no Border, CornerRadius or
@@ -192,9 +182,8 @@ Buttons are rounded rectangles (r8), never stretched ovals; icon buttons stay ci
   (`Grid.historyPage`), 40 / 24 / 16 at the sides by `PageWidth`, 0 at the bottom: its list scrolls inside to the window's edge. Avalonia: `ScrollViewer Classes="page"` (padding `40,0,40,120`; compact `16,0,16,120`).
 - No bottom bar: the game's status is a card under the logo, the overlay switch and panel buttons a card at the sidebar's foot.
 - Settings content: `MaxWidth="780"` `HorizontalAlignment="Left"`.
-- Home and modes open with their stage. History opens with filters. For library and detail headings,
-  dividers and the attached deck KPI strip, follow [Graphite](../hearthpulse-graphite/SKILL.md).
-- Card spacing: `Margin="0,0,0,24"` between cards; Ornament section headings above groups.
+- Header: the page's stage on its light (`docs/home-table.md`), quiet choices above it, sections with `H2` heads and rows with no
+  frames below. Settings: its title over the light, then groups with no frame, 40 apart, under Ornament headings (15).
 - Avalonia compact mode: `MainView` gets class `compact` below 900 px (`CompactWidth` in `MainView.axaml.cs`):
   icon-only nav, `.wide` elements hidden, choice rows stack. What must change in a narrow card at any window width
   (one of two cards side by side at 1040 is as narrow as compact) goes by its own width: `i:Tight.Below="<px>"`
@@ -242,5 +231,5 @@ no hex literals outside the theme files, new tokens in both theme files, animati
 - Not visible, but it changes where code goes: WPF builds most pages on first use (`MainWindow.Pages.cs`; Settings is
   `Pages/SettingsPage`, its shown tab first and the rest in the background), Avalonia keeps them in `MainView.axaml`
   ([hearthpulse-main-page](../hearthpulse-main-page/SKILL.md)).
-- Both UIs have the page banner with its hero, the overlay switch in the sidebar foot and in Settings → Overlay, and one game
+- Both UIs have the overlay switch in the sidebar foot and in Settings → Overlay, and one game
   status dot.

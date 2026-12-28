@@ -1,0 +1,255 @@
+<UserControl x:Class="Hearthpulse.App.Main.Decks.DeckVersionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Hearthpulse.App.Controls"
+             xmlns:i="clr-namespace:Hearthpulse.App.Infrastructure"
+             xmlns:d="clr-namespace:Hearthpulse.App.Main.Decks">
+    <!-- The deck page's versions: the name box, each version with its results and card differences, the decks that look like
+         one of them, a deck added by hand. DataContext: DeckDetailsViewModel. Same tree as the Avalonia DeckVersionsView.axaml. -->
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Hearthpulse;component/Main/Decks/DeckResources.xaml" />
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBlock Text="{i:Loc Deck.Versions.Title}" Style="{StaticResource H2}" Margin="0,0,0,8" />
+
+        <!-- Rename: the deck's own name; empty goes back to the main version's name -->
+        <Grid Margin="0,0,0,12" Visibility="{Binding Renaming, Converter={StaticResource Vis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="NameBox" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Padding="8,4" AutomationProperties.Name="{i:Loc Deck.Versions.NamePlaceholder}"
+                     ToolTip="{i:Loc Deck.Versions.RenameTip}">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Return" Command="{Binding Rename}" />
+                    <KeyBinding Key="Escape" Command="{Binding CancelRename}" />
+                </TextBox.InputBindings>
+            </TextBox>
+            <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="{i:Loc Deck.Versions.Save}" Command="{Binding Rename}"
+                    Padding="12,4" Margin="8,0,0,0" />
+            <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="{i:Loc Deck.Versions.Cancel}" Command="{Binding CancelRename}"
+                    Padding="8,4" Margin="4,0,0,0" />
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding Versions}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type d:DeckVersionRow}">
+                    <Border Style="{StaticResource DeckRow}" Margin="-8,0,-8,4">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="220" VerticalAlignment="Center" />
+                                        <Border Style="{StaticResource Pill}" Margin="8,0,0,0" Padding="4,1,8,1" Background="{StaticResource AccentContainer}" VerticalAlignment="Center"
+                                                Visibility="{Binding IsMain, Converter={StaticResource Vis}}" ToolTip="{i:Loc Deck.Versions.MainChipTip}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xF04CE;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Accent}" Margin="0,0,4,0" />
+                                                <TextBlock Text="{i:Loc Deck.Versions.MainChip}" FontSize="{StaticResource FontSizeSmall}" FontWeight="SemiBold" Foreground="{StaticResource OnAccentContainer}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding Record}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,8,0" />
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" ToolTip="{i:Loc Deck.Versions.WinRateTip}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <c:WinBar Width="64" Height="8" VerticalAlignment="Center" Fraction="{Binding WinFraction}" Games="{Binding Games}" Few="{Binding Few}" />
+                                        <TextBlock Text="{Binding WinRate}" Width="44" TextAlignment="Right">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="FontWeight" Value="Bold" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Few}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <TextBlock Text="{i:Loc Deck.Versions.FewGames}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" HorizontalAlignment="Right"
+                                               Visibility="{Binding Few, Converter={StaticResource Vis}}" ToolTip="{Binding FewGamesTip}" />
+                                </StackPanel>
+                                <!-- ⋯ menu: make main, take out, show differences (only in a family of two or more) -->
+                                <Button Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xF01D8;" Width="28" Height="28" FontSize="{StaticResource FontSizeTitle}" Margin="4,0,-4,0"
+                                        VerticalAlignment="Center" ToolTip="{i:Loc Deck.Versions.MoreTip}" AutomationProperties.Name="{Binding MoreName}" Click="OnMore"
+                                        Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        Visibility="{Binding CanManage, Converter={StaticResource Vis}}">
+                                    <Button.ContextMenu>
+                                        <ContextMenu Placement="Bottom">
+                                            <MenuItem Header="{i:Loc Deck.Versions.MakeMain}" Visibility="{Binding CanMakeMain, Converter={StaticResource Vis}}"
+                                                      Command="{Binding PlacementTarget.Tag.SetMain, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding Key}">
+                                                <MenuItem.Icon>
+                                                    <TextBlock Text="&#xF04CE;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="{Binding DiffAction}" Visibility="{Binding HasDiff, Converter={StaticResource Vis}}"
+                                                      Command="{Binding PlacementTarget.Tag.ToggleDiff, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding Key}">
+                                                <MenuItem.Icon>
+                                                    <TextBlock Text="&#xF0208;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="{i:Loc Deck.Versions.SplitOff}" ToolTip="{i:Loc Deck.Versions.SplitOffTip}"
+                                                      Command="{Binding PlacementTarget.Tag.Split, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding Key}">
+                                                <MenuItem.Icon>
+                                                    <TextBlock Text="&#xF0156;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
+                            </Grid>
+                            <Button Style="{StaticResource DiffToggle}" Margin="0,4,0,0" Visibility="{Binding HasDiff, Converter={StaticResource Vis}}" AutomationProperties.Name="{Binding DiffName}"
+                                    Command="{Binding DataContext.ToggleDiff, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}"
+                                    Content="{Binding Changes}" Tag="{Binding DiffOpen}" ToolTip="{i:Loc Deck.Versions.DiffTip}" />
+                            <ItemsControl ItemsSource="{Binding Diff}" ItemTemplate="{StaticResource DiffTile}" Focusable="False" Margin="0,4,0,0"
+                                          Visibility="{Binding DiffOpen, Converter={StaticResource Vis}}" Loaded="OnDiffLoaded" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Right after a merge into this deck: undo -->
+        <Border Background="{StaticResource SecondaryContainer}" CornerRadius="{StaticResource RadiusMedium}" Padding="12,4,4,4" Margin="0,2,0,8"
+                Visibility="{Binding UndoText, Converter={StaticResource Vis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="&#xF012C;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Positive}" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" Text="{Binding UndoText}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource OnSecondaryContainer}"
+                           TextWrapping="Wrap" />
+                <Button Grid.Column="2" Style="{StaticResource GhostButton}" Command="{Binding UndoMerge}" Padding="8,4" Margin="8,0,0,0" FontSize="{StaticResource FontSizeLabel}" AutomationProperties.Name="{i:Loc Deck.Versions.Undo}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xF054C;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeLead}" Foreground="{StaticResource Accent}" Margin="0,0,4,0" />
+                        <TextBlock Text="{i:Loc Deck.Versions.Undo}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Decks that look like versions of this one -->
+        <StackPanel Visibility="{Binding Suggestions, Converter={StaticResource Vis}}" Margin="0,8,0,0">
+            <TextBlock Text="{i:Loc Deck.Versions.SuggestionsTitle}" Style="{StaticResource Label}" Margin="0,0,0,4" />
+            <ItemsControl ItemsSource="{Binding Suggestions}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type d:DeckSuggestionRow}">
+                        <Border Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource AccentLine}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12,8" Margin="0,0,0,4">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" TextWrapping="Wrap" />
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Style="{StaticResource DiffToggle}" HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="{Binding DiffName}"
+                                            Visibility="{Binding Changes, Converter={StaticResource Vis}}"
+                                            Command="{Binding DataContext.ToggleDiff, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding SecondKey}"
+                                            Content="{Binding Changes}" Tag="{Binding DiffOpen}" ToolTip="{i:Loc Deck.Versions.ShowCards}" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource PrimaryButton}" Content="{i:Loc Deck.Versions.Merge}" Padding="12,4" FontSize="{StaticResource FontSizeLabel}" Margin="8,0,4,0" AutomationProperties.Name="{Binding MergeName}"
+                                                ToolTip="{i:Loc Deck.Versions.MergeTip}"
+                                                Command="{Binding DataContext.Merge, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        <Button Style="{StaticResource GhostButton}" Content="{i:Loc Deck.Versions.NotSame}" Padding="8,4" FontSize="{StaticResource FontSizeLabel}" AutomationProperties.Name="{Binding NotSameName}"
+                                                ToolTip="{i:Loc Deck.Versions.NotSameTip}"
+                                                Command="{Binding DataContext.Dismiss, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Diff}" ItemTemplate="{StaticResource DiffTile}" Focusable="False" Margin="0,8,0,0"
+                                              Visibility="{Binding DiffOpen, Converter={StaticResource Vis}}" Loaded="OnDiffLoaded" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <!-- Add another deck of this class and format by hand -->
+        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Padding="12,4" Margin="0,8,0,0" Command="{Binding TogglePicker}" AutomationProperties.Name="{i:Loc Deck.Versions.AddDeck}"
+                ToolTip="{i:Loc Deck.Versions.AddDeckTip}" Visibility="{Binding PickerOpen, Converter={StaticResource Vis}, ConverterParameter=!}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xF0415;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}" Margin="0,0,4,0" />
+                <TextBlock Text="{i:Loc Deck.Versions.AddDeck}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Button>
+        <Border x:Name="Picker" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="{StaticResource RadiusMedium}" Padding="12"
+                Margin="0,8,0,0" Visibility="{Binding PickerOpen, Converter={StaticResource Vis}}">
+            <StackPanel>
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{i:Loc Deck.Versions.PickerTitle}" Style="{StaticResource Label}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xF0156;" Width="26" Height="26" FontSize="{StaticResource FontSizeLead}"
+                            Command="{Binding TogglePicker}" ToolTip="{i:Loc Deck.Versions.ClosePicker}" AutomationProperties.Name="{i:Loc Deck.Versions.ClosePicker}" />
+                </Grid>
+                <Grid>
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="32,4,8,4" VerticalContentAlignment="Center" Tag="{i:Loc Deck.Versions.SearchPlaceholder}"
+                             AutomationProperties.Name="{i:Loc Deck.Versions.SearchPlaceholder}" />
+                    <TextBlock Text="&#xF0349;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Faint}" Margin="12,0,0,0"
+                               HorizontalAlignment="Left" IsHitTestVisible="False" />
+                </Grid>
+                <ScrollViewer MaxHeight="264" Margin="-4,8,-4,0" VerticalScrollBarVisibility="Auto" Visibility="{Binding Candidates, Converter={StaticResource Vis}}">
+                    <ItemsControl ItemsSource="{Binding Candidates}" Margin="4,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type d:MergeCandidateRow}">
+                                <Button Style="{StaticResource CandidateRow}" Padding="8,8" Margin="0,0,0,2" AutomationProperties.Name="{Binding AccessibleName}"
+                                        Command="{Binding DataContext.Choose, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="22" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="30" Height="30" Margin="0,0,8,0" Style="{StaticResource StatsPortrait}" i:CardArt.Portrait="{Binding HeroCardId}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeLabel}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{i:Loc Deck.Versions.MarkedDifferent}" Style="{StaticResource Caption}" FontSize="{StaticResource FontSizeSmall}" Foreground="{StaticResource Muted}"
+                                                       Visibility="{Binding Dismissed, Converter={StaticResource Vis}}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Shared}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" VerticalAlignment="Center"
+                                                   Margin="8,0,0,0" ToolTip="{i:Loc Deck.Versions.SharedTip}" />
+                                        <TextBlock Grid.Column="3" Text="&#xF012C;" Style="{StaticResource Icon}" FontSize="{StaticResource FontSizeTitle}" Foreground="{StaticResource Accent}"
+                                                   HorizontalAlignment="Right" Visibility="{Binding Selected, Converter={StaticResource Vis}}" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock Text="{Binding CandidatesEmpty}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="2,8,2,2"
+                           Visibility="{Binding CandidatesEmpty, Converter={StaticResource Vis}}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                    <Button Style="{StaticResource GhostButton}" Content="{i:Loc Deck.Versions.Cancel}" AutomationProperties.Name="{i:Loc Deck.Versions.CancelAdd}" Command="{Binding TogglePicker}" Padding="12,4" />
+                    <Button Content="{i:Loc Deck.Versions.AddChosen}" Command="{Binding AddChosen}" Padding="12,4" Margin="8,0,0,0"
+                            IsEnabled="{Binding CanAddChosen}" ToolTipService.ShowOnDisabled="True">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                                <Style.Triggers>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="ToolTip" Value="{i:Loc Deck.Versions.PickFirst}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

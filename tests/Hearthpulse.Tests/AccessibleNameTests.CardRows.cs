@@ -17,7 +17,7 @@ public sealed partial class AccessibleNameTests
         var rows = CardRows(folder);
 
         // The deck list, the version differences, the "Your mulligan" and "Card results" tables.
-        Assert.Equal(["DeckDetailsView:4"], rows.GroupBy(r => r.File).Select(g => $"{g.Key}:{g.Count()}"));
+        Assert.Equal(["DeckDetailsView:2", "DeckResources:2"], rows.GroupBy(r => r.File).Select(g => $"{g.Key}:{g.Count()}"));
         foreach (var (file, row) in rows)
         {
             var where = $"{file}:{((System.Xml.IXmlLineInfo)row).LineNumber}";
@@ -32,10 +32,7 @@ public sealed partial class AccessibleNameTests
             Assert.Null(row.Attribute("FocusVisualStyle"));
             Assert.Null(row.Attribute("FocusAdorner"));
             // The hover preview of the deck page's rows stays on the row inside the button.
-            if (file == "DeckDetailsView")
-            {
-                Assert.Contains(row.Descendants(), e => Attribute(e, "CardPreview.CardId") == "{Binding CardId}");
-            }
+            Assert.Contains(row.Descendants(), e => Attribute(e, "CardPreview.CardId") == "{Binding CardId}");
         }
     }
 
@@ -48,7 +45,7 @@ public sealed partial class AccessibleNameTests
     {
         var root = Path.Combine(RepoFiles.Root, "src/Hearthpulse.App", "Main");
         string[] rowTemplates = ["{StaticResource DiffTile}", "{StaticResource DeckListTile}"];
-        var lists = new[] { Path.Combine(root, "Decks", "DeckDetailsView.xaml") }
+        var lists = new[] { Path.Combine(root, "Decks", "DeckDetailsView.xaml"), Path.Combine(root, "Decks", "DeckVersionsView.xaml") }
             .SelectMany(f => XDocument.Load(f, LoadOptions.SetLineInfo).Descendants().Where(e => e.Name.LocalName == "ItemsControl")
                 .Where(e => rowTemplates.Contains((string?)e.Attribute("ItemTemplate"))
                             // An inline template: the row's nearest list is this one.
@@ -66,7 +63,7 @@ public sealed partial class AccessibleNameTests
     [Fact]
     public void Both_apps_link_the_same_card_rows()
     {
-        // The row model each linked template is for: "DeckDetailsView DeckListRow", ...
+        // The row model each linked template is for: "DeckResources DeckListRow", ...
         static IEnumerable<string> Shape(string folder) => CardRows(folder)
             .Select(r => r.File + " " + System.Text.RegularExpressions.Regex.Match(Attribute(r.Row.Parent!, "DataType") ?? string.Empty, @"(\w+)\}?$").Groups[1].Value);
 

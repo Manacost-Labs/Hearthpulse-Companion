@@ -3,7 +3,7 @@ using Hearthpulse.UI.Main.Share;
 
 namespace Hearthpulse.UI.Main.Decks;
 
-/// <summary>"Deck image" on the list card (proposal C1): the share window of the deck's picture.</summary>
+/// <summary>"Deck image" on the stage (proposal C1): the share window of the deck's picture.</summary>
 public partial class DeckDetailsView
 {
     private void OnDeckImage(object? sender, RoutedEventArgs e)

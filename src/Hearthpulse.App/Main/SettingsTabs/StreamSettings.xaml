@@ -25,7 +25,7 @@
 
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Stream.Mode.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Stream.Mode.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Stream.Mode.Note}" Style="{StaticResource CardNote}" />
                 <CheckBox x:Name="StreamerModeSetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Mode.Switch}" IsChecked="{Binding StreamerMode}" Margin="0,0,0,12"
                           ToolTip="{i:Loc Stream.Mode.SwitchTip}" />
@@ -61,7 +61,7 @@
         <st:TwitchSettingsCard Visibility="{Binding ShowTwitchCard, Converter={StaticResource Vis}}" />
         <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-                <c:Ornament Text="{i:Loc Stream.Windows.Title}" Size="13" />
+                <c:Ornament Text="{i:Loc Stream.Windows.Title}" Size="15" />
                 <TextBlock Text="{i:Loc Stream.Windows.Note}" Style="{StaticResource CardNote}" />
                 <TextBlock Text="{i:Loc Stream.Windows.Group}" Style="{StaticResource SettingGroup}" />
                 <CheckBox x:Name="StreamDeckSetting" Style="{StaticResource Switch}" Content="{i:Loc Stream.Window.Deck}" IsChecked="{Binding StreamDeckWindow}" Margin="0,0,0,4"
@@ -78,13 +78,13 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{i:Loc Stream.Background}" Style="{StaticResource SettingLabel}" />
-                    <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
+                    <Border Grid.Column="1" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="StreamBackgroundThemeOption" Style="{StaticResource Segment}" Content="{i:Loc Stream.Background.Theme}" GroupName="StreamBackground"
+                            <RadioButton x:Name="StreamBackgroundThemeOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Stream.Background.Theme}" GroupName="StreamBackground"
                                          IsChecked="{Binding StreamBackgroundTheme}" ToolTip="{i:Loc Stream.Background.ThemeTip}" />
-                            <RadioButton x:Name="StreamBackgroundGreenOption" Style="{StaticResource Segment}" Content="{i:Loc Stream.Background.Green}" GroupName="StreamBackground"
+                            <RadioButton x:Name="StreamBackgroundGreenOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Stream.Background.Green}" GroupName="StreamBackground"
                                          IsChecked="{Binding StreamBackgroundGreen}" ToolTip="{i:Loc Stream.Background.GreenTip}" />
-                            <RadioButton x:Name="StreamBackgroundMagentaOption" Style="{StaticResource Segment}" Content="{i:Loc Stream.Background.Magenta}" GroupName="StreamBackground"
+                            <RadioButton x:Name="StreamBackgroundMagentaOption" Style="{StaticResource QuietSegment}" Content="{i:Loc Stream.Background.Magenta}" GroupName="StreamBackground"
                                          IsChecked="{Binding StreamBackgroundMagenta}" ToolTip="{i:Loc Stream.Background.MagentaTip}" />
                         </StackPanel>
                     </Border>

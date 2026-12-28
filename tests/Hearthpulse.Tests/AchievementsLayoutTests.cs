@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -84,11 +85,11 @@ public sealed class AchievementsLayoutTests
             var bar = view.GetVisualDescendants().OfType<ProgressBar>().First(b => b.Classes.Contains("fill") && !b.Classes.Contains("calmBar") && b.IsEffectivelyVisible);
             Assert.Equal(((ISolidColorBrush)bar.FindResource("Accent")!).Color, ((ISolidColorBrush)bar.Foreground!).Color);
 
-            // Compact: the points move under the headline, a tracked row's bar and gain under its text.
+            // Compact: the categories in one column, a tracked row's bar and gain under its text.
             var compact = width < 900;
             Assert.Equal(5, page.SummaryCategories.ItemCount);
-            var summaryPoints = page.SummaryCard.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Classes.Contains("summaryPoints"));
-            Assert.Equal((compact ? 1 : 0, compact ? 1 : 2), (Grid.GetRow(summaryPoints), Grid.GetColumn(summaryPoints)));
+            Assert.Equal(model.AchievementSummary.Points, page.SummaryCard.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("summaryPoints")).Text);
+            Assert.Equal(compact ? 1 : 2, page.SummaryCategories.GetVisualDescendants().OfType<UniformGrid>().Single(g => g.Classes.Contains("catColumns")).Columns);
             var right = tracked.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Classes.Contains("trackedRight"));
             Assert.Equal((compact ? 1 : 0, compact ? 2 : 4), (Grid.GetRow(right), Grid.GetColumn(right)));
             var name = tracked.GetVisualDescendants().OfType<TextBlock>().First(t => t.Classes.Contains("chainName"));

@@ -19,7 +19,7 @@ public sealed class SettingsGroupsTests
     {
         var settings = new AppSettings
         {
-            Theme = "Void", ThemeAccent = "Rose", CornerStyle = ThemeLook.Rounded, InterfaceScale = 1.2, BackgroundIntensity = 0.5,
+            Theme = "Void", ThemeAccent = "Rose", CornerStyle = ThemeLook.Rounded, InterfaceScale = 1.2,
             OverlayScale = 1.4, ShowCounters = false, HistoryImported = true, PoolSecret = "key",
         };
 
@@ -28,7 +28,6 @@ public sealed class SettingsGroupsTests
         Assert.Equal("", settings.ThemeAccent);
         Assert.Equal(ThemeLook.Sharp, settings.CornerStyle);
         Assert.Equal(1.0, settings.InterfaceScale);
-        Assert.Equal(1.0, settings.BackgroundIntensity);
         Assert.Equal(1.4, settings.OverlayScale);
         Assert.False(settings.ShowCounters);
         Assert.False(SettingsGroups.Reset(settings, "Nope"));

@@ -1,7 +1,3 @@
-using System.Globalization;
-using Hearthpulse.Core.Memory;
-using Microsoft.Data.Sqlite;
-
 namespace Hearthpulse.Core.Data;
 
 public sealed record HeroAggregate(string HeroCardId, int Games, double AveragePlace, double Top4Rate, double WinRate, int? NetRating);

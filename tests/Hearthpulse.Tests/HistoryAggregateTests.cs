@@ -1,4 +1,5 @@
 using Hearthpulse.Core.Data;
+using Microsoft.Data.Sqlite;
 
 namespace Hearthpulse.Tests;
 
@@ -82,7 +83,46 @@ public sealed class HistoryAggregateTests : IDisposable
             }
 
             Assert.Equal(distribution, store.PlacementDistribution(mode));
+            Assert.Equal(distribution.Any(n => n > 0), store.HasPlacement(mode));
         }
+    }
+
+    [Fact]
+    public void Ratings_use_the_latest_rated_games_of_one_mode_without_sorting_the_whole_history()
+    {
+        var store = TestHistory.At(_db);
+        var start = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+        void Add(int day, int? rating, string mode = "Battlegrounds") =>
+            Assert.True(store.Add(new GameRecord
+            {
+                Key = $"game-{day}", Mode = mode, StartedAt = start.AddDays(day), EndedAt = start.AddDays(day).AddMinutes(8),
+                RatingAfter = rating, Placement = day == 1 ? 1 : 0,
+            }));
+
+        Add(3, 6200);
+        Add(1, 6000);
+        Add(2, 6100);
+        Add(4, null);
+        Add(5, 8000, "Duos");
+        Assert.Equal([6100, 6200], store.RatingHistory(limit: 2).Select(p => p.Rating));
+        Assert.True(store.HasPlacement("Battlegrounds"));
+        Assert.False(store.HasPlacement("Duos"));
+
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = _db, Pooling = false }.ToString());
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "EXPLAIN QUERY PLAN " + HistoryStore.RatingHistorySql;
+        command.Parameters.AddWithValue("$mode", "Battlegrounds");
+        command.Parameters.AddWithValue("$limit", 200);
+        using var reader = command.ExecuteReader();
+        var plan = new List<string>();
+        while (reader.Read())
+        {
+            plan.Add(reader.GetString(3));
+        }
+
+        Assert.Contains(plan, step => step.Contains("ix_games_rating", StringComparison.Ordinal));
+        Assert.DoesNotContain(plan, step => step.Contains("TEMP B-TREE", StringComparison.Ordinal));
     }
 
     [Fact]

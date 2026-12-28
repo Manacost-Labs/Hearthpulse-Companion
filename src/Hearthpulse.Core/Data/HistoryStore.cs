@@ -112,6 +112,7 @@ public sealed partial class HistoryStore
             );
             CREATE INDEX IF NOT EXISTS ix_games_started ON games(started_at);
             CREATE INDEX IF NOT EXISTS ix_games_mode ON games(mode);
+            CREATE INDEX IF NOT EXISTS ix_games_rating ON games(mode, started_at DESC) WHERE rating_after IS NOT NULL;
             """);
         AddMissingColumns(connection);
         CreateFamilyTables(connection, transaction);
@@ -178,17 +179,18 @@ public sealed partial class HistoryStore
 
     /// <summary>
     /// The same games read again with their card columns (mulligan, cards drawn and played, opponent cards and
-    /// archetype), in the order given; for the deck page, which needs them for one deck's games only.
+    /// archetype), in the order given. Rows excluded by the optional filter are returned unchanged.
     /// </summary>
-    public IReadOnlyList<GameRecord> WithCards(IReadOnlyList<GameRecord> games)
+    public IReadOnlyList<GameRecord> WithCards(IReadOnlyList<GameRecord> games, Func<GameRecord, bool>? include = null)
     {
-        if (games.Count == 0)
+        var selected = include is null ? games : games.Where(include).ToList();
+        if (selected.Count == 0)
         {
             return games;
         }
 
         var full = Query("SELECT * FROM games WHERE game_key IN (SELECT value FROM json_each($keys));",
-                p => p.AddWithValue("$keys", System.Text.Json.JsonSerializer.Serialize(games.Select(g => g.Key))))
+                p => p.AddWithValue("$keys", System.Text.Json.JsonSerializer.Serialize(selected.Select(g => g.Key))))
             .ToDictionary(g => g.Key, StringComparer.Ordinal);
         return games.Select(g => full.GetValueOrDefault(g.Key) ?? g).ToList();
     }
@@ -222,13 +224,20 @@ public sealed partial class HistoryStore
     public event Action? Changed;
 
     /// <summary>Recorded games with an outcome (the dashboard's ALL TIME tile); abandoned games are not counted.</summary>
-    public int GameCount()
+    public int GameCount() => ScalarInt("SELECT COUNT(*) FROM games WHERE result <> 'Abandoned';");
+
+    public bool HasPlacement(string mode) =>
+        ScalarInt("SELECT EXISTS(SELECT 1 FROM games WHERE mode = $mode AND placement BETWEEN 1 AND 8);",
+            p => p.AddWithValue("$mode", mode)) != 0;
+
+    private int ScalarInt(string sql, Action<SqliteParameterCollection>? bind = null)
     {
         lock (_gate)
         {
             using var connection = Open();
             using var command = connection.CreateCommand();
-            command.CommandText = "SELECT COUNT(*) FROM games WHERE result <> 'Abandoned';";
+            command.CommandText = sql;
+            bind?.Invoke(command.Parameters);
             return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
         }
     }

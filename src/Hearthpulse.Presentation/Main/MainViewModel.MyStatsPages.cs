@@ -40,16 +40,19 @@ public sealed partial class MainViewModel
         var boards = new Dictionary<GameRecord, IReadOnlyList<BgBoardMinion>>(ReferenceEqualityComparer.Instance);
         foreach (var game in games)
         {
-            boards[game] = BattlegroundsStats.FinalBoard(game);
+            if (BattlegroundsStats.FinalBoard(game) is { Count: > 0 } board)
+            {
+                boards[game] = board;
+            }
         }
 
-        var strongest = BattlegroundsStats.StrongestBoard(games.Select(g => (g, boards[g])));
+        var strongest = BattlegroundsStats.StrongestBoard(boards.Select(pair => (pair.Key, pair.Value)));
         var stage = strongest is null ? null : Home.HomeGames.StageOf(strongest, cards, today: null, Loc.T("Stats.Bg.Strongest"));
         // Why the stage is empty: no games yet, none in the period, or none that kept its board.
         var (emptyTitle, emptyText) = games.Count > 0 ? ("Stats.Bg.NoBoards", "Stats.Bg.NoBoardsText")
             : played.Count > 0 ? ("Stats.Bg.NoneInPeriod", "Stats.Bg.NoneInPeriodText")
             : ("Stats.Bg.NoneYet", "Stats.Bg.NoneYetText");
-        var timeline = BattlegroundsStats.RatingTimeline(games);
+        var timeline = summary.Timeline;
         var overview = BgOverview.Of(summary, games, timeline.Count > 0 ? timeline[^1].Rating : null, duos, period);
         var total = Math.Max(1, summary.PlacementCounts.Sum());
         var shares = summary.PlacementCounts.Select(c => c / (double)total).ToList();
@@ -82,12 +85,13 @@ public sealed partial class MainViewModel
                 p.Delta is { } d ? Signed(d) : string.Empty,
                 p.Delta ?? 0,
                 When(p.Game.StartedAt),
-                boards[p.Game]
-                    .Select(m => new BoardMinionRow(m.CardId, cards.NameOf(m.CardId), m.Attack, m.Health, m.Golden)
+                boards.TryGetValue(p.Game, out var board)
+                    ? board.Select(m => new BoardMinionRow(m.CardId, cards.NameOf(m.CardId), m.Attack, m.Health, m.Golden)
                     {
                         Face = MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, m.Marks),
                     })
-                    .ToList()))
+                    .ToList()
+                    : []))
             .ToList();
 
         var heroes = BattlegroundsStats.Heroes(games, cards.BaseHeroId, duos,

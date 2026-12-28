@@ -6,6 +6,7 @@ using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Main.Home;
 #endif
 using Hearthpulse.Core;
+using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
@@ -38,6 +39,13 @@ public sealed partial class MainViewModel
     /// with no install folder the log check has nothing to read and reports nothing missing.
     /// </summary>
     public bool LogsReady { get => _logsReady; private set => Set(ref _logsReady, value); }
+
+    private HomeGames LoadHomeGames(IReadOnlyList<GameRecord> recent, CardDb cards)
+    {
+        // Only non-BG rows need the played cards omitted by the history list.
+        var shown = _history.WithCards(recent.Take(HomeGames.Shown).ToArray(), static g => !g.IsBattlegrounds);
+        return HomeGames.Of(recent, shown, cards, DateTime.Today);
+    }
 
     private HomeGames _homeGames = HomeGames.None;
 

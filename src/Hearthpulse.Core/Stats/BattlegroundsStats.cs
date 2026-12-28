@@ -37,8 +37,16 @@ public sealed record BgSimAccuracy(int Fights, int ResultHits, int DamageFights,
 
 /// <summary>Header numbers of the Battlegrounds page.</summary>
 /// <param name="PlacementCounts">Games per final place, index 0 = 1st (8 places solo, 4 teams in Duos).</param>
-/// <param name="NetRating">The rating after the last game less the one before the first, unread games between them included.</param>
-public sealed record BgSummary(int Games, int? HighestRating, double? AveragePlacement, TimeSpan TimePlayed, IReadOnlyList<int> PlacementCounts, int? NetRating);
+/// <param name="Timeline">The same rating points used by the chart and by the change over the period.</param>
+public sealed record BgSummary(int Games, int? HighestRating, double? AveragePlacement, TimeSpan TimePlayed, IReadOnlyList<int> PlacementCounts, IReadOnlyList<BgRatingPoint> Timeline)
+{
+    /// <summary>The line's end less its start, including games whose rating was not read.</summary>
+    public int? NetRating => Timeline switch
+    {
+        [] or [{ Game.RatingBefore: not > 0 }] => null,
+        [var first, ..] => Timeline[^1].Rating - (first.Game.RatingBefore is > 0 and var before ? before : first.Rating),
+    };
+}
 
 /// <summary>A game on the rating chart: the rating after it and its change, when known.</summary>
 public sealed record BgRatingPoint(GameRecord Game, int Rating, int? Delta);
@@ -78,34 +86,33 @@ public static class BattlegroundsStats
     public static BgSummary Summary(IReadOnlyList<GameRecord> games, bool duos)
     {
         var places = new int[duos ? 4 : 8];
+        var highest = 0;
+        var placed = 0;
+        long placeSum = 0;
         foreach (var game in games)
         {
-            if (game.Placement >= 1 && game.Placement <= places.Length)
+            highest = Math.Max(highest, Math.Max(game.RatingBefore.GetValueOrDefault(), game.RatingAfter.GetValueOrDefault()));
+            if (game.Placement <= 0)
+            {
+                continue;
+            }
+
+            placed++;
+            placeSum += game.Placement;
+            if (game.Placement <= places.Length)
             {
                 places[game.Placement - 1]++;
             }
         }
 
-        var ratings = games.SelectMany(g => new[] { g.RatingBefore, g.RatingAfter }).OfType<int>().Where(r => r > 0).ToList();
-        var placed = games.Where(g => g.Placement > 0).ToList();
         return new BgSummary(
             games.Count,
-            ratings.Count > 0 ? ratings.Max() : null,
-            placed.Count > 0 ? placed.Average(g => g.Placement) : null,
+            highest > 0 ? highest : null,
+            placed > 0 ? (double)placeSum / placed : null,
             StatsFilter.TimePlayed(games),
             places,
-            RatingChange(RatingTimeline(games)));
+            RatingTimeline(games));
     }
-
-    /// <summary>
-    /// How far the rating moved from the first of these games to the last: the line's end less its start. Not the sum of
-    /// the games' own changes, which leaves out every game whose rating was not read.
-    /// </summary>
-    private static int? RatingChange(IReadOnlyList<BgRatingPoint> timeline) => timeline switch
-    {
-        [] or [{ Game.RatingBefore: not > 0 }] => null,
-        [var first, ..] => timeline[^1].Rating - (first.Game.RatingBefore is > 0 and var before ? before : first.Rating),
-    };
 
     /// <summary>
     /// Rating after each game, oldest first. A game whose rating after was not read takes the next game's rating

@@ -1,20 +1,5 @@
-#if HEARTHPULSE_WPF
-using Hearthpulse.App.Infrastructure;
-using Hearthpulse.App.Overlay;
-#else
-using Hearthpulse.UI.Infrastructure;
-using Hearthpulse.UI.Overlay;
-#endif
-using System.Globalization;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Localization;
-using Hearthpulse.Core.Battlegrounds;
-using Hearthpulse.Core.Cards;
-using Hearthpulse.Core.Data;
-using Hearthpulse.Core.Hosting;
-using Hearthpulse.Core.Memory;
-using Hearthpulse.Core.Tracking;
-using Hearthpulse.Core.Updates;
 
 #if HEARTHPULSE_WPF
 namespace Hearthpulse.App.Main;
@@ -61,8 +46,6 @@ public sealed record GameRow(
     /// <summary>The row to a screen reader and an agent: "Shudderwock, Win, today 21:40, Ranked · Big Shaman, +25".</summary>
     public string AccessibleName => RowText.Join(Hero, Result, When, Subtitle, Opponent, Rating);
 }
-
-public sealed record HeroRow(string CardId, string Name, int Games, string AveragePlace, double AverageValue, string Top4, string Wins, string Net, int NetValue, string Tier) : IImmutableView;
 
 /// <summary>Caption rules the deck rows and the replay library's cards share.</summary>
 internal static class RowText

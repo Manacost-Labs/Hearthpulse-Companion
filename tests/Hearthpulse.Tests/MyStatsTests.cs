@@ -110,6 +110,26 @@ public sealed class MyStatsTests
     }
 
     [Fact]
+    public void Summary_uses_the_chart_order_and_keeps_unrated_games_out_of_the_peak()
+    {
+        var latest = Bg(1, 6040, 5980, at: Now);
+        var first = Bg(0, 6100, null, at: Now.AddHours(-2));
+        var summary = BattlegroundsStats.Summary([latest, first], duos: false);
+
+        Assert.Equal(6100, summary.HighestRating);
+        Assert.Equal(1.0, summary.AveragePlacement);
+        Assert.Equal([6040, 5980], summary.Timeline.Select(p => p.Rating));
+        Assert.Equal(-120, summary.NetRating);
+
+        var unrated = BattlegroundsStats.Summary([Bg(2, 0, null), Bg(5, -1, 0)], duos: true);
+        Assert.Null(unrated.HighestRating);
+        Assert.Null(unrated.NetRating);
+        Assert.Empty(unrated.Timeline);
+        Assert.Equal(3.5, unrated.AveragePlacement);
+        Assert.Equal([0, 1, 0, 0], unrated.PlacementCounts);
+    }
+
+    [Fact]
     public void Summary_of_no_games_has_no_averages()
     {
         var summary = BattlegroundsStats.Summary([], duos: false);

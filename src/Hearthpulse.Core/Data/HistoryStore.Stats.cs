@@ -1,5 +1,4 @@
 using System.Globalization;
-using Hearthpulse.Core.Memory;
 using Microsoft.Data.Sqlite;
 
 namespace Hearthpulse.Core.Data;
@@ -89,8 +88,10 @@ public sealed partial class HistoryStore
             },
             r => new MatchupAggregate(r.GetString(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3)));
 
+    internal const string RatingHistorySql = $"{StatsSelect} WHERE mode = $mode AND rating_after IS NOT NULL ORDER BY started_at DESC LIMIT $limit;";
+
     public IReadOnlyList<RatingPoint> RatingHistory(string mode = "Battlegrounds", int limit = 300) =>
-        Query($"{StatsSelect} WHERE mode = $mode AND rating_after IS NOT NULL ORDER BY started_at DESC LIMIT $limit;", p =>
+        Query(RatingHistorySql, p =>
             {
                 p.AddWithValue("$mode", mode);
                 p.AddWithValue("$limit", limit);

@@ -128,7 +128,6 @@ public sealed partial class MainViewModel : Observable
     private IReadOnlyList<StatTile> _overviewOtherTiles = Array.Empty<StatTile>();
     private IReadOnlyList<RatingPoint> _ratingPoints = Array.Empty<RatingPoint>();
     private bool _hasBgGames;
-    private IReadOnlyList<HeroRow> _myHeroes = Array.Empty<HeroRow>();
     private string _bgMode = "Battlegrounds";
     private string _historyFilter = "All";
     private int _historyCount;
@@ -179,7 +178,6 @@ public sealed partial class MainViewModel : Observable
     /// <summary>Home shows the Battlegrounds rating and placement cards only once the mode has games to draw.</summary>
     public bool HasBgGames { get => _hasBgGames; private set => Set(ref _hasBgGames, value); }
 
-    public IReadOnlyList<HeroRow> MyHeroes { get => _myHeroes; private set => Set(ref _myHeroes, value); }
     public string BgMode { get => _bgMode; private set => Set(ref _bgMode, value); }
     public string HistoryFilter { get => _historyFilter; private set => Set(ref _historyFilter, value); }
     public int HistoryCount { get => _historyCount; private set => Set(ref _historyCount, value); }
@@ -306,25 +304,16 @@ public sealed partial class MainViewModel : Observable
         var data = await Background.RunAsync(() =>
         {
             var recent = _history.Recent(400);
-            var bgGames = recent.Where(g => g.Mode == mode && g.Placement > 0).ToList();
             var homeMode = recent.FirstOrDefault(g => g.IsBattlegrounds)?.Mode ?? "Battlegrounds";
             var rating = _history.RatingHistory(mode, HomeBand.RatingGames);
-            // The played cards of Home's few games, which the list columns leave out; a Battlegrounds game shows its board.
-            var home = recent.Take(HomeGames.Shown).ToList();
-            var played = _history.WithCards(home.Where(g => !g.IsBattlegrounds).ToList()).ToDictionary(g => g.Key, StringComparer.Ordinal);
-            home = home.Select(g => played.GetValueOrDefault(g.Key, g)).ToList();
             return (
                 Recent: recent,
-                Home: HomeGames.Of(recent, home, cards, DateTime.Today),
+                Home: LoadHomeGames(recent, cards),
                 // Every recorded game, not only the 400 read for the lists
                 Total: _history.GameCount(),
                 Rating: rating,
                 HomeRating: (homeMode, homeMode == mode ? rating : _history.RatingHistory(homeMode, HomeBand.RatingGames)),
-                Distribution: _history.PlacementDistribution(mode),
-                Heroes: _history.HeroStats(cards.BaseHeroId, mode),
-                // The heroes tab shows the solo list when the service has no Duos one: its "You" column needs solo games.
-                SoloHeroes: mode == "Battlegrounds" ? null : _history.HeroStats(cards.BaseHeroId),
-                Session: bgGames);
+                HasBgGames: rating.Count >= 2 || _history.HasPlacement(mode));
         }).ConfigureAwait(true);
 
         // A newer refresh (another mode, a new game) started while this one read the history: its result wins.
@@ -346,23 +335,8 @@ public sealed partial class MainViewModel : Observable
         _homeRating = data.HomeRating;
         RestoreRatingFromHistory(mode, data.Rating);
 
-        HasBgGames = data.Distribution.Sum() > 0 || data.Rating.Count >= 2;
+        HasBgGames = data.HasBgGames;
 
-        MyHeroes = data.Heroes.Select(h => new HeroRow(
-                h.HeroCardId,
-                cards.NameOf(h.HeroCardId),
-                h.Games,
-                h.AveragePlace.ToString("0.00", CultureInfo.CurrentCulture),
-                h.AveragePlace,
-                h.Top4Rate.ToString("P0", CultureInfo.CurrentCulture),
-                h.WinRate.ToString("P0", CultureInfo.CurrentCulture),
-                h.NetRating is { } n ? (n >= 0 ? $"+{n}" : $"−{-n}") : "—",
-                h.NetRating ?? 0,
-                BattlegroundsAdvisor.TierOf(h.AveragePlace)))
-            .ToList();
-
-        // Graphite (the mockup's KPI strip): games, win rate, Battlegrounds place and rating, always the same four once a
-        // game is recorded; a figure with nothing behind it is a muted "—" with a short hint, not a large 0.
         _overviewOtherTiles = HomeTiles(data.Recent, data.Total, DateTime.Today);
         OverviewTiles = [.. _overviewOtherTiles, RatingTile()];
         ShowHomeBand();

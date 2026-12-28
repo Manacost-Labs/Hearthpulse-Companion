@@ -88,6 +88,9 @@ public sealed class HistoryReaderTests
                 Mulligan = null, CardsDrawn = null, CardsPlayed = null, OpponentCards = null, OpponentArchetype = null,
             }), recent);
             Assert.Equal(expected.Reverse(), history.WithCards(recent));
+            var selected = history.WithCards(recent, g => g.WentFirst == true);
+            Assert.Equal(recent.Select(g => g.WentFirst == true ? expected.Single(e => e.Key == g.Key) : g), selected);
+            Assert.Same(recent, history.WithCards(recent, _ => false));
             Assert.Equal(expected.Select(g => g with { CardsDrawn = null, CardsPlayed = null }), history.PageForUpload(0, 20));
         }
         finally

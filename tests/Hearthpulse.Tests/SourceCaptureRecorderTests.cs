@@ -13,6 +13,30 @@ namespace Hearthpulse.Tests;
 public sealed class SourceCaptureRecorderTests
 {
     [Fact]
+    public void Classifying_indented_power_lines_does_not_copy_the_body()
+    {
+        var (recorder, _, frames) = Start();
+        const string Tag = "D 12:30:01.0000000 GameState.DebugPrintPower() -     tag=HEALTH value=30 ";
+        const string Change = "D 12:30:01.0000000 GameState.DebugPrintPower() - TAG_CHANGE Entity=GameEntity tag=TURN value=6 ";
+        recorder.ObservePowerLine(Tag);
+        recorder.ObservePowerLine(Change);
+        var count = frames.Count;
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 256; i++)
+        {
+            recorder.ObservePowerLine(Tag);
+            recorder.ObservePowerLine(Change);
+        }
+
+        var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(0, bytes);
+        Assert.Equal(count, frames.Count);
+        recorder.ObservePowerLine("D 12:30:01.0000000 GameState.DebugPrintPower() - TAG_CHANGE Entity=GameEntity");
+        Assert.Equal(count + 1, frames.Count);
+        Assert.Equal("unsupported", Data(frames[^1]).GetProperty("reason").GetString());
+    }
+
+    [Fact]
     public void Session_registers_once_suppresses_catchup_and_seals_the_live_capture_on_stop()
     {
         using var memory = new HearthstoneMemory();

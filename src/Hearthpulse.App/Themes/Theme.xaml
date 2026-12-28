@@ -397,11 +397,17 @@
         <GradientStop Color="{StaticResource AccentColor}" Offset="1" />
     </LinearGradientBrush>
 
-    <!-- palette:end. Every colour and motif of the theme is above this line: ThemeEngine.Compiled recolours and parses
-         only these lines for a theme and takes the rest compiled, so a colour below it (a literal, a motif) would not
-         follow the theme (ThemeEngineTests). -->
+    <!-- Shape and density are part of the selected look, like the motion tokens above. -->
+    <CornerRadius x:Key="RadiusSmall">2</CornerRadius>
+    <CornerRadius x:Key="RadiusMedium">0</CornerRadius>
+    <CornerRadius x:Key="RadiusLarge">0</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+    <Thickness x:Key="CardPadding">16</Thickness>
 
-    <!-- ===== Scale (D1, hearthpulse-design): type ramp, corner radii, padding of plates. Spacing literals stay on
+    <!-- palette:end. ThemeEngine parses only the tokens above. Compiled styles below refer to these resources
+         for every colour, motif, motion duration and configurable shape (ThemeCompiledTests). -->
+
+    <!-- ===== Scale (D1, hearthpulse-design): type ramp and spacing. Spacing literals stay on
          0/1/2/4/8/12/16/24/32 (and multiples of 4 from 40); DesignTokenTests counts the rest. ===== -->
     <sys:Double x:Key="FontSizeMicro">10</sys:Double>
     <sys:Double x:Key="FontSizeSmall">11</sys:Double>
@@ -416,11 +422,6 @@
     <sys:Double x:Key="FontSizeDisplay">32</sys:Double>
     <!-- The one number of the Recap page's hero card (design TASK-2026-11-19): a step over Display -->
     <sys:Double x:Key="FontSizeHero">64</sys:Double>
-    <CornerRadius x:Key="RadiusSmall">2</CornerRadius>
-    <CornerRadius x:Key="RadiusMedium">0</CornerRadius>
-    <CornerRadius x:Key="RadiusLarge">0</CornerRadius>
-    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
-    <Thickness x:Key="CardPadding">16</Thickness>
     <!-- Even spacing on the same scale, for a Margin/Padding that is the same on all four sides
          (Padding="{StaticResource Space8}"); mixed sides stay literals on the scale. -->
     <Thickness x:Key="Space4">4</Thickness>

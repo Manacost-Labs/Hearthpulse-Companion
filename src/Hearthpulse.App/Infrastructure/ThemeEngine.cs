@@ -11,7 +11,7 @@ namespace Hearthpulse.App.Infrastructure;
 /// <summary>
 /// Builds the app's resource dictionary for a colour theme. The source of Themes/Theme.xaml ships inside the app;
 /// every colour in it is recoloured through <see cref="ThemePalette.Map"/>, the backdrop takes the theme's motif and
-/// the result replaces the theme. With the default look and motion on, only the palette is parsed again and the rest
+/// the result replaces the theme. Only the palette and appearance tokens are parsed again. The rest
 /// comes compiled (<see cref="Compiled"/>). Windows resolve their brushes when they are created, so the host recreates
 /// them after a change.
 /// </summary>
@@ -31,10 +31,6 @@ public static partial class ThemeEngine
     [GeneratedRegex("clr-namespace:([\\w.]+)\"")]
     private static partial Regex LocalNamespace();
 
-    /// <summary>Animation timings in the theme's control templates (hover fades, switch slide, press shrink).</summary>
-    [GeneratedRegex("(Duration|BeginTime)=\"0:0:[0-9.]+\"")]
-    private static partial Regex Timing();
-
     /// <summary>The motion tokens at the top of Theme.xaml (<c>&lt;Duration x:Key="MotionFast"&gt;</c>), see <see cref="Motion"/>.</summary>
     [GeneratedRegex("(<Duration x:Key=\"Motion[A-Za-z]+\">)0:0:[0-9.]+(</Duration>)")]
     private static partial Regex MotionToken();
@@ -51,19 +47,7 @@ public static partial class ThemeEngine
 
     public static void Apply(Application app, ThemeSpec theme, ThemeLook look)
     {
-        // With motion off (Windows' animation setting or the app's reduce-motion setting), the theme is rebuilt with every control animation made instant.
-        // An isolated run builds the theme from its source too: its text font is the one every Windows has (TextFont).
-        ResourceDictionary dictionary;
-        if (look.IsDefault && Motion.On && !Isolation.On)
-        {
-            dictionary = Compiled(theme);
-        }
-        else
-        {
-            dictionary = Build(theme, look);
-            Freeze(dictionary);
-        }
-
+        var dictionary = Compiled(theme, look);
         var merged = app.Resources.MergedDictionaries;
         merged.Clear();
         merged.Add(dictionary);
@@ -76,27 +60,29 @@ public static partial class ThemeEngine
     /// </summary>
     public static event EventHandler? Applied;
 
+    /// <summary>First launch only, if the selected palette failed before a window could be built.</summary>
+    internal static void UseBuiltIn(Application app) => app.Resources.MergedDictionaries.Add(new FrozenOnUse { Source = BuiltIn });
+
     public static ResourceDictionary Build(ThemeSpec theme) => Build(theme, ThemeLook.Default);
 
     public static ResourceDictionary Build(ThemeSpec theme, ThemeLook look) => (ResourceDictionary)XamlReader.Parse(Source(theme, look));
 
     /// <summary>
-    /// The theme from the compiled Theme.xaml, as <see cref="Build"/> makes it for the default look with motion on, without
+    /// The theme from the compiled Theme.xaml, as <see cref="Build(ThemeSpec, ThemeLook)"/> makes it, without
     /// parsing the whole file again: only the palette (the lines above <see cref="PaletteEnd"/>, every colour of the
     /// theme) is recoloured and parsed, with the theme's motif alone among the motifs, and takes the place of the
     /// compiled one, so the styles below it find the new colours when they are made. Values are made and frozen on
     /// first use.
     /// </summary>
-    internal static ResourceDictionary Compiled(ThemeSpec theme)
+    internal static ResourceDictionary Compiled(ThemeSpec theme, ThemeLook? look = null)
     {
-        // The built-in dictionary as it is only with motion on: with motion off the palette is parsed like any other
-        // preset's, so its motion tokens are instant here too (Apply itself builds from text then).
-        if (ThemePalette.IsDefault(theme) && Motion.On)
+        look ??= ThemeLook.Default;
+        if (ThemePalette.IsDefault(theme) && Motion.On && look.IsDefault)
         {
             return new FrozenOnUse { Source = BuiltIn };
         }
 
-        var parsed = (ResourceDictionary)XamlReader.Parse(PaletteSource(theme));
+        var parsed = (ResourceDictionary)XamlReader.Parse(PaletteSource(theme, look));
         var palette = new Dictionary<object, object>(parsed.Count);
         foreach (var key in parsed.Keys)
         {
@@ -119,7 +105,7 @@ public static partial class ThemeEngine
     internal static string BuiltInSource => _source ??= Load();
 
     /// <summary>The palette of the theme's XAML (<see cref="Compiled"/>): recoloured as <see cref="Source(ThemeSpec, ThemeLook)"/> does, the other presets' motifs left out.</summary>
-    internal static string PaletteSource(ThemeSpec theme)
+    private static string PaletteSource(ThemeSpec theme, ThemeLook look)
     {
         var source = BuiltInSource;
         var end = source.LastIndexOf('\n', source.IndexOf(PaletteEnd, StringComparison.Ordinal));
@@ -129,7 +115,7 @@ public static partial class ThemeEngine
             .Where(l => !l.Contains("<Geometry x:Key=\"Motif", StringComparison.Ordinal)
                         || l.Contains(motif, StringComparison.Ordinal) || l.Contains(motifAlt, StringComparison.Ordinal))
             .Append("</ResourceDictionary>");
-        return Transform(lines.ToArray(), theme, ThemeLook.Default);
+        return Transform(lines.ToArray(), theme, look);
     }
 
     public static string Source(ThemeSpec theme) => Source(theme, ThemeLook.Default);
@@ -147,8 +133,7 @@ public static partial class ThemeEngine
             }
         }
 
-        var xaml = LocalNamespace().Replace(string.Join('\n', lines), "clr-namespace:$1;assembly=Hearthpulse\"")
-            .Replace(TextFont.Families, TextFont.Name, StringComparison.Ordinal);
+        var xaml = string.Join('\n', lines);
         xaml = MotifUse().Replace(xaml, m => "{StaticResource Motif" + theme.Motif + m.Groups[1].Value + "}");
         if (!look.IsDefault)
         {
@@ -159,7 +144,6 @@ public static partial class ThemeEngine
 
         if (!Motion.On)
         {
-            xaml = Timing().Replace(xaml, "$1=\"0:0:0\"");
             xaml = MotionToken().Replace(xaml, "${1}0:0:0$2");
         }
 

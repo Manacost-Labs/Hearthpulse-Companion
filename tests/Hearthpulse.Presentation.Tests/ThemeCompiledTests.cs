@@ -10,7 +10,7 @@ using Hearthpulse.Core;
 namespace Hearthpulse.Presentation.Tests;
 
 /// <summary>
-/// The theme the app applies with the default look (ThemeEngine.Compiled: the compiled Theme.xaml, only its palette
+/// The theme the app applies (ThemeEngine.Compiled: the compiled Theme.xaml, only its palette
 /// recoloured and parsed again) holds the same colours, in its resources and in every style's setters and triggers, as
 /// the theme parsed whole from the recoloured text (ThemeEngine.Build), for every preset; it draws the preset's motif
 /// and hands out every brush, geometry and drawing frozen. Motion is a global switch here (Motion.Reduced), so the class
@@ -43,6 +43,7 @@ public sealed partial class ThemeCompiledTests
     [Theory]
     [InlineData("Tavern")]
     [InlineData("Frost")]
+    [InlineData("Graphite")]
     public void With_motion_off_the_compiled_theme_has_the_values_of_the_theme_parsed_from_text(string name)
     {
         var theme = ThemePalette.Resolve(name, 330, 300, 0.9);
@@ -60,6 +61,29 @@ public sealed partial class ThemeCompiledTests
         {
             Motion.Reduced = reduced;
         }
+    }
+
+    [Theory]
+    [InlineData("Graphite", false, true)]
+    [InlineData("Frost", true, true)]
+    [InlineData("Tavern", false, false)]
+    public void Compiled_controls_use_the_selected_radii_and_padding(string name, bool sharp, bool dense)
+    {
+        var theme = ThemePalette.Resolve(name, 330, 300, 0.9);
+        var look = new ThemeLook(sharp, dense);
+        WpfThread.Run(() =>
+        {
+            var parsed = ThemeEngine.Build(theme, look);
+            var compiled = ThemeEngine.Compiled(theme, look);
+            foreach (var key in ThemeLook.Tokens)
+            {
+                Assert.Equal(parsed[key], compiled[key]);
+            }
+
+            var different = Differences(parsed, compiled);
+            Assert.True(different.Count == 0, string.Join('\n', different.Take(2)));
+            Assert.Empty(Templated(parsed, compiled).Different);
+        });
     }
 
     /// <summary>
@@ -247,6 +271,18 @@ public sealed partial class ThemeCompiledTests
         var styles = source[end..];
         Assert.DoesNotMatch(HexColor(), styles);
         Assert.DoesNotContain("Motif", styles, StringComparison.Ordinal);
+        Assert.DoesNotContain(TextFont.Families, source, StringComparison.Ordinal);
+        Assert.DoesNotContain("BeginTime=", styles, StringComparison.Ordinal);
+        foreach (var duration in styles.Split("Duration=\"", StringSplitOptions.None).Skip(1))
+        {
+            Assert.StartsWith("{StaticResource Motion", duration, StringComparison.Ordinal);
+        }
+
+        foreach (var token in ThemeLook.Tokens)
+        {
+            Assert.Contains($"x:Key=\"{token}\"", source[..end], StringComparison.Ordinal);
+        }
+
         Assert.Contains("x:Key=\"Accent2\"", source[..end], StringComparison.Ordinal);
     }
 

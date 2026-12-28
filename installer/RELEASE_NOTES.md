@@ -1,25 +1,16 @@
-## Hearthpulse 0.16.2
+## Hearthpulse 0.16.3
 
-### Что нового
-- При первом запуске можно сразу выбрать язык и настроить панели оверлея. В настройках и истории стало больше места для содержимого.
-- В разделе «Настройки → О приложении» можно включить уведомления о Beta или Nightly. Тестовые сборки устанавливаются вручную. По умолчанию остаётся стабильный канал.
-- Быстрее обновляются история и статистика «Полей сражений», особенно при переключении между соло и «Дуэтами». При выборе сильнейшего стола приложение выделяет меньше памяти. Состав стола на графике загружается при наведении.
-- На macOS оверлей надёжнее находит окно Hearthstone. На узких экранах длинные подписи в мастере запуска и настройках переносятся на следующую строку.
+### Что изменилось
+- При запуске Hearthpulse быстрее читает базу карт и расходует меньше памяти на повторяющиеся названия классов, рас и механик.
+- Главная показывает последние матчи и полные результаты трёх последних колод. Расчёт статистики по режимам начинается при открытии нужного раздела. В первый раз данные могут появиться с небольшой задержкой.
+- Пока Hearthstone работает, а оверлей скрыт, приложение реже проверяет, пора ли его показать. Частота обновления видимого оверлея осталась прежней.
 
 У приложения нет платной подписи издателя для Windows и нотариализации Apple. Загружайте пакеты с официальной страницы релиза. Встроенное обновление проверяет подписанный список контрольных сумм.
 
-### What's new
-- Choose a language and configure the overlay during setup. More of the available space now goes to your games and settings.
-- Settings → About offers optional Beta and Nightly notifications. Preview builds require manual installation. Stable remains the default.
-
 ### Faster
-- The dashboard reads recent ratings directly and skips redundant history scans. Switching between solo and Duos takes less work on long histories.
-- Battlegrounds uses less temporary memory to find the strongest board. The chart prepares each board's minions when you hover over its rating point.
-
-### Fixes
-- On macOS, the overlay finds the Hearthstone window more reliably.
-- Long setup and settings labels wrap in narrow windows.
-- The desktop app can check for updates while community statistics are still loading.
+- Hearthpulse reads the card database in a single pass and shares repeated names of classes, tribes and mechanics.
+- The dashboard keeps the full results of your three most recent decks. Each game mode calculates its stats in the background when you first open it, so there may be a short wait on the first visit.
+- With Hearthstone running, the hidden overlay checks for focus less often. The visible overlay keeps the same refresh interval.
 
 ### Known issues
 - Unsigned Windows builds may trigger SmartScreen. Get the installer from the official release page and check the published SHA-256 digest before running it.

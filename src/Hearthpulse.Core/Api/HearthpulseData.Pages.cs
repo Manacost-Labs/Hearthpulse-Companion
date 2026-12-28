@@ -151,7 +151,6 @@ public sealed partial class HearthpulseData
             writer.WriteEndArray();
         }
 
-        using var doc = JsonDocument.Parse(buffer.WrittenMemory);
-        return doc.RootElement.Clone();
+        return JsonElement.Parse(buffer.WrittenSpan);
     }
 }

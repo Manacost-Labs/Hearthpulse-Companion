@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text.Json;
+using Hearthpulse.Core;
 using Hearthpulse.Core.Api;
 
 namespace Hearthpulse.Tests;
@@ -12,6 +14,35 @@ public sealed class ApiCacheTests
     private const string Answer = """{"data":[{"id":"TB_BaconShop_HERO_01","avg_placement":4.1}]}""";
 
     private const string CacheFile = "bg-heroes-top_50_percent.json";
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Packed_answers_preserve_non_ascii_data_and_the_right_fetch_time(bool hasMeta)
+    {
+        const string data = """[{"id":"TB_BaconShop_HERO_01","avg_placement":4.1,"name":"Маг \"льда\""}]""";
+        var meta = hasMeta ? ""","meta":{"fetched_at":"current","period":"неделя"}""" : "";
+        var response = $$$"""{"data":{{{data}}},"fetched_at":"dataset"{{{meta}}},"ignored":true}""";
+        var server = new Answers(response.Replace("Маг", new string('М', 4096), StringComparison.Ordinal));
+        var folder = TestDataFolder.Scratch("api");
+        var api = Data(server, folder);
+
+        Assert.Single((await api.LoadHeroesAsync()).Heroes);
+        Assert.Single((await api.LoadHeroesAsync()).Heroes);
+        Assert.Equal(1, server.Requests);
+        using var cache = JsonDocument.Parse(PackedCache.ReadAllBytes(Path.Combine(folder, CacheFile)));
+        var root = cache.RootElement;
+        Assert.Equal(new string('М', 4096) + " \"льда\"", root.GetProperty("data")[0].GetProperty("name").GetString());
+        var savedMeta = root.GetProperty("meta");
+        Assert.Equal(hasMeta ? "current" : "dataset", savedMeta.GetProperty("fetched_at").GetString());
+        Assert.Equal(hasMeta, savedMeta.TryGetProperty("period", out var period));
+        if (hasMeta)
+        {
+            Assert.Equal("неделя", period.GetString());
+        }
+
+        Assert.False(root.TryGetProperty("ignored", out _));
+    }
 
     [Fact]
     public async Task A_404_keeps_a_good_answer_from_the_last_two_days()
@@ -123,7 +154,7 @@ public sealed class ApiCacheTests
     /// <summary>A handle like the move's: whoever opens the file without sharing writes and deletes is refused (Windows).</summary>
     private static FileStream Hold(string file) => new(file, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
 
-    private sealed class Answers : HttpMessageHandler
+    private sealed class Answers(string body = Answer) : HttpMessageHandler
     {
         private int _requests;
 
@@ -132,7 +163,7 @@ public sealed class ApiCacheTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref _requests);
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Answer) });
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
         }
     }
 

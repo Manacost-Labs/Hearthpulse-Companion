@@ -1,4 +1,6 @@
+using System.Buffers;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Constructed;
@@ -274,15 +276,9 @@ public sealed partial class HearthpulseData(HearthpulseApi api, string? cacheDir
             }
             else if (result.Ok)
             {
-                // "meta" (periods, fetch time) is kept next to "data" when the endpoint sends it.
-                var data = shrink is null ? (object)result.Data : shrink(result.Data);
-                // A stored dataset has no "meta": its fetch time, written beside "data", is kept in one.
-                var text = result.Meta.ValueKind != JsonValueKind.Undefined ? JsonSerializer.Serialize(new { data, meta = result.Meta })
-                    : result.FetchedAt is { Length: > 0 } fetchedAt ? JsonSerializer.Serialize(new { data, meta = new { fetched_at = fetchedAt } })
-                    : JsonSerializer.Serialize(new { data });
-                // The whole answer is kept (not only "data"): some endpoints put their list next to it.
-                await WriteCacheAsync(file, text, cancellationToken).ConfigureAwait(false);
-                return JsonDocument.Parse(text);
+                var utf8 = CacheAnswer(result, shrink);
+                await WriteCacheAsync(file, utf8, cancellationToken).ConfigureAwait(false);
+                return JsonDocument.Parse(utf8);
             }
 
             if (result.Error is not null)
@@ -336,6 +332,44 @@ public sealed partial class HearthpulseData(HearthpulseApi api, string? cacheDir
         }
     }
 
+    /// <summary>Copy validated JSON directly into the cache envelope. Only a reduced answer needs serializing again.</summary>
+    private static ReadOnlyMemory<byte> CacheAnswer(ApiResult result, Func<JsonElement, object>? shrink)
+    {
+        var data = shrink is null ? JsonMarshal.GetRawUtf8Value(result.Data) : default;
+        var meta = result.Meta.ValueKind == JsonValueKind.Undefined ? default : JsonMarshal.GetRawUtf8Value(result.Meta);
+        var buffer = new ArrayBufferWriter<byte>(data.Length + meta.Length + 256);
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WritePropertyName("data");
+            if (shrink is null)
+            {
+                writer.WriteRawValue(data, skipInputValidation: true);
+            }
+            else
+            {
+                JsonSerializer.Serialize(writer, shrink(result.Data));
+            }
+
+            if (!meta.IsEmpty)
+            {
+                writer.WritePropertyName("meta");
+                writer.WriteRawValue(meta, skipInputValidation: true);
+            }
+            else if (result.FetchedAt is { Length: > 0 } fetchedAt)
+            {
+                // Stored datasets put the fetch time beside "data". Readers expect it under "meta".
+                writer.WriteStartObject("meta");
+                writer.WriteString("fetched_at", fetchedAt);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndObject();
+        }
+
+        return buffer.WrittenMemory;
+    }
+
     private static bool TryDelete(string file)
     {
         try
@@ -359,11 +393,14 @@ public sealed partial class HearthpulseData(HearthpulseApi api, string? cacheDir
     /// Writes a cache file (<see cref="PackedCache"/>: packed, only when the answer changed); a failure is logged, the answer
     /// is used without being kept.
     /// </summary>
-    internal static async Task WriteCacheAsync(string file, string text, CancellationToken cancellationToken)
+    internal static Task WriteCacheAsync(string file, string text, CancellationToken cancellationToken) =>
+        WriteCacheAsync(file, System.Text.Encoding.UTF8.GetBytes(text), cancellationToken);
+
+    internal static async Task WriteCacheAsync(string file, ReadOnlyMemory<byte> utf8, CancellationToken cancellationToken)
     {
         try
         {
-            await PackedCache.WriteAsync(file, System.Text.Encoding.UTF8.GetBytes(text), cancellationToken).ConfigureAwait(false);
+            await PackedCache.WriteAsync(file, utf8, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

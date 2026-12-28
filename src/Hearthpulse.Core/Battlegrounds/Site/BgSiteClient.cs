@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using System.Text.Json;
 using Hearthpulse.Core.Api;
 
@@ -282,7 +281,7 @@ public sealed class BgSiteClient(HttpClient http, string? baseUrl = null, string
                 }
                 else
                 {
-                    await HearthpulseData.WriteCacheAsync(file, Encoding.UTF8.GetString(kept), cancellationToken).ConfigureAwait(false);
+                    await HearthpulseData.WriteCacheAsync(file, kept, cancellationToken).ConfigureAwait(false);
                     return new Answer(answer, Refused: false, Stale: false);
                 }
             }

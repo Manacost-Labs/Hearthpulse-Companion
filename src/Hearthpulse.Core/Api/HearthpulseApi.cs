@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
+using System.Text.Unicode;
 
 namespace Hearthpulse.Core.Api;
 
@@ -81,8 +83,26 @@ public sealed class HearthpulseApi(HttpClient http, string? baseUrl = null)
         try
         {
             using var response = await http.SendAsync(request, timeout.Token).ConfigureAwait(false);
-            var text = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
-            return Parse((int)response.StatusCode, text);
+            var content = response.Content;
+            var charset = content.Headers.ContentType?.CharSet;
+            if (charset is null || charset.Equals("utf-8", StringComparison.OrdinalIgnoreCase))
+            {
+                var bytes = await content.ReadAsByteArrayAsync(timeout.Token).ConfigureAwait(false);
+                if (Utf8.IsValid(bytes))
+                {
+                    var json = bytes.AsSpan();
+                    if (json.StartsWith(Encoding.UTF8.Preamble))
+                    {
+                        json = json[Encoding.UTF8.Preamble.Length..];
+                    }
+
+                    return Parse((int)response.StatusCode, json);
+                }
+            }
+
+            // Keep HttpContent's charset, BOM detection and replacement of malformed sequences.
+            var text = await content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+            return Parse((int)response.StatusCode, Encoding.UTF8.GetBytes(text));
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -99,13 +119,12 @@ public sealed class HearthpulseApi(HttpClient http, string? baseUrl = null)
         }
     }
 
-    internal static ApiResult Parse(int status, string text)
+    internal static ApiResult Parse(int status, ReadOnlySpan<byte> utf8)
     {
         JsonElement root;
         try
         {
-            using var doc = JsonDocument.Parse(text.Length == 0 ? "{}" : text);
-            root = doc.RootElement.Clone();
+            root = JsonElement.Parse(utf8.IsEmpty ? "{}"u8 : utf8);
         }
         catch (JsonException)
         {

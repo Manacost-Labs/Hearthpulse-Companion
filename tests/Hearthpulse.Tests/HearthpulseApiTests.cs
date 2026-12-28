@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using Hearthpulse.Core.Api;
 using Microsoft.Extensions.Time.Testing;
@@ -18,7 +19,7 @@ public sealed class HearthpulseApiTests
     [InlineData(503, "<html>down</html>", "SERVER_ERROR")]
     public void Errors_parse_from_every_envelope(int status, string body, string code)
     {
-        var result = HearthpulseApi.Parse(status, body);
+        var result = HearthpulseApi.Parse(status, Encoding.UTF8.GetBytes(body));
 
         Assert.False(result.Ok);
         Assert.Equal(code, result.Error!.Code);
@@ -27,7 +28,7 @@ public sealed class HearthpulseApiTests
     [Fact]
     public void Success_unwraps_data()
     {
-        var result = HearthpulseApi.Parse(200, """{"data":[1,2],"meta":{}}""");
+        var result = HearthpulseApi.Parse(200, """{"data":[1,2],"meta":{}}"""u8);
 
         Assert.True(result.Ok);
         Assert.Equal(2, result.Data.GetArrayLength());
@@ -82,6 +83,38 @@ public sealed class HearthpulseApiTests
     public void Ranks_map_to_hsreplay_ranges(string rank, string expected) =>
         Assert.Equal(expected, HearthpulseData.RankRange(rank));
 
+    [Theory]
+    [InlineData("utf-8", false, false)]
+    [InlineData("utf-8", true, true)]
+    [InlineData("utf-16", true, false)]
+    [InlineData("utf-16", false, true)]
+    public async Task The_buffered_answer_preserves_its_encoding_after_the_response_is_disposed(string charset, bool header, bool bom)
+    {
+        var encoding = Encoding.GetEncoding(charset);
+        var bytes = encoding.GetBytes("""{"data":"Маг","meta":{"period":"день"}}""");
+        using var http = new HttpClient(new Answer(_ =>
+        {
+            var content = new ByteArrayContent(bom ? [.. encoding.GetPreamble(), .. bytes] : bytes);
+            content.Headers.ContentType = new("application/json") { CharSet = header ? charset : null };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        }));
+
+        var result = await new HearthpulseApi(http, "https://api.test/").GetAsync("heroes");
+        Assert.Equal("Маг", result.Data.GetString());
+        Assert.Equal("день", result.Meta.GetProperty("period").GetString());
+    }
+
+    [Fact]
+    public async Task Invalid_utf8_in_a_name_keeps_the_replacement_character()
+    {
+        using var http = new HttpClient(new Answer(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new ByteArrayContent([.. "{\"data\":\""u8, 0xff, .. "\"}"u8]),
+        }));
+        var result = await new HearthpulseApi(http, "https://api.test/").GetAsync("heroes");
+        Assert.Equal("\uFFFD", result.Data.GetString());
+    }
+
     [Fact]
     public async Task An_answer_in_an_unknown_charset_is_a_failed_request_not_an_exception()
     {
@@ -100,7 +133,7 @@ public sealed class HearthpulseApiTests
     [InlineData(200, "<html>portal</html>", "BAD_RESPONSE")]
     public void Other_statuses_and_a_page_instead_of_json_get_their_own_codes(int status, string body, string code)
     {
-        var result = HearthpulseApi.Parse(status, body);
+        var result = HearthpulseApi.Parse(status, Encoding.UTF8.GetBytes(body));
 
         Assert.False(result.Ok);
         Assert.Equal((status, code), (result.Error!.Status, result.Error.Code));
@@ -109,11 +142,11 @@ public sealed class HearthpulseApiTests
     [Fact]
     public void A_success_keeps_its_meta_and_a_body_without_data_is_the_data()
     {
-        var wrapped = HearthpulseApi.Parse(200, """{"data":[1,2],"meta":{"period":"past_week"}}""");
+        var wrapped = HearthpulseApi.Parse(200, """{"data":[1,2],"meta":{"period":"past_week"}}"""u8);
         Assert.Equal(2, wrapped.Data.GetArrayLength());
         Assert.Equal("past_week", wrapped.Meta.GetProperty("period").GetString());
 
-        var bare = HearthpulseApi.Parse(204, string.Empty);
+        var bare = HearthpulseApi.Parse(204, []);
         Assert.True(bare.Ok);
         Assert.Equal(JsonValueKind.Object, bare.Data.ValueKind);
         Assert.Equal(JsonValueKind.Undefined, bare.Meta.ValueKind);

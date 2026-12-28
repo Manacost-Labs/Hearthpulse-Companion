@@ -28,6 +28,7 @@ public sealed partial class MainCompactLayoutTests
         Assert.All(choices.Children, c => Inside(c, page));
         Apart(choices.Children, page);
         Assert.NotNull(model.BgBoard.Game);
+        Assert.NotNull(Named<Border>(page, "StageHero").Background);
         var board = Named<BoardStrip>(page, "StageBoard");
         Assert.True(board.IsEffectivelyVisible);
         Inside(board, page);

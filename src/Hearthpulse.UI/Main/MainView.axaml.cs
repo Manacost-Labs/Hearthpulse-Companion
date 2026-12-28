@@ -316,7 +316,11 @@ public partial class MainView : UserControl
         _syncingSettings = true;
         try
         {
+            // Let styles supply the stage portrait's placeholder before CardArt sees the inherited game.
+            // These page roots inherit their model from the view, including after a later model swap.
+            page.DataContext = null;
             ContentArea.Children.Add(page);
+            page.ClearValue(DataContextProperty);
         }
         finally
         {

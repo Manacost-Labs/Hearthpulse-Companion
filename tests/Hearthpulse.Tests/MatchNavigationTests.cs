@@ -3,6 +3,7 @@ using Hearthpulse.Core.Cards;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 using Hearthpulse.Core.Replay;
+using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Main;
 using Hearthpulse.UI.Main.Match;
 
@@ -463,7 +464,7 @@ public sealed class MatchNavigationTests : IDisposable
     }
 
     /// <summary>Three History games a day apart, each with its replay file; newest first in the list.</summary>
-    private async Task<(MainViewModel Main, string[] Keys)> ThreeGames(HistoryStore history)
+    private async Task<(MainViewModel Main, string[] Keys)> ThreeGames(HistoryStore history, bool deferred = false)
     {
         var files = new ReplayLibrary(_store, Path.Combine(_folder, "saved"), Path.Combine(_folder, "imported"));
         var keys = new List<string>();
@@ -476,10 +477,28 @@ public sealed class MatchNavigationTests : IDisposable
             keys.Add(key);
         }
 
-        var main = new MainViewModel(history, new AppSettings(), TestDataFolder.App) { LibraryFiles = files };
+        var main = new MainViewModel(history, new AppSettings(), TestDataFolder.App)
+        {
+            LibraryFiles = files,
+            DeferStatsUntilShown = deferred,
+            Background = deferred ? BackgroundWork.Inline : BackgroundWork.Pool,
+        };
         await main.RefreshAsync();
         keys.Reverse();
         return (main, [.. keys]);
+    }
+
+    [Fact]
+    public async Task A_match_outside_the_filter_gets_its_neighbours_before_any_stats_page_is_opened()
+    {
+        var (main, keys) = await ThreeGames(History(), deferred: true);
+        main.SetHistoryFilter.Execute("Battlegrounds");
+        await main.LibraryIdleAsync();
+        Assert.True(await main.OpenMatchPageAsync(keys[1]));
+        Assert.True(main.MatchPage.HasOlderGame);
+        Assert.True(main.MatchPage.HasNewerGame);
+        Assert.True(await main.StepMatchAsync(+1));
+        Assert.Equal(Loc.F("Match.View.Position", 3, 3), main.MatchPage.GamePosition);
     }
 
     [Fact]

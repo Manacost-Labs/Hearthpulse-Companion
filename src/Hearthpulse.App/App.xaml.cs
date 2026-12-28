@@ -127,7 +127,7 @@ public partial class App : Application
         _crashReporter?.Activity = services.Account.Activity; // the account center's journal of report sends
         CardArt.Http = _http;
 
-        _mainViewModel = new MainViewModel(_history, _settings, _services.Data);
+        _mainViewModel = new MainViewModel(_history, _settings, _services.Data) { DeferStatsUntilShown = _renderDir is null };
         _mainViewModel.UpdateRequested += OnInstallUpdateRequested;
         _mainViewModel.AttachAccount(_account);
         _mainViewModel.AttachTwitch(services.Twitch);

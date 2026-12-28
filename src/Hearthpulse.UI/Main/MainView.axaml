@@ -513,12 +513,6 @@
                 <!-- Under the top bar as well: the stage's light starts at the view's edge -->
                 <pg:OverviewPage Name="PageOverview" Grid.RowSpan="2" OverlayOn="{Binding #OverlaySwitch.IsChecked, Mode=OneWay, TargetNullValue=False}" />
 
-                <!-- ===== Battlegrounds ===== -->
-                <pg:BattlegroundsPage Name="PageBattlegrounds" Grid.RowSpan="2" IsVisible="False" />
-
-                <!-- ===== Constructed ===== -->
-                <pg:ConstructedPageView Name="PageConstructed" Grid.RowSpan="2" IsVisible="False" />
-
                 <!-- ===== Deck page (Main/Decks): replaces the Constructed page while a deck is open. Built at its first visit (MainView.Details.cs), as the card and match pages ===== -->
                 <!-- Its light as the match page's -->
                 <Panel Grid.RowSpan="2" IsHitTestVisible="False" IsVisible="{Binding #PageDeck.IsVisible}" Opacity="{Binding #PageDeck.Opacity}">
@@ -537,12 +531,6 @@
                     <Border Background="{StaticResource StageFill}" />
                 </Panel>
                 <ScrollViewer Name="PageCard" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="False" />
-
-                <!-- ===== Arena ===== -->
-                <pg:ArenaPageView Name="PageArena" Grid.RowSpan="2" IsVisible="False" />
-
-                <!-- ===== Tavern Brawl ===== -->
-                <pg:BrawlPageView Name="PageBrawl" Grid.RowSpan="2" IsVisible="False" />
 
                 <!-- ===== History ===== -->
                 <pg:HistoryPage Name="PageHistory" Grid.Row="1" IsVisible="False" />

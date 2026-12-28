@@ -94,8 +94,8 @@ public sealed partial class MainViewModel
 
     private void RaiseStageWatch()
     {
-        HomeBoard.RaiseWatch();
-        BgBoard.RaiseWatch();
+        _homeBoard?.RaiseWatch();
+        _bgBoard?.RaiseWatch();
     }
 
     private HomeBand? _homeBand;

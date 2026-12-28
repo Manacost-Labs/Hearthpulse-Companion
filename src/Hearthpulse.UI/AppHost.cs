@@ -54,7 +54,7 @@ public sealed partial class AppHost : IDisposable
 
         // A decision of the daily free use (plan 3.1) makes the session publish again.
         Usage.Changed += () => Dispatcher.UIThread.Post(() => Session.SetMeta(Session.Advisor.Meta));
-        Main = new MainViewModel(History, Settings, _services.Data);
+        Main = new MainViewModel(History, Settings, _services.Data) { DeferStatsUntilShown = !rendering };
         Main.AttachAccount(Account);
         Main.AttachTwitch(_services.Twitch);
         Main.AttachUploader(Uploader);

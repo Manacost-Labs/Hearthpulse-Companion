@@ -6,6 +6,22 @@ public sealed class OverlayViewLifeTests
 {
     private static readonly DateTime Closed = new(2026, 12, 28, 12, 0, 0, DateTimeKind.Utc);
 
+    [Theory]
+    [InlineData(true, true, 33)]
+    [InlineData(true, false, 100)]
+    [InlineData(false, false, 500)]
+    public void The_overlay_only_follows_the_pointer_while_visible(bool gameWindow, bool visible, int milliseconds) =>
+        Assert.Equal(TimeSpan.FromMilliseconds(milliseconds), OverlayViewLife.TickInterval(gameWindow, visible));
+
+    [Fact]
+    public void The_visible_log_line_is_reused_until_the_game_is_resized()
+    {
+        var life = new OverlayViewLife();
+        var note = life.ShownOverGame(1920, 1080);
+        Assert.Same(note, life.ShownOverGame(1920, 1080));
+        Assert.Equal("shown over Hearthstone 1600x900", life.ShownOverGame(1600, 900));
+    }
+
     [Fact]
     public void Panels_go_once_a_minute_after_the_game_window()
     {

@@ -34,9 +34,6 @@ public sealed partial class MainViewModel
     /// <summary>The games as the file's bytes (<see cref="HistoryExport.Bytes"/>); a test hands in its own to see where it runs.</summary>
     internal Func<IReadOnlyList<GameRecord>, Func<string, string>, byte[]> HistoryCsv { get; set; } = HistoryExport.Bytes;
 
-    /// <summary>The last export (tests wait for it).</summary>
-    internal Task HistoryExportTask => _historyExport;
-
     /// <summary>Exports to a file the player picked: written whole or not at all (<see cref="HistoryExport.Save"/>).</summary>
     public Task ExportHistoryAsync(string path)
     {

@@ -10,10 +10,11 @@ using Avalonia.Interactivity;
 using Hearthpulse.Core;
 using Hearthpulse.Core.Stats;
 using Hearthpulse.UI.Infrastructure;
+using Hearthpulse.UI.Main.Pages;
 
 namespace Hearthpulse.UI.Main;
 
-/// <summary>The dashboard: navigation, the five pages and the floating live bar. Hosted by a window or a mobile shell.</summary>
+/// <summary>The dashboard, its pages and the floating live bar. Hosted by a window or a mobile shell.</summary>
 public partial class MainView : UserControl
 {
     private const double CompactWidth = 900;
@@ -34,7 +35,6 @@ public partial class MainView : UserControl
         Setup.ArrangeRequested += () => ArrangeOverlayRequested?.Invoke();
         PageOverview.HistoryRequested += () => NavHistory.IsChecked = true;
         PageOverview.Replay3DSetupRequested += ShowReplay3DSetup;
-        PageBattlegrounds.Replay3DSetupRequested += ShowReplay3DSetup;
         // The Tracker tab's "overlay is off" banner follows the Overlay tab's switch (two controls now, one binding).
         SettingsTracker.Bind(global::Hearthpulse.UI.Main.SettingsTabs.TrackerSettings.OverlayOnProperty,
             SettingsOverlay.OverlaySetting.GetObservable(ToggleButton.IsCheckedProperty, on => on == true));
@@ -267,11 +267,30 @@ public partial class MainView : UserControl
         }
     }
 
-    private Control[] Pages =>
+    // Only the pages built so far take part in navigation, settings traversal and transitions.
+    private List<Control> Pages => field ??=
     [
-        PageOverview, PageBattlegrounds, PageConstructed, PageDeck, PageCard, PageArena, PageBrawl,
-        PageHistory, PageMatch, PageCollection, PageAchievements, PageWrapped, PageSettings,
+        PageOverview, PageDeck, PageCard, PageHistory, PageMatch, PageCollection, PageAchievements, PageWrapped, PageSettings,
     ];
+
+    internal BattlegroundsPage PageBattlegrounds => field ??= ModePage(new BattlegroundsPage { Name = nameof(PageBattlegrounds) });
+    internal ConstructedPageView PageConstructed => field ??= ModePage(new ConstructedPageView { Name = nameof(PageConstructed) });
+    private ArenaPageView PageArena => field ??= ModePage(new ArenaPageView { Name = nameof(PageArena) });
+    internal BrawlPageView PageBrawl => field ??= ModePage(new BrawlPageView { Name = nameof(PageBrawl) });
+
+    // These pages include the charts and tables. Build each once, just before its first Attach.
+    private T ModePage<T>(T page) where T : UserControl
+    {
+        if (page is BattlegroundsPage battlegrounds)
+        {
+            battlegrounds.Replay3DSetupRequested += ShowReplay3DSetup;
+        }
+
+        Grid.SetRowSpan(page, 2);
+        page.IsVisible = false;
+        Pages.Add(page);
+        return page;
+    }
 
     /// <summary>
     /// Before binding the desktop window, defer styling hidden pages until their first visit. Settings reads

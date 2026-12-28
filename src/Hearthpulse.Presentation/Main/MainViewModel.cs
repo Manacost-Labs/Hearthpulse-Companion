@@ -34,6 +34,7 @@ public sealed partial class MainViewModel : Observable
     public MainViewModel(HistoryStore history, AppSettings settings, AppData data)
     {
         _history = history;
+        _history.Changed += () => _statsStale = true;
         Settings = settings;
         DataFolder = data.Root;
         LibraryFiles = data.Library;

@@ -45,8 +45,11 @@ public sealed partial class MainViewModel
     /// The games the match page steps through with ‹ Older and Newer ›: History's games for its filter (newest first) when
     /// they hold the open game, else every game (a match opened from Home or a deck page whose game the filter hides).
     /// </summary>
-    private IReadOnlyList<Core.Data.GameRecord> MatchSequence() =>
-        _openMatchKey is { } key && _historyGames.Any(g => g.Key == key) ? _historyGames : _allGames;
+    private (IReadOnlyList<Core.Data.GameRecord> Games, int Index) MatchSequence()
+    {
+        var index = IndexOfGame(_historyGames, _openMatchKey);
+        return index >= 0 ? (_historyGames, index) : (_allGames, IndexOfGame(_allGames, _openMatchKey));
+    }
 
     /// <summary>
     /// Opens the game next to the open one: +1 the older, -1 the newer (History's order, newest first). The tab on screen
@@ -54,8 +57,7 @@ public sealed partial class MainViewModel
     /// </summary>
     public Task<bool> StepMatchAsync(int direction)
     {
-        var games = MatchSequence();
-        var index = IndexOfGame(games, _openMatchKey);
+        var (games, index) = MatchSequence();
         var next = index < 0 ? -1 : index + Math.Sign(direction);
         if (direction == 0 || next < 0 || next >= games.Count)
         {
@@ -91,11 +93,16 @@ public sealed partial class MainViewModel
             return;
         }
 
-        var games = MatchSequence();
-        var index = MatchOpen ? IndexOfGame(games, _openMatchKey) : -1;
-        if (index < 0)
+        var (games, index) = MatchSequence();
+        if (!MatchOpen || index < 0)
         {
             _matchPage.SetNeighbours(null, null, string.Empty);
+            if (StatsDeferred && MatchOpen && _openMatchKey is { } key
+                && !key.StartsWith(Core.Replay.MatchPage.FileKeyPrefix, StringComparison.Ordinal))
+            {
+                RefreshMyStatsAsync(requireAll: true).Forget("Match neighbours");
+            }
+
             return;
         }
 

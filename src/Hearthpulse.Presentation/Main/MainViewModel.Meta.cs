@@ -37,10 +37,8 @@ public sealed partial class MainViewModel
         }
 
         _constructedMetas[meta.Format] = meta;
-        RebuildConstructedStats();
-
-        // The open deck page compares with the archetype its deck belongs to.
-        RebuildDecks();
+        // The open deck page also compares with the archetype its deck belongs to.
+        RebuildConstructedPage();
         RebuildCard();
     }
 
@@ -65,9 +63,6 @@ public sealed partial class MainViewModel
     internal static int WinSign(double winRate) => winRate >= 0.51 ? 1 : winRate <= 0.49 ? -1 : 0;
 
     private static string ConstructedNote(ConstructedMeta? meta) => meta is null ? Loc.T("Stats.Ct.NoteNoMeta") : string.Empty;
-
-    // The deck page, the card page and My stats follow the page's format; the overlay keeps the game's.
-    partial void OnConstructedFormatShown() => RequestPageMeta();
 
     /// <summary>Asks the host for the page's format stats while it has none.</summary>
     private void RequestPageMeta()

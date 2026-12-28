@@ -4,7 +4,6 @@ using Hearthpulse.App.Overlay;
 using Hearthpulse.UI.Overlay;
 #endif
 using System.Globalization;
-using Hearthpulse.Core;
 using Hearthpulse.Core.Api;
 using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
@@ -25,7 +24,6 @@ public sealed partial class MainViewModel
     private BrawlMeta? _brawlMeta;
     private BrawlMeta? _brawlShownMeta;
     private bool _brawlMetaFailed;
-    private int _brawlBuild;
     private IReadOnlyList<StatGroupRow> _brawlClasses = [];
     private string _brawlUnclassed = string.Empty;
     private string _brawlSource = string.Empty;
@@ -148,46 +146,17 @@ public sealed partial class MainViewModel
     {
         RebuildBrawlDecks();
         RaiseBrawlArticle();
-        BuildBrawlStatsAsync(_allGames, _brawlMeta).Forget("Brawl build");
-    }
-
-    private async Task BuildBrawlStatsAsync(IReadOnlyList<GameRecord> all, BrawlMeta? meta)
-    {
-        var generation = ++_brawlBuild;
-        try
+        if (NeedsStats(StatsPage.Brawl))
         {
-            var built = await Task.Run(() => BuildBrawl(all, meta)).ConfigureAwait(true);
-            if (generation != _brawlBuild)
-            {
-                return;
-            }
-
-            BrawlClasses = built.Classes;
-            BrawlUnclassed = built.Unclassed;
-            BrawlSource = built.Source;
-            BrawlClassesNote = built.Note;
-            BrawlClassesStale = built.Stale;
-            BrawlMine = built.Mine;
-            BrawlMineNote = built.MineNote;
-            BrawlMineSummary = built.MineSummary;
-            BrawlMineOld = built.MineOld;
-            _brawlShownMeta = meta;
-            RaiseBrawlClassesStates();
-        }
-        catch (Exception ex)
-        {
-            Diag.Error("Brawl build failed", ex);
+            var (all, meta) = (_allGames, _brawlMeta);
+            RunStatsBuild(StatsPage.Brawl, () => BuildBrawl(all, meta));
         }
     }
-
-    private sealed record BrawlBuilt(
-        List<StatGroupRow> Classes, string Unclassed, string Source, string Note, bool Stale,
-        List<StatGroupRow> Mine, string MineNote, string MineSummary, bool MineOld);
 
     /// <summary>Numbers older than this are not "this week's" any more.</summary>
     internal static readonly TimeSpan BrawlStaleAfter = TimeSpan.FromDays(7);
 
-    private static BrawlBuilt BuildBrawl(IReadOnlyList<GameRecord> all, BrawlMeta? meta)
+    private Action BuildBrawl(IReadOnlyList<GameRecord> all, BrawlMeta? meta)
     {
         var culture = CultureInfo.CurrentCulture;
         var classes = (meta?.Classes ?? []).Where(c => c.Games > 0).Select(c => new StatGroupRow(
@@ -226,6 +195,19 @@ public sealed partial class MainViewModel
         }
 
         var old = latest.Count == 0 && all.Any(g => g.Mode == "Brawl" && g.GameType == "GT_TAVERNBRAWL" && !g.IsAbandoned);
-        return new BrawlBuilt(classes, unclassed, source, note, stale, mine, mineNote, mineSummary, old);
+        return () =>
+        {
+            BrawlClasses = classes;
+            BrawlUnclassed = unclassed;
+            BrawlSource = source;
+            BrawlClassesNote = note;
+            BrawlClassesStale = stale;
+            BrawlMine = mine;
+            BrawlMineNote = mineNote;
+            BrawlMineSummary = mineSummary;
+            BrawlMineOld = old;
+            _brawlShownMeta = meta;
+            RaiseBrawlClassesStates();
+        };
     }
 }

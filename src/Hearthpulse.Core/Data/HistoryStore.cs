@@ -281,6 +281,13 @@ public sealed partial class HistoryStore
         });
     }
 
+    /// <summary>
+    /// Candidates for the home page's three most recent decks, including every older result for their versions.
+    /// <see cref="Stats.DeckFamilies.IsDeckGame"/> still decides which modes and results count.
+    /// </summary>
+    public IReadOnlyList<GameRecord> WithDecks() =>
+        Query($"{ListSelect} WHERE deck_name != '' OR deck_code != '' ORDER BY started_at DESC;", null);
+
     /// <summary>History rows that own these starred files, including games outside the recent list.</summary>
     public IReadOnlyList<GameRecord> WithReplayFiles(IReadOnlyCollection<string> files) =>
         files.Count == 0 ? [] : Query(ListSelect + " WHERE replay IN (SELECT value FROM json_each($files)) ORDER BY id DESC;",

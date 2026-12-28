@@ -23,20 +23,14 @@ public partial class OverlayWindow : Window
     /// <summary>Virtual-key code of either Ctrl key: held over a panel during a game, it lets the panel be dragged.</summary>
     private const int ControlKey = 0x11;
 
-    /// <summary>Overlay tick while the game window is there (follow it, mouse, click-through) and while it is not.</summary>
-    private static readonly TimeSpan ActiveTick = TimeSpan.FromMilliseconds(33);
-
-    private static readonly TimeSpan IdleTick = TimeSpan.FromMilliseconds(500);
-
     private readonly AppSettings _settings;
+    private readonly OverlayViewLife _life = new();
     private readonly DispatcherTimer _timer;
     private readonly DispatcherTimer _toastTimer;
     private IntPtr _hwnd;
     private IntPtr _hearthstone;
     private DateTime _nextWindowLookup;
 
-    /// <summary>When the game window was first found missing; null while there is one.</summary>
-    private DateTime? _gameGoneAt;
     private DateTime _nextTopmost;
     private Native.RECT _lastRect;
     private bool _clickThrough = true;
@@ -58,7 +52,7 @@ public partial class OverlayWindow : Window
         DataContext = viewModel;
         ViewModel = viewModel;
         _settings = settings;
-        _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = ActiveTick };
+        _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = OverlayViewLife.ActiveTick };
         _timer.Tick += (_, _) => Tick();
         // Hides the end-of-game toast and the one-time move tip a few seconds after either shows.
         _toastTimer = new DispatcherTimer { Interval = OverlayViewModel.ToastTime };
@@ -166,17 +160,16 @@ public partial class OverlayWindow : Window
         }
 
         var rect = Native.ClientRectOnScreen(_hearthstone);
-        // Without a game window there is nothing to draw or follow: tick twice a second instead of thirty times.
-        var interval = rect is null ? IdleTick : ActiveTick;
+        var foreground = Native.GetForegroundWindow();
+        // Layout mode stays up while the player arranges panels from the dashboard as well.
+        var visible = rect is not null && !Suppressed
+                      && (ViewModel.LayoutEditing || (_settings.OverlayEnabled && (foreground == _hearthstone || foreground == _hwnd)));
+        var interval = OverlayViewLife.TickInterval(rect is not null, visible);
         if (_timer.Interval != interval)
         {
             _timer.Interval = interval;
         }
 
-        var foreground = Native.GetForegroundWindow();
-        // Layout mode stays up while the player arranges panels from the dashboard as well.
-        var visible = rect is not null && !Suppressed
-                      && (ViewModel.LayoutEditing || (_settings.OverlayEnabled && (foreground == _hearthstone || foreground == _hwnd)));
         NoteVisibility(visible, rect, foreground);
         if (!visible)
         {
@@ -197,7 +190,7 @@ public partial class OverlayWindow : Window
             return;
         }
 
-        _gameGoneAt = null;
+        _life.ReleaseDue(gameWindow: true, now);
         var r = rect!.Value;
         if (!_shown)
         {
@@ -274,7 +267,7 @@ public partial class OverlayWindow : Window
     /// </summary>
     private void NoteVisibility(bool visible, Native.RECT? rect, IntPtr foreground)
     {
-        var note = visible ? ViewModel.LayoutEditing ? "shown (layout mode)" : $"shown over Hearthstone {rect!.Value.Width}x{rect.Value.Height}"
+        var note = visible ? ViewModel.LayoutEditing ? "shown (layout mode)" : _life.ShownOverGame(rect!.Value.Width, rect.Value.Height)
             : rect is null ? "hidden: no Hearthstone window"
             : Suppressed ? "hidden with Ctrl+Shift+H"
             : !_settings.OverlayEnabled ? "hidden: the overlay is off in Settings"

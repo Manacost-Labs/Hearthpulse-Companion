@@ -98,9 +98,20 @@ public sealed partial class MainViewModel
             CloseCard();
         }
 
-        // The library pages build their content when shown (MainViewModel.LibraryPages.cs).
         switch (page)
         {
+            case "Battlegrounds":
+                RequestStats(StatsPage.Battlegrounds, RebuildBattlegroundsStats);
+                break;
+            case ConstructedPage.Standard or ConstructedPage.Wild:
+                RequestStats(StatsPage.Constructed, RebuildConstructedPage);
+                break;
+            case "Arena":
+                RequestStats(StatsPage.Arena, RebuildArenaStats);
+                break;
+            case "Brawl":
+                RequestStats(StatsPage.Brawl, RebuildBrawlStats);
+                break;
             case "Collection":
                 CollectionPageShown();
                 break;

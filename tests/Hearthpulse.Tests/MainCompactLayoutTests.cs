@@ -239,6 +239,65 @@ public sealed partial class MainCompactLayoutTests
         }
     });
 
+    [Fact]
+    public void Live_dashboard_shares_an_inflight_read_and_ignores_a_late_deck_subset() => LocBindingTests.Headless.Run(() =>
+    {
+        var held = new HeldWork(typeof(IReadOnlyList<GameRecord>).Name);
+        var cards = Cards();
+        var model = new MainViewModel(History(cards), new AppSettings(), TestDataFolder.App)
+        {
+            Background = held,
+            DeferStatsUntilShown = true,
+        };
+        model.SetCards(cards);
+        Assert.Equal(1, held.Count);
+
+        model.PageShown("Battlegrounds");
+        model.PageShown("Standard");
+        Assert.Equal(2, held.Count);
+        held.Release(1);
+        Assert.Single(model.Decks);
+        Assert.NotEmpty(model.BgRatingChart);
+        var chart = model.BgRatingChart;
+        held.Release(0);
+        Assert.Same(chart, model.BgRatingChart);
+        model.PageShown("Arena");
+        Assert.NotEmpty(model.ArenaClasses);
+        Assert.Equal(2, held.Count);
+    });
+
+    [Fact]
+    public void Live_dashboard_builds_each_mode_when_opened_and_keeps_the_home_decks() => LocBindingTests.Headless.Run(() =>
+    {
+        var cards = Cards();
+        var model = new MainViewModel(History(cards), new AppSettings(), TestDataFolder.App)
+        {
+            Background = BackgroundWork.Inline,
+            DeferStatsUntilShown = true,
+        };
+        model.SetCards(cards);
+        Assert.True(model.RefreshAsync().IsCompletedSuccessfully);
+        Assert.Single(model.HomeDecks);
+        Assert.Empty(model.ArenaClasses);
+        Assert.Empty(model.CtClasses);
+        Assert.Empty(model.BrawlMine);
+
+        model.PageShown("Arena");
+        Assert.NotEmpty(model.ArenaClasses);
+        Assert.Empty(model.CtClasses);
+        Assert.Empty(model.BrawlMine);
+        model.PageShown("Brawl");
+        Assert.NotEmpty(model.BrawlMine);
+        model.PageShown("Wild");
+        Assert.Empty(model.Decks);
+        model.PageShown("Standard");
+        Assert.NotEmpty(model.CtClasses);
+        Assert.Single(model.Decks);
+        Assert.Empty(model.BgRatingChart);
+        model.PageShown("Battlegrounds");
+        Assert.NotEmpty(model.BgRatingChart);
+    });
+
     /// <summary>
     /// A main view of the test history in a window <paramref name="width"/> wide, in <paramref name="language"/>. The
     /// history and My stats are read on the caller (<see cref="BackgroundWork.Inline"/>); the deck list is built off the

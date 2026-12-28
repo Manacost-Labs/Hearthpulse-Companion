@@ -10,13 +10,8 @@ public partial class OverlayWindow
 {
     internal void NoteGameGone(DateTime now)
     {
-        if (_hearthstone != IntPtr.Zero)
+        if (_life.ReleaseDue(_hearthstone != IntPtr.Zero, now))
         {
-            _gameGoneAt = null;
-        }
-        else if (now - (_gameGoneAt ??= now) >= MemoryTrimmer.HiddenWindowRelease)
-        {
-            _gameGoneAt = null;
             GameGone?.Invoke();
         }
     }

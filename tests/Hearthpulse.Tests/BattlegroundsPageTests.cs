@@ -34,6 +34,75 @@ public sealed class BattlegroundsPageTests
     }
 
     [Fact]
+    public void Deferred_home_decks_include_old_games_and_open_with_their_full_record()
+    {
+        var history = HistoryStore.InMemory();
+        var ranked = Game("deck-old", 4, 0, mode: "Ranked") with
+        {
+            DeckName = "Old favourites", PlayerClass = "MAGE", Format = "FT_STANDARD", Result = "Loss",
+        };
+        Assert.True(history.Add(ranked));
+        for (var i = 0; i < 400; i++)
+        {
+            Assert.True(history.Add(Game($"other-{i}", 1, 1)));
+        }
+
+        Assert.True(history.Add(ranked with { Key = "deck-new", StartedAt = Now.AddMinutes(-20), EndedAt = Now, Result = "Win" }));
+        var model = new MainViewModel(history, new AppSettings(), TestDataFolder.App)
+        {
+            Background = BackgroundWork.Inline,
+            DeferStatsUntilShown = true,
+        };
+        Assert.True(model.RefreshAsync().IsCompletedSuccessfully);
+        var deck = Assert.Single(model.HomeDecks);
+        Assert.Equal(0.5.ToString("P0", CultureInfo.CurrentCulture), deck.WinRate);
+        Assert.Equal(2, Assert.Single(model.DeckFamiliesShown).Record.Games);
+        Assert.Empty(model.Decks);
+        Assert.True(model.OpenDeckPage(deck.Key));
+        model.PageShown("Standard");
+        Assert.Equal(deck.Key, Assert.Single(model.Decks).Key);
+        Assert.True(model.DeckOpen);
+    }
+
+    [Fact]
+    public void The_dashboard_defers_full_history_and_only_builds_the_stats_pages_visited()
+    {
+        var history = HistoryStore.InMemory();
+        Assert.True(history.Add(Game("old", 2, 1, rating: 6000, board: [(100, 100)])));
+        for (var i = 0; i < 400; i++)
+        {
+            Assert.True(history.Add(Game($"other-{i}", 1, 0, mode: "Standard")));
+        }
+
+        var model = new MainViewModel(history, new AppSettings(), TestDataFolder.App)
+        {
+            Background = BackgroundWork.Inline,
+            DeferStatsUntilShown = true,
+        };
+        Assert.True(model.RefreshAsync().IsCompletedSuccessfully);
+        Assert.NotEmpty(model.Recent);
+        model.PageShown("History");
+        model.PageShown("Settings");
+        Assert.Empty(model.BgRatingChart);
+        Assert.Null(model.BgBoard.Game);
+
+        Assert.True(history.Add(Game("new", 0, 2, rating: 6050, board: [(1, 1)])));
+        model.PageShown("Arena");
+        Assert.Empty(model.BgRatingChart);
+        model.PageShown("Battlegrounds");
+        Assert.Equal("old", model.BgBoard.Game?.Key);
+        Assert.Equal(2, model.BgRatingChart.Count);
+        var chart = model.BgRatingChart;
+        model.PageShown("Overview");
+        model.PageShown("Battlegrounds");
+        Assert.Same(chart, model.BgRatingChart);
+
+        Assert.True(history.Add(Game("another", 0, 1, rating: 6100)));
+        Assert.True(model.RefreshAsync().IsCompletedSuccessfully);
+        Assert.Equal(3, model.BgRatingChart.Count);
+    }
+
+    [Fact]
     public void The_strongest_board_has_the_most_attack_and_health_and_of_two_equal_ones_is_the_later()
     {
         GameRecord[] games =

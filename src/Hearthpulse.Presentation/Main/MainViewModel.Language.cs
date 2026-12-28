@@ -30,22 +30,14 @@ public sealed partial class MainViewModel
 
         Raise(nameof(SourceCaptureStatusText));
         RefreshAsync().Forget("History refresh");
-        // My Stats keeps the texts it built; a refresh only rebuilds them when the history changed.
-        RebuildBattlegroundsStats();
-        RebuildConstructedStats();
-        RebuildArenaStats();
-        RebuildBrawlStats();
-        RaiseBrawlArticle();
-
-        // The deck list, merge suggestions and the open deck page (shown again from the rebuilt families).
-        RebuildDecks();
+        // A refresh alone reuses the previous language's rows when the history has not changed.
+        RebuildMyStats();
         RebuildMatch();
         RebuildCard();
         _migration?.Rebuild();
         RebuildCollectionPage();
         RebuildAchievementsPage();
         RebuildWrapped();
-        RebuildLanguagePlatformData();
         RaiseDataHealth();
 
         // The live bar, session line and setup warning come from the last snapshot.
@@ -60,8 +52,6 @@ public sealed partial class MainViewModel
         RaiseStageWatch();
         Raise(string.Empty);
     }
-
-    partial void RebuildLanguagePlatformData();
 
     partial void ClearLanguagePlatformCache();
 }

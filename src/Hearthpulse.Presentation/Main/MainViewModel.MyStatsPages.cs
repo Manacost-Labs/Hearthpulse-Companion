@@ -26,10 +26,14 @@ public sealed partial class MainViewModel
 {
     private void RebuildBattlegroundsStats()
     {
+        if (!NeedsStats(StatsPage.Battlegrounds))
+        {
+            return;
+        }
+
         var (all, mode, period, sort, minGames, cards, meta, metaFailed) = (_allGames, BgMode, _bgPeriod, _bgSort, _bgMinGames, _cards, _meta, _bgMetaFailed);
         _statsBgMode = mode;
-        _statsCards = cards;
-        RunStatsBuild(0, () => BuildBattlegroundsStats(all, mode == "Duos", period, sort, minGames, cards, meta, metaFailed));
+        RunStatsBuild(StatsPage.Battlegrounds, () => BuildBattlegroundsStats(all, mode == "Duos", period, sort, minGames, cards, meta, metaFailed));
     }
 
     private Action BuildBattlegroundsStats(IReadOnlyList<GameRecord> all, bool duos, StatsPeriod period, BgHeroSort sort, int minGames, CardDb cards, BattlegroundsMeta? meta, bool metaFailed)
@@ -157,10 +161,14 @@ public sealed partial class MainViewModel
 
     private void RebuildConstructedStats()
     {
+        if (!NeedsStats(StatsPage.Constructed))
+        {
+            return;
+        }
+
         var (all, format, period, cards) = (_allGames, _ctFormat, _ctPeriod, _cards);
         var meta = ConstructedMetaFor(format);
-        _statsCards = cards;
-        RunStatsBuild(1, () => BuildConstructedStats(all, format, period, cards, meta));
+        RunStatsBuild(StatsPage.Constructed, () => BuildConstructedStats(all, format, period, cards, meta));
     }
 
     private Action BuildConstructedStats(IReadOnlyList<GameRecord> all, string format, StatsPeriod period, CardDb cards, ConstructedMeta? meta)
@@ -204,9 +212,14 @@ public sealed partial class MainViewModel
 
     private void RebuildArenaStats()
     {
+        if (!NeedsStats(StatsPage.Arena))
+        {
+            return;
+        }
+
         var (all, period, cards, kind) = (_allGames, _arenaPeriod, _cards, _arenaKind);
         var arena = ArenaMetaFor(_arenaMeta, kind);
-        RunStatsBuild(2, () => BuildArenaStats(all, period, cards, arena, kind));
+        RunStatsBuild(StatsPage.Arena, () => BuildArenaStats(all, period, cards, arena, kind));
     }
 
     private Action BuildArenaStats(IReadOnlyList<GameRecord> all, StatsPeriod period, CardDb cards, Core.Arena.ArenaMeta? arena, ArenaKind kind)

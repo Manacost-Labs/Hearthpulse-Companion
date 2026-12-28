@@ -14,6 +14,26 @@ namespace Hearthpulse.Tests;
 public sealed partial class LocBindingTests
 {
     [Fact]
+    public void The_game_mode_pages_are_created_once_on_demand() => Headless.Run(() => WithMainView((view, model) =>
+    {
+        var grid = view.FindControl<Grid>("ContentArea")!;
+        foreach (var (page, name) in new[]
+        {
+            ("Battlegrounds", "PageBattlegrounds"), ("Standard", "PageConstructed"), ("Arena", "PageArena"), ("Brawl", "PageBrawl"),
+        })
+        {
+            Assert.DoesNotContain(grid.Children, c => c.Name == name);
+            view.ShowPage(page);
+            var first = Assert.Single(grid.Children, c => c.Name == name);
+            Assert.Same(model, first.DataContext);
+            Assert.Equal(2, Grid.GetRowSpan(first));
+            view.ShowPage("Overview");
+            view.ShowPage(page == "Standard" ? "Wild" : page);
+            Assert.Same(first, Assert.Single(grid.Children, c => c.Name == name));
+        }
+    }));
+
+    [Fact]
     public void Desktop_attaches_each_page_once_on_its_first_visit() => Headless.Run(() => WithMainView((view, model) =>
     {
         var grid = view.FindControl<Grid>("ContentArea")!;

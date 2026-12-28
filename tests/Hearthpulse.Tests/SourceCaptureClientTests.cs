@@ -112,7 +112,8 @@ public sealed class SourceCaptureClientTests
     private static readonly string[] Waiting =
     [
         "http_encoding_unsupported", "invalid_json", "invalid_identity", "invalid_gzip", "invalid_chunk", "invalid_base64",
-        "checksum_mismatch", "invalid_status", "invalid_forget", "invalid_reprocess", "invalid_export", "revoked_generation",
+        "checksum_mismatch", "invalid_status", "invalid_forget", "invalid_reprocess", "invalid_export", "invalid_meta_request",
+        "revoked_generation",
     ];
 
     [Fact]

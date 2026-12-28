@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from html.parser import HTMLParser
 from pathlib import Path
+import hashlib
 import os
 import re
 import sys
@@ -68,13 +69,29 @@ def contents(directory: Path) -> set[str]:
         name = path.relative_to(directory).as_posix()
         if linked(path):
             raise ValueError(f"player symlink {name}")
-        if path.is_dir() and name in {"assets", "ui"}:
+        if path.is_dir() and name in {"assets", "fonts", "ui"}:
             continue
-        if (not path.is_file() or not re.fullmatch(r"app\.html|ui/logo\.svg|assets/[\w.-]+\.(js|css)", name)
-                or not path.stat().st_size):
+        allowed = r"app\.html|ui/logo\.svg|assets/[\w.-]+\.(js|css)|fonts/([\w-]+\.woff2|OFL\.txt|FONTS\.sha256)"
+        if not path.is_file() or not re.fullmatch(allowed, name) or not path.stat().st_size:
             raise ValueError(f"unexpected or empty player file {name}")
         files.add(name)
     return files
+
+
+def fonts(directory: Path, files: set[str], style: str) -> set[str]:
+    """The interface's own fonts: the ones its stylesheet names, as the player's repository lists them, with their licence."""
+    named = {f"fonts/{name}" for name in re.findall(r"url\([\"']?\.\./fonts/([\w-]+\.woff2)[\"']?\)", style)}
+    if not named:
+        return set()
+    shipped = named | {"fonts/OFL.txt", "fonts/FONTS.sha256"}
+    if not shipped <= files:
+        raise ValueError(f"missing player fonts {sorted(shipped - files)}")
+    rows = (row.split() for row in (directory / "fonts/FONTS.sha256").read_text(encoding="utf-8").splitlines() if row)
+    listed = {f"fonts/{name}": digest for digest, name in rows}
+    actual = {name: hashlib.sha256((directory / name).read_bytes()).hexdigest() for name in named}
+    if listed != actual:
+        raise ValueError("the player's fonts differ from their list")
+    return shipped
 
 
 def check(directory: Path, expected: Path | None = None) -> None:
@@ -103,8 +120,9 @@ def check(directory: Path, expected: Path | None = None) -> None:
     nested = r"new\s+URL\(\s*" + address + r"\.href\s*,\s*(?:``\s*\+\s*)?import\.meta\.url\s*\)"
     if not any(re.search(r"new\s+Worker\(\s*" + source + r"\s*[,)]", script) for source in (address, nested)):
         raise ValueError("missing or stale replay decoder")
-    if files != required | entries | workers:
-        raise ValueError(f"unreferenced player files {sorted(files - required - entries - workers)}")
+    used = required | entries | workers | fonts(directory, files, (directory / page.entries["style"]).read_text(encoding="utf-8"))
+    if files != used:
+        raise ValueError(f"unreferenced player files {sorted(files - used)}")
     if expected is not None:
         source = contents(expected)
         if source != files:

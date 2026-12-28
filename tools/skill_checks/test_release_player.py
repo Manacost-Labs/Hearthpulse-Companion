@@ -1,4 +1,5 @@
 """The publish must contain one complete copy of the exact approved player."""
+import hashlib
 import importlib.util
 from pathlib import Path
 import subprocess
@@ -216,6 +217,33 @@ class PlayerPublishTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     player.check(self.publish)
                 path.unlink()
+
+    def test_fonts_are_the_listed_ones_with_their_licence(self):
+        fonts = self.publish / "fonts"
+        fonts.mkdir()
+        font, listing, licence = fonts / "manrope-latin.woff2", fonts / "FONTS.sha256", fonts / "OFL.txt"
+        digest = hashlib.sha256(b"font").hexdigest()
+
+        def reset():
+            font.write_bytes(b"font")
+            listing.write_text(f"{digest}  {font.name}\n", encoding="utf-8")
+            licence.write_text("OFL", encoding="utf-8")
+
+        reset()
+        with self.assertRaisesRegex(ValueError, "unreferenced"):
+            player.check(self.publish)
+        (self.publish / "assets/app-hash.css").write_text(
+            "@font-face{src:url(../fonts/manrope-latin.woff2) format('woff2')}", encoding="utf-8")
+        player.check(self.publish)
+        for break_it in (font.unlink, listing.unlink, licence.unlink, lambda: font.write_bytes(b"other"),
+                         lambda: (fonts / "game.woff2").write_bytes(b"font"), lambda: (fonts / "game.ttf").write_bytes(b"font")):
+            break_it()
+            with self.assertRaises(ValueError):
+                player.check(self.publish)
+            for extra in ("game.woff2", "game.ttf"):
+                (fonts / extra).unlink(missing_ok=True)
+            reset()
+        player.check(self.publish)
 
     def test_rejects_a_page_with_duplicate_or_external_entries(self):
         page = self.publish / "app.html"

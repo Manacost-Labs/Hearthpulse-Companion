@@ -240,11 +240,12 @@ public sealed partial class MainCompactLayoutTests
     });
 
     [Fact]
-    public void Live_dashboard_shares_an_inflight_read_and_ignores_a_late_deck_subset() => LocBindingTests.Headless.Run(() =>
+    public void Switching_during_the_first_read_keeps_decks_and_skips_superseded_SQL() => LocBindingTests.Headless.Run(() =>
     {
         var held = new HeldWork(typeof(IReadOnlyList<GameRecord>).Name);
         var cards = Cards();
-        var model = new MainViewModel(History(cards), new AppSettings(), TestDataFolder.App)
+        var history = History(cards);
+        var model = new MainViewModel(history, new AppSettings(), TestDataFolder.App)
         {
             Background = held,
             DeferStatsUntilShown = true,
@@ -254,16 +255,27 @@ public sealed partial class MainCompactLayoutTests
 
         model.PageShown("Battlegrounds");
         model.PageShown("Standard");
-        Assert.Equal(2, held.Count);
-        held.Release(1);
-        Assert.Single(model.Decks);
-        Assert.NotEmpty(model.BgRatingChart);
-        var chart = model.BgRatingChart;
+        Assert.Equal(3, held.Count);
+        held.Release(2);
+        Assert.NotEmpty(model.CtClasses);
+        Assert.Empty(model.BgRatingChart);
         held.Release(0);
-        Assert.Same(chart, model.BgRatingChart);
-        model.PageShown("Arena");
-        Assert.NotEmpty(model.ArenaClasses);
-        Assert.Equal(2, held.Count);
+        Assert.Single(model.Decks);
+        var reads = 0;
+        history.ReadingGames = query =>
+        {
+            if (query == nameof(HistoryStore.ForStats))
+            {
+                reads++;
+            }
+        };
+        held.Release(1);
+        Assert.Equal(0, reads);
+        Assert.Empty(model.BgRatingChart);
+        model.PageShown("Battlegrounds");
+        held.Release(3);
+        Assert.Equal(1, reads);
+        Assert.NotEmpty(model.BgRatingChart);
     });
 
     [Fact]

@@ -302,7 +302,7 @@ jobs:
         if: steps.code.outputs.run == 'true'
         timeout-minutes: 12
         run: python -B -I tools/dev/test_shards.py run --suite tests/Hearthpulse.Tests/Hearthpulse.Tests.csproj "Category!=Timing" --configuration Release --jobs 4 --part ${{ matrix.part }}/4 --durations tools/dev/test-durations-ci.json --coverage --hang-timeout 5m --timeout 660 --results TestResults/tests
-      - name: Timing tests (without coverage)
+      - name: Timing and history performance tests (without coverage)
         if: steps.code.outputs.run == 'true' && matrix.part == 1
         timeout-minutes: 5
         run: dotnet test tests/Hearthpulse.Tests/Hearthpulse.Tests.csproj --no-build -c Release --filter "Category=Timing" --logger "trx;LogFileName=timing.trx" --results-directory TestResults/timing
@@ -489,7 +489,7 @@ jobs:
         timeout-minutes: 15
         run: python3 -B -I tools/dev/test_shards.py run --suite tests/Hearthpulse.Tests/Hearthpulse.Tests.csproj "Category!=Timing" --configuration Release --jobs "$(getconf _NPROCESSORS_ONLN)" --part ${{ matrix.part }}/2 --hang-timeout 5m --timeout 840 --results TestResults/tests
       # Part 2 has no app to publish, so the tests on wall-clock time run there, after the rest, alone.
-      - name: Timing tests
+      - name: Timing and history performance tests
         if: steps.code.outputs.run == 'true' && matrix.part == 2
         timeout-minutes: 5
         run: dotnet test tests/Hearthpulse.Tests/Hearthpulse.Tests.csproj --no-build -c Release --filter "Category=Timing" --blame-hang-timeout 3m --blame-hang-dump-type none

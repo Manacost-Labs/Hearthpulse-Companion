@@ -148,7 +148,7 @@ public sealed partial class CollectionPrivacyTests
                 GameType = "GT_RANKED",
                 Format = "FT_STANDARD",
             };
-            services.PoolSharing.Delay = _ => Task.CompletedTask;
+            services.PoolSharing.Delay = (_, _) => Task.CompletedTask;
             services.PoolSharing.Outbox.Delay = TimeSpan.Zero;
             foreach (var handler in Handlers(session, nameof(GameSession.GameFinished)))
             {
@@ -241,10 +241,7 @@ public sealed partial class CollectionPrivacyTests
         }
         finally
         {
-            await services.SourceCaptures.DisposeAsync();
-            services.GameStats.Dispose();
-            services.PoolSharing.Dispose();
-            services.Memory.Dispose();
+            services.Dispose();
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
             TestDataFolder.TryDelete(root);
         }

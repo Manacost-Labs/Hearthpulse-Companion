@@ -45,6 +45,6 @@ public sealed partial class HistoryStore
             transaction.Commit();
         }
 
-        if (changed) Changed?.Invoke();
+        if (changed) HistoryChanged();
     }
 }

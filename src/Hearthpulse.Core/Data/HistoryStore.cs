@@ -225,6 +225,27 @@ public sealed partial class HistoryStore
 
     public event Action? Changed;
 
+    private int _revision;
+    private int _deckRevision;
+
+    /// <summary>Changes to history and, separately, to games eligible for deck families. Reads can race a writer.</summary>
+    public int Revision => Volatile.Read(ref _revision);
+    public int DeckRevision => Volatile.Read(ref _deckRevision);
+
+    private void HistoryChanged(bool decks = true)
+    {
+        if (decks)
+        {
+            Interlocked.Increment(ref _deckRevision);
+        }
+
+        Interlocked.Increment(ref _revision);
+        Changed?.Invoke();
+    }
+
+    /// <summary>Counts list queries on this store in performance checks, without retaining SQL or parameters.</summary>
+    internal Action<string>? ReadingGames { get; set; }
+
     /// <summary>Recorded games with an outcome (the dashboard's ALL TIME tile); abandoned games are not counted.</summary>
     public int GameCount() => ScalarInt("SELECT COUNT(*) FROM games WHERE result <> 'Abandoned';");
 
@@ -264,7 +285,7 @@ public sealed partial class HistoryStore
         }
     }
 
-    public IReadOnlyList<GameRecord> Recent(int limit = 200, string? modeFilter = null)
+    public IReadOnlyList<GameRecord> Recent(int limit = 200, string? modeFilter = null, CancellationToken cancellationToken = default)
     {
         var where = modeFilter switch
         {
@@ -273,36 +294,84 @@ public sealed partial class HistoryStore
             "Constructed" => "WHERE mode NOT IN ('Battlegrounds','Duos','Mercenaries')",
             _ => "WHERE mode = $mode",
         };
-        return Query($"{ListSelect} {where} ORDER BY started_at DESC LIMIT $limit;", p =>
+        return Query($"{ListSelect} {where} ORDER BY started_at DESC, id DESC LIMIT $limit;", p =>
         {
             p.AddWithValue("$limit", limit);
             if (modeFilter is not (null or "Battlegrounds" or "Constructed"))
             {
                 p.AddWithValue("$mode", modeFilter);
             }
-        });
+        }, cancellationToken: cancellationToken);
     }
 
     /// <summary>
     /// Candidates for the home page's three most recent decks, including every older result for their versions.
     /// <see cref="Stats.DeckFamilies.IsDeckGame"/> still decides which modes and results count.
     /// </summary>
-    public IReadOnlyList<GameRecord> WithDecks() =>
-        Query($"{ListSelect} WHERE deck_name != '' OR deck_code != '' ORDER BY started_at DESC;", null);
+    public IReadOnlyList<GameRecord> WithDecks(CancellationToken cancellationToken = default) =>
+        Query($"{ListSelect} WHERE deck_name != '' OR deck_code != '' ORDER BY started_at DESC, id DESC;",
+            null, cancellationToken: cancellationToken);
+
+    /// <summary>
+    /// One statistics page, including earlier games across period boundaries. Unlike the library's broad
+    /// "Constructed" and "Battlegrounds" filters, this separates formats and Solo from Duos.
+    /// </summary>
+    public IReadOnlyList<GameRecord> ForStats(string modeOrFormat, IReadOnlyList<GameRecord>? deckGames = null, CancellationToken cancellationToken = default)
+    {
+        var where = modeOrFormat switch
+        {
+            "FT_STANDARD" or "FT_WILD" => "mode IN ('Ranked','Casual') AND format = $scope",
+            "Battlegrounds" or "Duos" or "Arena" or "Brawl" => "mode = $scope",
+            _ => throw new ArgumentOutOfRangeException(nameof(modeOrFormat)),
+        };
+        var reuse = modeOrFormat is "FT_STANDARD" or "FT_WILD" ? deckGames : null;
+        if (reuse is not null)
+        {
+            where += " AND coalesce(deck_name, '') = '' AND coalesce(deck_code, '') = ''";
+        }
+
+        // Pages sort by time after filtering. Read a single mode in index order, retaining the tie breaker
+        // without a temporary SQLite sort of every saved board.
+        var order = modeOrFormat is "FT_STANDARD" or "FT_WILD" ? "started_at DESC, id DESC" : "id DESC";
+        var rows = Query($"{ListSelect} WHERE {where} ORDER BY {order};",
+            p => p.AddWithValue("$scope", modeOrFormat), cancellationToken: cancellationToken);
+        if (reuse is null)
+        {
+            return rows;
+        }
+
+        // Deck games already came from the same history revision. Keep their objects and tie order.
+        cancellationToken.ThrowIfCancellationRequested();
+        var known = reuse.Where(g => Stats.StatsFilter.IsConstructed(g, modeOrFormat));
+        return rows.Count == 0 ? known.ToList() : known.Concat(rows).OrderByDescending(g => g.StartedAt).ThenByDescending(g => g.Id).ToList();
+    }
+
+    /// <summary>The card page needs the full plays and draws, but only in the open format.</summary>
+    public IReadOnlyList<GameRecord> ConstructedWithCards(string format) =>
+        Query("SELECT * FROM games WHERE mode IN ('Ranked','Casual') AND format = $format ORDER BY started_at DESC, id DESC;",
+            p => p.AddWithValue("$format", format));
 
     /// <summary>History rows that own these starred files, including games outside the recent list.</summary>
     public IReadOnlyList<GameRecord> WithReplayFiles(IReadOnlyCollection<string> files) =>
         files.Count == 0 ? [] : Query(ListSelect + " WHERE replay IN (SELECT value FROM json_each($files)) ORDER BY id DESC;",
             p => p.AddWithValue("$files", System.Text.Json.JsonSerializer.Serialize(files)));
 
+    internal IReadOnlyList<GameRecord> RecentBattlegrounds(DateTime since, CancellationToken cancellationToken) =>
+        Query($"{ListSelect} WHERE started_at >= $since AND mode IN ('Battlegrounds','Duos') ORDER BY started_at, id;",
+            p => p.AddWithValue("$since", since.ToString("O", CultureInfo.InvariantCulture)), cancellationToken: cancellationToken);
+
     public IReadOnlyList<GameRecord> Since(DateTime since) =>
         Query($"{ListSelect} WHERE started_at >= $since ORDER BY started_at;",
             p => p.AddWithValue("$since", since.ToString("O", CultureInfo.InvariantCulture)));
 
-    private IReadOnlyList<GameRecord> Query(string sql, Action<SqliteParameterCollection>? bind, int maxValid = int.MaxValue, Func<SqliteDataReader, GameRecord>? read = null)
+    private IReadOnlyList<GameRecord> Query(string sql, Action<SqliteParameterCollection>? bind, int maxValid = int.MaxValue, Func<SqliteDataReader, GameRecord>? read = null,
+        CancellationToken cancellationToken = default, [System.Runtime.CompilerServices.CallerMemberName] string caller = "")
     {
+        cancellationToken.ThrowIfCancellationRequested();
         lock (_gate)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ReadingGames?.Invoke(caller);
             using var connection = Open();
             using var command = connection.CreateCommand();
             command.CommandText = sql;
@@ -313,6 +382,7 @@ public sealed partial class HistoryStore
             // SQLite streams in id order for a backfill. Only a short page of readable games means the end.
             while (list.Count < maxValid && reader.Read())
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
                     list.Add(read is null ? games.Read() : read(reader));

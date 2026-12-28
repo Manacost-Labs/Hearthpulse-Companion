@@ -16,7 +16,7 @@ public partial class App
     {
         try
         {
-            await RenderSharePictureAsync(_mainViewModel.SessionRecapShare(), folder, "share-recap.png");
+            await RenderSharePictureAsync(await _mainViewModel.SessionRecapShareAsync(), folder, "share-recap.png");
             var deck = _history.Recent(400).FirstOrDefault(g => !string.IsNullOrEmpty(g.DeckCode) && g.Mode == "Ranked");
             if (_mainViewModel.DeckShare(deck?.DeckCode, deck?.DeckName, deck?.PlayerClass) is { } share)
             {
@@ -54,7 +54,7 @@ public partial class App
     {
         try
         {
-            await RenderSharePictureAsync(_mainViewModel.SessionRecapShare(), folder, "share-recap.png");
+            await RenderSharePictureAsync(await _mainViewModel.SessionRecapShareAsync(), folder, "share-recap.png");
             if (await _mainViewModel.YearShareAsync() is { } year)
             {
                 await RenderSharePictureAsync(year, folder, "share-year.png");

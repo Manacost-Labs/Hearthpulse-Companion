@@ -6,6 +6,7 @@ using Hearthpulse.UI.Infrastructure;
 using Hearthpulse.UI.Main.Match;
 #endif
 using Hearthpulse.Core;
+using Hearthpulse.Core.Data;
 using Hearthpulse.Core.Localization;
 
 #if HEARTHPULSE_WPF
@@ -41,81 +42,58 @@ public sealed partial class MainViewModel
     /// <summary>Opens a game's match page by its key (also used by the UI render check). False when there is no such game.</summary>
     public Task<bool> OpenMatchPageAsync(string key) => LoadMatchAsync(key, keepPosition: false);
 
-    /// <summary>
-    /// The games the match page steps through with ‹ Older and Newer ›: History's games for its filter (newest first) when
-    /// they hold the open game, else every game (a match opened from Home or a deck page whose game the filter hides).
-    /// </summary>
-    private (IReadOnlyList<Core.Data.GameRecord> Games, int Index) MatchSequence()
-    {
-        var index = IndexOfGame(_historyGames, _openMatchKey);
-        return index >= 0 ? (_historyGames, index) : (_allGames, IndexOfGame(_allGames, _openMatchKey));
-    }
+    private readonly LatestWork _neighbourLoad = new();
+    private GameNeighbours? _neighbours;
 
-    /// <summary>
-    /// Opens the game next to the open one: +1 the older, -1 the newer (History's order, newest first). The tab on screen
-    /// stays when the other game has it. False at either end, or with no game open.
-    /// </summary>
+    /// <summary>History order, +1 older and -1 newer. Keep the current tab if possible.</summary>
     public Task<bool> StepMatchAsync(int direction)
     {
-        var (games, index) = MatchSequence();
-        var next = index < 0 ? -1 : index + Math.Sign(direction);
-        if (direction == 0 || next < 0 || next >= games.Count)
-        {
-            return Task.FromResult(false);
-        }
-
-        return LoadMatchAsync(games[next].Key, keepPosition: false, keepTab: true);
+        var game = direction > 0 ? _neighbours?.Older : direction < 0 ? _neighbours?.Newer : null;
+        return game is null ? Task.FromResult(false) : LoadMatchAsync(game.Key, keepPosition: false, keepTab: true);
     }
 
-    private static int IndexOfGame(IReadOnlyList<Core.Data.GameRecord> games, string? key)
+    private Task RefreshMatchNeighboursAsync()
     {
-        if (key is null)
+        _neighbourLoad.Cancel();
+        _neighbours = null;
+        if (!MatchOpen || _openMatchKey is not { } key)
         {
-            return -1;
+            return Task.CompletedTask;
         }
 
-        for (var i = 0; i < games.Count; i++)
+        for (var i = 0; i < _historyGames.Count; i++)
         {
-            if (games[i].Key == key)
+            if (_historyGames[i].Key == key)
             {
-                return i;
+                ShowNeighbours(new GameNeighbours(
+                    i + 1 < _historyGames.Count ? _historyGames[i + 1] : null,
+                    i > 0 ? _historyGames[i - 1] : null, i + 1, _historyGames.Count));
+                return Task.CompletedTask;
             }
         }
 
-        return -1;
+        MatchPage.SetNeighbours(null, null, string.Empty);
+        return key.StartsWith(Core.Replay.MatchPage.FileKeyPrefix, StringComparison.Ordinal)
+            ? Task.CompletedTask
+            : _neighbourLoad.RunAsync(Background, token => _history.Neighbours(key, token), ShowNeighbours);
     }
 
-    /// <summary>The open match's place among its neighbours, for the page's ‹ Older / Newer › buttons and their tips.</summary>
-    private void RefreshMatchNeighbours()
+    private void ShowNeighbours(GameNeighbours neighbours)
     {
-        if (_matchPage is null)
+        _neighbours = neighbours;
+        string? Tip(GameRecord? game)
         {
-            return;
-        }
-
-        var (games, index) = MatchSequence();
-        if (!MatchOpen || index < 0)
-        {
-            _matchPage.SetNeighbours(null, null, string.Empty);
-            if (StatsDeferred && MatchOpen && _openMatchKey is { } key
-                && !key.StartsWith(Core.Replay.MatchPage.FileKeyPrefix, StringComparison.Ordinal))
+            if (game is null)
             {
-                RefreshMyStatsAsync(requireAll: true).Forget("Match neighbours");
+                return null;
             }
 
-            return;
-        }
-
-        string Tip(Core.Data.GameRecord game)
-        {
             var row = Row(game);
             return string.Join(GameRow.Separator, new[] { row.Hero, row.Result, row.When }.Where(s => s.Length > 0));
         }
 
-        _matchPage.SetNeighbours(
-            index + 1 < games.Count ? Tip(games[index + 1]) : null,
-            index > 0 ? Tip(games[index - 1]) : null,
-            Loc.F("Match.View.Position", index + 1, games.Count));
+        MatchPage.SetNeighbours(Tip(neighbours.Older), Tip(neighbours.Newer),
+            neighbours.Total == 0 ? string.Empty : Loc.F("Match.View.Position", neighbours.Position, neighbours.Total));
     }
 
     /// <summary>The open match built again in the new language, at the step on screen.</summary>
@@ -163,7 +141,6 @@ public sealed partial class MainViewModel
         }
 
         MatchOpen = true;
-        RefreshMatchNeighbours();
         var cards = _cards;
         // A copy for the pool thread: the loaded metas are added on this thread while the page builds.
         var metas = new Dictionary<string, Core.Constructed.ConstructedMeta>(_constructedMetas, StringComparer.Ordinal);
@@ -171,6 +148,12 @@ public sealed partial class MainViewModel
         IReadOnlyList<Core.Replay.RoundFight> fights;
         try
         {
+            await RefreshMatchNeighboursAsync().ConfigureAwait(true);
+            if (load != _matchLoad)
+            {
+                return false;
+            }
+
             // A History game's file, else its starred copy; or a library file without a History row (MainViewModel.Library.cs).
             // A History Battlegrounds game also brings the fights this machine kept of it, for the Rounds tab.
             (page, fights) = await Background.RunAsync(() =>
@@ -278,6 +261,8 @@ public sealed partial class MainViewModel
     internal void CloseMatch()
     {
         _matchLoad++;
+        _neighbourLoad.Cancel();
+        _neighbours = null;
         _openMatchKey = null;
         MatchOpen = false;
         RefreshMatchProfile();

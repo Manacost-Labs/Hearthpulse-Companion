@@ -35,9 +35,7 @@ public sealed partial class MainViewModel
     private (string Format, Task<CardStatsSlice?> Load)? _cardStats;
 
     /// <summary>The player's games of the page's format with their card columns, read once while the page stays open and the history does not change.</summary>
-    private (string Format, Task<IReadOnlyList<Core.Data.GameRecord>> Games)? _cardGames;
-    private volatile bool _cardGamesStale;
-    private bool _cardGamesWatching;
+    private (string Format, int Revision, Task<IReadOnlyList<Core.Data.GameRecord>> Games)? _cardGames;
     private IReadOnlyList<Core.Data.GameRecord>? _cardGamesSample;
 
     /// <summary>
@@ -177,22 +175,14 @@ public sealed partial class MainViewModel
             return Task.FromResult(sample);
         }
 
-        if (!_cardGamesWatching)
-        {
-            _cardGamesWatching = true;
-            _history.Changed += () => _cardGamesStale = true;
-        }
-
-        if (_cardGames is { } held && held.Format == format && !_cardGamesStale)
+        var revision = _history.Revision;
+        if (_cardGames is { } held && held.Format == format && held.Revision == revision && !held.Games.IsFaulted)
         {
             return held.Games;
         }
 
-        _cardGamesStale = false;
-        var history = _history;
-        var games = Task.Run<IReadOnlyList<Core.Data.GameRecord>>(() =>
-            history.WithCards(history.Recent(int.MaxValue).Where(g => StatsFilter.IsConstructed(g, format)).ToList()));
-        _cardGames = (format, games);
+        var games = Task.Run(() => _history.ConstructedWithCards(format));
+        _cardGames = (format, revision, games);
         return games;
     }
 

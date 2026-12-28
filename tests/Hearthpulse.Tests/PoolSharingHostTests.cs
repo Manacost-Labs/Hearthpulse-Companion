@@ -49,7 +49,7 @@ public sealed class PoolSharingHostTests : IDisposable
 
     private PoolSharingHost Host(AppSettings settings, CardDb? cards = null, bool start = true)
     {
-        var host = new PoolSharingHost(settings, _http, _history, () => cards ?? CardDb.Empty, Path.Combine(_dir, "pool-outbox")) { Delay = _ => Task.CompletedTask };
+        var host = new PoolSharingHost(settings, _http, _history, () => cards ?? CardDb.Empty, Path.Combine(_dir, "pool-outbox")) { Delay = (_, _) => Task.CompletedTask };
         host.Outbox.Delay = TimeSpan.Zero;
         _hosts.Add(host);
         if (start)
@@ -269,7 +269,7 @@ public sealed class PoolSharingHostTests : IDisposable
         var saves = 0;
         var host = Host(settings, Cards());
         host.Now = () => now;
-        host.Delay = pause =>
+        host.Delay = (pause, _) =>
         {
             pauses.Add(pause);
             return Task.CompletedTask;
@@ -296,7 +296,7 @@ public sealed class PoolSharingHostTests : IDisposable
         var settings = Noticed();
         var host = Host(settings, Cards());
         host.Now = () => now;
-        host.Delay = _ =>
+        host.Delay = (_, _) =>
         {
             // The player turns the switch off while the first batch's pause runs.
             settings.PoolConsent = false;
@@ -309,7 +309,7 @@ public sealed class PoolSharingHostTests : IDisposable
         Assert.False(settings.PoolHistoryShared);
 
         // Still off: a later call sends nothing.
-        host.Delay = _ => Task.CompletedTask;
+        host.Delay = (_, _) => Task.CompletedTask;
         await host.ShareHistoryAsync();
         Assert.Single(_pool.Requests);
 
@@ -327,7 +327,7 @@ public sealed class PoolSharingHostTests : IDisposable
         Assert.True(_history.Add(Earlier(0)));
         var settings = Noticed();
         var host = Host(settings, Cards());
-        host.Delay = _ =>
+        host.Delay = (_, _) =>
         {
             settings.PoolConsent = false;
             return Task.CompletedTask;
@@ -381,6 +381,34 @@ public sealed class PoolSharingHostTests : IDisposable
         Assert.Equal(Endpoint + "/v1/games", Assert.Single(_pool.Requests).Url);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Closing_during_card_loading_or_a_batch_pause_leaves_history_for_next_start(bool cardsReady)
+    {
+        Assert.True(_history.Add(Earlier(0)));
+        var settings = Noticed();
+        var host = Host(settings, cardsReady ? Cards() : null);
+        var waiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var saved = 0;
+        host.SettingsChanged += () => saved++;
+        host.Delay = (_, token) =>
+        {
+            waiting.SetResult();
+            return Task.Delay(Timeout.Infinite, token);
+        };
+
+        var sharing = host.ShareHistoryAsync();
+        await waiting.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        host.Dispose();
+        await sharing.WaitAsync(TimeSpan.FromSeconds(10));
+        host.Start();
+        await host.ShareHistoryAsync();
+        Assert.False(settings.PoolHistoryShared);
+        Assert.Equal(0, saved);
+        Assert.Equal(cardsReady ? 1 : 0, _pool.Requests.Count);
+    }
+
     [Fact]
     public async Task Earlier_games_wait_for_the_cards()
     {
@@ -388,7 +416,7 @@ public sealed class PoolSharingHostTests : IDisposable
         var settings = Noticed();
         var waits = new List<TimeSpan>();
         var host = Host(settings);
-        host.Delay = wait =>
+        host.Delay = (wait, _) =>
         {
             waits.Add(wait);
             return Task.CompletedTask;
@@ -411,7 +439,7 @@ public sealed class PoolSharingHostTests : IDisposable
         var looks = 0;
         var host = new PoolSharingHost(settings, _http, _history, () => ++looks < 3 ? CardDb.Empty : cards, Path.Combine(_dir, "pool-outbox"))
         {
-            Delay = _ => Task.CompletedTask,
+            Delay = (_, _) => Task.CompletedTask,
         };
         _hosts.Add(host);
         host.Start();

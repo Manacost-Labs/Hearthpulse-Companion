@@ -1,3 +1,4 @@
+using Hearthpulse.Core;
 using Hearthpulse.Core.Stats;
 
 #if HEARTHPULSE_WPF
@@ -83,6 +84,16 @@ public sealed partial class MainViewModel
         }
 
         _shownPage = page;
+        if (DeferStatsUntilShown)
+        {
+            _stats.Show(page);
+            if (!ShowingConstructed && _deckList.CancelTable())
+            {
+                // A cancelled table might also have been preparing the three decks on Home.
+                RebuildDecks();
+            }
+        }
+
         if (MatchOpen && page != "History")
         {
             CloseMatch();
@@ -98,20 +109,13 @@ public sealed partial class MainViewModel
             CloseCard();
         }
 
+        if (DeferStatsUntilShown && _stats.Visible is not null)
+        {
+            RefreshMyStatsAsync().Forget("My Stats load");
+        }
+
         switch (page)
         {
-            case "Battlegrounds":
-                RequestStats(StatsPage.Battlegrounds, RebuildBattlegroundsStats);
-                break;
-            case ConstructedPage.Standard or ConstructedPage.Wild:
-                RequestStats(StatsPage.Constructed, RebuildConstructedPage);
-                break;
-            case "Arena":
-                RequestStats(StatsPage.Arena, RebuildArenaStats);
-                break;
-            case "Brawl":
-                RequestStats(StatsPage.Brawl, RebuildBrawlStats);
-                break;
             case "Collection":
                 CollectionPageShown();
                 break;

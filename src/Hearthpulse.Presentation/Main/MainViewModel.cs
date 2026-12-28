@@ -34,7 +34,10 @@ public sealed partial class MainViewModel : Observable
     public MainViewModel(HistoryStore history, AppSettings settings, AppData data)
     {
         _history = history;
-        _history.Changed += () => _statsStale = true;
+        _stats = new StatisticsHistory(history);
+        _deckList = new Decks.DeckList(history);
+        _history.DeckFamiliesChanged += OnFamiliesChanged;
+        _history.Changed += () => _mergeUndo = null;
         Settings = settings;
         DataFolder = data.Root;
         LibraryFiles = data.Library;
@@ -120,7 +123,7 @@ public sealed partial class MainViewModel : Observable
     private IReadOnlyList<GameRow>? _historyRows;
 
     // Refreshes run off the UI thread; only the newest one may apply its result.
-    private int _refreshRequest;
+    private readonly LatestWork _dashboard = new();
 
     // The games the last refresh read; the history filter is applied to them.
     private IReadOnlyList<GameRecord>? _recentGames;
@@ -157,7 +160,7 @@ public sealed partial class MainViewModel : Observable
         _historyGames = games;
         _historyRows = null;
         Raise(nameof(HistoryRows));
-        RefreshMatchNeighbours();
+        RefreshMatchNeighboursAsync().Forget("Match neighbours");
     }
     public IReadOnlyList<StatTile> OverviewTiles { get => _overviewTiles; private set => Set(ref _overviewTiles, value); }
     public IReadOnlyList<RatingPoint> RatingPoints
@@ -301,28 +304,20 @@ public sealed partial class MainViewModel : Observable
     {
         var cards = _cards;
         var mode = BgMode;
-        var request = ++_refreshRequest;
-        var data = await Background.RunAsync(() =>
+        var applied = false;
+        await _dashboard.RunAsync(Background, token => DashboardHistory.Read(_history, cards, mode, token), data =>
         {
-            var recent = _history.Recent(400);
-            var homeMode = recent.FirstOrDefault(g => g.IsBattlegrounds)?.Mode ?? "Battlegrounds";
-            var rating = _history.RatingHistory(mode, HomeBand.RatingGames);
-            return (
-                Recent: recent,
-                Home: LoadHomeGames(recent, cards),
-                // Every recorded game, not only the 400 read for the lists
-                Total: _history.GameCount(),
-                Rating: rating,
-                HomeRating: (homeMode, homeMode == mode ? rating : _history.RatingHistory(homeMode, HomeBand.RatingGames)),
-                HasBgGames: rating.Count >= 2 || _history.HasPlacement(mode));
+            ApplyDashboard(data, mode);
+            applied = true;
         }).ConfigureAwait(true);
-
-        // A newer refresh (another mode, a new game) started while this one read the history: its result wins.
-        if (request != _refreshRequest)
+        if (applied)
         {
-            return;
+            await RefreshMyStatsAsync().ConfigureAwait(true);
         }
+    }
 
+    private void ApplyDashboard(DashboardHistory data, string mode)
+    {
         _recentGames = data.Recent;
         _migration?.InputsChanged();
         HistoryCount = data.Total;
@@ -341,8 +336,6 @@ public sealed partial class MainViewModel : Observable
         _overviewOtherTiles = HomeTiles(data.Recent, data.Total, DateTime.Today);
         OverviewTiles = [.. _overviewOtherTiles, RatingTile()];
         ShowHomeBand();
-
-        await RefreshMyStatsAsync();
     }
 
     internal string OpponentTip(GameRecord game, string opponent)

@@ -42,7 +42,7 @@ public sealed class PoolSharingHost : IDisposable
     public event Action? SettingsChanged;
 
     /// <summary>The pause between two batches of earlier games (<see cref="PoolClient.HistoryBatchDelay"/>).</summary>
-    internal Func<TimeSpan, Task> Delay { get; set; } = Task.Delay;
+    internal Func<TimeSpan, CancellationToken, Task> Delay { get; set; } = Task.Delay;
 
     /// <summary>The pause between two looks for the card data before the earlier games are shared.</summary>
     internal static readonly TimeSpan CardsRetry = TimeSpan.FromMinutes(1);
@@ -56,7 +56,7 @@ public sealed class PoolSharingHost : IDisposable
     /// <summary>The queue of shared games and its sender.</summary>
     internal PoolOutbox Outbox { get; }
 
-    private bool Allowed => _started && PoolClient.Sharing(_settings);
+    private bool Allowed => _started && !Outbox.Stopping.IsCancellationRequested && PoolClient.Sharing(_settings);
 
     /// <summary>
     /// Called only by live hosts, with the log watcher: from here on queued games are sent and the earlier games are
@@ -64,6 +64,11 @@ public sealed class PoolSharingHost : IDisposable
     /// </summary>
     public void Start()
     {
+        if (Outbox.Stopping.IsCancellationRequested)
+        {
+            return;
+        }
+
         _started = true;
         Outbox.Start();
     }
@@ -128,6 +133,7 @@ public sealed class PoolSharingHost : IDisposable
             return;
         }
 
+        var stop = Outbox.Stopping;
         try
         {
             if (await LoadedCardsAsync().ConfigureAwait(false) is not { } cards)
@@ -143,11 +149,10 @@ public sealed class PoolSharingHost : IDisposable
 
             var secret = PoolClient.Secret(_settings);
             var since = Now().AddDays(-PoolClient.HistoryDays);
-            var games = await Task.Run(() => _history.Since(since)
-                .Where(g => g.IsBattlegrounds)
+            var games = await Task.Run(() => _history.RecentBattlegrounds(since, stop)
                 .Select(g => PoolGame.FromHistory(g, secret, cards.BaseHeroId, id => cards.Get(id)?.Races ?? []))
                 .OfType<PoolGame>()
-                .ToList()).ConfigureAwait(false);
+                .ToList(), stop).ConfigureAwait(false);
             var refused = 0;
             foreach (var chunk in games.Chunk(PoolClient.MaxBatch))
             {
@@ -157,7 +162,7 @@ public sealed class PoolSharingHost : IDisposable
                     return;
                 }
 
-                switch (await PoolClient.SendAsync(_http, PoolClient.Endpoint(_settings), chunk).ConfigureAwait(false))
+                switch (await PoolClient.SendAsync(_http, PoolClient.Endpoint(_settings), chunk, stop).ConfigureAwait(false))
                 {
                     case GameStatsAnswer.Later:
                         return;
@@ -166,7 +171,7 @@ public sealed class PoolSharingHost : IDisposable
                         break;
                 }
 
-                await Delay(PoolClient.HistoryBatchDelay).ConfigureAwait(false);
+                await Delay(PoolClient.HistoryBatchDelay, stop).ConfigureAwait(false);
             }
 
             if (!Allowed)
@@ -179,6 +184,10 @@ public sealed class PoolSharingHost : IDisposable
                 ? $"Shared {games.Count - refused} earlier game(s) with the stats pool; it refused {refused}"
                 : $"Shared {games.Count} earlier game(s) with the stats pool");
         }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            // Stable ids make it safe to resume from the first batch on the next launch.
+        }
         catch (Exception ex)
         {
             Diag.Error("Sharing earlier games failed", ex);
@@ -186,7 +195,10 @@ public sealed class PoolSharingHost : IDisposable
         finally
         {
             Volatile.Write(ref _sharingHistory, 0);
-            SettingsChanged?.Invoke();
+            if (!stop.IsCancellationRequested)
+            {
+                SettingsChanged?.Invoke();
+            }
         }
     }
 
@@ -208,7 +220,7 @@ public sealed class PoolSharingHost : IDisposable
                 return null;
             }
 
-            await Delay(CardsRetry).ConfigureAwait(false);
+            await Delay(CardsRetry, Outbox.Stopping).ConfigureAwait(false);
         }
     }
 

@@ -349,6 +349,8 @@ internal sealed class PoolOutbox : IDisposable
         }
     }
 
+    internal CancellationToken Stopping => _stop.Token;
+
     public void Dispose() => _stop.Cancel();
 
     /// <summary>What the pool answered to a batch, how long it asked to wait, and the code for the log line.</summary>

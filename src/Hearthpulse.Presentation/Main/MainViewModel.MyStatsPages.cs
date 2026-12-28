@@ -26,21 +26,22 @@ public sealed partial class MainViewModel
 {
     private void RebuildBattlegroundsStats()
     {
-        if (!NeedsStats(StatsPage.Battlegrounds))
+        if (!_stats.TryGet(StatsPage.Battlegrounds, StatsScope, out var all))
         {
             return;
         }
 
-        var (all, mode, period, sort, minGames, cards, meta, metaFailed) = (_allGames, BgMode, _bgPeriod, _bgSort, _bgMinGames, _cards, _meta, _bgMetaFailed);
+        var (mode, period, sort, minGames, cards, meta, metaFailed) = (BgMode, _bgPeriod, _bgSort, _bgMinGames, _cards, _meta, _bgMetaFailed);
         _statsBgMode = mode;
-        RunStatsBuild(StatsPage.Battlegrounds, () => BuildBattlegroundsStats(all, mode == "Duos", period, sort, minGames, cards, meta, metaFailed));
+        RunStatsBuild(StatsPage.Battlegrounds, token => BuildBattlegroundsStats(all, mode == "Duos", period, sort, minGames, cards, meta, metaFailed, token));
     }
 
-    private Action BuildBattlegroundsStats(IReadOnlyList<GameRecord> all, bool duos, StatsPeriod period, BgHeroSort sort, int minGames, CardDb cards, BattlegroundsMeta? meta, bool metaFailed)
+    private Action BuildBattlegroundsStats(IReadOnlyList<GameRecord> all, bool duos, StatsPeriod period, BgHeroSort sort, int minGames, CardDb cards, BattlegroundsMeta? meta, bool metaFailed, CancellationToken token)
     {
         var played = all.Where(g => BattlegroundsStats.IsGame(g, duos)).ToList();
         var games = StatsFilter.Apply(played, period, DateTime.Now);
         var summary = BattlegroundsStats.Summary(games, duos);
+        token.ThrowIfCancellationRequested();
         var strongest = BattlegroundsStats.StrongestBoard(games);
         var stage = strongest is null ? null : Home.HomeGames.StageOf(strongest, cards, today: null, Loc.T("Stats.Bg.Strongest"));
         // Why the stage is empty: no games yet, none in the period, or none that kept its board.
@@ -83,6 +84,7 @@ public sealed partial class MainViewModel
                 BgHoverBoard.Of(p.Game, cards)))
             .ToList();
 
+        token.ThrowIfCancellationRequested();
         var heroes = BattlegroundsStats.Heroes(games, cards.BaseHeroId, duos,
             meta is null ? null : id => BattlegroundsStats.GlobalOf(meta.Hero(id, meta.WidestBracket)));
         var shown = BattlegroundsStats.Sort(heroes, sort, minGames);
@@ -161,17 +163,17 @@ public sealed partial class MainViewModel
 
     private void RebuildConstructedStats()
     {
-        if (!NeedsStats(StatsPage.Constructed))
+        if (!_stats.TryGet(StatsPage.Constructed, StatsScope, out var all))
         {
             return;
         }
 
-        var (all, format, period, cards) = (_allGames, _ctFormat, _ctPeriod, _cards);
+        var (format, period, cards) = (_ctFormat, _ctPeriod, _cards);
         var meta = ConstructedMetaFor(format);
-        RunStatsBuild(StatsPage.Constructed, () => BuildConstructedStats(all, format, period, cards, meta));
+        RunStatsBuild(StatsPage.Constructed, token => BuildConstructedStats(all, format, period, cards, meta, token));
     }
 
-    private Action BuildConstructedStats(IReadOnlyList<GameRecord> all, string format, StatsPeriod period, CardDb cards, ConstructedMeta? meta)
+    private Action BuildConstructedStats(IReadOnlyList<GameRecord> all, string format, StatsPeriod period, CardDb cards, ConstructedMeta? meta, CancellationToken token)
     {
         var games = StatsFilter.Apply(all.Where(g => StatsFilter.IsConstructed(g, format)), period, DateTime.Now);
         var summary = ConstructedStats.Summary(games);
@@ -190,8 +192,10 @@ public sealed partial class MainViewModel
                 When(r.Game.StartedAt)))
             .ToList();
 
+        token.ThrowIfCancellationRequested();
         var classes = ConstructedStats.ByPlayerClass(games, meta).Select(g => Group(g, ClassHero(g.Key), OverlayViewModel.ClassName(g.Key))).ToList();
         var opponents = ConstructedStats.ByOpponentClass(games).Select(g => Group(g, ClassHero(g.Key), OverlayViewModel.ClassName(g.Key))).ToList();
+        token.ThrowIfCancellationRequested();
         var archetypes = ConstructedStats.ByArchetype(games, g => ConstructedStats.ArchetypeOf(g.DeckCode, g.PlayerClass, meta, cards))
             .Select(g => Group(g, string.Empty, g.Label)).ToList();
         IReadOnlyList<StatGroupRow> lengths = games.Count == 0
@@ -212,25 +216,27 @@ public sealed partial class MainViewModel
 
     private void RebuildArenaStats()
     {
-        if (!NeedsStats(StatsPage.Arena))
+        if (!_stats.TryGet(StatsPage.Arena, StatsScope, out var all))
         {
             return;
         }
 
-        var (all, period, cards, kind) = (_allGames, _arenaPeriod, _cards, _arenaKind);
+        var (period, cards, kind) = (_arenaPeriod, _cards, _arenaKind);
         var arena = ArenaMetaFor(_arenaMeta, kind);
-        RunStatsBuild(StatsPage.Arena, () => BuildArenaStats(all, period, cards, arena, kind));
+        RunStatsBuild(StatsPage.Arena, token => BuildArenaStats(all, period, cards, arena, kind, token));
     }
 
-    private Action BuildArenaStats(IReadOnlyList<GameRecord> all, StatsPeriod period, CardDb cards, Core.Arena.ArenaMeta? arena, ArenaKind kind)
+    private Action BuildArenaStats(IReadOnlyList<GameRecord> all, StatsPeriod period, CardDb cards, Core.Arena.ArenaMeta? arena, ArenaKind kind, CancellationToken token)
     {
         var now = DateTime.Now;
-        var games = StatsFilter.Apply(all.Where(g => ArenaStats.Is(g, kind)), period, now);
-        // Runs from every Arena game, then the ones with a game in the period: a run across the period's start stays
-        // whole, so its key (by its first game when it has no deck id) and its rewards are the same in every period.
+        // Keep a run crossing the start of the period whole, including its original key and rewards.
+        var played = StatsFilter.Apply(all.Where(g => ArenaStats.Is(g, kind)), StatsPeriod.All, now);
         var start = StatsFilter.Start(period, now);
-        var allRuns = ArenaStats.Runs(StatsFilter.Apply(all.Where(g => ArenaStats.Is(g, kind)), StatsPeriod.All, now));
+        var games = start is null ? played : played.Where(g => g.StartedAt >= start).ToList();
+        token.ThrowIfCancellationRequested();
+        var allRuns = ArenaStats.Runs(played);
         var runs = allRuns.Where(r => start is null || r.Ended >= start).ToList();
+        token.ThrowIfCancellationRequested();
         var rewards = _history.ArenaRewards();
         var overview = ArenaOverview.Of(runs, rewards);
         var runRows = runs.AsEnumerable().Reverse().Select(r =>
@@ -261,6 +267,7 @@ public sealed partial class MainViewModel
             .ToList();
         var best = BestArenaRun(runs) is { } run ? ArenaStageOf(run, runRows.First(r => r.Key == run.Key)) : null;
         var applyDeck = BuildArenaDeck(runs, cards, arena);
+        token.ThrowIfCancellationRequested();
         var classes = ArenaStats.ByClass(runs)
             .Select(c => new StatGroupRow(
                 OverlayViewModel.ClassName(c.PlayerClass),

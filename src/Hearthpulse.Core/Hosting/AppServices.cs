@@ -19,8 +19,67 @@ namespace Hearthpulse.Core.Hosting;
 /// account with its profile upload, and the daily free-use gate. The hosts keep what is theirs: windows, tray,
 /// dispatcher and what runs when.
 /// </summary>
-public sealed class AppServices
+public sealed class AppServices : IDisposable
 {
+    private readonly Lock _lifetime = new();
+    private bool _live;
+    private bool _disposed;
+
+    /// <summary>Start once, after the log watcher. Offscreen renderers never call this.</summary>
+    public bool StartLive()
+    {
+        lock (_lifetime)
+        {
+            if (_live || _disposed)
+            {
+                return false;
+            }
+
+            _live = true;
+            Uploader.Start();
+            GameStats.Start();
+            SourceCaptures.Start();
+            PoolSharing.Start();
+            return true;
+        }
+    }
+
+    /// <summary>Called after the host stops its watcher, timers and update loop, even if startup never finished.</summary>
+    public void Dispose()
+    {
+        lock (_lifetime)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+        }
+
+        Session.SnapshotChanged -= Twitch.Update;
+        Session.GameFinished -= PoolSharing.OnGameFinished;
+        Stop(Uploader);
+        Stop(GameStats);
+        Stop(PoolSharing);
+        Stop(Twitch);
+        Stop(SourceCaptures);
+        Stop(Memory);
+        Http.Dispose();
+
+        static void Stop(IDisposable service)
+        {
+            try
+            {
+                service.Dispose();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Diag.Error($"Stopping {service.GetType().Name} failed", ex);
+            }
+        }
+    }
+
     private int _cardPoolRequested;
 
     /// <param name="settings">The app's settings (the same instance the main window edits).</param>

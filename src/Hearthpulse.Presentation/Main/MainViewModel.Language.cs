@@ -31,6 +31,7 @@ public sealed partial class MainViewModel
         Raise(nameof(SourceCaptureStatusText));
         RefreshAsync().Forget("History refresh");
         // A refresh alone reuses the previous language's rows when the history has not changed.
+        _deckList.Invalidate();
         RebuildMyStats();
         RebuildMatch();
         RebuildCard();

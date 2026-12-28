@@ -30,6 +30,8 @@ namespace Hearthpulse.UI;
 public sealed partial class AppHost : IDisposable
 {
     private readonly bool _rendering;
+    private bool _exiting;
+    private bool _initializationStarted;
     private readonly DispatcherTimer _historyDebounce;
     private readonly DispatcherTimer _settingsDebounce;
     private readonly DispatcherTimer _metaRefresh;
@@ -210,12 +212,26 @@ public sealed partial class AppHost : IDisposable
     /// <summary>Finds Hearthstone, loads card data, imports history and (unless rendering off-screen) starts following the logs.</summary>
     public async Task InitializeAsync(bool watchLogs = true)
     {
+        if (_exiting || _initializationStarted)
+        {
+            return;
+        }
+
+        _initializationStarted = true;
         var live = watchLogs && !_rendering;
         try
         {
+            // The update loop has its own delay. A card download or history import can take minutes.
+            if (live)
+            {
+                StartUpdateChecks();
+            }
+
             Main.ShowBusy(() => Loc.T("Host.Busy.LookingForGame"));
             CacheCleanup.RunAfterStartAsync().Forget("Cache clean-up");
             (InstallDirectory, var clientLocale) = await _services.Prefetch.Game;
+            if (_exiting) return;
+
             if (InstallDirectory is not null && Settings.HearthstonePath != InstallDirectory)
             {
                 Settings.HearthstonePath = InstallDirectory;
@@ -243,12 +259,17 @@ public sealed partial class AppHost : IDisposable
                 }
             });
 
+            if (_exiting) return;
+
             Main.ShowBusy(() => Loc.T("Host.Busy.LoadingCards"));
             Cards = await _services.Prefetch.CardsAsync(locale);
+            if (_exiting) return;
             if (Cards.Count == 0 && locale != "enUS")
             {
                 Cards = await CardDb.LoadAsync("enUS", Http);
             }
+
+            if (_exiting) return;
 
             Session.Cards = Cards;
             Main.SetCards(Cards);
@@ -264,7 +285,7 @@ public sealed partial class AppHost : IDisposable
                 Task.Run(() => LogBackfill.FillDecks(install, History, Cards)).Forget("Deck backfill");
             }
 
-            if (!live)
+            if (!live || _exiting)
             {
                 return;
             }
@@ -272,10 +293,7 @@ public sealed partial class AppHost : IDisposable
             _watcher = new LogWatcher(Session, () => InstallDirectory);
             _watcher.Start();
             StartWatchdog();
-            Uploader.Start();
-            _services.GameStats.Start();
-            _services.SourceCaptures.Start();
-            _services.PoolSharing.Start();
+            _services.StartLive();
             Main.ShowBusy(InstallDirectory is null
                 ? () => Loc.T("Host.Busy.GameNotFound")
                 : null);
@@ -285,13 +303,17 @@ public sealed partial class AppHost : IDisposable
                 Notification?.Invoke(Loc.T("Host.Notify.RestartTitle"), Loc.T("Host.Notify.LogSettingsChanged"));
             }
 
-            // The updater has its own startup delay. A slow stats provider must not postpone it.
-            StartUpdateChecks();
             await LoadMetaAsync();
+            if (_exiting) return;
+
             _metaRefresh.Start();
             // Cards, the catch-up and the meta leave their parsing garbage behind; it is collected once things are quiet.
             Session.RequestMemoryTrim();
             _services.PoolSharing.ShareHistoryAsync().Forget("Sharing earlier games");
+        }
+        catch (Exception ex) when (_exiting && ex is OperationCanceledException or ObjectDisposedException)
+        {
+            // A pending startup request was stopped during shutdown.
         }
         catch (Exception ex)
         {
@@ -327,6 +349,7 @@ public sealed partial class AppHost : IDisposable
         site.Forget("Battlegrounds site stats load");
         LoadDataHealthAsync().Forget("Data health");
         var meta = await BattlegroundsMeta.LoadCommunityAsync(Api, Http, Settings, () => BattlegroundsMeta.LoadExternalAsync(_bgSite!, site), Cards);
+        if (_exiting) return;
         if (meta is not null)
         {
             Meta = meta;
@@ -456,21 +479,26 @@ public sealed partial class AppHost : IDisposable
 
     public void Dispose()
     {
+        if (_exiting)
+        {
+            return;
+        }
+
+        _exiting = true;
+        _historyDebounce.Stop();
+        _settingsDebounce.Stop();
         Main.StopReplayUploads();
         Main.StopMigration();
         Loc.Instance.LanguageChanged -= OnLanguageChanged;
         _watchdog?.Stop();
         _watcher?.Dispose();
-        Uploader.Dispose();
-        _services.GameStats.Dispose();
-        _services.SourceCaptures.Dispose();
         _metaRefresh.Stop();
         StopDataHealth();
-        Memory.Dispose();
         _replayPlayer?.Dispose();
-        Settings.Save();
         StopUpdateLoop();
         _updateLoop.Dispose();
+        _services.Dispose();
+        Settings.Save();
         if (_stagedUpdate is { } staged)
         {
             if (UpdateService.ApplyStaged(staged, relaunch: false))
@@ -483,7 +511,5 @@ public sealed partial class AppHost : IDisposable
                 UpdateService.OpenInstaller(UpdateService.StagedPath(staged));
             }
         }
-
-        Http.Dispose();
     }
 }

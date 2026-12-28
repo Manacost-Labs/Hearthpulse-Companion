@@ -175,14 +175,14 @@ public sealed partial class HistoryStore
             Replays?.Delete(file);
         }
 
-        return Add(game);
+        return Add(game, replacing: true);
     }
 
     /// <summary>
     /// A game the app recorded itself (live, from the logs) is the fuller record: a row brought over from another tracker
     /// of the same game goes. Returns the replay files of the rows deleted.
     /// </summary>
-    private static List<string> DeleteOtherTrackersSameGame(SqliteConnection connection, GameRecord own)
+    private static List<string> DeleteOtherTrackersSameGame(SqliteConnection connection, GameRecord own, out bool removed)
     {
         var match = own.IsBattlegrounds ? "hero = $hero" : "opponent_class = $oclass";
         var where = $"source IN ('{Migration.HdtImport.Source}', '{Migration.FirestoneImport.Source}') AND game_key <> $key AND {InWindow} AND {match}";
@@ -202,7 +202,7 @@ public sealed partial class HistoryStore
         {
             delete.CommandText = $"DELETE FROM games WHERE {where};";
             BindWindow(delete, own);
-            delete.ExecuteNonQuery();
+            removed = delete.ExecuteNonQuery() > 0;
         }
 
         return files;

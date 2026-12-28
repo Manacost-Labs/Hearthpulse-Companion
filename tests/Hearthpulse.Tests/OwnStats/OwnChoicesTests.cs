@@ -268,7 +268,7 @@ public sealed class OwnChoicesTests : IDisposable
         }
         finally
         {
-            services.Memory.Dispose();
+            services.Dispose();
             TestDataFolder.TryDelete(root);
         }
     }

@@ -11,8 +11,11 @@ public sealed partial class HistoryStore
     /// when the same game turns out to have ended after all (the client came back, a backfill found the end). Returns true
     /// when inserted or replaced.
     /// </summary>
-    public bool Add(GameRecord game)
+    public bool Add(GameRecord game) => Add(game, replacing: false);
+
+    private bool Add(GameRecord game, bool replacing)
     {
+        var removedImport = false;
         int inserted;
         var orphans = new List<string>();
         lock (_gate)
@@ -30,7 +33,7 @@ public sealed partial class HistoryStore
             // The app's own record of a game replaces the one brought over from another tracker (docs/migration.md).
             if (!game.FromOtherTracker && !game.IsAbandoned)
             {
-                orphans.AddRange(DeleteOtherTrackersSameGame(connection, game));
+                orphans.AddRange(DeleteOtherTrackersSameGame(connection, game, out removedImport));
             }
 
             using var command = connection.CreateCommand();
@@ -121,9 +124,9 @@ public sealed partial class HistoryStore
             Replays?.Delete(file);
         }
 
-        if (inserted > 0)
+        if (inserted > 0 || removedImport || replacing)
         {
-            Changed?.Invoke();
+            HistoryChanged(decks: removedImport || replacing || Stats.DeckFamilies.IsDeckGame(game));
         }
 
         return inserted > 0;
@@ -288,7 +291,7 @@ public sealed partial class HistoryStore
 
         if (changed > 0)
         {
-            Changed?.Invoke();
+            HistoryChanged();
         }
 
         return changed > 0;
@@ -301,13 +304,16 @@ public sealed partial class HistoryStore
         {
             using var connection = Open();
             using var command = connection.CreateCommand();
-            command.CommandText = "UPDATE games SET rating_after = $ra WHERE game_key = $key;";
+            command.CommandText = "UPDATE games SET rating_after = $ra WHERE game_key = $key AND rating_after IS NOT $ra;";
             command.Parameters.AddWithValue("$ra", ratingAfter);
             command.Parameters.AddWithValue("$key", key);
-            command.ExecuteNonQuery();
+            if (command.ExecuteNonQuery() == 0)
+            {
+                return;
+            }
         }
 
-        Changed?.Invoke();
+        HistoryChanged(decks: false);
     }
 
     /// <summary>
@@ -348,7 +354,7 @@ public sealed partial class HistoryStore
 
         if (changed > 0)
         {
-            Changed?.Invoke();
+            HistoryChanged();
         }
 
         return changed;

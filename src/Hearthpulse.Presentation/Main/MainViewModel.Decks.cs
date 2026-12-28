@@ -49,8 +49,7 @@ public sealed partial class MainViewModel
     private DeckFamily? _sampleDeck;
     private bool _deckOpen;
     private string? _openDeckKey;
-    private int _decksBuild;
-    private bool _familiesWatching;
+    private readonly DeckList _deckList;
     private RelayCommand? _openDeck;
     private RelayCommand? _mergeSuggested;
     private RelayCommand? _dismissSuggested;
@@ -347,11 +346,18 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>Rebuilds the deck list, suggestions, overall matchups and the open deck page from the loaded games.</summary>
-    /// <remarks>Also the <c>DeckFamiliesChanged</c> handler (Action), so the task is let go here.</remarks>
+    private Task RefreshDecksAsync(bool cardsChanged) =>
+        _deckList.RefreshAsync(Background, cardsChanged || (ShowingConstructed && _deckList.NeedsTable(_ctFormat, _ctPeriod)), RebuildDecks);
+
+    private void OnFamiliesChanged()
+    {
+        _deckList.Invalidate();
+        RebuildDecks();
+    }
+
     private void RebuildDecks()
     {
-        if (!DeferStatsUntilShown || _statsCards is not null)
+        if (_deckList.CanBuild)
         {
             BuildDeckListAsync().Forget("Deck list build");
         }
@@ -359,59 +365,31 @@ public sealed partial class MainViewModel
 
     private async Task BuildDeckListAsync()
     {
-        if (!_familiesWatching)
-        {
-            _familiesWatching = true;
-            _history.DeckFamiliesChanged += RebuildDecks;
-
-            // A saved game or filled-in deck codes can move versions into a family: an older snapshot would lose them.
-            _history.Changed += () => _mergeUndo = null;
-        }
-
-        var build = ++_decksBuild;
         _decksStale = true;
-        var homeOnly = !NeedsStats(StatsPage.Constructed);
-        var (games, format, period) = (_homeDeckGames ?? _allGames, _ctFormat, _ctPeriod);
+        var format = ShowingConstructed ? _ctFormat : null;
         try
         {
-            var data = await Background.RunAsync(() =>
-            {
-                var versions = DeckFamilies.Versions(games);
-                var families = DeckFamilies.Build(versions, _history.DeckFamilies());
-                if (homeOnly)
-                {
-                    // The overview needs the full records and family keys, but no merge suggestions or format table.
-                    IReadOnlyList<MergeSuggestion> none = [];
-                    IReadOnlyList<DeckFamily> noRows = [];
-                    return (Families: families, Suggestions: none, Shown: noRows, ShownSuggestions: none, Any: false);
-                }
-
-                var suggestions = DeckFamilies.Suggest(families, _history.DismissedDeckPairs());
-
-                // The Standard and Wild pages list only their format's decks of the period, with its games; the deck page
-                // still sees every family whole.
-                var all = ConstructedPage.Decks(families, format);
-                var played = new HashSet<GameRecord>(StatsFilter.Apply(games, period, DateTime.Now), ReferenceEqualityComparer.Instance);
-                return (Families: families, Suggestions: suggestions, Shown: DeckFamilies.In(all, played), ShownSuggestions: ConstructedPage.Suggestions(suggestions, format), Any: all.Count > 0);
-            }).ConfigureAwait(true);
-            if (build != _decksBuild)
-            {
-                return;
-            }
-
-            _deckFamilies = data.Families;
-            _mergeSuggestions = data.Suggestions;
+            await _deckList.BuildAsync(Background, format, _ctPeriod, data => ShowDeckList(data, format)).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            Diag.Error("Deck list build failed", ex);
+            _deckList.Invalidate();
             _decksStale = false;
-            HomeDecks = HomeDeck.Latest(data.Families, ClassHero, _cards);
-            if (homeOnly)
-            {
-                DeckListBuilds++;
-                return;
-            }
+        }
+    }
 
+    private void ShowDeckList(DeckList.Result data, string? format)
+    {
+        _deckFamilies = data.Catalog.Families;
+        _mergeSuggestions = data.Catalog.Suggestions ?? [];
+        _decksStale = false;
+        HomeDecks = HomeDeck.Latest(_deckFamilies, ClassHero, _cards);
+        if (format is not null)
+        {
             Decks = HomeDeck.Latest(data.Shown, ClassHero, _cards, int.MaxValue, versions: true);
             ShowCtStage(ConstructedPage.SpotlightDeck(data.Shown, format), data.Any);
-            DeckSuggestions = data.ShownSuggestions.Select(s => new DeckSuggestionRow(
+            DeckSuggestions = data.Suggestions.Select(s => new DeckSuggestionRow(
                     s.First.Key,
                     s.Second.Key,
                     $"{s.First.Name} + {s.Second.Name}",
@@ -422,16 +400,8 @@ public sealed partial class MainViewModel
             {
                 CloseDeck();
             }
+        }
 
-            DeckListBuilds++;
-        }
-        catch (Exception ex)
-        {
-            Diag.Error("Deck list build failed", ex);
-            if (build == _decksBuild)
-            {
-                _decksStale = false;
-            }
-        }
+        DeckListBuilds++;
     }
 }

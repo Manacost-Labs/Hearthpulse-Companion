@@ -16,6 +16,27 @@ namespace Hearthpulse.Tests;
 /// </summary>
 public sealed class AppServicesTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task A_host_closes_once_even_before_start_and_never_restarts_after_shutdown(bool live) =>
+        With(new AppSettings { PoolConsent = false }, (services, _) =>
+        {
+            if (live)
+            {
+                Assert.True(services.StartLive());
+                Assert.False(services.StartLive());
+            }
+
+            var stopping = services.PoolSharing.Outbox.Stopping;
+            Assert.False(stopping.IsCancellationRequested);
+            services.Dispose();
+            Assert.True(stopping.IsCancellationRequested);
+            Assert.False(services.StartLive());
+            services.Dispose();
+            return Task.CompletedTask;
+        });
+
     [Fact]
     public void The_shared_client_asks_for_compressed_answers_names_the_app_and_gives_up_after_40_seconds()
     {
@@ -137,7 +158,7 @@ public sealed class AppServicesTests
         }
         finally
         {
-            services.Memory.Dispose();
+            services.Dispose();
             TestDataFolder.TryDelete(db);
             TestDataFolder.TryDelete(usage);
             TestDataFolder.TryDelete(root);

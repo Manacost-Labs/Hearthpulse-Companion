@@ -16,7 +16,7 @@ internal static partial class OffscreenRenderer
 {
     private static async Task RenderShareAsync(AppHost host, string folder)
     {
-        await RenderSharePictureAsync(host.Main.SessionRecapShare(), folder, "share-recap.png");
+        await RenderSharePictureAsync(await host.Main.SessionRecapShareAsync(), folder, "share-recap.png");
         var deck = host.History.Recent(400).FirstOrDefault(g => !string.IsNullOrEmpty(g.DeckCode) && g.Mode == "Ranked");
         if (host.Main.DeckShare(deck?.DeckCode, deck?.DeckName, deck?.PlayerClass) is { } share)
         {
@@ -47,7 +47,7 @@ internal static partial class OffscreenRenderer
     /// </summary>
     private static async Task RenderShareCardsAsync(AppHost host, string folder)
     {
-        await RenderSharePictureAsync(host.Main.SessionRecapShare(), folder, "share-recap.png");
+        await RenderSharePictureAsync(await host.Main.SessionRecapShareAsync(), folder, "share-recap.png");
         if (await host.Main.YearShareAsync() is { } year)
         {
             await RenderSharePictureAsync(year, folder, "share-year.png");

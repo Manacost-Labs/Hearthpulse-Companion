@@ -59,6 +59,7 @@ public partial class App : Application
     private AppServices _services = null!;
     private CardDb _cards = CardDb.Empty;
     private LiveFeed _feed = null!;
+    private bool _exiting;
     private DispatcherTimer _historyDebounce = null!;
     private DispatcherTimer _settingsDebounce = null!;
     private DispatcherTimer _metaRefresh = null!;
@@ -134,7 +135,14 @@ public partial class App : Application
             // The visual tree needs the theme, not the database. Keep it on the dispatcher and let the
             // history finish opening in parallel. No bindings, event sources or Show until services are ready.
             var window = _renderDir is not null || !_settings.StartMinimized ? BuildMainWindow() : null;
-            StartHost(await preparing, window);
+            var services = await preparing;
+            if (_exiting)
+            {
+                services.Dispose();
+                return;
+            }
+
+            StartHost(services, window);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -331,6 +339,10 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _exiting = true;
+        _metaRefresh?.Stop();
+        _historyDebounce?.Stop();
+        _settingsDebounce?.Stop();
         _mainViewModel?.StopReplayUploads();
         _mainViewModel?.StopMigration();
         StopDataHealth();
@@ -338,17 +350,14 @@ public partial class App : Application
         _waitForGame.Stop();
         _uiProbe?.Dispose();
         _watcher?.Dispose();
-        _uploader?.Dispose();
-        _services?.GameStats.Dispose();
-        _services?.SourceCaptures.Dispose();
         _hotkeys?.Dispose();
 
         _tray?.Dispose();
 
-        _memory?.Dispose();
         _replayPlayer?.Dispose();
         StopUpdateLoop();
         _updateLoop.Dispose();
+        _services?.Dispose();
         ApplyStagedAtExit();
 
         _settings.Save();
@@ -363,6 +372,8 @@ public partial class App : Application
             _mainViewModel.ShowBusy(() => Loc.T("Host.Busy.LookingForGame"));
             CacheCleanup.RunAfterStartAsync().Forget("Cache clean-up");
             (_installDir, var clientLocale) = await _prefetch.Game;
+            if (_exiting) return;
+
             if (_installDir is not null && _settings.HearthstonePath != _installDir)
             {
                 _settings.HearthstonePath = _installDir;
@@ -391,12 +402,17 @@ public partial class App : Application
                 }
             });
 
+            if (_exiting) return;
+
             _mainViewModel.ShowBusy(() => Loc.T("Host.Busy.LoadingCards"));
             _cards = await _prefetch.CardsAsync(locale);
+            if (_exiting) return;
             if (_cards.Count == 0 && locale != "enUS")
             {
                 _cards = await CardDb.LoadAsync("enUS", _http);
             }
+
+            if (_exiting) return;
 
             _session.Cards = _cards;
             _mainViewModel.SetCards(_cards);
@@ -412,6 +428,8 @@ public partial class App : Application
                 Task.Run(() => LogBackfill.FillDecks(install, _history, _cards)).Forget("Deck backfill");
             }
 
+            if (_exiting) return;
+
             if (_renderDir is not null)
             {
                 await RenderUiAsync(_renderDir);
@@ -420,10 +438,7 @@ public partial class App : Application
 
             _watcher = new LogWatcher(_session, () => _installDir);
             _watcher.Start();
-            _uploader.Start();
-            _services.GameStats.Start();
-            _services.SourceCaptures.Start();
-            _services.PoolSharing.Start();
+            _services.StartLive();
             _watchdog = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             _watchdog.Tick += (_, _) => WatchPipeline();
             _watchdog.Start();
@@ -438,11 +453,18 @@ public partial class App : Application
             }
 
             await LoadMetaAsync();
+            if (_exiting) return;
             await _constructedLoader.ReloadAllAsync();
+            if (_exiting) return;
+
             _metaRefresh.Start();
             // Cards, the catch-up and the meta leave their parsing garbage behind; it is collected once things are quiet.
             _session.RequestMemoryTrim();
             _services.PoolSharing.ShareHistoryAsync().Forget("Sharing earlier games");
+        }
+        catch (Exception ex) when (_exiting && ex is OperationCanceledException or ObjectDisposedException)
+        {
+            // A pending startup request was stopped during shutdown.
         }
         catch (Exception ex)
         {
@@ -472,6 +494,7 @@ public partial class App : Application
         site.Forget("Battlegrounds site stats load");
         LoadDataHealthAsync().Forget("Data health");
         var meta = await BattlegroundsMeta.LoadCommunityAsync(_api, _http, _settings, () => BattlegroundsMeta.LoadExternalAsync(_bgSite!, site), _cards);
+        if (_exiting) return;
         if (meta is not null)
         {
             _meta = meta;

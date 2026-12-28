@@ -158,7 +158,7 @@ public sealed class ShareViewModelTests
     }
 
     [Fact]
-    public void Start_a_new_session_keeps_the_time_and_tells_the_host()
+    public async Task Start_a_new_session_keeps_the_time_and_tells_the_host()
     {
         var settings = new AppSettings();
         var model = new MainViewModel(TestHistory.At(Path.Combine(Path.GetTempPath(), $"hp-share-{Guid.NewGuid():N}.db")), settings, TestDataFolder.App);
@@ -174,7 +174,7 @@ public sealed class ShareViewModelTests
         Assert.NotEqual(string.Empty, model.StreamSessionStartText);
         Assert.Equal(2, told);
         Assert.Null(model.DeckShare("not a code", "Deck", "MAGE"));
-        Assert.True(model.SessionRecapShare().Recap!.IsEmpty);
+        Assert.True((await model.SessionRecapShareAsync()).Recap!.IsEmpty);
     }
     [Fact]
     public void The_board_picture_keeps_the_saved_board_in_order_with_the_place_and_the_rating_change()

@@ -146,10 +146,10 @@ public sealed partial class MainViewModel
     {
         RebuildBrawlDecks();
         RaiseBrawlArticle();
-        if (NeedsStats(StatsPage.Brawl))
+        if (_stats.TryGet(StatsPage.Brawl, StatsScope, out var all))
         {
-            var (all, meta) = (_allGames, _brawlMeta);
-            RunStatsBuild(StatsPage.Brawl, () => BuildBrawl(all, meta));
+            var meta = _brawlMeta;
+            RunStatsBuild(StatsPage.Brawl, token => BuildBrawl(all, meta));
         }
     }
 

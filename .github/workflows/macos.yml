@@ -63,7 +63,7 @@ jobs:
         if: steps.code.outputs.run == 'true'
         timeout-minutes: 15
         run: python3 -B -I tools/dev/test_shards.py run --suite tests/Hearthpulse.Tests/Hearthpulse.Tests.csproj "Category!=Timing" --configuration Release --jobs 4 --hang-timeout 5m --timeout 840 --results TestResults/tests
-      - name: Timing tests
+      - name: Timing and history performance tests
         if: steps.code.outputs.run == 'true'
         timeout-minutes: 5
         run: dotnet test tests/Hearthpulse.Tests/Hearthpulse.Tests.csproj --no-build -c Release --filter "Category=Timing" --blame-hang-timeout 3m --blame-hang-dump-type none

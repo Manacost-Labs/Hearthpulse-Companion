@@ -28,18 +28,24 @@ public sealed partial class MainViewModel
     private const int RecapGames = 600;
 
     /// <summary>The share window of the latest session's recap (an empty card says how to get one).</summary>
-    public ShareViewModel SessionRecapShare()
+    public async Task<ShareViewModel> SessionRecapShareAsync()
     {
-        var games = _history.Recent(RecapGames);
-        var recap = SessionRecap.Build(games, TimeSpan.FromHours(Settings.LadderSessionBreakHours), baseHero: _cards.BaseHeroId, rewards: games.Any(g => g.Mode == "Arena") ? _history.ArenaRewards() : null);
-        var card = RecapCard(recap, _cards.NameOf);
+        var cards = _cards;
+        var gap = TimeSpan.FromHours(Settings.LadderSessionBreakHours);
+        var (recap, tag) = await Background.RunAsync(() =>
+        {
+            var games = _history.Recent(RecapGames);
+            var rewards = games.Any(g => g.Mode == "Arena") ? _history.ArenaRewards() : null;
+            return (SessionRecap.Build(games, gap, baseHero: cards.BaseHeroId, rewards: rewards), OwnBattleTag(games));
+        }).ConfigureAwait(true);
+        var card = RecapCard(recap, cards.NameOf);
         return new ShareViewModel(
             ShareKind.SessionRecap,
             card,
             Loc.T("Growth.Recap.Title"),
             Loc.F("Growth.Recap.FileName", recap.IsEmpty ? DateTime.Now : recap.Since),
             Settings,
-            OwnBattleTag(games));
+            tag);
     }
 
     /// <summary>The share window of a deck's picture; null when the deck has no code to draw.</summary>

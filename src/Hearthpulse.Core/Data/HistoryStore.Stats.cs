@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Data.Sqlite;
 
 namespace Hearthpulse.Core.Data;
@@ -16,8 +15,8 @@ public sealed partial class HistoryStore
     private static GameRecord ReadStatsGame(SqliteDataReader reader) => new()
     {
         Key = reader.GetString(0),
-        StartedAt = DateTime.Parse(reader.GetString(1), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-        EndedAt = DateTime.Parse(reader.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+        StartedAt = ReadTimestamp(reader, 1),
+        EndedAt = ReadTimestamp(reader, 2),
         Placement = reader.GetInt32(3),
         RatingBefore = NullableInt(reader, 4),
         RatingAfter = NullableInt(reader, 5),

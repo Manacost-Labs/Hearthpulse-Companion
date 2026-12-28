@@ -1,4 +1,6 @@
+using System.Buffers.Text;
 using System.Globalization;
+using System.Text;
 using Hearthpulse.Core.Memory;
 using Microsoft.Data.Sqlite;
 
@@ -378,17 +380,28 @@ public sealed partial class HistoryStore
 
         private string Label(int column)
         {
-            var value = reader.GetString(column);
-            if (value.Length == 0 || value.Length > 1024)
+            // Request UTF-8 before taking a view of SQLite's buffer, including on UTF-16 databases.
+            var statement = reader.Handle;
+            _ = SQLitePCL.raw.sqlite3_column_text(statement, column);
+            var bytes = SQLitePCL.raw.sqlite3_column_blob(statement, column);
+            // Look up common labels without creating a string for each match. Let the provider
+            // handle nulls, embedded zeros and large imports exactly as before.
+            Span<char> buffer = stackalloc char[192];
+            var text = bytes.IsEmpty || bytes.Length > buffer.Length || bytes.Contains((byte)0)
+                ? reader.GetString(column)
+                : null;
+            if (text?.Length is 0 or > 1024)
             {
-                return value;
+                return text;
             }
 
-            if (_labels.TryGetValue(value, out var existing))
+            ReadOnlySpan<char> label = text is null ? buffer[..Encoding.UTF8.GetChars(bytes, buffer)] : text;
+            if (_labels.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(label, out var existing))
             {
                 return existing;
             }
 
+            var value = text ?? label.ToString();
             if (_labels.Count < 2048)
             {
                 _labels.Add(value);
@@ -405,8 +418,8 @@ public sealed partial class HistoryStore
             {
                 Id = reader.GetInt64(_id),
                 Key = reader.GetString(_gameKey),
-                StartedAt = DateTime.Parse(reader.GetString(_startedAt), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-                EndedAt = DateTime.Parse(reader.GetString(_endedAt), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+                StartedAt = ReadTimestamp(reader, _startedAt),
+                EndedAt = ReadTimestamp(reader, _endedAt),
                 Mode = Label(_mode),
                 GameType = Label(_gameType),
                 Format = Label(_format),
@@ -457,6 +470,19 @@ public sealed partial class HistoryStore
         p.AddWithValue("$ocards", (object?)game.OpponentCards ?? DBNull.Value);
         p.AddWithValue("$oarch", (object?)game.OpponentArchetype ?? DBNull.Value);
         p.AddWithValue("$replay", (object?)game.Replay ?? DBNull.Value);
+    }
+
+    private static DateTime ReadTimestamp(SqliteDataReader reader, int column)
+    {
+        // Our writer uses "O". Consume the SQLite buffer before the next read, without allocating a date string.
+        var bytes = SQLitePCL.raw.sqlite3_column_blob(reader.Handle, column);
+        if (Utf8Parser.TryParse(bytes, out DateTime timestamp, out var consumed, 'O') && consumed == bytes.Length)
+        {
+            return timestamp;
+        }
+
+        // Older databases may have a different date format or text encoding.
+        return DateTime.Parse(reader.GetString(column), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
     }
 
     private static int? NullableInt(SqliteDataReader reader, int ordinal)

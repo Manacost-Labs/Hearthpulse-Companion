@@ -5,6 +5,74 @@ namespace Hearthpulse.Tests;
 
 public sealed class HistoryReaderTests
 {
+    [Theory]
+    [InlineData(DateTimeKind.Utc)]
+    [InlineData(DateTimeKind.Local)]
+    [InlineData(DateTimeKind.Unspecified)]
+    public void History_and_statistics_round_trip_the_time_kind_and_fractional_seconds(DateTimeKind kind)
+    {
+        var history = HistoryStore.InMemory();
+        var start = new DateTime(2026, 6, 12, 12, 30, 0, kind).AddTicks(1234567);
+        var end = start.AddMinutes(7).AddTicks(8);
+        Assert.True(history.Add(new GameRecord
+        {
+            Key = "one", Mode = "Battlegrounds", StartedAt = start, EndedAt = end, RatingAfter = 6123,
+        }));
+
+        var game = Assert.Single(history.Recent());
+        Assert.Equal(start, game.StartedAt);
+        Assert.Equal(kind, game.StartedAt.Kind);
+        Assert.Equal(end, game.EndedAt);
+        Assert.Equal(kind, game.EndedAt.Kind);
+        var point = Assert.Single(history.RatingHistory());
+        Assert.Equal(end, point.At);
+        Assert.Equal(kind, point.At.Kind);
+    }
+
+    [Theory]
+    [InlineData("UTF-8")]
+    [InlineData("UTF-16le")]
+    public void Older_dates_and_unicode_deck_names_survive_a_history_read(string encoding)
+    {
+        var dir = TestDataFolder.Scratch("hp-history-encoding");
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var path = Path.Combine(dir, "games.db");
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = $"PRAGMA encoding = '{encoding}'; CREATE TABLE legacy (id INTEGER);";
+            command.ExecuteNonQuery();
+            var history = new HistoryStore(path);
+            var start = new DateTime(2026, 1, 25, 16, 0, 0, DateTimeKind.Utc);
+            var game = new GameRecord
+            {
+                Key = "old", Mode = "Ranked", DeckName = "Лёд 🧊 冰", StartedAt = start, EndedAt = start.AddMinutes(9),
+                DeckCode = new string('a', 256), PlayerClass = "MAGE", Result = "Win",
+            };
+            Assert.True(history.Add(game));
+            Assert.True(history.Add(game with { Key = "broken" }));
+            command.CommandText = """
+                UPDATE games SET started_at = '2026-01-25 16:00:00Z' WHERE game_key = 'old';
+                UPDATE games SET started_at = '2026-01-25T16:00:00.0000000Zbad' WHERE game_key = 'broken';
+                """;
+            command.ExecuteNonQuery();
+
+            var read = Assert.Single(history.WithDecks());
+            Assert.Equal(game.DeckName, read.DeckName);
+            Assert.Equal(game.DeckCode, read.DeckCode);
+            Assert.Equal(start, read.StartedAt);
+            Assert.Equal(DateTimeKind.Utc, read.StartedAt.Kind);
+            Assert.Equal(game.EndedAt, read.EndedAt);
+            Assert.Equal(game.DeckName, Assert.Single(history.DeckStats()).DeckName);
+        }
+        finally
+        {
+            TestDataFolder.TryDelete(dir);
+        }
+    }
+
     [Fact]
     public void History_shares_repeated_labels_within_one_snapshot_without_merging_distinct_deck_codes()
     {

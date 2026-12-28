@@ -26,17 +26,17 @@ public sealed partial class HistoryStore
 
     // Tables of their own, created on open like the games table, so an older history file gets them unchanged otherwise.
     // A deck version belongs to at most one family; a version in no family is a deck of its own.
-    private static void CreateFamilyTables(SqliteConnection connection)
+    private static void CreateFamilyTables(SqliteConnection connection, SqliteTransaction transaction)
     {
         CreateFamilyTablesSql(connection);
-        NormalizeFamilyKeys(connection);
+        NormalizeFamilyKeys(connection, transaction);
     }
 
     /// <summary>
     /// Early builds keyed versions by the raw deck code; keys are card lists now (<see cref="DeckRecords.DeckKey"/>).
     /// A stored key that still decodes as a code is rewritten, so its family and dismissed pairs keep matching.
     /// </summary>
-    private static void NormalizeFamilyKeys(SqliteConnection connection)
+    private static void NormalizeFamilyKeys(SqliteConnection connection, SqliteTransaction tx)
     {
         var codes = new List<string>();
         using (var command = connection.CreateCommand())
@@ -58,7 +58,6 @@ public sealed partial class HistoryStore
             return;
         }
 
-        using var tx = connection.BeginTransaction();
         foreach (var code in codes)
         {
             CarryDeckKey(connection, tx, code, DeckRecords.CardListKey(code));
@@ -66,8 +65,6 @@ public sealed partial class HistoryStore
             drop.Parameters.AddWithValue("$old", code);
             drop.ExecuteNonQuery();
         }
-
-        tx.Commit();
     }
 
     private static void CreateFamilyTablesSql(SqliteConnection connection) => Execute(connection, """

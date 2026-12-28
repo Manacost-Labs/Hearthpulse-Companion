@@ -128,7 +128,7 @@ public static class ConstructedStats
     /// <summary>Results per deck, most recently played first.</summary>
     public static IReadOnlyList<DeckStats> Decks(IReadOnlyList<GameRecord> games) =>
         games.Where(g => !string.IsNullOrEmpty(g.DeckName) || !string.IsNullOrEmpty(g.DeckCode))
-            .GroupBy(DeckRecords.DeckKey)
+            .GroupBy(new DeckRecords.DeckKeys().ForGame)
             .Select(group =>
             {
                 var latest = group.MaxBy(g => g.StartedAt)!;

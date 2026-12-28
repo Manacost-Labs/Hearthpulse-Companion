@@ -191,6 +191,24 @@ public sealed class MyStatsTests
     }
 
     [Fact]
+    public void Hero_turn_rates_count_only_valid_combat_results_in_turn_order()
+    {
+        var games = new[]
+        {
+            Bg(1, null, null, combats: """[{"turn":4,"result":"Tie"},{"turn":1,"result":"Loss"},{"turn":4,"result":"Win"}]"""),
+            Bg(3, null, null, combats: """[null,{"turn":0,"result":"Win"},{"turn":1,"result":7},{"turn":4,"result":"Other"}]"""),
+            Bg(2, null, null, combats: """[{"turn":1,"result":"Win"},"""),
+            Bg(2, null, null, combats: """[{"turn":4,"result":"Loss"},{"turn":1,"result":"W\u0069n"}]"""),
+        };
+
+        var hero = Assert.Single(BattlegroundsStats.Heroes(games, id => id, duos: false));
+        Assert.Equal(4, hero.Games);
+        Assert.Equal([1, 4], hero.CombatWinRate.Keys);
+        Assert.Equal(0.5, hero.CombatWinRate[1]);
+        Assert.Equal(1.0 / 3, hero.CombatWinRate[4]);
+    }
+
+    [Fact]
     public void Duos_heroes_are_not_compared_with_solo_community_numbers()
     {
         var heroes = BattlegroundsStats.Heroes([Bg(2, null, null, mode: "Duos")], id => id, duos: true, _ => new BgHeroGlobal(4, null, null, null));

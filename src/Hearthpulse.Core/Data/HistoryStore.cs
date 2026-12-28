@@ -80,6 +80,8 @@ public sealed partial class HistoryStore
     private void CreateSchema()
     {
         using var connection = Open();
+        // One commit for all schema changes on first launch or upgrade. A current history stays read-only.
+        using var transaction = connection.BeginTransaction(deferred: true);
         Execute(connection, """
             CREATE TABLE IF NOT EXISTS games (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -112,10 +114,11 @@ public sealed partial class HistoryStore
             CREATE INDEX IF NOT EXISTS ix_games_mode ON games(mode);
             """);
         AddMissingColumns(connection);
-        CreateFamilyTables(connection);
+        CreateFamilyTables(connection, transaction);
         CreateSavedDeckTables(connection);
         CreateArenaRewardTables(connection);
         CreateBookmarkTables(connection);
+        transaction.Commit();
     }
 
     /// <summary>Columns added after the first schema, with their SQL type. Older databases get them on open.</summary>
@@ -278,7 +281,7 @@ public sealed partial class HistoryStore
         Query($"{ListSelect} WHERE started_at >= $since ORDER BY started_at;",
             p => p.AddWithValue("$since", since.ToString("O", CultureInfo.InvariantCulture)));
 
-    private IReadOnlyList<GameRecord> Query(string sql, Action<SqliteParameterCollection>? bind, int maxValid = int.MaxValue)
+    private IReadOnlyList<GameRecord> Query(string sql, Action<SqliteParameterCollection>? bind, int maxValid = int.MaxValue, Func<SqliteDataReader, GameRecord>? read = null)
     {
         lock (_gate)
         {
@@ -287,13 +290,14 @@ public sealed partial class HistoryStore
             command.CommandText = sql;
             bind?.Invoke(command.Parameters);
             using var reader = command.ExecuteReader();
+            var games = read is null ? new GameReader(reader) : default;
             var list = new List<GameRecord>();
             // SQLite streams in id order for a backfill. Only a short page of readable games means the end.
             while (list.Count < maxValid && reader.Read())
             {
                 try
                 {
-                    list.Add(ReadGame(reader));
+                    list.Add(read is null ? games.Read() : read(reader));
                 }
                 catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
                 {
@@ -306,53 +310,100 @@ public sealed partial class HistoryStore
         }
     }
 
-    private static GameRecord ReadGame(SqliteDataReader reader)
+    // Resolve names once per result set. A migrated table may have a different column order in SELECT *.
+    private readonly struct GameReader(SqliteDataReader reader)
     {
-        return new GameRecord
+        private readonly int _id = reader.GetOrdinal("id");
+        private readonly int _gameKey = reader.GetOrdinal("game_key");
+        private readonly int _startedAt = reader.GetOrdinal("started_at");
+        private readonly int _endedAt = reader.GetOrdinal("ended_at");
+        private readonly int _mode = reader.GetOrdinal("mode");
+        private readonly int _gameType = reader.GetOrdinal("game_type");
+        private readonly int _format = reader.GetOrdinal("format");
+        private readonly int _playerName = reader.GetOrdinal("player_name");
+        private readonly int _opponentName = reader.GetOrdinal("opponent_name");
+        private readonly int _hero = reader.GetOrdinal("hero");
+        private readonly int _opponentHero = reader.GetOrdinal("opponent_hero");
+        private readonly int _playerClass = reader.GetOrdinal("player_class");
+        private readonly int _opponentClass = reader.GetOrdinal("opponent_class");
+        private readonly int _result = reader.GetOrdinal("result");
+        private readonly int _placement = reader.GetOrdinal("placement");
+        private readonly int _turns = reader.GetOrdinal("turns");
+        private readonly int _tavernTier = reader.GetOrdinal("tavern_tier");
+        private readonly int _source = reader.GetOrdinal("source");
+        private readonly int _deckId = reader.GetOrdinal("deck_id");
+        private readonly int _ratingBefore = reader.GetOrdinal("rating_before");
+        private readonly int _ratingAfter = reader.GetOrdinal("rating_after");
+        private readonly int _deckName = reader.GetOrdinal("deck_name");
+        private readonly int _deckCode = reader.GetOrdinal("deck_code");
+        private readonly int _finalBoard = reader.GetOrdinal("final_board");
+        private readonly int _races = reader.GetOrdinal("races");
+        private readonly int _rank = reader.GetOrdinal("rank");
+        private readonly int _combatResults = reader.GetOrdinal("combat_results");
+        private readonly int _combatOdds = reader.GetOrdinal("combat_odds");
+        private readonly int _offeredHeroes = reader.GetOrdinal("offered_heroes");
+        private readonly int _anomaly = reader.GetOrdinal("anomaly");
+        private readonly int _rankStarLevel = reader.GetOrdinal("rank_star_level");
+        private readonly int _rankLegend = reader.GetOrdinal("rank_legend");
+        private readonly int _wentFirst = reader.GetOrdinal("went_first");
+        private readonly int _scenarioId = reader.GetOrdinal("scenario_id");
+        private readonly int _build = reader.GetOrdinal("build");
+        private readonly int _mulligan = reader.GetOrdinal("mulligan");
+        private readonly int _cardsDrawn = reader.GetOrdinal("cards_drawn");
+        private readonly int _cardsPlayed = reader.GetOrdinal("cards_played");
+        private readonly int _opponentCards = reader.GetOrdinal("opponent_cards");
+        private readonly int _opponentArchetype = reader.GetOrdinal("opponent_archetype");
+        private readonly int _deckArchetype = reader.GetOrdinal("deck_archetype");
+        private readonly int _replay = reader.GetOrdinal("replay");
+
+        public GameRecord Read()
         {
-            Id = reader.GetInt64(reader.GetOrdinal("id")),
-            Key = reader.GetString(reader.GetOrdinal("game_key")),
-            StartedAt = DateTime.Parse(reader.GetString(reader.GetOrdinal("started_at")), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-            EndedAt = DateTime.Parse(reader.GetString(reader.GetOrdinal("ended_at")), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-            Mode = reader.GetString(reader.GetOrdinal("mode")),
-            GameType = reader.GetString(reader.GetOrdinal("game_type")),
-            Format = reader.GetString(reader.GetOrdinal("format")),
-            PlayerName = reader.GetString(reader.GetOrdinal("player_name")),
-            OpponentName = reader.GetString(reader.GetOrdinal("opponent_name")),
-            HeroCardId = reader.GetString(reader.GetOrdinal("hero")),
-            OpponentHeroCardId = reader.GetString(reader.GetOrdinal("opponent_hero")),
-            PlayerClass = reader.GetString(reader.GetOrdinal("player_class")),
-            OpponentClass = reader.GetString(reader.GetOrdinal("opponent_class")),
-            Result = reader.GetString(reader.GetOrdinal("result")),
-            Placement = reader.GetInt32(reader.GetOrdinal("placement")),
-            RatingBefore = NullableInt(reader, "rating_before"),
-            RatingAfter = NullableInt(reader, "rating_after"),
-            Turns = reader.GetInt32(reader.GetOrdinal("turns")),
-            DeckName = NullableString(reader, "deck_name"),
-            DeckCode = NullableString(reader, "deck_code"),
-            TavernTier = reader.GetInt32(reader.GetOrdinal("tavern_tier")),
-            FinalBoard = NullableString(reader, "final_board"),
-            Races = NullableString(reader, "races"),
-            Rank = RankInfo.Normalize(NullableString(reader, "rank")),
-            Source = reader.GetString(reader.GetOrdinal("source")),
-            CombatResults = NullableString(reader, "combat_results"),
-            CombatOdds = NullableString(reader, "combat_odds"),
-            OfferedHeroes = NullableString(reader, "offered_heroes"),
-            AnomalyCardId = NullableString(reader, "anomaly"),
-            RankStarLevel = NullableInt(reader, "rank_star_level"),
-            RankLegend = NullableInt(reader, "rank_legend"),
-            WentFirst = NullableInt(reader, "went_first") is { } first ? first != 0 : null,
-            ScenarioId = NullableInt(reader, "scenario_id"),
-            Build = NullableInt(reader, "build"),
-            DeckId = reader.IsDBNull(reader.GetOrdinal("deck_id")) ? null : reader.GetInt64(reader.GetOrdinal("deck_id")),
-            Mulligan = NullableString(reader, "mulligan"),
-            CardsDrawn = NullableString(reader, "cards_drawn"),
-            CardsPlayed = NullableString(reader, "cards_played"),
-            OpponentCards = NullableString(reader, "opponent_cards"),
-            OpponentArchetype = NullableString(reader, "opponent_archetype"),
-            DeckArchetype = NullableString(reader, "deck_archetype"),
-            Replay = NullableString(reader, "replay"),
-        };
+            return new GameRecord
+            {
+                Id = reader.GetInt64(_id),
+                Key = reader.GetString(_gameKey),
+                StartedAt = DateTime.Parse(reader.GetString(_startedAt), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+                EndedAt = DateTime.Parse(reader.GetString(_endedAt), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+                Mode = reader.GetString(_mode),
+                GameType = reader.GetString(_gameType),
+                Format = reader.GetString(_format),
+                PlayerName = reader.GetString(_playerName),
+                OpponentName = reader.GetString(_opponentName),
+                HeroCardId = reader.GetString(_hero),
+                OpponentHeroCardId = reader.GetString(_opponentHero),
+                PlayerClass = reader.GetString(_playerClass),
+                OpponentClass = reader.GetString(_opponentClass),
+                Result = reader.GetString(_result),
+                Placement = reader.GetInt32(_placement),
+                RatingBefore = NullableInt(reader, _ratingBefore),
+                RatingAfter = NullableInt(reader, _ratingAfter),
+                Turns = reader.GetInt32(_turns),
+                DeckName = NullableString(reader, _deckName),
+                DeckCode = NullableString(reader, _deckCode),
+                TavernTier = reader.GetInt32(_tavernTier),
+                FinalBoard = NullableString(reader, _finalBoard),
+                Races = NullableString(reader, _races),
+                Rank = RankInfo.Normalize(NullableString(reader, _rank)),
+                Source = reader.GetString(_source),
+                CombatResults = NullableString(reader, _combatResults),
+                CombatOdds = NullableString(reader, _combatOdds),
+                OfferedHeroes = NullableString(reader, _offeredHeroes),
+                AnomalyCardId = NullableString(reader, _anomaly),
+                RankStarLevel = NullableInt(reader, _rankStarLevel),
+                RankLegend = NullableInt(reader, _rankLegend),
+                WentFirst = NullableInt(reader, _wentFirst) is { } first ? first != 0 : null,
+                ScenarioId = NullableInt(reader, _scenarioId),
+                Build = NullableInt(reader, _build),
+                DeckId = reader.IsDBNull(_deckId) ? null : reader.GetInt64(_deckId),
+                Mulligan = NullableString(reader, _mulligan),
+                CardsDrawn = NullableString(reader, _cardsDrawn),
+                CardsPlayed = NullableString(reader, _cardsPlayed),
+                OpponentCards = NullableString(reader, _opponentCards),
+                OpponentArchetype = NullableString(reader, _opponentArchetype),
+                DeckArchetype = NullableString(reader, _deckArchetype),
+                Replay = NullableString(reader, _replay),
+            };
+        }
     }
 
     private static void BindCardColumns(SqliteParameterCollection p, GameRecord game)
@@ -365,15 +416,13 @@ public sealed partial class HistoryStore
         p.AddWithValue("$replay", (object?)game.Replay ?? DBNull.Value);
     }
 
-    private static int? NullableInt(SqliteDataReader reader, string column)
+    private static int? NullableInt(SqliteDataReader reader, int ordinal)
     {
-        var ordinal = reader.GetOrdinal(column);
         return reader.IsDBNull(ordinal) ? null : reader.GetInt32(ordinal);
     }
 
-    private static string? NullableString(SqliteDataReader reader, string column)
+    private static string? NullableString(SqliteDataReader reader, int ordinal)
     {
-        var ordinal = reader.GetOrdinal(column);
         return reader.IsDBNull(ordinal) ? null : reader.GetString(ordinal);
     }
 

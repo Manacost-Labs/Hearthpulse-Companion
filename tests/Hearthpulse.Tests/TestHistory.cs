@@ -4,9 +4,8 @@ using Hearthpulse.Core.Replay;
 namespace Hearthpulse.Tests;
 
 /// <summary>
-/// File histories for tests. A new history file builds its schema in some thirty statements, each committed to disk on
-/// its own (about 0.3 s on the 16-core PC), and hundreds of tests start with one. The schema is built once per run into
-/// a template, and a test's new file is a copy of it, which the store opens as it opens any current history (3 ms).
+/// Hundreds of tests open file histories. Build the schema once per run in a single transaction, then copy
+/// that template so each test opens a current history without repeating the schema changes.
 /// </summary>
 internal static class TestHistory
 {

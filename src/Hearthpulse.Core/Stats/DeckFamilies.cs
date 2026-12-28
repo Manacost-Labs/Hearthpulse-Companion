@@ -80,7 +80,7 @@ public static class DeckFamilies
     /// <summary>Every deck version of the games, most recently played first.</summary>
     public static IReadOnlyList<DeckVersion> Versions(IEnumerable<GameRecord> games) =>
         games.Where(IsDeckGame)
-            .GroupBy(VersionKey)
+            .GroupBy(new DeckRecords.DeckKeys().ForGame)
             .Select(group =>
             {
                 var ordered = group.OrderBy(g => g.StartedAt).ToList();
@@ -272,7 +272,8 @@ public static class DeckFamilies
     /// </summary>
     public static IReadOnlyList<GameRecord> WithFamily(IEnumerable<GameRecord> all, IReadOnlyList<GameRecord> matched, IReadOnlyList<DeckFamilyRecord> stored)
     {
-        var keys = matched.Select(VersionKey).ToHashSet(StringComparer.Ordinal);
+        var versions = new DeckRecords.DeckKeys();
+        var keys = matched.Select(versions.ForGame).ToHashSet(StringComparer.Ordinal);
         var members = stored.Where(f => f.Members.Any(keys.Contains)).SelectMany(f => f.Members).ToHashSet(StringComparer.Ordinal);
         if (members.Count == 0)
         {
@@ -280,7 +281,7 @@ public static class DeckFamilies
         }
 
         var seen = matched.Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
-        return matched.Concat(all.Where(g => IsDeckGame(g) && members.Contains(VersionKey(g)) && seen.Add(g.Key)))
+        return matched.Concat(all.Where(g => IsDeckGame(g) && members.Contains(versions.ForGame(g)) && seen.Add(g.Key)))
             .OrderBy(g => g.StartedAt)
             .ToList();
     }

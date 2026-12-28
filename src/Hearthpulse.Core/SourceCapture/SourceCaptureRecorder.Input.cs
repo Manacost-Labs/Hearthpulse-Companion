@@ -20,7 +20,7 @@ public sealed partial class SourceCaptureRecorder
         if (PowerLine.TrySplit(line, out _, out var methodRange, out var bodyRange))
         {
             var method = line.AsSpan(methodRange);
-            var body = line[bodyRange].Trim();
+            var body = line.AsSpan(bodyRange).Trim();
             supported = method switch
             {
                 "DebugPrintPower" => body is "CREATE_GAME" or "BLOCK_END" || body.StartsWith("GameEntity EntityID=", StringComparison.Ordinal)
@@ -51,8 +51,8 @@ public sealed partial class SourceCaptureRecorder
 
     // Display metadata (META_DATA and its Info lines), sub-spell effects (SUB_SPELL_START with its Source and Targets lines,
     // SUB_SPELL_END), deck shuffles and the tags cached for a dormant minion: the state they accompany arrives as tag changes.
-    private static bool LeftOut(string body) =>
-        body == "SUB_SPELL_END" || body.StartsWith("META_DATA - ", StringComparison.Ordinal) || body.StartsWith("Info[", StringComparison.Ordinal)
+    private static bool LeftOut(ReadOnlySpan<char> body) =>
+        body is "SUB_SPELL_END" || body.StartsWith("META_DATA - ", StringComparison.Ordinal) || body.StartsWith("Info[", StringComparison.Ordinal)
         || body.StartsWith("SUB_SPELL_START - ", StringComparison.Ordinal) || body.StartsWith("Source = ", StringComparison.Ordinal)
         || body.StartsWith("Targets[", StringComparison.Ordinal) || body.StartsWith("SHUFFLE_DECK ", StringComparison.Ordinal)
         || body.StartsWith("CACHED_TAG_FOR_DORMANT_CHANGE ", StringComparison.Ordinal);

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [normal, cached]
+        scenario: [normal, cached, history]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,7 +23,7 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
-          ref: 82efbd62c7b29ea286f1ff7d22e1006d0e314441
+          ref: c991e53d10474c8dcd25b4a5f5221d32aee1907d
           path: change
       - uses: actions/setup-dotnet@v4
         with:
@@ -43,7 +43,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $seed=New-Item -ItemType Directory "$env:RUNNER_TEMP\seed"
-          if ($env:SCENARIO -eq 'cached') {
+          if ($env:SCENARIO -ne 'normal') {
             $env:HEARTHPULSE_ISOLATED='1'
             $null=New-Item -ItemType Directory "$seed\cache"
             $file="$seed\cache\cards.enUS.json"
@@ -53,6 +53,27 @@ jobs:
             Write-Host "Cards $($cards.Count) $((Get-FileHash $file).Hash)"
             if ($cards.Count -lt 30000) {throw 'Expected real card data'}
             '{"SetupDone":true,"Language":"en","Locale":"enUS","AutoUpdate":false,"AppearanceVersion":1,"Theme":"Graphite"}' | Set-Content "$seed\settings.json"
+          }
+          if ($env:SCENARIO -eq 'history') {
+            $env:SEED=$seed.FullName
+            @'
+          import os,sqlite3,pathlib,datetime
+          path=pathlib.Path(os.environ['SEED'])/'history.db'
+          db=sqlite3.connect(path)
+          ddl=pathlib.Path('base/src/Hearthpulse.Core/Data/HistoryStore.cs').read_text(encoding="utf-8-sig").split('CREATE TABLE IF NOT EXISTS games (',1)[1].split('"""',1)[0]
+          db.executescript('CREATE TABLE IF NOT EXISTS games ('+ddl)
+          def rows():
+              for i in range(20000):
+                  start=datetime.datetime(2026,1,1)+datetime.timedelta(minutes=10*i)
+                  end=start+datetime.timedelta(minutes=8)
+                  label=f"Deck {i%97}"
+                  yield (f"synthetic-{i}",start.isoformat()+".0000000Z",end.isoformat()+".0000000Z","Ranked","GT_RANKED","Standard","Player","Opponent","HERO_08","HERO_04","MAGE","PALADIN","Win" if i%2 else "Loss",0,10,label,0,"live")
+          db.executemany("INSERT INTO games(game_key,started_at,ended_at,mode,game_type,format,player_name,opponent_name,hero,opponent_hero,player_class,opponent_class,result,placement,turns,deck_name,tavern_tier,source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",rows())
+          db.commit()
+          print('Generated',db.execute('select count(*) from games').fetchone()[0],'ranked games')
+          db.close()
+          '@ | python -
+            if ($LASTEXITCODE) {throw 'Failed to prepare history'}
           }
           Add-Type @'
           using System;

@@ -113,11 +113,7 @@ public partial class App : Application
         // on the pool while WPF builds the theme. Only the dispatcher creates or binds any controls.
         var version = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.1";
         var preparing = Task.Run(() => new AppServices(_settings, version, () => _cards));
-        if (!ApplyTheme())
-        {
-            ThemeEngine.UseBuiltIn(this);
-        }
-
+        Motion.Reduced = _settings.ReduceMotion;
         Diag.Info($"Hearthpulse {UpdateService.CurrentVersion} (app {version}) starting on "
                   + $"{System.Runtime.InteropServices.RuntimeInformation.OSDescription}, {Environment.ProcessorCount} CPUs, "
                   + $"{GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024 * 1024):N0} MB RAM, software rendering {(_settings.OverlaySoftwareRendering ? "on" : "off")}");
@@ -137,7 +133,7 @@ public partial class App : Application
         {
             // The visual tree needs the theme, not the database. Keep it on the dispatcher and let the
             // history finish opening in parallel. No bindings, event sources or Show until services are ready.
-            var window = _renderDir is not null || !_settings.StartMinimized ? new MainWindow() : null;
+            var window = _renderDir is not null || !_settings.StartMinimized ? BuildMainWindow() : null;
             StartHost(await preparing, window);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -553,6 +549,7 @@ public partial class App : Application
 
     private OverlayWindow CreateOverlay()
     {
+        EnsureTheme();
         var overlay = new OverlayWindow(_overlayViewModel, _settings);
         overlay.LayoutChanged += OnSettingsChanged;
         overlay.PanelLockChanged += () => _main?.SyncOverlaySwitch();

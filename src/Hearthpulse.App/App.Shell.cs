@@ -20,6 +20,7 @@ public partial class App
     /// <summary>The tray menu as of now: built at each opening, so it follows the settings, the language and the theme.</summary>
     private ContextMenu TrayMenu()
     {
+        EnsureTheme();
         var menu = new ContextMenu();
         menu.Items.Add(TrayItem("Host.Tray.Open", () => ShowMain()));
         menu.Items.Add(TrayItem("Host.Tray.Overlay", ToggleOverlaySetting, _settings.OverlayEnabled));

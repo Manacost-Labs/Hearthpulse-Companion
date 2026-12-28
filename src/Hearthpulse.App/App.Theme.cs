@@ -24,12 +24,24 @@ public partial class App
         return ThemePalette.FromSettings(_settings, name);
     }
 
+    private bool _themeReady;
+
+    // With StartMinimized the icon alone needs no styles. The first menu, main window or overlay does.
+    private void EnsureTheme()
+    {
+        if (!_themeReady && !ApplyTheme())
+        {
+            ThemeEngine.UseBuiltIn(this);
+            _themeReady = true;
+        }
+    }
+
     private bool ApplyTheme()
     {
         try
         {
-            Motion.Reduced = _settings.ReduceMotion;
             ThemeEngine.Apply(this, CurrentTheme(), ThemeLook.FromSettings(_settings));
+            _themeReady = true;
             return true;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)

@@ -20,8 +20,14 @@ public partial class App
     /// <summary>While the window waits in the tray: is it time to let it go? (A game in progress puts it off.)</summary>
     private readonly DispatcherTimer _releaseMain = new() { Interval = TimeSpan.FromSeconds(10) };
 
+    private MainWindow BuildMainWindow()
+    {
+        EnsureTheme();
+        return new MainWindow();
+    }
+
     /// <summary>A new main window, on the page, tabs and bounds of <paramref name="place"/> when given.</summary>
-    private MainWindow CreateMainWindow(MainPlace? place) => AttachMainWindow(new MainWindow(), place);
+    private MainWindow CreateMainWindow(MainPlace? place) => AttachMainWindow(BuildMainWindow(), place);
 
     private MainWindow AttachMainWindow(MainWindow main, MainPlace? place)
     {

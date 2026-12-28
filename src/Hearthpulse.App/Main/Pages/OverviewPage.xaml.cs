@@ -17,7 +17,9 @@ public partial class OverviewPage : UserControl
 
     public OverviewPage()
     {
+        TraceStart.Mark("OverviewPageBegin");
         InitializeComponent();
+        TraceStart.Mark("OverviewPageEnd");
         Stage.Replay3DSetupRequested += () => Replay3DSetupRequested?.Invoke();
     }
 

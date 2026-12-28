@@ -69,6 +69,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        TraceStart.Mark("OnStartup");
         NumberCulture.Apply();
         for (var i = 0; i < e.Args.Length - 1; i++)
         {
@@ -98,8 +99,10 @@ public partial class App : Application
         WatchForErrors();
         // SQLite's native library and first connection load while the settings and the theme are read on this thread.
         HistoryStore.Prewarm();
+        TraceStart.Mark("prewarm");
 
         _settings = AppSettings.Load();
+        TraceStart.Mark("settings");
         if (_renderDir is null)
         {
             // Crash reports (plan 0.5) from here on: a crash while the history, the session or the windows start is
@@ -109,7 +112,9 @@ public partial class App : Application
         }
 
         Loc.Instance.SetLanguage(_settings.InterfaceLanguage());
+        TraceStart.Mark("loc");
         ApplyTheme();
+        TraceStart.Mark("theme");
         Diag.Info($"Hearthpulse {UpdateService.CurrentVersion} (app {typeof(App).Assembly.GetName().Version?.ToString(3)}) starting on "
                   + $"{System.Runtime.InteropServices.RuntimeInformation.OSDescription}, {Environment.ProcessorCount} CPUs, "
                   + $"{GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024 * 1024):N0} MB RAM, software rendering {(_settings.OverlaySoftwareRendering ? "on" : "off")}");
@@ -124,6 +129,7 @@ public partial class App : Application
             (services.Http, services.Api, services.Prefetch, services.History, services.Memory, services.Session, services.MulliganGuide, services.Account,
                 services.Uploader, services.Usage);
         _services = services;
+        TraceStart.Mark("services");
         _crashReporter?.Activity = services.Account.Activity; // the account center's journal of report sends
         CardArt.Http = _http;
 
@@ -132,6 +138,7 @@ public partial class App : Application
         _mainViewModel.AttachAccount(_account);
         _mainViewModel.AttachTwitch(services.Twitch);
         StartDataHealth();
+        TraceStart.Mark("mainVM");
         _mainViewModel.CrashReportsChanged += () =>
         {
             // Switched off: consent withdrawn, what waits is not sent.
@@ -155,6 +162,7 @@ public partial class App : Application
             _account.RestoreAsync().Forget("Account restore");
         }
         _overlayViewModel = new OverlayViewModel();
+        TraceStart.Mark("ovVM");
         _feed = new LiveFeed(
             action => _ = Dispatcher.BeginInvoke(action, DispatcherPriority.Background),
             view => LiveDeckRecord.Read(_history, _installDir, view),
@@ -189,6 +197,7 @@ public partial class App : Application
         _mainViewModel.LoadCardStats = new HearthpulseData(_api).LoadCardStatsAsync;
         _mainViewModel.LoadCardNames = (locale, cancel) => CardNames.LoadAsync(locale, _http, cancel);
         StartReplayPlayer();
+        TraceStart.Mark("replay");
         _mainViewModel.MulliganRankChanged += () =>
         {
             _mulliganGuide.Rank = _settings.MulliganRank;
@@ -216,6 +225,7 @@ public partial class App : Application
         if (_renderDir is not null || !_settings.StartMinimized)
         {
             _mainLife.Open(CreateMainWindow);
+        TraceStart.Mark("window");
         }
 
         if (_renderDir is not null)
@@ -224,6 +234,7 @@ public partial class App : Application
         }
 
         SetupStream();
+        TraceStart.Mark("stream");
         if (_renderDir is not null)
         {
             PrepareOffscreenRender();
@@ -232,7 +243,9 @@ public partial class App : Application
         {
             if (!_settings.StartMinimized)
             {
+                _main.ContentRendered += (_,_) => TraceStart.Flush();
                 _main.Show();
+        TraceStart.Mark("show");
             }
 
             // Until the overlay takes over, use its own window lookup cadence even if the log watcher has not started.
@@ -263,10 +276,12 @@ public partial class App : Application
         {
             SetupTray();
             RegisterHotkey();
+        TraceStart.Mark("tray");
         }
 
         Loc.Instance.LanguageChanged += OnLanguageChanged;
         InitializeAsync().Forget("Start-up");
+        TraceStart.Mark("startAsync");
         if (_renderDir is null)
         {
             StartUpdateChecks();

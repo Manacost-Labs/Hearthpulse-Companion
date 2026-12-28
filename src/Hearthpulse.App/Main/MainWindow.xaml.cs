@@ -19,7 +19,9 @@ public partial class MainWindow : Window
 
     public MainWindow(MainViewModel viewModel)
     {
+        TraceStart.Mark("constructor");
         InitializeComponent();
+        TraceStart.Mark("mainXaml");
         AddHandler(Controls.CardLink.OpenEvent, new EventHandler<Controls.CardLinkEventArgs>(OnCardLink));
         PageOverview.ImportRequested += () => ReimportRequested?.Invoke();
         PageOverview.ArrangeRequested += () => ArrangeOverlayRequested?.Invoke();
@@ -27,6 +29,7 @@ public partial class MainWindow : Window
         PageOverview.Replay3DSetupRequested += ShowReplay3DSetup;
         _viewModel = viewModel;
         DataContext = viewModel;
+        TraceStart.Mark("mainData");
         viewModel.PropertyChanged += OnViewModelChanged;
         viewModel.HistoryRequested += ShowHistoryGame;
         viewModel.WhatsNewRequested += ShowUpdateNotes;
@@ -41,6 +44,7 @@ public partial class MainWindow : Window
         }
 
         SyncStatus();
+        TraceStart.Mark("mainStatus");
         StateChanged += (_, _) =>
         {
             var maximized = WindowState == WindowState.Maximized;

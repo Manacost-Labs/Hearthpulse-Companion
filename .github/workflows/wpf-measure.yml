@@ -1,0 +1,36 @@
+name: WPF measurements
+on:
+  push:
+    branches: [bench/wpf-start-0163]
+permissions:
+  contents: read
+jobs:
+  startup:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Trace WPF startup
+        shell: pwsh
+        run: |
+          dotnet publish src/Hearthpulse.App -c Release -r win-x64 --self-contained true -o "$env:RUNNER_TEMP\app" -p:RunAnalyzers=false --source https://api.nuget.org/v3/index.json
+          if ($LASTEXITCODE) {throw 'Build failed'}
+          $env:HEARTHPULSE_DATA = "$env:RUNNER_TEMP\profile"
+          foreach ($n in 1..5) {
+            if (Test-Path $env:HEARTHPULSE_DATA) {Remove-Item $env:HEARTHPULSE_DATA -Recurse -Force}
+            $null=New-Item $env:HEARTHPULSE_DATA -ItemType Directory
+            $p=Start-Process -PassThru "$env:RUNNER_TEMP\app\Hearthpulse.exe"
+            try {
+              Start-Sleep 5
+              if ($p.HasExited) {throw "Early exit $($p.ExitCode)"}
+              Get-Content "$env:HEARTHPULSE_DATA\trace"
+              $p.Refresh()
+              Write-Host "APP MB working=$($p.WorkingSet64/1MB) private=$($p.PrivateMemorySize64/1MB) cpu=$($p.TotalProcessorTime.TotalSeconds)"
+            } finally { if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() } }
+          }

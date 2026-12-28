@@ -24,7 +24,9 @@ public partial class MatchView : UserControl
 
     public MatchView()
     {
+        TraceStart.Mark("MatchViewBegin");
         InitializeComponent();
+        TraceStart.Mark("MatchViewEnd");
         DataContextChanged += (_, e) => Watch(e.NewValue as MatchViewModel);
         // "Deck" reaches the clipboard while the view is on screen only.
         Loaded += (_, _) => AttachCopy(_model);

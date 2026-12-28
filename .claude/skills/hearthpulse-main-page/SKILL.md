@@ -11,6 +11,7 @@ one visible page; the sidebar also holds the game's status card and the overlay 
 models, and the language switches live (Settings -> General). Recipe, conventions and glossary:
 `docs/localization.md`. The data source is named "Hearthpulse data", never HSReplay/HSGuru.
 
+For section layout use [hearthpulse-graphite](../hearthpulse-graphite/SKILL.md).
 Look and tokens: [hearthpulse-design](../hearthpulse-design/SKILL.md). PNG proof:
 [hearthpulse-visual-check](../hearthpulse-visual-check/SKILL.md). Overlay panels are a different recipe:
 [hearthpulse-overlay-panel](../hearthpulse-overlay-panel/SKILL.md).

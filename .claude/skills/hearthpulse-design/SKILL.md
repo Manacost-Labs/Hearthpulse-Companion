@@ -5,7 +5,8 @@ description: Use when changing how Hearthpulse looks - colours and design tokens
 
 # Hearthpulse visual design
 
-Look: Hearthstone menus - dark wood and leather surfaces, parchment text, gold trim. Two UIs share the look:
+New profiles use [Graphite](../hearthpulse-graphite/SKILL.md), with neutral surfaces and a blue accent.
+Tavern supplies the base colours for theme mapping. Both UIs use the same tokens.
 
 | UI | Project | Theme file | Main view | Overlay |
 |---|---|---|---|---|
@@ -35,7 +36,7 @@ theme/focus and Avalonia compact differences remain intentional. See `src/Hearth
 WPF themes work by **rewriting hex literals inside Theme.xaml only**:
 
 - `src/Hearthpulse.Core/ThemePalette.cs`: `ThemeSpec(Name, AccentHue, BaseHue, BaseTint, SecondaryHue, AccentLift,
-  SurfaceLift, Motif, Hero, Depth)`. Presets: `Tavern` (default: gold 42 + patina teal 168 on wood 28, tint 1.0), `Frost`, `Fel`,
+  SurfaceLift, Motif, Hero, Depth)`. Presets include `Graphite` (new profiles), `Tavern` (source palette, gold 42 + patina teal 168 on wood 28, tint 1.0), `Frost`, `Fel`,
   `Arcane`, `Ember`, `Tide`, `Shadow`, `Grove`, `Void`, `Bloodsteel`, `Sands`, `Midnight` (OLED black), `Mech`, each with its
   own accent, second accent, surface lightness, backdrop motif and hero (card id: Settings backdrop, gallery tile);
   `Depth` sinks only tones darker than 0.2 (Midnight, Void) so `Faint` keeps 3:1. `ThemePalette.Accents` are curated
@@ -43,7 +44,7 @@ WPF themes work by **rewriting hex literals inside Theme.xaml only**:
   every preset+swatch pair. A real light theme is not possible with `Map` alone: the meaning colours are tuned for dark
   surfaces and must not change;
   anything else resolves to `Custom` (`ThemePalette.Resolve`: the second accent keeps Tavern's spacing, the motif is the
-  nearest preset's). `Map(argb, theme)` returns the colour unchanged for the default theme and for low saturation
+  nearest preset's). `Map(argb, theme)` returns the colour unchanged for Tavern and, after checking explicit Graphite mappings, for low saturation
   (s < 0.08). Teals at 150-186 deg (chroma >= 0.15) are the second accent and turn to `SecondaryHue`; other hues
   outside 15-60 deg stay. Inside 15-60, saturated mid tones (chroma >= 0.3) are gold accents, shifted to `AccentHue`
   and lightened by `AccentLift`; dull/dark/light tones are wood and parchment, shifted to `BaseHue` with saturation

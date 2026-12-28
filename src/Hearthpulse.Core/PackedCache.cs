@@ -62,10 +62,14 @@ internal static class PackedCache
     public static string Named(string name) => File.Exists(name) && !File.Exists(name + ".gz") ? name : name + ".gz";
 
     /// <summary>Writes the packed copy of <paramref name="name"/> (see <see cref="Named"/>) and removes the plain one; returns its path.</summary>
-    public static async Task<string> ReplaceAsync(string name, ReadOnlyMemory<byte> content, CancellationToken cancellationToken)
+    public static Task<string> ReplaceAsync(string name, ReadOnlyMemory<byte> content, CancellationToken cancellationToken) =>
+        ReplaceStoredAsync(name, Pack(content), cancellationToken);
+
+    /// <summary>Like ReplaceAsync, with the content already packed while downloading it.</summary>
+    public static async Task<string> ReplaceStoredAsync(string name, ReadOnlyMemory<byte> stored, CancellationToken cancellationToken)
     {
         var path = name + ".gz";
-        await WriteAsync(path, content, cancellationToken).ConfigureAwait(false);
+        await WriteStoredAsync(path, stored, cancellationToken).ConfigureAwait(false);
         TryDelete(name);
         return path;
     }
@@ -74,9 +78,11 @@ internal static class PackedCache
     /// Writes <paramref name="content"/>, or only renews the file's age when it holds the same already. Throws what the file
     /// system throws, with nothing left behind.
     /// </summary>
-    public static async Task WriteAsync(string path, ReadOnlyMemory<byte> content, CancellationToken cancellationToken)
+    public static Task WriteAsync(string path, ReadOnlyMemory<byte> content, CancellationToken cancellationToken) =>
+        WriteStoredAsync(path, Pack(content), cancellationToken);
+
+    private static async Task WriteStoredAsync(string path, ReadOnlyMemory<byte> stored, CancellationToken cancellationToken)
     {
-        var stored = Pack(content);
         if (TryRenew(path, stored.Span))
         {
             return;

@@ -12,27 +12,44 @@ public sealed partial class CardDb
     /// </summary>
     internal static List<Card> ParseList(Stream json)
     {
-        var list = new CardListReader(json.CanSeek ? (int)Math.Min(json.Length / 350, 100_000) : 0);
-        var buffer = new byte[64 * 1024];
-        var length = 0;
+        var chunks = new CardChunks(json.CanSeek ? (int)Math.Min(json.Length / 350, 100_000) : 0);
         while (true)
         {
-            // Fill the chunk even when the decompressor returns short reads. Only its last card may need a retry.
-            length += json.ReadAtLeast(buffer.AsSpan(length), buffer.Length - length, throwOnEndOfStream: false);
-            var final = length < buffer.Length;
-            var consumed = list.Consume(buffer.AsSpan(0, length), final);
-            if (final)
+            var free = chunks.Free.Span;
+            if (chunks.Advance(json.ReadAtLeast(free, free.Length, throwOnEndOfStream: false)))
             {
-                return list.Cards;
+                return chunks.Cards;
+            }
+        }
+    }
+
+    // Both the cache and the HTTP body can return short reads. Fill a chunk before retrying its last card.
+    private sealed class CardChunks(int capacity)
+    {
+        private readonly CardListReader _reader = new(capacity);
+        private byte[] _buffer = new byte[64 * 1024];
+        private int _held;
+
+        public Memory<byte> Free => _buffer.AsMemory(_held);
+        public List<Card> Cards => _reader.Cards;
+
+        public bool Advance(int read)
+        {
+            _held += read;
+            var final = _held < _buffer.Length;
+            var consumed = _reader.Consume(_buffer.AsSpan(0, _held), final);
+            if (!final)
+            {
+                _buffer.AsSpan(consumed, _held - consumed).CopyTo(_buffer);
+                _held -= consumed;
+                if (_held == _buffer.Length)
+                {
+                    // One card larger than the buffer.
+                    Array.Resize(ref _buffer, _buffer.Length * 2);
+                }
             }
 
-            buffer.AsSpan(consumed, length - consumed).CopyTo(buffer);
-            length -= consumed;
-            if (length == buffer.Length)
-            {
-                // One card larger than the buffer.
-                Array.Resize(ref buffer, buffer.Length * 2);
-            }
+            return final;
         }
     }
 

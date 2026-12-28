@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text.Json;
 
 namespace Hearthpulse.Core.Cards;
@@ -114,16 +115,10 @@ public sealed partial class CardDb
             try
             {
                 var url = $"https://api.hearthstonejson.com/v1/latest/{locale}/cards.json";
-                var bytes = await http.GetByteArrayAsync(url, cancellationToken).ConfigureAwait(false);
-                // Validate before replacing a working cache with a truncated or error body.
-                var cards = ParseList(bytes);
-
-                await PackedCache.ReplaceAsync(name, bytes, cancellationToken).ConfigureAwait(false);
-                Diag.Info($"Card data refreshed ({locale}, {bytes.Length:N0} bytes)");
-                return cards;
+                return await DownloadAsync(http, url, locale, name, cancellationToken).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or JsonException
-                || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+            catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or JsonException or InvalidDataException
+                || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
             {
                 Diag.Error("Card data download failed", ex);
             }
@@ -145,6 +140,45 @@ public sealed partial class CardDb
             Diag.Error("Card data unreadable", ex);
             return [];
         }
+    }
+
+    private static async Task<List<Card>> DownloadAsync(HttpClient http, string url, string locale, string name, CancellationToken cancellationToken)
+    {
+        // GetStreamAsync stops the HTTP timeout at the headers. Bound the body too.
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(http.Timeout);
+        var body = await http.GetStreamAsync(url, limit.Token).ConfigureAwait(false);
+        await using var bodyScope = body.ConfigureAwait(false);
+        var chunks = new CardChunks(38_000);
+        long total = 0;
+        // A full feed has ~37k cards and packs to 1.8-2.3 MiB at level 3. Reserve once so neither
+        // the list nor the compressed copy grows through several large arrays on first launch.
+        using var packed = new MemoryStream(3 * 1024 * 1024);
+        using (var gzip = new GZipStream(packed, new ZLibCompressionOptions { CompressionLevel = 3 }, leaveOpen: true))
+        {
+            while (true)
+            {
+                var free = chunks.Free;
+                var read = await body.ReadAtLeastAsync(free, free.Length, throwOnEndOfStream: false, limit.Token).ConfigureAwait(false);
+                total += read;
+                if (total > http.MaxResponseContentBufferSize)
+                {
+                    throw new HttpRequestException("Card data exceeds the HTTP response limit.");
+                }
+
+                gzip.Write(free.Span[..read]);
+                if (chunks.Advance(read))
+                {
+                    break;
+                }
+            }
+        }
+
+        // A truncated or invalid array must never replace a usable cache.
+        limit.Token.ThrowIfCancellationRequested();
+        await PackedCache.ReplaceStoredAsync(name, packed.GetBuffer().AsMemory(0, (int)packed.Length), cancellationToken).ConfigureAwait(false);
+        Diag.Info($"Card data refreshed ({locale}, {total:N0} bytes)");
+        return chunks.Cards;
     }
 
     public static CardDb Parse(string locale, Stream json) => new(locale, ParseList(json));

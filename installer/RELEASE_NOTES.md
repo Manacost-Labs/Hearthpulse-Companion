@@ -1,19 +1,18 @@
-## Hearthpulse 0.16.4
+## Hearthpulse 0.16.5
 
 ### Что изменилось
-- На Windows окно открывается быстрее. Приложение готовит игровую сессию во время загрузки оформления, а элементы просмотра повторов создаёт при первом открытии.
-- На macOS и Linux история и библиотека загружаются при первом переходе к ним.
-- Первая загрузка карт и обновление базы требуют меньше памяти. При чтении большой истории приложение повторно использует одинаковые названия колод и режимов.
-- Исправили подсчёт завершённых забегов и средних побед. Обычная Арена заканчивается на 5 победах или 2 поражениях, Подпольная — на 12 победах или 3 поражениях. Для игр до 2 июня 2025 года сохранены прежние правила.
+- На Windows окно открывается быстрее. Пока загружается история, приложение уже создаёт окно. При запуске в трей оформление загружается при первом открытии окна, меню или оверлея. Первое открытие окна из трея из-за этого может занять чуть больше времени.
+- При загрузке главной страницы, истории и статистики приложение создаёт меньше временных копий данных. Это особенно заметно при большой истории матчей.
+- В статистике новых партий на Полях сражений теперь сохраняются аберрации. Ранее отправленные партии остаются без изменений.
 
 У приложения нет платной подписи издателя для Windows и нотариализации Apple. Загружайте пакеты с официальной страницы релиза. Встроенное обновление проверяет подписанный список контрольных сумм.
 
 ### Faster
-- Windows prepares the session while loading the theme and creates replay controls on demand. On macOS and Linux, history and library views load when opened.
-- Card downloads use less memory. Large histories reuse repeated labels.
+- Windows builds the main window while loading history. Starting in the tray defers theme loading until the first menu, overlay or window opens. This can make the first window opened from the tray take a little longer.
+- The dashboard and history allocate less memory while reading matches. Loading online statistics also creates fewer temporary copies.
 
 ### Fixes
-- Arena run completion, trophies and average wins now follow the rules for the mode and date of play. A new run without a deck ID starts with a fresh score after the previous run ends.
+- New Battlegrounds matches now include Aberrations in the minion types sent to your profile when sharing is enabled. Previously uploaded matches are unchanged.
 
 ### Known issues
 - Unsigned Windows builds may trigger SmartScreen. Get the installer from the official release page and check the published SHA-256 digest before running it.

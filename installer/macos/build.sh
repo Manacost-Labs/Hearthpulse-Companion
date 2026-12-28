@@ -6,7 +6,7 @@
 #   dist/Hearthpulse-<version>-macOS-<arch>.pkg   setup wizard that also adds a Desktop shortcut
 set -euo pipefail
 
-VERSION="${1:-0.16.4}"
+VERSION="${1:-0.16.5}"
 shift || true
 ARCHS=("${@:-arm64 x64}")
 read -r -a ARCHS <<< "${ARCHS[*]}"

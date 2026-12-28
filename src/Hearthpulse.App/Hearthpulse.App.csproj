@@ -10,7 +10,7 @@
     <AssemblyName>Hearthpulse</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\hearthpulse.ico</ApplicationIcon>
-    <Version>0.16.4</Version>
+    <Version>0.16.5</Version>
     <HearthpulsePresentationFlavor>Wpf</HearthpulsePresentationFlavor>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

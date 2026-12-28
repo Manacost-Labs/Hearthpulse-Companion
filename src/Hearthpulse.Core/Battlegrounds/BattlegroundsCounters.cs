@@ -202,7 +202,7 @@ public static class BattlegroundsCounters
     internal static IReadOnlyList<CounterView> Build(GameState game, BattlegroundsCounterTracker tracker, CardDb cards, IEnumerable<string> visibleCardIds,
         IReadOnlyList<Entity>? localPlay, IReadOnlyList<Entity>? enchantments)
     {
-        var result = new List<CounterView>();
+        var result = new List<CounterView>(Defs.Length);
         if (!game.IsBattlegrounds || game.LocalPlayerId == 0)
         {
             return result;
@@ -220,16 +220,28 @@ public static class BattlegroundsCounters
         foreach (var def in Defs)
         {
             var value = def.Compute(context);
-            var seenCard = def.Related.FirstOrDefault(seen.Contains);
+            // The first visible related card is also the icon. Most counters have no matches.
+            List<CounterCard>? related = null;
+            foreach (var id in def.Related)
+            {
+                if (seen.Contains(id))
+                {
+                    (related ??= []).Add(new CounterCard(id, cards.NameOf(id), 0));
+                }
+            }
+
+            var seenCard = related?[0].CardId;
             var relevant = value.Active || (def.Confirmed && seenCard is not null);
             var icon = value.IconCardId ?? seenCard ?? def.Related.FirstOrDefault() ?? def.Icon;
             result.Add(new CounterView(def.Id, value.Title ?? def.LocalTitle, value.Value, value.Progress, false, icon, def.LocalDescription,
                 value.Details ?? (value.Value == NoData ? [Loc.T("Core.BgCounter.NoData")] : []), relevant)
             {
                 // Copies are not counted in Battlegrounds: a related card is one the player can see now.
-                RelatedCards = def.Related.Where(seen.Contains).Select(id => new CounterCard(id, cards.NameOf(id), 0)).ToList(),
-                Counted = (value.Counted ?? []).GroupBy(id => Normal(cards, id), StringComparer.Ordinal)
-                    .Select(g => new CounterCard(g.Key, cards.NameOf(g.Key), g.Count())).ToList(),
+                RelatedCards = related is null ? [] : related,
+                Counted = value.Counted is { Count: > 0 } counted
+                    ? counted.GroupBy(id => Normal(cards, id), StringComparer.Ordinal)
+                        .Select(g => new CounterCard(g.Key, cards.NameOf(g.Key), g.Count())).ToList()
+                    : [],
                 Goal = value.Goal,
             });
         }

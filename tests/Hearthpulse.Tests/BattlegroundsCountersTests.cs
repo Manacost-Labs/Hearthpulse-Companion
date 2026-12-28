@@ -280,6 +280,19 @@ public sealed class BattlegroundsCountersTests
     }
 
     [Fact]
+    public void Related_cards_keep_definition_order_and_use_the_first_match_as_the_icon()
+    {
+        var (game, tracker) = Play();
+        var counters = BattlegroundsCounters.Build(game, tracker.Counters, Cards, ["BG31_925", "BG31_924", "BG31_924"]);
+        var spells = Assert.Single(counters, c => c.Id == "bg-naga-spells");
+
+        Assert.Equal("BG31_924", spells.IconCardId);
+        Assert.Equal(["BG31_924", "BG31_925"], spells.RelatedCards.Select(c => c.CardId));
+        Assert.Single(counters, c => c.RelatedCards.Count > 0);
+        Assert.All(counters, c => Assert.Empty(c.Counted));
+    }
+
+    [Fact]
     public void Spells_cast_show_when_a_naga_that_cares_is_seen()
     {
         var unseen = Counter(Play(PlayerTag("NUM_SPELLS_PLAYED_THIS_GAME", 4)), "bg-naga-spells");

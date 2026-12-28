@@ -28,7 +28,8 @@ turned on. Design: `reference/tasks/TASK-2026-11-01-opponent-deck/design.md`.
 - **Look:** in the look the player picked for the deck lists (`CardList.Look`: list, tiles, capsules). At most 366 high,
   so that it ends above End Turn and the opponent's timer left of it (`PanelLayout.AboveEndTurn`): header
   (archetype name, chance in a capsule; the source and its filters, the odds' note and the core cards' note in the
-  tooltip), the list scrolling, "Not in the list" always in sight. At a larger overlay scale the card is shorter
+  tooltip), the list scrolling by whole rows, "Not in the list" always in sight. The rows of both lists are 24 high
+  (`CardList.Tight`, `CardRowLayout.TightHeight`): the room is small, and one list must not shrink beside the other. At a larger overlay scale the card is shorter
   (`LikelyDeckMaxHeight`, down to 160) and the list scrolls sooner. In tiles and capsules a card nobody has seen yet is
   half transparent and a card the opponent showed is solid (`LikelyDeckTile.Guess`). The full card on hover. Default spot:
   right, top, `0,76,276,0` in 1920 × 1080 units, beside "Your deck"; where the number of the opponent's

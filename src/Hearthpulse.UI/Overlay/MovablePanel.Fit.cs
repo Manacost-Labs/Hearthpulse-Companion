@@ -81,8 +81,7 @@ public sealed partial class MovablePanel
     private bool _yields;
 
     private RowScroll? _rows;
-    private RowHole _hole;
-    private double? _rowsEnd;
+    private (RowHole Strip, RowHole Gap, bool Plate, Size Size)? _round;
     private double _overlayScale = 1;
 
     /// <summary>Holds a <see cref="FitsHeight"/> panel's content to its room; the overlay calls it after each layout pass.</summary>
@@ -203,21 +202,44 @@ public sealed partial class MovablePanel
 
     private void GoRound(Control content, RowScroll rows, double top, RowHole hole)
     {
-        // The plate ends with the last row above the button, not where the button begins
+        // A list on a plate is two whole plates with the button between them: the rows keep clear of both edges at the break,
+        // and the upper plate ends under its last row, not where the button begins
+        var plate = CardList.GetLook(content) == DeckStyle.List && !hole.IsNone;
+        var pad = plate ? CardRowLayout.BreakPad : 0;
+        var strip = plate ? hole with { Top = Math.Max(0, hole.Top - pad), Bottom = hole.Bottom + pad } : hole;
         var rowsEnd = rows.Stack?.AboveEnd;
-        if (hole == _hole && rowsEnd == _rowsEnd)
+        var gap = new RowHole(top + Math.Min(hole.Top, rowsEnd + pad ?? hole.Top), top + hole.Bottom, 0);
+        var state = (strip, gap, plate, plate ? content.Bounds.Size : default);
+        if (state == _round)
         {
             return;
         }
 
-        (_hole, _rowsEnd) = (hole, rowsEnd);
-        rows.SetValue(CardList.HoleProperty, hole);
-        content.Clip = hole.IsNone ? null : new GeometryGroup
+        _round = state;
+        rows.SetValue(CardList.HoleProperty, strip);
+        // A short list ends above the button: its plate is whole
+        var broken = plate && rowsEnd is not null;
+        content.SetValue(CardList.BreakProperty, broken ? gap : default);
+        if (broken)
+        {
+            var plates = PlateBreak.Plates(content.Bounds.Size, gap);
+            content.Clip = new GeometryGroup
+            {
+                Children =
+                {
+                    new RectangleGeometry(plates[0], CardRowLayout.PlateRadius, CardRowLayout.PlateRadius),
+                    new RectangleGeometry(plates[1], CardRowLayout.PlateRadius, CardRowLayout.PlateRadius),
+                },
+            };
+            return;
+        }
+
+        content.Clip = plate || hole.IsNone ? null : new GeometryGroup
         {
             Children =
             {
-                new RectangleGeometry(new Rect(-100, -100, 2000, top + Math.Min(hole.Top, rowsEnd ?? hole.Top) + 100)),
-                new RectangleGeometry(new Rect(-100, top + hole.Bottom, 2000, 4000)),
+                new RectangleGeometry(new Rect(-100, -100, 2000, gap.Top + 100)),
+                new RectangleGeometry(new Rect(-100, gap.Bottom, 2000, 4000)),
             },
         };
     }

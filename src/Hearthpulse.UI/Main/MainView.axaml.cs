@@ -235,7 +235,7 @@ public partial class MainView : UserControl
         ShowSettingsTab(_viewModel.Settings.SettingsTab);
         foreach (var box in AllControls<CheckBox>())
         {
-            box.IsCheckedChanged += (_, _) => OnSettingChanged(box);
+            Watch(box);
         }
 
         foreach (var slider in AllControls<Slider>())
@@ -473,6 +473,7 @@ public partial class MainView : UserControl
         // The old page fades out under the new one, which comes in once it has been laid out, as in the WPF app
         // (PageSwitch; instant with motion off).
         var page = PageToShow();
+        BuildDetails(page);
         if (page.Parent is null)
         {
             Attach(page);

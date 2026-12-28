@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Hearthpulse.UI;
 using Hearthpulse.UI.Infrastructure;
+using Hearthpulse.UI.Main;
 
 namespace Hearthpulse.Desktop;
 
@@ -15,7 +16,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         RestoreBounds = new WindowRestoreBounds(this);
+        View.DeferHiddenPages();
+        Content = View;
     }
+
+    /// <summary>The dashboard; its hidden pages join at their first visit.</summary>
+    public MainView View { get; } = new();
 
     /// <summary>The normal bounds and "maximized", for a dashboard rebuilt after the tray.</summary>
     public WindowRestoreBounds RestoreBounds { get; }
@@ -23,7 +29,6 @@ public partial class MainWindow : Window
     public MainWindow(AppHost host) : this()
     {
         _host = host;
-        View.DeferHiddenPages();
         View.DataContext = host.Main;
         View.SettingsChanged += host.OnSettingsChanged;
         View.ReimportRequested += () => host.ImportLogsAsync(force: true).Forget("Log import");

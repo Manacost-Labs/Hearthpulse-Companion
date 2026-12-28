@@ -66,7 +66,8 @@ public sealed class OverlayDeckLooksTests
         var root = Overlay(look, 1920, 1);
         foreach (var id in new[] { "deck", "opponent" })
         {
-            var plate = (Border)((UserControl)Panel(root, id).Content).Content;
+            var content = ((UserControl)Panel(root, id).Content).Content;
+            var plate = content as Border ?? ((Grid)content).Children.OfType<Border>().Single();
             Assert.Equal(look == DeckStyle.List, plate.Background is not null);
             Assert.Equal(look == DeckStyle.List, plate.BorderThickness.Left > 0);
         }
@@ -76,6 +77,32 @@ public sealed class OverlayDeckLooksTests
             // The names are taken when a row is drawn; off the screen that takes a picture of it
             new System.Windows.Media.Imaging.RenderTargetBitmap(260, 40, 96, 96, PixelFormats.Pbgra32).Render(row);
             Assert.Equal(row.Row!.Name, $"{row.DrawnName.First} {row.DrawnName.Second}".Trim());
+        }
+    });
+
+    /// <summary>On a narrow screen End Turn stands in the list: each part is a whole plate, and its rows keep clear of its edge.</summary>
+    [Theory]
+    [InlineData(DeckStyle.List, 1440, true)]
+    [InlineData(DeckStyle.List, 1920, false)]
+    [InlineData(DeckStyle.Tiles, 1440, false)]
+    public void End_turn_breaks_the_list_into_two_whole_plates(DeckStyle look, int width, bool broken) => WpfThread.RunThemed(() =>
+    {
+        var deck = Panel(Overlay(look, width, 1), "deck");
+        var content = (UserControl)deck.Content;
+        var at = (RowHole)content.GetValue(CardList.BreakProperty);
+        Assert.Equal(broken, !at.IsNone);
+        Assert.Single(Descendants<PlateBreak>(deck));
+        if (!broken)
+        {
+            return;
+        }
+
+        var plates = PlateBreak.Plates(content.RenderSize, at);
+        Assert.NotNull(content.Clip);
+        foreach (var row in Descendants<CardRow>(deck).Where(r => r.ActualHeight > 0))
+        {
+            var box = row.TransformToAncestor(content).TransformBounds(new Rect(row.RenderSize));
+            Assert.Contains(plates, p => box.Top >= p.Top + 6 && box.Bottom <= p.Bottom - 6);
         }
     });
 

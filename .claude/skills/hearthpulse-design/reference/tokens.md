@@ -167,7 +167,7 @@ scale; there is no token per side. `CardPadding` is not a `Space*` alias: densit
 | WPF key | Avalonia selector | Shape |
 |---|---|---|
 | `Card` (Border) | `Border.card` | `RadiusLarge` 12, `CardPadding` 24, 1px edge, `CardFill`/`CardEdge` |
-| `OverlayCard` | `Border.overlayCard` | `RadiusMedium` 8, 1px edge, `OverlayCardFill`/`OverlayEdge` |
+| `OverlayCard` | `Border.overlayCard` | radius 12, 2px edge, `OverlayCardFill`/`TierPlate`; the lists, the sheets and the captions over the game share it |
 | `Pill` | `Border.pill` | Surface4, `RadiusSmall` 4, padding 8,2 |
 | `SegmentBar` | `Border.segmentBar` | groove track: `RadiusMedium` (sharp 2), padding 2, 1 px `GrooveEdge` on `GrooveFill` |
 | `GhostButton` | `Button.ghost` | padding 18,9, SemiBold 13, template r8, OnSecondaryContainer text |

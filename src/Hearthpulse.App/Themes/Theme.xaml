@@ -598,11 +598,13 @@
         <Setter Property="MinHeight" Value="64" />
         <Setter Property="Padding" Value="16,8" />
     </Style>
+    <!-- A plate over the game: one shape for the lists and for what opens from a token, the round dark edge of the tokens
+         (CardRowLayout.PlateRadius, PlateEdge). The corners setting is the windows' own and does not reach it -->
     <Style x:Key="OverlayCard" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource OverlayCardFill}" />
-        <Setter Property="BorderBrush" Value="{StaticResource OverlayEdge}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="BorderBrush" Value="{StaticResource TierPlate}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
     <!-- The same card with a denser fill, for panels over a busy part of the board (card pool, odds, toasts, picks) -->

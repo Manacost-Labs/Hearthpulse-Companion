@@ -200,10 +200,35 @@ public sealed class CardRowLayoutTests
 
         Assert.Equal((34d, 5, 175d), Of(5));
         Assert.Equal((34d, 9, 427d), Of(9));
+        Assert.Equal(9 * 35d, CardRowLayout.Around(DeckStyle.List, compact: false, 9, 910, hole).AboveEnd);
         Assert.Null(CardRowLayout.Around(DeckStyle.List, compact: false, 5, 910, hole).AboveEnd);
 
         (double, int, double) Of(int count) =>
             CardRowLayout.Around(DeckStyle.List, compact: false, count, 910, hole) is var spread ? (spread.Row, spread.Above, spread.Total) : default;
+    }
+
+    /// <summary>The likely deck over End Turn: its rows read like the ones under them, and the box never ends in half a row.</summary>
+    [Fact]
+    public void A_tight_list_keeps_its_rows_and_scrolls_by_whole_ones()
+    {
+        const double room = 211;
+
+        var spread = CardRowLayout.Around(DeckStyle.List, compact: false, 18, room, default, tight: true);
+
+        Assert.Equal(CardRowLayout.TightHeight, spread.Row);
+        Assert.Equal((8, 200d), (spread.Places, spread.InSight));
+        Assert.Null(spread.AboveEnd);
+        for (var offset = 0d; offset <= spread.Total - 200; offset += 3)
+        {
+            var tops = Enumerable.Range(0, 18).Select(i => spread.Top(i, offset) - offset).OfType<double>().ToList();
+            Assert.Equal(8, tops.Count);
+            Assert.All(tops, y => Assert.InRange(y, 0, 200 - spread.Row));
+        }
+
+        Assert.NotNull(spread.Top(17, spread.Total - 200));
+        // The list beside it, with room to spare: the same rows, nothing to scroll
+        var beside = CardRowLayout.Around(DeckStyle.List, compact: false, 2, double.PositiveInfinity, default, tight: true);
+        Assert.Equal((CardRowLayout.TightHeight, 50d, (double?)null), (beside.Row, beside.Total, beside.InSight));
     }
 
     [Fact]

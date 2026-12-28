@@ -35,9 +35,8 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Panel header (Graphite): a flat bar one step lighter than the panel, a 1 px line under it -->
+    <!-- Panel header: the title over a 1 px line; no bar of its own, so the plate keeps its round corners -->
     <Style x:Key="OverlayHeader" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Surface2}" />
         <Setter Property="BorderBrush" Value="{StaticResource OverlayHeaderRule}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="12,8" />
@@ -187,16 +186,10 @@
         <Setter Property="Margin" Value="8,0,0,0" />
     </Style>
 
-    <!-- A panel that opens from a token or a button, and the few that stay whole (lobby, card pool): the round dark edge of the
-         tokens round the dense fill. Its header has no bar of its own.
-         Details at a click lie over other panels, so they fill themselves with Surface: nothing reads through -->
-    <Style x:Key="OverlaySheet" TargetType="Border" BasedOn="{StaticResource OverlayCardSolid}">
-        <Setter Property="CornerRadius" Value="16" />
-        <Setter Property="BorderBrush" Value="{StaticResource TierPlate}" />
-        <Setter Property="BorderThickness" Value="2" />
-    </Style>
+    <!-- A panel that opens from a token or a button, and the few that stay whole (lobby, card pool): the plate with the dense
+         fill. Details at a click lie over other panels, so they fill themselves with Surface: nothing reads through -->
+    <Style x:Key="OverlaySheet" TargetType="Border" BasedOn="{StaticResource OverlayCardSolid}" />
     <Style x:Key="SheetHeader" TargetType="Border" BasedOn="{StaticResource OverlayHeader}">
-        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="14,10,12,8" />
     </Style>
 

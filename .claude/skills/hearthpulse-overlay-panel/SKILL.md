@@ -119,7 +119,9 @@ while the cross-platform test project continues to reference Avalonia UI.
   and `ItemsPanel` `CardRows` over rows that implement `ICardRow`: `CardRow` draws the row in the look inherited from
   `CardList.Look` (`AppSettings.DeckStyle`), compact included; sizes, wrapping and the way round End Turn are
   `CardRowLayout` (Presentation). A long list goes into a `RowScroll`: it tells the rows their height, so they shrink
-  before they scroll. Text on the bare board is `OutlinedText`. In Avalonia give a line of numbers over such a list a
+  before they scroll, a whole row at a time; `CardList.Tight` keeps every list of a small panel at one row height.
+  Every plate has the corners and the edge of `OverlayCard` / `overlayCard` (radius 12, 2 px `TierPlate`), whatever the
+  corners setting of the windows; where End Turn breaks a list, `PlateBreak` draws both parts as whole plates. Text on the bare board is `OutlinedText`. In Avalonia give a line of numbers over such a list a
   `Height`: numbers that change while the panel is being fitted otherwise keep their old widths.
 - Dragging snaps to the screen guides and to the edges of other shown panels (`PanelSnap.Snap` with neighbours).
 - A panel with clickable content that must also move from it (`bg-counters`): `DragsFromContent="True"` on the panel

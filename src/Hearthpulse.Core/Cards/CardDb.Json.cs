@@ -17,9 +17,9 @@ public sealed partial class CardDb
         var length = 0;
         while (true)
         {
-            var read = json.Read(buffer, length, buffer.Length - length);
-            length += read;
-            var final = read == 0;
+            // Fill the chunk even when the decompressor returns short reads. Only its last card may need a retry.
+            length += json.ReadAtLeast(buffer.AsSpan(length), buffer.Length - length, throwOnEndOfStream: false);
+            var final = length < buffer.Length;
             var consumed = list.Consume(buffer.AsSpan(0, length), final);
             if (final)
             {
@@ -62,11 +62,6 @@ public sealed partial class CardDb
             var offset = 0;
             if (!_bomChecked)
             {
-                if (data.Length < 3 && !isFinalBlock)
-                {
-                    return 0;
-                }
-
                 // A byte order mark is valid in a file, but not for Utf8JsonReader.
                 _bomChecked = true;
                 offset = data.StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]) ? 3 : 0;
@@ -92,13 +87,13 @@ public sealed partial class CardDb
                 }
                 else if (reader.TokenType == JsonTokenType.StartObject)
                 {
-                    var probe = reader;
-                    if (!probe.TrySkip())
+                    // A partial card leaves the checkpoint before its opening brace. The next chunk retries it.
+                    if (!TryReadCard(ref reader, _strings, out var card))
                     {
                         break;
                     }
 
-                    if (ReadCard(ref reader, _strings) is { } card)
+                    if (card is not null)
                     {
                         Cards.Add(card);
                     }
@@ -121,7 +116,7 @@ public sealed partial class CardDb
         }
     }
 
-    private static Card? ReadCard(ref Utf8JsonReader reader, StringPool strings)
+    private static bool TryReadCard(ref Utf8JsonReader reader, StringPool strings, out Card? card)
     {
         string id = string.Empty, name = string.Empty, text = string.Empty, type = string.Empty, rarity = string.Empty,
             cardClass = string.Empty, set = string.Empty, race = string.Empty;
@@ -130,52 +125,66 @@ public sealed partial class CardDb
         bool howToEarn = false, collectible = false, poolMinion = false, poolSpell = false, hero = false, duosExclusive = false, timewarp = false;
         IReadOnlyList<string> races = Array.Empty<string>(), mechanics = Array.Empty<string>(), runes = Array.Empty<string>(),
             classes = Array.Empty<string>();
+
+        // Every recognised key fits in 32 ASCII characters, even at six bytes per JSON escape.
+        Span<char> key = stackalloc char[32 * 6];
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            var field = FieldOf(ref reader);
-            reader.Read();
+            ReadOnlySpan<char> field = reader.ValueSpan.Length <= key.Length ? key[..reader.CopyString(key)] : default;
+            if (!reader.Read())
+            {
+                break;
+            }
+
             switch (field)
             {
-                case CardField.Id: id = ReadString(ref reader); break;
-                case CardField.DbfId: dbfId = ReadInt(ref reader); break;
-                case CardField.Name: name = ReadString(ref reader); break;
-                case CardField.Text: text = ReadString(ref reader); break;
-                case CardField.Cost: cost = ReadInt(ref reader); break;
-                case CardField.Attack: attack = ReadInt(ref reader); break;
-                case CardField.Health: health = ReadInt(ref reader); break;
-                case CardField.Armor: armor = ReadInt(ref reader); break;
-                case CardField.Type: type = strings.Get(ReadString(ref reader)); break;
-                case CardField.Rarity: rarity = strings.Get(ReadString(ref reader)); break;
-                case CardField.CardClass: cardClass = strings.Get(ReadString(ref reader)); break;
-                case CardField.Classes: classes = ReadStrings(ref reader, strings); break;
-                case CardField.Set: set = strings.Get(ReadString(ref reader)); break;
-                case CardField.Race: race = strings.Get(ReadString(ref reader)); break;
-                case CardField.Races: races = ReadStrings(ref reader, strings); break;
-                case CardField.ReferencedTags: referencesAutoAttack = ReferencesAutoAttack(ref reader); break;
-                case CardField.Mechanics: mechanics = ReadStrings(ref reader, strings); break;
-                case CardField.RuneCost: runes = ReadRunes(ref reader, strings); break;
-                case CardField.Collectible: collectible = ReadBool(ref reader); break;
-                case CardField.TechLevel: techLevel = ReadInt(ref reader); break;
-                case CardField.PoolMinion: poolMinion = ReadBool(ref reader); break;
-                case CardField.PoolSpell: poolSpell = ReadBool(ref reader); break;
-                case CardField.Hero: hero = ReadBool(ref reader); break;
-                case CardField.DuosExclusive: duosExclusive = ReadBool(ref reader); break;
-                case CardField.Timewarp: timewarp = ReadFlag(ref reader); break;
-                case CardField.PremiumDbfId: premiumDbfId = ReadInt(ref reader); break;
-                case CardField.NormalDbfId: normalDbfId = ReadInt(ref reader); break;
-                case CardField.SkinParentId: skinParentId = ReadInt(ref reader); break;
-                case CardField.CountAsCopyOf: copyOf = ReadInt(ref reader); break;
-                case CardField.HowToEarn: howToEarn = ReadString(ref reader).Length > 0; break;
+                case "id": id = ReadString(ref reader); break;
+                case "dbfId": dbfId = ReadInt(ref reader); break;
+                case "name": name = ReadString(ref reader); break;
+                case "text": text = ReadString(ref reader); break;
+                case "cost": cost = ReadInt(ref reader); break;
+                case "attack": attack = ReadInt(ref reader); break;
+                case "health": health = ReadInt(ref reader); break;
+                case "armor": armor = ReadInt(ref reader); break;
+                case "type": type = strings.Read(ref reader); break;
+                case "rarity": rarity = strings.Read(ref reader); break;
+                case "cardClass": cardClass = strings.Read(ref reader); break;
+                case "classes": classes = ReadStrings(ref reader, strings); break;
+                case "set": set = strings.Read(ref reader); break;
+                case "race": race = strings.Read(ref reader); break;
+                case "races": races = ReadStrings(ref reader, strings); break;
+                case "referencedTags": referencesAutoAttack = ReferencesAutoAttack(ref reader); break;
+                case "mechanics": mechanics = ReadStrings(ref reader, strings); break;
+                case "runeCost": runes = ReadRunes(ref reader, strings); break;
+                case "collectible": collectible = ReadBool(ref reader); break;
+                case "techLevel": techLevel = ReadInt(ref reader); break;
+                case "isBattlegroundsPoolMinion": poolMinion = ReadBool(ref reader); break;
+                case "isBattlegroundsPoolSpell": poolSpell = ReadBool(ref reader); break;
+                case "battlegroundsHero": hero = ReadBool(ref reader); break;
+                case "isBattlegroundsDuosExclusive": duosExclusive = ReadBool(ref reader); break;
+                case "battlegroundsTimewarpCard": timewarp = ReadFlag(ref reader); break;
+                case "battlegroundsPremiumDbfId": premiumDbfId = ReadInt(ref reader); break;
+                case "battlegroundsNormalDbfId": normalDbfId = ReadInt(ref reader); break;
+                case "battlegroundsSkinParentId": skinParentId = ReadInt(ref reader); break;
+                case "countAsCopyOfDbfId": copyOf = ReadInt(ref reader); break;
+                case "howToEarn": howToEarn = ReadString(ref reader).Length > 0; break;
                 default: SkipValue(ref reader); break;
             }
         }
 
-        if (id.Length == 0)
+        // An incomplete nested value (including an unknown field) can stop at an inner end token.
+        card = null;
+        if (reader.TokenType != JsonTokenType.EndObject || reader.CurrentDepth != 1)
         {
-            return null;
+            return false;
         }
 
-        return new Card
+        if (id.Length == 0)
+        {
+            return true;
+        }
+
+        card = new Card
         {
             Id = id,
             DbfId = dbfId,
@@ -207,47 +216,8 @@ public sealed partial class CardDb
             CountAsCopyOfDbfId = copyOf,
             HasHowToEarn = howToEarn,
         };
+        return true;
     }
-
-    private enum CardField
-    {
-        Other, Id, DbfId, Name, Text, Cost, Attack, Health, Armor, Type, Rarity, CardClass, Set, Race, Races, Mechanics, ReferencedTags,
-        RuneCost, Collectible, TechLevel, PoolMinion, PoolSpell, Hero, DuosExclusive, PremiumDbfId, NormalDbfId, SkinParentId,
-        CountAsCopyOf, HowToEarn, Timewarp, Classes,
-    }
-
-    private static CardField FieldOf(ref Utf8JsonReader reader) =>
-        reader.ValueTextEquals("id"u8) ? CardField.Id
-        : reader.ValueTextEquals("dbfId"u8) ? CardField.DbfId
-        : reader.ValueTextEquals("name"u8) ? CardField.Name
-        : reader.ValueTextEquals("text"u8) ? CardField.Text
-        : reader.ValueTextEquals("cost"u8) ? CardField.Cost
-        : reader.ValueTextEquals("attack"u8) ? CardField.Attack
-        : reader.ValueTextEquals("health"u8) ? CardField.Health
-        : reader.ValueTextEquals("armor"u8) ? CardField.Armor
-        : reader.ValueTextEquals("type"u8) ? CardField.Type
-        : reader.ValueTextEquals("rarity"u8) ? CardField.Rarity
-        : reader.ValueTextEquals("cardClass"u8) ? CardField.CardClass
-        : reader.ValueTextEquals("classes"u8) ? CardField.Classes
-        : reader.ValueTextEquals("set"u8) ? CardField.Set
-        : reader.ValueTextEquals("race"u8) ? CardField.Race
-        : reader.ValueTextEquals("races"u8) ? CardField.Races
-        : reader.ValueTextEquals("referencedTags"u8) ? CardField.ReferencedTags
-        : reader.ValueTextEquals("mechanics"u8) ? CardField.Mechanics
-        : reader.ValueTextEquals("runeCost"u8) ? CardField.RuneCost
-        : reader.ValueTextEquals("collectible"u8) ? CardField.Collectible
-        : reader.ValueTextEquals("techLevel"u8) ? CardField.TechLevel
-        : reader.ValueTextEquals("isBattlegroundsPoolMinion"u8) ? CardField.PoolMinion
-        : reader.ValueTextEquals("isBattlegroundsPoolSpell"u8) ? CardField.PoolSpell
-        : reader.ValueTextEquals("battlegroundsHero"u8) ? CardField.Hero
-        : reader.ValueTextEquals("isBattlegroundsDuosExclusive"u8) ? CardField.DuosExclusive
-        : reader.ValueTextEquals("battlegroundsTimewarpCard"u8) ? CardField.Timewarp
-        : reader.ValueTextEquals("battlegroundsPremiumDbfId"u8) ? CardField.PremiumDbfId
-        : reader.ValueTextEquals("battlegroundsNormalDbfId"u8) ? CardField.NormalDbfId
-        : reader.ValueTextEquals("battlegroundsSkinParentId"u8) ? CardField.SkinParentId
-        : reader.ValueTextEquals("countAsCopyOfDbfId"u8) ? CardField.CountAsCopyOf
-        : reader.ValueTextEquals("howToEarn"u8) ? CardField.HowToEarn
-        : CardField.Other;
 
     /// <summary>A string value, else empty (an object or array value is skipped).</summary>
     private static string ReadString(ref Utf8JsonReader reader)
@@ -316,20 +286,29 @@ public sealed partial class CardDb
             return Array.Empty<string>();
         }
 
+        // A single mechanic or race is the common case. Only allocate a list for a second entry.
+        string? first = null;
         List<string>? list = null;
         while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
         {
-            if (reader.TokenType == JsonTokenType.String)
+            if (reader.TokenType != JsonTokenType.String)
             {
-                (list ??= new List<string>(2)).Add(strings.Get(reader.GetString() ?? string.Empty));
+                SkipValue(ref reader);
+                continue;
+            }
+
+            var value = strings.Read(ref reader);
+            if (first is null)
+            {
+                first = value;
             }
             else
             {
-                SkipValue(ref reader);
+                (list ??= new List<string>(2) { first }).Add(value);
             }
         }
 
-        return list is null ? Array.Empty<string>() : list.ToArray();
+        return list is not null ? list.ToArray() : first is null ? Array.Empty<string>() : [first];
     }
 
     /// <summary>The rune types of <c>runeCost</c> with a count above 0, upper case; see <see cref="RunesOf"/>.</summary>
@@ -345,7 +324,11 @@ public sealed partial class CardDb
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
             var rune = reader.GetString() ?? string.Empty;
-            reader.Read();
+            if (!reader.Read())
+            {
+                break;
+            }
+
             if (reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var count) && count > 0)
             {
                 (runes ??= new List<string>(3)).Add(strings.Get(rune.ToUpperInvariant()));
@@ -359,8 +342,16 @@ public sealed partial class CardDb
         return runes is null ? Array.Empty<string>() : runes.ToArray();
     }
 
-    /// <summary>Skips an object or array value. Cards are read only once complete in the chunk, so it never runs out of data.</summary>
-    private static void SkipValue(ref Utf8JsonReader reader) => reader.TrySkip();
+    private static void SkipValue(ref Utf8JsonReader reader)
+    {
+        if (!reader.TrySkip())
+        {
+            // TrySkip rewinds on a partial object. Drain its tokens so its fields cannot be read as card fields.
+            while (reader.Read())
+            {
+            }
+        }
+    }
 
     /// <summary>
     /// One instance per distinct value: type, rarity, class, set, races, mechanics and runes repeat across tens of
@@ -368,21 +359,27 @@ public sealed partial class CardDb
     /// </summary>
     private sealed class StringPool
     {
-        private readonly Dictionary<string, string> _strings = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _strings = new(StringComparer.Ordinal);
 
-        public string Get(string value)
+        public string Read(ref Utf8JsonReader reader)
         {
-            if (value.Length == 0)
+            // Card classes and mechanics are short. Look up their decoded text before allocating a string.
+            if (reader.TokenType != JsonTokenType.String || reader.ValueSpan.Length > 64)
             {
-                return string.Empty;
+                return Get(ReadString(ref reader));
             }
 
-            if (_strings.TryGetValue(value, out var known))
-            {
-                return known;
-            }
+            Span<char> buffer = stackalloc char[64];
+            var value = buffer[..reader.CopyString(buffer)];
+            var lookup = _strings.GetAlternateLookup<ReadOnlySpan<char>>();
+            return lookup.TryGetValue(value, out var known) ? known : Add(value.ToString());
+        }
 
-            _strings[value] = value;
+        public string Get(string value) => _strings.TryGetValue(value, out var known) ? known : Add(value);
+
+        private string Add(string value)
+        {
+            _strings.Add(value);
             return value;
         }
     }

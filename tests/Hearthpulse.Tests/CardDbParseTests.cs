@@ -90,6 +90,58 @@ public sealed class CardDbParseTests(ITestOutputHelper output)
         Assert.Same(cards[0].Mechanics[0], cards[1].Mechanics[0]);
     }
 
+    [Fact]
+    public void Escapes_and_long_values_are_decoded_before_sharing_strings()
+    {
+        var longTag = new string('x', 100);
+        var json = Encoding.UTF8.GetBytes($$"""
+            [
+              {"id": "A", "type": "MINION", "mechanics": ["{{longTag}}"], "classes": ["MAGE"]},
+              {"\u0069d": "B", "type": "M\u0049NION", "mechanics": [null, "{{longTag}}", "TAUNT"],
+               "is\u0042attle\u0067roundsDuosExclusive": true, "classes": ["MA\u0047E"], "set": "База"},
+              {"id": "C", "type": "minion", "mechanics": ["", "TAUNT"], "set": "\u0411аза"}
+            ]
+            """);
+
+        AssertSame(json, expectedAtLeast: 3);
+        var cards = CardDb.ParseList(json);
+        Assert.True(cards[1].IsBattlegroundsDuosExclusive);
+        Assert.Same(cards[0].Type, cards[1].Type);
+        Assert.Same(cards[0].Mechanics[0], cards[1].Mechanics[0]);
+        Assert.Same(cards[0].Classes[0], cards[1].Classes[0]);
+        Assert.Same(cards[1].Set, cards[2].Set);
+    }
+
+    [Fact]
+    public void Retrying_a_card_at_any_byte_boundary_keeps_only_complete_cards()
+    {
+        const int chunk = 64 * 1024;
+        var prefix = """[{"id":"before"},"""u8;
+        var card = """
+            {"id":"A","name":"Карта ✓","cost":123,"type":"MINION","races":["BEAST"],
+             "mechanics":[{"id":"nested"}, "TAUNT", "RUSH"], "extra":{"id":"ignored","x":[{}]},
+             "referencedTags":["AUTO_ATTACK"],"runeCost":{"blood":2},"text":"\u0410"}
+            """u8;
+        var suffix = """,{"id":"after"}]"""u8;
+        var expected = Reference([.. prefix, .. card, .. suffix]).Select(Describe).ToArray();
+        for (var split = 0; split <= card.Length; split++)
+        {
+            var json = new byte[chunk - split + card.Length + suffix.Length];
+            prefix.CopyTo(json);
+            json.AsSpan(prefix.Length, chunk - split - prefix.Length).Fill((byte)' ');
+            card.CopyTo(json.AsSpan(chunk - split));
+            suffix.CopyTo(json.AsSpan(chunk - split + card.Length));
+            Assert.Equal(expected, CardDb.ParseList(new MemoryStream(json)).Select(Describe));
+        }
+    }
+
+    [Fact]
+    public void A_truncated_card_after_a_full_chunk_still_rejects_the_body()
+    {
+        var json = Encoding.UTF8.GetBytes($$"""[{"id":"first"},{"id":"second","text":"{{new string('x', 70_000)}}","extra":[{}""");
+        Assert.ThrowsAny<JsonException>(() => CardDb.ParseList(new MemoryStream(json)));
+    }
+
     /// <summary>
     /// The card data of a real install (read only), when this machine has one: tens of thousands of cards per locale.
     /// </summary>

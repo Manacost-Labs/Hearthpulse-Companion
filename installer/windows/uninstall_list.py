@@ -31,7 +31,7 @@ shipped = {path.lower() for path in files}
 retired = [path for path in retired if path.lower() not in shipped]
 shipped_dirs = {path.lower() for path in dirs}
 retired_dirs = sorted({str(parent) for path in retired for parent in PureWindowsPath(path).parents if str(parent) != "."
-                       and str(parent).lower() not in shipped_dirs}, key=lambda d: d.count("\\"), reverse=True)
+                       and str(parent).lower() not in shipped_dirs}, reverse=True)  # a folder after what is in it
 with open(out + ".retired", "w", encoding="utf-8") as f:
     for p in retired:
         f.write(f'  Delete "$INSTDIR\\{p}"\n')

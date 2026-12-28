@@ -6,6 +6,40 @@ namespace Hearthpulse.Tests;
 public sealed class HistoryReaderTests
 {
     [Fact]
+    public void History_shares_repeated_labels_within_one_snapshot_without_merging_distinct_deck_codes()
+    {
+        var dir = TestDataFolder.Scratch("hp-repeated-labels");
+        try
+        {
+            Directory.CreateDirectory(dir);
+            var history = TestHistory.At(Path.Combine(dir, "games.db"));
+            var start = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+            var game = new GameRecord
+            {
+                StartedAt = start, EndedAt = start.AddMinutes(8),
+                Key = "one", Mode = "Ranked", DeckName = "Колода", PlayerClass = "MAGE", DeckCode = "AAAbc==",
+            };
+            Assert.True(history.Add(game));
+            Assert.True(history.Add(game with { Key = "two" }));
+            Assert.True(history.Add(game with { Key = "three", DeckCode = "AAABC==" }));
+            Assert.True(history.Add(game with { Key = "four", DeckCode = null }));
+
+            var games = history.WithDecks().ToDictionary(g => g.Key);
+            Assert.Equal(game.DeckCode, games["one"].DeckCode);
+            Assert.Same(games["one"].DeckCode, games["two"].DeckCode);
+            Assert.Same(games["one"].PlayerClass, games["three"].PlayerClass);
+            Assert.Same(games["one"].DeckName, games["four"].DeckName);
+            Assert.Equal("AAABC==", games["three"].DeckCode);
+            Assert.Null(games["four"].DeckCode);
+            Assert.NotSame(games["one"].DeckCode, history.WithDecks().Single(g => g.Key == "one").DeckCode);
+        }
+        finally
+        {
+            TestDataFolder.TryDelete(dir);
+        }
+    }
+
+    [Fact]
     public void Summaries_skip_unreadable_rows_without_copying_boards_or_combat_logs()
     {
         var dir = TestDataFolder.Scratch("hp-stat-columns");

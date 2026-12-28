@@ -372,6 +372,33 @@ public sealed partial class HistoryStore
         private readonly int _deckArchetype = reader.GetOrdinal("deck_archetype");
         private readonly int _replay = reader.GetOrdinal("replay");
 
+        // A history snapshot may keep thousands of copies of the same class, result or deck code.
+        // Share only within this query. The limit also bounds the lookup for an all-unique import.
+        private readonly HashSet<string> _labels = new(StringComparer.Ordinal);
+
+        private string Label(int column)
+        {
+            var value = reader.GetString(column);
+            if (value.Length == 0 || value.Length > 1024)
+            {
+                return value;
+            }
+
+            if (_labels.TryGetValue(value, out var existing))
+            {
+                return existing;
+            }
+
+            if (_labels.Count < 2048)
+            {
+                _labels.Add(value);
+            }
+
+            return value;
+        }
+
+        private string? OptionalLabel(int column) => reader.IsDBNull(column) ? null : Label(column);
+
         public GameRecord Read()
         {
             return new GameRecord
@@ -380,27 +407,27 @@ public sealed partial class HistoryStore
                 Key = reader.GetString(_gameKey),
                 StartedAt = DateTime.Parse(reader.GetString(_startedAt), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
                 EndedAt = DateTime.Parse(reader.GetString(_endedAt), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-                Mode = reader.GetString(_mode),
-                GameType = reader.GetString(_gameType),
-                Format = reader.GetString(_format),
+                Mode = Label(_mode),
+                GameType = Label(_gameType),
+                Format = Label(_format),
                 PlayerName = reader.GetString(_playerName),
                 OpponentName = reader.GetString(_opponentName),
-                HeroCardId = reader.GetString(_hero),
-                OpponentHeroCardId = reader.GetString(_opponentHero),
-                PlayerClass = reader.GetString(_playerClass),
-                OpponentClass = reader.GetString(_opponentClass),
-                Result = reader.GetString(_result),
+                HeroCardId = Label(_hero),
+                OpponentHeroCardId = Label(_opponentHero),
+                PlayerClass = Label(_playerClass),
+                OpponentClass = Label(_opponentClass),
+                Result = Label(_result),
                 Placement = reader.GetInt32(_placement),
                 RatingBefore = NullableInt(reader, _ratingBefore),
                 RatingAfter = NullableInt(reader, _ratingAfter),
                 Turns = reader.GetInt32(_turns),
-                DeckName = NullableString(reader, _deckName),
-                DeckCode = NullableString(reader, _deckCode),
+                DeckName = OptionalLabel(_deckName),
+                DeckCode = OptionalLabel(_deckCode),
                 TavernTier = reader.GetInt32(_tavernTier),
                 FinalBoard = NullableString(reader, _finalBoard),
                 Races = NullableString(reader, _races),
                 Rank = RankInfo.Normalize(NullableString(reader, _rank)),
-                Source = reader.GetString(_source),
+                Source = Label(_source),
                 CombatResults = NullableString(reader, _combatResults),
                 CombatOdds = NullableString(reader, _combatOdds),
                 OfferedHeroes = NullableString(reader, _offeredHeroes),
@@ -416,7 +443,7 @@ public sealed partial class HistoryStore
                 CardsPlayed = NullableString(reader, _cardsPlayed),
                 OpponentCards = NullableString(reader, _opponentCards),
                 OpponentArchetype = NullableString(reader, _opponentArchetype),
-                DeckArchetype = NullableString(reader, _deckArchetype),
+                DeckArchetype = OptionalLabel(_deckArchetype),
                 Replay = NullableString(reader, _replay),
             };
         }

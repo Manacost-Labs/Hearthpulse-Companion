@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using Hearthpulse.App.Infrastructure;
 using Hearthpulse.Core;
@@ -53,8 +54,17 @@ public sealed partial class ThemeCompiledTests
         {
             WpfThread.Run(() =>
             {
-                var different = Differences(ThemeEngine.Build(theme), ThemeEngine.Compiled(theme));
+                var compiled = ThemeEngine.Compiled(theme);
+                var different = Differences(ThemeEngine.Build(theme), compiled);
                 Assert.True(different.Count == 0, string.Join('\n', different.Take(2)));
+
+                var template = (System.Windows.Controls.ControlTemplate)((Style)compiled["GhostButton"]).Setters.OfType<Setter>()
+                    .Single(s => s.Property == System.Windows.Controls.Control.TemplateProperty).Value;
+                var animations = template.Triggers.Cast<TriggerBase>()
+                    .SelectMany(t => t.EnterActions.Cast<TriggerAction>().Concat(t.ExitActions.Cast<TriggerAction>()))
+                    .OfType<BeginStoryboard>().SelectMany(b => b.Storyboard.Children).ToList();
+                Assert.NotEmpty(animations);
+                Assert.All(animations, a => Assert.Equal(new Duration(TimeSpan.Zero), a.Duration));
             });
         }
         finally

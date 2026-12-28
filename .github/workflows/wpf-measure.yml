@@ -1,36 +1,98 @@
-name: WPF measurements
+name: WPF paired startup
 on:
   push:
     branches: [bench/wpf-start-0163]
 permissions:
   contents: read
 jobs:
-  startup:
+  compare:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [normal, cached]
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
           persist-credentials: false
+          ref: ed8e38f91bdd92937e87e24f50666b560f096b95
+          path: base
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+          ref: 82efbd62c7b29ea286f1ff7d22e1006d0e314441
+          path: change
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Trace WPF startup
+      - name: Publish both revisions
         shell: pwsh
         run: |
-          dotnet publish src/Hearthpulse.App -c Release -r win-x64 --self-contained true -o "$env:RUNNER_TEMP\app" -p:RunAnalyzers=false --source https://api.nuget.org/v3/index.json
-          if ($LASTEXITCODE) {throw 'Build failed'}
-          $env:HEARTHPULSE_DATA = "$env:RUNNER_TEMP\profile"
-          foreach ($n in 1..5) {
-            if (Test-Path $env:HEARTHPULSE_DATA) {Remove-Item $env:HEARTHPULSE_DATA -Recurse -Force}
-            $null=New-Item $env:HEARTHPULSE_DATA -ItemType Directory
-            $p=Start-Process -PassThru "$env:RUNNER_TEMP\app\Hearthpulse.exe"
-            try {
-              Start-Sleep 5
-              if ($p.HasExited) {throw "Early exit $($p.ExitCode)"}
-              Get-Content "$env:HEARTHPULSE_DATA\trace"
-              $p.Refresh()
-              Write-Host "APP MB working=$($p.WorkingSet64/1MB) private=$($p.PrivateMemorySize64/1MB) cpu=$($p.TotalProcessorTime.TotalSeconds)"
-            } finally { if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() } }
+          foreach ($rev in 'base','change') {
+            dotnet publish "$rev/src/Hearthpulse.App" -c Release -r win-x64 --self-contained true -o "$env:RUNNER_TEMP\$rev" -p:RunAnalyzers=false --source https://api.nuget.org/v3/index.json
+            if ($LASTEXITCODE) {throw 'Build failed'}
+          }
+          dotnet build-server shutdown
+      - name: Same machine, restored profiles, alternating order
+        shell: pwsh
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $seed=New-Item -ItemType Directory "$env:RUNNER_TEMP\seed"
+          if ($env:SCENARIO -eq 'cached') {
+            $env:HEARTHPULSE_ISOLATED='1'
+            $null=New-Item -ItemType Directory "$seed\cache"
+            $file="$seed\cache\cards.enUS.json"
+            curl.exe -fsSL --retry 3 'https://api.hearthstonejson.com/v1/latest/enUS/cards.json' -o $file
+            if ($LASTEXITCODE) { throw 'Cards not available' }
+            $cards=Get-Content $file -Raw | ConvertFrom-Json
+            Write-Host "Cards $($cards.Count) $((Get-FileHash $file).Hash)"
+            if ($cards.Count -lt 30000) {throw 'Expected real card data'}
+            '{"SetupDone":true,"Language":"en","Locale":"enUS","AutoUpdate":false,"AppearanceVersion":1,"Theme":"Graphite"}' | Set-Content "$seed\settings.json"
+          }
+          Add-Type @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class Probe {
+            [StructLayout(LayoutKind.Sequential)] public struct Bounds {public int L,T,R,B;}
+            [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Bounds r);
+            public static bool MainSize(IntPtr h) => h!=IntPtr.Zero && GetWindowRect(h,out var b) && b.R-b.L>400 && b.B-b.T>300;
+          }
+          '@
+          foreach ($n in 0..10) {
+            $order = if ($n % 2 -eq 0) { 'base','change' } else { 'change','base' }
+            foreach ($rev in $order) {
+              $env:HEARTHPULSE_DATA="$env:RUNNER_TEMP\sample-$n-$rev"
+              Copy-Item $seed.FullName $env:HEARTHPULSE_DATA -Recurse
+              $sw=[Diagnostics.Stopwatch]::StartNew()
+              $p=Start-Process -PassThru "$env:RUNNER_TEMP\$rev\Hearthpulse.exe"
+              try {
+                do {
+                  Start-Sleep -Milliseconds 10
+                  $p.Refresh()
+                  if ($p.HasExited -or $sw.Elapsed.TotalSeconds -gt 40) {throw "Startup failed $rev $n"}
+                } until ([Probe]::MainSize($p.MainWindowHandle))
+                $show=$sw.ElapsedMilliseconds
+                if (!$p.WaitForInputIdle(15000)) {throw 'Not responsive'}
+                $ready=$sw.ElapsedMilliseconds
+                $p.Refresh()
+                Write-Host "VISIBLE $n $rev $show $ready $([math]::Round($p.WorkingSet64/1MB,1)) $([math]::Round($p.PrivateMemorySize64/1MB,1))"
+                if ($n -in 2,4,7,9) {
+                  foreach ($seconds in 6,22) {
+                    Start-Sleep -Milliseconds ([math]::Max(0.0,1000*$seconds-$sw.ElapsedMilliseconds))
+                    $p.Refresh()
+                    if ($p.HasExited -or !$p.Responding) {throw 'Not responding'}
+                    Write-Host "IDLE $seconds $n $rev $([math]::Round($p.WorkingSet64/1MB,1)) $([math]::Round($p.PrivateMemorySize64/1MB,1)) $([math]::Round($p.TotalProcessorTime.TotalSeconds,2))"
+                  }
+                  if (Test-Path "$env:HEARTHPULSE_DATA\hearthpulse.log") {
+                    $lines=Get-Content "$env:HEARTHPULSE_DATA\hearthpulse.log"
+                    if ($lines -match 'UI error|Start-up failed|Unhandled error|Fatal error|Card data unreadable') {throw 'App error in log'}
+                  }
+                }
+              } finally { if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() } }
+            }
           }

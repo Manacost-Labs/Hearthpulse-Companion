@@ -12,6 +12,8 @@ namespace Hearthpulse.UI.Main;
 /// </summary>
 public sealed partial class MainViewModel
 {
+    private string _shownPage = NavPages[0];
+
     /// <summary>
     /// The sidebar pages in order, as the window's <c>ShowPage</c> takes them. The library pages after History
     /// (Collection, Achievements, Recap) have no Ctrl+digit: <see cref="NavDigitPages"/>.
@@ -81,8 +83,6 @@ public sealed partial class MainViewModel
         }
 
         _shownPage = page;
-        RaisePageHero();
-        RaiseBusyPlace();
         if (MatchOpen && page != "History")
         {
             CloseMatch();

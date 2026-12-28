@@ -41,10 +41,13 @@ and Wild sidebar items switch the open card to the other format; any other page 
 | Mulligan by archetype | kept, win rate in hand, difference (in hand minus the archetype's win rate over the same games), opening hands | the loaded meta (`MetaArchetype.Mulligan`, `MulliganBaseline`) |
 | Your games | games drawn in and played in with their record and win rate, kept of offered | the local history only (`HistoryStore.WithCards`) |
 
+The card is drawn large on the light beside its name, facts and text; in Avalonia's compact window the text goes under it.
+The numbers are figures (`StatFigure`: the number, what it is and what it is counted from), the tables have no frames.
+
 Rules the model keeps (`Core/Constructed/CardPage.cs`, `CardPages.Build`, pure and tested by hand-made data):
 
-- A number the source does not give has no tile: a card played 0 times has no "when played" tile and no turn; a row
-  without `keep_percentage` has no mulligan tile. Nothing is filled in or estimated.
+- A number the source does not give has no figure: a card played 0 times has no "when played" figure and no turn; a row
+  without `keep_percentage` has no mulligan figure. Nothing is filled in or estimated.
 - Every block names its sample and date. The card list gives one sample size, **times played**; it gives no number of
   games or decks behind the deck win rate, so none is shown. The source line is
   "Hearthpulse data · updated 16 Nov 06:04 · Gold · last 14 days": the date is the server's collection time, the rank

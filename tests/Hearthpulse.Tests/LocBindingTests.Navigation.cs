@@ -49,8 +49,14 @@ public sealed partial class LocBindingTests
             view.ShowPage("Overview");
             Dispatcher.UIThread.RunJobs();
 
+            // The details pages are built when they are first needed, not with the window
+            var page = view.FindControl<ScrollViewer>("PageMatch")!;
+            Assert.Null(page.Content);
+            Assert.Null(view.FindControl<ScrollViewer>("PageDeck")!.Content);
+
             var open = model.OpenMatchPageAsync(game.Key);
             Assert.True(model.MatchOpen);
+            Assert.Same(model.MatchPage, Assert.IsType<Hearthpulse.UI.Main.Match.MatchView>(page.Content).DataContext);
             Assert.Equal("History", view.CurrentPage);
             // The page is read on this thread (BackgroundWork.Inline): it has landed by now, with no pool thread or
             // clock in between.

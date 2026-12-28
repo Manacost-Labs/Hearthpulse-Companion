@@ -108,7 +108,6 @@
   "Stats.Ct.YourClasses": "Ваши классы",
   "Stats.Ct.Archetypes": "Архетипы",
   "Stats.Ct.ArchetypesEmpty": "Здесь колоды с сохранённым кодом сопоставляются с архетипами меты.",
-  "Stats.Ct.ArchetypesWindowsOnly": "Для архетипов нужна мета сообщества по Конструированному режиму, а её загружает только приложение для Windows.",
   "Stats.Ct.GameLength": "Длина игры",
   "Stats.Ct.BestRank": "лучший: {0}",
   "Stats.Ct.VsOpponent": "соперник: {0} · {1}",

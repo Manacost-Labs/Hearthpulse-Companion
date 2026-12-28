@@ -101,55 +101,6 @@ public static partial class CardArt
     public static string? GetBattlegroundsZoom(DependencyObject d) => (string?)d.GetValue(BattlegroundsZoomProperty);
     public static void SetBattlegroundsZoom(DependencyObject d, string? value) => d.SetValue(BattlegroundsZoomProperty, value);
 
-    /// <summary>
-    /// A border's background in the hero's colours: a small patch of its splash art magnified across the border, which
-    /// smooths into a soft wash (the page backdrop's coloured light; no blur effect).
-    /// </summary>
-    public static readonly DependencyProperty GlowProperty = DependencyProperty.RegisterAttached("Glow", typeof(string), typeof(CardArt),
-        new PropertyMetadata(null, (d, e) => ApplyGlowAsync(d, e.NewValue as string).Forget("Card art glow")));
-
-    public static string? GetGlow(DependencyObject d) => (string?)d.GetValue(GlowProperty);
-    public static void SetGlow(DependencyObject d, string? value) => d.SetValue(GlowProperty, value);
-
-    /// <summary>The patch of the art the glow magnifies: round the middle, where a hero's face and colours sit.</summary>
-    private static readonly Rect GlowPatch = new(0.36, 0.22, 0.12, 0.12);
-
-    private static async Task ApplyGlowAsync(DependencyObject target, string? cardId)
-    {
-        if (target is not Border border)
-        {
-            return;
-        }
-
-        var late = false;
-        ImageSource? image = null;
-        if (!string.IsNullOrEmpty(cardId) && !Memory.TryGetValue(Key(ArtKind.Splash, cardId), out image))
-        {
-            late = true;
-            image = await GetAsync(ArtKind.Splash, cardId);
-        }
-
-        if (!Equals(border.GetValue(GlowProperty), cardId))
-        {
-            return;
-        }
-
-        if (image is null)
-        {
-            border.Background = null;
-            return;
-        }
-
-        var brush = new ImageBrush(image) { Viewbox = GlowPatch, Stretch = Stretch.Fill };
-        RenderOptions.SetBitmapScalingMode(brush, BitmapScalingMode.Linear);
-        // A late wash fades in like any late art; one the cache held is drawn at once, frozen.
-        if (!late || !FadeIn(border, brush))
-        {
-            brush.Freeze();
-            border.Background = brush;
-        }
-    }
-
     private static DependencyProperty Register(string name, ArtKind kind) =>
         DependencyProperty.RegisterAttached(name, typeof(string), typeof(CardArt),
             new PropertyMetadata(null, (d, e) => Apply(d, kind, e.NewValue as string)));
@@ -239,7 +190,7 @@ public static partial class CardArt
     /// opacity, a border's art brush from 0 to 1. Opacity only, so nothing is laid out again. False when the art does
     /// not move here.
     /// </summary>
-    private static bool FadeIn(DependencyObject target, ImageBrush? glow = null)
+    private static bool FadeIn(DependencyObject target)
     {
         if (target is not FrameworkElement element || !Moves(element))
         {
@@ -248,9 +199,8 @@ public static partial class CardArt
 
         switch (element)
         {
-            case Border border when (glow ?? border.Background) is ImageBrush { IsFrozen: false } brush:
+            case Border border when border.Background is ImageBrush { IsFrozen: false } brush:
                 brush.BeginAnimation(Brush.OpacityProperty, new DoubleAnimation(0, 1, Motion.Fast) { EasingFunction = Motion.Ease });
-                border.Background = brush;
                 return true;
             case Image image:
                 // No To: the fade ends at the element's own opacity (a dimmed tile stays dimmed). Stop: once done it

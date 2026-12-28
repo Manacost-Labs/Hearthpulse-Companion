@@ -196,6 +196,20 @@ public sealed class GameMemoryPagesTests
         Assert.Equal((string.Empty, string.Empty), (vm.RatingOffReason, vm.RankOffReason));
     });
 
+    /// <summary>One earlier game draws no line, so its note gives the reason: the line over the chart would say it twice.</summary>
+    [Fact]
+    public void With_reading_off_and_one_earlier_game_the_reason_stands_once() => LocBindingTests.Headless.Run(() =>
+    {
+        var history = HistoryStore.InMemory();
+        var start = DateTime.Now.AddDays(-2);
+        history.Add(Bg("bg1", start, 6000, 6050));
+        history.Add(Ranked("ct1", start, 20));
+        var vm = Model(new AppSettings { ReadGameMemory = false }, history);
+
+        Assert.Equal((Loc.T("Stats.Bg.RatingOff"), false), (vm.BgRatingNote, vm.BgRatingOffShown));
+        Assert.Equal((Loc.T("Stats.Ct.RankOff"), false), (vm.CtRankNote, vm.CtRankOffShown));
+    });
+
     /// <summary>
     /// A system that cannot read the client (Linux, macOS; task 2026-12-09 P3): the rating and rank blocks say so instead
     /// of asking for rated games, the switch hides unless it is off, and the collection and achievements follow.

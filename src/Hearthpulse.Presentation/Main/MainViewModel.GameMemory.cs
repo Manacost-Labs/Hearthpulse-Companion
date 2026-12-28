@@ -109,8 +109,8 @@ public sealed partial class MainViewModel
         ? Loc.F("Stats.Bg.RatingOnePoint", _bgRatingChart[0].ChartLabel)
         : BgRatingEmpty;
 
-    /// <summary>My stats' MMR chart has earlier games' points while the client is not read: <see cref="RatingOffReason"/> stands over them.</summary>
-    public bool BgRatingOffShown => ClientNotRead && _bgRatingChart.Count > 0;
+    /// <summary>My stats' MMR chart draws earlier games while the client is not read: <see cref="RatingOffReason"/> stands over it. Without a line <see cref="BgRatingNote"/> says it, once.</summary>
+    public bool BgRatingOffShown => ClientNotRead && BgRatingLine;
 
     /// <summary>Home's rating chart draws earlier games while the client is not read (two points or more): the reason stands over it.</summary>
     public bool HomeRatingOffShown => ClientNotRead && _ratingPoints.Count >= 2;
@@ -127,7 +127,7 @@ public sealed partial class MainViewModel
         : CtRankEmpty;
 
     /// <summary>The rank chart has earlier games' points while the client is not read: <see cref="RankOffReason"/> stands over them.</summary>
-    public bool CtRankOffShown => ClientNotRead && _ctRankChart.Count > 0;
+    public bool CtRankOffShown => ClientNotRead && CtRankLine;
 
     /// <summary>
     /// Home's rating tile, the last of the strip: the solo rating and the session's change (coloured, the number stays

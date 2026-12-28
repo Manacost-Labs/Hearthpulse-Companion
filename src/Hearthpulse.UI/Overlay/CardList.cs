@@ -14,6 +14,12 @@ public static class CardList
     /// <summary>Short rows without art (WPF: <c>MovablePanel.Compact</c>).</summary>
     public static readonly AttachedProperty<bool> CompactProperty = AvaloniaProperty.RegisterAttached<Control, bool>("Compact", typeof(CardList), inherits: true);
 
+    /// <summary>The lists of a panel with little room: one row height for all of them (<see cref="CardRowLayout.TightHeight"/>).</summary>
+    public static readonly AttachedProperty<bool> TightProperty = AvaloniaProperty.RegisterAttached<Control, bool>("Tight", typeof(CardList), inherits: true);
+
+    /// <summary>The strip between the two plates of a list End Turn breaks, in the panel's units (<see cref="PlateBreak"/>).</summary>
+    internal static readonly AttachedProperty<RowHole> BreakProperty = AvaloniaProperty.RegisterAttached<Control, RowHole>("Break", typeof(CardList), inherits: true);
+
     /// <summary>The list is at the screen's left edge, so its capsules are round on the right.</summary>
     public static readonly AttachedProperty<bool> LeftProperty = AvaloniaProperty.RegisterAttached<Control, bool>("Left", typeof(CardList), inherits: true);
 
@@ -62,6 +68,10 @@ public static class CardList
 
     public static void SetCompact(Control c, bool value) => c.SetValue(CompactProperty, value);
 
+    public static bool GetTight(Control c) => c.GetValue(TightProperty);
+
+    public static void SetTight(Control c, bool value) => c.SetValue(TightProperty, value);
+
     public static bool GetLeft(Control c) => c.GetValue(LeftProperty);
 
     public static void SetLeft(Control c, bool value) => c.SetValue(LeftProperty, value);
@@ -88,7 +98,8 @@ public sealed class RowScroll : ScrollViewer
     protected override Size MeasureOverride(Size availableSize)
     {
         SetValue(CardList.RoomProperty, availableSize.Height);
-        return base.MeasureOverride(availableSize);
+        var size = base.MeasureOverride(availableSize);
+        return Stack?.InSight is { } whole ? size.WithHeight(Math.Min(size.Height, whole)) : size;
     }
 
     private void TakeMouse() => OverlayHit.SetInteractive(this, Extent.Height - Viewport.Height > 0.5);
@@ -104,7 +115,7 @@ public sealed class RowStack : Panel
 
     static RowStack()
     {
-        AffectsMeasure<RowStack>(CardList.LookProperty, CardList.CompactProperty, CardList.RoomProperty, CardList.HoleProperty);
+        AffectsMeasure<RowStack>(CardList.LookProperty, CardList.CompactProperty, CardList.TightProperty, CardList.RoomProperty, CardList.HoleProperty);
         AffectsArrange<RowStack>(CardList.OffsetProperty);
     }
 
@@ -114,10 +125,13 @@ public sealed class RowStack : Panel
     /// <inheritdoc cref="RowSpread.AboveEnd"/>
     internal double? AboveEnd => _spread.AboveEnd;
 
+    /// <inheritdoc cref="RowSpread.InSight"/>
+    internal double? InSight => _spread.InSight;
+
     protected override Size MeasureOverride(Size availableSize)
     {
         _spread = CardRowLayout.Around(CardList.GetLook(this), CardList.GetCompact(this), Children.Count, GetValue(CardList.RoomProperty),
-            GetValue(CardList.HoleProperty));
+            GetValue(CardList.HoleProperty), CardList.GetTight(this));
         var width = 0d;
         foreach (var child in Children)
         {

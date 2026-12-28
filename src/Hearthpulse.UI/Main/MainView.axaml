@@ -4,9 +4,6 @@
              xmlns:c="using:Hearthpulse.UI.Controls"
              xmlns:i="using:Hearthpulse.UI.Infrastructure"
              xmlns:core="using:Hearthpulse.Core"
-             xmlns:dk="using:Hearthpulse.UI.Main.Decks"
-             xmlns:cd="using:Hearthpulse.UI.Main.Cards"
-             xmlns:mt="using:Hearthpulse.UI.Main.Match"
              xmlns:mg="using:Hearthpulse.UI.Main.Migration"
              xmlns:cs="using:Hearthpulse.Core.Stats"
              xmlns:pg="using:Hearthpulse.UI.Main.Pages"
@@ -307,23 +304,11 @@
         </Style>
 
         <!-- My Stats (Main/Stats): filters drop under the title, side-by-side cards stack, the hero table loses its charts. -->
-        <Style Selector="TextBlock.statsValue">
-            <Setter Property="FontSize" Value="25" />
-        </Style>
-        <Style Selector="m|MainView.compact TextBlock.statsValue">
-            <Setter Property="FontSize" Value="19" />
-        </Style>
         <Style Selector=":is(Control).statsRight">
             <Setter Property="Grid.Column" Value="2" />
         </Style>
-        <Style Selector="UniformGrid.tiles3">
-            <Setter Property="Columns" Value="3" />
-        </Style>
         <Style Selector=":is(Control).narrow">
             <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="m|MainView.compact UniformGrid.tiles3">
-            <Setter Property="Columns" Value="2" />
         </Style>
         <Style Selector="m|MainView.compact :is(Control).narrow">
             <Setter Property="IsVisible" Value="True" />
@@ -474,12 +459,10 @@
         </Panel>
         <Border Grid.Column="1" BorderBrush="{StaticResource ContentEdge}" BorderThickness="1,0,0,0" CornerRadius="{StaticResource RadiusLarge}"
                 Margin="-1,0,0,0" ClipToBounds="True">
-            <!-- The page's hero (MainViewModel.PageHero) and its strength reach every page's PageBanner from here: each
-                 banner finds this grid when attached and follows it (not inherited: AC13). Same as the WPF MainWindow. -->
-            <Grid Name="ContentArea" i:Tight.Below="480" RowDefinitions="52,*" c:PageBanner.Hero="{Binding PageHero}" c:PageBanner.HeroStrength="{Binding BackgroundIntensity}" c:PageBanner.Busy="{Binding BannerBusy}">
-                <!-- Top bar: what runs in the background on the left (only while something does, on a page without a banner), the update and the site link on the right -->
+            <Grid Name="ContentArea" i:Tight.Below="480" RowDefinitions="52,*">
+                <!-- Top bar: what runs in the background on the left (only while something does), the update and the site link on the right -->
                 <Grid Name="TopBar" ZIndex="1" ColumnDefinitions="*,Auto" i:Tight.Below="900" Classes.updating="{Binding UpdateBannerShown}">
-                    <DockPanel Name="BusyLine" Margin="16,0,8,0" ClipToBounds="True" VerticalAlignment="Center" IsVisible="{Binding BusyInTopBar}">
+                    <DockPanel Name="BusyLine" Margin="16,0,8,0" ClipToBounds="True" VerticalAlignment="Center" IsVisible="{Binding Busy, Converter={StaticResource Truthy}}">
                         <ToolTip.Tip>
                             <StackPanel MaxWidth="420">
                                 <TextBlock Text="{Binding Busy}" TextWrapping="Wrap" />
@@ -536,15 +519,24 @@
                 <!-- ===== Constructed ===== -->
                 <pg:ConstructedPageView Name="PageConstructed" Grid.RowSpan="2" IsVisible="False" />
 
-                <!-- ===== Deck page (Main/Decks): replaces the Constructed page while a deck is open ===== -->
-                <ScrollViewer Name="PageDeck" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
-                    <dk:DeckDetailsView Name="DeckDetails" DataContext="{Binding DeckPage}" />
-                </ScrollViewer>
+                <!-- ===== Deck page (Main/Decks): replaces the Constructed page while a deck is open. Built at its first visit (MainView.Details.cs), as the card and match pages ===== -->
+                <!-- Its light as the match page's -->
+                <Panel Grid.RowSpan="2" IsHitTestVisible="False" IsVisible="{Binding #PageDeck.IsVisible}" Opacity="{Binding #PageDeck.Opacity}">
+                    <Panel.CacheMode>
+                        <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+                    </Panel.CacheMode>
+                    <Border Background="{StaticResource StageFill}" />
+                </Panel>
+                <ScrollViewer Name="PageDeck" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="False" />
 
                 <!-- ===== Card page (Main/Cards): replaces the Constructed or deck page while a card is open ===== -->
-                <ScrollViewer Name="PageCard" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
-                    <cd:CardPageView Name="CardDetails" DataContext="{Binding CardPage}" />
-                </ScrollViewer>
+                <Panel Grid.RowSpan="2" IsHitTestVisible="False" IsVisible="{Binding #PageCard.IsVisible}" Opacity="{Binding #PageCard.Opacity}">
+                    <Panel.CacheMode>
+                        <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+                    </Panel.CacheMode>
+                    <Border Background="{StaticResource StageFill}" />
+                </Panel>
+                <ScrollViewer Name="PageCard" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="False" />
 
                 <!-- ===== Arena ===== -->
                 <pg:ArenaPageView Name="PageArena" Grid.RowSpan="2" IsVisible="False" />
@@ -556,9 +548,9 @@
                 <pg:HistoryPage Name="PageHistory" Grid.Row="1" IsVisible="False" />
 
                 <!-- ===== Library: Collection, Achievements, Recap ===== -->
-                <pg:CollectionPage Name="PageCollection" Grid.Row="1" IsVisible="False" />
-                <pg:AchievementsPage Name="PageAchievements" Grid.Row="1" IsVisible="False" />
-                <pg:WrappedPage Name="PageWrapped" Grid.Row="1" IsVisible="False" />
+                <pg:CollectionPage Name="PageCollection" Grid.RowSpan="2" IsVisible="False" />
+                <pg:AchievementsPage Name="PageAchievements" Grid.RowSpan="2" IsVisible="False" />
+                <pg:WrappedPage Name="PageWrapped" Grid.RowSpan="2" IsVisible="False" />
 
                 <!-- ===== Match page (Main/Match): replaces the History list while a game is open ===== -->
                 <!-- Its light: the whole page's height, under the top bar too; it stays while the page scrolls. Kept as a picture, or
@@ -569,17 +561,22 @@
                     </Panel.CacheMode>
                     <Border Background="{StaticResource StageFill}" />
                 </Panel>
-                <ScrollViewer Name="PageMatch" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="False">
-                    <mt:MatchView Name="MatchDetails" DataContext="{Binding MatchPage}" />
-                </ScrollViewer>
+                <ScrollViewer Name="PageMatch" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="False" />
 
                 <!-- ===== Settings: sections General / Appearance / Overlay / Tracker / Stream / Account / Data / About (the last one shown is kept in AppSettings.SettingsTab). Same tree as the WPF Pages/SettingsPage.xaml ===== -->
+                <!-- Its light as the match page's -->
+                <Panel Grid.RowSpan="2" IsHitTestVisible="False" IsVisible="{Binding #PageSettings.IsVisible}" Opacity="{Binding #PageSettings.Opacity}">
+                    <Panel.CacheMode>
+                        <BitmapCache RenderAtScale="{Binding InterfaceScale}" />
+                    </Panel.CacheMode>
+                    <Border Background="{StaticResource StageFill}" />
+                </Panel>
                 <ScrollViewer Name="PageSettings" Grid.Row="1" Classes="page" VerticalScrollBarVisibility="Auto" IsVisible="False">
                     <ScrollViewer.Styles>
                         <StyleInclude Source="avares://Hearthpulse.UI/Main/SettingsTabs/SettingsStyles.axaml" />
                     </ScrollViewer.Styles>
                     <StackPanel>
-                    <c:PageBanner Title="{i:Loc Settings.Title}" Subtitle="{i:Loc Banner.Settings.Subtitle}" Margin="0,0,0,24" />
+                    <TextBlock Name="SettingsTitle" Text="{i:Loc Settings.Title}" Classes="display" AutomationProperties.HeadingLevel="1" Margin="0,0,0,24" />
 
                     <!-- The sections' list left of the open one, kept in view while it scrolls; on a narrow page
                          (MainView.Settings.cs) the list becomes tiles over it -->

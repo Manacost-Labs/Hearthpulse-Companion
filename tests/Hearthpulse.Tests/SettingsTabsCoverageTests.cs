@@ -22,10 +22,10 @@ public sealed class SettingsTabsCoverageTests
         {
             "Appearance", ["AppearanceSettings"],
             [
-                "Command:ApplyCustomTheme", "Command:ResetSettingsGroup", "Command:SelectAccent", "Command:SelectBackgroundHero", "Command:SelectTheme",
-                "IsChecked:BackgroundAuto", "IsChecked:BackgroundChosen", "IsChecked:BackgroundOff", "IsChecked:CornersRounded", "IsChecked:CornersSharp",
+                "Command:ApplyCustomTheme", "Command:ResetSettingsGroup", "Command:SelectAccent", "Command:SelectTheme",
+                "IsChecked:CornersRounded", "IsChecked:CornersSharp",
                 "IsChecked:InterfaceComfortable", "IsChecked:InterfaceCompact", "IsChecked:ReduceMotion", "ItemsSource:AccentChoices",
-                "ItemsSource:BackgroundHeroes", "ItemsSource:Themes", "Value:AccentHue", "Value:BackgroundIntensity", "Value:BaseHue", "Value:BaseTint",
+                "ItemsSource:Themes", "Value:AccentHue", "Value:BaseHue", "Value:BaseTint",
                 "Value:InterfaceScale",
             ]
         },

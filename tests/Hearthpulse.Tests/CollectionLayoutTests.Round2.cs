@@ -102,13 +102,9 @@ public sealed partial class CollectionLayoutTests
             T Named<T>(string name) where T : Control => page.GetVisualDescendants().OfType<T>().Single(c => c.Name == name);
 
             var block = Named<StackPanel>("DeckCollection");
-            var card = block.FindAncestorOfType<Border>()!;
-            while (!card.Classes.Contains("card"))
-            {
-                card = card.FindAncestorOfType<Border>()!;
-            }
-
-            var room = card.Bounds.Width - card.Padding.Left - card.Padding.Right - card.BorderThickness.Left - card.BorderThickness.Right;
+            // The column of the list, which the block closes.
+            var column = block.FindAncestorOfType<StackPanel>()!;
+            var room = column.Bounds.Width;
             Assert.True(room > 180, $"room {room}");
 
             // No collection, no label: no block, and nothing in its help text.
@@ -129,7 +125,7 @@ public sealed partial class CollectionLayoutTests
             var texts = block.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text)).ToList();
             foreach (var text in texts)
             {
-                Whole(text, card, room, text.Text!);
+                Whole(text, column, room, text.Text!);
             }
 
             var shown = texts.Select(t => t.Text!).ToList();

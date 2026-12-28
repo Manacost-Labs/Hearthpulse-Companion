@@ -70,7 +70,7 @@ public sealed partial class LocBindingTests
     }
 
     [Fact]
-    public void Main_view_takes_the_page_banners_and_empty_state_styles() => Headless.Run(MainLookStyles);
+    public void The_empty_deck_list_takes_the_empty_state_look() => Headless.Run(MainLookStyles);
 
     private static void MainLookStyles()
     {
@@ -83,20 +83,12 @@ public sealed partial class LocBindingTests
         var window = new Window { Width = 1260, Height = 840 };
         try
         {
+            // The deck page comes into the main view, whose look it takes, when a deck opens (MainView.Details)
             var view = new MainView();
+            view.FindControl<ScrollViewer>("PageDeck")!.Content = new Hearthpulse.UI.Main.Decks.DeckDetailsView();
             // Styles and templates only: the window is not shown, so nothing measures text (the headless run has no fonts).
             window.Content = view;
             Dispatcher.UIThread.RunJobs();
-
-            // Each page but Home, Battlegrounds, Standard, Wild, Arena, Tavern Brawl and History, which open with their stage or filters, opens with its banner and its look (Theme.axaml).
-            // The deck, card and match pages have their own.
-            var banners = view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.PageBanner>()
-                .Where(b => b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Decks.DeckDetailsView>() is null
-                    && b.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Cards.CardPageView>() is null).ToList();
-            Assert.Equal(4, banners.Count);
-            Assert.All(banners, b => Assert.Equal(112, b.MinHeight));
-            Assert.DoesNotContain(view.GetLogicalDescendants().OfType<Hearthpulse.UI.Controls.Wave>(), w => w.Classes.Contains("pageRule")
-                && w.FindLogicalAncestorOfType<Hearthpulse.UI.Main.Match.MatchView>() is null);
 
             // An empty list shows its glyph beside the localized line, not the content's type name; in Graphite on a flat
             // compact box (the emptyBox) rather than the old scallop cookie.

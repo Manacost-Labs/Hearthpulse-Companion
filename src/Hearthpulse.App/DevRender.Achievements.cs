@@ -46,7 +46,7 @@ public partial class App
             }
         }
 
-        void Top() => (page.Content as ScrollViewer)?.ScrollToTop();
+        void Top() => page.Scroller.ScrollToTop();
 
         async Task Shot(string name)
         {
@@ -59,10 +59,7 @@ public partial class App
         Track(own, 3);
         Top();
         await Shot(string.Empty);
-        if ((page.Content as ScrollViewer)?.Content is FrameworkElement content)
-        {
-            SaveFull(content, Path.Combine(folder, "main-achievements-page.png"));
-        }
+        SavePage(page, () => page.FullHeight, Path.Combine(folder, "main-achievements-page.png"));
 
         // A subcategory with named sections and, where the book has one, a secret chain.
         if (BrowseSample(own) is { } sample)
@@ -98,10 +95,7 @@ public partial class App
         Track(_mainViewModel.AchievementBookShown!, AppSettings.MaxTrackedAchievements);
         Top();
         await Shot("-full");
-        if ((page.Content as ScrollViewer)?.Content is FrameworkElement full)
-        {
-            SaveFull(full, Path.Combine(folder, "main-achievements-full-page.png"));
-        }
+        SavePage(page, () => page.FullHeight, Path.Combine(folder, "main-achievements-full-page.png"));
 
         _settings.TrackedAchievements = tracked;
         _mainViewModel.SetAchievements(_session.Achievements);

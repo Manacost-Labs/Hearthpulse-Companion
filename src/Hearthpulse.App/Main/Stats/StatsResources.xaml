@@ -116,54 +116,6 @@
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <ItemsPanelTemplate x:Key="StatsTilesPanel">
-        <UniformGrid Rows="1" />
-    </ItemsPanelTemplate>
-    <ItemsPanelTemplate x:Key="StatsTilesPanel3">
-        <UniformGrid Columns="3" />
-    </ItemsPanelTemplate>
-
-    <!-- A KPI card (KpiTile, Themes/Theme.xaml): label, big value (green or red with its sign), caption; no rule under the
-         label. Cells of one strip (1 px overlap, no gap); under the banner its row goes into BannerOverlap. -->
-    <DataTemplate x:Key="StatsTile" DataType="{x:Type m:StatTile}">
-        <Border Style="{DynamicResource KpiTile}" Margin="0,0,-1,-1">
-            <Border.ToolTip>
-                <!-- The whole tile: a value scaled down or a trimmed detail stays readable here -->
-                <StackPanel MaxWidth="320">
-                    <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" />
-                    <TextBlock Text="{Binding Value}" FontWeight="Bold" />
-                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Visibility="{Binding Detail, Converter={StaticResource Vis}}" />
-                </StackPanel>
-            </Border.ToolTip>
-            <StackPanel>
-                <TextBlock Text="{Binding Label}" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" />
-                <!-- The value scales down (never up) to the tile's width instead of being cut; the hidden copy keeps its line's height -->
-                <Grid Margin="0,4,0,2">
-                    <TextBlock Text="0" Style="{StaticResource Stat}" FontSize="{StaticResource FontSizeHeadline}" Visibility="Hidden" />
-                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <TextBlock x:Name="Value" Text="{Binding Value}" Style="{StaticResource Stat}" FontSize="{StaticResource FontSizeHeadline}" />
-                    </Viewbox>
-                </Grid>
-                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-            </StackPanel>
-        </Border>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Sign}" Value="1">
-                <Setter TargetName="Value" Property="Foreground" Value="{StaticResource Positive}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Sign}" Value="-1">
-                <Setter TargetName="Value" Property="Foreground" Value="{StaticResource Negative}" />
-            </DataTrigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
-    <!-- A row of KPI cells: the cells' 1 px overlap is given back here, 24 under the strip -->
-    <Style x:Key="StatsTiles" TargetType="ItemsControl">
-        <Setter Property="Focusable" Value="False" />
-        <Setter Property="ItemTemplate" Value="{StaticResource StatsTile}" />
-        <Setter Property="Margin" Value="0,0,1,25" />
-        <Setter Property="Focusable" Value="False" />
-    </Style>
-
     <!-- Column heads over a StatGroupRowTemplate table: Content names the first column, Tag is the table's TableSort
          (none: plain heads); a hairline under them. Sits first in a panel of the head and the rows: it stays in view. -->
     <Style x:Key="StatsTableHead" TargetType="ContentControl">

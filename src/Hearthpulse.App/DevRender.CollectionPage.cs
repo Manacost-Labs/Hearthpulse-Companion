@@ -43,10 +43,7 @@ public partial class App
         {
             await Task.Delay(2500);
             _main.UpdateLayout();
-            if (page.Content is ScrollViewer { Content: FrameworkElement content })
-            {
-                SavePage(content, Path.Combine(folder, $"main-collection-{name}.png"));
-            }
+            SavePage(page, () => page.FullHeight, Path.Combine(folder, $"main-collection-{name}.png"));
         }
 
         async Task CardShot(string name)
@@ -92,13 +89,10 @@ public partial class App
             model.ResetCollectionCards.Execute(null);
             model.CollectionFilterStandard = true;
 
-            if (page.Content is ScrollViewer scroll)
-            {
-                _main.UpdateLayout();
-                scroll.ScrollToVerticalOffset(scroll.ScrollableHeight / 2);
-                await CardShot("cards-scrolled");
-                scroll.ScrollToTop();
-            }
+            _main.UpdateLayout();
+            page.Scroller.ScrollToVerticalOffset(page.Scroller.ScrollableHeight / 2);
+            await CardShot("cards-scrolled");
+            page.Scroller.ScrollToTop();
 
             if (page.FindName("CardGrid") is ItemsControl grid && model.CollectionCardItems.Count > 2 && CardPreviewHost.For(page) is { } preview)
             {
@@ -204,30 +198,5 @@ public partial class App
     {
         var counts = _mainViewModel.CollectionBackGroups.Select(g => (g.Key, Count: int.TryParse(g.Label[(g.Label.LastIndexOf('/') + 1)..], NumberStyles.Integer, CultureInfo.CurrentCulture, out var n) ? n : 0));
         return counts.OrderByDescending(g => g.Count).First().Key;
-    }
-
-    /// <summary>
-    /// The page's content in full with its own margins, drawn straight (no brush): a shadowed tile past the content's box
-    /// shifts the shared <c>SaveFull</c>'s picture, and a brush of a very tall page is drawn blurred.
-    /// </summary>
-    private static void SavePage(FrameworkElement content, string path)
-    {
-        var margin = content.Margin;
-        var width = Math.Ceiling(content.ActualWidth + margin.Left + margin.Right);
-        var height = Math.Ceiling(content.ActualHeight + margin.Top + Math.Min(margin.Bottom, 40));
-        var bitmap = new RenderTargetBitmap((int)width, (int)height, 96, 96, PixelFormats.Pbgra32);
-        var back = new DrawingVisual();
-        using (var dc = back.RenderOpen())
-        {
-            dc.DrawRectangle(content.TryFindResource("Bg") as Brush ?? Brushes.Black, null, new Rect(0, 0, width, height));
-        }
-
-        bitmap.Render(back);
-        // The content draws at its offset in its parent: its left and top margins.
-        bitmap.Render(content);
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var stream = File.Create(path);
-        encoder.Save(stream);
     }
 }

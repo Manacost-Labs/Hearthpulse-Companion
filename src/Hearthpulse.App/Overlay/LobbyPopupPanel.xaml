@@ -36,7 +36,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- The card hugs its content: seven tokens make it 672 wide, fewer make it narrower down to the header's width, so no
+    <!-- The card hugs its content: seven tokens make it 674 wide, fewer make it narrower down to the header's width, so no
          empty plate sits round a short board. DataContext: LobbyContent, the last popup shown, kept while the panel is hidden
          so the tree is built once and each hover only rebinds it -->
     <Border Style="{StaticResource OverlaySheet}" MinWidth="362" MaxWidth="674" Padding="12">
@@ -44,7 +44,7 @@
             <!-- Header: the portrait with the place on its corner beside one column: hero and "Next opponent" or "Out · place 7";
                  health, armor, tavern tier; the last fight and its dots; the board's age and main tribe. Out: a skull over the
                  faded portrait, the name muted (faded text would drop below AA) -->
-            <!-- Docked, not star columns: a star column would take the card's whole width and keep it 672 wide for any board -->
+            <!-- Docked, not star columns: a star column would take the card's whole width and keep it 674 wide for any board -->
             <DockPanel>
                 <Grid Width="56" Height="56" VerticalAlignment="Top" DockPanel.Dock="Left">
                     <Border x:Name="Hero" Width="56" Height="56" CornerRadius="28" Background="{StaticResource Surface3}" i:CardArt.Portrait="{Binding HeroCardId}">

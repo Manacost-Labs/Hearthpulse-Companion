@@ -21,7 +21,8 @@ namespace Hearthpulse.Bench;
 /// time, a mode filter there and back, the list scrolled to its end and back by 48 px, and the memory after each. One UI
 /// a process (HP_BENCH_UI=wpf, the default, or avalonia), as in <see cref="HomeBench"/>. HP_BENCH_PAGE=battlegrounds
 /// measures Battlegrounds instead: Duos for the filter, the whole page scrolled. HP_BENCH_PAGE=match: a game's page
-/// (<c>LibraryBench.Match.cs</c>); Standard, Wild, Arena or Brawl: that page (<c>LibraryBench.SidePage.cs</c>).
+/// (<c>LibraryBench.Match.cs</c>); Standard, Wild, Arena or Brawl: that page (<c>LibraryBench.SidePage.cs</c>); Deck,
+/// Wrapped, Collection or Achievements: that one (<c>LibraryBench.Shelf.cs</c>).
 /// </summary>
 internal static partial class LibraryBench
 {
@@ -63,6 +64,14 @@ internal static partial class LibraryBench
         // The first frame makes WPF open the display device, 0.4 s in which everything that draws waits.
         WindowBench.Run(TimeSpan.FromSeconds(2));
         vm.SetCards(cards);
+        if (ShelfPage is { } shelf)
+        {
+            WpfShelf(main, vm, shelf, rounds);
+            WpfBench.Close(main, settings);
+            GC.KeepAlive(app);
+            return;
+        }
+
         if (SidePage is { } side)
         {
             WpfSidePage(main, vm, side, rounds);
@@ -141,6 +150,13 @@ internal static partial class LibraryBench
         window.Show();
         Frame(AvaloniaPriority.SystemIdle);
         vm.SetCards(cards);
+        if (ShelfPage is { } shelf)
+        {
+            AvaloniaShelf(view, vm, shelf, rounds);
+            window.Close();
+            return;
+        }
+
         if (SidePage is { } side)
         {
             AvaloniaSidePage(view, vm, side, rounds);

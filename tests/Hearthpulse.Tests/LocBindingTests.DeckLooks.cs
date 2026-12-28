@@ -67,6 +67,31 @@ public sealed partial class LocBindingTests
         }
     }));
 
+    /// <summary>On a narrow screen End Turn stands in the list: each part is a whole plate, and its rows keep clear of its edge.</summary>
+    [Theory]
+    [InlineData(DeckStyle.List, 1440, true)]
+    [InlineData(DeckStyle.List, 1920, false)]
+    [InlineData(DeckStyle.Tiles, 1440, false)]
+    public void End_turn_breaks_the_list_into_two_whole_plates(DeckStyle look, int width, bool broken) => Headless.Run(() => WithDeck(look, width, 1, (_, panels) =>
+    {
+        var content = (Control)panels["deck"].Content!;
+        var at = content.GetValue(CardList.BreakProperty);
+        Assert.Equal(broken, !at.IsNone);
+        Assert.Single(content.GetVisualDescendants().OfType<PlateBreak>());
+        if (!broken)
+        {
+            return;
+        }
+
+        var plates = PlateBreak.Plates(content.Bounds.Size, at);
+        Assert.NotNull(content.Clip);
+        foreach (var row in content.GetVisualDescendants().OfType<CardRow>().Where(r => r.Bounds.Height > 0))
+        {
+            var box = new Rect(row.Bounds.Size).TransformToAABB(row.TransformToVisual(content)!.Value);
+            Assert.Contains(plates, p => box.Top >= p.Top + 6 && box.Bottom <= p.Bottom - 6);
+        }
+    }));
+
     /// <summary>A long game under a large overlay: the opponent's rows get lower and stay on the screen, all in sight.</summary>
     [Theory]
     [InlineData(DeckStyle.List)]

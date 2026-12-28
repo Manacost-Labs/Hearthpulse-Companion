@@ -3,12 +3,37 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Hearthpulse.App.Infrastructure;
+using Hearthpulse.App.Main.Home;
 
 namespace Hearthpulse.App.Main.Pages;
 
 public partial class AchievementsPage : UserControl
 {
     public AchievementsPage() => InitializeComponent();
+
+    /// <summary>The page's whole height, for a render that shows all of it.</summary>
+    internal double FullHeight => StageLighting.TopBar + Scroller.ExtentHeight;
+
+    /// <summary>The page fits its width before it is measured: SizeChanged would lay it out twice, first in the old look.</summary>
+    protected override Size MeasureOverride(Size constraint)
+    {
+        if (double.IsFinite(constraint.Width))
+        {
+            var side = PageWidth.Fit(this, constraint.Width);
+            AchievementsStage.Margin = new Thickness(side, 0, side, 16);
+            AchievementsContent.Margin = new Thickness(side, 0, side, 64);
+        }
+
+        var size = base.MeasureOverride(constraint);
+        return StageLighting.Reach(StageLight, Head) ? base.MeasureOverride(constraint) : size;
+    }
+
+    /// <summary>The stage grew or shrank at the same width: the book came, or the page is empty.</summary>
+    private void OnHeadSized(object sender, SizeChangedEventArgs e) => StageLighting.Reach(StageLight, Head);
+
+    /// <summary>The light goes up with the stage it lies under.</summary>
+    private void OnScrolled(object sender, ScrollChangedEventArgs e) => StageShift.Y = -e.VerticalOffset;
 
     public void ShowBrowse()
     {

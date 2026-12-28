@@ -35,7 +35,7 @@ public sealed class StageViewModel : Observable
 
     /// <param name="main">The page's model.</param>
     /// <param name="host">Who stands on the empty stage: Bob with his seven frames, or another with none.</param>
-    internal StageViewModel(MainViewModel main, string host = PageHeroes.Bob)
+    internal StageViewModel(MainViewModel main, string host = StageHosts.Bob)
     {
         _main = main;
         _host = host;
@@ -76,7 +76,7 @@ public sealed class StageViewModel : Observable
     public string EmptyText { get => _emptyText; private set => Set(ref _emptyText, value); }
 
     /// <summary>Seven frames waiting for a board.</summary>
-    public bool EmptyFrames => Empty && _host == PageHeroes.Bob;
+    public bool EmptyFrames => Empty && _host == StageHosts.Bob;
 
     /// <summary>Who stands on the empty stage; null for a player with games, or the hidden picture loads the image catalogue before the first frame.</summary>
     public string? Host => Empty ? _host : null;

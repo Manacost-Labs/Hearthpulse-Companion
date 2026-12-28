@@ -235,7 +235,7 @@ public partial class MainView : UserControl
         ShowSettingsTab(_viewModel.Settings.SettingsTab);
         foreach (var box in AllControls<CheckBox>())
         {
-            box.IsCheckedChanged += (_, _) => OnSettingChanged(box);
+            Watch(box);
         }
 
         foreach (var slider in AllControls<Slider>())
@@ -327,7 +327,7 @@ public partial class MainView : UserControl
     public Control DeckVersionsCard => DeckDetails.Versions;
 
     /// <summary>Opens the ⋯ menu of the deck page's last version row (UI render check).</summary>
-    public MenuFlyout? OpenDeckVersionMenu() => DeckDetails.OpenLastVersionMenu();
+    public MenuFlyout? OpenDeckVersionMenu() => DeckDetails.Versions.OpenLastVersionMenu();
 
     private bool Compact => Classes.Contains("compact");
 
@@ -473,6 +473,7 @@ public partial class MainView : UserControl
         // The old page fades out under the new one, which comes in once it has been laid out, as in the WPF app
         // (PageSwitch; instant with motion off).
         var page = PageToShow();
+        BuildDetails(page);
         if (page.Parent is null)
         {
             Attach(page);

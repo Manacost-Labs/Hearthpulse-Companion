@@ -97,7 +97,7 @@ internal static partial class OffscreenRenderer
             model.CollectionFilterStandard = true;
 
             var page = view.GetVisualDescendants().OfType<CollectionPage>().FirstOrDefault();
-            if (page?.Content is ScrollViewer scroll)
+            if (page?.Scroller is { } scroll)
             {
                 main.Height = 1000;
                 Dispatcher.UIThread.RunJobs();

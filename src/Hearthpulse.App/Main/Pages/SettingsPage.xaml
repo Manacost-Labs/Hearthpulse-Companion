@@ -12,7 +12,7 @@
         <ResourceDictionary Source="/Hearthpulse;component/Main/SettingsTabs/SettingsLook.xaml" />
     </UserControl.Resources>
     <StackPanel Margin="40,0,40,120">
-        <c:PageBanner x:Name="Banner" Title="{i:Loc Settings.Title}" Subtitle="{i:Loc Banner.Settings.Subtitle}" Margin="0,0,0,24" />
+        <TextBlock x:Name="SettingsTitle" Text="{i:Loc Settings.Title}" Style="{StaticResource Display}" AutomationProperties.HeadingLevel="Level1" Margin="0,0,0,24" />
 
         <!-- The sections' list left of the open one, kept in view while it scrolls; on a narrow page (SettingsPage.xaml.cs)
              the list becomes tiles over it -->

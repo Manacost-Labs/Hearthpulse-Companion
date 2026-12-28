@@ -38,6 +38,13 @@
         <Setter Property="CornerRadius" Value="22" />
         <Setter Property="Margin" Value="12,0" />
     </Style>
+    <!-- In a row without a place or a result before it: the portrait stands on the page's column -->
+    <Style Selector="Border.homePortrait.first">
+        <Setter Property="Margin" Value="0,0,16,0" />
+    </Style>
+    <Style Selector="Grid.home.homeNarrow Border.homePortrait.first">
+        <Setter Property="Margin" Value="0,0,12,0" />
+    </Style>
     <Style Selector="Panel.homeTable">
         <Setter Property="Grid.Column" Value="3" />
         <Setter Property="Width" Value="460" />

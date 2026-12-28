@@ -25,19 +25,20 @@ public static class DeckRecords
     public static IReadOnlyList<GameRecord> Matching(IEnumerable<GameRecord> games, string? deckName, string? deckCode, string playerClass,
         IEnumerable<string>? sameDeckCodes = null)
     {
+        var keys = new DeckKeys();
         var lists = new HashSet<string>(StringComparer.Ordinal);
         foreach (var code in (sameDeckCodes ?? []).Append(deckCode))
         {
             if (code is { Length: > 0 })
             {
-                lists.Add(CardListKey(code));
+                lists.Add(keys.ForCode(code));
             }
         }
 
         return games
             .Where(g => !g.IsBattlegrounds && g.Mode != "Mercenaries" && !g.IsAbandoned)
             .Where(g => g.DeckCode is { Length: > 0 } code
-                ? lists.Contains(CardListKey(code))
+                ? lists.Contains(keys.ForCode(code))
                 : deckName is { Length: > 0 } && g.DeckName == deckName && g.PlayerClass == playerClass)
             .ToList();
     }
@@ -94,6 +95,26 @@ public static class DeckRecords
     /// </summary>
     public static string DeckKey(GameRecord game) =>
         game.DeckCode is { Length: > 0 } code ? CardListKey(code) : NameKey(game.DeckName, game.PlayerClass);
+
+    /// <summary>One grouping or lookup decodes each distinct deck code once, even across thousands of games.</summary>
+    internal sealed class DeckKeys
+    {
+        private readonly Dictionary<string, string> _keys = new(StringComparer.Ordinal);
+
+        public string ForGame(GameRecord game) =>
+            game.DeckCode is { Length: > 0 } code ? ForCode(code) : NameKey(game.DeckName, game.PlayerClass);
+
+        public string ForCode(string code)
+        {
+            if (!_keys.TryGetValue(code, out var key))
+            {
+                key = CardListKey(code);
+                _keys.Add(code, key);
+            }
+
+            return key;
+        }
+    }
 
     /// <summary>The key of a deck saved without a code: "name|CLASS".</summary>
     public static string NameKey(string? deckName, string playerClass) => $"{deckName}|{playerClass}";

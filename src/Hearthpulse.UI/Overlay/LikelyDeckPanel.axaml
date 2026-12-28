@@ -5,7 +5,7 @@
              xmlns:c="using:Hearthpulse.UI.Controls"
              x:Class="Hearthpulse.UI.Overlay.LikelyDeckPanel"
              x:DataType="o:OverlayViewModel"
-             o:CardList.Look="{Binding DeckStyle}">
+             o:CardList.Look="{Binding DeckStyle}" o:CardList.Tight="True">
     <!-- The "Likely deck" panel (MovablePanel "opponent-deck", docs/opponent-deck.md): the opponent's likely meta list,
          in the look the player chose for the card lists: the cards it showed whole, the ones only likely there with their art
          seen through, the played cards off the list apart. Only the rows, the chance (tooltip) and the scrolling list take the pointer. DataContext is the OverlayViewModel. -->
@@ -65,7 +65,7 @@
                 <o:OutlinedText Text="{Binding LikelyDeckOffMore}" Size="{StaticResource FontSizeLabel}" Ink="{StaticResource Text}" Margin="6,3,0,0" IsVisible="{Binding LikelyDeckOffMore, Converter={StaticResource Truthy}}" />
                 <Border Height="10" />
             </StackPanel>
-            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <o:RowScroll VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,6,0,0">
                 <ItemsControl Classes="listRows" Classes.toEdge="{Binding !DeckAsList}" ItemsSource="{Binding LikelyDeckRows}" ItemTemplate="{StaticResource CardRowTemplate}" ItemsPanel="{StaticResource CardRows}" />
             </o:RowScroll>
         </DockPanel>

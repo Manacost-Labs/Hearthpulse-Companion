@@ -135,12 +135,12 @@
         <Style Selector="Border.arenaRow.editing">
             <Setter Property="Background" Value="{StaticResource Surface}" />
         </Style>
-        <!-- The trophy's place, kept empty in the other rows; on a small page only a trophy takes it -->
-        <Style Selector="Panel.arenaTrophy">
-            <Setter Property="MinWidth" Value="32" />
+        <!-- The score of a run, as wide with a trophy as without one -->
+        <Style Selector="Panel.arenaRecord">
+            <Setter Property="MinWidth" Value="92" />
         </Style>
-        <Style Selector="Grid.home.homeSmall Panel.arenaTrophy">
-            <Setter Property="MinWidth" Value="0" />
+        <Style Selector="Grid.home.homeNarrow Panel.arenaRecord">
+            <Setter Property="MinWidth" Value="84" />
         </Style>
         <!-- The deck score in thirds of the row; on a small page the score takes a row of its own -->
         <Style Selector="StackPanel.arenaDeckBest">
@@ -174,12 +174,7 @@
                     <DataTemplate x:DataType="m:ArenaRunRow">
                         <Border Classes="arenaRow" Classes.editing="{Binding Editing}">
                             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" RowDefinitions="*,Auto,Auto">
-                                <!-- Twelve wins: the trophy where a game has its place -->
-                                <Panel Classes="arenaTrophy">
-                                    <Image Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-arena-trophy.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
-                                           Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding Perfect}" />
-                                </Panel>
-                                <Border Grid.Column="1" Classes="homePortrait" i:CardArt.Portrait="{Binding HeroCardId}" />
+                                <Border Grid.Column="1" Classes="homePortrait first" i:CardArt.Portrait="{Binding HeroCardId}" />
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
                                     <TextBlock Text="{Binding ClassName}" Classes="homeName" />
                                     <TextBlock Text="{Binding Caption}" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0" />
@@ -224,8 +219,14 @@
                                                  IsVisible="{Binding Table.HasCards}" />
                                     <TextBlock Text="{Binding Table.Missing}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Table.Missing, Converter={StaticResource Truthy}}" />
                                 </Panel>
-                                <!-- 7 wins and more in gold, 2 and fewer dimmed -->
-                                <TextBlock Grid.Column="4" Classes="homeWinRate" Text="{Binding Record}" ToolTip.Tip="{i:Loc Stats.Arena.RecordTip}" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
+                                <!-- 7 wins and more in gold, 2 and fewer dimmed; twelve wins with a trophy -->
+                                <Panel Classes="arenaRecord" Grid.Column="4" Background="Transparent" VerticalAlignment="Center" ToolTip.Tip="{i:Loc Stats.Arena.RecordTip}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Image Source="avares://Hearthpulse.UI/Assets/ModeIcons/mode-arena-trophy.png" Classes="modeArt" RenderOptions.BitmapInterpolationMode="HighQuality"
+                                               Width="24" Height="24" VerticalAlignment="Center" IsVisible="{Binding Perfect}" />
+                                        <TextBlock Classes="homeWinRate" MinWidth="0" Margin="8,0,0,0" Text="{Binding Record}" Foreground="{Binding ResultKey, Converter={StaticResource KeyBrush}}" />
+                                    </StackPanel>
+                                </Panel>
                                 <ContentControl Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Content="{Binding Edit}" ContentTemplate="{StaticResource ArenaRewardsEditor}" MaxWidth="480"
                                                 HorizontalAlignment="Left" IsVisible="{Binding Editing}" />
                             </Grid>

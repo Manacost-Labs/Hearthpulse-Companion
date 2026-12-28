@@ -27,7 +27,7 @@ public enum CompMode
     Auto,
 }
 
-/// <summary>When a card in the player's hand shows its card pool (Settings, "When you point at a card in hand").</summary>
+/// <summary>When a card in the player's hand shows its card pool (Settings, "Pool when you point at a card in hand").</summary>
 public enum CardPoolHover
 {
     /// <summary>Only while Ctrl is held over the card; the card under the mouse is read from the game only then.</summary>

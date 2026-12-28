@@ -139,7 +139,7 @@ public partial class App
 
         await Task.Delay(1000);
         _main.UpdateLayout();
-        if (_main.DeckDetailsPage.OpenLastVersionMenu() is { } menu)
+        if (_main.DeckDetailsPage.Versions.OpenLastVersionMenu() is { } menu)
         {
             await Task.Delay(800);
             menu.UpdateLayout();

@@ -308,10 +308,7 @@ public static class BattlegroundsStats
                 }
 
                 var deltas = list.Select(g => g.RatingDelta).OfType<int>().ToList();
-                var fights = list.SelectMany(Combats).Where(c => c.Result is "Win" or "Loss" or "Tie")
-                    .GroupBy(c => c.Turn)
-                    .OrderBy(t => t.Key)
-                    .ToDictionary(t => t.Key, t => t.Count(c => c.Result == "Win") / (double)t.Count());
+                var fights = CombatWinRates(list);
                 var timesOffered = offered.GetValueOrDefault(group.Key);
                 return new BgHeroStats(
                     group.Key,
@@ -325,6 +322,42 @@ public static class BattlegroundsStats
                     duos ? null : global?.Invoke(group.Key));
             })
             .ToList();
+    }
+
+    // The hero chart needs only the turn and result. Avoid materializing every opponent, damage and combat record.
+    private static Dictionary<int, double> CombatWinRates(List<GameRecord> games)
+    {
+        var counts = new Dictionary<int, (int Wins, int Total)>();
+        foreach (var game in games)
+        {
+            if (string.IsNullOrEmpty(game.CombatResults)) continue;
+            try
+            {
+                using var doc = JsonDocument.Parse(game.CombatResults);
+                if (doc.RootElement.ValueKind != JsonValueKind.Array) continue;
+
+                foreach (var combat in doc.RootElement.EnumerateArray())
+                {
+                    if (combat.ValueKind != JsonValueKind.Object) continue;
+                    var turn = Int(combat, "turn");
+                    if (turn <= 0 || !combat.TryGetProperty("result", out var result) || result.ValueKind != JsonValueKind.String)
+                    {
+                        continue;
+                    }
+
+                    var won = result.ValueEquals("Win"u8);
+                    if (!won && !result.ValueEquals("Tie"u8) && !result.ValueEquals("Loss"u8)) continue;
+                    var (wins, total) = counts.GetValueOrDefault(turn);
+                    counts[turn] = (wins + (won ? 1 : 0), total + 1);
+                }
+            }
+            catch (JsonException)
+            {
+                // A broken recording contributes no combats, as in Combats.
+            }
+        }
+
+        return counts.OrderBy(pair => pair.Key).ToDictionary(pair => pair.Key, pair => pair.Value.Wins / (double)pair.Value.Total);
     }
 
     /// <summary>Heroes with at least <paramref name="minGames"/> games in the chosen order (best first).</summary>

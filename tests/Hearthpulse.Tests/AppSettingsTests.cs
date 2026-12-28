@@ -53,8 +53,6 @@ public sealed class AppSettingsTests : IDisposable
             ThemeBaseHue = 90,
             ThemeBaseTint = 0.5,
             ThemeAccent = "Amber",
-            BackgroundHero = "HERO_01",
-            BackgroundIntensity = 0.5,
             CornerStyle = ThemeLook.Rounded,
             Density = ThemeLook.Compact,
             InterfaceScale = 1.1,
@@ -158,6 +156,37 @@ public sealed class AppSettingsTests : IDisposable
     {
         File.WriteAllText(FilePath, """{"TimestampLeadInSeconds":45,"Theme":"Grove"}""");
         Assert.Equal("Grove", AppSettings.Load(FilePath).Theme);
+    }
+
+    /// <summary>
+    /// The page hero's keys (gone 2026-12-25) are passed over whatever they hold: the file loads, every other choice stays,
+    /// and the next save drops them.
+    /// </summary>
+    [Theory]
+    [InlineData("""{"PageHeroes":false,"BackgroundHero":"HERO_01","BackgroundIntensity":0.4,""")]
+    [InlineData("""{"PageHeroes":"yes","BackgroundHero":null,"BackgroundIntensity":"strong",""")]
+    [InlineData("""{"PageHeroes":{"on":[1]},"BackgroundHero":["HERO_01"],"BackgroundIntensity":-1e400,""")]
+    public void File_with_the_page_hero_keys_keeps_its_other_settings(string old)
+    {
+        var kept = new AppSettings
+        {
+            Theme = "Void", ThemeAccent = "Rose", CornerStyle = ThemeLook.Rounded, InterfaceScale = 1.2, Language = "ru", Locale = "ruRU",
+            OverlayScale = 1.4, ShowCounters = false, StreamerMode = true, HearthstonePath = "game", PoolSecret = "key", PoolConsent = true,
+            Panels = { ["deck"] = new() { X = 0.25, Y = 0.75, Scale = 1.2 } },
+        };
+        File.WriteAllText(FilePath, kept.ToJson());
+        var without = AppSettings.Load(FilePath);
+        File.WriteAllText(FilePath, old + kept.ToJson().TrimStart()[1..]);
+
+        var loaded = AppSettings.Load(FilePath);
+
+        Assert.Equal(without.ToJson(), loaded.ToJson());
+        Assert.Equal(("Void", "Rose", "ru", "key"), (loaded.Theme, loaded.ThemeAccent, loaded.Language, loaded.PoolSecret));
+        Assert.Equal((0.25, 0.75), (loaded.Panels["deck"].X, loaded.Panels["deck"].Y));
+        loaded.HearthstonePath = "elsewhere";
+        loaded.Save(FilePath);
+        var saved = File.ReadAllText(FilePath);
+        Assert.All(["PageHeroes", "BackgroundHero", "BackgroundIntensity"], (string key) => Assert.DoesNotContain(key, saved, StringComparison.Ordinal));
     }
 
     /// <summary>

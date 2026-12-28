@@ -12,6 +12,14 @@ public static class CardList
     public static readonly DependencyProperty LookProperty = DependencyProperty.RegisterAttached("Look", typeof(DeckStyle), typeof(CardList),
         new FrameworkPropertyMetadata(DeckStyle.List, FrameworkPropertyMetadataOptions.Inherits));
 
+    /// <summary>The lists of a panel with little room: one row height for all of them (<see cref="CardRowLayout.TightHeight"/>).</summary>
+    public static readonly DependencyProperty TightProperty = DependencyProperty.RegisterAttached("Tight", typeof(bool), typeof(CardList),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    /// <summary>The strip between the two plates of a list End Turn breaks, in the panel's units (<see cref="PlateBreak"/>).</summary>
+    internal static readonly DependencyProperty BreakProperty = DependencyProperty.RegisterAttached("Break", typeof(RowHole), typeof(CardList),
+        new FrameworkPropertyMetadata(default(RowHole), FrameworkPropertyMetadataOptions.Inherits));
+
     /// <summary>The list is at the screen's left edge, so its capsules are round on the right.</summary>
     public static readonly DependencyProperty LeftProperty = DependencyProperty.RegisterAttached("Left", typeof(bool), typeof(CardList),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
@@ -60,6 +68,10 @@ public static class CardList
 
     public static void SetLook(DependencyObject d, DeckStyle value) => d.SetValue(LookProperty, value);
 
+    public static bool GetTight(DependencyObject d) => (bool)d.GetValue(TightProperty);
+
+    public static void SetTight(DependencyObject d, bool value) => d.SetValue(TightProperty, value);
+
     public static bool GetLeft(DependencyObject d) => (bool)d.GetValue(LeftProperty);
 
     public static void SetLeft(DependencyObject d, bool value) => d.SetValue(LeftProperty, value);
@@ -91,7 +103,8 @@ public sealed class RowScroll : ScrollViewer
     protected override Size MeasureOverride(Size constraint)
     {
         SetValue(CardList.RoomProperty, constraint.Height);
-        return base.MeasureOverride(constraint);
+        var size = base.MeasureOverride(constraint);
+        return Stack?.InSight is { } whole ? new Size(size.Width, Math.Min(size.Height, whole)) : size;
     }
 
     protected override void OnScrollChanged(ScrollChangedEventArgs e)
@@ -116,10 +129,14 @@ public sealed class RowStack : Panel
     /// <inheritdoc cref="RowSpread.AboveEnd"/>
     internal double? AboveEnd => _spread.AboveEnd;
 
+    /// <inheritdoc cref="RowSpread.InSight"/>
+    internal double? InSight => _spread.InSight;
+
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (e.Property == CardList.LookProperty || e.Property == CardList.RoomProperty || e.Property == CardList.HoleProperty || e.Property == MovablePanel.CompactProperty)
+        if (e.Property == CardList.LookProperty || e.Property == CardList.RoomProperty || e.Property == CardList.HoleProperty || e.Property == MovablePanel.CompactProperty
+            || e.Property == CardList.TightProperty)
         {
             InvalidateMeasure();
         }
@@ -132,7 +149,7 @@ public sealed class RowStack : Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         _spread = CardRowLayout.Around(CardList.GetLook(this), MovablePanel.GetCompact(this), InternalChildren.Count, (double)GetValue(CardList.RoomProperty),
-            (RowHole)GetValue(CardList.HoleProperty));
+            (RowHole)GetValue(CardList.HoleProperty), CardList.GetTight(this));
         var width = 0d;
         foreach (UIElement child in InternalChildren)
         {

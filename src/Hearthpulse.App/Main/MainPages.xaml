@@ -18,50 +18,6 @@
         <Setter Property="Margin" Value="28,12,20,4" />
     </Style>
 
-    <!-- A headline tile of Home under the banner (BannerOverlap): label, number, line, the anatomy of StatsTile -->
-    <DataTemplate x:Key="StatTileTemplate" DataType="{x:Type m:StatTile}">
-        <Border Style="{StaticResource KpiTile}" Margin="0,0,-1,0">
-            <Border.ToolTip>
-                <!-- The whole tile: a value scaled down or a trimmed detail stays readable here -->
-                <StackPanel MaxWidth="320">
-                    <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" />
-                    <TextBlock Text="{Binding Value}" FontWeight="Bold" />
-                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Visibility="{Binding Detail, Converter={StaticResource Vis}}" />
-                </StackPanel>
-            </Border.ToolTip>
-            <StackPanel>
-                <TextBlock Text="{Binding Label}" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" />
-                <!-- The value scales down (never up) to the tile's width instead of being cut; the hidden copy keeps its line's height -->
-                <Grid Margin="0,4,0,4">
-                    <TextBlock Text="0" Style="{StaticResource Stat}" FontSize="{StaticResource FontSizeHeadline}" Visibility="Hidden" />
-                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <TextBlock x:Name="Value" Text="{Binding Value}" Style="{StaticResource Stat}" FontSize="{StaticResource FontSizeHeadline}" />
-                    </Viewbox>
-                </Grid>
-                <TextBlock x:Name="Detail" Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-        </Border>
-        <!-- Colour only for a result: the value by Sign, the line under it by DetailSign (a change); a figure with nothing
-             behind it (Missing) is a muted "—" over its hint -->
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Missing}" Value="True">
-                <Setter TargetName="Value" Property="Foreground" Value="{StaticResource Muted}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding DetailSign}" Value="1">
-                <Setter TargetName="Detail" Property="Foreground" Value="{StaticResource Positive}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding DetailSign}" Value="-1">
-                <Setter TargetName="Detail" Property="Foreground" Value="{StaticResource Negative}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Sign}" Value="1">
-                <Setter TargetName="Value" Property="Foreground" Value="{StaticResource Positive}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Sign}" Value="-1">
-                <Setter TargetName="Value" Property="Foreground" Value="{StaticResource Negative}" />
-            </DataTrigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
-
     <!-- A recent game (Graphite, HSReplay's dense table): one 44 px row (TableRowDense, Theme.xaml) with the hero's portrait,
          its name over the mode and the deck (or the tavern tier), then fixed cells: the opponent's class as its hero's
          portrait, the rank, the turns (the number alone), the rating change (a muted "—" without one), the date (muted) and the result on a tinted pill (its colour
@@ -208,9 +164,6 @@
         <GradientStop Color="#FF4D4D" Offset="1" />
     </LinearGradientBrush>
 
-    <ItemsPanelTemplate x:Key="TilesPanel">
-        <UniformGrid Rows="1" />
-    </ItemsPanelTemplate>
     <!-- Long lists of equal-height rows inside a page: only the rows near the page's viewport are built -->
     <ItemsPanelTemplate x:Key="PageRows">
         <c:PageRowsPanel />

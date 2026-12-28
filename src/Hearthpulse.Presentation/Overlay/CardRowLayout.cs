@@ -60,13 +60,16 @@ public readonly record struct RowHole(double Top, double Bottom, double Tail)
 /// <param name="Row">The height of every row.</param>
 /// <param name="Step">From the top of a row to the top of the next.</param>
 /// <param name="Above">How many places are above End Turn.</param>
-/// <param name="Places">How many rows are in sight at once; fewer than <paramref name="Count"/> only when the list goes round the button and scrolls.</param>
+/// <param name="Places">How many whole rows are in sight at once; fewer than <paramref name="Count"/> when the list scrolls.</param>
 /// <param name="Below">Where the first place under the button begins.</param>
 /// <param name="Total">The height of the list to scroll through.</param>
 public readonly record struct RowSpread(double Row, double Step, int Count, int Above, int Places, double Below, double Total)
 {
     /// <summary>Where the last row above End Turn ends, or null when the rows do not go round the button.</summary>
-    public double? AboveEnd => Below > 0 && Above < Count ? Above * Step : null;
+    public double? AboveEnd => Below > 0 ? Above * Step : null;
+
+    /// <summary>The height of the rows in sight when the list scrolls in one piece: a box this high never ends in half a row. Null otherwise.</summary>
+    public double? InSight => Places < Count && Below <= 0 ? Places * Step : null;
 
     /// <summary>The top of a row at a scroll position, or null for a row with no place now.</summary>
     public double? Top(int index, double offset)
@@ -115,6 +118,18 @@ public static class CardRowLayout
     public const double CompactHeight = 20;
 
     /// <summary>
+    /// The one height of the rows in a panel with little room (the likely deck over End Turn): all its lists read alike, and
+    /// the longer one scrolls instead of shrinking under the others.
+    /// </summary>
+    public const double TightHeight = 24;
+
+    /// <summary>The corners and the edge of a plate over the game, as the themes' <c>OverlayCard</c> draws them.</summary>
+    public const double PlateRadius = 12, PlateEdge = 2;
+
+    /// <summary>The room between a row and the edge of the plate where End Turn breaks it.</summary>
+    public const double BreakPad = 8;
+
+    /// <summary>
     /// The least height of a row: a long list shrinks to its room like the trackers' lists do, since a list that scrolls
     /// takes the mouse from the game. One that needs even less scrolls, with rows of <see cref="CompactHeight"/>.
     /// </summary>
@@ -145,10 +160,11 @@ public static class CardRowLayout
     /// The height every row takes when <paramref name="count"/> of them have <paramref name="room"/> to stand in; a hair
     /// under the exact share, so rounding never leaves a scroll bar beside rows that all fit.
     /// </summary>
-    public static double Fit(DeckStyle style, bool compact, int count, double room)
+    /// <param name="tight">The rows keep <see cref="TightHeight"/> however many there are.</param>
+    public static double Fit(DeckStyle style, bool compact, int count, double room, bool tight = false)
     {
-        var nominal = Height(style, compact);
-        if (count <= 0 || double.IsInfinity(room))
+        var nominal = tight ? Math.Min(Height(style, compact), TightHeight) : Height(style, compact);
+        if (tight || count <= 0 || double.IsInfinity(room))
         {
             return nominal;
         }
@@ -194,13 +210,19 @@ public static class CardRowLayout
 
     /// <summary>
     /// The rows above and below End Turn, all of one height. Without the button in the way every row stands above. A list
-    /// longer than both parts scrolls a row at a time from the lower part into the upper one, never under the button.
+    /// longer than its room scrolls a whole row at a time, from the lower part into the upper one, never under the button.
     /// </summary>
-    public static RowSpread Around(DeckStyle style, bool compact, int count, double room, RowHole hole)
+    public static RowSpread Around(DeckStyle style, bool compact, int count, double room, RowHole hole, bool tight = false)
     {
-        var (row, gap) = (Fit(style, compact, count, room), Gap(style));
+        var (row, gap) = (Fit(style, compact, count, room, tight), Gap(style));
         if (hole.IsNone || double.IsInfinity(room) || (count * (row + gap)) + hole.Tail <= hole.Top)
         {
+            if (count * (row + gap) > room)
+            {
+                var whole = Math.Clamp((int)(room / (row + gap)), 1, count);
+                return new RowSpread(row, row + gap, count, whole, whole, 0, room + ((count - whole) * (row + gap)));
+            }
+
             return new RowSpread(row, row + gap, count, count, count, 0, count * (row + gap));
         }
 

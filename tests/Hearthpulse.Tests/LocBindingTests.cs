@@ -83,8 +83,9 @@ public sealed partial class LocBindingTests
         var window = new Window { Width = 1260, Height = 840 };
         try
         {
-            // The deck page comes to the main view when a deck opens (MainView.Details)
-            var view = new Hearthpulse.UI.Main.Decks.DeckDetailsView();
+            // The deck page comes into the main view, whose look it takes, when a deck opens (MainView.Details)
+            var view = new MainView();
+            view.FindControl<ScrollViewer>("PageDeck")!.Content = new Hearthpulse.UI.Main.Decks.DeckDetailsView();
             // Styles and templates only: the window is not shown, so nothing measures text (the headless run has no fonts).
             window.Content = view;
             Dispatcher.UIThread.RunJobs();

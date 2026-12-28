@@ -14,18 +14,27 @@ namespace Hearthpulse.App.Main;
 
 public partial class MainWindow : Window
 {
-    private readonly MainViewModel _viewModel;
+    private MainViewModel _viewModel = null!;
     private bool _allowClose;
 
-    public MainWindow(MainViewModel viewModel)
+    public MainWindow(MainViewModel viewModel) : this() => Bind(viewModel);
+
+    // On startup the host can build the hidden window while AppServices opens the history.
+    internal MainWindow() => InitializeComponent();
+
+    internal void Bind(MainViewModel viewModel)
     {
-        InitializeComponent();
+        if (_viewModel is not null)
+        {
+            throw new InvalidOperationException("The main window already has a view model.");
+        }
+
+        _viewModel = viewModel;
         AddHandler(Controls.CardLink.OpenEvent, new EventHandler<Controls.CardLinkEventArgs>(OnCardLink));
         PageOverview.ImportRequested += () => ReimportRequested?.Invoke();
         PageOverview.ArrangeRequested += () => ArrangeOverlayRequested?.Invoke();
         PageOverview.HistoryRequested += () => NavHistory.IsChecked = true;
         PageOverview.Replay3DSetupRequested += ShowReplay3DSetup;
-        _viewModel = viewModel;
         DataContext = viewModel;
         viewModel.PropertyChanged += OnViewModelChanged;
         viewModel.HistoryRequested += ShowHistoryGame;
@@ -147,7 +156,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (!_allowClose && _viewModel.Settings.MinimizeToTray)
+        if (!_allowClose && _viewModel?.Settings.MinimizeToTray == true)
         {
             e.Cancel = true;
             Hide();
@@ -159,6 +168,13 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        if (_viewModel is null)
+        {
+            // Shutdown after a failed startup, before Bind subscribed to anything.
+            base.OnClosed(e);
+            return;
+        }
+
         _nextSettingsTab.Stop();
         _viewModel.PropertyChanged -= OnViewModelChanged;
         _viewModel.HistoryRequested -= ShowHistoryGame;

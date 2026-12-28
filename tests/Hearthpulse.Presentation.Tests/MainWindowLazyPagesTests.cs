@@ -19,6 +19,26 @@ public sealed class MainWindowLazyPagesTests
     private static HistoryStore History() => TestHistory.At(Path.Combine(AppPaths.Root, Guid.NewGuid().ToString("N") + ".db"));
 
     [Fact]
+    public void Startup_can_close_before_services_or_bind_once_when_ready() => WpfThread.RunFresh(() =>
+    {
+        var abandoned = new WpfWindow();
+        var closed = false;
+        abandoned.Closed += (_, _) => closed = true;
+        abandoned.Close();
+        Assert.True(closed);
+
+        var window = new WpfWindow();
+        Assert.NotNull(window.FindName("PageOverview"));
+        Assert.Null(window.DataContext);
+        Assert.False(window.IsVisible);
+        var model = new WpfMain(History(), new AppSettings(), TestApp.Data);
+        window.Bind(model);
+        Assert.Same(model, window.DataContext);
+        Assert.Throws<InvalidOperationException>(() => window.Bind(model));
+        window.CloseForReal();
+    });
+
+    [Fact]
     public void Arena_brawl_and_settings_are_built_on_their_first_visit() => WpfThread.RunFresh(() =>
     {
         var model = new WpfMain(History(), new AppSettings { SettingsTab = "Data" }, TestApp.Data);

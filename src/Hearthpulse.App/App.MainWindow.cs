@@ -21,9 +21,11 @@ public partial class App
     private readonly DispatcherTimer _releaseMain = new() { Interval = TimeSpan.FromSeconds(10) };
 
     /// <summary>A new main window, on the page, tabs and bounds of <paramref name="place"/> when given.</summary>
-    private MainWindow CreateMainWindow(MainPlace? place = null)
+    private MainWindow CreateMainWindow(MainPlace? place) => AttachMainWindow(new MainWindow(), place);
+
+    private MainWindow AttachMainWindow(MainWindow main, MainPlace? place)
     {
-        var main = new MainWindow(_mainViewModel);
+        main.Bind(_mainViewModel);
         main.SettingsChanged += OnSettingsChanged;
         main.ReimportRequested += () => ImportLogsAsync(force: true).Forget("Log import");
         main.ArrangeOverlayRequested += () => _overlayViewModel.LayoutEditing = !_overlayViewModel.LayoutEditing;

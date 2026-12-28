@@ -135,7 +135,10 @@ public partial class App : Application
     {
         try
         {
-            StartHost(await preparing);
+            // The visual tree needs the theme, not the database. Keep it on the dispatcher and let the
+            // history finish opening in parallel. No bindings, event sources or Show until services are ready.
+            var window = _renderDir is not null || !_settings.StartMinimized ? new MainWindow() : null;
+            StartHost(await preparing, window);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -157,7 +160,7 @@ public partial class App : Application
         }
     }
 
-    private void StartHost(AppServices services)
+    private void StartHost(AppServices services, MainWindow? window)
     {
         (_http, _api, _prefetch, _history, _memory, _session, _mulliganGuide, _account, _uploader, _usage) =
             (services.Http, services.Api, services.Prefetch, services.History, services.Memory, services.Session, services.MulliganGuide, services.Account,
@@ -252,9 +255,9 @@ public partial class App : Application
         _mainViewModel.ConstructedMetaRequested += format => _constructedLoader.Ensure(format);
         _releaseMain.Tick += (_, _) => ReleaseMain();
         // Started minimized, the window is built the first time it is opened from the tray.
-        if (_renderDir is not null || !_settings.StartMinimized)
+        if (window is not null)
         {
-            _mainLife.Open(CreateMainWindow);
+            _mainLife.Open(place => AttachMainWindow(window, place));
         }
 
         if (_renderDir is not null)

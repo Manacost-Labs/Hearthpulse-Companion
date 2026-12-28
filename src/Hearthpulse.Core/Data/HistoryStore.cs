@@ -80,6 +80,8 @@ public sealed partial class HistoryStore
     private void CreateSchema()
     {
         using var connection = Open();
+        // One commit for all schema changes on first launch or upgrade. A current history stays read-only.
+        using var transaction = connection.BeginTransaction(deferred: true);
         Execute(connection, """
             CREATE TABLE IF NOT EXISTS games (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -112,10 +114,11 @@ public sealed partial class HistoryStore
             CREATE INDEX IF NOT EXISTS ix_games_mode ON games(mode);
             """);
         AddMissingColumns(connection);
-        CreateFamilyTables(connection);
+        CreateFamilyTables(connection, transaction);
         CreateSavedDeckTables(connection);
         CreateArenaRewardTables(connection);
         CreateBookmarkTables(connection);
+        transaction.Commit();
     }
 
     /// <summary>Columns added after the first schema, with their SQL type. Older databases get them on open.</summary>

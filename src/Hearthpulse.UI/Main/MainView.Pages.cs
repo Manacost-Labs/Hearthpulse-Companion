@@ -11,23 +11,36 @@ public partial class MainView
     // Only the pages built so far take part in navigation, settings traversal and transitions.
     private List<Control> Pages => field ??=
     [
-        PageOverview, PageDeck, PageCard, PageHistory, PageMatch, PageCollection, PageAchievements, PageWrapped, PageSettings,
+        PageOverview, PageDeck, PageCard, PageMatch, PageSettings,
     ];
 
-    internal BattlegroundsPage PageBattlegrounds => field ??= ModePage(new BattlegroundsPage { Name = nameof(PageBattlegrounds) });
-    internal ConstructedPageView PageConstructed => field ??= ModePage(new ConstructedPageView { Name = nameof(PageConstructed) });
-    private ArenaPageView PageArena => field ??= ModePage(new ArenaPageView { Name = nameof(PageArena) });
-    internal BrawlPageView PageBrawl => field ??= ModePage(new BrawlPageView { Name = nameof(PageBrawl) });
+    internal BattlegroundsPage PageBattlegrounds => field ??= AddPage(new BattlegroundsPage { Name = nameof(PageBattlegrounds) });
+    internal ConstructedPageView PageConstructed => field ??= AddPage(new ConstructedPageView { Name = nameof(PageConstructed) });
+    private ArenaPageView PageArena => field ??= AddPage(new ArenaPageView { Name = nameof(PageArena) });
+    internal BrawlPageView PageBrawl => field ??= AddPage(new BrawlPageView { Name = nameof(PageBrawl) });
+
+    private HistoryPage PageHistory => field ??= AddPage(new HistoryPage { Name = nameof(PageHistory) });
+    private CollectionPage PageCollection => field ??= AddPage(new CollectionPage { Name = nameof(PageCollection) });
+    private AchievementsPage PageAchievements => field ??= AddPage(new AchievementsPage { Name = nameof(PageAchievements) });
+    private WrappedPage PageWrapped => field ??= AddPage(new WrappedPage { Name = nameof(PageWrapped) });
 
     // These pages include the charts and tables. Build each once, just before its first Attach.
-    private T ModePage<T>(T page) where T : UserControl
+    private T AddPage<T>(T page) where T : UserControl
     {
         if (page is BattlegroundsPage battlegrounds)
         {
             battlegrounds.Replay3DSetupRequested += ShowReplay3DSetup;
         }
 
-        Grid.SetRowSpan(page, 2);
+        if (page is HistoryPage)
+        {
+            Grid.SetRow(page, 1);
+        }
+        else
+        {
+            Grid.SetRowSpan(page, 2);
+        }
+
         page.IsVisible = false;
         Pages.Add(page);
         return page;

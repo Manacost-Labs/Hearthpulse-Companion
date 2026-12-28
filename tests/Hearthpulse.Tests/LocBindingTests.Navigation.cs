@@ -14,12 +14,13 @@ namespace Hearthpulse.Tests;
 public sealed partial class LocBindingTests
 {
     [Fact]
-    public void The_game_mode_pages_are_created_once_on_demand() => Headless.Run(() => WithMainView((view, model) =>
+    public void The_game_mode_and_library_pages_are_created_once_on_demand() => Headless.Run(() => WithMainView((view, model) =>
     {
         var grid = view.FindControl<Grid>("ContentArea")!;
         foreach (var (page, name) in new[]
         {
             ("Battlegrounds", "PageBattlegrounds"), ("Standard", "PageConstructed"), ("Arena", "PageArena"), ("Brawl", "PageBrawl"),
+            ("Collection", "PageCollection"), ("Achievements", "PageAchievements"), ("Wrapped", "PageWrapped"),
         })
         {
             Assert.DoesNotContain(grid.Children, c => c.Name == name);
@@ -37,8 +38,8 @@ public sealed partial class LocBindingTests
     public void Desktop_attaches_each_page_once_on_its_first_visit() => Headless.Run(() => WithMainView((view, model) =>
     {
         var grid = view.FindControl<Grid>("ContentArea")!;
-        var history = view.FindControl<UserControl>("PageHistory")!;
-        Assert.Null(history.Parent);
+        Control? history = null;
+        Assert.DoesNotContain(grid.Children, c => c.Name == "PageHistory");
         Assert.Null(view.FindControl<ScrollViewer>("PageSettings")!.Parent);
         for (var pass = 0; pass < 2; pass++)
         {
@@ -49,7 +50,10 @@ public sealed partial class LocBindingTests
                 Assert.Equal(page, view.CurrentPage);
                 if (page == "History")
                 {
-                    Assert.Same(grid, history.Parent);
+                    var current = Assert.Single(grid.Children, c => c.Name == "PageHistory");
+                    history ??= current;
+                    Assert.Same(history, current);
+                    Assert.Equal(1, Grid.GetRow(history));
                     Assert.Same(model, history.DataContext);
                     Assert.True(history.IsVisible);
                 }
@@ -128,7 +132,8 @@ public sealed partial class LocBindingTests
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(page, view.CurrentPage);
             Assert.True(view.FindControl<RadioButton>(nav)!.IsChecked);
-            Assert.True(view.FindControl<UserControl>(control)!.IsVisible);
+            var grid = view.FindControl<Grid>("ContentArea")!;
+            Assert.True(Assert.Single(grid.Children, c => c.Name == control).IsVisible);
         }
 
         view.ShowPage("Nowhere");

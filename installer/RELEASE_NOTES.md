@@ -1,22 +1,30 @@
-## Hearthpulse 0.16.1
+## Hearthpulse 0.16.2
 
 ### Что нового
-- В настройках, коллекции, достижениях, итогах, на страницах карт и колод заголовки стали компактнее. Разделы теперь разделены тонкими линиями.
-- В узком окне название колоды и свойства карты занимают всю ширину. Иллюстрация в заголовке возвращается при расширении окна. Если отключить иллюстрации или убрать яркость до нуля, место под них освобождается сразу.
-- Длинные результаты поиска в настройках и сравнение с прошлым периодом переносятся по строкам. Кнопка сброса фильтра матчей остаётся на экране.
+- При первом запуске можно сразу выбрать язык и настроить панели оверлея. В настройках и истории стало больше места для содержимого.
+- В разделе «Настройки → О приложении» можно включить уведомления о Beta или Nightly. Тестовые сборки устанавливаются вручную. По умолчанию остаётся стабильный канал.
+- Быстрее обновляются история и статистика «Полей сражений», особенно при переключении между соло и «Дуэтами». При выборе сильнейшего стола приложение выделяет меньше памяти. Состав стола на графике загружается при наведении.
+- На macOS оверлей надёжнее находит окно Hearthstone. На узких экранах длинные подписи в мастере запуска и настройках переносятся на следующую строку.
+
+У приложения нет платной подписи издателя для Windows и нотариализации Apple. Загружайте пакеты с официальной страницы релиза. Встроенное обновление проверяет подписанный список контрольных сумм.
 
 ### What's new
-- Smaller headers and fine dividers leave more room for content in Settings, Collection, Achievements, Recap, card details and deck details.
-- In narrow windows, deck names and card facts use the full width. Header art returns when you widen the window. Turning art off or setting brightness to zero also frees the space immediately.
+- Choose a language and configure the overlay during setup. More of the available space now goes to your games and settings.
+- Settings → About offers optional Beta and Nightly notifications. Preview builds require manual installation. Stable remains the default.
+
+### Faster
+- The dashboard reads recent ratings directly and skips redundant history scans. Switching between solo and Duos takes less work on long histories.
+- Battlegrounds uses less temporary memory to find the strongest board. The chart prepares each board's minions when you hover over its rating point.
 
 ### Fixes
-- Long settings search results and period comparisons wrap. The clear button stays within reach when a matchup filter has a long name.
-- Card images are centered above their description in the compact layout.
+- On macOS, the overlay finds the Hearthstone window more reliably.
+- Long setup and settings labels wrap in narrow windows.
+- The desktop app can check for updates while community statistics are still loading.
 
 ### Known issues
 - Unsigned Windows builds may trigger SmartScreen. Get the installer from the official release page and check the published SHA-256 digest before running it.
 - Windows installations on 0.14.0 or earlier use the full setup.
-- macOS packages are not notarized: open the app with right-click → Open the first time.
+- macOS packages are not notarized by Apple. Gatekeeper may prevent the app from opening.
 - Linux packages do not update themselves: download the new package and install it as before.
 - Updating the .deb from 0.15.0 still runs 0.15.0's removal script: it closes Hearthpulse and deletes the desktop shortcut, which comes back only when you install with sudo in a terminal (otherwise start Hearthpulse from the app menu). Updates from 0.16.0 on keep the shortcut as you left it.
 - On macOS the app reads nothing from the game's memory: rating, collection, card backs, coins and achievements stay empty.

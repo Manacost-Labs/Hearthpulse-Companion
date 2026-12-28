@@ -61,7 +61,7 @@ public sealed class ProfileEventsContractTests
         RankStarLevel = 46,
     };
 
-    /// <summary>Paladin Arena run: 3 wins and 1 loss, the fifth game lost at 20:00, then three wins and the third loss (6-3).</summary>
+    /// <summary>Paladin Underground run (the site’s 6-3 example): 3 wins and 1 loss, the fifth game lost at 20:00, then three wins and the third loss (6-3).</summary>
     private static List<GameRecord> ArenaExample()
     {
         string[] results = ["Win", "Win", "Loss", "Win", "Loss", "Win", "Win", "Win", "Loss"];
@@ -76,9 +76,9 @@ public sealed class ProfileEventsContractTests
                 start = Day.AddHours(21).AddMinutes(20);
             }
 
-            return Game($"{start:yyyyMMddHHmmss}|Secret#1234|GT_ARENA", start, seconds, "Arena", result) with
+            return Game($"{start:yyyyMMddHHmmss}|Secret#1234|GT_UNDERGROUND_ARENA", start, seconds, "Arena", result) with
             {
-                GameType = "GT_ARENA",
+                GameType = "GT_UNDERGROUND_ARENA",
                 PlayerClass = "PALADIN",
                 OpponentClass = "ROGUE",
                 DeckId = 77,
@@ -373,6 +373,39 @@ public sealed class ProfileEventsContractTests
         Assert.Null(ProfileEvents.ForGame(BattlegroundsExample() with { StartedAt = old, EndedAt = old.AddMinutes(5) }));
         var arena = ArenaExample().Select(g => g with { StartedAt = old, EndedAt = old.AddMinutes(5) });
         Assert.Empty(ProfileEvents.ForArena(arena));
+    }
+
+    [Theory]
+    [InlineData("GT_ARENA", "Win", 5)]
+    [InlineData("GT_ARENA", "Loss", 2)]
+    [InlineData("GT_UNDERGROUND_ARENA", "Win", 12)]
+    [InlineData("GT_UNDERGROUND_ARENA", "Loss", 3)]
+    public void Arena_upload_closes_the_run_and_resets_the_score_without_a_deck_id(string type, string result, int limit)
+    {
+        var sample = ArenaExample()[0];
+        var games = Enumerable.Range(0, limit + 1).Select(i => sample with
+        {
+            Key = "round-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            GameType = type,
+            Result = result,
+            StartedAt = sample.StartedAt.AddMinutes(i * 15),
+            EndedAt = sample.EndedAt.AddMinutes(i * 15),
+            DeckId = null,
+        }).ToList();
+        var events = ProfileEvents.ForArena(games);
+        var matches = events.Where(e => e.Type == ProfileEvents.ArenaMatch).ToList();
+        var runs = events.Where(e => e.Type == ProfileEvents.ArenaRun).Select(e => e.Payload).ToList();
+        Assert.Equal(2, runs.Count);
+        Assert.True((bool)runs[0]["complete"]!);
+        Assert.False((bool)runs[1]["complete"]!);
+        Assert.NotEqual((string)runs[0]["runId"]!, (string)runs[1]["runId"]!);
+        var last = matches[^2].Payload;
+        Assert.Equal(result == "Win" ? limit - 1 : 0, (int)last["winsBefore"]!);
+        Assert.Equal(result == "Loss" ? limit - 1 : 0, (int)last["lossesBefore"]!);
+        var next = matches[^1].Payload;
+        Assert.Equal((1, 0, 0), ((int)next["gameNumber"]!, (int)next["winsBefore"]!, (int)next["lossesBefore"]!));
+        Assert.Equal(ProfileEvents.GameEventId(games[^1]), matches[^1].EventId);
+        Assert.All(events, e => Assert.Null(ProfileEventSchema.Validate(e.Type, e.Payload)));
     }
 
     [Fact]

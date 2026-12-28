@@ -4,7 +4,7 @@ namespace Hearthpulse.Core.Arena;
 
 /// <summary>
 /// Made-up Arena games for the <c>--render-ui</c> scenes of My Stats → Arena (the rewards chip and editor,
-/// <c>docs/arena-rewards.md</c>): a finished 7–3 Hunter run with rewards and a Mage run still going. Dated before any
+/// <c>docs/arena-rewards.md</c>): a finished 5–1 Hunter run with rewards and a Mage run still going. Dated before any
 /// real game of a data copy (October 1, 2026), so lists of recent games keep the real ones on top.
 /// </summary>
 public static class ArenaRunsScene
@@ -43,7 +43,7 @@ public static class ArenaRunsScene
     public static IReadOnlyList<GameRecord> Games()
     {
         var start = new DateTime(2026, 10, 1, 18, 0, 0, DateTimeKind.Local);
-        string[] hunter = ["Win", "Win", "Loss", "Win", "Win", "Win", "Loss", "Win", "Win", "Loss"];
+        string[] hunter = ["Win", "Win", "Loss", "Win", "Win", "Win"];
         string[] mage = ["Win", "Loss", "Win"];
         return hunter.Select((r, i) => Game(r, "HUNTER", FinishedDeckId, start.AddMinutes(12 * i), HunterDeck))
             .Concat(mage.Select((r, i) => Game(r, "MAGE", OngoingDeckId, start.AddDays(1).AddMinutes(12 * i))))

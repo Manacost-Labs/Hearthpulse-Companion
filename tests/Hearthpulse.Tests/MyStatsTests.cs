@@ -362,8 +362,8 @@ public sealed class MyStatsTests
 
         var games = new[]
         {
-            // Run 1 (no deck ids): 2 wins then 3 losses ends it.
-            Arena("Win", -20), Arena("Loss", -19), Arena("Win", -18), Arena("Loss", -17), Arena("Loss", -16),
+            // Run 1 (no deck ids): 2 wins then 2 losses ends it.
+            Arena("Win", -20), Arena("Loss", -19), Arena("Win", -18), Arena("Loss", -17),
             // Run 2: same class, a new run because the first one ended; its later games name deck 7 (an update
             // started saving ids mid-run), which does not split it.
             Arena("Win", -15), Arena("Win", -14), Arena("Win", -10, deck: 7), Arena("Loss", -9, deck: 7),
@@ -374,7 +374,7 @@ public sealed class MyStatsTests
         var runs = ArenaStats.Runs(games);
 
         Assert.Equal(3, runs.Count);
-        Assert.Equal((2, 3, true), (runs[0].Wins, runs[0].Losses, runs[0].Finished));
+        Assert.Equal((2, 2, true), (runs[0].Wins, runs[0].Losses, runs[0].Finished));
         Assert.Equal((3, 1, false), (runs[1].Wins, runs[1].Losses, runs[1].Finished));
         Assert.Equal(7, runs[1].DeckId);
         Assert.Equal(8, runs[2].DeckId);
@@ -384,7 +384,7 @@ public sealed class MyStatsTests
         Assert.Equal(3, summary.Runs);
         Assert.Equal(2, summary.AverageWins);
         Assert.Equal(3, summary.BestWins);
-        Assert.Equal(new WinLoss(10, 6, 4), summary.Record);
+        Assert.Equal(new WinLoss(9, 6, 3), summary.Record);
 
         var mage = Assert.Single(ArenaStats.ByClass(runs));
         Assert.Equal(3, mage.Runs);
@@ -395,7 +395,7 @@ public sealed class MyStatsTests
     public void Arena_games_without_a_deck_id_join_the_run_of_the_same_deck()
     {
         GameRecord Arena(string result, int hour, long? deck) =>
-            Ranked(result, cls: "PALADIN", at: Now.AddHours(hour), mode: "Arena", deckId: deck) with { GameType = "GT_ARENA" };
+            Ranked(result, cls: "PALADIN", at: new DateTime(2024, 12, 1).AddHours(hour), mode: "Arena", deckId: deck) with { GameType = "GT_ARENA" };
 
         // 4-1 with deck 7, then an imported game without an id, then 7 again: one 7-3 run that ends at 3 losses.
         var runs = ArenaStats.Runs(

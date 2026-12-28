@@ -102,7 +102,7 @@ two Arenas and the period stand on top, everything under them follows both ([are
 |---|---|
 | Stage (`ArenaBoard`) | The best run: most wins, then fewest losses, then the latest. Its score where a game has its place, the six cards its deck is known by. A run has no page, so there is no button (`HomeStage.CanOpen`) |
 | Figures (`ArenaOverview`) | The runs, the wins of a run, the win rate, the rewards entered |
-| Runs | Five at first, all of them by the button; a trophy at 12 wins, 7 and more in gold; the rewards chip opens its editor in the row |
+| Runs | Five at first, all of them by the button; a trophy at the win limit, winning runs and 7 or more in gold; the rewards chip opens its editor in the row |
 | Deck score, class win rates | As before, without frames; the classes as cells (`ClassCells` / `ClassCell`) |
 | "More" | Your classes and the opponents' |
 

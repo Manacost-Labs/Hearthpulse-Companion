@@ -217,7 +217,7 @@ test("games is published from 5 installs, as every number of the summary: 4 answ
   const id = () => recordId(0xc000 + n++);
   // Four installs, three games each, and a fifth that sent only a finished Arena run: no game of its own.
   for (let i = 1; i <= 4; i++) await post("/v1/events", { v: 1, iid: installId(i), games: Array.from({ length: 3 }, () => casual({ id: id() })) }, env);
-  await post("/v1/events", { v: 1, iid: installId(5), games: [{ id: id(), day: TODAY, mode: "arena_run", run: { kind: "arena", cls: "MAGE", wins: 7, losses: 3 } }] }, env);
+  await post("/v1/events", { v: 1, iid: installId(5), games: [{ id: id(), day: TODAY, mode: "arena_run", run: { kind: "arena", cls: "MAGE", wins: 4, losses: 2 } }] }, env);
   assert.equal(JSON.parse(await rebuildEvents(env, true)).games, null, "12 games of 4 installs");
   await post("/v1/events", { v: 1, iid: installId(5), games: [bg({ id: id() })] }, env);
   assert.equal(JSON.parse(await rebuildEvents(env, true)).games, 13, "the fifth install's first game");
@@ -481,7 +481,7 @@ for (const [adapter, open] of [["the Worker", sqlite], ["the Node service", node
     const ten = (make) => Array.from({ length: 10 }, () => make({ id: recordId(0xf000 + n++) }));
     await deal(env, [...ten(casual), ...ten(arena), ...ten((overrides) => arena({ mode: "brawl", ...overrides })), ...ten(ranked),
       ...ten(bg), ...ten((overrides) => bg({ mode: "duos", ...overrides })),
-      ...ten((overrides) => ({ ...overrides, day: TODAY, mode: "arena_run", run: { kind: "arena", cls: "MAGE", wins: 7, losses: 3 } }))]);
+      ...ten((overrides) => ({ ...overrides, day: TODAY, mode: "arena_run", run: { kind: "arena", cls: "MAGE", wins: 4, losses: 2 } }))]);
     const read = () => worker.fetch(new Request("https://pool.test/v1/events/summary"), env, { waitUntil() {} });
 
     assert.deepEqual(await (await read()).json(), { rules: "events-summary-2", window: 30, updated: null, reason: "not_published", games: null });

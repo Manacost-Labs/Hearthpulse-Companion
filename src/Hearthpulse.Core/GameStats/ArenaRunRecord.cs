@@ -13,7 +13,7 @@ namespace Hearthpulse.Core.GameStats;
 /// (metric <c>arena.class.runs</c>). No deck, no result of its own, nothing about the games beyond the score.
 /// </summary>
 /// <remarks>
-/// A run is sent once, when the game that ends it ends (12 wins or the loss limit), and only when one of its games has
+/// A run is sent once, when the game that ends it ends (the win or loss limit), and only when one of its games has
 /// a deck id (Decks.log named the run's deck, so the run is not a guess from classes alone), none was brought over
 /// from another tracker (those stay on this PC, docs/migration.md) and it began after sharing was last off (else the
 /// pool deleted some of its games or never got them). Runs that ended before are never sent.
@@ -24,7 +24,7 @@ public static class ArenaRunRecord
     public const string Mode = "arena_run";
 
     /// <summary>
-    /// The Arena games of the history read to find the run a game ended: a run has at most 16 games with a result, so the
+    /// The Arena games of the history read to find the run a game ended: a run has at most 14 games with a result, so the
     /// newest 200 hold it and the runs before it.
     /// </summary>
     internal const int RecentGames = 200;
@@ -104,11 +104,11 @@ public static class ArenaRunRecord
 
     private static bool Sendable(ArenaRun run, DateTime? withdrawnAt)
     {
-        var limit = ArenaStats.MaxLosses(run.Games[^1]);
+        var limits = ArenaStats.Limits(run.Games[0]);
         return run.Finished && run.DeckId is > 0 && !run.Games.Any(g => g.FromOtherTracker)
             && (withdrawnAt is not { } off || run.Started.ToUniversalTime() > off.ToUniversalTime())
             && run.PlayerClass.Length is >= 4 and <= 14 && run.PlayerClass.All(char.IsAsciiLetterUpper)
-            && run.Wins is >= 0 and <= ArenaStats.MaxWins && run.Losses >= 0 && run.Losses <= limit
-            && (run.Wins == ArenaStats.MaxWins) != (run.Losses == limit);
+            && run.Wins >= 0 && run.Wins <= limits.Wins && run.Losses >= 0 && run.Losses <= limits.Losses
+            && (run.Wins == limits.Wins) != (run.Losses == limits.Losses);
     }
 }

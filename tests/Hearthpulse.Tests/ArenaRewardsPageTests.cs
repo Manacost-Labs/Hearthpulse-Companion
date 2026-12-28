@@ -47,7 +47,7 @@ public sealed class ArenaRewardsPageTests : IDisposable
         var vm = new MainViewModel(_history, new AppSettings(), TestDataFolder.App) { Background = BackgroundWork.Inline };
         await Runs(vm, () => vm.RefreshAsync(), rows => rows.Count == 2);
         // The runs, their wins and the win rate; the rewards join them once a run has some.
-        Assert.Equal(["2", 7.0.ToString("0.0", CultureInfo.CurrentCulture), 0.69.ToString("P0", CultureInfo.CurrentCulture)], vm.ArenaOverview.Figures.Select(f => f.Value));
+        Assert.Equal(["2", 5.0.ToString("0.0", CultureInfo.CurrentCulture), (7.0 / 9).ToString("P0", CultureInfo.CurrentCulture)], vm.ArenaOverview.Figures.Select(f => f.Value));
 
         vm.EditArenaRewards.Execute(ArenaRunsScene.FinishedKey);
         var edit = Row(vm).Edit!;

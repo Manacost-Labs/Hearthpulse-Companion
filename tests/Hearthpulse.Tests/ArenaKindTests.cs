@@ -49,16 +49,39 @@ public sealed class ArenaKindTests
         Assert.Equal([ArenaKind.Arena, ArenaKind.Underground, ArenaKind.Arena, ArenaKind.Underground], runs.Select(r => r.Kind));
     }
 
-    [Fact]
-    public void An_underground_run_ends_at_five_losses_a_regular_one_at_three()
+    [Theory]
+    [InlineData("GT_ARENA", "Win", 5)]
+    [InlineData("GT_ARENA", "Loss", 2)]
+    [InlineData("GT_UNDERGROUND_ARENA", "Win", 12)]
+    [InlineData("GT_UNDERGROUND_ARENA", "Loss", 3)]
+    public void The_limit_ends_a_run_even_when_the_next_has_the_same_class_and_no_deck_id(string type, string result, int limit)
     {
-        var regular = ArenaStats.Runs(Enumerable.Range(0, 3).Select(i => Game(i * 10, "Loss")).ToList());
-        var underground = ArenaStats.Runs(Enumerable.Range(0, 5).Select(i => Game(i * 10, "Loss", "GT_UNDERGROUND_ARENA")).ToList());
+        var games = Enumerable.Range(0, limit + 1).Select(i => Game(i * 10, result, type)).ToList();
+        Assert.False(Assert.Single(ArenaStats.Runs(games.Take(limit - 1))).Finished);
+        var runs = ArenaStats.Runs(games);
+        Assert.Equal(2, runs.Count);
+        Assert.True(runs[0].Finished);
+        Assert.Equal(limit, runs[0].Games.Count);
+        Assert.False(runs[1].Finished);
+        Assert.Same(games[^1], Assert.Single(runs[1].Games));
+    }
 
-        Assert.True(Assert.Single(regular).Finished);
-        var run = Assert.Single(underground);
-        Assert.Equal(5, run.Losses);
-        Assert.True(run.Finished);
-        Assert.False(ArenaStats.Runs(Enumerable.Range(0, 4).Select(i => Game(i * 10, "Loss", "GT_UNDERGROUND_ARENA")).ToList()).Single().Finished);
+    [Theory]
+    [InlineData("Win", 12)]
+    [InlineData("Loss", 3)]
+    public void Imported_games_keep_the_original_limits_and_the_update_starts_a_new_run(string result, int limit)
+    {
+        var day = new DateTime(2025, 6, 1, 12, 0, 0);
+        var games = Enumerable.Range(0, limit).Select(i => Game(i, result) with
+        {
+            StartedAt = day.AddMinutes(i * 10),
+            EndedAt = day.AddMinutes((i * 10) + 8),
+        }).ToList();
+        Assert.True(Assert.Single(ArenaStats.Runs(games)).Finished);
+        var next = Game(0, "Win") with { StartedAt = day.AddDays(1), EndedAt = day.AddDays(1).AddMinutes(8) };
+        var runs = ArenaStats.Runs(games.Take(limit - 1).Append(next));
+        Assert.Equal(2, runs.Count);
+        Assert.All(runs, run => Assert.False(run.Finished));
+        Assert.Equal((5, 2), ArenaStats.Limits(next));
     }
 }

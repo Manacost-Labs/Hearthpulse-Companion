@@ -21,26 +21,26 @@ const HIDDEN = { runs: null, installs: null, quality: 'small_sample', suppressed
 
 // The fixture: [installation, kind, class, wins, losses] of finished runs, all on the kit's day and build.
 const RUNS = [
-  // MAGE, installations 1-6, two runs each: 12 runs, wins 75, losses 33.
-  [1, 'arena', 'MAGE', 12, 1], [1, 'arena', 'MAGE', 7, 3], [2, 'arena', 'MAGE', 5, 3], [2, 'arena', 'MAGE', 3, 3],
-  [3, 'arena', 'MAGE', 9, 3], [3, 'arena', 'MAGE', 0, 3], [4, 'arena', 'MAGE', 7, 3], [4, 'arena', 'MAGE', 12, 2],
-  [5, 'arena', 'MAGE', 4, 3], [5, 'arena', 'MAGE', 6, 3], [6, 'arena', 'MAGE', 2, 3], [6, 'arena', 'MAGE', 8, 3],
-  // PRIEST, 7-11, two 7-3 runs each; WARRIOR, 12-16, two 3-3 runs each: 10 runs apiece, all alike.
-  ...[7, 8, 9, 10, 11].flatMap(n => [[n, 'arena', 'PRIEST', 7, 3], [n, 'arena', 'PRIEST', 7, 3]]),
-  ...[12, 13, 14, 15, 16].flatMap(n => [[n, 'arena', 'WARRIOR', 3, 3], [n, 'arena', 'WARRIOR', 3, 3]]),
-  // HUNTER, 17-21: six runs of five installations, wins 36, losses 15.
-  [17, 'arena', 'HUNTER', 5, 3], [17, 'arena', 'HUNTER', 12, 0], [18, 'arena', 'HUNTER', 1, 3], [19, 'arena', 'HUNTER', 4, 3],
-  [20, 'arena', 'HUNTER', 8, 3], [21, 'arena', 'HUNTER', 6, 3],
+  // MAGE, installations 1-6, two runs each: 12 runs, wins 36, losses 22.
+  [1, 'arena', 'MAGE', 5, 1], [1, 'arena', 'MAGE', 4, 2], [2, 'arena', 'MAGE', 2, 2], [2, 'arena', 'MAGE', 3, 2],
+  [3, 'arena', 'MAGE', 4, 2], [3, 'arena', 'MAGE', 0, 2], [4, 'arena', 'MAGE', 1, 2], [4, 'arena', 'MAGE', 5, 1],
+  [5, 'arena', 'MAGE', 4, 2], [5, 'arena', 'MAGE', 2, 2], [6, 'arena', 'MAGE', 2, 2], [6, 'arena', 'MAGE', 4, 2],
+  // PRIEST, 7-11, two 4-2 runs each; WARRIOR, 12-16, two 3-2 runs each: 10 runs apiece, all alike.
+  ...[7, 8, 9, 10, 11].flatMap(n => [[n, 'arena', 'PRIEST', 4, 2], [n, 'arena', 'PRIEST', 4, 2]]),
+  ...[12, 13, 14, 15, 16].flatMap(n => [[n, 'arena', 'WARRIOR', 3, 2], [n, 'arena', 'WARRIOR', 3, 2]]),
+  // HUNTER, 17-21: six runs of five installations, wins 15, losses 10.
+  [17, 'arena', 'HUNTER', 2, 2], [17, 'arena', 'HUNTER', 5, 0], [18, 'arena', 'HUNTER', 1, 2], [19, 'arena', 'HUNTER', 4, 2],
+  [20, 'arena', 'HUNTER', 3, 2], [21, 'arena', 'HUNTER', 0, 2],
   // ROGUE, 22-25, and SHAMAN, 26-29: six runs of four installations each.
-  [22, 'arena', 'ROGUE', 0, 3], [22, 'arena', 'ROGUE', 1, 3], [23, 'arena', 'ROGUE', 2, 3], [23, 'arena', 'ROGUE', 3, 3],
-  [24, 'arena', 'ROGUE', 4, 3], [25, 'arena', 'ROGUE', 5, 3],
-  [26, 'arena', 'SHAMAN', 6, 3], [26, 'arena', 'SHAMAN', 7, 3], [27, 'arena', 'SHAMAN', 8, 3], [27, 'arena', 'SHAMAN', 9, 3],
-  [28, 'arena', 'SHAMAN', 10, 3], [29, 'arena', 'SHAMAN', 11, 3],
-  // Underground, DEMONHUNTER, 30-34, two runs each (loss limit 5): wins 65, losses 44.
-  [30, 'underground', 'DEMONHUNTER', 12, 4], [30, 'underground', 'DEMONHUNTER', 6, 5], [31, 'underground', 'DEMONHUNTER', 3, 5],
-  [31, 'underground', 'DEMONHUNTER', 9, 5], [32, 'underground', 'DEMONHUNTER', 12, 0], [32, 'underground', 'DEMONHUNTER', 1, 5],
-  [33, 'underground', 'DEMONHUNTER', 5, 5], [33, 'underground', 'DEMONHUNTER', 7, 5], [34, 'underground', 'DEMONHUNTER', 10, 5],
-  [34, 'underground', 'DEMONHUNTER', 0, 5],
+  [22, 'arena', 'ROGUE', 0, 2], [22, 'arena', 'ROGUE', 1, 2], [23, 'arena', 'ROGUE', 2, 2], [23, 'arena', 'ROGUE', 3, 2],
+  [24, 'arena', 'ROGUE', 4, 2], [25, 'arena', 'ROGUE', 5, 1],
+  [26, 'arena', 'SHAMAN', 0, 2], [26, 'arena', 'SHAMAN', 1, 2], [27, 'arena', 'SHAMAN', 2, 2], [27, 'arena', 'SHAMAN', 3, 2],
+  [28, 'arena', 'SHAMAN', 4, 2], [29, 'arena', 'SHAMAN', 5, 1],
+  // Underground, DEMONHUNTER, 30-34, two runs each (loss limit 3): wins 65, losses 26.
+  [30, 'underground', 'DEMONHUNTER', 12, 2], [30, 'underground', 'DEMONHUNTER', 6, 3], [31, 'underground', 'DEMONHUNTER', 3, 3],
+  [31, 'underground', 'DEMONHUNTER', 9, 3], [32, 'underground', 'DEMONHUNTER', 12, 0], [32, 'underground', 'DEMONHUNTER', 1, 3],
+  [33, 'underground', 'DEMONHUNTER', 5, 3], [33, 'underground', 'DEMONHUNTER', 7, 3], [34, 'underground', 'DEMONHUNTER', 10, 3],
+  [34, 'underground', 'DEMONHUNTER', 0, 3],
 ];
 
 /**
@@ -50,8 +50,8 @@ const RUNS = [
 function fixture(noise = null) {
   const kit = recordsKit({ views: [arenaClasses], patches: PATCHES, noise });
   for (const [n, kind, cls, wins, losses] of RUNS) kit.add(n, arenaRun({ kind, cls, wins, losses }, { build: BUILD }));
-  kit.add(35, arenaRun({ cls: 'MAGE', wins: 7, losses: 3 }));
-  kit.add(36, arenaRun({ cls: 'MAGE', wins: 2, losses: 3 }));
+  kit.add(35, arenaRun({ cls: 'MAGE', wins: 4, losses: 2 }));
+  kit.add(36, arenaRun({ cls: 'MAGE', wins: 2, losses: 2 }));
   for (let n = 40; n < 50; n++) kit.add(n, { id: `${(0xa0000 + n).toString(16).padStart(32, '0')}`, day: TODAY, mode: 'arena', res: 'W', cls: 'ROGUE', build: BUILD });
   assert.equal(kit.refresh().built, true);
   return kit;
@@ -94,22 +94,19 @@ test('AC17: Arena classes by runs are the hand calculation: share, 7+ wins, win 
   const d = answer.data;
   assert.deepEqual([d.runs, d.installs, d.quality, d.suppressed], [50, 29, 'ok', 2]);
 
-  // MAGE: 6 runs of 12 with 7+ wins (12, 7, 9, 7, 12, 8); 75 wins, 33 losses; mean 75/12 = 6.25, s = sqrt(152.25/11)
-  // = 3.720, half 1.96 * 3.720 / sqrt 12 = 2.105: not rankable (above 0.3 wins).
-  // PRIEST: ten 7-3 runs: 7+ 10/10, win rate 70/100, mean 7 with s = 0: rankable. WARRIOR: ten 3-3 runs: 7+ 0/10, win
-  // rate 30/60, mean 3, rankable. HUNTER: six runs (5, 12, 1, 4, 8, 6 wins; 15 losses): 7+ 2/6 and the mean of six
-  // runs have no value under 10 runs; its 51 games give the win rate 36/51.
+  // Regular Arena cannot reach seven wins. MAGE has 36 wins and 22 losses, PRIEST ten 4-2 runs,
+  // WARRIOR ten 3-2 runs. HUNTER has 15 wins and 10 losses but only six runs, below the threshold for a mean.
   const expected = {
-    MAGE: { cls: 'MAGE', runs: 12, installs: 6, share: share(12, 50), seven: share(6, 12), winrate: share(75, 108), wins: meanWins(winsOf('MAGE'), false), quality: 'ok' },
-    PRIEST: { cls: 'PRIEST', runs: 10, installs: 5, share: share(10, 50), seven: share(10, 10), winrate: share(70, 100), wins: meanWins(winsOf('PRIEST'), true), quality: 'ok' },
-    WARRIOR: { cls: 'WARRIOR', runs: 10, installs: 5, share: share(10, 50), seven: share(0, 10), winrate: share(30, 60), wins: meanWins(winsOf('WARRIOR'), true), quality: 'ok' },
-    HUNTER: { cls: 'HUNTER', runs: 6, installs: 5, share: share(6, 50), seven: share(2, 6), winrate: share(36, 51), wins: meanWins(winsOf('HUNTER'), false), quality: 'small_sample' },
+    MAGE: { cls: 'MAGE', runs: 12, installs: 6, share: share(12, 50), seven: share(0, 12), winrate: share(36, 58), wins: meanWins(winsOf('MAGE'), false), quality: 'ok' },
+    PRIEST: { cls: 'PRIEST', runs: 10, installs: 5, share: share(10, 50), seven: share(0, 10), winrate: share(40, 60), wins: meanWins(winsOf('PRIEST'), true), quality: 'ok' },
+    WARRIOR: { cls: 'WARRIOR', runs: 10, installs: 5, share: share(10, 50), seven: share(0, 10), winrate: share(30, 50), wins: meanWins(winsOf('WARRIOR'), true), quality: 'ok' },
+    HUNTER: { cls: 'HUNTER', runs: 6, installs: 5, share: share(6, 50), seven: share(0, 6), winrate: share(15, 25), wins: meanWins(winsOf('HUNTER'), false), quality: 'small_sample' },
   };
-  assert.deepEqual(expected.MAGE.wins, { n: 12, mean: 6.25, low: 4.145, high: 8.355, rankable: false });
-  assert.deepEqual(expected.PRIEST.wins, { n: 10, mean: 7, low: 7, high: 7, rankable: true });
-  assert.deepEqual(expected.HUNTER.seven, { num: 2, den: 6, value: null, low: null, high: null, rankable: false });
+  assert.deepEqual(expected.MAGE.wins, { n: 12, mean: 3, low: 2.097, high: 3.903, rankable: false });
+  assert.deepEqual(expected.PRIEST.wins, { n: 10, mean: 4, low: 4, high: 4, rankable: true });
+  assert.deepEqual(expected.HUNTER.seven, { num: 0, den: 6, value: null, low: null, high: null, rankable: false });
 
-  // Order: the rankable rows by mean wins (PRIEST 7, WARRIOR 3), then the rest by runs (MAGE 12, HUNTER 6).
+  // Order: the rankable rows by mean wins (PRIEST 4, WARRIOR 3), then the rest by runs (MAGE 12, HUNTER 6).
   assert.deepEqual(d.rows.map(r => r.cls), ['PRIEST', 'WARRIOR', 'MAGE', 'HUNTER']);
   for (const row of d.rows) assert.deepEqual(row, expected[row.cls], row.cls);
 });
@@ -117,11 +114,11 @@ test('AC17: Arena classes by runs are the hand calculation: share, 7+ wins, win 
 test('AC17: Underground is a slice of its own: its runs never count in Arena, and the Arena query is the default', () => {
   const kit = fixture();
   assert.deepEqual(kit.answer(VIEW, { kind: 'arena' }).data, kit.answer(VIEW).data);
-  // DEMONHUNTER, ten runs of installations 30-34: 7+ wins 5/10 (12, 9, 12, 7, 10); 65 wins, 44 losses; mean 6.5,
+  // DEMONHUNTER, ten runs of installations 30-34: 7+ wins 5/10 (12, 9, 12, 7, 10); 65 wins, 26 losses; mean 6.5,
   // s = sqrt(166.5/9) = 4.301, half 1.96 * 4.301 / sqrt 10 = 2.666; the only class: share 10/10.
   const d = kit.answer(VIEW, { kind: 'underground' }).data;
   assert.deepEqual([d.runs, d.installs, d.quality, d.suppressed], [10, 5, 'ok', 0]);
-  assert.deepEqual(d.rows, [{ cls: 'DEMONHUNTER', runs: 10, installs: 5, share: share(10, 10), seven: share(5, 10), winrate: share(65, 109),
+  assert.deepEqual(d.rows, [{ cls: 'DEMONHUNTER', runs: 10, installs: 5, share: share(10, 10), seven: share(5, 10), winrate: share(65, 91),
     wins: meanWins(winsOf('DEMONHUNTER'), false), quality: 'ok' }]);
   assert.deepEqual(d.rows[0].wins, { n: 10, mean: 6.5, low: 3.834, high: 9.166, rankable: false });
 });
@@ -150,7 +147,7 @@ test('a kind of fewer than 5 installations publishes nothing; a class of fewer t
   // Twelve runs of four installations.
   assert.deepEqual(kit.answer(VIEW).data, HIDDEN);
 
-  kit.add(5, arenaRun({ cls: 'PALADIN', wins: 12, losses: 0 }, { build: BUILD }));
+  kit.add(5, arenaRun({ cls: 'PALADIN', wins: 5, losses: 0 }, { build: BUILD }));
   kit.refresh({ force: true });
   // Thirteen runs of five installations: the kind is published, MAGE (four installations) and PALADIN (one) are not.
   // Its rest after no listed class is the whole kind, which passes.
@@ -159,10 +156,10 @@ test('a kind of fewer than 5 installations publishes nothing; a class of fewer t
 
 test('the rest of a kind after its listed classes passes the thresholds, or its smallest listed class is hidden too', () => {
   const kit = recordsKit({ views: [arenaClasses], patches: PATCHES });
-  for (let n = 1; n <= 5; n++) kit.add(n, arenaRun({ cls: 'MAGE', wins: 4 }, { build: BUILD }), arenaRun({ cls: 'MAGE', wins: 6 }, { build: BUILD }));
+  for (let n = 1; n <= 5; n++) kit.add(n, arenaRun({ cls: 'MAGE', wins: 4 }, { build: BUILD }), arenaRun({ cls: 'MAGE', wins: 3 }, { build: BUILD }));
   for (let n = 6; n <= 10; n++) kit.add(n, arenaRun({ cls: 'PRIEST' }, { build: BUILD }), arenaRun({ cls: 'PRIEST' }, { build: BUILD }));
   kit.add(10, arenaRun({ cls: 'PRIEST' }, { build: BUILD }), arenaRun({ cls: 'PRIEST' }, { build: BUILD }));
-  kit.add(11, arenaRun({ cls: 'ROGUE', wins: 12, losses: 1 }, { build: BUILD }), arenaRun({ cls: 'ROGUE' }, { build: BUILD }), arenaRun({ cls: 'ROGUE', wins: 0 }, { build: BUILD }));
+  kit.add(11, arenaRun({ cls: 'ROGUE', wins: 5, losses: 1 }, { build: BUILD }), arenaRun({ cls: 'ROGUE' }, { build: BUILD }), arenaRun({ cls: 'ROGUE', wins: 0 }, { build: BUILD }));
   kit.refresh();
   // By hand: the kind is 25 runs of 11 installations; MAGE 10 of 5, PRIEST 12 of 5, ROGUE 3 of 1 (not listed). With
   // MAGE and PRIEST listed, the kind minus both would be ROGUE's 3 runs of one installation, under 10 runs: the

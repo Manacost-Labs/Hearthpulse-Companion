@@ -66,26 +66,26 @@
               "rankable": false
             },
             "seven": {
-              "num": 10,
+              "num": 0,
               "den": 10,
-              "value": 1,
-              "low": 0.722,
-              "high": 1,
+              "value": 0,
+              "low": 0,
+              "high": 0.278,
               "rankable": false
             },
             "winrate": {
-              "num": 70,
-              "den": 100,
-              "value": 0.7,
-              "low": 0.604,
-              "high": 0.781,
+              "num": 40,
+              "den": 60,
+              "value": 0.667,
+              "low": 0.541,
+              "high": 0.773,
               "rankable": false
             },
             "wins": {
               "n": 10,
-              "mean": 7,
-              "low": 7,
-              "high": 7,
+              "mean": 4,
+              "low": 4,
+              "high": 4,
               "rankable": true
             },
             "quality": "ok"
@@ -112,10 +112,10 @@
             },
             "winrate": {
               "num": 30,
-              "den": 60,
-              "value": 0.5,
-              "low": 0.377,
-              "high": 0.623,
+              "den": 50,
+              "value": 0.6,
+              "low": 0.462,
+              "high": 0.724,
               "rankable": false
             },
             "wins": {
@@ -140,26 +140,26 @@
               "rankable": false
             },
             "seven": {
-              "num": 6,
+              "num": 0,
               "den": 12,
-              "value": 0.5,
-              "low": 0.254,
-              "high": 0.746,
+              "value": 0,
+              "low": 0,
+              "high": 0.243,
               "rankable": false
             },
             "winrate": {
-              "num": 75,
-              "den": 108,
-              "value": 0.694,
-              "low": 0.602,
-              "high": 0.773,
+              "num": 36,
+              "den": 58,
+              "value": 0.621,
+              "low": 0.492,
+              "high": 0.734,
               "rankable": false
             },
             "wins": {
               "n": 12,
-              "mean": 6.25,
-              "low": 4.145,
-              "high": 8.355,
+              "mean": 3,
+              "low": 2.097,
+              "high": 3.903,
               "rankable": false
             },
             "quality": "ok"
@@ -177,7 +177,7 @@
               "rankable": false
             },
             "seven": {
-              "num": 2,
+              "num": 0,
               "den": 6,
               "value": null,
               "low": null,
@@ -185,11 +185,11 @@
               "rankable": false
             },
             "winrate": {
-              "num": 36,
-              "den": 51,
-              "value": 0.706,
-              "low": 0.57,
-              "high": 0.813,
+              "num": 15,
+              "den": 25,
+              "value": 0.6,
+              "low": 0.407,
+              "high": 0.766,
               "rankable": false
             },
             "wins": {
@@ -276,10 +276,10 @@
             },
             "winrate": {
               "num": 65,
-              "den": 109,
-              "value": 0.596,
-              "low": 0.502,
-              "high": 0.684,
+              "den": 91,
+              "value": 0.714,
+              "low": 0.614,
+              "high": 0.797,
               "rankable": false
             },
             "wins": {

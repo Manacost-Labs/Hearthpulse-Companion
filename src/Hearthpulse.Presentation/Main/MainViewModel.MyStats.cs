@@ -254,14 +254,14 @@ public sealed record ArenaRunRow(string ClassName, string HeroCardId, string Rec
 
     public bool Editing => Edit is not null;
 
-    /// <summary>A run that reached the most wins (12): its record is drawn in gold with the trophy.</summary>
-    public bool Perfect => Wins >= ArenaStats.MaxWins;
+    /// <summary>A run that reached the win limit: its record is drawn in gold with the trophy.</summary>
+    public bool Perfect { get; init; }
 
     /// <summary>
-    /// The record's colour key for the KeyBrush converter (display only), by its wins: 7 or more "LEGENDARY" (gold),
+    /// The record's colour key for the KeyBrush converter (display only), by its wins: a perfect run or 7 or more "LEGENDARY" (gold),
     /// 3 to 6 "Even" (plain text), 2 or fewer muted.
     /// </summary>
-    public string ResultKey => Wins switch { >= 7 => "LEGENDARY", >= 3 => "Even", _ => "Few" };
+    public string ResultKey => Perfect || Wins >= 7 ? "LEGENDARY" : Wins >= 3 ? "Even" : "Few";
 }
 
 public sealed partial class MainViewModel

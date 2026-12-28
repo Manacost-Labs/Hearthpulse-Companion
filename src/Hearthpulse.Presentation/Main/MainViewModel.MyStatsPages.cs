@@ -248,6 +248,7 @@ public sealed partial class MainViewModel
                     deckTier)
                 {
                     Key = r.Key,
+                    Perfect = r.Wins >= ArenaStats.Limits(r.Games[0]).Wins,
                     Table = ArenaTableOf(r, cards),
                     Rewards = rewards.GetValueOrDefault(r.Key),
                     RewardParts = RewardParts(rewards.GetValueOrDefault(r.Key)),

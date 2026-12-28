@@ -203,11 +203,13 @@ game ends, its `arena_match` and the run's new `arena_run` go together.
 | `winsBefore`, `lossesBefore` | earlier games of the run | |
 | `underground` | `game_type` contains `UNDERGROUND` | |
 | `playerClass`, `opponentClass`, `wentFirst`, `deckCode` | as in Constructed | |
-| `arena_run.wins`, `losses`, `complete` | the run's games | `complete` = 12 wins or the loss limit |
+| `arena_run.wins`, `losses`, `complete` | the run's games | `complete` = the win or loss limit |
 | `arena_run.finalDeckCardIds` | `deck_code` of the run's last game that has one | the deck's cards as card ids (`CardDb` by dbf id, `ProfileUploader.CardIdOfDbf`), copies repeated, ordered by dbf id; the last game's code because Underground Arena changes the deck during the run. Left out when no code decodes, card data does not know a card, or the deck has more than 40 cards |
 
-The site accepts at most 3 losses; Underground Arena runs with more (the app assumes 5, unverified) are capped at 3 in
-`losses` and `lossesBefore`.
+[Patch 32.4](https://hearthstone.blizzard.com/en-us/news/24208800) closed all runs on June 2, 2025.
+From that date regular Arena ends at 5 wins or 2 losses. Underground and older runs end at 12 wins or
+3 losses. With no deck ID, the next match after a limit starts a new run even for the same class. The
+event ID format and the settled list are unchanged.
 
 Not sent: `arena_match.playerMulligan` (the history keeps card facts for deck games only, `GameRecords`: an Arena
 game has no saved mulligan), the draft picks (see "Server needs"). A run score sent before 2026-12 has no deck; the

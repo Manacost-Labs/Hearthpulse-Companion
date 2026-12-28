@@ -65,7 +65,7 @@ server rebuilds every record from known fields only, so anything else is dropped
 
 ## Arena run summary
 
-The game that ends an Arena run (12 wins or the loss limit: 3 losses in Arena, 5 in Underground) queues one more
+The game that ends an Arena run (5 wins or 2 losses in Arena, 12 wins or 3 losses in Underground) queues one more
 record right after its own: the run's summary, `mode: "arena_run"` (contract K1 of TASK-2026-11-26-pro-collection,
 `GameStats/ArenaRunRecord.cs`, one call in `GameStatsUploader.Enqueue`). The pool counts Arena classes by finished runs
 from it (metric `arena.class.runs`, view `arena-classes`, [analytics-metrics.md](analytics-metrics.md)).
@@ -76,7 +76,7 @@ from it (metric `arena.class.runs`, view `arena-classes`, [analytics-metrics.md]
 | `day` | the day of the run's last game (days since 1970, UTC) | history row |
 | `mode` | `arena_run` | |
 | `build` | the build of the run's last game: it places the run in a balance patch; left out when the log gave none | history row |
-| `run` | `{kind, cls, wins, losses}`: `arena` or `underground`, your class, 0–12 wins, 0 to the loss limit | the run's games |
+| `run` | `{kind, cls, wins, losses}`: `arena` or `underground`, your class, wins and losses within the limits above | the run's games |
 | `app` | app version | |
 
 Nothing else: no `res`, format, deck or game of the run. The run's final deck is not sent (LEGAL L-m3 of the task): no
@@ -92,7 +92,7 @@ A run is sent only:
 - when it began after sending was last off; a run begun at that very moment began while it was off. Otherwise some of
   its games were deleted from the pool (turning sending off deletes what this PC sent) or never sent, and the summary
   would send their score (m1 of the task's E1 review, choice (a));
-- with a score the pool takes: a class, 0–12 wins and 0 to the loss limit, over at exactly one of the two.
+- with a score the pool takes: a class, wins and losses within the limits for that Arena, over at exactly one of the two.
 
 The moment sending was last off is the write time of `game-stats/withdrawn` (`GameStatsQueues.WithdrawnAt`, also
 across restarts). It is set when sending is turned off, at every pass of the sender while it stays off, when an Arena

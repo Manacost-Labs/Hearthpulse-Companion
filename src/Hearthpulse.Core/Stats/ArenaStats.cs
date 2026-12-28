@@ -4,7 +4,7 @@ using Hearthpulse.Core.Data;
 namespace Hearthpulse.Core.Stats;
 
 /// <summary>One Arena run: its games, oldest first.</summary>
-/// <param name="Finished">True once the run reached its loss limit or 12 wins; the latest run may still be going.</param>
+/// <param name="Finished">True once the run reached its loss or win limit; the latest run may still be going.</param>
 public sealed record ArenaRun(string PlayerClass, long? DeckId, DateTime Started, DateTime Ended, int Wins, int Losses, bool Finished, IReadOnlyList<GameRecord> Games)
 {
     /// <summary>
@@ -19,7 +19,7 @@ public sealed record ArenaRun(string PlayerClass, long? DeckId, DateTime Started
     public ArenaKind Kind => Games.Count > 0 ? ArenaStats.KindOf(Games[0]) : ArenaKind.Arena;
 }
 
-/// <summary>The two Arenas of Hearthstone: the regular one and Underground Arena (2025, five losses).</summary>
+/// <summary>The two Arenas of Hearthstone: the regular one and Underground Arena.</summary>
 public enum ArenaKind
 {
     Arena,
@@ -36,13 +36,12 @@ public sealed record ArenaClassStats(string PlayerClass, int Runs, double? Avera
 /// <summary>Pure aggregates over saved Arena games for the My Stats page.</summary>
 public static class ArenaStats
 {
-    public const int MaxWins = 12;
+    // Patch 32.4 ended all existing runs. Use the saved game's calendar date, including imported history.
+    // https://hearthstone.blizzard.com/en-us/news/24208800
+    private static readonly DateTime ArenaUpdate = new(2025, 6, 2);
 
-    /// <summary>
-    /// Losses that end a run: 3 in Arena, 5 in Underground Arena. The log tells the two apart only by the game type
-    /// (<see cref="KindOf"/>; unverified on real logs, none had an Underground game yet).
-    /// </summary>
-    public static int MaxLosses(GameRecord game) => KindOf(game) == ArenaKind.Underground ? 5 : 3;
+    public static (int Wins, int Losses) Limits(GameRecord game) =>
+        KindOf(game) == ArenaKind.Arena && game.StartedAt >= ArenaUpdate ? (5, 2) : (12, 3);
 
     /// <summary>
     /// The Arena a game belongs to, from its saved game type: Underground when the type names it
@@ -109,7 +108,8 @@ public static class ArenaStats
     private static bool SameRun(List<GameRecord> run, GameRecord game)
     {
         var last = run[^1];
-        if (KindOf(last) != KindOf(game))
+        var limits = Limits(last);
+        if (KindOf(last) != KindOf(game) || limits != Limits(game))
         {
             return false;
         }
@@ -122,7 +122,7 @@ public static class ArenaStats
 
         var wins = run.Count(g => g.Result == "Win");
         var losses = run.Count(g => g.Result == "Loss");
-        return last.PlayerClass == game.PlayerClass && wins < MaxWins && losses < MaxLosses(last);
+        return last.PlayerClass == game.PlayerClass && wins < limits.Wins && losses < limits.Losses;
     }
 
     /// <summary>The run's deck id: the first one any of its games saved.</summary>
@@ -132,6 +132,7 @@ public static class ArenaStats
     {
         var wins = games.Count(g => g.Result == "Win");
         var losses = games.Count(g => g.Result == "Loss");
+        var limits = Limits(games[0]);
         return new ArenaRun(
             games[0].PlayerClass,
             RunDeck(games),
@@ -139,7 +140,7 @@ public static class ArenaStats
             games[^1].EndedAt,
             wins,
             losses,
-            wins >= MaxWins || losses >= MaxLosses(games[^1]),
+            wins >= limits.Wins || losses >= limits.Losses,
             games);
     }
 }

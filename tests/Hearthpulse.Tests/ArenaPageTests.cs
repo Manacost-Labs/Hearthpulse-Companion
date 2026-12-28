@@ -27,7 +27,10 @@ public sealed class ArenaPageTests
 
         var game = vm.ArenaBoard.Game;
         Assert.NotNull(game);
-        Assert.Equal((ArenaRunsScene.FinishedKey, "7–3", vm.ArenaRuns.Single(r => r.Key == ArenaRunsScene.FinishedKey).ClassName), (game.Key, game.Place, game.Name));
+        var winner = vm.ArenaRuns.Single(r => r.Key == ArenaRunsScene.FinishedKey);
+        Assert.True(winner.Perfect);
+        Assert.Equal("LEGENDARY", winner.ResultKey);
+        Assert.Equal((ArenaRunsScene.FinishedKey, "5–1", winner.ClassName), (game.Key, game.Place, game.Name));
         // A run is not a game: there is no page to open and nothing to watch.
         Assert.False(vm.ArenaBoard.OpenShown);
         Assert.False(vm.ArenaBoard.WatchShown);

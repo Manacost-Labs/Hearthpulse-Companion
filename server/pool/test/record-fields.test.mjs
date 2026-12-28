@@ -14,7 +14,7 @@ const id = () => (0x5eed0000 + ++sequence).toString(16).padStart(32, '0');
 
 const ranked = (o = {}) => ({ id: id(), mode: 'ranked', fmt: 'standard', rank: 'diamond', cls: 'MAGE', res: 'W', ...o });
 const bg = (b = {}, o = {}) => ({ id: id(), mode: 'bg', res: 'W', bg: { placement: 3, mmr: 6500, ...b }, ...o });
-const run = (r = {}, o = {}) => ({ id: id(), mode: 'arena_run', run: { kind: 'arena', cls: 'PRIEST', wins: 7, losses: 3, ...r }, ...o });
+const run = (r = {}, o = {}) => ({ id: id(), mode: 'arena_run', run: { kind: 'arena', cls: 'PRIEST', wins: 4, losses: 2, ...r }, ...o });
 
 function pool() {
   const store = openDatabase(':memory:');
@@ -65,9 +65,9 @@ test('AC3: a finished Arena run is stored as K1 says, without a result or a form
   const deck = 'AAECAa0GBpYFAA==';
   const games = [
     run({ deck }, { build: 231577, app: '0.31.0', res: 'W', fmt: 'standard', turns: 9, name: 'Player#1234' }),
-    run({ kind: 'arena', wins: 12, losses: 2 }),
-    run({ kind: 'underground', wins: 3, losses: 5 }),
-    run({ kind: 'underground', wins: 12, losses: 4, deck: 'not a deck!' }),
+    run({ kind: 'arena', wins: 5, losses: 1 }),
+    run({ kind: 'underground', wins: 3, losses: 3 }),
+    run({ kind: 'underground', wins: 12, losses: 2, deck: 'not a deck!' }),
   ];
   const answer = await p.post('/v1/events', { v: 1, iid: IID, games });
   assert.deepEqual(await answer.json(), { ok: true, stored: 4 });
@@ -75,16 +75,26 @@ test('AC3: a finished Arena run is stored as K1 says, without a result or a form
   // A deck code is not kept, valid or not (LEGAL L-m3, E1: no metric reads one).
   assert.deepEqual(first, {
     mode: 'arena_run', fmt: null,
-    body: { id: games[0].id, day: TODAY, mode: 'arena_run', app: '0.31.0', build: 231577, run: { kind: 'arena', cls: 'PRIEST', wins: 7, losses: 3 } },
+    body: { id: games[0].id, day: TODAY, mode: 'arena_run', app: '0.31.0', build: 231577, run: { kind: 'arena', cls: 'PRIEST', wins: 4, losses: 2 } },
   });
-  assert.deepEqual(p.stored(games[3].id).body.run, { kind: 'underground', cls: 'PRIEST', wins: 12, losses: 4 }, 'a bad deck code is dropped');
+  assert.deepEqual(p.stored(games[3].id).body.run, { kind: 'underground', cls: 'PRIEST', wins: 12, losses: 2 }, 'a bad deck code is dropped');
+});
+
+test('patch 32.4 changed regular Arena on June 2, 2025', () => {
+  const update = Date.UTC(2025, 5, 2) / 86400000;
+  for (const [wins, losses] of [[12, 1], [5, 3]]) {
+    assert.ok(validateEvent(run({ wins, losses }, { day: update - 1 }), update));
+    assert.equal(validateEvent(run({ wins, losses }, { day: update }), update), null);
+  }
+  assert.equal(validateEvent(run({ wins: 4, losses: 2 }, { day: update - 1 }), update), null);
+  assert.ok(validateEvent(run({ wins: 4, losses: 2 }, { day: update }), update));
 });
 
 test('AC3: a run that is not over, past its loss limit or without its summary is refused; a batch of only those is a 400', async () => {
   const p = pool();
   const refused = [
     run({ wins: 5, losses: 2 }), run({ losses: 4 }), run({ wins: 13, losses: 1 }), run({ kind: 'underground', wins: 4, losses: 6 }),
-    run({ kind: 'underground', wins: 2, losses: 3 }), run({ wins: 12, losses: 3 }), run({ kind: 'draft' }), run({ cls: 'priest' }),
+    run({ kind: 'underground', wins: 2, losses: 2 }), run({ kind: 'underground', wins: 2, losses: 4 }), run({ wins: 6, losses: 1 }), run({ wins: 4, losses: 3 }), run({ wins: 12, losses: 3 }), run({ kind: 'draft' }), run({ cls: 'priest' }),
     run({ wins: '7' }), { ...run(), run: undefined }, { ...run(), run: [7, 3] },
   ];
   for (const g of refused) assert.equal(validateEvent(g, TODAY), null, JSON.stringify(g));

@@ -27,14 +27,14 @@ const ARCHETYPE = /^[\p{L}\p{N}' .&-]{2,48}$/u;
 const MODES = new Set(["ranked", "casual", "arena", "brawl", "bg", "duos", "arena_run"]);
 // The game's build (GameState.BuildNumber): it places a record in a balance patch (server/pool/data).
 const MAX_BUILD = 99_999_999;
-// The loss limit of each kind of Arena: a run is over at 12 wins or at its loss limit, and only then sent.
-const RUN_LOSSES = new Map([["arena", 3], ["underground", 5]]);
 const FORMATS = new Set(["standard", "wild", "classic", "twist"]);
 const RANKS = new Set(["bronze", "silver", "gold", "platinum", "diamond", "legend"]);
 const RESULTS = new Set(["W", "L", "T"]);
 const KINDS = new Set(["discover", "adapt", "chooseone", "dredge", "excavate", "trinket", "quest", "reward", "hero", "choice"]);
 
 const DAY = 86_400_000;
+// Patch 32.4 ended all old runs on 2 June 2025. The record's day is the last game's UTC day.
+const ARENA_UPDATE_DAY = Date.UTC(2025, 5, 2) / DAY;
 const HOUR = 3_600_000;
 /**
  * The hour (UTC) of the daily publication of the summary and the pair table here and of the record views
@@ -199,16 +199,19 @@ function common(g, out) {
 
 /**
  * A finished Arena run (contract K1): {id, day, mode: "arena_run", app?, build?, run: {kind, cls, wins, losses}}, no
- * result of its own. A run that is not over (fewer than 12 wins and fewer losses than its limit), or that claims both
+ * result of its own. A run that is not over (below both limits), or that claims both
  * ends at once, is not a run summary: null. Stored with no format. A deck is not kept: no metric reads one (LEGAL L-m3
  * of TASK-2026-11-26-pro-collection), so a run.deck an app sends is dropped like any unknown field.
  */
 function arenaRun(g, day) {
   const r = g.run;
   if (!r || typeof r !== "object" || Array.isArray(r)) return null;
-  const limit = RUN_LOSSES.get(r.kind);
-  if (!limit || typeof r.cls !== "string" || !CLASS.test(r.cls) || !int(r.wins, 0, 12) || !int(r.losses, 0, limit)) return null;
-  if ((r.wins === 12) === (r.losses === limit)) return null;
+  if (r.kind !== "arena" && r.kind !== "underground") return null;
+  const regular = r.kind === "arena" && day >= ARENA_UPDATE_DAY;
+  const maxWins = regular ? 5 : 12;
+  const maxLosses = regular ? 2 : 3;
+  if (typeof r.cls !== "string" || !CLASS.test(r.cls) || !int(r.wins, 0, maxWins) || !int(r.losses, 0, maxLosses)) return null;
+  if ((r.wins === maxWins) === (r.losses === maxLosses)) return null;
   const out = { id: g.id, day, mode: "arena_run" };
   common(g, out);
   out.run = { kind: r.kind, cls: r.cls, wins: r.wins, losses: r.losses };

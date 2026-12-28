@@ -16,9 +16,9 @@ namespace Hearthpulse.Tests;
 /// <summary>
 /// AC17 of TASK-2026-11-26-pro-collection (package E1), the app's side: the game that ends an Arena run queues one
 /// <c>arena_run</c> record of contract K1 after its own record, and only then. The history holds six runs, in this
-/// order: MAGE, finished at 3 losses, with its deck id; PRIEST, finished at 12 wins by a game played after a reconnect
+/// order: MAGE, finished at 2 losses, with its deck id; PRIEST, finished at 12 wins by a game played after a reconnect
 /// that has no deck id; ROGUE, not finished; HUNTER, begun in HDT and finished here; WARLOCK in Underground, finished at
-/// 5 losses; PALADIN, finished, with no deck id at all. A run begun before sharing was last off sends no summary (m1 of
+/// 3 losses; PALADIN, finished, with no deck id at all. A run begun before sharing was last off sends no summary (m1 of
 /// the E1 review); the queues run on the test's clock. Turning sharing on is such a moment too (n5): the tests of the
 /// other moments turn it back on through the settings alone, without the switch (<see cref="GameStatsUploader.Resume"/>).
 /// The uploader builds a game's record on the caller.
@@ -45,12 +45,12 @@ public sealed class GameStatsArenaRunTests : IDisposable
         _queues = Queues();
         _uploader = Uploader(_queues);
 
-        Run("MAGE", 101, "W W L W L L", lastBuild: 255800);
-        Run("PRIEST", 202, "L W W W W W W L W W W W W W", withoutDeckId: [13]);
+        Run("MAGE", 101, "W W L W W L", lastBuild: 255800);
+        Run("PRIEST", 202, "L W W W W W W L W W W W W W", type: "GT_UNDERGROUND_ARENA", withoutDeckId: [13]);
         Run("ROGUE", 303, "W L");
-        Run("HUNTER", 404, "W L L L", fromHdt: [0, 1]);
-        Run("WARLOCK", 505, "L W L L W L L", type: "GT_UNDERGROUND_ARENA");
-        Run("PALADIN", null, "L L L");
+        Run("HUNTER", 404, "W L L", fromHdt: [0, 1]);
+        Run("WARLOCK", 505, "L W L W L", type: "GT_UNDERGROUND_ARENA");
+        Run("PALADIN", null, "L L");
         foreach (var game in _games)
         {
             Assert.True(_history.Add(game));
@@ -92,7 +92,7 @@ public sealed class GameStatsArenaRunTests : IDisposable
         End(priest[^1]);
 
         var run = Assert.Single(Runs());
-        Assert.Equal("""{"kind":"arena","cls":"PRIEST","wins":12,"losses":2}""", run["run"]!.ToJsonString());
+        Assert.Equal("""{"kind":"underground","cls":"PRIEST","wins":12,"losses":2}""", run["run"]!.ToJsonString());
         Assert.Equal(GameStatsClient.RecordId(ArenaRunRecord.Key(Single("PRIEST")), _settings), (string?)run["id"]);
         Assert.Equal(255790, (int?)run["build"]);
     }
@@ -123,12 +123,12 @@ public sealed class GameStatsArenaRunTests : IDisposable
     }
 
     [Fact]
-    public void An_Underground_run_is_sent_with_its_kind_and_its_five_losses()
+    public void An_Underground_run_is_sent_with_its_kind_and_its_three_losses()
     {
         End(Games("WARLOCK")[^1]);
 
         var run = Assert.Single(Runs());
-        Assert.Equal("""{"kind":"underground","cls":"WARLOCK","wins":2,"losses":5}""", run["run"]!.ToJsonString());
+        Assert.Equal("""{"kind":"underground","cls":"WARLOCK","wins":2,"losses":3}""", run["run"]!.ToJsonString());
     }
 
     [Fact]
@@ -268,8 +268,8 @@ public sealed class GameStatsArenaRunTests : IDisposable
         // the start, a zone more than 30 minutes east of UTC (CET, UTC+3) would send SHAMAN, one as far west would hold
         // DRUID back; in UTC itself the two comparisons are the same.
         var moment = new DateTime(2026, 11, 25, 12, 0, 0, DateTimeKind.Utc);
-        var shaman = new[] { -30, 5, 15 }.Select(minutes => Local(moment.AddMinutes(minutes), "SHAMAN", 707)).ToList();
-        var druid = new[] { 30, 40, 50 }.Select(minutes => Local(moment.AddMinutes(minutes), "DRUID", 808)).ToList();
+        var shaman = new[] { -30, 15 }.Select(minutes => Local(moment.AddMinutes(minutes), "SHAMAN", 707)).ToList();
+        var druid = new[] { 30, 50 }.Select(minutes => Local(moment.AddMinutes(minutes), "DRUID", 808)).ToList();
         foreach (var game in shaman.Concat(druid))
         {
             Assert.True(_history.Add(game));
@@ -284,7 +284,7 @@ public sealed class GameStatsArenaRunTests : IDisposable
         End(druid[^1]);
 
         var run = Assert.Single(Runs());
-        Assert.Equal("""{"kind":"arena","cls":"DRUID","wins":0,"losses":3}""", run["run"]!.ToJsonString());
+        Assert.Equal("""{"kind":"arena","cls":"DRUID","wins":0,"losses":2}""", run["run"]!.ToJsonString());
         Assert.Equal(GameStatsClient.RecordId("arena_run|arena-20261125T123000Z", _settings), (string?)run["id"]);
     }
 
@@ -360,7 +360,6 @@ public sealed class GameStatsArenaRunTests : IDisposable
         GameRecord[] druid =
         [
             ArenaGame(day.AddMinutes(-20), "DRUID", "Loss", 606),
-            ArenaGame(day.AddHours(12), "DRUID", "Loss", 606),
             ArenaGame(day.AddDays(1).AddMinutes(-5), "DRUID", "Loss", 606),
         ];
         foreach (var game in druid)
@@ -371,7 +370,7 @@ public sealed class GameStatsArenaRunTests : IDisposable
         End(druid[^1]);
 
         var run = Assert.Single(Runs());
-        Assert.Equal("""{"kind":"arena","cls":"DRUID","wins":0,"losses":3}""", run["run"]!.ToJsonString());
+        Assert.Equal("""{"kind":"arena","cls":"DRUID","wins":0,"losses":2}""", run["run"]!.ToJsonString());
         Assert.Equal((int)(day - DateTime.UnixEpoch).TotalDays, (int?)run["day"]);
     }
 
@@ -417,13 +416,13 @@ public sealed class GameStatsArenaRunTests : IDisposable
         GameRecord[] four = [Game(0, "Loss"), Game(1, "Loss"), Game(2, "Loss"), Game(3, "Loss")];
         Assert.Null(ArenaRunRecord.Build("g3", four, id, App, withdrawnAt: null));
         // A class the pool does not take.
-        GameRecord[] neutral = [Game(0, "Loss", cls: "NEUTRAL_X"), Game(1, "Loss", cls: "NEUTRAL_X"), Game(2, "Loss", cls: "NEUTRAL_X")];
-        Assert.Null(ArenaRunRecord.Build("g2", neutral, id, App, withdrawnAt: null));
+        GameRecord[] neutral = [Game(0, "Loss", cls: "NEUTRAL_X"), Game(1, "Loss", cls: "NEUTRAL_X")];
+        Assert.Null(ArenaRunRecord.Build("g1", neutral, id, App, withdrawnAt: null));
         // A key that is no game of these runs.
-        Assert.Null(ArenaRunRecord.Build("g9", four[..3], id, App, withdrawnAt: null));
-        // And the same run up to its third loss is built: no build in its games, so none in the record.
-        var built = ArenaRunRecord.Build("g2", four[..3], id, null, withdrawnAt: null)!;
-        Assert.Equal("""{"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","day":20777,"mode":"arena_run","run":{"kind":"arena","cls":"MAGE","wins":0,"losses":3}}""",
+        Assert.Null(ArenaRunRecord.Build("g9", four[..2], id, App, withdrawnAt: null));
+        // And the same run up to its second loss is built: no build in its games, so none in the record.
+        var built = ArenaRunRecord.Build("g1", four[..2], id, null, withdrawnAt: null)!;
+        Assert.Equal("""{"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","day":20777,"mode":"arena_run","run":{"kind":"arena","cls":"MAGE","wins":0,"losses":2}}""",
             built.ToJsonString());
     }
 
@@ -447,7 +446,7 @@ public sealed class GameStatsArenaRunTests : IDisposable
         ["mode"] = "arena_run",
         ["app"] = App,
         ["build"] = 255800,
-        ["run"] = new JsonObject { ["kind"] = "arena", ["cls"] = "MAGE", ["wins"] = 3, ["losses"] = 3 },
+        ["run"] = new JsonObject { ["kind"] = "arena", ["cls"] = "MAGE", ["wins"] = 4, ["losses"] = 2 },
     };
 
     private IReadOnlyList<JsonObject> Runs() =>

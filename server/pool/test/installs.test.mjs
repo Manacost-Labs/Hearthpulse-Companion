@@ -33,7 +33,7 @@ function pool(t, today = T) {
     for (let n = first; n < first + count; n++) {
       const id = (++serial).toString(16).padStart(32, '0');
       const game = { id, day: today - age, app, mode, res: 'W', deck: 'AAECAf0EHiddenDeck' };
-      if (mode === 'arena_run') game.run = { kind: 'arena', cls: 'MAGE', wins: 3, losses: 3 };
+      if (mode === 'arena_run') game.run = { kind: 'arena', cls: 'MAGE', wins: 3, losses: 2 };
       const row = validateEvent(game, today);
       assert.ok(row);
       insert.run(id, iid(n), row.day, row.mode, row.body);

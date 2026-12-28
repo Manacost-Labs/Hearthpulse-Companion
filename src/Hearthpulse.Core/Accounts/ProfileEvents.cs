@@ -337,6 +337,7 @@ public static partial class ProfileEvents
         }
 
         var earlier = before.ToList();
+        var limits = ArenaStats.Limits(game);
         var payload = new JsonObject { ["result"] = result };
         AddCommon(payload, game);
 
@@ -344,9 +345,8 @@ public static partial class ProfileEvents
         payload["playerClass"] = game.PlayerClass;
         payload["opponentClass"] = game.OpponentClass;
         payload["gameNumber"] = index + 1;
-        payload["winsBefore"] = Math.Min(earlier.Count(g => g.Result == "Win"), ArenaStats.MaxWins);
-        // The site counts at most 3 losses; Underground Arena's further ones are capped (docs/profile-upload.md).
-        payload["lossesBefore"] = Math.Min(earlier.Count(g => g.Result == "Loss"), 3);
+        payload["winsBefore"] = Math.Min(earlier.Count(g => g.Result == "Win"), limits.Wins);
+        payload["lossesBefore"] = Math.Min(earlier.Count(g => g.Result == "Loss"), limits.Losses);
         payload["underground"] = underground;
         payload["wentFirst"] = game.WentFirst;
         if (DeckCode(game.DeckCode) is { } code)
@@ -364,12 +364,13 @@ public static partial class ProfileEvents
             return null;
         }
 
+        var limits = ArenaStats.Limits(run.Games[0]);
         var payload = new JsonObject
         {
             ["runId"] = runId,
             ["playerClass"] = run.PlayerClass,
-            ["wins"] = Math.Min(run.Wins, ArenaStats.MaxWins),
-            ["losses"] = Math.Min(run.Losses, 3),
+            ["wins"] = Math.Min(run.Wins, limits.Wins),
+            ["losses"] = Math.Min(run.Losses, limits.Losses),
             ["complete"] = run.Finished,
             ["underground"] = underground,
         };

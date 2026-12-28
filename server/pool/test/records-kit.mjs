@@ -31,7 +31,7 @@ export const ranked = (o = {}) => ({ id: rid(), day: TODAY, mode: 'ranked', fmt:
 /** A Battlegrounds solo record: `bg` fields over {placement: 4}, then the record's own `o`. */
 export const battlegrounds = (bg = {}, o = {}) => ({ id: rid(), day: TODAY, mode: 'bg', res: 'W', bg: { placement: 4, ...bg }, ...o });
 /** A finished Arena run (7 wins, 3 losses): `run` fields over the defaults, then the record's own `o`. */
-export const arenaRun = (run = {}, o = {}) => ({ id: rid(), day: TODAY, mode: 'arena_run', run: { kind: 'arena', cls: 'MAGE', wins: 7, losses: 3, ...run }, ...o });
+export const arenaRun = (run = {}, o = {}) => ({ id: rid(), day: TODAY, mode: 'arena_run', run: { kind: 'arena', cls: 'MAGE', wins: 4, losses: 2, ...run }, ...o });
 
 /**
  * A pool with records, the pass and the route. Options: views, derivers (plain module objects), patches (the file's

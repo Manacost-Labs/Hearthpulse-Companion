@@ -43,7 +43,7 @@ Backlog A2 (data and card scores), A1 (draft helper on the overlay), W2 (communi
 - A game's Arena is its logged game type: `GT_UNDERGROUND_ARENA` is Underground Arena (seen in a real game,
   2026-10-28), anything else with ARENA the regular Arena (`ArenaStats.KindOf`). History's `game_type` column already
   keeps it, so no new column: rows saved before the split keep what the log said. A run never mixes the two; Underground
-  ends at 5 losses, regular at 3.
+  ends at 12 wins or 3 losses, regular at 5 wins or 2 losses. Before June 2, 2025, regular used 12 and 3.
 - The Arena page has the tabs "Arena" / "Underground Arena": stats, runs, the deck score and the class win rates per
   Arena. Card scores of the other Arena's slice score no deck (the block says whose scores there are). The community class
   win rates (`v1/arena/classes`) have no Underground split: the Underground tab says "no data", and an Underground draft

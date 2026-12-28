@@ -66,24 +66,24 @@ public sealed class OwnArenaTests : IDisposable
         Assert.Equal(new OwnPeriod("arena", Patch, 255790, 255790, "patch", 20773, 20783), arena.Period);
         var d = arena.Data!;
         Assert.Equal<(int?, int?, int?, string)>((50, 29, 2, "ok"), (d.Runs, d.Installs, d.Suppressed, d.Quality));
-        // Mean wins: PRIEST 7 and WARRIOR 3 are precise enough to be ordered; MAGE and HUNTER follow by runs.
+        // Mean wins: PRIEST 4 and WARRIOR 3 are precise enough to be ordered; MAGE and HUNTER follow by runs.
         Assert.Equal(["PRIEST", "WARRIOR", "MAGE", "HUNTER"], d.Rows.Select(r => r.Cls));
         var mage = d.Rows.Single(r => r.Cls == "MAGE");
         Assert.Equal((12, 6), (mage.Runs, mage.Installs));
-        Assert.Equal(new OwnMean(12, 6.25, 4.145, 8.355, false), mage.Wins);
-        Assert.Equal<(int, int, double?)>((6, 12, 0.5), (mage.Seven!.Num, mage.Seven.Den, mage.Seven.Value));
-        Assert.Equal<(int, int, double?)>((75, 108, 0.694), (mage.Winrate!.Num, mage.Winrate.Den, mage.Winrate.Value));
+        Assert.Equal(new OwnMean(12, 3, 2.097, 3.903, false), mage.Wins);
+        Assert.Equal<(int, int, double?)>((0, 12, 0), (mage.Seven!.Num, mage.Seven.Den, mage.Seven.Value));
+        Assert.Equal<(int, int, double?)>((36, 58, 0.621), (mage.Winrate!.Num, mage.Winrate.Den, mage.Winrate.Value));
         Assert.Equal<(int, int, double?)>((12, 50, 0.24), (mage.Share!.Num, mage.Share.Den, mage.Share.Value));
-        Assert.Equal(new OwnMean(10, 7, 7, 7, true), d.Rows.Single(r => r.Cls == "PRIEST").Wins);
+        Assert.Equal(new OwnMean(10, 4, 4, 4, true), d.Rows.Single(r => r.Cls == "PRIEST").Wins);
         // HUNTER, six runs: the share of runs with 7+ wins and the mean wins have no value under 10 runs.
         var hunter = d.Rows.Single(r => r.Cls == "HUNTER");
-        Assert.Equal(new OwnRate(2, 6, null, null, null, false), hunter.Seven);
+        Assert.Equal(new OwnRate(0, 6, null, null, null, false), hunter.Seven);
         Assert.Equal(new OwnMean(6, null, null, null, false), hunter.Wins);
         Assert.Equal("small_sample", hunter.Quality);
 
         var underground = await OwnArena.LoadClassesAsync(Client(new FakePool(answers.GetProperty("underground").GetRawText())), ArenaKind.Underground);
         var demonHunter = Assert.Single(underground.Data!.Rows);
-        Assert.Equal(("DEMONHUNTER", 10, 65, 109), (demonHunter.Cls, demonHunter.Runs, demonHunter.Winrate!.Num, demonHunter.Winrate.Den));
+        Assert.Equal(("DEMONHUNTER", 10, 65, 91), (demonHunter.Cls, demonHunter.Runs, demonHunter.Winrate!.Num, demonHunter.Winrate.Den));
         Assert.Equal(new OwnMean(10, 6.5, 3.834, 9.166, false), demonHunter.Wins);
 
         // A kind of fewer than five installations: published, with nothing in it.

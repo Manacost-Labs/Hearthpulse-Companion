@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Hearthpulse.Core.Battlegrounds;
 using Hearthpulse.Core.Data;
@@ -161,16 +162,40 @@ public static class BattlegroundsStats
         }
     }
 
-    /// <summary>
-    /// The game that ended on the strongest board: the most attack and health together, the later game of two equal ones.
-    /// Null when none of them kept its board.
-    /// </summary>
-    public static GameRecord? StrongestBoard(IEnumerable<(GameRecord Game, IReadOnlyList<BgBoardMinion> Board)> games) =>
-        games.Where(g => g.Board.Count > 0)
-            .OrderByDescending(g => g.Board.Sum(m => (long)m.Attack + m.Health))
-            .ThenByDescending(g => g.Game.StartedAt)
-            .Select(g => g.Game)
-            .FirstOrDefault();
+    // A mode or period switch reuses immutable history rows. Cache only two numbers for the lifetime of a row.
+    private sealed record BoardSummary(int Count, long Strength);
+
+    private static readonly ConditionalWeakTable<GameRecord, BoardSummary> Boards = new();
+
+    private static BoardSummary? BoardOf(GameRecord game) => string.IsNullOrEmpty(game.FinalBoard) ? null : Boards.GetValue(game, static g =>
+    {
+        var board = FinalBoard(g);
+        return new BoardSummary(board.Count, board.Sum(m => (long)m.Attack + m.Health));
+    });
+
+    public static int BoardSize(GameRecord game) => BoardOf(game)?.Count ?? 0;
+
+    /// <summary>The most attack and health together, with the later game winning a tie. Null without a saved board.</summary>
+    public static GameRecord? StrongestBoard(IEnumerable<GameRecord> games)
+    {
+        GameRecord? best = null;
+        long strength = 0;
+        foreach (var game in games)
+        {
+            if (BoardOf(game) is not { Count: > 0 } board)
+            {
+                continue;
+            }
+
+            if (best is null || board.Strength > strength || (board.Strength == strength && game.StartedAt > best.StartedAt))
+            {
+                best = game;
+                strength = board.Strength;
+            }
+        }
+
+        return best;
+    }
 
     public static IReadOnlyList<BgCombatResult> Combats(GameRecord game)
     {

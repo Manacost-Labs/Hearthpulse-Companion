@@ -37,16 +37,7 @@ public sealed partial class MainViewModel
         var played = all.Where(g => BattlegroundsStats.IsGame(g, duos)).ToList();
         var games = StatsFilter.Apply(played, period, DateTime.Now);
         var summary = BattlegroundsStats.Summary(games, duos);
-        var boards = new Dictionary<GameRecord, IReadOnlyList<BgBoardMinion>>(ReferenceEqualityComparer.Instance);
-        foreach (var game in games)
-        {
-            if (BattlegroundsStats.FinalBoard(game) is { Count: > 0 } board)
-            {
-                boards[game] = board;
-            }
-        }
-
-        var strongest = BattlegroundsStats.StrongestBoard(boards.Select(pair => (pair.Key, pair.Value)));
+        var strongest = BattlegroundsStats.StrongestBoard(games);
         var stage = strongest is null ? null : Home.HomeGames.StageOf(strongest, cards, today: null, Loc.T("Stats.Bg.Strongest"));
         // Why the stage is empty: no games yet, none in the period, or none that kept its board.
         var (emptyTitle, emptyText) = games.Count > 0 ? ("Stats.Bg.NoBoards", "Stats.Bg.NoBoardsText")
@@ -85,13 +76,7 @@ public sealed partial class MainViewModel
                 p.Delta is { } d ? Signed(d) : string.Empty,
                 p.Delta ?? 0,
                 When(p.Game.StartedAt),
-                boards.TryGetValue(p.Game, out var board)
-                    ? board.Select(m => new BoardMinionRow(m.CardId, cards.NameOf(m.CardId), m.Attack, m.Health, m.Golden)
-                    {
-                        Face = MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, m.Marks),
-                    })
-                    .ToList()
-                    : []))
+                BgHoverBoard.Of(p.Game, cards)))
             .ToList();
 
         var heroes = BattlegroundsStats.Heroes(games, cards.BaseHeroId, duos,

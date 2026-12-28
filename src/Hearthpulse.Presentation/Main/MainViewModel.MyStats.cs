@@ -64,6 +64,30 @@ public sealed record BoardMinionRow(string CardId, string Name, int Attack, int 
     }
 }
 
+/// <summary>Materialize the minions only when the chart opens this game's hover card.</summary>
+internal sealed class BgHoverBoard : IReadOnlyList<BoardMinionRow>
+{
+    public static IReadOnlyList<BoardMinionRow> Of(GameRecord game, CardDb cards) =>
+        BattlegroundsStats.BoardSize(game) is > 0 and var count ? new BgHoverBoard(game, cards, count) : [];
+
+    private readonly Lazy<IReadOnlyList<BoardMinionRow>> _rows;
+
+    private BgHoverBoard(GameRecord game, CardDb cards, int count)
+    {
+        Count = count;
+        _rows = new(() => BattlegroundsStats.FinalBoard(game)
+            .Select(m => new BoardMinionRow(m.CardId, cards.NameOf(m.CardId), m.Attack, m.Health, m.Golden)
+            {
+                Face = MinionFaces.Build(cards, m.CardId, m.Attack, m.Health, m.Golden, m.Marks),
+            }).ToArray());
+    }
+
+    public int Count { get; }
+    public BoardMinionRow this[int index] => _rows.Value[index];
+    public IEnumerator<BoardMinionRow> GetEnumerator() => _rows.Value.GetEnumerator();
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+}
+
 /// <summary>A Battlegrounds game on the rating chart, with what its hover card shows.</summary>
 public sealed record BgGamePoint(
     double ChartValue,

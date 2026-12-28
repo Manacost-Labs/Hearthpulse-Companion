@@ -41,12 +41,31 @@ public sealed class BattlegroundsPageTests
             Game("wide", 1, 1, board: [(10, 10), (10, 10), (10, 10)]), Game("old", 9, 3, board: [(50, 50)]), Game("late", 2, 5, board: [(1, 99)]),
             Game("huge", 3, 1, board: [(int.MaxValue, 1), (int.MaxValue, 1)]), Game("none", 0, 1),
         ];
-        string? Strongest(params GameRecord[] of) => BattlegroundsStats.StrongestBoard(of.Select(g => (g, BattlegroundsStats.FinalBoard(g))))?.Key;
+        string? Strongest(params GameRecord[] of) => BattlegroundsStats.StrongestBoard(of)?.Key;
 
         Assert.Equal("late", Strongest(games[0], games[1], games[2], games[4]));
         Assert.Equal("huge", Strongest(games));
         Assert.Null(Strongest(games[4]));
+        Assert.Null(Strongest(games[3] with { FinalBoard = "broken" }));
+        Assert.Equal("zero", Strongest(Game("zero", 1, 1, board: [(0, 0)])));
     }
+
+    [Fact]
+    public void Chart_boards_skip_invalid_recordings_and_reuse_minions_on_the_next_hover() => LocBindingTests.Headless.Run(() =>
+    {
+        var game = Game("saved", 3, 1, rating: 6100, board: [(3, 4), (5, 6)]);
+        var empty = Game("empty", 2, 2, rating: 6170) with { FinalBoard = "[]" };
+        var broken = Game("broken", 1, 3, rating: 6200) with { FinalBoard = "broken" };
+        var chart = Page(game, empty, broken).BgRatingChart.Cast<BgGamePoint>().ToArray();
+
+        Assert.Equal([2, 0, 0], chart.Select(p => p.Board.Count));
+        Assert.False(DisplayRules.Truthy(chart[1].Board));
+        Assert.False(DisplayRules.Truthy(chart[2].Board));
+        var board = chart[0].Board;
+        Assert.True(DisplayRules.Truthy(board));
+        Assert.Equal([(3, 4), (5, 6)], board.Select(m => (m.Attack, m.Health)));
+        Assert.Same(board[0], board.First());
+    });
 
     [Fact]
     public void The_stage_follows_the_mode_and_the_period_and_says_why_it_is_empty() => LocBindingTests.Headless.Run(() =>

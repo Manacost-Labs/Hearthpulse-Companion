@@ -2,13 +2,14 @@
 import argparse
 import json
 import re
+import uuid
 from pathlib import Path
 
 
-def summarize(rows, sha, patch):
+def _read(rows, sha, patch):
     if not re.fullmatch(r"[a-f0-9]{40}", sha) or not patch.strip():
         raise ValueError("Provide a full candidate SHA and game patch")
-    sessions, matches = {}, {}
+    sessions, matches, started = {}, {}, set()
     duplicates = 0
     for number, row in enumerate(rows, 1):
         def invalid():
@@ -21,7 +22,13 @@ def summarize(rows, sha, patch):
         session = row.get("session")
         if not isinstance(session, str) or not re.fullmatch(r"[a-f0-9]{32}", session):
             raise invalid()
-        if set(row) == common | {"crashed"}:
+        if set(row) == common | {"started"}:
+            if row["started"] is not True:
+                raise invalid()
+            if session in started:
+                duplicates += 1
+            started.add(session)
+        elif set(row) == common | {"crashed"}:
             crashed = row["crashed"]
             if type(crashed) is not bool:
                 raise invalid()
@@ -42,7 +49,12 @@ def summarize(rows, sha, patch):
             matches.setdefault(match, (mode, set()))[1].add(session)
         else:
             raise invalid()
-    if not sessions or any(not ids.issubset(sessions) for _, ids in matches.values()):
+    return sessions, matches, started - sessions.keys(), duplicates
+
+
+def summarize(rows, sha, patch):
+    sessions, matches, open_sessions, duplicates = _read(rows, sha, patch)
+    if open_sessions or not sessions or any(not ids.issubset(sessions) for _, ids in matches.values()):
         raise ValueError("Missing session outcomes")
     return {
         "constructed_games": sum(mode == "constructed" for mode, _ in matches.values()),
@@ -52,12 +64,63 @@ def summarize(rows, sha, patch):
     }, duplicates
 
 
+def record(path, sha, patch, *, start=False, consent=False, verified=None, reconnect=None, finish=None):
+    """Append one manual observation. One tester writes to each file, even after a crash."""
+    if sum(bool(x) for x in (start, verified, finish)) != 1 or consent != start or (reconnect is not None and not verified):
+        raise ValueError("Choose --start --consent, --verified MODE [--reconnect ID] or --finish OUTCOME")
+    if not path.exists() and not start:
+        raise ValueError("Start a live session first")
+    with path.open("a+", encoding="utf-8") as file:
+        file.seek(0)
+        data = file.read()
+        rows = [json.loads(line) for line in data.splitlines()]
+        sessions, matches, active, _ = _read(rows, sha, patch)
+        if any(not ids.issubset(sessions.keys() | active) for _, ids in matches.values()):
+            raise ValueError("Missing session start or outcome")
+        if start:
+            if active:
+                raise ValueError("Record the previous session outcome first")
+            session = uuid.uuid4().hex
+            entry = {"started": True}
+        else:
+            if len(active) != 1:
+                raise ValueError("Expected one unfinished live session in this file")
+            session, = active
+            if verified:
+                if reconnect is not None and (reconnect not in matches or matches[reconnect][0] != verified):
+                    raise ValueError("Use the existing match ID and mode after a reconnect")
+                entry = {"match": reconnect or uuid.uuid4().hex, "mode": verified, "verified": True}
+            elif finish in ("clean", "crashed"):
+                entry = {"crashed": finish == "crashed"}
+            else:
+                raise ValueError("Choose clean or crashed")
+        row = dict(sha=sha, patch=patch, consent=True, live=True, session=session, **entry)
+        _read([row], sha, patch)
+        prefix = "\n" if data and not data.endswith("\n") else ""
+        file.write(prefix + json.dumps(row) + "\n")
+        return row
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("records", type=Path)
     parser.add_argument("--sha", required=True)
     parser.add_argument("--patch", required=True)
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--start", action="store_true", help="Begin a real session before opening the app")
+    actions.add_argument("--verified", choices=("constructed", "bg"), help="Record a live game checked by hand")
+    actions.add_argument("--finish", choices=("clean", "crashed"), help="Record how the app session ended")
+    parser.add_argument("--consent", action="store_true", help="Confirm informed consent for this live session")
+    parser.add_argument("--reconnect", metavar="MATCH_ID", help="Reuse a previously recorded match after reconnect")
     args = parser.parse_args()
-    with args.records.open(encoding="utf-8") as source:
-        counts, repeated = summarize(map(json.loads, source), args.sha, args.patch)
-    print(json.dumps({"sha": args.sha, "patch": args.patch, "duplicates": repeated, **counts}, indent=2))
+    try:
+        if args.start or args.verified or args.finish or args.consent or args.reconnect is not None:
+            result = record(args.records, args.sha, args.patch, start=args.start, consent=args.consent,
+                            verified=args.verified, reconnect=args.reconnect, finish=args.finish)
+        else:
+            with args.records.open(encoding="utf-8") as source:
+                counts, repeated = summarize(map(json.loads, source), args.sha, args.patch)
+            result = {"sha": args.sha, "patch": args.patch, "duplicates": repeated, **counts}
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2))

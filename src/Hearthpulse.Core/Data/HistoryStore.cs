@@ -278,7 +278,7 @@ public sealed partial class HistoryStore
         Query($"{ListSelect} WHERE started_at >= $since ORDER BY started_at;",
             p => p.AddWithValue("$since", since.ToString("O", CultureInfo.InvariantCulture)));
 
-    private IReadOnlyList<GameRecord> Query(string sql, Action<SqliteParameterCollection>? bind, int maxValid = int.MaxValue)
+    private IReadOnlyList<GameRecord> Query(string sql, Action<SqliteParameterCollection>? bind, int maxValid = int.MaxValue, Func<SqliteDataReader, GameRecord>? read = null)
     {
         lock (_gate)
         {
@@ -287,14 +287,14 @@ public sealed partial class HistoryStore
             command.CommandText = sql;
             bind?.Invoke(command.Parameters);
             using var reader = command.ExecuteReader();
-            var games = new GameReader(reader);
+            var games = read is null ? new GameReader(reader) : default;
             var list = new List<GameRecord>();
             // SQLite streams in id order for a backfill. Only a short page of readable games means the end.
             while (list.Count < maxValid && reader.Read())
             {
                 try
                 {
-                    list.Add(games.Read());
+                    list.Add(read is null ? games.Read() : read(reader));
                 }
                 catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
                 {

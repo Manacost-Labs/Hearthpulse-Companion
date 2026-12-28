@@ -6,9 +6,40 @@ namespace Hearthpulse.Core.Data;
 
 public sealed partial class HistoryStore
 {
+    // Hero, rating and deck summaries do not need boards, combat logs or player names. Still read the dates
+    // and numeric fields so a malformed game skipped by the history list is skipped by these summaries too.
+    private const string StatsSelect = """
+        SELECT game_key, started_at, ended_at, placement, rating_before, rating_after, turns, tavern_tier,
+               rank_star_level, rank_legend, went_first, scenario_id, build, deck_id,
+               hero, player_class, result, deck_name, deck_code FROM games
+        """;
+
+    private static GameRecord ReadStatsGame(SqliteDataReader reader) => new()
+    {
+        Key = reader.GetString(0),
+        StartedAt = DateTime.Parse(reader.GetString(1), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+        EndedAt = DateTime.Parse(reader.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+        Placement = reader.GetInt32(3),
+        RatingBefore = NullableInt(reader, 4),
+        RatingAfter = NullableInt(reader, 5),
+        Turns = reader.GetInt32(6),
+        TavernTier = reader.GetInt32(7),
+        RankStarLevel = NullableInt(reader, 8),
+        RankLegend = NullableInt(reader, 9),
+        WentFirst = NullableInt(reader, 10) is { } first ? first != 0 : null,
+        ScenarioId = NullableInt(reader, 11),
+        Build = NullableInt(reader, 12),
+        DeckId = reader.IsDBNull(13) ? null : reader.GetInt64(13),
+        HeroCardId = reader.GetString(14),
+        PlayerClass = reader.GetString(15),
+        Result = reader.GetString(16),
+        DeckName = NullableString(reader, 17),
+        DeckCode = NullableString(reader, 18),
+    };
+
     public IReadOnlyList<HeroAggregate> HeroStats(Func<string, string> baseHero, string mode = "Battlegrounds")
     {
-        var games = Query($"{ListSelect} WHERE mode = $mode AND placement > 0;", p => p.AddWithValue("$mode", mode));
+        var games = Query($"{StatsSelect} WHERE mode = $mode AND placement > 0;", p => p.AddWithValue("$mode", mode), read: ReadStatsGame);
         var top = mode == "Duos" ? 2 : 4;
         return games
             .GroupBy(g => baseHero(g.HeroCardId))
@@ -35,7 +66,7 @@ public sealed partial class HistoryStore
 
     /// <summary>Constructed results grouped per deck (deck code when known, otherwise name and class).</summary>
     public IReadOnlyList<DeckAggregate> DeckStats() =>
-        Query($"{ListSelect} WHERE mode NOT IN ('Battlegrounds','Duos','Mercenaries') AND deck_name IS NOT NULL AND result <> 'Abandoned';", null)
+        Query($"{StatsSelect} WHERE mode NOT IN ('Battlegrounds','Duos','Mercenaries') AND deck_name IS NOT NULL AND result <> 'Abandoned';", null, read: ReadStatsGame)
             .GroupBy(new DeckRecords.DeckKeys().ForGame)
             .Select(g =>
             {
@@ -59,11 +90,11 @@ public sealed partial class HistoryStore
             r => new MatchupAggregate(r.GetString(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3)));
 
     public IReadOnlyList<RatingPoint> RatingHistory(string mode = "Battlegrounds", int limit = 300) =>
-        Query($"{ListSelect} WHERE mode = $mode AND rating_after IS NOT NULL ORDER BY started_at DESC LIMIT $limit;", p =>
+        Query($"{StatsSelect} WHERE mode = $mode AND rating_after IS NOT NULL ORDER BY started_at DESC LIMIT $limit;", p =>
             {
                 p.AddWithValue("$mode", mode);
                 p.AddWithValue("$limit", limit);
-            })
+            }, read: ReadStatsGame)
             .OrderBy(g => g.StartedAt)
             .Select(g => new RatingPoint(g.EndedAt, g.RatingAfter!.Value))
             .ToList();
